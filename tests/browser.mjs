@@ -1,0 +1,403 @@
+// Install-free browser smoke test: `node tests/browser.mjs` (Node 22+, no npm packages).
+//
+// It serves the repo under /spendscape/ exactly like GitHub Pages does, launches a headless
+// Chrome it finds on the machine, and drives it over the DevTools protocol with Node's built-in
+// WebSocket. It is the only test that reaches src/worker.js, src/client.js and src/app.js.
+//
+//   CHROME_BIN=/path/to/chrome   use this browser
+//   SMOKE_OPTIONAL=1             exit 0 with a message when no browser is found (default: fail)
+
+import http from 'node:http';
+import { spawn, spawnSync } from 'node:child_process';
+import { readFile, mkdtemp, rm, readdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { tmpdir, homedir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PREFIX = '/spendscape/';
+const TIMEOUT = 20_000;
+
+// ---------- static server (repo root under /spendscape/, nothing else) ----------
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.csv': 'text/csv; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+};
+
+function startServer() {
+  const server = http.createServer(async (req, res) => {
+    const { pathname } = new URL(req.url, 'http://x');
+    const send = (code, body, type = 'text/plain') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
+    // Browsers ask the site root for /favicon.ico on pages without an icon link (tests/index.html).
+    // That root belongs to the host, not to this repo, so answer "no icon" instead of logging a 404.
+    if (pathname === '/favicon.ico') return send(204, '');
+    if (!pathname.startsWith(PREFIX)) return send(404, 'not found');
+    let rel = decodeURIComponent(pathname.slice(PREFIX.length));
+    if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+    const file = path.resolve(ROOT, rel);
+    // Never serve outside the repo or from .git.
+    if (!file.startsWith(ROOT + path.sep) || rel.split('/').some(part => part.startsWith('.'))) return send(404, 'not found');
+    try {
+      send(200, await readFile(file), MIME[path.extname(file)] ?? 'application/octet-stream');
+    } catch {
+      send(404, 'not found');
+    }
+  });
+  return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
+}
+
+// ---------- find and launch a browser ----------
+
+async function findChrome() {
+  const candidates = [];
+  if (process.env.CHROME_BIN) candidates.push(process.env.CHROME_BIN);
+  for (const name of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser']) {
+    const found = spawnSync('which', [name], { encoding: 'utf8' });
+    if (found.status === 0 && found.stdout.trim()) candidates.push(found.stdout.trim());
+  }
+  // Playwright's downloaded builds, newest first.
+  for (const dir of ['/opt/pw-browsers', path.join(homedir(), '.cache', 'ms-playwright')]) {
+    let entries = [];
+    try { entries = await readdir(dir); } catch { continue; }
+    for (const entry of entries.filter(e => /^chromium(_headless_shell)?-\d+$/.test(e)).sort().reverse()) {
+      for (const bin of ['chrome-linux64/chrome', 'chrome-linux/chrome', 'chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-linux/headless_shell']) {
+        candidates.push(path.join(dir, entry, bin));
+      }
+    }
+  }
+  return candidates.find(c => existsSync(c)) ?? null;
+}
+
+async function launch(bin, profileDir) {
+  const chrome = spawn(bin, [
+    '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
+    '--no-first-run', '--no-default-browser-check', '--disable-extensions',
+    '--disable-background-networking', '--disable-component-update', '--disable-sync',
+    '--remote-debugging-port=0', `--user-data-dir=${profileDir}`, 'about:blank',
+  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const wsUrl = await new Promise((resolve, reject) => {
+    let stderr = '';
+    const timer = setTimeout(() => reject(new Error(`browser did not print a DevTools address within ${TIMEOUT} ms:\n${stderr}`)), TIMEOUT);
+    chrome.stderr.on('data', chunk => {
+      stderr += chunk;
+      const m = stderr.match(/ws:\/\/\S+/);
+      if (m) { clearTimeout(timer); resolve(m[0]); }
+    });
+    chrome.on('exit', code => { clearTimeout(timer); reject(new Error(`browser exited early (code ${code}):\n${stderr}`)); });
+  });
+  return { chrome, wsUrl };
+}
+
+// ---------- minimal DevTools protocol client ----------
+
+async function connect(wsUrl) {
+  const ws = new WebSocket(wsUrl);
+  await new Promise((resolve, reject) => { ws.addEventListener('open', resolve, { once: true }); ws.addEventListener('error', () => reject(new Error('could not connect to the browser')), { once: true }); });
+  let nextId = 0;
+  const pending = new Map();
+  const listeners = new Set();
+  ws.addEventListener('message', e => {
+    const msg = JSON.parse(e.data);
+    if (msg.id) {
+      const p = pending.get(msg.id);
+      pending.delete(msg.id);
+      if (!p) return;
+      if (msg.error) p.reject(new Error(`${p.method}: ${msg.error.message}`)); else p.resolve(msg.result);
+    } else {
+      for (const fn of listeners) fn(msg);
+    }
+  });
+  return {
+    send(method, params = {}, sessionId) {
+      return new Promise((resolve, reject) => {
+        const id = ++nextId;
+        pending.set(id, { resolve, reject, method });
+        ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+      });
+    },
+    on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    close() { ws.close(); },
+  };
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/**
+ * Open a fresh tab on `url` and record everything the page (and any worker it starts) does:
+ * console errors, uncaught exceptions, every network request, every worker started.
+ */
+async function openPage(cdp, url, origin) {
+  // A private context per page: no localStorage (saved overrides, currency) leaks between checks.
+  const { browserContextId } = await cdp.send('Target.createBrowserContext');
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  const errors = [], requests = [], workers = [];
+  const sessions = new Set([sessionId]);
+
+  const off = cdp.on(msg => {
+    if (!sessions.has(msg.sessionId)) return;
+    const p = msg.params;
+    switch (msg.method) {
+      case 'Runtime.exceptionThrown':
+        errors.push(`uncaught: ${p.exceptionDetails.exception?.description ?? p.exceptionDetails.text}`);
+        break;
+      case 'Runtime.consoleAPICalled':
+        if (p.type === 'error' || p.type === 'assert') errors.push(`console.${p.type}: ${p.args.map(a => a.value ?? a.description ?? a.type).join(' ')}`);
+        break;
+      case 'Log.entryAdded':
+        if (p.entry.level === 'error') errors.push(`log: ${p.entry.text}${p.entry.url ? ` (${p.entry.url})` : ''}`);
+        break;
+      case 'Network.requestWillBeSent':
+        requests.push(p.request.url);
+        break;
+      case 'Target.attachedToTarget': {
+        // A worker started: watch it too, then let it run.
+        const child = p.sessionId;
+        sessions.add(child);
+        workers.push(p.targetInfo.url);
+        Promise.all([
+          cdp.send('Runtime.enable', {}, child),
+          cdp.send('Network.enable', {}, child).catch(() => {}),
+        ]).then(() => cdp.send('Runtime.runIfWaitingForDebugger', {}, child)).catch(() => {});
+        break;
+      }
+    }
+  });
+
+  for (const domain of ['Runtime', 'Page', 'Network', 'Log']) await cdp.send(`${domain}.enable`, {}, sessionId);
+  await cdp.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }, sessionId);
+  await cdp.send('Page.navigate', { url }, sessionId);
+
+  const evaluate = async expression => {
+    const { result, exceptionDetails } = await cdp.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sessionId);
+    if (exceptionDetails) throw new Error(`evaluate failed: ${exceptionDetails.exception?.description ?? exceptionDetails.text}\n  ${expression}`);
+    return result.value;
+  };
+  return {
+    errors, requests, workers, evaluate,
+    send: (method, params = {}) => cdp.send(method, params, sessionId),
+    /** Poll until the expression is truthy; returns its value. */
+    async waitFor(expression, what = expression, timeout = TIMEOUT) {
+      const deadline = Date.now() + timeout;
+      for (;;) {
+        const value = await evaluate(expression).catch(() => undefined);
+        if (value) return value;
+        if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}${errors.length ? `\n  page errors: ${errors.join('\n  ')}` : ''}`);
+        await sleep(40);
+      }
+    },
+    offOrigin: () => requests.filter(u => !u.startsWith(origin + '/') && !u.startsWith('data:') && !u.startsWith('blob:') && !u.startsWith('about:')),
+    async close() { off(); await cdp.send('Target.disposeBrowserContext', { browserContextId }); },
+  };
+}
+
+// ---------- checks ----------
+
+const results = [];
+function check(name, cond, detail = '') {
+  results.push({ name, ok: !!cond, detail });
+  console.log(`${cond ? '✓' : '✗'} ${name}${!cond && detail ? `\n    ${detail}` : ''}`);
+}
+
+/** Checks every page must pass, whatever it shows. */
+function checkClean(label, page) {
+  check(`${label}: no uncaught exceptions or console errors`, page.errors.length === 0, page.errors.join('\n    '));
+  const off = page.offOrigin();
+  check(`${label}: no requests leave the local server (${page.requests.length} requests)`, off.length === 0, off.join('\n    '));
+}
+
+// What the engine says about the demo files when it runs here in Node: the page must agree.
+async function nodeTruth() {
+  const { createEngine } = await import('../src/engine/engine.js');
+  const { generateDemoFiles, DEMO_EXPECTED } = await import('../src/demo.js');
+  const engine = createEngine();
+  const { run, results } = engine.ingest(generateDemoFiles());
+  // The newest row is the first one in the transactions table; the test re-categorises it.
+  const first = engine.rows({}, { offset: 0, limit: 1, order: 'desc' }).rows[0];
+  const newCategory = first.category === 'Travel' ? 'Education' : 'Travel';
+  const after = engine.setOverride(first.merchant, newCategory).results;
+  return {
+    expected: DEMO_EXPECTED, totals: run.totals, checksum: run.ledger.checksum,
+    expenses: results.summary.expenses, footers: results.footers.length,
+    override: { merchant: first.merchant, description: first.description, from: first.category, to: newCategory, donut: after.byCategory.map(([name]) => name) },
+  };
+}
+
+const int = text => Number(String(text).replace(/[^\d-]/g, ''));
+const TRACE_OPEN = `(() => { const d = document.querySelector('dialog.trace-sheet'); return !!d && d.open && d.querySelectorAll('.trace-rows li').length > 0 && d.querySelector('.trace-check').textContent.length > 0; })()`;
+const TRACE_READ = `(() => { const d = document.querySelector('dialog.trace-sheet'); return {
+  title: d.querySelector('.trace-title').textContent, code: d.querySelector('.trace-code').textContent, scan: d.querySelector('.trace-scan').textContent,
+  check: d.querySelector('.trace-check').textContent, rows: d.querySelectorAll('.trace-rows li').length, source: d.querySelector('.trace-rows li .trace-src')?.textContent ?? '' }; })()`;
+const TRACE_CLOSE = `document.querySelector('dialog.trace-sheet').close()`;
+// Money as the page prints it (same Intl, same locale, default currency EUR).
+const money = (n, digits) => `new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EUR', maximumFractionDigits: ${digits} }).format(${n})`;
+
+async function checkDemo(cdp, origin, query, mode, truth) {
+  const label = `?${query}`;
+  const page = await openPage(cdp, `${origin}${PREFIX}?${query}`, origin);
+  try {
+    await page.waitFor(`!document.querySelector('#dashboard').hidden && document.querySelectorAll('#kpis .kpi-value').length >= 4 && document.querySelectorAll('#txTable tr').length > 1`, `${label}: the dashboard`);
+    check(`${label}: dashboard is visible, landing is hidden`, await page.evaluate(`!document.querySelector('#dashboard').hidden && document.querySelector('#landing').hidden && !document.querySelector('#dashActions').hidden`));
+
+    const kpis = await page.evaluate(`[...document.querySelectorAll('#kpis .kpi')].map(k => [k.querySelector('.kpi-label').textContent, k.querySelector('.kpi-value').textContent.trim()])`);
+    check(`${label}: four KPIs with values (${kpis.map(k => k.join(' ')).join(' · ')})`, kpis.length === 4 && kpis.every(([, v]) => /\d/.test(v)));
+
+    const filled = await page.evaluate(`({
+      bars: document.querySelectorAll('#monthlyChart rect[data-cat]').length,
+      slices: document.querySelectorAll('#donutChart path[data-cat]').length,
+      merchants: document.querySelectorAll('#merchants li').length,
+      insights: document.querySelectorAll('#insights li').length,
+      recurring: document.querySelectorAll('#recurring tr').length,
+      heat: document.querySelectorAll('#heatmap rect.heat').length,
+      anomalies: document.querySelectorAll('#anomalies tr').length,
+      tx: document.querySelectorAll('#txTable tr').length,
+      legend: document.querySelectorAll('#legend button').length,
+    })`);
+    check(`${label}: every card has content (${Object.entries(filled).map(([k, v]) => `${k} ${v}`).join(', ')})`, Object.values(filled).every(v => v > 1));
+
+    // Which engine path ran: the page says so, and the browser saw (or did not see) a worker start.
+    const shown = await page.evaluate(`({ mode: document.documentElement.dataset.engine, strip: document.querySelector('#period .run-where')?.textContent ?? '' })`);
+    const workerSeen = page.workers.some(u => u.endsWith('/src/worker.js'));
+    check(`${label}: engine ran ${mode === 'worker' ? 'in a worker' : 'in-process'} (page says "${shown.mode}", strip says "${shown.strip}", workers started: ${page.workers.length})`,
+      shown.mode === mode && workerSeen === (mode === 'worker') && shown.strip.includes(mode === 'worker' ? 'in a worker' : 'in-process'));
+
+    // The run strip: the demo's receipt is known by construction (src/demo.js), and it must balance.
+    const strip = await page.evaluate(`Object.fromEntries([...document.querySelectorAll('#period .run-identity [data-k]')].map(b => [b.dataset.k, b.textContent]))`);
+    const counts = Object.fromEntries(Object.entries(strip).map(([k, v]) => [k, int(v)]));
+    const want = truth.expected;
+    check(`${label}: strip shows the demo's exact receipt (${counts.rowsRead} read = ${counts.loaded} loaded + ${counts.duplicates} duplicates + ${counts.quarantined} quarantined)`,
+      ['rowsRead', 'loaded', 'duplicates', 'quarantined'].every(k => counts[k] === want[k]),
+      `expected ${want.rowsRead} = ${want.loaded} + ${want.duplicates} + ${want.quarantined}`);
+    const verdict = await page.evaluate(`document.querySelector('#period .run-verdict')?.className ?? ''`);
+    check(`${label}: rows read = loaded + duplicates + quarantined on the page`,
+      counts.rowsRead === counts.loaded + counts.duplicates + counts.quarantined && verdict.includes('run-verdict') && !verdict.includes('is-bad'));
+
+    // The Spending KPI is the number the engine computes in Node for the same files.
+    const spendingText = kpis.find(([name]) => name === 'Spending')?.[1];
+    const expectedText = await page.evaluate(money(truth.expenses, 0));
+    check(`${label}: Spending KPI ${spendingText} equals the engine's value in Node (${truth.expenses.toFixed(2)})`, spendingText === expectedText, `page ${spendingText}, expected ${expectedText}`);
+
+    // Click the Spending KPI: the trace sheet opens with rows, and their sum reproduces it to the cent.
+    await page.evaluate(`[...document.querySelectorAll('#kpis .kpi')].find(k => k.querySelector('.kpi-label').textContent === 'Spending').querySelector('button').click()`);
+    await page.waitFor(TRACE_OPEN, `${label}: the trace sheet`);
+    const trace = await page.evaluate(TRACE_READ);
+    const exactSum = await page.evaluate(money(-truth.expenses, 2));
+    check(`${label}: clicking the Spending KPI opens the trace with rows (${trace.rows} shown · ${trace.scan} · first from ${trace.source})`,
+      trace.title === 'Spending' && trace.rows > 0 && /sum\(-amount\)/.test(trace.code) && /:\d+$/.test(trace.source));
+    check(`${label}: the trace's rows sum to ${exactSum}, reproducing the KPI to the cent`, trace.check.startsWith('✓') && trace.check.includes(exactSum), trace.check);
+    await page.evaluate(TRACE_CLOSE);
+
+    // The Range is drawn from the footers; a month's trace re-reads its rows and must agree.
+    const ridges = await page.evaluate(`document.querySelectorAll('#range .range-ridge').length`);
+    await page.evaluate(`document.querySelector('#range button.range-label').click()`);
+    await page.waitFor(TRACE_OPEN, `${label}: the trace sheet for a month`);
+    const monthTrace = await page.evaluate(TRACE_READ);
+    check(`${label}: the Range draws ${ridges} ridges from ${truth.footers} footers, and a month's footer equals its rows (${monthTrace.title})`,
+      ridges === truth.footers && monthTrace.check.startsWith('✓'), monthTrace.check);
+    await page.evaluate(TRACE_CLOSE);
+
+    // Keyboard: each chart is one tab stop, and Enter on a focused mark opens its trace.
+    const marks = await page.evaluate(`['#monthlyChart', '#donutChart', '#heatmap'].map(sel => ({
+      marks: document.querySelectorAll(sel + ' [role="button"]').length, stops: document.querySelectorAll(sel + ' [tabindex="0"]').length }))`);
+    await page.evaluate(`document.querySelector('#monthlyChart [tabindex="0"]').focus()`);
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
+    await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
+    const moved = await page.evaluate(`document.activeElement.dataset.tip ?? ''`);
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+    await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await page.waitFor(TRACE_OPEN, `${label}: the trace sheet from the keyboard`);
+    const keyTrace = await page.evaluate(TRACE_READ);
+    check(`${label}: chart marks are keyboard reachable (one tab stop per chart, arrow keys move, Enter opened "${keyTrace.title}")`,
+      marks.every(m => m.marks > 1 && m.stops === 1) && moved.length > 0 && keyTrace.check.startsWith('✓') && /category = '.+' and month = \d{4}-\d\d/.test(keyTrace.code),
+      `${JSON.stringify(marks)} · focus after ArrowRight: "${moved}" · ${keyTrace.code} · ${keyTrace.check}`);
+    await page.evaluate(TRACE_CLOSE);
+
+    // Change one category: the dashboard is recomputed by the engine and matches Node.
+    const o = truth.override;
+    await page.evaluate(`(() => {
+      document.querySelector('#txTable').dataset.stale = '1';
+      const select = document.querySelector('#txTable select');
+      select.value = ${JSON.stringify(o.to)};
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await page.waitFor(`document.querySelector('#txTable select')?.value === ${JSON.stringify(o.to)} && document.querySelector('#donutChart path[data-cat]') && !document.querySelector('#donutChart').dataset.seen && (document.querySelector('#donutChart').dataset.seen = '1')`, `${label}: the dashboard after a category change`);
+    const afterChange = await page.evaluate(`({
+      donut: [...document.querySelectorAll('#donutChart path[data-cat]')].map(p => p.dataset.cat),
+      saved: JSON.parse(localStorage.getItem('spendscape.overrides') ?? '{}'),
+      notice: document.querySelector('#notice').hidden ? '' : document.querySelector('#notice').textContent,
+      strip: Object.fromEntries([...document.querySelectorAll('#period .run-identity [data-k]')].map(b => [b.dataset.k, b.textContent])),
+    })`);
+    check(`${label}: changing "${o.description}" from ${o.from} to ${o.to} updates the dashboard like the engine in Node, and is remembered`,
+      JSON.stringify(afterChange.donut) === JSON.stringify(o.donut) && afterChange.saved[o.merchant] === o.to && afterChange.notice === '' && int(afterChange.strip.loaded) === want.loaded,
+      `donut ${afterChange.donut.join(',')} vs ${o.donut.join(',')} · saved ${JSON.stringify(afterChange.saved)} · notice "${afterChange.notice}"`);
+
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkUnitTests(cdp, origin) {
+  const label = 'tests/index.html';
+  const page = await openPage(cdp, `${origin}${PREFIX}tests/index.html`, origin);
+  try {
+    const title = await page.waitFor(`/^[✓✗]/.test(document.title) && document.title`, 'the in-browser test run to finish', 60_000);
+    const tail = await page.evaluate(`document.getElementById('out').textContent.trim().split('\\n').pop()`);
+    // Each failure with the message printed under it.
+    const failed = await page.evaluate(`document.getElementById('out').textContent.split('\\n').flatMap((l, i, all) => l.startsWith('✗') ? [l + ' ' + (all[i + 1] ?? '').trim()] : []).join('\\n    ')`);
+    check(`${label}: all tests pass in the browser (${tail})`, title === '✓ all passed', failed || title);
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
+// ---------- main ----------
+
+const bin = await findChrome();
+if (!bin) {
+  const msg = 'browser smoke test: no Chrome or Chromium found (set CHROME_BIN to a browser binary)';
+  if (process.env.SMOKE_OPTIONAL === '1') { console.log(`${msg}; skipped because SMOKE_OPTIONAL=1`); process.exit(0); }
+  console.error(msg);
+  process.exit(1);
+}
+
+const server = await startServer();
+const origin = `http://127.0.0.1:${server.address().port}`;
+const profileDir = await mkdtemp(path.join(tmpdir(), 'spendscape-smoke-'));
+let chrome, cdp, crashed = null;
+try {
+  const launched = await launch(bin, profileDir);
+  chrome = launched.chrome;
+  cdp = await connect(launched.wsUrl);
+  const { product } = await cdp.send('Browser.getVersion');
+  console.log(`browser smoke test · ${product} · ${origin}${PREFIX}\n`);
+
+  const truth = await nodeTruth();
+  check(`node: the engine's receipt for the demo files is the one src/demo.js predicts (${truth.totals.rowsRead} = ${truth.totals.loaded} + ${truth.totals.duplicates} + ${truth.totals.quarantined})`,
+    ['rowsRead', 'loaded', 'duplicates', 'quarantined'].every(k => truth.totals[k] === truth.expected[k]));
+  await checkDemo(cdp, origin, 'demo', 'worker', truth);
+  await checkDemo(cdp, origin, 'demo&engine=sync', 'in-process', truth);
+  await checkUnitTests(cdp, origin);
+} catch (err) {
+  crashed = err;
+} finally {
+  cdp?.close();
+  chrome?.kill();
+  server.close();
+  server.closeAllConnections?.();
+  await sleep(100);
+  await rm(profileDir, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
+}
+
+if (crashed) { console.error(`\nsmoke test could not run: ${crashed.stack ?? crashed}`); process.exit(1); }
+const failed = results.filter(r => !r.ok);
+console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
+process.exit(failed.length ? 1 : 0);
