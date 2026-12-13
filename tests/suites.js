@@ -3,4 +3,5 @@ export const SUITES = [
   'tests.js',
   'ingest.test.js',
   'ledger.test.js',
+  'kernels.test.js',
 ];
