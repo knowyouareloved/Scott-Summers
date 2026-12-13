@@ -131,6 +131,21 @@ export function labelStep(pitch, minGap = 14) {
 }
 
 /**
+ * The short label beside a ridge: "Dec", or "Dec ’25" once more than 12 months are shown,
+ * because then the same month name stands for several years.
+ */
+export function rangeLabel(month, { labelFor = m => m, count = 1 } = {}) {
+  const short = String(labelFor(month)).slice(0, 3);
+  return count > 12 ? `${short} ’${String(month).slice(2, 4)}` : short;
+}
+
+/** Where an arrow key moves the one tab stop of the month list: older is up/left, newer is down/right. */
+export function rangeMove(i, key, n) {
+  const to = { ArrowUp: i - 1, ArrowLeft: i - 1, ArrowDown: i + 1, ArrowRight: i + 1, Home: 0, End: n - 1 }[key];
+  return to == null || to < 0 || to >= n ? null : to;
+}
+
+/**
  * rangeChart({ footers, fmt, labelFor, onSelect }) → <figure class="range">
  * `height` (px, default 140) is the height of the plot itself; the figure adds a day axis
  * and one caption line below it.
@@ -141,7 +156,7 @@ export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect,
   const n = geo.ridges.length;
   const byKey = new Map((footers ?? []).map(f => [f.month, f]));
 
-  const figure = htmlEl('figure', 'range');
+  const figure = htmlEl('figure', n > 12 ? 'range has-years' : 'range');
   const caption = htmlEl('p', 'range-caption', rangeCaption(n));
   if (!n) {
     figure.append(htmlEl('p', 'range-empty', 'No months to draw yet.'), caption);
@@ -185,11 +200,10 @@ export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect,
 
     const li = htmlEl('li', 'range-month');
     li.style.top = `${(ridge.baseline / height) * 100}%`;
-    const short = String(labelFor(ridge.month)).slice(0, 3);
-    // With more than a year on screen, January (and the very first ridge) show the year instead.
-    const showYear = n > 12 && (i === 0 || ridge.month.endsWith('-01'));
-    const b = htmlEl('button', 'range-label', showYear ? ridge.month.slice(0, 4) : short);
+    const b = htmlEl('button', 'range-label', rangeLabel(ridge.month, { labelFor, count: n }));
     b.type = 'button';
+    // One tab stop for the whole list (the newest month, at the front); arrow keys move it.
+    b.tabIndex = i === n - 1 ? 0 : -1;
     if ((n - 1 - i) % step !== 0) b.classList.add('is-quiet');   // still focusable, shown on hover/focus
     b.dataset.month = ridge.month;
     b.dataset.tip = facts.text;
@@ -199,6 +213,14 @@ export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect,
     b.addEventListener('pointerenter', () => setActive(i));
     b.addEventListener('pointerleave', () => { if (document.activeElement !== b) setActive(null); });
     b.addEventListener('click', () => select(ridge.month));
+    b.addEventListener('keydown', e => {
+      const to = rangeMove(i, e.key, n);           // Enter and Space stay the button's own click
+      if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') e.preventDefault();
+      if (to == null || to === i) return;
+      b.tabIndex = -1;
+      buttons[to].tabIndex = 0;
+      buttons[to].focus();
+    });
     li.append(b);
     months.append(li);
     buttons.push(b);

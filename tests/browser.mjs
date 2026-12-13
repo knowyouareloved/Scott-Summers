@@ -288,7 +288,28 @@ async function checkDemo(cdp, origin, query, mode, truth) {
     check(`${label}: clicking the Spending KPI opens the trace with rows (${trace.rows} shown · ${trace.scan} · first from ${trace.source})`,
       trace.title === 'Spending' && trace.rows > 0 && /sum\(-amount\)/.test(trace.code) && /:\d+$/.test(trace.source));
     check(`${label}: the trace's rows sum to ${exactSum}, reproducing the KPI to the cent`, trace.check.startsWith('✓') && trace.check.includes(exactSum), trace.check);
+    const headline = await page.evaluate(`document.querySelector('.trace-value').textContent`);
+    check(`${label}: the trace's headline ${headline} is printed to the cent, like the check under it`, headline === await page.evaluate(money(truth.expenses, 2)), headline);
+
+    // Close the sheet and reopen it in the same instant, before the dialog's (late) close event.
+    // That event must not cancel the new trace: its rows load, and so does the next page.
+    // (A real click focuses the button first; .click() alone does not.)
+    await page.evaluate(`(() => {
+      ${TRACE_CLOSE};
+      const b = [...document.querySelectorAll('#kpis .kpi')].find(k => k.querySelector('.kpi-label').textContent === 'Spending').querySelector('button');
+      b.focus();
+      b.click();
+    })()`);
+    await page.waitFor(TRACE_OPEN, `${label}: the reopened trace`);
+    await sleep(80); // longer than the close event takes to arrive
+    await page.evaluate(`document.querySelector('.trace-more').click()`);
+    const paged = await page.waitFor(`document.querySelectorAll('dialog.trace-sheet .trace-rows li').length === 100`, `${label}: the second page of the reopened trace`, 3000).catch(() => false);
+    const reopened = await page.evaluate(`({ rows: document.querySelectorAll('dialog.trace-sheet .trace-rows li').length, status: document.querySelector('.trace-status').textContent, open: document.querySelector('dialog.trace-sheet').open })`);
+    check(`${label}: a trace reopened in the same instant as it was closed keeps loading (${reopened.rows} rows after "Show more")`, paged && reopened.open, JSON.stringify(reopened));
     await page.evaluate(TRACE_CLOSE);
+    await sleep(60);
+    check(`${label}: closing the reopened trace hands focus back to the number that opened it`,
+      await page.evaluate(`document.activeElement?.closest('.kpi')?.querySelector('.kpi-label').textContent === 'Spending'`));
 
     // The Range is drawn from the footers; a month's trace re-reads its rows and must agree.
     const ridges = await page.evaluate(`document.querySelectorAll('#range .range-ridge').length`);
@@ -342,6 +363,85 @@ async function checkDemo(cdp, origin, query, mode, truth) {
   }
 }
 
+// Choose files the way the file input does, without touching the disk.
+const chooseFiles = files => `(() => {
+  const dt = new DataTransfer();
+  for (const [name, text] of ${JSON.stringify(files)}) dt.items.add(new File([text], name, { type: 'text/csv' }));
+  const input = document.querySelector('#fileInput');
+  input.files = dt.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+})()`;
+const PAGE_STATE = `({
+  landing: !document.querySelector('#landing').hidden, dashboard: !document.querySelector('#dashboard').hidden,
+  error: document.querySelector('#error').hidden ? '' : document.querySelector('#error .msg-text').textContent,
+  notice: document.querySelector('#notice').hidden ? '' : document.querySelector('#notice .msg-text').textContent,
+  receipt: document.querySelector('#landingRun').hidden ? '' : document.querySelector('#landingRun').textContent,
+  quarantined: document.querySelectorAll('#landingRun .run-qtable tbody tr').length,
+  loaded: document.querySelector('#period .run-identity [data-k="loaded"]')?.textContent ?? '',
+  donut: document.querySelector('#donutChart .donut-total')?.textContent ?? '',
+})`;
+
+/** Files that load nothing, a failed file's name reused by a good one, a fast trace reopen, the export. */
+async function checkEdgeCases(cdp, origin) {
+  const label = 'edge cases';
+  const page = await openPage(cdp, `${origin}${PREFIX}`, origin);
+  const HEADER = 'Date,Description,Amount\n';
+  try {
+    await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden && typeof document.querySelector('#fileInput').onchange !== 'undefined'`, `${label}: the landing page`);
+    await sleep(150); // the module script wires the file input after the first paint
+
+    // A header and nothing else: no dashboard of invented numbers, a message on the landing page.
+    await page.evaluate(chooseFiles([['header_only.csv', HEADER]]));
+    await page.waitFor(`!document.querySelector('#error').hidden`, `${label}: a message for the header-only file`);
+    const headerOnly = await page.evaluate(PAGE_STATE);
+    check(`${label}: a header-only file stays on the landing page and says so ("${headerOnly.error}")`,
+      headerOnly.landing && !headerOnly.dashboard && /No rows could be loaded from header_only\.csv/.test(headerOnly.error) && headerOnly.receipt === '' && headerOnly.donut === '', JSON.stringify(headerOnly));
+
+    // Every row quarantined: still no dashboard, and the rows are shown with their reasons.
+    await page.evaluate(chooseFiles([['all_bad.csv', `${HEADER}2026-02-31,X,-5\n2026-13-01,Y,-6\n`]]));
+    await page.waitFor(`!document.querySelector('#landingRun').hidden`, `${label}: the receipt for the all-quarantined file`);
+    const allBad = await page.evaluate(PAGE_STATE);
+    check(`${label}: a file whose rows were all quarantined shows them on the landing page (${allBad.quarantined} rows listed)`,
+      allBad.landing && !allBad.dashboard && /all 2 rows/.test(allBad.error) && allBad.quarantined === 2 && /2026-02-31,X,-5/.test(allBad.receipt), JSON.stringify(allBad));
+
+    // A good file and a bad one: the dashboard opens and names the file that failed. The earlier
+    // files that loaded nothing are not part of this ledger.
+    const good = `${HEADER}2026-03-01,"=HYPERLINK(""http://x"")",-12.5\n2026-03-02,+PLUS SHOP,-3\n2026-03-05,SALARY ACME,2650\n2026-03-06,LIDL,-20.1\n`;
+    await page.evaluate(chooseFiles([['good.csv', good], ['unmappable.csv', 'foo,bar,baz\n1,2,3\n']]));
+    await page.waitFor(`!document.querySelector('#dashboard').hidden && document.querySelectorAll('#txTable tr').length > 1`, `${label}: the dashboard`);
+    const mixed = await page.evaluate(PAGE_STATE);
+    const files = await page.evaluate(`[...document.querySelectorAll('#period .run-file-name')].map(n => n.textContent)`);
+    check(`${label}: a failed file is named in the notice, the rest loads (${mixed.loaded} rows from ${files.join(', ')})`,
+      mixed.dashboard && !mixed.landing && mixed.error === '' && /^unmappable\.csv was not imported/.test(mixed.notice) && int(mixed.loaded) === 4 && files.join() === 'good.csv,unmappable.csv', JSON.stringify({ mixed, files }));
+
+    // A valid file that happens to share the failed file's name is not reported as failed.
+    await page.evaluate(chooseFiles([['unmappable.csv', `${HEADER}2026-03-07,MERCADONA,-42.10\n`]]));
+    await page.waitFor(`document.querySelector('#period .run-identity [data-k="loaded"]')?.textContent === '5'`, `${label}: the fifth row`);
+    const reused = await page.evaluate(PAGE_STATE);
+    check(`${label}: a good file named like an earlier failed one loads without a "was not imported" notice`, reused.notice === '' && int(reused.loaded) === 5, JSON.stringify(reused));
+
+    // Export: every row, formula-looking text neutralised, amounts with two decimals.
+    await page.evaluate(`(() => {
+      window.__csv = null;
+      URL.createObjectURL = blob => { blob.text().then(t => { window.__csv = t; }); return 'blob:captured'; };
+      URL.revokeObjectURL = () => {};
+      HTMLAnchorElement.prototype.click = function () {};   // no real download in the test browser
+      document.querySelector('#exportBtn').click();
+    })()`);
+    const csv = await page.waitFor(`window.__csv`, `${label}: the exported CSV`);
+    const lines = csv.split('\n');
+    check(`${label}: the export has every row, guards formulas and writes two decimals`,
+      lines.length === 6 && lines[1] === `2026-03-01,"'=HYPERLINK(""http://x"")",Hyperlink Http,Other,-12.50` && lines[2].startsWith(`2026-03-02,'+PLUS SHOP,`)
+        && lines.slice(1).every(l => /,-?\d+\.\d\d$/.test(l)), csv);
+
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkUnitTests(cdp, origin) {
   const label = 'tests/index.html';
   const page = await openPage(cdp, `${origin}${PREFIX}tests/index.html`, origin);
@@ -385,6 +485,7 @@ try {
     ['rowsRead', 'loaded', 'duplicates', 'quarantined'].every(k => truth.totals[k] === truth.expected[k]));
   await checkDemo(cdp, origin, 'demo', 'worker', truth);
   await checkDemo(cdp, origin, 'demo&engine=sync', 'in-process', truth);
+  await checkEdgeCases(cdp, origin);
   await checkUnitTests(cdp, origin);
 } catch (err) {
   crashed = err;

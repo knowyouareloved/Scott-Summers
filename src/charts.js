@@ -16,22 +16,65 @@ function niceMax(v) {
   return [1, 2, 2.5, 5, 10].map(m => m * exp).find(m => m >= v);
 }
 
-/** Stacked monthly bars. */
-export function stackedBars({ months, series, colors, fmt, labelFor }) {
-  const W = 720, H = 300, pad = { l: 56, r: 12, t: 12, b: 32 };
+/** What a chart says when there is nothing to draw (never an SVG with an invented scale). */
+function emptyState(message) {
+  const p = document.createElement('p');
+  p.className = 'empty chart-empty';
+  p.textContent = message;
+  return p;
+}
+
+// Month steps a thinned axis may use. All but 4 divide a year, so January keeps its label.
+const LABEL_STEPS = [1, 2, 3, 4, 6, 12, 24, 60, 120];
+
+/**
+ * The label under each monthly bar ('' = none), thinned to what fits.
+ *   slot      width of one bar's slot, in the same units as the font size
+ *   minGap    room one label needs (default: 26 for "Sep", 32 once years are shown)
+ * Up to 12 months read "Jan Feb Mar"; longer histories print the year on each January
+ * and on the first bar, and keep every 2nd, 3rd, 6th... calendar month in between.
+ */
+export function barLabels(months, { slot = Infinity, labelFor = m => m, minGap } = {}) {
+  const n = months.length;
+  const years = n > 12;
+  const need = minGap ?? (years ? 32 : 26);
+  const step = LABEL_STEPS.find(s => s * slot >= need) ?? LABEL_STEPS.at(-1);
+  const index = m => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1;
+  const out = months.map(m => {
+    if (index(m) % step !== 0) return '';
+    return years && m.endsWith('-01') ? m.slice(0, 4) : String(labelFor(m)).slice(0, 3);
+  });
+  if (years) {
+    // The first bar says which year the axis starts in, when the next label leaves it room.
+    const next = out.findIndex((label, i) => i > 0 && label);
+    if (next < 0 || next * slot >= need) out[0] = months[0].slice(0, 4);
+  }
+  return out;
+}
+
+/** Stacked monthly bars. `width` is the viewBox width: a narrower box keeps the text readable on a phone. */
+export function stackedBars({ months, series, colors, fmt, labelFor, width = 720 }) {
+  if (!months?.length) return emptyState('No months to chart yet.');
+  const W = width, H = 300, pad = { l: 56, r: 12, t: 12, b: 32 };
+  // In the narrow box the stylesheet sets the axis text about 15% larger.
+  const textScale = W < 720 ? 1.15 : 1;
   const cats = Object.keys(series).sort((a, b) => series[b].reduce((x, y) => x + y) - series[a].reduce((x, y) => x + y));
   const totals = months.map((_, i) => cats.reduce((a, c) => a + series[c][i], 0));
   const max = niceMax(Math.max(...totals));
+  // The left margin grows when the longest axis label ("€50,000") would not fit in it.
+  const ticks = [0, 1, 2, 3, 4].map(i => fmt((max / 4) * i, { maximumFractionDigits: 0 }));
+  pad.l = Math.max(pad.l, Math.ceil(Math.max(...ticks.map(t => t.length)) * 6.2 * textScale) + 12);
   const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
   const bw = iw / months.length;
   const y = v => pad.t + ih - (v / max) * ih;
 
-  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': 'Monthly spending by category' });
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart bars', role: 'img', 'aria-label': 'Monthly spending by category' });
   for (let i = 0; i <= 4; i++) {
     const v = (max / 4) * i;
     svg.append(el('line', { x1: pad.l, x2: W - pad.r, y1: y(v), y2: y(v), class: 'gridline' }));
-    svg.append(text(pad.l - 8, y(v) + 4, fmt(v, { maximumFractionDigits: 0 }), { class: 'axis', 'text-anchor': 'end' }));
+    svg.append(text(pad.l - 8, y(v) + 4, ticks[i], { class: 'axis', 'text-anchor': 'end' }));
   }
+  const labels = barLabels(months, { slot: bw / textScale, labelFor });   // larger text needs that much more room
   months.forEach((m, i) => {
     let acc = 0;
     const x = pad.l + i * bw + bw * 0.18;
@@ -46,7 +89,7 @@ export function stackedBars({ months, series, colors, fmt, labelFor }) {
       acc += v;
     }
     svg.append(g);
-    svg.append(text(x + bw * 0.32, H - pad.b + 18, labelFor(m).slice(0, 3), { class: 'axis', 'text-anchor': 'middle' }));
+    if (labels[i]) svg.append(text(x + bw * 0.32, H - pad.b + 18, labels[i], { class: 'axis', 'text-anchor': 'middle' }));
   });
   return svg;
 }
@@ -54,7 +97,8 @@ export function stackedBars({ months, series, colors, fmt, labelFor }) {
 /** Donut chart of category totals. */
 export function donut({ entries, colors, fmt, centerLabel }) {
   const S = 220, r = 88, inner = 58, cx = S / 2, cy = S / 2;
-  const total = entries.reduce((a, [, v]) => a + v, 0) || 1;
+  const sum = entries.reduce((a, [, v]) => a + v, 0);
+  const total = sum || 1;                          // divisor only: the centre prints the real sum
   const svg = el('svg', { viewBox: `0 0 ${S} ${S}`, class: 'chart donut', role: 'img', 'aria-label': 'Spending by category' });
   let angle = -Math.PI / 2;
   const pt = (rad, a) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
@@ -69,13 +113,15 @@ export function donut({ entries, colors, fmt, centerLabel }) {
     }));
     angle += sweep;
   }
-  svg.append(text(cx, cy - 4, fmt(total, { maximumFractionDigits: 0 }), { class: 'donut-total', 'text-anchor': 'middle' }));
+  svg.append(text(cx, cy - 4, fmt(sum, { maximumFractionDigits: 0 }), { class: 'donut-total', 'text-anchor': 'middle' }));
   svg.append(text(cx, cy + 16, centerLabel, { class: 'axis', 'text-anchor': 'middle' }));
   return svg;
 }
 
 /** GitHub-style calendar heatmap of daily spend. */
 export function calendarHeatmap({ daily, from, to, fmt }) {
+  const isDay = d => typeof d === 'string' && !Number.isNaN(Date.parse(d + 'T00:00:00Z'));
+  if (!isDay(from) || !isDay(to) || to < from) return emptyState('No days to show yet.');
   const cell = 12, gap = 3, step = cell + gap;
   const DAY = 86_400_000;
   const start = new Date(from + 'T00:00:00Z');

@@ -70,7 +70,8 @@
 .run-files .run-zero { color: var(--muted); }
 .run-files .run-warn { font-weight: 600; }
 .run-file-name { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
-.run-file-fmt { display: none; color: var(--muted); font-size: 12px; }
+.run-files tr.run-under { display: none; }   /* the detected format as a row of its own: narrow screens only */
+.run-files tbody tr.has-under:nth-last-child(2) > * { border-bottom: 0; }
 .run-files .run-fmt { color: var(--muted); font-size: 12.5px; padding-left: 20px; }
 .run-files .run-file-error { color: var(--bad); }
 .run-files tr.is-unbalanced .run-num { color: var(--bad); }
@@ -131,7 +132,9 @@
   .run-files th:first-child .run-long, .run-files th:nth-child(3) .run-long { display: inline; }   /* "File", "Loaded" have no short form */
   .run-files th, .run-files td { padding: 6px 5px; }
   .run-files .run-fmt { display: none; }
-  .run-file-fmt { display: block; }
+  .run-files tr.run-under { display: table-row; }
+  .run-files tr.has-under > * { border-bottom: 0; padding-bottom: 0; }
+  .run-files .run-fmt-under { padding-top: 1px; padding-left: 0; color: var(--muted); font-size: 12px; }
   .run-term b { font-size: 18px; }
   /* quarantine rows stack: where + why on one line, the raw text under them */
   .run-qtable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -204,6 +207,8 @@
 
 .range { margin: 0; }
 .range-stage { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); column-gap: 8px; }
+/* "Dec ’25" needs more room than "Dec" */
+.range.has-years .range-stage { grid-template-columns: 3.4em minmax(0, 1fr); }
 .range-months { grid-column: 1; grid-row: 1; position: relative; list-style: none; margin: 0; padding: 0; }
 .range-month { position: absolute; right: 0; line-height: 1; transform: translateY(-60%); }
 .range-label {

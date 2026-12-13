@@ -4,7 +4,9 @@
 import { test, eq, ok, close } from './harness.js';
 import { stripModel, fmtMs, fmtBytes, describeFormat, quarantineCSV } from '../src/ui/strip.js';
 import { traceSummary, moreLabel, rowSource } from '../src/ui/trace.js';
-import { ridgePaths, smoothDaily, daysInMonth, ridgeFacts, rangeCaption, labelStep } from '../src/ui/range.js';
+import { ridgePaths, smoothDaily, daysInMonth, ridgeFacts, rangeCaption, labelStep, rangeLabel, rangeMove } from '../src/ui/range.js';
+import { barLabels } from '../src/charts.js';
+import { guardFormula, csvCell, ledgerCSV, receiptsOfCall, failedNotice, emptyImportMessage, hasRows, withQuarantine } from '../src/ui/helpers.js';
 import { createEngine } from '../src/engine/engine.js';
 import { generateDemoFiles, DEMO_EXPECTED } from '../src/demo.js';
 
@@ -121,6 +123,14 @@ test('trace: paging label and row source', () => {
   eq([rowSource({ file: 'card.csv', line: 212 }), rowSource({ file: 'card.csv' }), rowSource(null)], ['card.csv:212', '', '']);
 });
 
+test('trace: a day with no rows and a value of zero gets no tick and no sum sentence', () => {
+  const empty = traceSummary({ total: 0, sum: 0, rowsScanned: 1 }, 0, { fmtMoney: money, fmtCount, totalRows: 221 });
+  eq([empty.check.kind, empty.check.text, empty.line], ['info', '', '0 rows · scanned 1 of 221']);
+  // No rows but a value that is not zero is still a mismatch, and a note is still shown.
+  eq(traceSummary({ total: 0, sum: 0, rowsScanned: 1 }, 12.5, { fmtMoney: money }).check.kind, 'mismatch');
+  eq(traceSummary({ total: 0, sum: 0, rowsScanned: 1 }, 0, { fmtMoney: money, note: 'A formula.' }).check.kind, 'note');
+});
+
 // ---- the Range ----
 const footersOf = () => demoRun().results.footers;
 test('range: smoothing spreads a day over its neighbours and never creates or loses spend', () => {
@@ -167,4 +177,111 @@ test('range: tooltip facts and the caption come straight from the footer', () =>
   ok(ridgeFacts({ month: '2026-04', rows: 0, spend: 0, daily: [] }, { fmt: money }).text.endsWith('no spending'), 'empty month');
   eq([rangeCaption(12), rangeCaption(1)], ['drawn from 12 monthly footers · 0 rows read', 'drawn from 1 monthly footer · 0 rows read']);
   eq([labelStep(6), labelStep(14), labelStep(0)], [3, 1, 1]);
+});
+
+test('range: labels carry the year once more than 12 months are shown', () => {
+  const labelFor = m => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(m.slice(5)) - 1];
+  eq([rangeLabel('2025-12', { labelFor, count: 12 }), rangeLabel('2025-12', { labelFor, count: 13 }), rangeLabel('2017-01', { labelFor, count: 120 })], ['Dec', 'Dec ’25', 'Jan ’17']);
+  // 120 months: whichever ridges are visible, no two labels read the same.
+  const months = Array.from({ length: 120 }, (_, i) => `${2016 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`);
+  const labels = months.map(m => rangeLabel(m, { labelFor, count: months.length }));
+  eq(new Set(labels).size, 120);
+});
+
+test('range: arrow keys move the one tab stop, and stop at both ends', () => {
+  eq([rangeMove(5, 'ArrowUp', 12), rangeMove(5, 'ArrowLeft', 12), rangeMove(5, 'ArrowDown', 12), rangeMove(5, 'ArrowRight', 12)], [4, 4, 6, 6]);
+  eq([rangeMove(5, 'Home', 12), rangeMove(5, 'End', 12)], [0, 11]);
+  eq([rangeMove(0, 'ArrowUp', 12), rangeMove(11, 'ArrowDown', 12), rangeMove(5, 'Enter', 12), rangeMove(5, ' ', 12)], [null, null, null, null]);
+});
+
+// ---- monthly bars ----
+const monthsFrom = (year, month, n) => Array.from({ length: n }, (_, i) => {
+  const k = year * 12 + month - 1 + i;
+  return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`;
+});
+const shortMonth = m => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m.slice(5)) - 1];
+
+test('bars: up to a year of months keeps every three-letter label when there is room', () => {
+  eq(barLabels(monthsFrom(2025, 10, 12), { slot: 54, labelFor: shortMonth }).join(' '), 'Oct Nov Dec Jan Feb Mar Apr May Jun Jul Aug Sep');
+  eq(barLabels(['2026-03'], { slot: 652, labelFor: () => 'March' }), ['Mar']);
+  eq(barLabels([], { slot: 10 }), []);
+  // Too narrow for all twelve: every other calendar month, never overlapping.
+  eq(barLabels(monthsFrom(2025, 10, 12), { slot: 24, labelFor: shortMonth }).filter(Boolean).join(' '), 'Nov Jan Mar May Jul Sep');
+});
+
+test('bars: long histories are thinned to what fits and say which year', () => {
+  for (const [n, slot] of [[13, 50], [30, 21], [120, 5.4], [120, 2.4], [300, 2.2]]) {
+    const months = monthsFrom(2016, 3, n);
+    const labels = barLabels(months, { slot, labelFor: shortMonth });
+    eq(labels.length, n);
+    const shown = labels.flatMap((l, i) => (l ? [i] : []));
+    for (let k = 1; k < shown.length; k++) ok((shown[k] - shown[k - 1]) * slot >= 32, `${n} months, slot ${slot}: labels ${shown[k - 1]} and ${shown[k]} overlap`);
+    ok(shown.length >= 2, `${n} months: at least two labels`);
+    ok(labels.some(l => /^\d{4}$/.test(l)), `${n} months: a year is printed`);
+    for (const i of shown) if (months[i].endsWith('-01')) eq(labels[i], months[i].slice(0, 4), 'January carries the year;');
+  }
+  const ten = barLabels(monthsFrom(2016, 1, 120), { slot: 5.4, labelFor: shortMonth }).filter(Boolean);
+  eq(ten.slice(0, 4), ['2016', 'Jul', '2017', 'Jul']);
+  eq(barLabels(monthsFrom(2024, 3, 14), { slot: 46, labelFor: shortMonth }).slice(0, 2), ['2024', 'Apr'], 'the first bar says the year;');
+});
+
+// ---- page helpers: CSV downloads ----
+test('csv: text that a spreadsheet would run as a formula is neutralised, amounts are not', () => {
+  eq(['=1+1', '+SHOP', '-DASH', '@handle', 'LIDL', '', null, ' =x', 42].map(guardFormula), ["'=1+1", "'+SHOP", "'-DASH", "'@handle", 'LIDL', '', '', ' =x', '42']);
+  eq([csvCell('a,b'), csvCell('say "hi"'), csvCell('two\nlines'), csvCell('plain')], ['"a,b"', '"say ""hi"""', '"two\nlines"', 'plain']);
+  const csv = ledgerCSV([
+    { date: '2026-03-01', description: '=HYPERLINK("http://x")', merchant: '@m', category: 'Other', amount: -12.5 },
+    { date: '2026-03-05', description: 'SALARY, ACME', merchant: 'Acme', category: 'Income', amount: 2650 },
+    { date: '2026-03-06', description: '-REFUND', merchant: 'x', category: 'Other', amount: -0.1 - 0.2 },
+  ], ['date', 'description', 'merchant', 'category', 'amount']);
+  eq(csv.split('\n'), [
+    'date,description,merchant,category,amount',
+    `2026-03-01,"'=HYPERLINK(""http://x"")",'@m,Other,-12.50`,
+    '2026-03-05,"SALARY, ACME",Acme,Income,2650.00',
+    "2026-03-06,'-REFUND,x,Other,-0.30",
+  ]);
+  eq(ledgerCSV([], ['a', 'amount']), 'a,amount');
+  eq(ledgerCSV([{ a: 'x', amount: null }, { a: 'y', amount: 'abc' }], ['a', 'amount']), 'a,amount\nx,\ny,');
+});
+
+// ---- page helpers: import messages ----
+const receipt = (name, rowsRead, loaded, quarantined, error) => ({ name, rowsRead, loaded, duplicates: 0, quarantined, ...(error ? { error } : {}) });
+test('import: "was not imported" looks only at the receipts this call added', () => {
+  const run = { files: [receipt('a.csv', 5, 5, 0), receipt('unmappable.csv', 0, 0, 0, 'Could not find a date column.'), receipt('c.csv', 3, 3, 0), receipt('unmappable.csv', 1, 1, 0)] };
+  eq(receiptsOfCall(run, 1).map(f => f.name), ['unmappable.csv']);
+  eq(failedNotice(run, 1), '', 'a good file is not blamed for an earlier file of the same name;');
+  eq(failedNotice(run, 3), 'unmappable.csv was not imported: Could not find a date column.');
+  eq([failedNotice(run, 0), failedNotice(undefined, 2), receiptsOfCall({}, 2)], ['', '', []]);
+});
+
+test('import: an empty ledger is recognised, and the message says why without inventing numbers', () => {
+  eq([hasRows({ ledger: { rows: 0 } }), hasRows({ ledger: { rows: 3 } }), hasRows({}), hasRows(null)], [false, true, false, false]);
+  const headerOnly = { files: [receipt('header_only.csv', 0, 0, 0)], ledger: { rows: 0 } };
+  eq(emptyImportMessage(headerOnly, 1, fmtCount), 'No rows could be loaded from header_only.csv: the file has a header row but no transactions under it.');
+  const allBad = { files: [receipt('all_bad.csv', 2, 0, 2)], ledger: { rows: 0 } };
+  eq(emptyImportMessage(allBad, 1, fmtCount), 'No rows could be loaded from all_bad.csv: all 2 rows that were read were set aside. They are listed below with the reason.');
+  const one = { files: [receipt('one.csv', 1, 0, 1)] };
+  ok(emptyImportMessage(one, 1, fmtCount).includes('the 1 row that was read was set aside. It is listed below'), emptyImportMessage(one, 1, fmtCount));
+  const mixed = { files: [receipt('h.csv', 0, 0, 0), receipt('bad.txt', 0, 0, 0, 'no date column')] };
+  eq(emptyImportMessage(mixed, 2, fmtCount), 'No rows could be loaded from h.csv: the file has a header row but no transactions under it. bad.txt was not imported: no date column');
+  ok(!/\d/.test(emptyImportMessage({ files: [] }, 0)), 'no numbers when there is nothing to count');
+});
+
+test('import: "show all" quarantined rows are kept while the quarantine total is unchanged', () => {
+  const run = { quarantine: { total: 154, byReason: { bad_date: 154 }, sample: Array(100).fill({ line: 1 }) } };
+  const all = { total: 154, rows: Array(154).fill({ line: 1 }) };
+  const merged = withQuarantine(run, all);
+  eq([merged.quarantine.sample.length, merged.quarantine.total, run.quarantine.sample.length], [154, 154, 100]);
+  eq(merged.quarantine.byReason, run.quarantine.byReason);
+  eq(withQuarantine({ quarantine: { total: 156, sample: [] } }, all).quarantine.sample.length, 0, 'two more rows were quarantined, so the old list is dropped;');
+  eq([withQuarantine(run, null), withQuarantine(null, all), withQuarantine({}, all)], [run, null, {}]);
+});
+
+test('csv: the rejected-rows download guards formula-looking cells too', () => {
+  const csv = quarantineCSV([{ fileName: 'a.csv', line: 7, reason: 'bad_amount', detail: '"=1+1" is not a number', raw: '=HYPERLINK("http://x"),-5,@x' }, { fileName: '+b.csv', line: 2, reason: 'bad_date', detail: '-', raw: '2026-01-01,x' }]);
+  eq(csv.split('\n'), [
+    'file,line,reason,detail,raw',
+    `"a.csv","7","bad_amount","""=1+1"" is not a number","'=HYPERLINK(""http://x""),-5,@x"`,
+    `"'+b.csv","2","bad_date","'-","2026-01-01,x"`,
+  ]);
 });

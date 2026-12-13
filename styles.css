@@ -6,9 +6,10 @@
   --muted: #646b78;
   --border: #e3e6ee;
   --accent: #5b6cf0;
+  --accent-text: #4f60e6; /* small link text and the primary button: 4.7:1 on --bg, white on it 5.1:1 (--accent: 4.1 and 4.3) */
   --accent-ink: #ffffff;
   --good: #1f7a54; /* text on --bg: 4.9:1 (was #2f9e6e, 3.2:1) */
-  --bad: #d64545;
+  --bad: #bf3030; /* small text: 5.3:1 on --bg, 5.7:1 on white, 4.5:1 on its own 15% tint (was #d64545, 4.1:1) */
   --heat-0: #ebedf2; --heat-1: #c9d0fb; --heat-2: #9aa6f6; --heat-3: #6f7ef2; --heat-4: #4453d6; --heat-5: #2a338f;
   --shadow: 0 1px 2px rgba(20, 24, 40, .04), 0 4px 16px rgba(20, 24, 40, .05);
   --radius: 14px;
@@ -17,8 +18,9 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1116; --surface: #171a22; --surface-2: #1f232d; --text: #e9ecf2; --muted: #9098a8;
-    --border: #2a2f3b; --accent: #7d8bff; --accent-ink: #0f1116;
+    --border: #2a2f3b; --accent: #7d8bff; --accent-text: #7d8bff; --accent-ink: #0f1116;
     --good: #2f9e6e;
+    --bad: #ef6b6b; /* 6.3:1 on --bg, 5.8:1 on --surface (the light-theme red was 4.0:1 here) */
     --heat-0: #1f232d; --heat-1: #2b3266; --heat-2: #3c48a3; --heat-3: #5664d8; --heat-4: #7d8bff; --heat-5: #b7bfff;
     --shadow: none;
     color-scheme: dark;
@@ -32,7 +34,7 @@ body {
   font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-variant-numeric: tabular-nums;
 }
-a { color: var(--accent); }
+a { color: var(--accent-text); }
 [hidden] { display: none !important; }
 
 .topbar {
@@ -54,7 +56,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
   border: 1px solid transparent; transition: transform .1s, background .15s;
 }
 .btn:active { transform: translateY(1px); }
-.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.primary { background: var(--accent-text); color: var(--accent-ink); }
 .btn.primary:hover { filter: brightness(1.08); }
 .btn.ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
 .btn.ghost:hover { background: var(--surface-2); }
@@ -81,6 +83,15 @@ h1 em { font-style: normal; color: var(--accent); }
 .or { display: flex; align-items: center; gap: 12px; color: var(--muted); margin: 18px 0; font-size: 13px; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .error { color: var(--bad); font-weight: 500; white-space: pre-line; }
+/* every message can be put away */
+.msg-close { all: unset; cursor: pointer; margin-left: 4px; padding: 0 7px; border-radius: 6px; color: var(--muted); font-size: 13px; }
+.msg-close:hover { background: var(--surface-2); color: var(--text); }
+.msg-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* an import that loaded nothing shows its receipt here, under the message */
+.landing-run { text-align: left; margin-top: 16px; }
+.landing-run .run-receipt { margin-top: 0; }
+/* while an import runs, the ways to start another one are switched off */
+.dropzone[aria-disabled="true"], .btn[aria-disabled="true"] { opacity: .6; pointer-events: none; }
 .features { list-style: none; padding: 0; margin: 48px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; text-align: left; }
 .features li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 4px; }
 .features span { color: var(--muted); font-size: 14px; }
@@ -99,7 +110,7 @@ h1 em { font-style: normal; color: var(--accent); }
 .grid.two:first-of-type { grid-template-columns: 2fr 1fr; }
 @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, 1fr); } .grid.two, .grid.two:first-of-type { grid-template-columns: 1fr; } }
 
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; min-width: 0; }
+.card { scroll-margin-top: 84px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; min-width: 0; }
 .grid .card { margin-bottom: 0; }
 .card > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .card h2 { font-size: 16px; margin: 0; }
@@ -111,6 +122,7 @@ h1 em { font-style: normal; color: var(--accent); }
 .chart .gridline { stroke: var(--border); stroke-width: 1; }
 .chart .axis { fill: var(--muted); font-size: 11px; }
 .chart .axis.small { font-size: 9px; }
+.chart-empty { margin: 0; }
 .chart [data-tip] { transition: opacity .15s; }
 .chart.dim [data-cat]:not(.hl) { opacity: .25; }
 .donut { max-width: 260px; }
@@ -169,6 +181,21 @@ h1 em { font-style: normal; color: var(--accent); }
   .topbar-actions .btn { padding: 6px 10px; font-size: 14px; }
   .barlist li { grid-template-columns: 90px 1fr auto; }
   .table .desc { max-width: 160px; }
+  .card { scroll-margin-top: 110px; }   /* the top bar is two rows high here */
+  /* The monthly chart is drawn in a 400-unit box on a phone (see app.js); with this its text renders at about 10px. */
+  .chart.bars .axis { font-size: 12.5px; }
+  /* Transactions stack: description and amount on one line, date and category under them,
+     so the amount is on screen without scrolling sideways. */
+  #txTable { display: block; }
+  #txTable tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  #txTable tr:last-child { border-bottom: 0; }
+  #txTable tr:first-child:not(:only-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0; }
+  #txTable td { display: block; padding: 0; border: 0; min-width: 0; }
+  #txTable td.desc { grid-column: 1; grid-row: 1; max-width: none; }
+  #txTable td.num { grid-column: 2; grid-row: 1; font-weight: 600; }
+  #txTable td.nowrap { grid-column: 1; grid-row: 2; color: var(--muted); font-size: 13px; }
+  #txTable td:nth-child(3) { grid-column: 2; grid-row: 2; text-align: right; }
+  #txTable td.empty { grid-column: 1 / -1; padding: 12px 0; }
 }
 
 /* touch screens: 16px fields stop iOS zooming in on focus; thumb-sized legend chips */
@@ -183,6 +210,8 @@ h1 em { font-style: normal; color: var(--accent); }
 html.busy, html.busy * { cursor: progress; }
 /* Files dragged over an open dashboard are added to the ledger. */
 html.dropping .dashboard { outline: 2px dashed var(--accent); outline-offset: 6px; border-radius: var(--radius); }
+/* On the landing page a drop anywhere lands in the dropzone. */
+html.dropping .dropzone { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
 .notice { margin: 0 0 12px; }
 
 /* Numbers that open the rows behind them. KPI values are real buttons; chart marks and table

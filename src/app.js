@@ -1,15 +1,15 @@
 // The page. It owns the DOM and nothing else: every number it shows comes from the engine
 // (src/engine/, reached through src/client.js, normally in a worker), and every number that
 // is a sum of rows can open the rows behind it.
-import { toCSV } from './csv.js';
 import { CATEGORIES, CATEGORY_NAMES, merchantLabel } from './categorize.js';
 import { fmtMoney, setCurrency, monthName } from './analyze.js';
 import { stackedBars, donut, calendarHeatmap, barList } from './charts.js';
 import { generateDemoFiles } from './demo.js';
 import { createClient } from './client.js';
-import { renderStrip } from './ui/strip.js';
+import { renderStrip, resetStrip } from './ui/strip.js';
 import { openTrace } from './ui/trace.js';
 import { rangeChart } from './ui/range.js';
+import { ledgerCSV, failedNotice, emptyImportMessage, hasRows, withQuarantine } from './ui/helpers.js';
 
 const $ = sel => document.querySelector(sel);
 const COLORS = Object.fromEntries(Object.entries(CATEGORIES).map(([k, v]) => [k, v.color]));
@@ -17,6 +17,9 @@ const PAGE = 50;
 const params = new URLSearchParams(location.search);
 const fmtCount = n => Number(n).toLocaleString();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+// Under 600px the monthly chart is drawn in a narrower box, so its text is not scaled down to 5px.
+const narrow = matchMedia('(max-width: 600px)');
+const html = document.documentElement;
 
 // Browser storage is a convenience only; the app works without it.
 const store = {
@@ -32,11 +35,14 @@ const state = {
   results: null,    // every aggregate the dashboard draws
   overrides: store.get('spendscape.overrides', {}),
   table: { rows: [], total: 0 },   // the pages of the transactions table fetched so far
+  busy: false,      // an import is running: a second one may not start
+  emptyRun: null,   // the run of an import that loaded no rows; its receipt is on the landing page
+  quarantineAll: null,   // { total, rows } once "Show all" was asked for; see withQuarantine
 };
 
 // Replies are async, so each one is numbered. A state reply older than the one on screen is
 // dropped; a table reply is dropped unless it answers the latest question.
-let issued = 0, applied = 0, tableSeq = 0, epoch = 0;
+let issued = 0, applied = 0, tableSeq = 0, epoch = 0, loadSeq = 0;
 
 // ---------- Loading ----------
 
@@ -46,15 +52,20 @@ setCurrency($('#currency').value);
 client.setCurrency($('#currency').value).catch(() => {});
 client.setOverrides(state.overrides).catch(() => {});
 
-/** Wait for an engine call that returns { run, results } and draw it unless something newer is on screen. */
+/**
+ * Wait for an engine call that returns { run, results } and draw it unless something newer is
+ * on screen. A reply with an empty ledger is handed back undrawn: there is no dashboard of nothing.
+ */
 async function apply(promise) {
   const seq = ++issued, era = epoch;
   const next = await promise;
   if (era !== epoch || seq < applied) return null;
   applied = seq;
+  if (!hasRows(next.run)) return next;
   state.run = next.run;
   state.results = next.results;
-  document.documentElement.dataset.engine = client.mode;
+  html.dataset.engine = client.mode;
+  showNotice('');   // a notice describes the action before this one; this one worked
   render();
   return next;
 }
@@ -62,63 +73,120 @@ async function apply(promise) {
 /** Import one or more files. On an open dashboard this adds to the ledger. */
 async function load(files) {
   const list = [...(files ?? [])];
-  if (!list.length) return;
+  if (!list.length || state.busy) return;
   const onDashboard = !$('#dashboard').hidden;
+  const focusWasOnLanding = $('#landing').contains(document.activeElement);
+  const mine = ++loadSeq;
   setBusy(true);
+  // An import that loaded nothing left its files in the engine; the next try starts clean.
+  if (state.emptyRun) { state.emptyRun = null; client.reset().catch(() => {}); }
   let next;
   try {
     next = await apply(client.ingest(list));
   } catch (err) {
-    showError(err?.message || 'Could not read that file.');
+    if (mine === loadSeq) showError(err?.message || 'Could not read that file.');
     return;
   } finally {
-    setBusy(false);
+    if (mine === loadSeq) setBusy(false);   // "New file" in the meantime already cleared it
   }
   if (!next) return;
-  $('#error').hidden = true;
+  if (!hasRows(next.run)) return showNothingLoaded(next.run, list.length);
+  showLandingError('');
   $('#landing').hidden = true;
   $('#dashboard').hidden = false;
   $('#dashActions').hidden = false;
   // Some files loaded and some did not: the dashboard shows what loaded, and says what did not.
-  const failed = next.run.files.filter(f => f.error && list.some(l => l.name === f.name));
-  showNotice(failed.map(f => `${f.name} was not imported: ${f.error}`).join(' '));
+  // Only the receipts this call added are looked at, not earlier files of the same name.
+  showNotice(failedNotice(next.run, list.length));
   if (!onDashboard) window.scrollTo({ top: 0 });
+  // The control that had focus is now hidden; the run strip is where the import is described.
+  if (focusWasOnLanding) $('#period summary')?.focus({ preventScroll: true });
+}
+
+/** Nothing could be loaded: say so on the landing page, with the quarantined rows if there are any. */
+function showNothingLoaded(run, fileCount) {
+  state.run = state.results = null;
+  state.table = { rows: [], total: 0 };
+  state.quarantineAll = null;
+  state.emptyRun = run;
+  showNotice('');
+  $('#dashboard').hidden = true;
+  $('#dashActions').hidden = true;
+  $('#landing').hidden = false;
+  delete html.dataset.engine;
+  showLandingError(emptyImportMessage(run, fileCount, fmtCount));
+  renderLandingRun();
+  if (!$('#landing').contains(document.activeElement)) dz.focus({ preventScroll: true });
+}
+
+/** The receipt of an import that loaded nothing: the same receipt the dashboard has, without the ledger facts. */
+function renderLandingRun() {
+  const box = $('#landingRun');
+  const run = state.emptyRun;
+  if (!run?.quarantine?.total) { box.hidden = true; box.replaceChildren(); return; }
+  const strip = renderStrip(withQuarantine(run, state.quarantineAll), { fmtCount, mode: client.mode, onShowQuarantine: showAllQuarantined });
+  const receipt = strip.querySelector('.run-receipt');
+  receipt?.querySelector('.run-ledger')?.remove();
+  box.replaceChildren(receipt ?? strip);
+  box.hidden = false;
+}
+
+/** A message with a small button to put it away. `after` runs when it is dismissed. */
+function setMessage(node, msg, after) {
+  node.hidden = !msg;
+  if (!msg) return node.replaceChildren();
+  const text = document.createElement('span');
+  text.className = 'msg-text';
+  text.textContent = msg;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'msg-close';
+  close.textContent = '✕';
+  close.setAttribute('aria-label', 'Dismiss this message');
+  close.title = 'Dismiss';
+  close.addEventListener('click', () => { setMessage(node, ''); after?.(); });
+  node.replaceChildren(text, ' ', close);
 }
 
 function showError(msg) {
   // The landing page has its own error line; on the dashboard the notice above the cards is used.
   if (!$('#dashboard').hidden) return showNotice(msg);
-  const e = $('#error');
-  e.textContent = msg;
-  e.hidden = false;
+  showLandingError(msg);
+}
+function showLandingError(msg) {
+  setMessage($('#error'), msg, () => { state.quarantineAll = null; $('#landingRun').hidden = true; dz.focus(); });
+  if (!msg || !state.emptyRun) { $('#landingRun').hidden = true; $('#landingRun').replaceChildren(); }
 }
 function showNotice(msg) {
-  const n = $('#notice');
-  n.textContent = msg;
-  n.hidden = !msg;
+  setMessage($('#notice'), msg, () => $('#addBtn').focus());
 }
+/** While an import runs, nothing on the page starts a second one (a double click imported twice). */
 function setBusy(on) {
-  document.documentElement.classList.toggle('busy', on);
-  $('#dropzone').setAttribute('aria-busy', String(on));
+  state.busy = on;
+  html.classList.toggle('busy', on);
+  dz.setAttribute('aria-busy', String(on));
+  for (const node of [dz, $('#sampleBtn')]) on ? node.setAttribute('aria-disabled', 'true') : node.removeAttribute('aria-disabled');
+  $('#fileInput').disabled = on;
 }
 
 const dz = $('#dropzone');
 const hasFiles = e => [...(e.dataTransfer?.types ?? [])].includes('Files');
 $('#fileInput').addEventListener('change', e => { load(e.target.files); e.target.value = ''; });
-dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileInput').click(); } });
-['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
-['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
-dz.addEventListener('drop', e => load(e.dataTransfer.files));
-// With the dashboard open, files dropped anywhere on the page are added to the ledger.
+dz.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === dz) { e.preventDefault(); if (!state.busy) $('#fileInput').click(); } });
+['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { if (hasFiles(e)) dz.classList.add('drag'); }));
+['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('drag')));
+// Files dragged over the page are always taken by the page: left alone, the browser would
+// leave Spendscape and open the CSV instead. A drop anywhere imports the files, on the landing
+// page as on the dashboard (where they are added to the ledger).
 ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => {
-  if ($('#dashboard').hidden || !hasFiles(e)) return;
+  if (!hasFiles(e)) return;
   e.preventDefault();
-  document.documentElement.classList.add('dropping');
+  html.classList.add('dropping');
 }));
-document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.documentElement.classList.remove('dropping'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) html.classList.remove('dropping'); });
 document.addEventListener('drop', e => {
-  document.documentElement.classList.remove('dropping');
-  if ($('#dashboard').hidden || !hasFiles(e)) return;
+  html.classList.remove('dropping');
+  if (!hasFiles(e)) return;
   e.preventDefault();
   load(e.dataTransfer.files);
 });
@@ -127,9 +195,14 @@ $('#sampleBtn').addEventListener('click', () => load(generateDemoFiles()));
 $('#resetBtn').addEventListener('click', () => {
   epoch++; // anything still in flight belongs to the ledger being thrown away
   tableSeq++;
+  loadSeq++;
+  setBusy(false);
   client.reset().catch(() => {});
   state.run = state.results = null;
   state.table = { rows: [], total: 0 };
+  state.emptyRun = state.quarantineAll = null;
+  resetStrip();   // the next ledger's receipt starts closed
+  showLandingError('');
   $('#search').value = '';
   $('#catFilter').value = '';
   showNotice('');
@@ -137,7 +210,9 @@ $('#resetBtn').addEventListener('click', () => {
   $('#dashActions').hidden = true;
   $('#landing').hidden = false;
   $('#fileInput').value = '';
-  delete document.documentElement.dataset.engine;
+  delete html.dataset.engine;
+  window.scrollTo({ top: 0 });
+  dz.focus({ preventScroll: true });   // the button that was pressed is hidden now
 });
 $('#currency').addEventListener('change', e => {
   setCurrency(e.target.value);
@@ -159,7 +234,8 @@ $('#exportBtn').addEventListener('click', async () => {
   } catch (err) {
     return showNotice(`Export failed: ${err.message}`);
   }
-  const csv = toCSV(rows.map(t => ({ ...t, merchant: merchantLabel(t.merchant) })), ['date', 'description', 'merchant', 'category', 'amount']);
+  // Text cells are guarded against being run as spreadsheet formulas; amounts get two decimals.
+  const csv = ledgerCSV(rows.map(t => ({ ...t, merchant: merchantLabel(t.merchant) })), ['date', 'description', 'merchant', 'category', 'amount']);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   a.download = 'spendscape-categorised.csv';
@@ -178,7 +254,7 @@ function render() {
   renderRange(footers);
 
   const labelFor = ym => monthName(ym);
-  const bars = stackedBars({ ...monthly, colors: COLORS, fmt: fmtMoney, labelFor });
+  const bars = stackedBars({ ...monthly, colors: COLORS, fmt: fmtMoney, labelFor, width: narrow.matches ? 400 : 720 });
   $('#monthlyChart').replaceChildren(bars);
   renderLegend(Object.keys(monthly.series));
   const ring = donut({ entries: byCategory, colors: COLORS, fmt: fmtMoney, centerLabel: 'total spent' });
@@ -204,19 +280,21 @@ function render() {
 
 /** The run strip: what the pipeline did to the files; it expands into the import receipt. */
 function renderRun() {
-  $('#period').replaceChildren(renderStrip(state.run, { fmtCount, mode: client.mode, onShowQuarantine: showAllQuarantined }));
+  $('#period').replaceChildren(renderStrip(withQuarantine(state.run, state.quarantineAll), { fmtCount, mode: client.mode, onShowQuarantine: showAllQuarantined }));
 }
 
-// The run carries the first 100 quarantined rows; the rest are fetched when asked for.
+// The run carries the first 100 quarantined rows; the rest are fetched when asked for, and
+// kept in state.quarantineAll so the next redraw (currency, category) does not fold them away.
 async function showAllQuarantined() {
-  const era = epoch, run = state.run;
+  const era = epoch, run = state.run ?? state.emptyRun;
+  if (!run) return;
   try {
     const all = await client.quarantine(0, run.quarantine.total);
-    if (era !== epoch || run !== state.run) return;
-    state.run = { ...run, quarantine: { ...run.quarantine, sample: all.rows } };
-    renderRun();
+    if (era !== epoch || run !== (state.run ?? state.emptyRun)) return;
+    state.quarantineAll = { total: run.quarantine.total, rows: all.rows };
+    if (state.run) renderRun(); else renderLandingRun();
   } catch (err) {
-    showNotice(`Could not read the quarantined rows: ${err.message}`);
+    showError(`Could not read the quarantined rows: ${err.message}`);
   }
 }
 
@@ -278,7 +356,13 @@ function renderLegend(cats) {
     b.addEventListener('focus', () => highlight(c));
     b.addEventListener('mouseleave', () => highlight(null));
     b.addEventListener('blur', () => highlight(null));
-    b.addEventListener('click', () => { $('#catFilter').value = c; loadTransactions(); $('#txTable').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' }); });
+    b.addEventListener('click', () => {
+      $('#catFilter').value = c;
+      loadTransactions();
+      // The whole card, so its title and the filter that was just set are in view; the card's
+      // scroll-margin-top keeps it clear of the sticky top bar.
+      $('#txTable').closest('.card').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    });
     return b;
   }));
 }
@@ -424,6 +508,12 @@ function drawTransactions() {
     tr.append(cell(t.date, 'nowrap'), cell(t.description, 'desc'), cell(select), cell(fmtMoney(t.amount), `num ${t.amount > 0 ? 'pos' : ''}`));
     tr.querySelector('.desc').title = t.description;
     table.append(tr);
+  }
+  // On a phone the stylesheet stacks each row, which drops the implicit table semantics.
+  table.setAttribute('role', 'table');
+  for (const tr of table.rows) {
+    tr.setAttribute('role', 'row');
+    for (const c of tr.cells) c.setAttribute('role', c.tagName === 'TH' ? 'columnheader' : 'cell');
   }
   if (focusedId != null) table.querySelector(`select[data-id="${focusedId}"]`)?.focus();
   $('#moreBtn').hidden = total <= rows.length;
@@ -591,6 +681,9 @@ document.addEventListener('focusin', e => {
   tip.style.top = `${Math.max(box.top, tip.offsetHeight + 14)}px`;
 });
 document.addEventListener('focusout', e => { if (e.target.closest?.('[data-tip]')) tip.hidden = true; });
+
+// Crossing the phone breakpoint (a rotated phone, a resized window) redraws the charts at the new size.
+narrow.addEventListener('change', () => render());
 
 // Deep link: ?demo opens straight into the sample dashboard (handy for portfolio links).
 if (params.has('demo')) load(generateDemoFiles());

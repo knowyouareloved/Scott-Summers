@@ -31,7 +31,11 @@ export function traceSummary(result, value, { fmtMoney = String, fmtCount = n =>
   const sumText = fmtMoney(sum, { maximumFractionDigits: 2 });
 
   let check;
-  if (note) {
+  if (!total && !note && typeof value === 'number' && cents(value) === 0) {
+    // Nothing matched and the value is zero: there is no sum to tick off. The sheet's own
+    // "No rows match" line says the rest.
+    check = { kind: 'info', text: '' };
+  } else if (note) {
     check = { kind: 'note', text: `${note} The ${plural(total, 'row')} below ${plural(total, 'sums', 'sum')} to ${sumText}.` };
   } else if (typeof value !== 'number' || !Number.isFinite(value)) {
     check = { kind: 'info', text: `The ${plural(total, 'row')} below ${plural(total, 'sums', 'sum')} to ${sumText}.` };
@@ -98,6 +102,9 @@ function build() {
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => {
+    // The event arrives a few ms after close() returns. If the sheet was opened again in
+    // that gap, this event belongs to the previous trace: leave the new one alone.
+    if (dialog.open) return;
     token++;                                          // abandon anything still loading
     const back = trigger;
     trigger = null;
@@ -128,7 +135,8 @@ export function openTrace(spec = {}, { fetchRows, fmtMoney = String, fmtCount = 
   if (!dialog.open) trigger = document.activeElement;
 
   title.textContent = spec.label ?? '';
-  value.textContent = typeof spec.value === 'number' ? fmtMoney(spec.value) : String(spec.value ?? '');
+  // With cents, so the headline is the same figure the check under it reproduces.
+  value.textContent = typeof spec.value === 'number' ? fmtMoney(spec.value, { maximumFractionDigits: 2 }) : String(spec.value ?? '');
   value.hidden = spec.value == null || spec.value === '';
   code.textContent = spec.computedAs ?? '';
   scan.textContent = '';

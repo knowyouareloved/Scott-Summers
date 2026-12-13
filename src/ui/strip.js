@@ -5,6 +5,8 @@
 // stripModel() turns `run` into the exact labels, counts and flags the strip shows, so
 // the wording and the balance check are testable without a DOM; renderStrip() lays it out.
 
+import { guardFormula } from './helpers.js';
+
 const STAGE_IDS = ['parse', 'dedupe', 'categorise', 'aggregate'];
 
 // Plain-English reasons for the quarantine codes named in the contract. The engine's own
@@ -167,9 +169,13 @@ export function stripModel(run, { fmtCount = n => Number(n).toLocaleString(), mo
   };
 }
 
-/** Quarantined rows as CSV text (file, line, reason, detail, raw row), for the download button. */
+/**
+ * Quarantined rows as CSV text (file, line, reason, detail, raw row), for the download button.
+ * Every cell is text somebody else wrote, so one that a spreadsheet would run as a formula
+ * (it starts with = + - or @) gets a leading apostrophe.
+ */
 export function quarantineCSV(sample) {
-  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const esc = v => `"${guardFormula(v).replace(/"/g, '""')}"`;
   const lines = (sample ?? []).map(r => [r.fileName ?? r.file, r.line, r.reason, r.detail, r.raw].map(esc).join(','));
   return ['file,line,reason,detail,raw', ...lines].join('\n');
 }
@@ -185,6 +191,11 @@ function h(tag, className, ...children) {
 
 // Re-rendering (currency change, category override) should not slam the receipt shut.
 let keepOpen = false;
+
+/** "New file" starts over: the next ledger's receipt starts closed again. */
+export function resetStrip() {
+  keepOpen = false;
+}
 
 function noteSpan(n) {
   return h('span', n.warn ? 'run-warn' : '', n.text);
@@ -231,12 +242,15 @@ function filesTable(m, fmtCount) {
       body.append(h('tr', 'is-error', name, msg));
       continue;
     }
-    name.append(h('span', 'run-file-fmt', f.format));     // shown under the name on narrow screens
     // An assumed or borrowed format is said on the file's own line, in the warning colour.
     for (const note of f.notes) name.append(h('div', 'run-file-note run-warn', h('small', '', note)));
-    body.append(h('tr', f.balanced ? '' : 'is-unbalanced', name,
+    // Narrow screens hide the format column and show this full-width row under the file instead
+    // (inside the narrow name column the format wrapped to one word per line).
+    const under = h('td', 'run-fmt-under', f.format);
+    under.colSpan = 6;
+    body.append(h('tr', `has-under${f.balanced ? '' : ' is-unbalanced'}`, name,
       numCell(f.rowsRead), numCell(f.loaded), numCell(f.duplicates, true), numCell(f.quarantined, true),
-      h('td', 'run-fmt', f.format)));
+      h('td', 'run-fmt', f.format)), h('tr', 'run-under', under));
   }
   table.append(body);
   if (m.files.length > 1) {
