@@ -46,7 +46,7 @@ export function describeFormat(format) {
   const order = String(format.dateOrder ?? '').toLowerCase().replace(/[^dmy]/g, '');
   const date = { ymd: 'year-month-day', dmy: 'day/month/year', mdy: 'month/day/year' }[order] ?? (format.dateOrder ? String(format.dateOrder) : '');
   const decimal = format.decimal === ',' ? 'decimal comma' : format.decimal === '.' ? 'decimal point' : '';
-  const layout = format.layout === 'debit-credit' ? 'debit and credit columns' : format.layout === 'amount' ? 'one amount column' : '';
+  const layout = { 'debit-credit': 'debit and credit columns', amount: 'one amount column', 'amount-type': 'amount column signed by a type column' }[format.layout] ?? '';
   return [delimiter, date, decimal, layout].filter(Boolean).join(' · ');
 }
 
@@ -59,6 +59,11 @@ function balanceOf(c, fmtCount) {
     text: `${fmtCount(c.rowsRead)} rows read = ${fmtCount(c.loaded)} loaded + ${fmtCount(c.duplicates)} duplicates + ${fmtCount(c.quarantined)} quarantined`,
   };
 }
+
+/** What the engine assumed or borrowed while reading a file (format.notes), plus any
+ *  receipt-level warnings, as display strings. Empty for a file that decided everything itself. */
+const fileNotes = f => [...(Array.isArray(f?.format?.notes) ? f.format.notes : []), ...(Array.isArray(f?.warnings) ? f.warnings : [])]
+  .filter(t => typeof t === 'string' && t.trim() !== '');
 
 const counts = o => ({ rowsRead: num(o?.rowsRead), loaded: num(o?.loaded), duplicates: num(o?.duplicates), quarantined: num(o?.quarantined) });
 
@@ -78,11 +83,13 @@ export function stripModel(run, { fmtCount = n => Number(n).toLocaleString(), mo
       name: String(f.name ?? ''), ...c,
       size: f.size == null ? '' : fmtBytes(f.size),
       format: describeFormat(f.format),
+      notes: fileNotes(f),
       error: f.error ? String(f.error) : '',
       balanced: balanceOf(c, fmtCount).ok,
     };
   });
   const loadedFiles = files.filter(f => !f.error).length;
+  const noted = files.filter(f => f.notes.length).length;
   const months = Array.isArray(ledger.months) ? ledger.months.length : num(ledger.months);
   const descriptions = num(ledger.distinctDescriptions ?? stageOf.categorise?.distinct);
   const footers = num(stageOf.aggregate?.rowsOut ?? months);
@@ -90,7 +97,9 @@ export function stripModel(run, { fmtCount = n => Number(n).toLocaleString(), mo
 
   const stages = [
     { id: 'parse', count: totals.rowsRead, unit: 'rows read',
-      notes: [{ text: `${fmtCount(files.length)} ${plural(files.length, 'file')}` }, { text: `${fmtCount(totals.quarantined)} quarantined`, warn: totals.quarantined > 0 }] },
+      notes: [{ text: `${fmtCount(files.length)} ${plural(files.length, 'file')}` }, { text: `${fmtCount(totals.quarantined)} quarantined`, warn: totals.quarantined > 0 },
+        // only when a file's format had to be assumed or borrowed: the receipt says which and why
+        ...(noted ? [{ text: `${fmtCount(noted)} format ${plural(noted, 'note')}`, warn: true }] : [])] },
     { id: 'dedupe', count: totals.loaded, unit: 'loaded',
       notes: [{ text: `${fmtCount(totals.duplicates)} ${plural(totals.duplicates, 'duplicate')}`, warn: totals.duplicates > 0 }] },
     { id: 'categorise', count: rows, unit: 'rows',
@@ -223,6 +232,8 @@ function filesTable(m, fmtCount) {
       continue;
     }
     name.append(h('span', 'run-file-fmt', f.format));     // shown under the name on narrow screens
+    // An assumed or borrowed format is said on the file's own line, in the warning colour.
+    for (const note of f.notes) name.append(h('div', 'run-file-note run-warn', h('small', '', note)));
     body.append(h('tr', f.balanced ? '' : 'is-unbalanced', name,
       numCell(f.rowsRead), numCell(f.loaded), numCell(f.duplicates, true), numCell(f.quarantined, true),
       h('td', 'run-fmt', f.format)));

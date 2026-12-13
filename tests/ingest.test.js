@@ -2,8 +2,10 @@
 // Part 1 pins parity with v1's loadTransactions on clean input. Part 2 names every place
 // where the new parser deliberately disagrees with v1 and shows both answers side by side.
 // Part 3 covers the things v1 has no notion of: line numbers, quarantine, chunked input.
+// Part 4 covers what a single file cannot decide (date order, decimal mark) and how a hint
+// settles it; part 5 the engine's own header mapping; part 6 signs, limits and two-digit years.
 import { test, eq, ok, throws } from './harness.js';
-import { parseFile, createFileParser, REASONS, daysFromCivil } from '../src/engine/ingest.js';
+import { parseFile, createFileParser, scanFile, mapColumns, REASONS, MAX_CENTS, daysFromCivil } from '../src/engine/ingest.js';
 import { loadTransactions, toCSV } from '../src/csv.js';
 import { generateSampleCSV } from '../src/sample.js';
 
@@ -34,8 +36,8 @@ function mulberry32(seed) {
   };
 }
 /** Feed `text` to the chunked parser, cut at the given positions. */
-const parseInChunks = (name, text, cuts) => {
-  const p = createFileParser(name);
+const parseInChunks = (name, text, cuts, hints) => {
+  const p = createFileParser(name, hints);
   let from = 0;
   for (const cut of [...cuts].sort((a, b) => a - b)) { p.push(text.slice(from, cut)); from = cut; }
   p.push(text.slice(from));
@@ -84,9 +86,13 @@ test('parity: 32 seeds of the sample generator load exactly like loadTransaction
 });
 test('parity: the three formats shown in the README', () => {
   const [iso, spanish, debitCredit] = README_FORMATS.map((text, i) => sameAsV1(text, `README format ${i + 1}`));
-  eq(iso.format, { delimiter: ',', dateOrder: 'ymd', decimal: '.', layout: 'amount', headers: ['Date', 'Description', 'Amount'] });
-  eq(spanish.format, { delimiter: ';', dateOrder: 'dmy', decimal: ',', layout: 'amount', headers: ['Fecha', 'Concepto', 'Importe'] });
-  eq(debitCredit.format, { delimiter: ',', dateOrder: 'mdy', decimal: '.', layout: 'debit-credit', headers: ['Transaction Date', 'Payee', 'Debit', 'Credit'] });
+  // each of the three decides its own decimal mark; the one-row Spanish file cannot show its
+  // date order (1 March or 3 January?), so that is read by the default and said out loud
+  const decided = { dateOrderDecided: true, decimalDecided: true, notes: [] };
+  eq(iso.format, { delimiter: ',', dateOrder: 'ymd', decimal: '.', layout: 'amount', headers: ['Date', 'Description', 'Amount'], ...decided });
+  eq(spanish.format, { delimiter: ';', dateOrder: 'dmy', decimal: ',', layout: 'amount', headers: ['Fecha', 'Concepto', 'Importe'],
+    dateOrderDecided: false, decimalDecided: true, notes: ['date order assumed day/month/year: no date in this file has a day above 12'] });
+  eq(debitCredit.format, { delimiter: ',', dateOrder: 'mdy', decimal: '.', layout: 'debit-credit', headers: ['Transaction Date', 'Payee', 'Debit', 'Credit'], ...decided });
   eq(rowsOf(spanish), [{ date: '2026-03-01', description: 'NOMINA ACME SL', amount: 2650 }]);
   eq(rowsOf(debitCredit), [{ date: '2026-03-15', description: 'Starbucks', amount: -4.5 }]);
 });
@@ -414,4 +420,238 @@ test('layouts: tab-delimited files, a Debit column with no Credit, both columns 
   eq(v1(both).map(t => t.amount), [-7.5]);
   const r = parseFile('both.csv', both);
   eq([rowsOf(r).map(t => t.amount), reasons(r)], [[-7.5], ['3:zero_amount']]);
+});
+
+// ---- 4. what one file cannot decide: evidence, hints, notes ----
+const US_ROWS = Array.from({ length: 28 }, (_, i) => `01/${String(i + 1).padStart(2, '0')}/2026,COFFEE ${i + 1},-${i + 1}.00`);
+const US = (from, to) => ['Date,Description,Amount', ...US_ROWS.slice(from, to)].join('\n');
+const DATE_NOTE = 'date order assumed day/month/year: no date in this file has a day above 12';
+
+test('format says whether the date order was proven by the file; an undecided file takes a hint, a decided one ignores it', () => {
+  // the reviewer's export: 1 to 28 January written month/day/year, and its first twelve days alone
+  const whole = parseFile('whole.csv', US(0, 28));
+  eq([whole.format.dateOrder, whole.format.dateOrderDecided, whole.format.notes], ['mdy', true, []]);
+  const early = parseFile('early.csv', US(0, 12));
+  eq([early.format.dateOrder, early.format.dateOrderDecided, early.format.notes], ['dmy', false, [DATE_NOTE]]);
+  eq(rowsOf(early)[4].date, '2026-05-01', 'the default reads 01/05 as 1 May;');
+
+  const hinted = parseFile('early.csv', US(0, 12), { dateOrder: 'mdy', dateOrderFrom: 'late.csv' });
+  eq([hinted.format.dateOrder, hinted.format.dateOrderDecided], ['mdy', false], 'a hint does not make the file decided;');
+  eq(hinted.format.notes, ['date order month/day/year taken from late.csv: no date in this file has a day above 12']);
+  eq(rowsOf(hinted), rowsOf(whole).slice(0, 12));
+  eq(parseFile('early.csv', US(0, 12), { dateOrder: 'mdy' }).format.notes[0].startsWith('date order month/day/year taken from another file'), true);
+
+  // evidence inside the file always beats a hint, in both directions and for year-first files
+  eq(plain(parseFile('whole.csv', US(0, 28), { dateOrder: 'dmy', decimal: ',' })), plain(whole));
+  const dmy = 'Date,Description,Amount\n25/01/2026,a,-1.50\n02/01/2026,b,-2.50';
+  eq(plain(parseFile('dmy.csv', dmy, { dateOrder: 'mdy' })), plain(parseFile('dmy.csv', dmy)));
+  const iso = 'Date,Description,Amount\n2026-01-05,a,-1\n2026-02-03,b,-2';
+  eq(plain(parseFile('iso.csv', iso, { dateOrder: 'mdy', decimal: ',' })), plain(parseFile('iso.csv', iso)));
+  eq(parseFile('iso.csv', iso).format, { delimiter: ',', dateOrder: 'ymd', decimal: '.', layout: 'amount', headers: ['Date', 'Description', 'Amount'],
+    dateOrderDecided: true, decimalDecided: false, notes: [] }, 'no separator in any amount: nothing to decide, so nothing to note;');
+  // a nonsense hint is the same as no hint
+  eq(plain(parseFile('early.csv', US(0, 12), { dateOrder: 'ymd', decimal: ';' })), plain(early));
+  // dates that point both ways are a tie, not a decision: the hint applies and the note says why
+  const tie = 'Date,Description,Amount\n13/01/2026,a,-1\n01/13/2026,b,-2\n02/03/2026,c,-3';
+  eq(parseFile('tie.csv', tie).format.notes, ['date order assumed day/month/year: the dates in this file point both ways']);
+  eq([parseFile('tie.csv', tie).format.dateOrder, parseFile('tie.csv', tie, { dateOrder: 'mdy' }).format.dateOrder], ['dmy', 'mdy']);
+});
+test('format says whether the decimal mark was proven; "-1,200" follows a hint only when no amount decides', () => {
+  const head = 'Date,Description,Amount\n';
+  const two = head + '2026-01-01,RENT,"-1,200"\n2026-01-02,TV,"-1,499"';
+  const four = two + '\n2026-01-03,COFFEE,"-3,50"\n2026-01-04,LUNCH,"-12,90"';
+  const alone = parseFile('two.csv', two);
+  eq([[...alone.cents], alone.format.decimal, alone.format.decimalDecided], [[-120000, -149900], '.', false]);
+  eq(alone.format.notes, ['decimal mark assumed "." ("1,234" read as 1234): no amount in this file shows which mark is the decimal']);
+  const whole = parseFile('four.csv', four);
+  eq([[...whole.cents], whole.format.decimal, whole.format.decimalDecided, whole.format.notes], [[-120, -150, -350, -1290], ',', true, []]);
+  const hinted = parseFile('two.csv', two, { decimal: ',', decimalFrom: 'four.csv' });
+  eq([[...hinted.cents], hinted.format.decimal, hinted.format.decimalDecided], [[-120, -150], ',', false]);
+  eq(hinted.format.notes, ['decimal mark "," taken from four.csv ("1.234" read as 1234): no amount in this file shows which mark is the decimal']);
+  eq(plain(parseFile('four.csv', four, { decimal: '.' })), plain(whole), 'the file\'s own "-3,50" beats the hint;');
+  // dots: the default already reads "1.234" as a thousand; a "." hint turns it into 1.23
+  const dots = 'Fecha;Concepto;Importe\n20/03/2026;A;-1.234\n21/03/2026;B;12.500';
+  eq([[...parseFile('d.csv', dots).cents], parseFile('d.csv', dots).format.decimal], [[-123400, 1250000], ',']);
+  eq([[...parseFile('d.csv', dots, { decimal: '.' }).cents]], [[-123, 1250]]);
+  // one vote each way is a tie: read with "." as before, flagged, and open to a hint
+  const split = head + '2026-01-01,a,"12,50"\n2026-01-02,b,12.50\n2026-01-03,c,7';
+  eq(parseFile('s.csv', split).format.notes, ['decimal mark assumed "." ("1,234" read as 1234): the amounts in this file point both ways']);
+  eq([reasons(parseFile('s.csv', split)), reasons(parseFile('s.csv', split, { decimal: ',' }))], [['2:bad_amount'], ['3:bad_amount']]);
+});
+test('scanFile: evidence and needs, and resolve() under different hints without reading the text again', () => {
+  const scan = scanFile('early.csv', US(0, 12));
+  eq([scan.name, scan.bytes, scan.headers], ['early.csv', US(0, 12).length, ['Date', 'Description', 'Amount']]);
+  eq([scan.evidence, scan.needs], [{ dateOrder: null, decimal: '.' }, { dateOrder: true, decimal: false }]);
+  const asDefault = plain(scan.resolve()), asUS = plain(scan.resolve({ dateOrder: 'mdy' }));
+  eq(asDefault, plain(parseFile('early.csv', US(0, 12))));
+  eq(asUS, plain(parseFile('early.csv', US(0, 12), { dateOrder: 'mdy' })));
+  eq(plain(scan.resolve()), asDefault, 'resolving again gives the same answer: nothing was used up;');
+  ok(asDefault.day.join() !== asUS.day.join(), 'the two readings differ');
+  // rows that only one reading can hold are quarantined under the other, with the right count either way
+  const mixed = scanFile('m.csv', 'Date,Description,Amount\n01/02/2026,a,-1\n02/03/2026,b,-2\n,c,-3');
+  for (const hints of [undefined, { dateOrder: 'mdy' }]) { const r = mixed.resolve(hints); eq([r.rowsRead, r.n, reasons(r)], [3, 2, ['4:missing_date']]); }
+  eq(scanFile('iso.csv', 'Date,Description,Amount\n2026-01-05,a,-1').needs, { dateOrder: false, decimal: false });
+  eq(scanFile('whole.csv', US(0, 28)).evidence, { dateOrder: 'mdy', decimal: '.' });
+  eq(scanFile('none.csv', 'Date,Description,Amount\n').evidence, { dateOrder: null, decimal: null });
+  throws(() => scanFile('odd.csv', 'foo,bar\n1,2'), /date column/i);
+  // the streaming form: end() is the same scan, finish() uses the hints given at creation
+  const text = US(0, 12);
+  for (const cut of [0, 7, 30, 31, text.length - 1]) {
+    eq(plain(parseInChunks('early.csv', text, [cut], { dateOrder: 'mdy' })), asUS, `cut at ${cut};`);
+    const p = createFileParser('early.csv'); p.push(text.slice(0, cut)); p.push(text.slice(cut));
+    eq(plain(p.end().resolve({ dateOrder: 'mdy' })), asUS);
+  }
+});
+
+// ---- 5. header mapping (the engine's own; v1's detectColumns takes the first substring match) ----
+const cellsOf = (header, row, name = 'h.csv') => { const r = parseFile(name, `${header}\n${row}`); return [r.format.layout, rowsOf(r), reasons(r)]; };
+test('divergence: the reviewer\'s four header cases load the right column; v1 loads wrong numbers or nothing', () => {
+  // 1. "Credit Card" is not the credit column: v1 computes 1234 - 4.50
+  const card = 'Credit Card,Date,Description,Debit,Credit\n1234,2026-01-05,COFFEE,4.50,';
+  eq(v1(card).map(t => t.amount), [1229.5]);
+  eq(cellsOf(...card.split('\n')), ['debit-credit', [{ date: '2026-01-05', description: 'COFFEE', amount: -4.5 }], []]);
+  // 2. "Account Name" is not the description when a "Description" exists
+  const account = 'Date,Account Name,Description,Amount\n2026-01-05,Checking,COFFEE,-4.50';
+  eq(v1(account).map(t => t.description), ['Checking']);
+  eq(cellsOf(...account.split('\n'))[1], [{ date: '2026-01-05', description: 'COFFEE', amount: -4.5 }]);
+  // 3. a header ending in "date" is never the amount: v1 cannot read a single row
+  const valueDate = 'Date,Value Date,Description,Amount\n2026-01-05,2026-01-06,COFFEE,-4.50';
+  eq(v1(valueDate).map(t => t.amount), [2026], 'v1 reads the year of the value date as the amount;');
+  eq(cellsOf(...valueDate.split('\n')), ['amount', [{ date: '2026-01-05', description: 'COFFEE', amount: -4.5 }], []]);
+  // 4. unsigned amounts with DEBIT / CREDIT in a "Type" column: v1 loads the coffee as income
+  const typed = 'Date,Description,Amount,Type\n2026-01-05,COFFEE,4.50,DEBIT\n2026-01-06,SALARY,1000.00,CREDIT';
+  eq(v1(typed).map(t => t.amount), [4.5, 1000]);
+  eq(cellsOf(...typed.split('\n').slice(0, 2)), ['amount-type', [{ date: '2026-01-05', description: 'COFFEE', amount: -4.5 }], []]);
+  eq(rowsOf(parseFile('typed.csv', typed)).map(t => t.amount), [-4.5, 1000]);
+});
+test('header mapping: exact names beat partial ones, money words are whole words, accents and case do not matter', () => {
+  const cols = h => { const m = mapColumns(h.split(',')); return [m.date, m.description, m.amount, m.debit, m.credit, m.type]; };
+  eq(cols('Date,Description,Amount'), [0, 1, [2], [], [], -1]);
+  eq(cols('Card Number,Date,Description,Debit,Credit'), [1, 2, [], [3], [4], -1]);
+  eq(cols('In Dispute,Date,Description,Out,In'), [1, 2, [], [3], [4, 0], -1], 'the exact "In" is tried before "In Dispute";');
+  eq(cols('Date,Description,Outstanding Balance,Checkout Ref,Routing,Withdrawal,Deposit'), [0, 1, [], [5], [6], -1]);
+  eq(cols('Value Date,Date,Details,Description,Amount (EUR),Balance'), [1, 3, [4], [], [], -1], '"Description" beats "Details", "Date" beats "Value Date";');
+  eq(cols('Fecha operación,Fecha valor,Concepto,Débito,Crédito,Saldo'), [0, 2, [], [3], [4], -1]);
+  eq(cols('FECHA,CONCEPTO,IMPORTE,TIPO'), [0, 1, [2], [], [], 3]);
+  eq(cols('Date,Account Name,Amount'), [0, 1, [2], [], [], -1], 'with nothing better, "Account Name" is still the description (as in v1);');
+  eq(cols('Date,Original Description,Amount,Transaction Type,Category,Account Name'), [0, 1, [2], [], [], 3]);
+  eq(cols('Date,Payee,Money Out,Money In'), [0, 1, [], [2], [3], -1]);
+  eq(cols('Date,Payee,Debit Amount,Credit Amount'), [0, 1, [], [2], [3], -1]);
+  throws(() => mapColumns(['Date', 'Description', 'Credit Card', 'Value Date', 'Balance']), /amount column/i);
+  // real exports: the Spanish debit/credit layout v1 cannot map, and a US checking export whose
+  // "Details" column holds DEBIT / CREDIT next to signed amounts
+  ok(/amount column/.test(v1Error('Fecha;Concepto;Débito;Crédito\n05/01/2026;CAFE;4,50;')), 'v1 throws');
+  eq(cellsOf('Fecha;Concepto;Débito;Crédito', '25/01/2026;CAFE;4,50;'), ['debit-credit', [{ date: '2026-01-25', description: 'CAFE', amount: -4.5 }], []]);
+  const checking = 'Details,Posting Date,Description,Amount,Type,Balance,Check or Slip #\nDEBIT,01/25/2026,COFFEE,-4.50,DEBIT_CARD,100.00,\nCREDIT,01/26/2026,PAYROLL,1000.00,ACH_CREDIT,1100.00,';
+  const r = parseFile('checking.csv', checking);
+  eq([r.format.layout, rowsOf(r)], ['amount', [{ date: '2026-01-25', description: 'COFFEE', amount: -4.5 }, { date: '2026-01-26', description: 'PAYROLL', amount: 1000 }]]);
+});
+test('header mapping: the rows get a say before a money column is chosen, and a doubtful choice is noted', () => {
+  // two headers could be the amount; the first holds words, so the second is read
+  const two = 'Date,Description,Value,Amount\n2026-01-05,COFFEE,pending,-4.50\n2026-01-06,TEA,posted,-2.00';
+  const r = parseFile('two.csv', two);
+  eq([rowsOf(r).map(t => t.amount), reasons(r), r.format.notes], [[-4.5, -2], [], []]);
+  // an "Amount" column of words next to debit/credit columns that hold the numbers
+  const dc = parseFile('dc.csv', 'Date,Description,Amount,Debit,Credit\n2026-01-05,COFFEE,n/a,4.50,\n2026-01-06,PAY,n/a,,1000');
+  eq([dc.format.layout, rowsOf(dc).map(t => t.amount)], ['debit-credit', [-4.5, 1000]]);
+  // an empty "Amount" column next to filled debit/credit columns
+  eq(rowsOf(parseFile('e.csv', 'Date,Description,Amount,Debit,Credit\n2026-01-05,COFFEE,,4.50,')).map(t => t.amount), [-4.5]);
+  // but a good "Amount" column wins over debit/credit columns, as in v1
+  eq(rowsOf(parseFile('a.csv', 'Date,Description,Amount,Debit,Credit\n2026-01-05,COFFEE,-4.50,9,9')).map(t => t.amount), [-4.5]);
+  // nothing looks like amounts: the rows are quarantined one by one as before, and the receipt says which column was tried
+  const bad = parseFile('bad.csv', 'Date,Description,Amount\n2026-01-05,COFFEE,four fifty\n2026-01-06,TEA,two');
+  eq([bad.n, reasons(bad)], [0, ['2:bad_amount', '3:bad_amount']]);
+  eq(bad.format.notes, ['most cells under "Amount" are not amounts: check that the right column was read (headers: "Date", "Description", "Amount")']);
+  // the choice looks at the first 32 records only, so it cannot depend on how the text is chunked
+  const long = ['Date,Description,Value,Amount', ...Array.from({ length: 80 }, (_, i) => `2026-01-${String(1 + (i % 28)).padStart(2, '0')},SHOP ${i},${i % 3 ? 'x' : i},-${i + 1}.50`)].join('\r\n');
+  const whole = plain(parseFile('long.csv', long));
+  eq([whole.n, whole.cents[79]], [80, -8050]);
+  const rand = mulberry32(11);
+  for (let k = 0; k < 40; k++) eq(plain(parseInChunks('long.csv', long, Array.from({ length: 1 + Math.floor(rand() * 6) }, () => Math.floor(rand() * long.length)))), whole);
+});
+test('a "Type" column gives the sign only when the file shows debits written without a minus', () => {
+  const head = 'Date,Description,Amount,Transaction Type';
+  const mint = [head, '1/25/2026,COFFEE,4.50,debit', '1/26/2026,PAYROLL,"1,000.00",credit', '1/27/2026,RENT,950.00,debit'].join('\n');
+  const r = parseFile('mint.csv', mint);
+  eq([r.format.layout, rowsOf(r).map(t => t.amount), r.quarantined], ['amount-type', [-4.5, 1000, -950], []]);
+  // other spellings: DR / CR, Spanish, single letters
+  eq(rowsOf(parseFile('t.csv', 'Fecha;Concepto;Importe;Tipo\n25/01/2026;CAFE;4,50;Cargo\n26/01/2026;NOMINA;1000,00;Abono\n27/01/2026;X;3,00;DR\n28/01/2026;Y;3,00;C')).map(t => t.amount), [-4.5, 1000, -3, 3]);
+  // once the type column carries the sign, a row it cannot sign is refused, not guessed
+  const odd = parseFile('odd.csv', [head, '1/25/2026,COFFEE,4.50,debit', '1/26/2026,FEE,2.00,fee', '1/27/2026,REFUND,-3.00,credit', '1/28/2026,BLANK,1.00,'].join('\n'));
+  eq([rowsOf(odd).map(t => t.amount), reasons(odd)], [[-4.5], ['3:bad_amount', '4:bad_amount', '5:bad_amount']]);
+  eq(odd.quarantined.map(q => q.detail), [
+    'the amounts in this file take their sign from "Transaction Type", and "fee" does not say money in or money out',
+    'the amount has a minus sign although "Transaction Type" already says which way the money went',
+    'the amounts in this file take their sign from "Transaction Type", and "" does not say money in or money out']);
+  eq(odd.rowsRead, odd.n + odd.quarantined.length);
+  // signed amounts next to a type column are read as written (the layout stays "amount") ...
+  const signed = parseFile('s.csv', [head, '1/25/2026,COFFEE,-4.50,debit', '1/26/2026,PAYROLL,1000.00,credit', '1/27/2026,FEE,-2.00,fee'].join('\n'));
+  eq([signed.format.layout, rowsOf(signed).map(t => t.amount), signed.format.notes], ['amount', [-4.5, 1000, -2], []]);
+  // ... as are files whose type column never says debit, and credits-only files
+  eq(rowsOf(parseFile('k.csv', [head, '1/25/2026,COFFEE,-4.50,Sale', '1/26/2026,PAID,100.00,Payment'].join('\n'))).map(t => t.amount), [-4.5, 100]);
+  eq(rowsOf(parseFile('c.csv', [head, '1/25/2026,PAYROLL,1000.00,credit'].join('\n'))).map(t => t.amount), [1000]);
+  // debits both with and without a minus: no safe rule, so nothing is changed and the receipt says so
+  const both = parseFile('b.csv', [head, '1/25/2026,COFFEE,-4.50,debit', '1/26/2026,TEA,2.00,debit'].join('\n'));
+  eq([both.format.layout, rowsOf(both).map(t => t.amount)], ['amount', [-4.5, 2]]);
+  eq(both.format.notes, ['"Transaction Type" says debit on rows with and without a minus sign, so amounts were read as written']);
+  // more rows than the probe, any chunking
+  const long = [head, ...Array.from({ length: 70 }, (_, i) => `1/${1 + (i % 28)}/2026,SHOP ${i},${i + 1}.25,${i % 5 ? 'DEBIT' : 'CREDIT'}`)].join('\n');
+  const whole = plain(parseFile('long.csv', long));
+  eq([whole.n, whole.cents[0], whole.cents[1], whole.cents[69]], [70, 125, -225, -7025]);
+  for (const cuts of [[1], [40, 41], [500, 900, 1300], Array.from(long.slice(0, 300), (_, i) => i)]) eq(plain(parseInChunks('long.csv', long, cuts)), whole);
+});
+
+// ---- 6. signs, limits, two-digit years ----
+const amountsOf = cells => {
+  const r = parseFile('cells.csv', ['Date;Description;Amount', ...cells.map((c, i) => `2026-01-${String(i + 1).padStart(2, '0')};row ${i};${c}`)].join('\n'));
+  const out = cells.map(() => 'bad_amount');
+  for (let i = 0; i < r.n; i++) out[r.line[i] - 2] = r.cents[i] / 100;
+  eq(r.quarantined.every(q => q.reason === 'bad_amount'), true);
+  return out;
+};
+test('divergence: every dash is a minus and DR / CR are signs; v1 loads "–5.00" and "5.00 DR" as +5', () => {
+  const dashes = ['‐', '‑', '‒', '–', '—', '―', '−', '﹣', '－', '-'];
+  eq(v1(`Date,Description,Amount\n2026-03-09,i,–5.00\n2026-03-10,j,5.00 DR`).map(t => t.amount), [5, 5]);
+  eq(amountsOf(dashes.map(d => `${d}5.00`)), dashes.map(() => -5));
+  eq(amountsOf(dashes.map(d => `5,00${d}`)), dashes.map(() => -5), 'trailing;');
+  eq(amountsOf(['– 5.00', '−$5.00', '$–5.00', '(–5.00)']), [-5, -5, -5, 5]);
+  eq(amountsOf(['5.00 DR', '5.00 CR', '5.00dr', 'CR 5.00', 'DR5.00', '1,234.50 DR', '5.00 Cr']), [-5, 5, -5, 5, -5, -1234.5, 5]);
+  // two statements about the sign are refused, as "--5" always was
+  eq(amountsOf(['-5.00 DR', '5.00- CR', '(5.00 DR)', 'DR 5.00 CR', '––5', '-5–']), Array(6).fill('bad_amount'));
+  // in a debit/credit layout the marker is harmless: the column already says the direction
+  eq(rowsOf(parseFile('dc.csv', 'Date,Details,Debit,Credit\n2026-01-01,A,5.00 DR,\n2026-01-02,B,,7.00 CR')).map(t => t.amount), [-5, 7]);
+});
+test('divergence: text next to a number must be a currency; v1 strips "5%" and "5 x" down to 5', () => {
+  eq(v1('Date,Description,Amount\n2026-03-11,k,5%\n2026-03-12,l,5 x').map(t => t.amount), [5, 5]);
+  eq(amountsOf(['5%', '5 x', '5 D', '5 C', 'R5', '5 #', '5*', '~5', '5 units', '5 DB', '=5', '5/1', '€€5', '5 EUR USD', '5 EURO']), Array(15).fill('bad_amount'));
+  // currency symbols and codes on either side still load
+  eq(amountsOf(['€ 9.99', '9.99 EUR', '$-3.10', '-$3.10', 'US$ 5', 'CHF 1 234.50', '12 kr', '12.50 zł', '£1\'234.50', 'Rs 500', '¥980', '5.00 USD', '$5.00 USD', 'R$ 7']),
+    [9.99, 9.99, -3.1, -3.1, 5, 1234.5, 12, 12.5, 1234.5, 500, 980, 5, 5, 7]);
+});
+test('amounts above 100,000,000,000.00 are quarantined: beyond that, cents and their sums stop being exact', () => {
+  eq(MAX_CENTS, 1e13);
+  ok(MAX_CENTS * 900 < Number.MAX_SAFE_INTEGER, '900 rows of the largest amount still add up exactly');
+  eq(amountsOf(['100000000000.00', '-100000000000', '100,000,000,000.00', '99999999999.99']), [1e11, -1e11, 1e11, 99999999999.99]);
+  eq(amountsOf(['100000000000.01', '-100000000001', '999999999999999', '-999999999999999', '90071992547409.93', '1.000.000.000.000,00']), Array(6).fill('bad_amount'));
+  // the reviewer's file: the two huge rows are set aside with a reason, the cents that remain are exact
+  const r = parseFile('h.csv', 'Date,Description,Amount\n2026-01-01,a,-999999999999999\n2026-01-01,b,-0.01\n2026-01-01,c,-0.01\n2026-01-01,d,-999999999999999');
+  eq([[...r.cents], reasons(r)], [[-1, -1], ['2:bad_amount', '5:bad_amount']]);
+  eq(r.quarantined[0].detail, 'the amount is larger than 100,000,000,000.00, the most that is kept exact to the cent');
+  // debit/credit: either side too large, even when the difference is small
+  const dc = parseFile('dc.csv', 'Date,Details,Debit,Credit\n2026-01-01,A,999999999999999,999999999999998\n2026-01-02,B,,200000000000\n2026-01-03,C,200000000000,\n2026-01-04,D,5,');
+  eq([[...dc.cents], reasons(dc)], [[-500], ['2:bad_amount', '3:bad_amount', '4:bad_amount']]);
+  for (let i = 0; i < r.n; i++) ok(Number.isSafeInteger(r.cents[i]));
+});
+test('divergence: a two-digit year is never more than a year ahead; v1 reads 15/03/99 as 2099', () => {
+  const text = 'Date,Description,Amount\n15/03/99,a,-1\n15/03/05,b,-2\n15/03/00,c,-3';
+  eq(v1(text).map(t => t.date).sort(), ['2000-03-15', '2005-03-15', '2099-03-15']);
+  // with the machine's clock: far cases only, so this holds until 2098
+  eq(rowsOf(parseFile('yy.csv', text)).map(t => t.date), ['1999-03-15', '2005-03-15', '2000-03-15']);
+  // with the pivot injected: the current year and the next are this century, the one after is last century
+  const years = (currentYear, yys) => rowsOf(parseFile('yy.csv', ['Date,Description,Amount', ...yys.map(yy => `15/03/${yy},x,-1`)].join('\n'), { currentYear })).map(t => +t.date.slice(0, 4));
+  eq(years(2026, ['26', '27', '28', '99', '00', '25']), [2026, 2027, 1928, 1999, 2000, 2025]);
+  eq(years(2099, ['99', '00', '01', '98']), [2099, 2100, 2001, 2098]);
+  eq(years(2100, ['00', '01', '02', '99']), [2100, 2101, 2002, 2099]);
+  // four-digit years are never touched, and a year-first two-digit date is still not a date
+  eq(years(2026, ['2099', '1999']), [2099, 1999]);
 });

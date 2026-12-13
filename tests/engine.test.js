@@ -10,6 +10,7 @@ import {
 import { generateSampleCSV } from '../src/sample.js';
 import { generateDemoFiles, DEMO_EXPECTED } from '../src/demo.js';
 import { createEngine } from '../src/engine/engine.js';
+import { stripModel } from '../src/ui/strip.js';
 
 // ---- inputs ----
 
@@ -72,7 +73,14 @@ function checkAgainstV1(engine, results, overrides = {}, label = '') {
   eq(inCents(results.daily), inCents(dailySpend(txs)), `${label} daily`);
   eq(results.recurring.map(r => pickKeys(r, RECURRING_KEYS)), recurring, `${label} recurring`);
   eq(results.anomalies.map(a => pickKeys(a, ANOMALY_KEYS)), anomalies, `${label} anomalies`);
-  eq(results.insights, buildInsights(txs, { recurring, anomalies, monthly }), `${label} insights`);
+  // The one place the engine feeds v1's insight rules something different: a trailing partial
+  // month is left out of the month-over-month comparison (completeMonths in detect.js).
+  const lastDate = txs.at(-1)?.date, [y, m, d] = (lastDate ?? '2000-01-31').split('-').map(Number);
+  const partial = lastDate && d < new Date(Date.UTC(y, m, 0)).getUTCDate() - 2;
+  const compared = partial
+    ? { months: monthly.months.slice(0, -1), series: Object.fromEntries(Object.entries(monthly.series).map(([c, v]) => [c, v.slice(0, -1)])) }
+    : monthly;
+  eq(results.insights, buildInsights(txs, { recurring, anomalies, monthly: compared }), `${label} insights`);
   eq(results.usedCategories, CATEGORY_NAMES.filter(c => txs.some(t => t.category === c)), `${label} usedCategories`);
   eq(results.footers.map(f => f.month), monthly.months, `${label} footer months`);
   eq(results.footers.reduce((a, f) => a + Math.round(f.spend * 100), 0), Math.round(s.expenses * 100), `${label} footer spend`);
@@ -383,8 +391,10 @@ test('a new engine and a reset engine hold an empty, well-formed state', () => {
   eq(engine.quarantine(), { total: 0, rows: [] });
 
   engine.ingest([DIRTY, ...threeFiles()]);
-  eq(engine.reset(), undefined);
+  // like every call that changes the data, reset answers with the new state
+  const cleared = engine.reset();
   const after = engine.state();
+  eq(cleared, after);
   eq(after.run.op, 'reset');
   eq({ ...after.run, op: 0 }, { ...empty.run, op: 0 });
   eq(after.results, empty.results);
@@ -434,6 +444,241 @@ test('handle(): success and error envelopes for every op', () => {
   // Errors leave the engine as it was.
   eq(engine.state().run.ledger.rows, ingest.result.run.ledger.rows);
 
-  eq(engine.handle({ id: 13, op: 'reset', args: [] }), { id: 13, ok: true });
+  const reset = engine.handle({ id: 13, op: 'reset', args: [] });
+  eq([reset.id, reset.ok, reset.result.run.op, reset.result.run.ledger.rows], [13, true, 'reset', 0]);
   eq(engine.state().run.ledger.rows, 0);
+});
+
+// ---- files of one ledger are read consistently ----
+
+function mulberry32(seed) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** What the ledger holds, and nothing about how it got there. */
+const content = s => ({ checksum: s.run.ledger.checksum, rows: s.run.ledger.rows, from: s.run.ledger.from, to: s.run.ledger.to, summary: inCents(s.results.summary) });
+/** Import the files in one call per group; returns the final state. */
+const importIn = (...groups) => { const e = createEngine(); let s; for (const g of groups) s = e.ingest(g); return s; };
+const receiptOf = (s, name) => s.run.files.find(f => f.name === name);
+const DATE_NOTE = 'date order assumed day/month/year: no date in this file has a day above 12';
+
+// The reviewer's export: 1 to 28 January 2026 in US format, cut into 1–12 Jan and 9–28 Jan.
+const US_ROWS = Array.from({ length: 28 }, (_, i) => `01/${String(i + 1).padStart(2, '0')}/2026,COFFEE ${i + 1},-${i + 1}.00`);
+const usFile = (name, from, to) => ({ name, text: [HEADER, ...US_ROWS.slice(from, to)].join('\n') + '\n' });
+const US_WHOLE = usFile('whole.csv', 0, 28), US_A = usFile('A.csv', 0, 12), US_B = usFile('B.csv', 8, 28);
+
+test('a US-format export cut into 1–12 Jan and 9–28 Jan rebuilds the whole: either order, one call or two', () => {
+  const whole = importIn([US_WHOLE]);
+  eq(content(whole), { ...content(whole), rows: 28, from: '2026-01-01', to: '2026-01-28' });
+  eq(Math.round(whole.results.summary.expenses * 100), 40600);
+  const runs = { 'A,B': importIn([US_A, US_B]), 'B,A': importIn([US_B, US_A]), 'A then B': importIn([US_A], [US_B]), 'B then A': importIn([US_B], [US_A]) };
+  for (const [label, s] of Object.entries(runs)) {
+    eq(content(s), content(whole), `${label}:`);
+    eq(s.run.files.map(f => f.format.dateOrder), ['mdy', 'mdy'], `${label}: both slices read month/day/year;`);
+    eq(s.run.totals, { rowsRead: 32, loaded: 28, duplicates: 4, quarantined: 0 }, `${label}:`);
+    ok(s.run.files.every(balanced), `${label}: receipts balance`);
+    // the slice that could not decide says where its date order came from; the other says nothing
+    eq(receiptOf(s, 'A.csv').format.notes, ['date order month/day/year taken from B.csv: no date in this file has a day above 12'], `${label}:`);
+    eq([receiptOf(s, 'A.csv').format.dateOrderDecided, receiptOf(s, 'B.csv').format.dateOrderDecided, receiptOf(s, 'B.csv').format.notes], [false, true, []]);
+  }
+  eq(runs['A then B'].run.files.map(f => [f.name, f.loaded, f.duplicates]), [['A.csv', 12, 0], ['B.csv', 16, 4]]);
+  eq(runs['B then A'].run.files.map(f => [f.name, f.loaded, f.duplicates]), [['B.csv', 20, 0], ['A.csv', 8, 4]]);
+});
+
+test('an ambiguous first file is shown under the default with a note, and re-read when a later import settles it', () => {
+  const engine = createEngine();
+  const alone = engine.ingest([US_A]);
+  // nothing has decided yet: day/month/year, so 01/05 is 1 May, and the receipt says it is an assumption
+  eq([alone.run.ledger.from, alone.run.ledger.to, alone.run.files[0].format.dateOrder], ['2026-01-01', '2026-12-01', 'dmy']);
+  eq(alone.run.files[0].format.notes, [DATE_NOTE]);
+  eq(alone.run.stages[0].reread, undefined);
+
+  const settled = engine.ingest([US_B]);
+  eq(content(settled), content(importIn([US_WHOLE])));
+  eq(settled.run.stages[0].reread, 1, 'the run says one earlier file was read again;');
+  // the receipts are those of a fresh import of A then B under the settled format
+  eq(settled.run.files.map(f => [f.file, f.name, f.format.dateOrder, f.rowsRead, f.loaded, f.duplicates]), [[0, 'A.csv', 'mdy', 12, 12, 0], [1, 'B.csv', 'mdy', 20, 16, 4]]);
+  eq(settled.run.stages.slice(0, 2).map(s => [s.rowsIn, s.rowsOut]), [[20, 20], [20, 16]], 'the stages still describe this call only;');
+  eq(alone.run.files[0].format.dateOrder, 'dmy', 'the state returned earlier is a snapshot;');
+  eq(new Set(allRows(engine).map(r => r.file)), new Set(['A.csv', 'B.csv']));
+  checkAgainstV1(engine, settled.results);
+  // importing either again changes nothing, and nothing is re-read
+  const again = engine.ingest([US_A, US_B]);
+  eq([content(again), again.run.stages[0].reread, again.run.totals.loaded], [content(settled), undefined, 28]);
+
+  // reset forgets the deciding file too: A alone is ambiguous again
+  engine.reset();
+  eq(content(engine.ingest([US_A])), content(alone));
+});
+
+test('the decimal mark is settled the same way: "-1,200" and "-1,499" follow the export that shows "-3,50"', () => {
+  const rows = ['2026-01-01,RENT,"-1,200"', '2026-01-02,TV,"-1,499"', '2026-01-03,COFFEE,"-3,50"', '2026-01-04,LUNCH,"-12,90"'];
+  const file = (name, from, to) => ({ name, text: [HEADER, ...rows.slice(from, to)].join('\n') });
+  const whole = importIn([file('whole.csv', 0, 4)]);
+  eq([whole.run.ledger.rows, Math.round(whole.results.summary.expenses * 100)], [4, 1910]);
+  const A = file('A.csv', 0, 2), B = file('B.csv', 1, 4);
+  for (const s of [importIn([A, B]), importIn([B, A]), importIn([A], [B]), importIn([B], [A])]) {
+    eq(content(s), content(whole));
+    eq(receiptOf(s, 'A.csv').format.notes, ['decimal mark "," taken from B.csv ("1.234" read as 1234): no amount in this file shows which mark is the decimal']);
+    eq([receiptOf(s, 'A.csv').format.decimalDecided, receiptOf(s, 'B.csv').format.decimalDecided], [false, true]);
+  }
+  // alone, the two rows are read as 1200.00 and 1499.00, and the receipt says that was a choice
+  const alone = importIn([A]);
+  eq(Math.round(alone.results.summary.expenses * 100), 269900);
+  eq(alone.run.files[0].format.notes, ['decimal mark assumed "." ("1,234" read as 1234): no amount in this file shows which mark is the decimal']);
+});
+
+test('property: one export cut at the text level into two overlapping files gives the whole file\'s ledger (2 formats, 60 cuts each)', () => {
+  const rand = mulberry32(20261213), int = n => Math.floor(rand() * n), p2 = v => String(v).padStart(2, '0');
+  // month/day/year with a decimal point, days spread so that most short cuts have no day above 12
+  const us = Array.from({ length: 90 }, (_, i) => {
+    const month = 1 + Math.floor(i / 30), day = i % 30 < 20 ? 1 + int(12) : 13 + int(15);
+    return `${p2(month)}/${p2(day)}/2026,"SHOP ${i}",${rand() < 0.2 ? '' : '-'}${1 + int(900)}.${p2(int(100))}`;
+  });
+  // day/month/year with a decimal comma; most amounts are of the kind that reads both ways
+  // ("1,200" = 1.20 or 1200; "-1.234" = 1234 or 1.23) or have no separator at all
+  const es = Array.from({ length: 90 }, (_, i) => {
+    const euros = 1 + int(900), kind = int(4);
+    const amount = i % 30 >= 20 ? (kind < 2 ? `-${euros},${p2(int(100))}` : `1.${100 + int(900)},${p2(int(100))}`)       // only the comma can be the decimal
+      : kind === 0 ? `-${euros}` : kind === 1 ? `-${1 + int(9)},${100 + int(900)}` : kind === 2 ? `-${1 + int(9)}.${100 + int(900)}` : `-${euros},${String(int(1000)).padStart(3, '0')}`;
+    return `${p2(1 + int(28))}/${p2(1 + Math.floor(i / 30))}/2026;TIENDA ${i};${amount}`;
+  });
+  let borrowed = 0, assumed = 0;
+  for (const [label, header, rows] of [['us', HEADER, us], ['es', 'Fecha;Concepto;Importe', es]]) {
+    const file = (name, from, to) => ({ name, text: [header, ...rows.slice(from, to)].join(rand() < 0.5 ? '\n' : '\r\n') });
+    const whole = importIn([file('whole.csv', 0, rows.length)]);
+    eq([whole.run.ledger.rows, whole.run.totals.quarantined, whole.run.files[0].format.notes], [rows.length, 0, []], `${label}: the whole file decides for itself;`);
+    for (let k = 0; k < 60; k++) {
+      // A = rows [0, to), B = rows [from, end), from <= to: together they hold every row
+      const to = k < 20 ? 1 + int(24) : 1 + int(rows.length), from = int(to + 1);
+      const A = file('A.csv', 0, to), B = file('B.csv', from, rows.length);
+      const order = rand() < 0.5 ? [A, B] : [B, A];
+      const s = rand() < 0.5 ? importIn(order) : importIn([order[0]], [order[1]]);
+      eq(content(s), content(whole), `${label} cut ${from}..${to} (${order.map(f => f.name)}):`);
+      eq([s.run.totals.loaded, s.run.totals.duplicates, s.run.totals.quarantined], [rows.length, to - from, 0], `${label} cut ${from}..${to}:`);
+      for (const f of s.run.files) { if (f.format.notes.some(n => n.includes('taken from'))) borrowed++; if (f.format.notes.some(n => n.includes('assumed'))) assumed++; }
+    }
+  }
+  ok(borrowed >= 30, `the cuts must produce undecided slices, or this tests nothing (${borrowed} borrowed)`);
+  eq(assumed, 0, 'a slice next to the rest of its export never has to assume;');
+});
+
+test('a file that stays ambiguous loads under the default and carries a note that the strip shows in amber', () => {
+  const engine = createEngine();
+  const iso = { name: 'iso.csv', text: slice(sample(), 0, 40) };          // year-first: says nothing about day/month
+  const s = engine.ingest([US_A, iso]);
+  const a = receiptOf(s, 'A.csv');
+  eq([a.format.dateOrder, a.format.dateOrderDecided, a.format.notes], ['dmy', false, [DATE_NOTE]]);
+  eq(receiptOf(s, 'iso.csv').format.notes, []);
+  eq(s.run.totals.quarantined, 0);
+
+  const m = stripModel(s.run);
+  eq(m.files.map(f => [f.name, f.notes]), [['A.csv', [DATE_NOTE]], ['iso.csv', []]]);
+  eq(m.stages[0].notes, [{ text: '2 files' }, { text: '0 quarantined', warn: false }, { text: '1 format note', warn: true }]);
+  eq(stripModel(engine.ingest([iso]).run).stages[0].notes.at(-1), { text: '1 format note', warn: true }, 'the note stays as long as the file is in the ledger;');
+  // a clean run has no such note, and a receipt without `format.notes` (an older engine) still renders
+  eq(stripModel(importIn([iso]).run).stages[0].notes.length, 2);
+  eq(stripModel({ files: [{ name: 'old.csv', format: { dateOrder: 'dmy' } }, { name: 'w.csv', warnings: ['checked by hand'] }] }).files.map(f => f.notes), [[], ['checked by hand']]);
+  eq(JSON.parse(JSON.stringify(s)), s, 'notes cross the worker boundary;');
+});
+
+test('which files may settle another: same header row first, then any day/month file for dates only, and never a disagreement', () => {
+  const es = (name, ...rows) => ({ name, text: ['Fecha;Concepto;Importe', ...rows].join('\n') });
+  const usDecided = usFile('us-late.csv', 20, 28);
+  const order = (s, name) => [receiptOf(s, name).format.dateOrder, receiptOf(s, name).format.notes];
+  // 1. different header row: the date order is still borrowed (and the note names the lender) ...
+  const esShort = es('es-short.csv', '01/02/2026;CAFE;-3,50', '05/02/2026;PAN;-1,20');
+  eq(order(importIn([esShort, usDecided]), 'es-short.csv'), ['mdy', ['date order month/day/year taken from us-late.csv: no date in this file has a day above 12']]);
+  // ... unless a file with the same header row decides: that one is asked first
+  const esDecided = es('es-late.csv', '25/02/2026;LUZ;-60,00');
+  const three = importIn([usDecided], [esShort], [esDecided]);
+  eq(order(three, 'es-short.csv'), ['dmy', ['date order day/month/year taken from es-late.csv: no date in this file has a day above 12']]);
+  eq(three.run.stages[0].reread, 1);
+  eq(content(three), content(importIn([esDecided, esShort, usDecided])), 'any order;');
+  eq(order(importIn([US_A, usDecided, esDecided]), 'A.csv')[0], 'mdy', 'the US slice follows the US file, not the Spanish one;');
+  // 2. files that disagree settle nothing: the default, and the note says why
+  const clash = importIn([esShort], [usDecided, { name: 'dmy.csv', text: `${HEADER}\n25/01/2026,X,-1.00` }]);
+  eq(order(clash, 'es-short.csv'), ['dmy', ['date order assumed day/month/year: no date in this file has a day above 12, and the other imported files disagree with each other']]);
+  // and a file that had borrowed goes back to the default when a later import contradicts the lender
+  const e = createEngine();
+  e.ingest([US_A, US_B]);
+  const unsettled = e.ingest([{ name: 'dmy.csv', text: `${HEADER}\n25/01/2026,X,-1.00` }]);
+  eq([order(unsettled, 'A.csv')[0], unsettled.run.stages[0].reread], ['dmy', 1]);
+  eq(content(unsettled), content(importIn([{ name: 'dmy.csv', text: `${HEADER}\n25/01/2026,X,-1.00` }, US_B, US_A])));
+  // 3. the decimal mark is not borrowed across different layouts: a yen statement keeps its thousands
+  const yen = { name: 'yen.csv', text: 'Date,Payee,Amount\n2026-04-26,KONBINI,"-1,234"\n2026-04-27,RENT,"-82,500"' };
+  const mixed = importIn([es('es.csv', '25/02/2026;LUZ;-60,00'), yen]);
+  eq(Math.round(-mixed.run.files.length && mixed.results.summary.expenses * 100), 1234 * 100 + 82500 * 100 + 6000);
+  eq(receiptOf(mixed, 'yen.csv').format.notes, ['decimal mark assumed "." ("1,234" read as 1234): no amount in this file shows which mark is the decimal']);
+  // 4. importing the same ambiguous file twice does not make it evidence for itself
+  eq(order(importIn([US_A], [US_A]), 'A.csv')[0], 'dmy');
+});
+
+test('a failed import leaves undecided files as they were; a file that cannot be read settles nothing', () => {
+  const engine = createEngine();
+  const before = engine.ingest([US_A]);
+  throws(() => engine.ingest([UNMAPPABLE]), /date column/i);
+  eq(engine.state().run, before.run);
+  const s = engine.ingest([UNMAPPABLE, US_B]);
+  eq(s.run.files.map(f => [f.file, f.name, f.format?.dateOrder ?? null]), [[0, 'A.csv', 'mdy'], [-1, 'notes.csv', null], [1, 'B.csv', 'mdy']]);
+  // the failed file keeps its place on the receipt when a later import rebuilds the ledger
+  const again = engine.ingest([{ name: 'dmy.csv', text: `${HEADER}\n25/01/2026,X,-1.00` }]);
+  eq(again.run.files.map(f => [f.file, f.name]), [[0, 'A.csv'], [-1, 'notes.csv'], [1, 'B.csv'], [2, 'dmy.csv']]);
+  ok(balanced(again.run.totals) && again.run.files.every(balanced), 'receipts balance after a rebuild');
+});
+
+// ---- the boundary ----
+
+test('state handed out cannot be used to change the engine\'s answers', () => {
+  const engine = createEngine();
+  const s = engine.ingest([DIRTY, ...threeFiles()]);
+  const before = JSON.stringify(engine.state());
+  const attempts = [
+    () => { s.results.summary.expenses = 12345; },
+    () => { s.results.topMerchants.length = 0; },
+    () => { s.results.topMerchants[0].total = 1; },
+    () => { s.results.byCategory.push(['Yachts', 1]); },
+    () => { s.results.recurring[0].ids.push(0); },
+    () => { s.results.footers.reverse(); },
+    () => { delete s.results.insights; },
+    () => { s.run.files[0].loaded = 0; },
+    () => { s.run.files[0].format.dateOrder = 'mdy'; },
+    () => { s.run.files[0].format.notes.push('x'); },
+    () => { s.run.stages[0].ms = -1; },
+    () => { s.run.quarantine.sample[0].reason = 'x'; },
+    () => { engine.quarantine(0, 1).rows[0].raw = 'x'; },
+    () => { engine.state().results.daily['2026-01-01'] = 1; },
+    // the containers built per call are the caller's own: writing to them is allowed and changes nothing
+    () => { s.run.files.length = 0; s.run.totals.loaded = 0; s.run.ledger.rows = 0; s.run.quarantine.sample.length = 0; },
+  ];
+  for (const attempt of attempts) { try { attempt(); } catch (e) { ok(e instanceof TypeError, `unexpected ${e}`); } }
+  eq(JSON.stringify(engine.state()), before);
+  // the same after the calls that replace `results`
+  for (const next of [engine.setOverride('netflix', 'Education'), engine.setOverrides({}), engine.reset()]) {
+    ok(Object.isFrozen(next.results) && Object.isFrozen(next.results.summary) && Object.isFrozen(next.run.stages[0]), `${next.run.op}: results are frozen`);
+  }
+  // no copy per call: the same results object is handed out until the data changes
+  ok(engine.state().results === engine.state().results, 'state() does not clone the results');
+});
+
+test('rows() and quarantine() take a missing, null or junk page as the default page', () => {
+  const engine = createEngine();
+  engine.ingest([DIRTY, ...threeFiles()]);
+  const first = engine.rows();
+  eq(first.rows.length, 50);
+  for (const [query, page] of [[{}, null], [null, null], [undefined, undefined], [null, undefined], [{}, 'page 2'], [{}, 7], ['all', {}],
+    [{}, { offset: NaN, limit: null }], [{}, { offset: 'x', limit: Infinity, order: 'sideways' }], [{}, { offset: -5 }]]) {
+    eq(engine.rows(query, page), first, `rows(${JSON.stringify(query)}, ${JSON.stringify(page)})`);
+  }
+  eq(engine.rows({}, { offset: 1.9, limit: 2.5 }).rows.map(r => r.id), first.rows.slice(1, 3).map(r => r.id), 'fractions are floored;');
+  eq(engine.handle({ id: 1, op: 'rows', args: [{}, null] }).result, first);
+  eq(engine.handle({ id: 2, op: 'rows', args: [null, undefined] }).ok, true);
+  eq(engine.rows({ sign: 'in' }, null).total, engine.rows({ sign: 'in' }).total, 'the query still applies;');
+  eq(engine.quarantine(null, null), engine.quarantine());
+  eq(engine.quarantine('a', 'b'), engine.quarantine());
+  eq(engine.quarantine(-5, 1.5).rows, engine.quarantine(0, 1).rows);
 });
