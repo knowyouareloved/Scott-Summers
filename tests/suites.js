@@ -4,6 +4,7 @@ export const SUITES = [
   'ingest.test.js',
   'ledger.test.js',
   'properties.test.js',
+  'regressions.test.js',
   'kernels.test.js',
   'detect.test.js',
   'engine.test.js',
