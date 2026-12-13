@@ -1,0 +1,133 @@
+// The page's only door to the engine: promise-based RPC with request ids.
+//
+// Normally the engine runs in one module worker. If the worker cannot start (old browser,
+// blocked module workers, a load error) the client falls back to the *same engine* in-process
+// and replays the files and overrides it has seen, so the user loses nothing.
+// `createClient({ forceSync: true })` skips the worker; that also works in Node, for tests.
+
+const STATE_OPS = new Set(['ingest', 'setOverrides', 'setOverride', 'setCurrency', 'reset']);
+const OVERRIDE_OPS = new Set(['setOverrides', 'setOverride']);
+// How long the worker gets to load its modules before we stop waiting for it.
+const READY_TIMEOUT_MS = 8000;
+
+const defaultWorker = () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+const defaultEngine = async () => (await import('./engine/engine.js')).createEngine();
+const readFile = async f => (typeof f.text === 'function' ? { name: f.name, text: await f.text() } : f);
+
+/**
+ * createClient({ forceSync }) → { ingest, setOverrides, setOverride, setCurrency, rows, quarantine, reset, mode }
+ * Every method returns a Promise of the engine's result. `mode` is 'worker' or 'in-process'.
+ * `createWorker` / `loadEngine` / `readyTimeout` exist so tests can inject fakes.
+ */
+export function createClient({ forceSync = false, createWorker = defaultWorker, loadEngine = defaultEngine, readyTimeout = READY_TIMEOUT_MS } = {}) {
+  let mode = 'in-process';
+  let fallbackReason = null;
+  let worker = null;
+  let engine = null;
+  let nextId = 0;
+  let watchdog = null;
+  const pending = new Map();     // id → { id, op, args, resolve, reject }, worker mode only
+  let journal = [];              // acknowledged state-changing calls, in order: what a new engine must replay
+  let chain = Promise.resolve(); // in-process requests run one at a time, in order
+
+  // Remember only what is needed to rebuild the engine's state from nothing.
+  function record(op, args) {
+    if (!STATE_OPS.has(op)) return;
+    if (op === 'reset') journal = journal.filter(e => e.op !== 'ingest');        // the ledger is gone
+    if (op === 'setOverrides') journal = journal.filter(e => !OVERRIDE_OPS.has(e.op)); // the map was replaced
+    if (op === 'setCurrency') journal = journal.filter(e => e.op !== 'setCurrency');
+    journal.push({ op, args });
+  }
+
+  async function runLocal(op, args) {
+    if (op === 'ingest') args = [await Promise.all(args[0].map(readFile))];
+    const reply = engine.handle({ id: 0, op, args });
+    if (!reply.ok) throw new Error(reply.error);
+    return reply.result;
+  }
+
+  function enqueueLocal(req) {
+    chain = chain.then(async () => {
+      try {
+        if (!engine) engine = await loadEngine();
+        const result = await runLocal(req.op, req.args);
+        record(req.op, req.args);
+        req.resolve(result);
+      } catch (err) {
+        req.reject(err instanceof Error ? err : new Error(String(err)));
+      }
+    });
+  }
+
+  function fallBack(reason) {
+    if (mode === 'in-process') return;
+    mode = 'in-process';
+    fallbackReason = reason;
+    clearTimeout(watchdog);
+    try { worker?.terminate(); } catch { /* already gone */ }
+    worker = null;
+    // Rebuild what the worker had acknowledged, then answer everything still waiting, in order.
+    const waiting = [...pending.values()].sort((a, b) => a.id - b.id);
+    pending.clear();
+    const replay = journal;
+    chain = chain.then(async () => {
+      try {
+        engine = await loadEngine();
+        for (const { op, args } of replay) await runLocal(op, args).catch(() => { /* it failed the first time too */ });
+      } catch { /* loadEngine failed: each waiting request reports it below */ }
+    });
+    for (const req of waiting) enqueueLocal(req);
+  }
+
+  function onMessage({ data }) {
+    if (!data) return;
+    if (data.ready) { clearTimeout(watchdog); return; }
+    const req = pending.get(data.id);
+    if (!req) return;
+    pending.delete(data.id);
+    if (data.ok) { record(req.op, req.args); req.resolve(data.result); }
+    else req.reject(new Error(data.error));
+  }
+
+  if (!forceSync && typeof Worker !== 'undefined') {
+    try {
+      worker = createWorker();
+      mode = 'worker';
+      worker.addEventListener('message', onMessage);
+      worker.addEventListener('error', e => { e.preventDefault?.(); fallBack(`worker error: ${e.message || 'failed to load'}`); });
+      worker.addEventListener('messageerror', () => fallBack('worker message could not be read'));
+      watchdog = setTimeout(() => fallBack('worker did not start in time'), readyTimeout);
+    } catch (err) {
+      mode = 'in-process';
+      fallbackReason = `worker could not be created: ${err.message}`;
+      worker = null;
+    }
+  }
+
+  function call(op, args) {
+    return new Promise((resolve, reject) => {
+      const req = { id: ++nextId, op, args, resolve, reject };
+      if (mode !== 'worker') return enqueueLocal(req);
+      pending.set(req.id, req);
+      try {
+        worker.postMessage({ id: req.id, op, args });
+      } catch (err) {
+        fallBack(`could not post to the worker: ${err.message}`); // answers req in-process
+      }
+    });
+  }
+
+  return {
+    ingest: files => call('ingest', [[...files]]),
+    setOverrides: map => call('setOverrides', [{ ...map }]),
+    setOverride: (merchant, category) => call('setOverride', [merchant, category]),
+    /** Insight sentences are formatted inside the engine, so it has to know the display currency. */
+    setCurrency: code => call('setCurrency', [code]),
+    rows: (query = {}, page = {}) => call('rows', [query, page]),
+    quarantine: (offset = 0, limit = 100) => call('quarantine', [offset, limit]),
+    reset: () => call('reset', []),
+    get mode() { return mode; },
+    /** Why the worker is not in use (null when it is, or when forceSync was asked for). */
+    get fallbackReason() { return fallbackReason; },
+  };
+}

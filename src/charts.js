@@ -41,7 +41,7 @@ export function stackedBars({ months, series, colors, fmt, labelFor }) {
       if (!v) continue;
       g.append(el('rect', {
         x, width: bw * 0.64, y: y(acc + v), height: Math.max(0, y(acc) - y(acc + v)),
-        fill: colors[c], 'data-tip': `${labelFor(m)} · ${c}: ${fmt(v)}`, 'data-cat': c,
+        fill: colors[c], 'data-tip': `${labelFor(m)} · ${c}: ${fmt(v)}`, 'data-cat': c, 'data-month': m,
       }));
       acc += v;
     }
@@ -105,7 +105,7 @@ export function calendarHeatmap({ daily, from, to, fmt }) {
     const v = daily[key] ?? 0;
     svg.append(el('rect', {
       x, y: 22 + dow * step, width: cell, height: cell, rx: 2,
-      class: `heat l${level(v)}`, 'data-tip': `${key}: ${v ? fmt(v) : 'no spending'}`,
+      class: `heat l${level(v)}`, 'data-tip': `${key}: ${v ? fmt(v) : 'no spending'}`, 'data-date': key,
     }));
   }
   return svg;
@@ -128,6 +128,7 @@ export function barList(items, { colors, fmt, label }) {
     fill.style.width = `${(item.total / max) * 100}%`;
     fill.style.background = colors[item.category];
     li.dataset.tip = `${item.count} transaction${item.count === 1 ? '' : 's'} · ${item.category}`;
+    li.dataset.merchant = item.merchant;
     ul.append(li);
   }
   return ul;

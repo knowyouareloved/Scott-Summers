@@ -1,15 +1,22 @@
-import { loadTransactions, toCSV } from './csv.js';
-import { CATEGORIES, CATEGORY_NAMES, categorizeAll, merchantLabel } from './categorize.js';
-import {
-  summarize, monthlyByCategory, byCategory, topMerchants, dailySpend,
-  detectRecurring, detectAnomalies, buildInsights, fmtMoney, setCurrency, monthName,
-} from './analyze.js';
+// The page. It owns the DOM and nothing else: every number it shows comes from the engine
+// (src/engine/, reached through src/client.js, normally in a worker), and every number that
+// is a sum of rows can open the rows behind it.
+import { toCSV } from './csv.js';
+import { CATEGORIES, CATEGORY_NAMES, merchantLabel } from './categorize.js';
+import { fmtMoney, setCurrency, monthName } from './analyze.js';
 import { stackedBars, donut, calendarHeatmap, barList } from './charts.js';
-import { generateSampleCSV } from './sample.js';
+import { generateDemoFiles } from './demo.js';
+import { createClient } from './client.js';
+import { renderStrip } from './ui/strip.js';
+import { openTrace } from './ui/trace.js';
+import { rangeChart } from './ui/range.js';
 
 const $ = sel => document.querySelector(sel);
 const COLORS = Object.fromEntries(Object.entries(CATEGORIES).map(([k, v]) => [k, v.color]));
 const PAGE = 50;
+const params = new URLSearchParams(location.search);
+const fmtCount = n => Number(n).toLocaleString();
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Browser storage is a convenience only; the app works without it.
 const store = {
@@ -17,66 +24,142 @@ const store = {
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } },
 };
 
+// ?engine=sync runs the same engine on the main thread (also what happens if the worker fails).
+const client = createClient({ forceSync: params.get('engine') === 'sync' });
+
 const state = {
-  raw: [],
-  txs: [],
+  run: null,        // what the last engine call did: files, stages, quarantine (see CONTRACT)
+  results: null,    // every aggregate the dashboard draws
   overrides: store.get('spendscape.overrides', {}),
-  shown: PAGE,
+  table: { rows: [], total: 0 },   // the pages of the transactions table fetched so far
 };
+
+// Replies are async, so each one is numbered. A state reply older than the one on screen is
+// dropped; a table reply is dropped unless it answers the latest question.
+let issued = 0, applied = 0, tableSeq = 0, epoch = 0;
 
 // ---------- Loading ----------
 
-function load(text) {
+$('#currency').value = store.get('spendscape.currency', 'EUR');
+setCurrency($('#currency').value);
+// The engine formats insight sentences itself, and remembers corrections across files.
+client.setCurrency($('#currency').value).catch(() => {});
+client.setOverrides(state.overrides).catch(() => {});
+
+/** Wait for an engine call that returns { run, results } and draw it unless something newer is on screen. */
+async function apply(promise) {
+  const seq = ++issued, era = epoch;
+  const next = await promise;
+  if (era !== epoch || seq < applied) return null;
+  applied = seq;
+  state.run = next.run;
+  state.results = next.results;
+  document.documentElement.dataset.engine = client.mode;
+  render();
+  return next;
+}
+
+/** Import one or more files. On an open dashboard this adds to the ledger. */
+async function load(files) {
+  const list = [...(files ?? [])];
+  if (!list.length) return;
+  const onDashboard = !$('#dashboard').hidden;
+  setBusy(true);
+  let next;
   try {
-    state.raw = loadTransactions(text);
+    next = await apply(client.ingest(list));
   } catch (err) {
-    showError(err.message);
+    showError(err?.message || 'Could not read that file.');
     return;
+  } finally {
+    setBusy(false);
   }
+  if (!next) return;
   $('#error').hidden = true;
   $('#landing').hidden = true;
   $('#dashboard').hidden = false;
   $('#dashActions').hidden = false;
-  recompute();
-  window.scrollTo({ top: 0 });
+  // Some files loaded and some did not: the dashboard shows what loaded, and says what did not.
+  const failed = next.run.files.filter(f => f.error && list.some(l => l.name === f.name));
+  showNotice(failed.map(f => `${f.name} was not imported: ${f.error}`).join(' '));
+  if (!onDashboard) window.scrollTo({ top: 0 });
 }
 
 function showError(msg) {
+  // The landing page has its own error line; on the dashboard the notice above the cards is used.
+  if (!$('#dashboard').hidden) return showNotice(msg);
   const e = $('#error');
   e.textContent = msg;
   e.hidden = false;
 }
-
-function readFile(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => load(reader.result);
-  reader.onerror = () => showError('Could not read that file.');
-  reader.readAsText(file);
+function showNotice(msg) {
+  const n = $('#notice');
+  n.textContent = msg;
+  n.hidden = !msg;
+}
+function setBusy(on) {
+  document.documentElement.classList.toggle('busy', on);
+  $('#dropzone').setAttribute('aria-busy', String(on));
 }
 
 const dz = $('#dropzone');
-$('#fileInput').addEventListener('change', e => readFile(e.target.files[0]));
+const hasFiles = e => [...(e.dataTransfer?.types ?? [])].includes('Files');
+$('#fileInput').addEventListener('change', e => { load(e.target.files); e.target.value = ''; });
 dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileInput').click(); } });
 ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
 ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
-dz.addEventListener('drop', e => readFile(e.dataTransfer.files[0]));
-$('#sampleBtn').addEventListener('click', () => load(generateSampleCSV()));
+dz.addEventListener('drop', e => load(e.dataTransfer.files));
+// With the dashboard open, files dropped anywhere on the page are added to the ledger.
+['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => {
+  if ($('#dashboard').hidden || !hasFiles(e)) return;
+  e.preventDefault();
+  document.documentElement.classList.add('dropping');
+}));
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.documentElement.classList.remove('dropping'); });
+document.addEventListener('drop', e => {
+  document.documentElement.classList.remove('dropping');
+  if ($('#dashboard').hidden || !hasFiles(e)) return;
+  e.preventDefault();
+  load(e.dataTransfer.files);
+});
+$('#addBtn').addEventListener('click', () => $('#fileInput').click());
+$('#sampleBtn').addEventListener('click', () => load(generateDemoFiles()));
 $('#resetBtn').addEventListener('click', () => {
+  epoch++; // anything still in flight belongs to the ledger being thrown away
+  tableSeq++;
+  client.reset().catch(() => {});
+  state.run = state.results = null;
+  state.table = { rows: [], total: 0 };
+  $('#search').value = '';
+  $('#catFilter').value = '';
+  showNotice('');
   $('#dashboard').hidden = true;
   $('#dashActions').hidden = true;
   $('#landing').hidden = false;
   $('#fileInput').value = '';
+  delete document.documentElement.dataset.engine;
 });
-$('#currency').value = store.get('spendscape.currency', 'EUR');
-setCurrency($('#currency').value);
 $('#currency').addEventListener('change', e => {
   setCurrency(e.target.value);
   store.set('spendscape.currency', e.target.value);
-  render();
+  if (!state.results) return;
+  // Insight sentences contain amounts, so the engine rewrites them; everything else is redrawn here.
+  apply(client.setCurrency(e.target.value)).catch(() => render());
 });
-$('#exportBtn').addEventListener('click', () => {
-  const csv = toCSV(state.txs.map(t => ({ ...t, merchant: merchantLabel(t.merchant) })), ['date', 'description', 'merchant', 'category', 'amount']);
+$('#exportBtn').addEventListener('click', async () => {
+  // Every categorised row, oldest first, fetched from the engine a few thousand at a time.
+  const rows = [];
+  try {
+    for (let total = Infinity; rows.length < total;) {
+      const page = await client.rows({}, { offset: rows.length, limit: 5000, order: 'asc' });
+      total = page.total;
+      if (!page.rows.length) break;
+      rows.push(...page.rows);
+    }
+  } catch (err) {
+    return showNotice(`Export failed: ${err.message}`);
+  }
+  const csv = toCSV(rows.map(t => ({ ...t, merchant: merchantLabel(t.merchant) })), ['date', 'description', 'merchant', 'category', 'amount']);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   a.download = 'spendscape-categorised.csv';
@@ -84,32 +167,28 @@ $('#exportBtn').addEventListener('click', () => {
   URL.revokeObjectURL(a.href);
 });
 
-// ---------- Analysis + rendering ----------
-
-function recompute() {
-  state.txs = categorizeAll(state.raw, state.overrides);
-  state.shown = PAGE;
-  render();
-}
+// ---------- Rendering ----------
 
 function render() {
-  const txs = state.txs;
-  const summary = summarize(txs);
-  const monthly = monthlyByCategory(txs);
-  const recurring = detectRecurring(txs);
-  const anomalies = detectAnomalies(txs);
+  if (!state.results) return;
+  const { summary, monthly, byCategory, topMerchants, daily, recurring, anomalies, insights, footers } = state.results;
 
-  $('#period').textContent = `${summary.count.toLocaleString()} transactions · ${summary.from} → ${summary.to}`;
+  renderRun();
   renderKpis(summary, recurring);
+  renderRange(footers);
 
   const labelFor = ym => monthName(ym);
-  $('#monthlyChart').replaceChildren(stackedBars({ ...monthly, colors: COLORS, fmt: fmtMoney, labelFor }));
+  const bars = stackedBars({ ...monthly, colors: COLORS, fmt: fmtMoney, labelFor });
+  $('#monthlyChart').replaceChildren(bars);
   renderLegend(Object.keys(monthly.series));
-  $('#donutChart').replaceChildren(donut({ entries: byCategory(txs), colors: COLORS, fmt: fmtMoney, centerLabel: 'total spent' }));
-  $('#merchants').replaceChildren(barList(topMerchants(txs), { colors: COLORS, fmt: fmtMoney, label: m => merchantLabel(m.merchant) }));
-  $('#heatmap').replaceChildren(calendarHeatmap({ daily: dailySpend(txs), from: summary.from, to: summary.to, fmt: fmtMoney }));
+  const ring = donut({ entries: byCategory, colors: COLORS, fmt: fmtMoney, centerLabel: 'total spent' });
+  $('#donutChart').replaceChildren(ring);
+  const merchants = barList(topMerchants, { colors: COLORS, fmt: fmtMoney, label: m => merchantLabel(m.merchant) });
+  $('#merchants').replaceChildren(merchants);
+  const heat = calendarHeatmap({ daily, from: summary.from, to: summary.to, fmt: fmtMoney });
+  $('#heatmap').replaceChildren(heat);
+  wireChartTraces({ bars, ring, merchants, heat, monthly, byCategory, topMerchants, daily });
 
-  const insights = buildInsights(txs, { recurring, anomalies, monthly });
   $('#insights').replaceChildren(...insights.map(i => {
     const li = document.createElement('li');
     li.className = i.tone;
@@ -120,15 +199,62 @@ function render() {
   renderRecurring(recurring);
   renderAnomalies(anomalies);
   renderCategoryFilter();
-  renderTransactions();
+  refreshTransactions();
+}
+
+/** The run strip: what the pipeline did to the files; it expands into the import receipt. */
+function renderRun() {
+  $('#period').replaceChildren(renderStrip(state.run, { fmtCount, mode: client.mode, onShowQuarantine: showAllQuarantined }));
+}
+
+// The run carries the first 100 quarantined rows; the rest are fetched when asked for.
+async function showAllQuarantined() {
+  const era = epoch, run = state.run;
+  try {
+    const all = await client.quarantine(0, run.quarantine.total);
+    if (era !== epoch || run !== state.run) return;
+    state.run = { ...run, quarantine: { ...run.quarantine, sample: all.rows } };
+    renderRun();
+  } catch (err) {
+    showNotice(`Could not read the quarantined rows: ${err.message}`);
+  }
+}
+
+/** The Range is drawn from the monthly rollup footers only; a month opens the rows that footer summarises. */
+function renderRange(footers) {
+  const byMonth = new Map(footers.map(f => [f.month, f]));
+  $('#range').replaceChildren(rangeChart({
+    footers, fmt: fmtMoney, labelFor: monthName,
+    onSelect: month => trace({
+      // The value is the footer's; the sheet re-reads the rows and says whether they agree.
+      label: `Spending in ${monthYear(month)}`,
+      value: byMonth.get(month).spend,
+      computedAs: `sum(-amount) where amount < 0 and month = ${month}`,
+      query: { month, sign: 'out' },
+    }),
+  }));
 }
 
 function renderKpis(s, recurring) {
   const activeSubs = recurring.filter(r => r.active);
+  // Income, Spending and Net saved are sums of rows, so they open those rows. The recurring
+  // total is a formula over detected subscriptions (charge × times per year); it has no trigger.
   const kpis = [
-    { label: 'Income', value: fmtMoney(s.income), sub: `${fmtMoney(s.income / s.months)} / month` },
-    { label: 'Spending', value: fmtMoney(s.expenses), sub: `${fmtMoney(s.avgMonthlySpend)} / month` },
-    { label: 'Net saved', value: fmtMoney(s.net), tone: s.net >= 0 ? 'good' : 'bad', sub: `${(s.savingsRate * 100).toFixed(1)}% savings rate` },
+    {
+      label: 'Income', value: fmtMoney(s.income), sub: `${fmtMoney(s.income / s.months)} / month`,
+      trace: { label: 'Income', value: s.income, computedAs: 'sum(amount) where amount > 0', query: { sign: 'in' } },
+    },
+    {
+      label: 'Spending', value: fmtMoney(s.expenses), sub: `${fmtMoney(s.avgMonthlySpend)} / month`,
+      trace: { label: 'Spending', value: s.expenses, computedAs: 'sum(-amount) where amount < 0', query: { sign: 'out' } },
+    },
+    {
+      label: 'Net saved', value: fmtMoney(s.net), tone: s.net >= 0 ? 'good' : 'bad', sub: `${(s.savingsRate * 100).toFixed(1)}% savings rate`,
+      trace: {
+        label: 'Net saved', value: s.net, computedAs: 'sum(amount)', query: {},
+        note: 'Net saved is a formula, income − spending, which comes to the signed sum of every row. The savings rate is net ÷ income: a ratio of two sums, with no rows of its own.',
+      },
+    },
     { label: 'Recurring', value: fmtMoney(activeSubs.reduce((a, r) => a + r.annualCost, 0)), sub: `${activeSubs.length} active · per year` },
   ];
   $('#kpis').replaceChildren(...kpis.map(k => {
@@ -136,7 +262,7 @@ function renderKpis(s, recurring) {
     div.className = 'kpi';
     div.innerHTML = `<div class="kpi-label"></div><div class="kpi-value ${k.tone ?? ''}"></div><div class="kpi-sub"></div>`;
     div.querySelector('.kpi-label').textContent = k.label;
-    div.querySelector('.kpi-value').textContent = k.value;
+    div.querySelector('.kpi-value').append(k.trace ? traceButton(k.value, k.label, () => k.trace) : k.value);
     div.querySelector('.kpi-sub').textContent = k.sub;
     return div;
   }));
@@ -152,7 +278,7 @@ function renderLegend(cats) {
     b.addEventListener('focus', () => highlight(c));
     b.addEventListener('mouseleave', () => highlight(null));
     b.addEventListener('blur', () => highlight(null));
-    b.addEventListener('click', () => { $('#catFilter').value = c; state.shown = PAGE; renderTransactions(); $('#txTable').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    b.addEventListener('click', () => { $('#catFilter').value = c; loadTransactions(); $('#txTable').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' }); });
     return b;
   }));
 }
@@ -204,6 +330,7 @@ function emptyRow(table, msg, cols) {
 function renderRecurring(list) {
   const table = $('#recurring');
   table.replaceChildren(header('Merchant', 'Category', 'Cadence', '#Charge', '#Per year', 'Next expected', 'Status'));
+  $('#recurringTotal').textContent = '';
   if (!list.length) return emptyRow(table, 'No recurring charges detected.', 7);
   for (const r of list) {
     const tr = document.createElement('tr');
@@ -215,7 +342,7 @@ function renderRecurring(list) {
       cell(merchantLabel(r.merchant)),
       cell(pill(r.category)),
       cell(r.cadence),
-      cell(fmtMoney(r.amount), 'num'),
+      cell(traceButton(fmtMoney(r.amount), `${merchantLabel(r.merchant)}, ${r.cadence}`, () => recurringTrace(r)), 'num'),
       cell(fmtMoney(r.annualCost), 'num'),
       cell(r.active ? r.nextDate : '—', 'nowrap'),
       cell(status),
@@ -232,7 +359,7 @@ function renderAnomalies(list) {
   if (!list.length) return emptyRow(table, 'Nothing unusual. Every charge looks typical for its category.', 6);
   for (const a of list.slice(0, 10)) {
     const tr = document.createElement('tr');
-    tr.append(cell(a.date, 'nowrap'), cell(a.description, 'desc'), cell(pill(a.category)), cell(fmtMoney(-a.amount), 'num'), cell(fmtMoney(a.typical), 'num'), cell(`${a.multiple}×`, 'num'));
+    tr.append(cell(a.date, 'nowrap'), cell(a.description, 'desc'), cell(pill(a.category)), cell(traceButton(fmtMoney(-a.amount), `${a.description}, ${a.date}`, () => anomalyTrace(a)), 'num'), cell(fmtMoney(a.typical), 'num'), cell(`${a.multiple}×`, 'num'));
     table.append(tr);
   }
 }
@@ -240,46 +367,201 @@ function renderAnomalies(list) {
 function renderCategoryFilter() {
   const sel = $('#catFilter');
   const current = sel.value;
-  const used = CATEGORY_NAMES.filter(c => state.txs.some(t => t.category === c));
+  const used = state.results.usedCategories;
   sel.replaceChildren(new Option('All categories', ''), ...used.map(c => new Option(c, c)));
   sel.value = used.includes(current) ? current : '';
 }
 
-function renderTransactions() {
-  const q = $('#search').value.trim().toLowerCase();
-  const cat = $('#catFilter').value;
-  const rows = state.txs
-    .filter(t => (!cat || t.category === cat) && (!q || t.description.toLowerCase().includes(q)))
-    .slice()
-    .reverse();
+// ---------- Transactions table: pages of rows fetched from the engine ----------
 
+function tableQuery() {
+  const query = {};
+  const search = $('#search').value.trim();
+  if ($('#catFilter').value) query.category = $('#catFilter').value;
+  if (search) query.search = search;
+  return query;
+}
+
+/** Fetch rows [offset, offset + limit) of the current filter, newest first. */
+async function fetchTable(offset, limit) {
+  const seq = ++tableSeq, era = epoch;
+  let page;
+  try {
+    page = await client.rows(tableQuery(), { offset, limit, order: 'desc' });
+  } catch (err) {
+    if (seq === tableSeq && era === epoch) showNotice(`Could not read the transactions: ${err.message}`);
+    return;
+  }
+  if (seq !== tableSeq || era !== epoch) return; // a newer search, filter or reset overtook this one
+  state.table = { rows: offset ? [...state.table.rows, ...page.rows] : page.rows, total: page.total };
+  drawTransactions();
+}
+/** New search or filter: back to the first page. */
+const loadTransactions = () => fetchTable(0, PAGE);
+/** Same filter, new data (a category changed, a file was added): keep as many rows as were showing. */
+const refreshTransactions = () => fetchTable(0, Math.max(PAGE, state.table.rows.length));
+
+function drawTransactions() {
+  const { rows, total } = state.table;
   const table = $('#txTable');
+  // Redrawing replaces the select the user just changed; put the keyboard focus back on its row.
+  const focusedId = document.activeElement?.closest?.('#txTable select')?.dataset.id;
   table.replaceChildren(header('Date', 'Description', 'Category', '#Amount'));
   if (!rows.length) emptyRow(table, 'No matching transactions.', 4);
-  for (const t of rows.slice(0, state.shown)) {
+  for (const t of rows) {
     const tr = document.createElement('tr');
     const select = document.createElement('select');
     select.setAttribute('aria-label', `Category for ${t.description}`);
+    select.dataset.id = t.id;
     select.append(...CATEGORY_NAMES.map(c => new Option(c, c)));
     select.value = t.category;
     select.addEventListener('change', () => {
+      // Remembered for this merchant, here and on the next visit.
       state.overrides[t.merchant] = select.value;
       store.set('spendscape.overrides', state.overrides);
-      const shown = state.shown;
-      recompute();
-      state.shown = shown;
-      renderTransactions();
+      apply(client.setOverride(t.merchant, select.value)).catch(err => showNotice(`Could not change the category: ${err.message}`));
     });
     tr.append(cell(t.date, 'nowrap'), cell(t.description, 'desc'), cell(select), cell(fmtMoney(t.amount), `num ${t.amount > 0 ? 'pos' : ''}`));
     tr.querySelector('.desc').title = t.description;
     table.append(tr);
   }
-  $('#moreBtn').hidden = rows.length <= state.shown;
+  if (focusedId != null) table.querySelector(`select[data-id="${focusedId}"]`)?.focus();
+  $('#moreBtn').hidden = total <= rows.length;
 }
 
-$('#search').addEventListener('input', () => { state.shown = PAGE; renderTransactions(); });
-$('#catFilter').addEventListener('change', () => { state.shown = PAGE; renderTransactions(); });
-$('#moreBtn').addEventListener('click', () => { state.shown += PAGE; renderTransactions(); });
+$('#search').addEventListener('input', loadTransactions);
+$('#catFilter').addEventListener('change', loadTransactions);
+$('#moreBtn').addEventListener('click', () => fetchTable(state.table.rows.length, PAGE));
+
+// ---------- Trace: every sum on the page can show the rows behind it ----------
+
+const sql = s => `'${String(s).replaceAll("'", "''")}'`;
+const monthYear = ym => `${monthName(ym)} ${ym.slice(0, 4)}`;
+
+function trace(spec) {
+  openTrace(spec, { fetchRows: (query, page) => client.rows(query, page), fmtMoney, fmtCount, totalRows: state.results.summary.count });
+}
+
+/** A number as a real button: the dotted underline says "there are rows behind this". */
+function traceButton(text, label, spec) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'trace-btn';
+  b.textContent = text;
+  b.setAttribute('aria-label', `${label}: ${text}. Show the rows behind this number.`);
+  b.addEventListener('click', () => trace(spec()));
+  return b;
+}
+
+function recurringTrace(r) {
+  const perYear = Math.round(r.annualCost / r.amount);
+  return {
+    label: `${merchantLabel(r.merchant)} · ${r.cadence}`,
+    value: r.amount,
+    computedAs: `latest of the ${r.ids.length} charges where merchant = ${sql(r.merchant)} and amount < 0`,
+    query: { ids: r.ids },
+    note: `These ${r.ids.length} charges are the evidence for "${r.cadence}". The charge shown is the most recent one, not their sum; per year is that charge × ${perYear}.`,
+  };
+}
+
+function anomalyTrace(a) {
+  return {
+    label: `Unusual charge · ${merchantLabel(a.merchant)}`,
+    value: -a.amount,
+    computedAs: `-amount where id = ${a.id}`,
+    query: { ids: [a.id] },
+    note: `Baseline: the median charge at this merchant when it has five or more (otherwise the median for ${a.category}) is ${fmtMoney(a.typical)}. This one is ${a.multiple}× that, with a robust z-score (median / MAD) of ${a.score}.`,
+  };
+}
+
+/**
+ * Chart marks become triggers: role="button", Enter/Space or a click opens the trace.
+ * Each chart is ONE tab stop (a year of heatmap days would otherwise be 365 of them before
+ * the next card); `move(i, key)` says where an arrow key goes from mark i.
+ */
+function traceMarks(root, marks, spec, move) {
+  if (!marks.length) return;
+  root.setAttribute('role', 'group'); // role="img" would hide the marks from assistive tech
+  const go = (from, to) => {
+    if (to == null || to === from || !marks[to]) return;
+    marks[from].setAttribute('tabindex', '-1');
+    marks[to].setAttribute('tabindex', '0');
+    marks[to].focus();
+  };
+  marks.forEach((mark, i) => {
+    mark.classList.add('trace-mark');
+    mark.setAttribute('role', 'button');
+    mark.setAttribute('tabindex', i ? '-1' : '0');
+    mark.setAttribute('aria-label', `${mark.dataset.tip}. Show the rows behind this number.`);
+    mark.addEventListener('click', () => trace(spec(mark)));
+    mark.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trace(spec(mark)); }
+      else if (e.key === 'Home') { e.preventDefault(); go(i, 0); }
+      else if (e.key === 'End') { e.preventDefault(); go(i, marks.length - 1); }
+      else if (e.key.startsWith('Arrow')) { e.preventDefault(); go(i, move(i, e.key)); }
+    });
+  });
+}
+const linear = (i, key) => i + (key === 'ArrowRight' || key === 'ArrowDown' ? 1 : -1);
+
+function wireChartTraces({ bars, ring, merchants, heat, monthly, byCategory, topMerchants, daily }) {
+  // Stacked bars: one segment = one category in one month.
+  const segments = [...bars.querySelectorAll('rect[data-cat][data-month]')];
+  traceMarks(bars, segments, r => {
+    const { cat, month } = r.dataset;
+    return {
+      label: `${cat} in ${monthYear(month)}`,
+      value: monthly.series[cat][monthly.months.indexOf(month)],
+      computedAs: `sum(-amount) where amount < 0 and category = ${sql(cat)} and month = ${month}`,
+      query: { category: cat, month, sign: 'out' },
+    };
+  }, (i, key) => {
+    // Up/down walk the stack; left/right go to the same category in the neighbouring month.
+    if (key === 'ArrowUp') return i + 1;
+    if (key === 'ArrowDown') return i - 1;
+    const { cat, month } = segments[i].dataset;
+    const target = monthly.months[monthly.months.indexOf(month) + (key === 'ArrowRight' ? 1 : -1)];
+    if (!target) return null;
+    const same = segments.findIndex(r => r.dataset.month === target && r.dataset.cat === cat);
+    return same >= 0 ? same : segments.findIndex(r => r.dataset.month === target);
+  });
+
+  // Donut: one slice = one category over the whole period.
+  const totals = new Map(byCategory);
+  traceMarks(ring, [...ring.querySelectorAll('path[data-cat]')], p => ({
+    label: `${p.dataset.cat} · all months`,
+    value: totals.get(p.dataset.cat),
+    computedAs: `sum(-amount) where amount < 0 and category = ${sql(p.dataset.cat)}`,
+    query: { category: p.dataset.cat, sign: 'out' },
+  }), linear);
+
+  // Top merchants: the amount is the button; clicking anywhere on the bar works too.
+  const byKey = new Map(topMerchants.map(m => [m.merchant, m]));
+  for (const li of merchants.querySelectorAll('li[data-merchant]')) {
+    const m = byKey.get(li.dataset.merchant);
+    const spec = () => ({
+      label: merchantLabel(m.merchant),
+      value: m.total,
+      computedAs: `sum(-amount) where amount < 0 and merchant = ${sql(m.merchant)}`,
+      query: { merchant: m.merchant, sign: 'out' },
+    });
+    const value = li.querySelector('.barlist-value');
+    const button = traceButton(value.textContent, merchantLabel(m.merchant), spec);
+    button.addEventListener('click', e => e.stopPropagation()); // the row listener below would open it twice
+    value.replaceChildren(button);
+    li.classList.add('trace-mark');
+    li.addEventListener('click', () => trace(spec()));
+  }
+
+  // Calendar: one cell = one day. Left/right move a week, up/down a day.
+  const days = [...heat.querySelectorAll('rect[data-date]')];
+  traceMarks(heat, days, r => ({
+    label: `Spending on ${r.dataset.date}`,
+    value: daily[r.dataset.date] ?? 0,
+    computedAs: `sum(-amount) where amount < 0 and date = ${r.dataset.date}`,
+    query: { date: r.dataset.date, sign: 'out' },
+  }), (i, key) => i + { ArrowRight: 7, ArrowLeft: -7, ArrowDown: 1, ArrowUp: -1 }[key]);
+}
 
 // ---------- Tooltip ----------
 
@@ -297,6 +579,18 @@ document.addEventListener('pointermove', e => {
   tip.style.top = `${e.clientY}px`;
 });
 document.addEventListener('pointerleave', () => { tip.hidden = true; });
+// Keyboard users get the same tooltip, anchored to the mark that has focus.
+document.addEventListener('focusin', e => {
+  const target = e.target.closest?.('[data-tip]');
+  if (!target || !e.target.matches(':focus-visible')) return;
+  tip.textContent = target.dataset.tip;
+  tip.hidden = false;
+  const box = target.getBoundingClientRect();
+  const x = Math.min(Math.max(box.left + box.width / 2, tip.offsetWidth / 2 + 8), innerWidth - tip.offsetWidth / 2 - 8);
+  tip.style.left = `${x}px`;
+  tip.style.top = `${Math.max(box.top, tip.offsetHeight + 14)}px`;
+});
+document.addEventListener('focusout', e => { if (e.target.closest?.('[data-tip]')) tip.hidden = true; });
 
 // Deep link: ?demo opens straight into the sample dashboard (handy for portfolio links).
-if (new URLSearchParams(location.search).has('demo')) load(generateSampleCSV());
+if (params.has('demo')) load(generateDemoFiles());

@@ -7,6 +7,7 @@
   <meta name="description" content="Privacy-first personal finance dashboard. Drop in a bank CSV — everything is analysed locally in your browser.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b6cf0'/><path d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles/v2.css">
 </head>
 <body>
   <header class="topbar">
@@ -20,8 +21,9 @@
           <option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option><option>JPY</option>
         </select>
       </label>
+      <button class="btn ghost" id="addBtn" title="Add more exports of this account; rows already loaded are not counted twice">Add files</button>
       <button class="btn ghost" id="exportBtn">Export CSV</button>
-      <button class="btn ghost" id="resetBtn">New file</button>
+      <button class="btn ghost" id="resetBtn" title="Clear everything and start again">New file</button>
     </div>
   </header>
 
@@ -33,10 +35,10 @@
         <p class="lede">Drop in a CSV export from your bank. Spendscape categorises every transaction, finds the subscriptions you forgot about, and flags charges that don't look like you.</p>
       </div>
       <label class="dropzone" id="dropzone" tabindex="0">
-        <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+        <input type="file" id="fileInput" accept=".csv,text/csv" multiple hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
         <strong>Drop your bank CSV here</strong>
-        <span>or click to choose a file · works with most bank exports (comma or semicolon, EU or US formats)</span>
+        <span>or click to choose one or more files · works with most bank exports (comma or semicolon, EU or US formats)</span>
       </label>
       <div class="or"><span>or</span></div>
       <button class="btn primary" id="sampleBtn">Explore with sample data</button>
@@ -49,8 +51,14 @@
     </section>
 
     <section id="dashboard" class="dashboard" hidden>
-      <div class="period" id="period"></div>
+      <p class="error notice" id="notice" role="alert" hidden></p>
+      <div id="period"></div>
       <div class="kpis" id="kpis"></div>
+
+      <article class="card">
+        <header><h2>The range</h2></header>
+        <div id="range"></div>
+      </article>
 
       <div class="grid two">
         <article class="card wide">

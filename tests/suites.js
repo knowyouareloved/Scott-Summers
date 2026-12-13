@@ -1,0 +1,11 @@
+// The list of suites. Add a file here and both runners (Node and browser) pick it up.
+export const SUITES = [
+  'tests.js',
+  'ingest.test.js',
+  'ledger.test.js',
+  'kernels.test.js',
+  'detect.test.js',
+  'engine.test.js',
+  'demo.test.js',
+  'client.test.js',
+];

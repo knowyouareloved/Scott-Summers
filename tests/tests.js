@@ -1,17 +1,10 @@
-// Zero-dependency test suite. Runs in the browser (tests/index.html) or with Node: `node tests/run.mjs`.
+// v1 suite: parsing, categorisation and the row-based analysis functions.
+// These 18 tests are the baseline the columnar engine is checked against.
+import { test, eq, ok, close } from './harness.js';
 import { parseCSV, parseAmount, parseDate, detectDateOrder, detectColumns, loadTransactions, toCSV } from '../src/csv.js';
 import { categorize, categorizeAll, merchantKey } from '../src/categorize.js';
 import { summarize, monthlyByCategory, detectRecurring, detectAnomalies, median } from '../src/analyze.js';
 import { generateSampleCSV } from '../src/sample.js';
-
-const tests = [];
-const test = (name, fn) => tests.push({ name, fn });
-const eq = (actual, expected, msg = '') => {
-  const a = JSON.stringify(actual), e = JSON.stringify(expected);
-  if (a !== e) throw new Error(`${msg} expected ${e}, got ${a}`);
-};
-const ok = (cond, msg = 'assertion failed') => { if (!cond) throw new Error(msg); };
-const close = (a, b, eps = 0.01) => ok(Math.abs(a - b) < eps, `expected ≈${b}, got ${a}`);
 
 // ---- CSV ----
 test('parseCSV handles quotes, escaped quotes and CRLF', () => {
@@ -118,14 +111,3 @@ test('sample data loads and produces sensible results', () => {
   const other = txs.filter(t => t.category === 'Other').length;
   ok(other / txs.length < 0.05, `${other} uncategorised`);
 });
-
-export async function runTests(log = console.log) {
-  let passed = 0;
-  const failures = [];
-  for (const t of tests) {
-    try { await t.fn(); passed++; log(`✓ ${t.name}`); }
-    catch (e) { failures.push(t.name); log(`✗ ${t.name}\n    ${e.message}`); }
-  }
-  log(`\n${passed}/${tests.length} passed`);
-  return { passed, failed: failures.length, failures };
-}

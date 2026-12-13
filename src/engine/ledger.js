@@ -1,0 +1,172 @@
+// Ledger: every accepted row of every imported file, as one columnar table.
+//
+// Three properties make re-imports and overlapping exports safe:
+//   - Multiset de-dup. A row's key is (day, cents, description). If a key appears k1 times in
+//     the ledger and k2 times in a new file, the ledger ends up with max(k1, k2) copies: two
+//     identical coffees on one day survive, a second import of the same export adds nothing.
+//   - Canonical order by content only: day, then description, then cents. Which file a row
+//     came from never affects where it sits, so import order cannot change any result.
+//   - An order-preserving dictionary: ledger.dict is sorted, so comparing two description
+//     codes is the same as comparing the strings. That makes the merge a plain numeric
+//     two-pointer pass and makes the columns themselves identical for any import order.
+//     (The price: codes are renumbered when a merge adds descriptions. Nothing may cache them.)
+//
+// mergeFile never mutates its input; it returns a new ledger and a receipt whose counts
+// always balance: rowsRead === loaded + duplicates + quarantined.
+
+const DAY_MS = 86_400_000;
+
+export function emptyLedger() {
+  return {
+    n: 0,
+    day: new Int32Array(0), cents: new Float64Array(0), desc: new Uint32Array(0),
+    dict: [],
+    src: new Uint16Array(0), line: new Uint32Array(0),
+    files: [], quarantine: [],
+    checksum: '',
+  };
+}
+
+const byString = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** Merge the sorted ledger dictionary with a file's dictionary. Returns the new sorted
+ *  dictionary and, for both inputs, old code → new code. Linear after sorting the file's. */
+function mergeDicts(ledgerDict, fileDict) {
+  const order = Array.from(fileDict, (_, i) => i).sort((a, b) => byString(fileDict[a], fileDict[b]));
+  const dict = [], fromLedger = new Uint32Array(ledgerDict.length), fromFile = new Uint32Array(fileDict.length);
+  let i = 0, j = 0;
+  while (i < ledgerDict.length || j < order.length) {
+    const a = i < ledgerDict.length ? ledgerDict[i] : null, b = j < order.length ? fileDict[order[j]] : null;
+    const cmp = a === null ? 1 : b === null ? -1 : byString(a, b);
+    if (cmp <= 0) fromLedger[i++] = dict.length;
+    if (cmp >= 0) fromFile[order[j++]] = dict.length;
+    dict.push(cmp <= 0 ? a : b);
+  }
+  return { dict, fromLedger, fromFile };
+}
+
+/** Row indices of a file in canonical order (day, description code, cents), ties in line order. */
+function canonicalOrder(n, day, code, cents) {
+  const idx = new Uint32Array(n);
+  let sorted = true;
+  for (let i = 0; i < n; i++) {
+    idx[i] = i;
+    if (sorted && i > 0 && (day[i] - day[i - 1] || code[i] - code[i - 1] || cents[i] - cents[i - 1]) < 0) sorted = false;
+  }
+  // rows arrive in line order, so "a - b" as the last key keeps identical rows in line order
+  if (!sorted) idx.sort((a, b) => day[a] - day[b] || code[a] - code[b] || cents[a] - cents[b] || a - b);
+  return idx;
+}
+
+/**
+ * Hex checksum of the canonical content: (day, cents, description text) of every row in
+ * order, plus the row count. Lineage is not included. Two 32-bit lanes with different
+ * multipliers; every step is a bijection of the lane's state, so changing a single value
+ * (one cent, one day, one character) always changes the result.
+ */
+function contentChecksum(n, day, cents, desc, dict) {
+  if (n === 0) return '';
+  const D = dict.length, h1 = new Uint32Array(D), h2 = new Uint32Array(D);
+  for (let c = 0; c < D; c++) {
+    const s = dict[c];
+    let a = 0x811c9dc5, b = 0x9747b28c ^ s.length;
+    for (let k = 0; k < s.length; k++) {
+      const u = s.charCodeAt(k);
+      a = Math.imul(a ^ u, 0x01000193);
+      b = Math.imul(b ^ u, 0x5bd1e995); b ^= b >>> 15;
+    }
+    h1[c] = a; h2[c] = b;
+  }
+  let a = 0x811c9dc5, b = 0x2545f491;
+  for (let i = 0; i < n; i++) {
+    const v = cents[i], lo = v % 4294967296 | 0, hi = Math.floor(v / 4294967296) | 0, d = desc[i];
+    a = Math.imul(a ^ day[i], 0x01000193); a = Math.imul(a ^ lo, 0x01000193); a = Math.imul(a ^ hi, 0x01000193); a = Math.imul(a ^ h1[d], 0x01000193);
+    b = Math.imul(b ^ h2[d], 0x5bd1e995); b ^= b >>> 13; b = Math.imul(b ^ lo, 0x5bd1e995); b = Math.imul(b ^ hi, 0x5bd1e995); b = Math.imul(b ^ day[i], 0x5bd1e995);
+  }
+  a = Math.imul(a ^ n, 0x01000193); b = Math.imul(b ^ n, 0x5bd1e995);
+  const hex = x => (x >>> 0).toString(16).padStart(8, '0');
+  return hex(a) + hex(b);
+}
+
+/**
+ * Merge one parsed file (a FileResult from ingest.js) into the ledger.
+ * Returns { ledger, receipt }: a new ledger, and what happened to every row of the file.
+ */
+export function mergeFile(ledger, file) {
+  const fileIndex = ledger.files.length;
+  const { dict, fromLedger, fromFile } = mergeDicts(ledger.dict, file.dict);
+
+  // the file's rows, recoded into the merged dictionary and put in canonical order
+  const m = file.n, fCode = new Uint32Array(m);
+  for (let j = 0; j < m; j++) fCode[j] = fromFile[file.desc[j]];
+  const order = canonicalOrder(m, file.day, fCode, file.cents);
+
+  // two-pointer merge. Equal keys pair up one to one (those file rows are duplicates);
+  // whatever is left over on either side is kept, which is exactly max(k1, k2) copies.
+  const n1 = ledger.n, cap = n1 + m;
+  const day = new Int32Array(cap), cents = new Float64Array(cap), desc = new Uint32Array(cap);
+  const src = new Uint16Array(cap), line = new Uint32Array(cap);
+  let i = 0, j = 0, n = 0, duplicates = 0;
+  while (i < n1 || j < m) {
+    let cmp;
+    if (i === n1) cmp = 1;
+    else if (j === m) cmp = -1;
+    else {
+      const r = order[j];
+      cmp = ledger.day[i] - file.day[r] || fromLedger[ledger.desc[i]] - fCode[r] || ledger.cents[i] - file.cents[r];
+    }
+    if (cmp <= 0) {
+      day[n] = ledger.day[i]; cents[n] = ledger.cents[i]; desc[n] = fromLedger[ledger.desc[i]];
+      src[n] = ledger.src[i]; line[n] = ledger.line[i];
+      i++; n++;
+      if (cmp === 0) { j++; duplicates++; }
+    } else {
+      const r = order[j++];
+      day[n] = file.day[r]; cents[n] = file.cents[r]; desc[n] = fCode[r];
+      src[n] = fileIndex; line[n] = file.line[r];
+      n++;
+    }
+  }
+  const fit = arr => (n === cap ? arr : arr.slice(0, n));   // drop the space reserved for duplicates
+
+  const receipt = {
+    file: fileIndex, name: file.name, size: file.bytes,
+    rowsRead: file.rowsRead, loaded: m - duplicates, duplicates, quarantined: file.quarantined.length,
+    format: file.format,
+  };
+  const quarantine = file.quarantined.length
+    ? ledger.quarantine.concat(file.quarantined.map(q => ({ file: fileIndex, fileName: file.name, line: q.line, raw: q.raw, reason: q.reason, detail: q.detail })))
+    : ledger.quarantine;
+  const merged = {
+    n,
+    day: fit(day), cents: fit(cents), desc: fit(desc),
+    dict,
+    src: fit(src), line: fit(line),
+    files: [...ledger.files, receipt],
+    quarantine,
+    checksum: '',
+  };
+  merged.checksum = contentChecksum(n, merged.day, merged.cents, merged.desc, dict);
+  return { ledger: merged, receipt };
+}
+
+/** v1 row objects ({ date: 'YYYY-MM-DD', description, amount }) → a ledger with one synthetic
+ *  file. For tests and benchmarks; "line" is the row's position as if under a header row. */
+export function ledgerFromTransactions(txs, name = 'transactions') {
+  const n = txs.length;
+  const day = new Int32Array(n), cents = new Float64Array(n), desc = new Uint32Array(n), line = new Uint32Array(n);
+  const codes = new Map(), dict = [];
+  for (let i = 0; i < n; i++) {
+    const t = txs[i], date = t.date;
+    day[i] = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) / DAY_MS;
+    cents[i] = Math.round(t.amount * 100);
+    let code = codes.get(t.description);
+    if (code === undefined) { code = dict.length; codes.set(t.description, code); dict.push(t.description); }
+    desc[i] = code; line[i] = i + 2;
+  }
+  const file = {
+    name, bytes: 0, rowsRead: n, n, day, cents, desc, dict, line, quarantined: [],
+    format: { delimiter: ',', dateOrder: 'ymd', decimal: '.', layout: 'amount', headers: ['date', 'description', 'amount'] },
+  };
+  return mergeFile(emptyLedger(), file).ledger;
+}
