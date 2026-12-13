@@ -319,6 +319,7 @@ async function checkDemo(cdp, origin, query, mode, truth) {
     check(`${label}: the Range draws ${ridges} ridges from ${truth.footers} footers, and a month's footer equals its rows (${monthTrace.title})`,
       ridges === truth.footers && monthTrace.check.startsWith('✓'), monthTrace.check);
     await page.evaluate(TRACE_CLOSE);
+    await sleep(60); // the dialog's close event (which hands focus back) arrives a task later
 
     // Keyboard: each chart is one tab stop, and Enter on a focused mark opens its trace.
     const marks = await page.evaluate(`['#monthlyChart', '#donutChart', '#heatmap'].map(sel => ({
@@ -339,18 +340,26 @@ async function checkDemo(cdp, origin, query, mode, truth) {
     // Change one category: the dashboard is recomputed by the engine and matches Node.
     const o = truth.override;
     await page.evaluate(`(() => {
-      document.querySelector('#txTable').dataset.stale = '1';
       const select = document.querySelector('#txTable select');
       select.value = ${JSON.stringify(o.to)};
       select.dispatchEvent(new Event('change', { bubbles: true }));
     })()`);
-    await page.waitFor(`document.querySelector('#txTable select')?.value === ${JSON.stringify(o.to)} && document.querySelector('#donutChart path[data-cat]') && !document.querySelector('#donutChart').dataset.seen && (document.querySelector('#donutChart').dataset.seen = '1')`, `${label}: the dashboard after a category change`);
+    // Wait on something only the engine's reply changes: the donut's slice order.
+    await page.waitFor(`JSON.stringify([...document.querySelectorAll('#donutChart path[data-cat]')].map(p => p.dataset.cat)) === ${JSON.stringify(JSON.stringify(o.donut))}`, `${label}: the dashboard after a category change`, 5000).catch(() => {});
     const afterChange = await page.evaluate(`({
       donut: [...document.querySelectorAll('#donutChart path[data-cat]')].map(p => p.dataset.cat),
       saved: JSON.parse(localStorage.getItem('spendscape.overrides') ?? '{}'),
       notice: document.querySelector('#notice').hidden ? '' : document.querySelector('#notice').textContent,
       strip: Object.fromEntries([...document.querySelectorAll('#period .run-identity [data-k]')].map(b => [b.dataset.k, b.textContent])),
     })`);
+    // The privacy note says what is stored; hold the page to it.
+    const stored = await page.evaluate(`(async () => ({
+      local: Object.keys(localStorage).sort(), session: Object.keys(sessionStorage),
+      idb: indexedDB.databases ? (await indexedDB.databases()).length : 0, cookie: document.cookie,
+    }))()`);
+    check(`${label}: nothing is stored but category corrections and currency (${stored.local.join(', ')})`,
+      stored.local.every(key => ['spendscape.overrides', 'spendscape.currency'].includes(key)) && stored.session.length === 0 && stored.idb === 0 && stored.cookie === '',
+      JSON.stringify(stored));
     check(`${label}: changing "${o.description}" from ${o.from} to ${o.to} updates the dashboard like the engine in Node, and is remembered`,
       JSON.stringify(afterChange.donut) === JSON.stringify(o.donut) && afterChange.saved[o.merchant] === o.to && afterChange.notice === '' && int(afterChange.strip.loaded) === want.loaded,
       `donut ${afterChange.donut.join(',')} vs ${o.donut.join(',')} · saved ${JSON.stringify(afterChange.saved)} · notice "${afterChange.notice}"`);
