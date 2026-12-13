@@ -8,4 +8,5 @@ export const SUITES = [
   'engine.test.js',
   'demo.test.js',
   'client.test.js',
+  'ui.test.js',
 ];
