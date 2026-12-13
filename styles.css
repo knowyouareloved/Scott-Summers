@@ -236,3 +236,11 @@ html.dropping .dropzone { border-color: var(--accent); background: color-mix(in 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Phone with the dashboard open: the name gives way so brand mark and four controls share one row. */
+@media (max-width: 600px) {
+  .topbar:has(.topbar-actions:not([hidden])) { flex-wrap: nowrap; gap: 8px; }
+  .topbar:has(.topbar-actions:not([hidden])) .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .topbar-actions { flex-wrap: nowrap; min-width: 0; }
+  .topbar-actions .btn { white-space: nowrap; padding: 6px 8px; }
+}
