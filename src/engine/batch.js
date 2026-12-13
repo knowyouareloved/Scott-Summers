@@ -94,6 +94,9 @@ function fanOut(batch, only = -1) {
 
 // ---- build ----
 
+// Longest description prefix handed to merchantKey (see buildBatch).
+const KEY_INPUT_MAX = 512;
+
 /**
  * ledger (+ overrides: merchant → category) → batch.
  * Equals categorize()/merchantKey() from src/categorize.js row for row:
@@ -112,7 +115,10 @@ export function buildBatch(ledger, overrides = {}) {
   const merchants = [], merchantIndex = new Map();
   for (let d = 0; d < nd; d++) {
     const description = dict[d];
-    const key = merchantKey(description);
+    // merchantKey keeps at most three words, but one of its regexes is quadratic on a long
+    // run of digits, so a hostile megabyte-long cell could hang the worker. Past KEY_INPUT_MAX
+    // characters only the head is given to it (v1 has no such cap; pinned by a test).
+    const key = merchantKey(description.length > KEY_INPUT_MAX ? description.slice(0, KEY_INPUT_MAX) : description);
     let m = merchantIndex.get(key);
     if (m === undefined) { m = merchants.length; merchants.push(key); merchantIndex.set(key, m); }
     merchantOfDesc[d] = m;

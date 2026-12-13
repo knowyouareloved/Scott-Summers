@@ -21,7 +21,7 @@ export function emptyLedger() {
     n: 0,
     day: new Int32Array(0), cents: new Float64Array(0), desc: new Uint32Array(0),
     dict: [],
-    src: new Uint16Array(0), line: new Uint32Array(0),
+    src: new Uint32Array(0), line: new Uint32Array(0),
     files: [], quarantine: [],
     checksum: '',
   };
@@ -105,7 +105,7 @@ export function mergeFile(ledger, file) {
   // whatever is left over on either side is kept, which is exactly max(k1, k2) copies.
   const n1 = ledger.n, cap = n1 + m;
   const day = new Int32Array(cap), cents = new Float64Array(cap), desc = new Uint32Array(cap);
-  const src = new Uint16Array(cap), line = new Uint32Array(cap);
+  const src = new Uint32Array(cap), line = new Uint32Array(cap);
   let i = 0, j = 0, n = 0, duplicates = 0;
   while (i < n1 || j < m) {
     let cmp;
@@ -134,9 +134,20 @@ export function mergeFile(ledger, file) {
     rowsRead: file.rowsRead, loaded: m - duplicates, duplicates, quarantined: file.quarantined.length,
     format: file.format,
   };
-  const quarantine = file.quarantined.length
-    ? ledger.quarantine.concat(file.quarantined.map(q => ({ file: fileIndex, fileName: file.name, line: q.line, raw: q.raw, reason: q.reason, detail: q.detail })))
-    : ledger.quarantine;
+  // The quarantine is a set, like the ledger: importing the same file again must not list
+  // its rejected rows twice. (The receipt still counts them: they were read again.)
+  let quarantine = ledger.quarantine;
+  if (file.quarantined.length) {
+    const qKey = q => `${q.fileName}\u0000${q.line}\u0000${q.reason}\u0000${q.raw}`;
+    const seen = new Set(ledger.quarantine.map(qKey));
+    const fresh = [];
+    for (const q of file.quarantined) {
+      const entry = { file: fileIndex, fileName: file.name, line: q.line, raw: q.raw, reason: q.reason, detail: q.detail };
+      const k = qKey(entry);
+      if (!seen.has(k)) { seen.add(k); fresh.push(entry); }
+    }
+    if (fresh.length) quarantine = ledger.quarantine.concat(fresh);
+  }
   const merged = {
     n,
     day: fit(day), cents: fit(cents), desc: fit(desc),
