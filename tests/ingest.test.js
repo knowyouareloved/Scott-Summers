@@ -1,0 +1,417 @@
+// Ingest suite: parseFile / createFileParser (src/engine/ingest.js).
+// Part 1 pins parity with v1's loadTransactions on clean input. Part 2 names every place
+// where the new parser deliberately disagrees with v1 and shows both answers side by side.
+// Part 3 covers the things v1 has no notion of: line numbers, quarantine, chunked input.
+import { test, eq, ok, throws } from './harness.js';
+import { parseFile, createFileParser, REASONS, daysFromCivil } from '../src/engine/ingest.js';
+import { loadTransactions, toCSV } from '../src/csv.js';
+import { generateSampleCSV } from '../src/sample.js';
+
+// ---- helpers ----
+const isoOfDay = d => new Date(d * 86_400_000).toISOString().slice(0, 10);
+/** Accepted rows as v1-shaped objects, in source order. */
+const rowsOf = r => Array.from({ length: r.n }, (_, i) => ({ date: isoOfDay(r.day[i]), description: r.dict[r.desc[i]], amount: r.cents[i] / 100 }));
+const keyOf = t => `${t.date}|${t.description}|${Math.round(t.amount * 100)}`;
+const multiset = rows => rows.map(keyOf).sort();
+const v1 = text => loadTransactions(text);
+const v1Error = text => { try { loadTransactions(text); return null; } catch (e) { return e.message; } };
+const reasons = r => r.quarantined.map(q => `${q.line}:${q.reason}`);
+/** A FileResult with typed arrays turned into plain arrays, so eq() can compare two of them. */
+const plain = r => ({ ...r, day: [...r.day], cents: [...r.cents], desc: [...r.desc], line: [...r.line] });
+const sameAsV1 = (text, label) => {
+  const r = parseFile(label, text);
+  eq(multiset(rowsOf(r)), multiset(v1(text)), `${label}: accepted rows differ from loadTransactions;`);
+  eq(r.quarantined, [], `${label}: clean input must not quarantine anything;`);
+  eq(r.rowsRead, r.n, `${label}: rowsRead;`);
+  return r;
+};
+function mulberry32(seed) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** Feed `text` to the chunked parser, cut at the given positions. */
+const parseInChunks = (name, text, cuts) => {
+  const p = createFileParser(name);
+  let from = 0;
+  for (const cut of [...cuts].sort((a, b) => a - b)) { p.push(text.slice(from, cut)); from = cut; }
+  p.push(text.slice(from));
+  return p.finish();
+};
+
+const README_FORMATS = [
+  'Date,Description,Amount\n2026-03-01,MERCADONA MADRID,-42.10',
+  'Fecha;Concepto;Importe\n01/03/2026;NOMINA ACME SL;2.650,00',
+  'Transaction Date,Payee,Debit,Credit\n03/15/2026,Starbucks,4.50,',
+];
+// One file with one of everything that should be quarantined, plus legal oddities that should not.
+const DIRTY = [
+  'Date,Description,Amount',                        // 1
+  '2026-01-01,"SHOP, WITH COMMA",-10.00',           // 2  ok
+  '2026-01-02,BAR "EL RINCON,-10.00',               // 3  unterminated_quote (mid-cell)
+  '2026-01-03,SHOP 3,-10.00',                       // 4  ok
+  '2026-01-04,"OPENS AND NEVER CLOSES,-10.00',      // 5  unterminated_quote (at cell start)
+  '2026-01-05,SHOP 5,-10.00',                       // 6  ok
+  '2026-01-06,"two',                                // 7  ok: a legal two-line cell
+  'lines",-5.00',                                   // 8  (second line of the record above)
+  '',                                               // 9  blank line: not a row
+  '2026-02-31,NO SUCH DAY,-1.00',                   // 10 impossible_date
+  '2026-13-01,NO SUCH MONTH,-1.00',                 // 11 impossible_date
+  '2026-01-07,ZERO,0.00',                           // 12 zero_amount
+  '2026-01-08,WORDS,abc',                           // 13 bad_amount
+  '2026-01-09,TOO, MANY,-3.00',                     // 14 column_count
+  '2026-01-10,TOO FEW',                             // 15 column_count
+  ',NO DATE,-3.00',                                 // 16 missing_date
+  'pending,NOT A DATE,-3.00',                       // 17 bad_date
+  '2026-01-11,NO AMOUNT,',                          // 18 missing_amount
+  ',,',                                             // 19 all cells empty: a blank line
+  '2026-01-12,"say ""hi""",7.25',                   // 20 ok
+].join('\n');
+const DIRTY_REASONS = ['3:unterminated_quote', '5:unterminated_quote', '10:impossible_date', '11:impossible_date', '12:zero_amount',
+  '13:bad_amount', '14:column_count', '15:column_count', '16:missing_date', '17:bad_date', '18:missing_amount'];
+
+// ---- 1. parity with v1 on clean input ----
+test('parity: 32 seeds of the sample generator load exactly like loadTransactions', () => {
+  for (let seed = 1; seed <= 32; seed++) {
+    const text = generateSampleCSV({ seed, months: 3 + (seed % 12) });
+    const r = sameAsV1(text, `seed ${seed}`);
+    ok(r.n > 50, `seed ${seed}: only ${r.n} rows`);
+  }
+  sameAsV1(generateSampleCSV(), 'default sample');
+});
+test('parity: the three formats shown in the README', () => {
+  const [iso, spanish, debitCredit] = README_FORMATS.map((text, i) => sameAsV1(text, `README format ${i + 1}`));
+  eq(iso.format, { delimiter: ',', dateOrder: 'ymd', decimal: '.', layout: 'amount', headers: ['Date', 'Description', 'Amount'] });
+  eq(spanish.format, { delimiter: ';', dateOrder: 'dmy', decimal: ',', layout: 'amount', headers: ['Fecha', 'Concepto', 'Importe'] });
+  eq(debitCredit.format, { delimiter: ',', dateOrder: 'mdy', decimal: '.', layout: 'debit-credit', headers: ['Transaction Date', 'Payee', 'Debit', 'Credit'] });
+  eq(rowsOf(spanish), [{ date: '2026-03-01', description: 'NOMINA ACME SL', amount: 2650 }]);
+  eq(rowsOf(debitCredit), [{ date: '2026-03-15', description: 'Starbucks', amount: -4.5 }]);
+});
+test('parity: the CSV inputs used by the v1 suite (tests/tests.js)', () => {
+  sameAsV1('Date,Details,Debit,Credit\n2026-01-02,Coffee,3.50,\n2026-01-01,Salary,,2000', 'debit/credit');
+  sameAsV1('Fecha;Concepto;Importe\n01/02/2026;Mercadona;-12,50', 'semicolon');
+  // the quoting case from the parseCSV test, under a header that maps
+  sameAsV1('Date,Description,Amount\r\n2026-01-01,"x, y","1,234.56"\r\n2026-01-02,"say ""hi""",-2\r\n', 'quotes + CRLF');
+  // whatever toCSV writes must read back
+  const rows = [{ date: '2026-01-01', description: 'x,y', amount: -3.5 }, { date: '2026-01-02', description: 'he said "hi"', amount: 12 }];
+  eq(rowsOf(sameAsV1(toCSV(rows, ['date', 'description', 'amount']), 'toCSV round trip')), rows);
+});
+test('parity: amount notations v1 documents (US, EU, parentheses, trailing minus, currency)', () => {
+  const cells = ['1,234.56', '-12.00', '(40.00)', '15.00-', '€ 9.99', '9.99 EUR', '+7', '$-3.10', '-0.5', '.75', "1'234.50", '1,234,567.89'];
+  const text = ['Date;Description;Amount', ...cells.map((c, i) => `2026-01-${String(i + 1).padStart(2, '0')};row ${i};${c}`)].join('\n');
+  eq(rowsOf(sameAsV1(text, 'US cells')).map(t => t.amount), [1234.56, -12, -40, -15, 9.99, 9.99, 7, -3.1, -0.5, 0.75, 1234.5, 1234567.89]);
+  const eu = ['1.234,56', '-12,5', '(40,00)', '15,00-', '9,99 €', '1 234,56', '1.234.567,89'];
+  const euText = ['Fecha;Concepto;Importe', ...eu.map((c, i) => `${String(i + 1).padStart(2, '0')}/01/2026;row ${i};${c}`)].join('\n');
+  eq(rowsOf(sameAsV1(euText, 'EU cells')).map(t => t.amount), [1234.56, -12.5, -40, -15, 9.99, 1234.56, 1234567.89]);
+});
+test('parity: the header mapping error still talks about the date column, and names the headers found', () => {
+  ok(/date column/i.test(v1Error('foo,bar\n1,2')), 'v1 message');
+  throws(() => parseFile('odd.csv', 'foo,bar\n1,2'), /date column.*odd\.csv.*"foo", "bar"/i);
+  throws(() => parseFile('x.csv', 'Date,Amount\n2026-01-01,5'), /description column.*"Date", "Amount"/i);
+  throws(() => parseFile('x.csv', 'Date,Description\n2026-01-01,a'), /amount column/i);
+  throws(() => parseFile('nothing.csv', ' \n\n'), /nothing\.csv is empty/);
+});
+
+// ---- 2. deliberate divergences from v1: each test shows v1's answer, then ours ----
+test('divergence: impossible dates (31/02, month 13) are quarantined; v1 loads 31 February', () => {
+  const text = 'Fecha;Concepto;Importe\n31/02/2026;ALQUILER;-950,00\n15/13/2026;LUZ;-60,00\n01/03/2026;GYM;-29,99';
+  // v1: 31 February is accepted as a date string (and later lands on 3 March); month 13 vanishes
+  eq(v1(text), [{ date: '2026-02-31', description: 'ALQUILER', amount: -950 }, { date: '2026-03-01', description: 'GYM', amount: -29.99 }]);
+  const r = parseFile('f.csv', text);
+  eq(rowsOf(r), [{ date: '2026-03-01', description: 'GYM', amount: -29.99 }]);
+  eq(reasons(r), ['2:impossible_date', '3:impossible_date']);
+  eq(r.quarantined[0].detail, '2026-02 has 28 days, not 31');
+  eq(r.quarantined[0].raw, '31/02/2026;ALQUILER;-950,00');
+  // 29 February exists only in leap years
+  eq(reasons(parseFile('leap.csv', 'Date,Description,Amount\n2024-02-29,a,-1\n2026-02-29,b,-1\n2100-02-29,c,-1')), ['3:impossible_date', '4:impossible_date']);
+});
+test('divergence: "1,234" and "12,500" are thousands when the column has no decimals; v1 reads them 1000x low', () => {
+  // a yen statement: no cell has a decimal part, so a comma followed by three digits is a thousands separator
+  const text = 'Date,Description,Amount\n2026-04-25,"SALARY","320,000"\n2026-04-26,"KONBINI","-1,234"\n2026-04-27,"RENT","-12,500"\n2026-04-28,"TRAIN",-980';
+  eq(v1(text).map(t => t.amount), [320, -1.23, -12.5, -980]);
+  const r = parseFile('yen.csv', text);
+  eq(rowsOf(r).map(t => t.amount), [320000, -1234, -12500, -980]);
+  eq(r.format.decimal, '.');
+  eq(r.quarantined, []);
+  // the same for a file that groups thousands with dots and has no decimals at all
+  const dots = parseFile('dots.csv', 'Fecha;Concepto;Importe\n01/03/2026;A;-1.234\n02/03/2026;B;12.500\n03/03/2026;C;-980');
+  eq(rowsOf(dots).map(t => t.amount), [-1234, 12500, -980]);
+  eq(dots.format.decimal, ',');
+});
+test('divergence: the number format is inferred from the whole column, so "12,50" and "12,500" follow it', () => {
+  // decimal-comma column: "12,50" is 12.50 (v1 agrees), "-1.234" is one thousand (v1: 1.23), "12,500" is 12.50
+  const text = 'Fecha;Concepto;Importe\n01/03/2026;NOMINA;2.650,00\n02/03/2026;ALQUILER;-1.234\n03/03/2026;CAFE;-12,50\n04/03/2026;BONO;12,500';
+  eq(v1(text).map(t => t.amount), [2650, -1.23, -12.5, 12.5]);
+  const r = parseFile('es.csv', text);
+  eq(rowsOf(r).map(t => t.amount), [2650, -1234, -12.5, 12.5]);
+  eq(r.format.decimal, ',');
+  // decimal-point column: "1,234" is one thousand, and a cell that only fits the other
+  // convention ("12,50") is quarantined rather than guessed. v1 reads 1.23 and 12.50.
+  const us = 'Date,Description,Amount\n2026-03-01,A,"1,234"\n2026-03-02,B,-12.50\n2026-03-03,C,"12,50"\n2026-03-04,D,"-2,500.00"';
+  eq(v1(us).map(t => t.amount), [1.23, -12.5, 12.5, -2500]);
+  const r2 = parseFile('us.csv', us);
+  eq(rowsOf(r2).map(t => t.amount), [1234, -12.5, -2500]);
+  eq(reasons(r2), ['4:bad_amount']);
+  eq(r2.format.decimal, '.');
+});
+test('divergence: a stray quote costs one row, not the rest of the file; v1 loads 2 of 10 rows', () => {
+  const lines = ['Date,Description,Amount'];
+  for (let i = 1; i <= 10; i++) lines.push(`2026-01-${String(i).padStart(2, '0')},${i === 3 ? 'BAR "EL RINCON' : `SHOP ${i}`},-10.00`);
+  const text = lines.join('\n');
+  eq(v1(text).length, 2);   // everything after the quote became one giant cell
+  const r = parseFile('stray.csv', text);
+  eq(r.n, 9);
+  eq(r.quarantined, [{ line: 4, raw: '2026-01-03,BAR "EL RINCON,-10.00', reason: 'unterminated_quote', detail: 'a quote in the middle of a cell is not closed on this line' }]);
+  eq([...r.line], [2, 3, 5, 6, 7, 8, 9, 10, 11]);
+  // the same when the quote opens the cell (which could have been a legal multi-line cell) and never closes
+  const text2 = text.replace('BAR "EL RINCON', '"BAR EL RINCON');
+  eq(v1(text2).length, 2);
+  const r2 = parseFile('stray2.csv', text2);
+  eq(r2.n, 9);
+  eq(reasons(r2), ['4:unterminated_quote']);
+  // and when a later quote "closes" it in the middle of another row, both rows are named
+  const text3 = text2.replace('SHOP 7', 'SHOP "7');
+  const r3 = parseFile('stray3.csv', text3);
+  eq(r3.n, 8);
+  eq(reasons(r3), ['4:unterminated_quote', '8:unterminated_quote']);
+});
+test('divergence: zero-amount rows are quarantined as zero_amount; v1 drops them without a trace', () => {
+  const text = 'Date,Description,Amount\n2026-01-01,CARD CHECK,0.00\n2026-01-02,COFFEE,-3.50\n2026-01-03,REVERSAL,-0';
+  eq(v1(text), [{ date: '2026-01-02', description: 'COFFEE', amount: -3.5 }]);
+  const r = parseFile('zero.csv', text);
+  eq(rowsOf(r), [{ date: '2026-01-02', description: 'COFFEE', amount: -3.5 }]);
+  eq(reasons(r), ['2:zero_amount', '4:zero_amount']);
+  // debit/credit layout: a zero in one column and nothing in the other
+  eq(reasons(parseFile('dc.csv', 'Date,Details,Debit,Credit\n2026-01-01,A,0.00,\n2026-01-02,B,3.00,')), ['2:zero_amount']);
+});
+test('divergence: every row v1 drops silently is counted and explained', () => {
+  const text = 'Date,Description,Amount\n2026-01-01,A,-1\nnot a date,B,-2\n2026-01-03,C,abc\n2026-01-04,D,0\n2026-01-05,E,-5\n,F,-6\n2026-01-07,G,';
+  eq(v1(text).map(t => t.description), ['A', 'E']);   // five rows gone, no count, no reason
+  const r = parseFile('mixed.csv', text);
+  eq(rowsOf(r).map(t => t.description), ['A', 'E']);
+  eq(r.rowsRead, 7);
+  eq(reasons(r), ['3:bad_date', '4:bad_amount', '5:zero_amount', '7:missing_date', '8:missing_amount']);
+  eq(r.quarantined[1], { line: 4, raw: '2026-01-03,C,abc', reason: 'bad_amount', detail: '"abc" is not a number' });
+});
+test('divergence: a file with no usable row returns its quarantine; v1 throws and shows nothing', () => {
+  const text = 'Date,Description,Amount\nsoon,A,-1\n2026-01-02,B,n/a';
+  ok(/No valid transactions/.test(v1Error(text)), 'v1 throws');
+  const r = parseFile('none.csv', text);
+  eq([r.n, r.rowsRead], [0, 2]);
+  eq(reasons(r), ['2:bad_date', '3:bad_amount']);
+  ok(/no data rows/.test(v1Error('Date,Description,Amount\n')), 'v1 throws on a header-only file');
+  const empty = parseFile('header-only.csv', 'Date,Description,Amount\n');
+  eq([empty.n, empty.rowsRead, empty.quarantined.length, empty.dict.length], [0, 0, 0, 0]);
+});
+test('divergence: a row with the wrong number of columns is quarantined; v1 reads the wrong cell as the amount', () => {
+  // an unquoted comma in the description shifts every later cell: v1 loads +2.00 for a 3.50 coffee
+  const text = 'Date,Description,Amount\n2026-01-01,Coffee, 2 cups,-3.50\n2026-01-02,Tea,-2.00';
+  eq(v1(text), [{ date: '2026-01-01', description: 'Coffee', amount: 2 }, { date: '2026-01-02', description: 'Tea', amount: -2 }]);
+  const r = parseFile('shift.csv', text);
+  eq(rowsOf(r), [{ date: '2026-01-02', description: 'Tea', amount: -2 }]);
+  eq(r.quarantined, [{ line: 2, raw: '2026-01-01,Coffee, 2 cups,-3.50', reason: 'column_count', detail: 'expected 3 columns, found 4' }]);
+  // a short row: v1 assumes the missing cell was an empty Credit
+  const short = 'Date,Details,Debit,Credit\n2026-01-01,Coffee,3.50\n2026-01-02,Salary,,2000';
+  eq(v1(short).map(t => t.amount), [-3.5, 2000]);
+  const r2 = parseFile('short.csv', short);
+  eq(rowsOf(r2).map(t => t.amount), [2000]);
+  eq(reasons(r2), ['2:column_count']);
+  // trailing delimiters are not extra columns
+  eq(parseFile('trail.csv', 'Date,Description,Amount,\n2026-01-01,a,-1,\n2026-01-02,b,-2,,').n, 2);
+});
+test('divergence: text inside a number is bad_amount; v1 deletes the text and loads 1234', () => {
+  const text = 'Date,Description,Amount\n2026-01-01,REFUND,12abc34\n2026-01-02,Tea,-2.00';
+  eq(v1(text).map(t => t.amount), [1234, -2]);
+  const r = parseFile('junk.csv', text);
+  eq(rowsOf(r).map(t => t.amount), [-2]);
+  eq(reasons(r), ['2:bad_amount']);
+  // debit/credit: v1 reads an unreadable Debit as 0 and loads the Credit alone
+  const dc = 'Date,Details,Debit,Credit\n2026-01-01,X,abc,5\n2026-01-02,Y,3,';
+  eq(v1(dc).map(t => t.amount), [5, -3]);
+  const r2 = parseFile('dc.csv', dc);
+  eq(rowsOf(r2).map(t => t.amount), [-3]);
+  eq(reasons(r2), ['2:bad_amount']);
+  for (const cell of ['--5', '1.2.3,4.5', '5e3', 'N/A', '12,34,56', '1,2345.00', '1234567890123456'])
+    eq(reasons(parseFile('bad.csv', `Date;Description;Amount\n2026-01-01;x;${cell}`)), ['2:bad_amount'], `"${cell}"`);
+});
+test('divergence: date order is a majority vote; in v1 one year-first-looking cell rejects the whole file', () => {
+  const text = 'Fecha;Concepto;Importe\n01/03/2026;A;-1,00\n02/03/2026;B;-2,00\n2026-13-45;C;-3,00\n25/03/2026;D;-4,00';
+  ok(/No valid transactions/.test(v1Error(text)), 'v1 decides "ymd" from the third row and then cannot read any date');
+  const r = parseFile('vote.csv', text);
+  eq(r.format.dateOrder, 'dmy');
+  eq(rowsOf(r).map(t => t.date), ['2026-03-01', '2026-03-02', '2026-03-25']);
+  eq(r.quarantined.map(q => [q.line, q.reason, q.detail]), [[4, 'bad_date', 'the rest of this file writes dates day/month/year']]);
+  // month/day files: the day position is found by which part exceeds 12, and a row that
+  // contradicts the majority is impossible in this file's calendar
+  const us = parseFile('us.csv', 'Date,Description,Amount\n03/15/2026,a,-1\n03/16/2026,b,-1\n17/03/2026,c,-1');
+  eq(us.format.dateOrder, 'mdy');
+  eq(reasons(us), ['4:impossible_date']);
+});
+test('divergence: a date must be three numbers; v1 loads "05/03/abc" as the date "NaN-03-05"', () => {
+  const text = 'Fecha;Concepto;Importe\n05/03/abc;A;-1,00\n06/03/2026;B;-2,00';
+  eq(v1(text).map(t => t.date), ['2026-03-06', 'NaN-03-05']);
+  const r = parseFile('nan.csv', text);
+  eq(rowsOf(r).map(t => t.date), ['2026-03-06']);
+  eq(reasons(r), ['2:bad_date']);
+  // still read like v1: two-digit years, a time after the date, dots and dashes
+  const fine = parseFile('fine.csv', 'Date,Description,Amount\n5/3/26,a,-1\n14.03.2026 10:30,b,-1\n15-03-2026,c,-1');
+  eq(rowsOf(fine).map(t => t.date), ['2026-03-05', '2026-03-14', '2026-03-15']);
+  eq(rowsOf(parseFile('t.csv', 'Date,Description,Amount\n2026-03-05T09:15:00Z,a,-1')).map(t => t.date), ['2026-03-05']);
+});
+test('divergence: amounts with more than two decimals round on the written digits; v1 rounds a binary float', () => {
+  // (the third row is what tells the column vote that "." is the decimal mark here)
+  const text = 'Date,Description,Amount\n2026-01-01,A,1.005\n2026-01-02,B,-2.675\n2026-01-03,C,-3.50';
+  eq(v1(text).map(t => t.amount), [1, -2.67, -3.5]);
+  eq([...parseFile('round.csv', text).cents], [101, -268, -350]);
+});
+test('divergence: blank lines before the header are skipped; v1 detects the delimiter from the empty first line', () => {
+  const text = '\nFecha;Concepto;Importe\n01/03/2026;A;-1,00';
+  ok(/description column/.test(v1Error(text)), 'v1 throws');
+  const r = parseFile('lead.csv', text);
+  eq(rowsOf(r), [{ date: '2026-03-01', description: 'A', amount: -1 }]);
+  eq([...r.line], [3]);
+});
+
+// ---- 3. what the FileResult promises ----
+test('FileResult: typed columns, per-file dictionary, 1-based line numbers, days equal toDay()', () => {
+  const text = generateSampleCSV();
+  const r = parseFile('sample.csv', text);
+  ok(r.day instanceof Int32Array && r.cents instanceof Float64Array && r.desc instanceof Uint32Array && r.line instanceof Uint32Array, 'column types');
+  eq([r.day.length, r.cents.length, r.desc.length, r.line.length], [r.n, r.n, r.n, r.n]);
+  eq([r.name, r.bytes], ['sample.csv', text.length]);
+  const lines = text.split('\n');
+  eq(r.rowsRead, lines.length - 1);
+  eq(new Set(r.dict).size, r.dict.length, 'dictionary holds each description once;');
+  for (let i = 0; i < r.n; i++) {
+    const [date, , amount] = lines[r.line[i] - 1].split(/,"|",/);   // line 1 is the header, so index = line - 1
+    eq(isoOfDay(r.day[i]), date);
+    eq(r.day[i], Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) / 86_400_000);
+    eq(r.cents[i], Math.round(Number(amount) * 100));
+    ok(lines[r.line[i] - 1].includes(`"${r.dict[r.desc[i]]}"`), 'description comes from that line');
+    ok(Number.isInteger(r.cents[i]), 'cents are integers');
+  }
+  eq(daysFromCivil(1970, 1, 1), 0);
+  eq(daysFromCivil(2024, 2, 29), Date.UTC(2024, 1, 29) / 86_400_000);
+});
+test('quarantine: one entry per rejected row with line, raw text, reason and detail; rowsRead always balances', () => {
+  const r = parseFile('dirty.csv', DIRTY);
+  eq(reasons(r), DIRTY_REASONS);
+  eq(rowsOf(r).map(t => t.description), ['SHOP, WITH COMMA', 'SHOP 3', 'SHOP 5', 'two\nlines', 'say "hi"']);
+  eq([...r.line], [2, 4, 6, 7, 20]);
+  eq(r.rowsRead, r.n + r.quarantined.length);
+  eq(r.rowsRead, 16);   // 20 lines - header - 1 continuation line - 2 blank lines
+  const sourceLines = DIRTY.split('\n');
+  for (const q of r.quarantined) {
+    eq(q.raw, sourceLines[q.line - 1], 'raw is the source line;');
+    ok(typeof REASONS[q.reason] === 'string' && REASONS[q.reason].length > 10, `REASONS explains ${q.reason}`);
+    ok(typeof q.detail === 'string', 'detail is a string');
+  }
+  eq(Object.keys(REASONS).sort(), ['bad_amount', 'bad_date', 'column_count', 'impossible_date', 'missing_amount', 'missing_date', 'unterminated_quote', 'zero_amount']);
+  // only descriptions of accepted rows reach the dictionary
+  eq(r.dict, ['SHOP, WITH COMMA', 'SHOP 3', 'SHOP 5', 'two\nlines', 'say "hi"']);
+});
+test('multi-line quoted cells are legal CSV: they load, like v1, and later line numbers stay right', () => {
+  const text = 'Date,Description,Amount\n2026-01-01,"FIRST\nSECOND\nTHIRD",-1\n2026-01-02,C,-2\n2026-01-03,"a ""quoted""\r\nname",-3\n2026-01-04,D,oops';
+  eq(multiset(rowsOf(parseFile('ml.csv', text))), multiset(v1(text).filter(t => t.description !== 'D')));
+  const r = parseFile('ml.csv', text);
+  eq(r.dict, ['FIRST\nSECOND\nTHIRD', 'C', 'a "quoted"\r\nname']);
+  eq([...r.line], [2, 5, 6]);
+  eq(r.quarantined, [{ line: 8, raw: '2026-01-04,D,oops', reason: 'bad_amount', detail: '"oops" is not a number' }]);
+  // a multi-line cell that is rejected for another reason keeps all of its lines as raw text
+  const bad = parseFile('ml2.csv', 'Date,Description,Amount\n2026-01-01,"A\nB",0');
+  eq(bad.quarantined, [{ line: 2, raw: '2026-01-01,"A\nB",0', reason: 'zero_amount', detail: '' }]);
+});
+test('line endings, BOM and a missing final newline do not change the result', () => {
+  const base = parseFile('f.csv', DIRTY);
+  const strip = r => ({ ...plain(r), bytes: 0 });
+  eq(strip(parseFile('f.csv', DIRTY + '\n')), strip(base), 'trailing newline;');
+  eq(strip(parseFile('f.csv', '﻿' + DIRTY)), strip(base), 'byte order mark;');
+  // CRLF and lone CR: same rows and line numbers; only the newline kept inside the quoted cell differs
+  for (const eol of ['\r\n', '\r']) {
+    const r = parseFile('f.csv', DIRTY.split('\n').join(eol));
+    eq(reasons(r), DIRTY_REASONS, JSON.stringify(eol));
+    eq([...r.line], [...base.line]);
+    eq([...r.cents], [...base.cents]);
+    eq(r.dict[3], `two${eol}lines`);
+  }
+  const quotedHeader = parseFile('q.csv', '"Date","Description","Amount"\n"2026-01-01","a","-1.50"');
+  eq(rowsOf(quotedHeader), [{ date: '2026-01-01', description: 'a', amount: -1.5 }]);
+});
+test('chunked input: splitting the text at any character gives the identical FileResult', () => {
+  const texts = {
+    dirty: DIRTY,
+    'dirty crlf': DIRTY.split('\n').join('\r\n') + '\r\n',
+    'dirty cr': '﻿' + DIRTY.split('\n').join('\r'),
+    spanish: 'Fecha;Concepto;Importe\r\n01/03/2026;NOMINA ACME SL;2.650,00\r\n31/02/2026;X;-1,00\r\n17/03/2026;"CAFE; BAR";-3,20\r\n18/03/2026;"ABIERTA;-1,00\r\n19/03/2026;Y;-1.234',
+    'debit-credit': 'Transaction Date,Payee,Debit,Credit\n03/15/2026,Starbucks,4.50,\n03/16/2026,Payroll,,"2,650.00"\n03/17/2026,Nothing,,\n',
+  };
+  for (const [label, text] of Object.entries(texts)) {
+    const whole = plain(parseFile(label, text));
+    // every single cut position, then one character at a time
+    for (let cut = 0; cut <= text.length; cut++) eq(plain(parseInChunks(label, text, [cut])), whole, `${label} cut at ${cut};`);
+    eq(plain(parseInChunks(label, text, Array.from(text, (_, i) => i))), whole, `${label} one character per chunk;`);
+  }
+  // larger file: many seeded multi-cut splits
+  const rand = mulberry32(7);
+  const sample = generateSampleCSV({ seed: 5, months: 4 }).split('\n').join('\r\n');
+  const whole = plain(parseFile('sample', sample));
+  for (let round = 0; round < 60; round++) {
+    const cuts = Array.from({ length: 1 + Math.floor(rand() * 12) }, () => Math.floor(rand() * (sample.length + 1)));
+    eq(plain(parseInChunks('sample', sample, cuts)), whole, `sample cuts ${cuts};`);
+  }
+  // errors behave the same way in chunks: push never throws, finish does
+  const p = createFileParser('odd.csv');
+  p.push('foo,b'); p.push('ar\n1,2\n'); p.push('3,4');
+  throws(() => p.finish(), /date column/i);
+});
+test('an opening quote that never closes does not hide or slow down the rest of a large file', () => {
+  const lines = ['Date,Description,Amount', '2026-01-01,"NEVER CLOSED,-1.00'];
+  for (let i = 0; i < 20000; i++) lines.push(`2026-01-${String(1 + (i % 28)).padStart(2, '0')},SHOP ${i % 50},-${(i % 90) + 1}.00`);
+  const r = parseFile('big.csv', lines.join('\n'));
+  eq([r.n, r.rowsRead, r.dict.length], [20000, 20001, 50]);
+  eq(r.quarantined.map(q => [q.line, q.reason, q.detail]), [[2, 'unterminated_quote', 'the quote is still open at the end of the file']]);
+  eq([r.line[0], r.line[19999]], [3, 20002]);
+});
+test('random junk: every row is accounted for exactly once, and chunking never changes the answer', () => {
+  const rand = mulberry32(2026), pick = xs => xs[Math.floor(rand() * xs.length)];
+  const atoms = ['2026-01-05', '05/01/2026', '31/02/2026', '"', '""', ',', ';', '\n', '\r\n', '\r', 'SHOP', ' ', '-12.50', '1,234', '12,5', '0', 'abc', '"a,b"', '"multi\nline"', '(4.00)', '€', '2026-13-01', '\t', '.', '-'];
+  let parsed = 0, quarantined = 0, accepted = 0;
+  for (let t = 0; t < 400; t++) {
+    const head = pick(['Date,Description,Amount', 'Fecha;Concepto;Importe', 'Date,Details,Debit,Credit', 'Date\tPayee\tAmount']);
+    const d = head.includes(';') ? ';' : head.includes('\t') ? '\t' : ',';
+    let text = head + pick(['\n', '\r\n', '\r']);
+    for (let l = 0, lines = 1 + Math.floor(rand() * 12); l < lines; l++) {
+      if (rand() < 0.5) text += `${pick(['2026-01-05', '05/01/2026', '01/25/2026'])}${d}${pick(['SHOP', '"A B"', 'x'])}${d}${pick(['-1.50', '2,50', '1.234', '7'])}${head.includes('Debit') ? d + pick(['', '5']) : ''}`;
+      else for (let k = 0, m = Math.floor(rand() * 8); k < m; k++) text += pick(atoms);
+      text += pick(['\n', '\n', '\r\n', '\r', '']);
+    }
+    const whole = parseFile('fuzz.csv', text), shown = JSON.stringify(text);
+    eq(whole.rowsRead, whole.n + whole.quarantined.length, `identity for ${shown};`);
+    const lines = new Set([...whole.line, ...whole.quarantined.map(q => q.line)]);
+    eq(lines.size, whole.rowsRead, `a line was counted twice in ${shown};`);
+    const lineCount = text.split(/\r\n|\n|\r/).length;
+    for (const line of lines) ok(line >= 2 && line <= lineCount, `line ${line} is outside ${shown}`);
+    for (const q of whole.quarantined) ok(q.reason in REASONS && typeof q.raw === 'string' && q.raw.length > 0, `quarantine entry ${JSON.stringify(q)}`);
+    for (let i = 0; i < whole.n; i++) ok(Number.isInteger(whole.cents[i]) && whole.cents[i] !== 0 && whole.desc[i] < whole.dict.length && (i === 0 || whole.line[i] > whole.line[i - 1]), `row ${i} of ${shown}`);
+    const expected = plain(whole);
+    for (let c = 0; c < 4; c++) {
+      const cuts = Array.from({ length: 1 + Math.floor(rand() * 5) }, () => Math.floor(rand() * (text.length + 1)));
+      eq(plain(parseInChunks('fuzz.csv', text, cuts)), expected, `${shown} cut at ${cuts};`);
+    }
+    parsed++; quarantined += whole.quarantined.length; accepted += whole.n;
+  }
+  ok(parsed === 400 && quarantined > 500 && accepted > 500, `the generator must produce both kinds of row (${accepted} accepted, ${quarantined} quarantined)`);
+});
+test('layouts: tab-delimited files, a Debit column with no Credit, both columns filled', () => {
+  const tab = parseFile('tab.tsv', 'Date\tPayee\tAmount\n2026-01-01\tA, B\t-1.50');
+  eq([tab.format.delimiter, rowsOf(tab)], ['\t', [{ date: '2026-01-01', description: 'A, B', amount: -1.5 }]]);
+  const debitOnly = 'Date,Payee,Withdrawal\n2026-01-01,A,12.00\n2026-01-02,B,-3.00';
+  eq(rowsOf(sameAsV1(debitOnly, 'debit only')).map(t => t.amount), [-12, -3]);
+  const both = 'Date,Details,Debit,Credit\n2026-01-01,Fee and refund,10.00,2.50\n2026-01-02,Same,5.00,5.00';
+  eq(v1(both).map(t => t.amount), [-7.5]);
+  const r = parseFile('both.csv', both);
+  eq([rowsOf(r).map(t => t.amount), reasons(r)], [[-7.5], ['3:zero_amount']]);
+});
