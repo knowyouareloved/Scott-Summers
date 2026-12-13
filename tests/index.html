@@ -14,7 +14,12 @@
   <h1>Spendscape tests</h1>
   <pre id="out"></pre>
   <script type="module">
-    import { runTests } from './tests.js';
+    import { suite, runTests } from './harness.js';
+    import { SUITES } from './suites.js';
+    for (const file of SUITES) {
+      suite(file.replace(/(\.test)?\.js$/, ''));
+      await import(`./${file}`);
+    }
     const out = document.getElementById('out');
     const { failed } = await runTests(line => { out.textContent += line + '\n'; });
     document.title = failed ? `✗ ${failed} failed` : '✓ all passed';

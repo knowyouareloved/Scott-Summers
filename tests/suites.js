@@ -1,0 +1,4 @@
+// The list of suites. Add a file here and both runners (Node and browser) pick it up.
+export const SUITES = [
+  'tests.js',
+];
