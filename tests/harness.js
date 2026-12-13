@@ -10,8 +10,11 @@ export const suite = name => { currentSuite = name; };
 
 export const test = (name, fn) => tests.push({ suite: currentSuite, name, fn });
 
+// JSON.stringify alone prints NaN and Infinity as null, so a kernel returning NaN where the
+// oracle returns null would pass. Non-finite numbers are spelled out instead.
+const strict = (key, v) => (typeof v === 'number' && !Number.isFinite(v) ? `\u0000${v}` : v);
 export const eq = (actual, expected, msg = '') => {
-  const a = JSON.stringify(actual), e = JSON.stringify(expected);
+  const a = JSON.stringify(actual, strict), e = JSON.stringify(expected, strict);
   if (a !== e) throw new Error(`${msg} expected ${e}, got ${a}`);
 };
 export const ok = (cond, msg = 'assertion failed') => { if (!cond) throw new Error(msg); };
