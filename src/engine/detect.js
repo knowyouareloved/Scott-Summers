@@ -281,3 +281,22 @@ export function kBuildInsights(batch, { recurring, anomalies, monthly }) {
 
   return insights;
 }
+
+/**
+ * `monthly` without a trailing partial month, for the month-over-month insight.
+ * An export that stops on the 7th would otherwise be compared with full months and report
+ * "Housing fell 100%" because rent has not been charged yet. The last month counts as
+ * complete when the ledger's last row falls in that month's final three days.
+ * (v1 has no such guard; kBuildInsights still equals v1 for whatever `monthly` it is given.)
+ */
+export function completeMonths(batch, monthly) {
+  const { months, series } = monthly;
+  if (!batch.n || !months.length) return monthly;
+  const last = new Date(batch.day[batch.n - 1] * 86_400_000);
+  const daysInMonth = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() + 1, 0)).getUTCDate();
+  if (last.getUTCDate() >= daysInMonth - 2) return monthly;
+  return {
+    months: months.slice(0, -1),
+    series: Object.fromEntries(Object.entries(series).map(([category, values]) => [category, values.slice(0, -1)])),
+  };
+}

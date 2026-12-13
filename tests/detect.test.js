@@ -6,7 +6,7 @@ import { loadTransactions } from '../src/csv.js';
 import { categorizeAll, merchantKey, CATEGORY_NAMES } from '../src/categorize.js';
 import { summarize, monthlyByCategory, detectRecurring, detectAnomalies, buildInsights } from '../src/analyze.js';
 import { generateSampleCSV } from '../src/sample.js';
-import { kDetectRecurring, kDetectAnomalies, kBuildInsights } from '../src/engine/detect.js';
+import { kDetectRecurring, kDetectAnomalies, kBuildInsights, completeMonths } from '../src/engine/detect.js';
 import { buildBatch, toRows, applyOverride } from '../src/engine/batch.js';
 import { kSummarize, kMonthlyByCategory } from '../src/engine/kernels.js';
 import { ledgerFromRows, sampleLedger, scaledLedger, OVERRIDE_SETS } from './fixtures.js';
@@ -569,4 +569,29 @@ test('on buildBatch output: parity holds after applyOverride, on a scaled ledger
   const empty = buildBatch(ledgerFromRows([]));
   eq([kDetectRecurring(empty), kDetectAnomalies(empty)], [[], []]);
   checkEngineParity(empty, 'empty');
+});
+
+// ---- found by review ----
+test('completeMonths drops a trailing partial month so the mover insight compares like with like', () => {
+  const rows = [];
+  for (let m = 1; m <= 9; m++) {
+    const mm = String(m).padStart(2, '0');
+    rows.push({ date: `2026-${mm}-03`, description: 'RENT LANDLORD', amount: -950 });
+    rows.push({ date: `2026-${mm}-28`, description: 'MERCADONA MADRID', amount: m === 9 ? -400 : -200 });
+    rows.push({ date: `2026-${mm}-${m === 2 ? 28 : 30}`, description: 'NOMINA ACME', amount: 2650 });
+  }
+  const full = buildBatch(ledgerFromRows(rows));
+  const monthlyFull = kMonthlyByCategory(full);
+  eq(completeMonths(full, monthlyFull), monthlyFull, 'a ledger that ends at a month end is left alone;');
+
+  // the same account exported on 2 October: one coffee, no rent yet
+  const partial = buildBatch(ledgerFromRows([...rows, { date: '2026-10-02', description: 'STARBUCKS', amount: -4 }]));
+  const monthly = kMonthlyByCategory(partial);
+  const trimmed = completeMonths(partial, monthly);
+  eq(trimmed.months.at(-1), '2026-09');
+  eq(Object.values(trimmed.series).every(v => v.length === trimmed.months.length), true);
+  const text = m => kBuildInsights(partial, { recurring: [], anomalies: [], monthly: m }).map(i => i.text).join(' | ');
+  ok(/Housing fell 100% in October/.test(text(monthly)), `untrimmed: ${text(monthly)}`);
+  ok(!/October/.test(text(trimmed)) && /Groceries rose/.test(text(trimmed)), `trimmed: ${text(trimmed)}`);
+  eq(completeMonths(buildBatch(ledgerFromRows([])), { months: [], series: {} }), { months: [], series: {} });
 });
