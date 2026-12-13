@@ -219,16 +219,14 @@
 .range-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .range-ridge { cursor: pointer; }
 .range-mask { fill: var(--surface); }
-/* --t is the ridge's depth, 0 at the back and 1 at the front: far ridges fade into the card */
-.range-fill { opacity: calc(.3 + .7 * var(--t)); transition: opacity .15s; }
-.range-fog-top { stop-color: var(--accent); stop-opacity: .72; }
-.range-fog-foot { stop-color: var(--accent); stop-opacity: .16; }
+/* Aerial perspective, as in a photo of layered ridges: each month is a solid silhouette,
+   pale like haze at the back (--haze is small) and close to the accent at the front. */
+.range-fill { fill: color-mix(in srgb, var(--accent) var(--haze, 40%), var(--surface)); transition: fill .15s; }
 .range-line {
   fill: none; stroke: var(--accent); stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round;
-  stroke-opacity: calc(.45 + .55 * var(--t)); vector-effect: non-scaling-stroke; transition: stroke-opacity .15s;
+  stroke-opacity: calc(.35 + .5 * var(--t)); vector-effect: non-scaling-stroke; transition: stroke-opacity .15s;
 }
-.range.has-active .range-ridge:not(.is-active) .range-fill { opacity: calc(.18 + .4 * var(--t)); }
-.range-ridge.is-active .range-fill { opacity: 1; }
+.range-ridge.is-active .range-fill { fill: color-mix(in srgb, var(--accent) 88%, var(--text)); }
 .range-ridge.is-active .range-line { stroke: var(--text); stroke-width: 2; stroke-opacity: 1; }
 .range-axis-name { grid-column: 1; grid-row: 2; text-align: right; font-size: 11px; line-height: 16px; color: var(--muted); }
 .range-axis { grid-column: 2; grid-row: 2; position: relative; height: 16px; }

@@ -90,7 +90,10 @@ export function ridgePaths(footers, { width = 720, height = 140 } = {}) {
       depth: n <= 1 ? 1 : i / (n - 1),            // 0 = furthest back, 1 = front
       baseline,
       line: crest,                                 // open path: the crest, stroked
-      area: `${crest}Z`,                           // closed along the baseline: the fill that occludes
+      area: `${crest}Z`,                           // closed along the baseline: the tinted fill
+      // A nearer mountain hides everything behind and below its crest, not only the strip
+      // down to its own baseline, so the mask runs to the bottom of the plot.
+      mask: `${crest}L${r1(width)},${height}L0,${height}Z`,
     };
   });
   return { width, height, amp: r1(amp), pitch: r1(pitch), yMax, ridges };
@@ -127,8 +130,6 @@ export function labelStep(pitch, minGap = 14) {
   return pitch <= 0 ? 1 : Math.max(1, Math.ceil(minGap / pitch));
 }
 
-let uid = 0;
-
 /**
  * rangeChart({ footers, fmt, labelFor, onSelect }) → <figure class="range">
  * `height` (px, default 140) is the height of the plot itself; the figure adds a day axis
@@ -152,18 +153,9 @@ export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect,
 
   // SVG: decoration for assistive tech (the buttons carry the meaning), stretched to the
   // plot box; strokes keep their width because of vector-effect in the stylesheet.
-  const gradId = `range-fog-${++uid}`;
   const svg = svgEl('svg', {
     viewBox: `0 0 ${W} ${height}`, preserveAspectRatio: 'none', class: 'range-svg', 'aria-hidden': 'true', focusable: 'false',
-  }, [
-    svgEl('defs', {}, [
-      // Fill fades towards the foot of each ridge, like haze sitting in a valley.
-      svgEl('linearGradient', { id: gradId, x1: 0, y1: 0, x2: 0, y2: 1 }, [
-        svgEl('stop', { offset: '0', class: 'range-fog-top' }),
-        svgEl('stop', { offset: '1', class: 'range-fog-foot' }),
-      ]),
-    ]),
-  ]);
+  });
 
   const months = htmlEl('ol', 'range-months');
   const step = labelStep(geo.pitch);
@@ -180,9 +172,9 @@ export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect,
 
   geo.ridges.forEach((ridge, i) => {
     const facts = ridgeFacts(byKey.get(ridge.month), { fmt, labelFor });
-    const g = svgEl('g', { class: 'range-ridge', 'data-month': ridge.month, 'data-tip': facts.text, style: `--t:${ridge.depth.toFixed(3)}` }, [
-      svgEl('path', { d: ridge.area, class: 'range-mask' }),
-      svgEl('path', { d: ridge.area, class: 'range-fill', fill: `url(#${gradId})` }),
+    const g = svgEl('g', { class: 'range-ridge', 'data-month': ridge.month, 'data-tip': facts.text, style: `--t:${ridge.depth.toFixed(3)};--haze:${Math.round(10 + 62 * ridge.depth)}%` }, [
+      svgEl('path', { d: ridge.mask, class: 'range-mask' }),
+      svgEl('path', { d: ridge.mask, class: 'range-fill' }),
       svgEl('path', { d: ridge.line, class: 'range-line' }),
     ]);
     g.addEventListener('pointerenter', () => setActive(i));

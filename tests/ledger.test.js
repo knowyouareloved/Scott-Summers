@@ -201,3 +201,99 @@ test('ledgerFromTransactions gives the same ledger as parsing the same CSV', () 
     eq(content(fromRows), content(fromText), `seed ${seed};`);
   }
 });
+
+// ---- added by stream B: cases the suite above does not reach ----
+test('invariant: three files with different descriptions give one ledger in all six import orders', () => {
+  for (let seed = 1; seed <= 8; seed++) {
+    // b and c bring descriptions a never had, so every order renumbers the sorted dictionary differently on the way
+    const body = bodyOf(generateSampleCSV({ seed })), other = bodyOf(generateSampleCSV({ seed: seed + 100, months: 5 }));
+    const tag = (lines, word) => lines.map(l => l.replace('",', ` ${word}",`));
+    const a = slice(body, 0, 220, 'a.csv'), b = slice([...body.slice(180), ...tag(other.slice(0, 40), 'ZZ')], 0, Infinity, 'b.csv'), c = slice(tag(other, 'AA'), 20, Infinity, 'c.csv');
+    const orders = [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]].map(o => mergeAll(o));
+    for (const o of orders.slice(1)) eq(content(o.ledger), content(orders[0].ledger), `seed ${seed};`);
+    ok(orders.every(o => o.receipts.every(balances)), 'receipts balance');
+    eq(orders[0].ledger.dict, [...new Set(orders[0].ledger.dict)].sort(), 'the dictionary stays sorted and duplicate-free;');
+  }
+});
+
+test('the same rows exported in another bank format are duplicates, not new rows', () => {
+  const body = bodyOf(generateSampleCSV({ seed: 3 }));
+  const iso = slice(body, 0, body.length, 'iso.csv');
+  const spanish = ['Fecha;Concepto;Importe', ...body.map(l => {
+    const [date, description, amount] = l.split(/,"|",/);
+    return `${date.slice(8)}/${date.slice(5, 7)}/${date.slice(0, 4)};${description};${amount.replace('.', ',')}`;
+  })].join('\r\n');
+  const es = parseFile('es.csv', spanish);
+  eq([es.format.delimiter, es.format.dateOrder, es.format.decimal], [';', 'dmy', ',']);
+  const both = mergeAll([iso, es]);
+  eq(content(both.ledger), content(mergeAll([iso]).ledger));
+  eq([both.receipts[1].loaded, both.receipts[1].duplicates], [0, iso.n]);
+});
+
+test('checksum: one cent added to each row in turn gives as many checksums as distinct contents; amounts beyond 32 bits count', () => {
+  const file = parseFile('a.csv', generateSampleCSV({ seed: 8, months: 6 }));
+  const original = mergeFile(emptyLedger(), file).ledger.checksum;
+  const sums = new Set(), contents = new Set();
+  for (let i = 0; i < file.n; i++) {
+    const cents = file.cents.slice(); cents[i] += 1;
+    const l = mergeFile(emptyLedger(), { ...file, cents }).ledger;
+    sums.add(l.checksum);
+    contents.add(Array.from({ length: l.n }, (_, r) => `${l.day[r]}|${l.dict[l.desc[r]]}|${l.cents[r]}`).join('\n'));
+  }
+  eq(sums.size, contents.size);
+  ok(contents.size > file.n - 5 && !sums.has(original), 'every edit changed the checksum');
+  // a 21.5M yen row is 2,150,000,000 cents: more than an Int32 holds, exact in a Float64
+  const yen = parseFile('yen.csv', [HEADER, '2026-04-25,"HOUSE DEPOSIT","-21,500,000"', '2026-04-26,"SALARY","320,000"'].join('\n'));
+  const l = mergeFile(emptyLedger(), yen).ledger;
+  eq([...l.cents], [-2_150_000_000, 32_000_000]);
+  const highBitsOnly = { ...yen, cents: Float64Array.from(yen.cents, (c, i) => (i === 0 ? c - 2 ** 32 : c)) };
+  ok(mergeFile(emptyLedger(), highBitsOnly).ledger.checksum !== l.checksum, 'a change in the high bits alone must change the checksum');
+});
+
+test('receipt identity holds for dirty, overlapping and re-imported files; copies inside one file are not duplicates', () => {
+  const dirty = seed => {
+    const body = bodyOf(generateSampleCSV({ seed, months: 4 }));
+    return parseFile(`dirty-${seed}.csv`, [HEADER, ...body.slice(0, 60), '2026-02-31,"NO SUCH DAY",-1.00', '2026-01-08,"WORDS",abc', '2026-01-09,TOO, MANY,-3.00',
+      '2026-01-07,"ZERO",0.00', ',"NO DATE",-3.00', '2026-01-02,BAR "EL RINCON,-10.00', ...body.slice(40, 90)].join('\n'));
+  };
+  const files = [dirty(1), dirty(2), dirty(1), parseFile('clean.csv', generateSampleCSV({ seed: 1, months: 4 }))];
+  const { ledger, receipts } = mergeAll(files);
+  for (const [i, r] of receipts.entries()) {
+    ok(balances(r), `receipt ${i} does not balance: ${JSON.stringify(r)}`);
+    eq([r.file, r.name, r.size, r.rowsRead, r.quarantined, r.loaded + r.duplicates], [i, files[i].name, files[i].bytes, files[i].rowsRead, files[i].quarantined.length, files[i].n]);
+    eq(r.format, files[i].format);
+  }
+  eq(receipts.map(r => r.quarantined), [6, 6, 6, 0]);
+  eq([receipts[0].loaded, receipts[0].duplicates], [110, 0], 'lines 40-59 appear twice in the first file and both copies load;');
+  eq([receipts[2].loaded, receipts[2].duplicates], [0, 110], 'the re-import loads nothing;');
+  eq(mergeAll([files[0], files[3]]).receipts[1].duplicates, 90, 'the clean export repeats the 90 distinct lines the dirty one had;');
+  eq(ledger.n, receipts.reduce((sum, r) => sum + r.loaded, 0));
+  eq(ledger.files, receipts);
+  eq(ledger.quarantine.map(q => q.file), [...Array(6).fill(0), ...Array(6).fill(1), ...Array(6).fill(2)]);
+  eq(Object.keys(ledger.quarantine[0]), ['file', 'fileName', 'line', 'raw', 'reason', 'detail']);
+  eq(ledger.quarantine.slice(0, 6).map(q => q.reason), ['impossible_date', 'bad_amount', 'column_count', 'zero_amount', 'missing_date', 'unterminated_quote']);
+  eq(ledger.quarantine[0].raw, '2026-02-31,"NO SUCH DAY",-1.00');
+});
+
+test('mergeFile returns new typed columns trimmed to n, leaves the file result untouched, and logs an empty file', () => {
+  const body = bodyOf(generateSampleCSV({ seed: 4 }));
+  const a = slice(body, 0, 80, 'a.csv'), b = slice(body, 50, 200, 'b.csv');
+  const first = mergeFile(emptyLedger(), a).ledger;
+  const lineage = JSON.stringify([[...first.src], [...first.line], first.files, first.quarantine]), fileBefore = JSON.stringify([[...b.day], [...b.cents], [...b.desc], b.dict, [...b.line]]);
+  const second = mergeFile(first, b).ledger;
+  eq(JSON.stringify([[...first.src], [...first.line], first.files, first.quarantine]), lineage, 'input ledger lineage changed;');
+  eq(JSON.stringify([[...b.day], [...b.cents], [...b.desc], b.dict, [...b.line]]), fileBefore, 'input file changed;');
+  ok(second.day !== first.day && second.files !== first.files && second.dict !== first.dict, 'new arrays');
+  ok(second.day instanceof Int32Array && second.cents instanceof Float64Array && second.desc instanceof Uint32Array && second.src instanceof Uint16Array && second.line instanceof Uint32Array, 'column types');
+  eq([second.n, second.day.length, second.cents.length, second.desc.length, second.src.length, second.line.length], Array(6).fill(200));
+  const empty = mergeFile(second, parseFile('empty.csv', HEADER));
+  eq(content(empty.ledger), content(second));
+  eq([empty.receipt.file, empty.receipt.rowsRead, empty.receipt.loaded, empty.ledger.files.length], [2, 0, 0, 3]);
+});
+
+test('ledgerFromTransactions: integer cents from float amounts, synthetic file name and line numbers', () => {
+  const l = ledgerFromTransactions([{ date: '2026-01-02', description: 'b', amount: -0.1 }, { date: '2026-01-01', description: 'a', amount: 0.29 }], 'mine');
+  eq([[...l.cents], l.dict, [...l.line], l.files[0].name, l.files[0].loaded], [[29, -10], ['a', 'b'], [3, 2], 'mine', 2]);
+  eq(ledgerFromTransactions(loadTransactions(generateSampleCSV())).files[0].name, 'transactions');
+  eq(content(ledgerFromTransactions([])), content(emptyLedger()));
+});
