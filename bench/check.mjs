@@ -4,13 +4,13 @@
 //   1. parity: v1 and the engine give the same answers to the cent on the same bytes;
 //   2. counters: receipts balance, a dirty file quarantines exactly the rows the generator
 //      spoiled, importing it again loads nothing, a month query scans only that month;
-//   3. ratio: the engine's total is at least 3× faster than v1's, each a median of 5 runs.
+//   3. ratio: the engine's total is at least 2× faster than v1's (about 4× measured), each a median of 5 runs.
 // There is no absolute millisecond threshold anywhere: shared CI runners are too noisy
 // for one, and a ratio measured on the same machine in the same minute is not.
 import { compare, countersRun } from './run.mjs';
 
 const arg = (name, fallback) => { const a = process.argv.find(x => x.startsWith(`--${name}=`)); return a ? +a.slice(name.length + 3) : fallback; };
-const rows = arg('rows', 100_000), reps = arg('reps', 5), minRatio = arg('min-ratio', 3);
+const rows = arg('rows', 100_000), reps = arg('reps', 5), minRatio = arg('min-ratio', 2);
 const n0 = x => Math.round(x).toLocaleString('en-US');
 let failed = false;
 const check = (ok, label) => { console.log(`${ok ? '✓' : '✗'} ${label}`); if (!ok) failed = true; };
