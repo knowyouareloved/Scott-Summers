@@ -3,6 +3,7 @@ export const SUITES = [
   'tests.js',
   'ingest.test.js',
   'ledger.test.js',
+  'properties.test.js',
   'kernels.test.js',
   'detect.test.js',
   'engine.test.js',
