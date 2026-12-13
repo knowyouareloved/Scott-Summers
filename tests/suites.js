@@ -7,4 +7,5 @@ export const SUITES = [
   'detect.test.js',
   'engine.test.js',
   'demo.test.js',
+  'client.test.js',
 ];
