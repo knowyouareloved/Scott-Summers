@@ -5,4 +5,6 @@ export const SUITES = [
   'ledger.test.js',
   'kernels.test.js',
   'detect.test.js',
+  'engine.test.js',
+  'demo.test.js',
 ];
