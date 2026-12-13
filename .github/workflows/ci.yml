@@ -15,6 +15,18 @@ jobs:
           node-version: 22
       - run: npm test
 
+  # v1 and the engine on the same 100k generated rows: answers must match to the cent,
+  # counters must balance, and the engine must be clearly faster. A ratio, never milliseconds.
+  bench:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run bench:check -- --min-ratio=2
+
   # The real page in a real browser: worker path, in-process path, no console errors,
   # no off-origin requests. Uses the Google Chrome that ships on the runner; no npm install.
   browser:
