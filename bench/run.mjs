@@ -157,7 +157,7 @@ function report({ results, sweep, counters, capped, full, started }) {
     '',
     'Both get the same generated CSV text (`bench/gen.mjs`, seeded). Before any time is reported the answers are compared: every headline number, every month × category cell, every daily total, the top merchants, and every recurring charge and anomaly with all their fields, rounded to the cent. v1 analyses its rows in the engine\'s canonical order for that comparison, because two of its outputs depend on the order of same-day rows. A mismatch stops the run.',
     '',
-    'A person makes roughly 400 to 2,000 bank rows a year. At that size both implementations are instant, and the 1,000-row table below is the honest picture of personal use. The larger sizes are a stress test of the design, not a use case.',
+    'One person makes somewhere between a few hundred and two thousand bank rows a year (my estimate). At that size both implementations are instant, and the 1,000-row table below is the honest picture of personal use. The larger sizes are a stress test of the design, not a use case.',
     '',
     '## Results',
     '',

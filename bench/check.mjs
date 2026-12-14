@@ -4,7 +4,7 @@
 //   1. parity: v1 and the engine give the same answers to the cent on the same bytes;
 //   2. counters: receipts balance, a dirty file quarantines exactly the rows the generator
 //      spoiled, importing it again loads nothing, a month query scans only that month;
-//   3. ratio: the engine's total is at least 2× faster than v1's (about 4× measured), each a median of 5 runs.
+//   3. ratio: the engine's total is at least 2× faster than v1's (between 3× and 4× measured), each a median of 5 runs.
 // There is no absolute millisecond threshold anywhere: shared CI runners are too noisy
 // for one, and a ratio measured on the same machine in the same minute is not.
 import { compare, countersRun } from './run.mjs';
