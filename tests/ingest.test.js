@@ -481,7 +481,7 @@ test('format says whether the decimal mark was proven; "-1,200" follows a hint o
 test('scanFile: evidence and needs, and resolve() under different hints without reading the text again', () => {
   const scan = scanFile('early.csv', US(0, 12));
   eq([scan.name, scan.bytes, scan.headers], ['early.csv', US(0, 12).length, ['Date', 'Description', 'Amount']]);
-  eq([scan.evidence, scan.needs], [{ dateOrder: null, decimal: '.' }, { dateOrder: true, decimal: false }]);
+  eq([scan.evidence, scan.needs], [{ dateOrder: null, decimal: '.', signFromType: null }, { dateOrder: true, decimal: false, signFromType: false }]);
   const asDefault = plain(scan.resolve()), asUS = plain(scan.resolve({ dateOrder: 'mdy' }));
   eq(asDefault, plain(parseFile('early.csv', US(0, 12))));
   eq(asUS, plain(parseFile('early.csv', US(0, 12), { dateOrder: 'mdy' })));
@@ -490,9 +490,9 @@ test('scanFile: evidence and needs, and resolve() under different hints without 
   // rows that only one reading can hold are quarantined under the other, with the right count either way
   const mixed = scanFile('m.csv', 'Date,Description,Amount\n01/02/2026,a,-1\n02/03/2026,b,-2\n,c,-3');
   for (const hints of [undefined, { dateOrder: 'mdy' }]) { const r = mixed.resolve(hints); eq([r.rowsRead, r.n, reasons(r)], [3, 2, ['4:missing_date']]); }
-  eq(scanFile('iso.csv', 'Date,Description,Amount\n2026-01-05,a,-1').needs, { dateOrder: false, decimal: false });
-  eq(scanFile('whole.csv', US(0, 28)).evidence, { dateOrder: 'mdy', decimal: '.' });
-  eq(scanFile('none.csv', 'Date,Description,Amount\n').evidence, { dateOrder: null, decimal: null });
+  eq(scanFile('iso.csv', 'Date,Description,Amount\n2026-01-05,a,-1').needs, { dateOrder: false, decimal: false, signFromType: false });
+  eq(scanFile('whole.csv', US(0, 28)).evidence, { dateOrder: 'mdy', decimal: '.', signFromType: null });
+  eq(scanFile('none.csv', 'Date,Description,Amount\n').evidence, { dateOrder: null, decimal: null, signFromType: null });
   throws(() => scanFile('odd.csv', 'foo,bar\n1,2'), /date column/i);
   // the streaming form: end() is the same scan, finish() uses the hints given at creation
   const text = US(0, 12);
@@ -528,7 +528,7 @@ test('header mapping: exact names beat partial ones, money words are whole words
   const cols = h => { const m = mapColumns(h.split(',')); return [m.date, m.description, m.amount, m.debit, m.credit, m.type]; };
   eq(cols('Date,Description,Amount'), [0, 1, [2], [], [], -1]);
   eq(cols('Card Number,Date,Description,Debit,Credit'), [1, 2, [], [3], [4], -1]);
-  eq(cols('In Dispute,Date,Description,Out,In'), [1, 2, [], [3], [4, 0], -1], 'the exact "In" is tried before "In Dispute";');
+  eq(cols('In Dispute,Date,Description,Out,In'), [1, 2, [], [3], [4], -1], '"in" is a money word only as the last word: "In Dispute" is no credit column;');
   eq(cols('Date,Description,Outstanding Balance,Checkout Ref,Routing,Withdrawal,Deposit'), [0, 1, [], [5], [6], -1]);
   eq(cols('Value Date,Date,Details,Description,Amount (EUR),Balance'), [1, 3, [4], [], [], -1], '"Description" beats "Details", "Date" beats "Value Date";');
   eq(cols('Fecha operación,Fecha valor,Concepto,Débito,Crédito,Saldo'), [0, 2, [], [3], [4], -1]);

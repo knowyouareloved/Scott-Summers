@@ -11,27 +11,40 @@
 // to them would be editing the engine's own answers.
 //
 // Files of one ledger are read consistently. A file whose own rows do not show its date
-// order or decimal mark (see ingest.js) borrows them from files that do:
+// order, its decimal mark, or whether its "Type" column gives the sign (see ingest.js) borrows
+// the answer from files that do show it:
 //   - from the decided files with the same header row, if those agree with each other;
 //   - for the date order only, otherwise from all decided day/month or month/day files, if
-//     those agree (people's banks tend to share a date habit; a decimal mark is not borrowed
-//     across different layouts, where the parser's own default is the better guess);
+//     those agree (people's banks tend to share a date habit; a decimal mark or a sign rule
+//     is not borrowed across different layouts, where the parser's default is the better
+//     guess);
 //   - otherwise the parser's default, and the file's receipt says what was assumed.
 // "The decided files" means every file imported so far, in this call or an earlier one, so
 // the reading of a file depends on the set of files and never on their order. The price:
-// when a later import settles (or unsettles) an earlier undecided file, that file is read
-// again from its kept scan and the ledger is rebuilt from every file's rows. For that the
-// engine keeps each file's parsed rows (about 20 bytes a row on top of the ledger) and, for
-// undecided files only, the scan itself (about the size of the file's text).
+// when a later import changes how an earlier undecided file is read, that file is read again
+// from its kept scan and the ledger is rebuilt from every file's rows. Only a changed reading
+// (date order, decimal mark, sign rule) costs a rebuild; when just the wording of a note
+// changes ("taken from a.csv and 3 other files"), the receipts are refreshed and nothing is
+// merged again. run.reread reports both numbers that matter to the page: how many earlier
+// imports were read again and which files now read differently.
+//
+// What is kept for that, per distinct content: a file is identified by its name and a hash
+// of its text, and importing the same content again shares the first import's parsed rows,
+// so re-imports add a receipt and nothing else. The parsed rows cost 20 bytes of columns a
+// row plus the file's own description dictionary (measured: 21 bytes a row with 500 distinct
+// descriptions in 100,000 rows, 62 when every description is distinct); for undecided files
+// the scan is kept too, at two to three times the size of the file's text (75 to 115 bytes
+// a row for 35-character rows).
 // Limitation, stated plainly: a file that is ambiguous and is the only thing imported so far
-// is shown under the default (day/month/year, "1,234" = 1234) with a note on its receipt,
-// and its numbers change if a later file proves the other reading.
+// is shown under the default (day/month/year, "1,234" = 1234, amounts as written) with a
+// note on its receipt, and its numbers change if a later file proves the other reading.
 import { scanFile } from './ingest.js';
 import { emptyLedger, mergeFile } from './ledger.js';
 import { buildBatch, applyOverride, applyOverrides, cleanOverrides, categoryCode, columnBytes, isoDay } from './batch.js';
-import { kSummarize, kMonthlyByCategory, kByCategory, kTopMerchants, kDailySpend, kUsedCategories, buildFooters, queryRows } from './kernels.js';
+import {
+  kSummarize, kMonthlyByCategory, kByCategory, kTopMerchants, kDailySpend, kUsedCategories, buildFooters, queryRows,
+} from './kernels.js';
 import { kDetectRecurring, kDetectAnomalies, kBuildInsights, completeMonths } from './detect.js';
-import { setCurrency as setInsightCurrency } from '../analyze.js';
 
 const QUARANTINE_SAMPLE = 100;
 const now = () => performance.now();
@@ -46,7 +59,7 @@ function timed(fn) {
 }
 
 /** Every dashboard number, from the columns. */
-function aggregate(batch) {
+function aggregate(batch, currency) {
   const summary = kSummarize(batch);
   const monthly = kMonthlyByCategory(batch);
   const recurring = kDetectRecurring(batch);
@@ -59,7 +72,8 @@ function aggregate(batch) {
     daily: kDailySpend(batch),
     recurring,
     anomalies,
-    insights: kBuildInsights(batch, { summary, recurring, anomalies, monthly: completeMonths(batch, monthly) }),
+    insights: kBuildInsights(batch, { summary, recurring, anomalies, monthly: completeMonths(batch, monthly) },
+      { currency }),
     footers: buildFooters(batch),
     usedCategories: kUsedCategories(batch),
   };
@@ -81,42 +95,84 @@ function deepFreeze(value) {
 const headerKey = headers => headers.map(h => h.trim().toLowerCase()).join('\u0001');
 
 /**
- * What an undecided file should borrow, given every file imported so far (see the header
- * comment). Returns the hints for ParsedFile.resolve; an empty object means "use the default".
+ * Identity of a file's content: its name, its length and a 64-bit hash of its text (two
+ * 32-bit lanes with different multipliers). Two imports with the same id share one parsed
+ * file. The name is part of it because receipts and quarantined rows carry the name.
  */
-function hintsFor(entry, all) {
+function contentId(name, text) {
+  let a = 0x811c9dc5, b = 0x9747b28c;
+  for (let k = 0; k < text.length; k++) {
+    const unit = text.charCodeAt(k);
+    a = Math.imul(a ^ unit, 0x01000193);
+    b = Math.imul(b ^ unit, 0x5bd1e995); b ^= b >>> 15;
+  }
+  return `${name}\u0000${text.length}\u0000${(a >>> 0).toString(16)}${(b >>> 0).toString(16)}`;
+}
+
+/** The questions a file may leave open, and who may answer each for another file. */
+const OPEN_QUESTIONS = [
+  { field: 'dateOrder', anyHeader: true, decides: e => e.dateOrder === 'dmy' || e.dateOrder === 'mdy' },
+  { field: 'decimal', anyHeader: false, decides: e => e.decimal !== null },
+  { field: 'signFromType', anyHeader: false, decides: e => e.signFromType !== null },
+];
+
+/** "a.csv", or "a.csv and 2 other files": the lenders named on a receipt. */
+function lenderNames(pool) {
+  const names = [...new Set(pool.map(content => content.name))].sort();
+  if (names.length === 1) return names[0];
+  return `${names[0]} and ${names.length - 1} other ${names.length === 2 ? 'file' : 'files'}`;
+}
+
+/**
+ * What an undecided file should borrow, given every distinct file imported so far (see the
+ * header comment). Returns the hints for ParsedFile.reading and .resolve; an empty object
+ * means "use the default".
+ */
+function hintsFor(content, all) {
   const hints = {};
-  for (const field of ['dateOrder', 'decimal']) {
-    if (!entry.needs[field]) continue;
-    const decides = e => e !== entry && !e.error && e.evidence[field] !== null && (field !== 'dateOrder' || e.evidence.dateOrder !== 'ymd');
-    let pool = all.filter(e => decides(e) && e.key === entry.key);
-    if (!pool.length && field === 'dateOrder') pool = all.filter(decides);
+  for (const { field, anyHeader, decides } of OPEN_QUESTIONS) {
+    if (!content.needs[field]) continue;
+    const lenders = all.filter(other => other !== content && decides(other.evidence));
+    let pool = lenders.filter(other => other.key === content.key);
+    if (!pool.length && anyHeader) pool = lenders;
     if (!pool.length) continue;
-    const values = new Set(pool.map(e => e.evidence[field]));
-    if (values.size > 1) { hints[`${field}Conflict`] = true; continue; }
-    const names = [...new Set(pool.map(e => e.name))].sort();
+    const answers = new Set(pool.map(other => other.evidence[field]));
+    if (answers.size > 1) { hints[`${field}Conflict`] = true; continue; }
     hints[field] = pool[0].evidence[field];
-    hints[`${field}From`] = names.length === 1 ? names[0] : `${names[0]} and ${names.length - 1} other ${names.length === 2 ? 'file' : 'files'}`;
+    hints[`${field}From`] = lenderNames(pool);
   }
   return hints;
 }
 
+/** The part of a reading that decides the rows; the notes are wording on top of it. */
+const readingKey = reading => `${reading.dateOrder}|${reading.decimal}|${reading.signFromType}`;
+
+const NO_REREAD = deepFreeze({ count: 0, changed: [] });
+
 export function createEngine() {
   let ledger, batch, results, files, overrides = {};
-  // One entry per imported file, in import order: { name, size, error } for a file that
-  // could not be read, otherwise { name, size, key, evidence, needs, scan, applied, result }.
-  // `scan` (the ParsedFile) is kept only while the file is undecided; `applied` is the hints
-  // its current `result` was read under, as a string.
+  // One entry per import, in import order, parallel to `files` (the receipts):
+  // { name, size, error } for a file that could not be read, otherwise { name, size, id }.
   let entries;
-  let last;                                           // { op, stages, totalMs } of the last pipeline run
+  // One parsed file per distinct content, by contentId, shared by every import of it:
+  // { name, key, evidence, needs, scan, reading, result }. `scan` (the ParsedFile) is kept
+  // only while the file leaves a question open; `reading` is the readingKey its current
+  // `result` was read under.
+  let contents;
+  let currency = 'EUR';                               // of the insight sentences; survives reset
+  let last;                                           // { op, stages, reread, totalMs } of the last call
+
+  const insightsOf = given => kBuildInsights(batch, given, { currency });
 
   function clear() {
     ledger = emptyLedger();
     batch = buildBatch(ledger, overrides);
-    results = deepFreeze(aggregate(batch));
+    results = deepFreeze(aggregate(batch, currency));
     files = [];
     entries = [];
-    last = { op: 'reset', stages: deepFreeze(['parse', 'dedupe', 'categorise', 'aggregate'].map(skipped)), totalMs: 0 };
+    contents = new Map();
+    const stages = deepFreeze(['parse', 'dedupe', 'categorise', 'aggregate'].map(skipped));
+    last = { op: 'reset', stages, reread: NO_REREAD, totalMs: 0 };
   }
   clear();
 
@@ -133,6 +189,8 @@ export function createEngine() {
       run: {
         op: last.op,
         files: files.slice(),
+        // Counted once per import: a file imported twice adds its rows twice here, so that
+        // rowsRead = loaded + duplicates + quarantined holds for every receipt and their sum.
         totals,
         ledger: {
           rows: n,
@@ -145,11 +203,67 @@ export function createEngine() {
           columnBytes: columnBytes(batch),
         },
         stages: last.stages,
-        quarantine: { total: ledger.quarantine.length, byReason, sample: ledger.quarantine.slice(0, QUARANTINE_SAMPLE).map(deepFreeze) },
+        // Earlier imports that the last call read again: `count` receipts, and the names of
+        // the files whose date order, decimal mark or sign rule changed with it.
+        reread: last.reread,
+        // The quarantine is a set: `total` counts distinct rows, however often their file
+        // was imported (totals.quarantined is the per-import count).
+        quarantine: {
+          total: ledger.quarantine.length,
+          byReason,
+          sample: ledger.quarantine.slice(0, QUARANTINE_SAMPLE).map(deepFreeze),
+        },
         totalMs: last.totalMs,
       },
       results,
     };
+  }
+
+  /** Scan one input, or find the parsed file an earlier import of the same content left. */
+  function scanInput(input, known) {
+    const name = String(input?.name ?? 'untitled');
+    const text = input?.text;
+    try {
+      if (typeof text !== 'string') throw new Error('The file could not be read as text.');
+      const id = contentId(name, text);
+      if (!known.has(id)) {
+        const scan = scanFile(name, text);
+        const { evidence, needs } = scan;
+        known.set(id, { name, key: headerKey(scan.headers), evidence, needs, scan, reading: null, result: null });
+      }
+      return { name, size: text.length, id };
+    } catch (error) {
+      return { name, size: typeof text === 'string' ? text.length : 0, error };
+    }
+  }
+
+  /**
+   * Settle how every file with an open question is read, given all the files in `known`,
+   * and replace the entries of `known` that change. Returns the ids of files that had been
+   * read before and now read differently (`changed`), and of files whose rows stand but
+   * whose notes are worded differently (`renoted`).
+   */
+  function settle(known) {
+    const all = [...known.values()];
+    const changed = new Set(), renoted = new Set();
+    for (const [id, content] of known) {
+      if (!content.scan) continue;                            // every question long answered
+      const hints = hintsFor(content, all);
+      const reading = content.scan.reading(hints);
+      const key = readingKey(reading);
+      if (content.result && key === content.reading) {
+        const notes = content.result.format.notes;
+        if (notes.length === reading.notes.length && notes.every((note, k) => note === reading.notes[k])) continue;
+        const format = { ...content.result.format, notes: reading.notes };
+        known.set(id, { ...content, result: { ...content.result, format } });
+        renoted.add(id);
+        continue;
+      }
+      if (content.result) changed.add(id);
+      const open = content.needs.dateOrder || content.needs.decimal || content.needs.signFromType;
+      known.set(id, { ...content, reading: key, result: content.scan.resolve(hints), scan: open ? content.scan : null });
+    }
+    return { changed, renoted };
   }
 
   /**
@@ -159,73 +273,69 @@ export function createEngine() {
    * (error + zero counts) as long as at least one other file in the call loads.
    */
   function ingest(inputs) {
-    if (!Array.isArray(inputs) || !inputs.length) throw new Error('Nothing to import: expected a list of { name, text } files.');
+    if (!Array.isArray(inputs) || !inputs.length) {
+      throw new Error('Nothing to import: expected a list of { name, text } files.');
+    }
     const start = now();
 
-    // parse: scan the new files, then settle the format of every undecided file, old and new
+    // parse: scan the files not seen before, then settle the format of every undecided file
     const [parsed, parseMs] = timed(() => {
-      const fresh = inputs.map(input => {
-        const name = String(input?.name ?? 'untitled');
-        const text = input?.text;
-        try {
-          if (typeof text !== 'string') throw new Error('The file could not be read as text.');
-          const scan = scanFile(name, text);
-          return { name, size: text.length, key: headerKey(scan.headers), evidence: scan.evidence, needs: scan.needs, scan, applied: null, result: null };
-        } catch (error) {
-          return { name, size: typeof text === 'string' ? text.length : 0, error };
-        }
-      });
+      const known = new Map(contents);
+      const fresh = inputs.map(input => scanInput(input, known));
       if (!fresh.some(e => !e.error)) return { fresh };
-      const all = entries.concat(fresh);
-      let reread = 0;
-      for (let k = 0; k < all.length; k++) {
-        const e = all[k];
-        if (e.error || !e.scan) continue;                     // unreadable, or decided long ago
-        const hints = hintsFor(e, all), applied = JSON.stringify(hints);
-        if (applied === e.applied) continue;
-        if (e.result) reread++;                               // an earlier file reads differently now
-        const undecided = e.needs.dateOrder || e.needs.decimal;
-        all[k] = { ...e, applied, result: e.scan.resolve(hints), scan: undecided ? e.scan : null };
-      }
-      return { fresh: all.slice(entries.length), all, reread };
+      const { changed, renoted } = settle(known);
+      const earlier = entries.filter(e => changed.has(e.id));
+      const reread = {
+        count: earlier.length,
+        changed: [...new Set(earlier.map(e => e.name))],
+      };
+      return { fresh, known, renoted, reread };
     });
     const good = parsed.fresh.filter(e => !e.error);
     if (!good.length) {
       if (parsed.fresh.length === 1) throw parsed.fresh[0].error;
       throw new Error(parsed.fresh.map(e => `${e.name}: ${e.error.message}`).join('\n'));
     }
+    const resultOf = e => parsed.known.get(e.id).result;
 
-    // dedupe: merge the new files, or every file again if an earlier one was re-read
+    // dedupe: merge the new files, or every file again if an earlier one reads differently now
     const [merged, dedupeMs] = timed(() => {
-      const rebuilt = parsed.reread > 0;
+      const rebuilt = parsed.reread.count > 0;
       let next = rebuilt ? emptyLedger() : ledger;
       const receipts = [];
-      for (const e of rebuilt ? parsed.all : parsed.fresh) {
+      for (const e of rebuilt ? entries.concat(parsed.fresh) : parsed.fresh) {
         if (e.error) { receipts.push(deepFreeze(failedReceipt(e.name, e.size, e.error.message))); continue; }
-        const { ledger: after, receipt } = mergeFile(next, e.result);
+        const { ledger: after, receipt } = mergeFile(next, resultOf(e), e.id);
         next = after;
         receipts.push(deepFreeze(receipt));
       }
-      return { ledger: next, files: rebuilt ? receipts : files.concat(receipts), receipts: receipts.slice(-parsed.fresh.length) };
+      if (rebuilt) return { ledger: next, files: receipts, receipts: receipts.slice(-parsed.fresh.length) };
+      // the rows of the earlier files stand; only receipts whose notes were reworded are replaced
+      const earlier = parsed.renoted.size === 0 ? files : files.map((receipt, k) => (
+        parsed.renoted.has(entries[k].id) ? deepFreeze({ ...receipt, format: resultOf(entries[k]).format }) : receipt
+      ));
+      return { ledger: next, files: earlier.concat(receipts), receipts };
     });
 
     const [nextBatch, categoriseMs] = timed(() => buildBatch(merged.ledger, overrides));
-    const [nextResults, aggregateMs] = timed(() => aggregate(nextBatch));
+    const [nextResults, aggregateMs] = timed(() => aggregate(nextBatch, currency));
 
     const sum = (xs, f) => xs.reduce((a, x) => a + f(x), 0);
-    const accepted = sum(good, e => e.result.n);
+    const accepted = sum(good, e => resultOf(e).n);
     const stages = [
-      { id: 'parse', rowsIn: sum(good, e => e.result.rowsRead), rowsOut: accepted, ms: round(parseMs) },
+      { id: 'parse', rowsIn: sum(good, e => resultOf(e).rowsRead), rowsOut: accepted, ms: round(parseMs) },
       { id: 'dedupe', rowsIn: accepted, rowsOut: sum(merged.receipts, r => r.loaded), ms: round(dedupeMs) },
-      { id: 'categorise', rowsIn: merged.ledger.n, rowsOut: nextBatch.n, ms: round(categoriseMs), distinct: nextBatch.dict.length },
+      {
+        id: 'categorise', rowsIn: merged.ledger.n, rowsOut: nextBatch.n, ms: round(categoriseMs),
+        distinct: nextBatch.dict.length,
+      },
       { id: 'aggregate', rowsIn: nextBatch.n, rowsOut: nextResults.footers.length, ms: round(aggregateMs) },
     ];
-    // Earlier files that were read again because this import settled their format.
-    if (parsed.reread) stages[0].reread = parsed.reread;
+    if (parsed.reread.count) stages[0].reread = parsed.reread.count;
 
     ledger = merged.ledger; batch = nextBatch; results = deepFreeze(nextResults);
-    files = merged.files; entries = parsed.all;
-    last = { op: 'ingest', stages: deepFreeze(stages), totalMs: round(now() - start) };
+    files = merged.files; entries = entries.concat(parsed.fresh); contents = parsed.known;
+    last = { op: 'ingest', stages: deepFreeze(stages), reread: deepFreeze(parsed.reread), totalMs: round(now() - start) };
     return state();
   }
 
@@ -233,10 +343,11 @@ export function createEngine() {
   function recategorised(op, recategorise, distinct) {
     const start = now();
     const [, categoriseMs] = timed(recategorise);
-    const [nextResults, aggregateMs] = timed(() => aggregate(batch));
+    const [nextResults, aggregateMs] = timed(() => aggregate(batch, currency));
     results = deepFreeze(nextResults);
     last = {
       op,
+      reread: NO_REREAD,
       stages: deepFreeze([
         skipped('parse'),
         skipped('dedupe'),
@@ -267,15 +378,18 @@ export function createEngine() {
   }
 
   /**
-   * The insight sentences contain formatted money, and the formatter's currency lives in
-   * src/analyze.js of whichever realm the engine runs in (the worker never sees the
-   * page's setCurrency call). This sets it here and rebuilds the sentences only.
+   * The insight sentences contain formatted money, and they are written here, possibly in
+   * a worker that never sees the page's own currency setting. The currency belongs to this
+   * engine (two engines in one realm do not share it); changing it rebuilds the sentences only.
    */
   function setCurrency(code) {
-    if (typeof code !== 'string' || !/^[A-Za-z]{3}$/.test(code)) throw new Error(`setCurrency: expected a 3-letter currency code, got "${code}".`);
-    setInsightCurrency(code.toUpperCase());
+    if (typeof code !== 'string' || !/^[A-Za-z]{3}$/.test(code)) {
+      throw new Error(`setCurrency: expected a 3-letter currency code, got "${code}".`);
+    }
+    currency = code.toUpperCase();
     const { summary, recurring, anomalies, monthly } = results;
-    results = deepFreeze({ ...results, insights: kBuildInsights(batch, { summary, recurring, anomalies, monthly: completeMonths(batch, monthly) }) });
+    const insights = insightsOf({ summary, recurring, anomalies, monthly: completeMonths(batch, monthly) });
+    results = deepFreeze({ ...results, insights });
     return state();
   }
 

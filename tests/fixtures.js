@@ -32,7 +32,7 @@ export function ledgerFromRows(rows, name = 'fixture.csv') {
     mix(`${it.day}|${it.cents}|${it.description}\n`);
   });
   const receipt = { file: 0, name, size: 0, rowsRead: n, loaded: n, duplicates: 0, quarantined: 0, format: null };
-  return { n, day, cents, desc, dict, src, line, files: [receipt], quarantine: [], checksum: n ? (hash >>> 0).toString(16).padStart(8, '0') : '' };
+  return { n, day, cents, desc, dict, src, line, files: [receipt], quarantine: [], quarantineKeys: new Set(), checksum: n ? (hash >>> 0).toString(16).padStart(8, '0') : '' };
 }
 
 /** The ledger of one generated sample statement (≈380 rows for the default 12 months). */

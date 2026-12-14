@@ -8,7 +8,7 @@
 // only the grouping changes. Rows are grouped by merchant or category *code* with a
 // counting sort into typed arrays, and objects are built only for the few entries returned.
 import { CATEGORY_NAMES } from '../categorize.js';
-import { fmtMoney, titleCase, monthName, mean } from '../analyze.js';
+import { fmtMoney as formatMoney, titleCase, monthName, mean } from '../analyze.js';
 
 const DAY_MS = 86_400_000;
 const isoDate = day => new Date(day * DAY_MS).toISOString().slice(0, 10);
@@ -166,10 +166,11 @@ function baselines(g, cents, minSamples) {
 /**
  * Unusually large expenses by robust z-score (median / MAD), against the merchant's own
  * history when it has enough of it, otherwise the category's. Same output as v1's
- * detectAnomalies(toRows(batch), opts); each entry also carries `id`, its row index.
+ * detectAnomalies(toRows(batch), opts); each entry also carries the lineage rows() gives:
+ * `id` (its row index) and the `file` and `line` the row was loaded from.
  */
 export function kDetectAnomalies(batch, { threshold = 3.5, minSamples = 5, minAmount = 20, minMultiple = 2.5 } = {}) {
-  const { n, day, cents, desc, dict, merchant, cat, merchants } = batch;
+  const { n, day, cents, desc, dict, merchant, cat, merchants, src, line, fileNames } = batch;
   const byMerchant = baselines(groupExpenses(merchant, cents, n, merchants.length), cents, minSamples);
   const byCat = baselines(groupExpenses(cat, cents, n, 256), cents, minSamples);
 
@@ -193,6 +194,8 @@ export function kDetectAnomalies(batch, { threshold = 3.5, minSamples = 5, minAm
         merchant: merchants[merchant[i]],
         category: CATEGORY_NAMES[cat[i]],
         id: i,
+        file: fileNames[src[i]] ?? '',
+        line: line[i],
         score: Math.round(score * 10) / 10,
         typical: Math.round(med * 100) / 100,
         multiple: Math.round(multiple * 10) / 10,
@@ -227,9 +230,12 @@ function insightTotals({ n, day, cents }) {
  * buildInsights(toRows(batch), { recurring, anomalies, monthly }) for the same inputs.
  * `summary` is part of the contract's signature but is not read: kSummarize is exact to
  * the cent rather than bit-equal to v1's float sums (see insightTotals).
+ * Money is formatted in options.currency; without it, in the currency last given to
+ * setCurrency() of src/analyze.js, which is one setting for the whole realm.
  */
-export function kBuildInsights(batch, { recurring, anomalies, monthly }) {
+export function kBuildInsights(batch, { recurring, anomalies, monthly }, { currency } = {}) {
   const insights = [];
+  const money = currency ? amount => formatMoney(amount, { currency }) : formatMoney;
   const { income, expenses, weekend } = insightTotals(batch);
   const savingsRate = income > 0 ? (income - expenses) / income : 0;
 
@@ -243,11 +249,11 @@ export function kBuildInsights(batch, { recurring, anomalies, monthly }) {
   const active = recurring.filter(r => r.active);
   if (active.length) {
     const yearly = active.reduce((a, r) => a + r.annualCost, 0);
-    insights.push({ tone: 'neutral', text: `${active.length} active recurring charges add up to ${fmtMoney(yearly)} per year.` });
+    insights.push({ tone: 'neutral', text: `${active.length} active recurring charges add up to ${money(yearly)} per year.` });
   }
   const raised = active.filter(r => r.priceChange > 0);
   for (const r of raised.slice(0, 2)) {
-    insights.push({ tone: 'bad', text: `${titleCase(r.merchant)} has gone up by ${fmtMoney(r.priceChange)} since your first charge.` });
+    insights.push({ tone: 'bad', text: `${titleCase(r.merchant)} has gone up by ${money(r.priceChange)} since your first charge.` });
   }
 
   // Month-over-month category movers (last full month vs. average of earlier months).
@@ -273,7 +279,7 @@ export function kBuildInsights(batch, { recurring, anomalies, monthly }) {
 
   if (anomalies.length) {
     const a = anomalies[0];
-    insights.push({ tone: 'bad', text: `Unusual: ${fmtMoney(-a.amount)} at ${titleCase(a.merchant)} on ${a.date}, about ${a.multiple}× the usual amount.` });
+    insights.push({ tone: 'bad', text: `Unusual: ${money(-a.amount)} at ${titleCase(a.merchant)} on ${a.date}, about ${a.multiple}× the usual amount.` });
   }
 
   const weekendShare = -weekend / (expenses || 1);

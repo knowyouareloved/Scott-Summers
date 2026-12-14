@@ -5,7 +5,7 @@ import { loadTransactions } from '../src/csv.js';
 import { categorizeAll, CATEGORY_NAMES } from '../src/categorize.js';
 import {
   summarize, monthlyByCategory, byCategory, topMerchants, dailySpend,
-  detectRecurring, detectAnomalies, buildInsights, setCurrency,
+  detectRecurring, detectAnomalies, buildInsights, setCurrency, fmtMoney,
 } from '../src/analyze.js';
 import { generateSampleCSV } from '../src/sample.js';
 import { generateDemoFiles, DEMO_EXPECTED } from '../src/demo.js';
@@ -318,14 +318,25 @@ test('setOverrides replaces the map, survives later imports and reset, and ignor
 test('setCurrency rebuilds the insight sentences and nothing else', () => {
   const engine = createEngine();
   const base = engine.ingest(threeFiles());
+  const other = createEngine();
+  other.ingest(threeFiles());
   try {
     const usd = engine.setCurrency('USD');
     ok(JSON.stringify(usd.results.insights) !== JSON.stringify(base.results.insights), 'sentences with money in them changed');
-    checkAgainstV1(engine, usd.results, {}, 'USD');           // v1 buildInsights now formats in USD too (same module)
+    // the currency is this engine's own: a second engine and v1's formatter still say EUR
+    eq(other.state().results.insights, base.results.insights);
+    ok(fmtMoney(5).includes('€'), 'v1 formatter left alone');
+    setCurrency('USD');                                       // v1 formats in the module's currency
+    checkAgainstV1(engine, usd.results, {}, 'USD');
     eq(usd.run, base.run);
     eq(inCents({ ...usd.results, insights: 0 }), inCents({ ...base.results, insights: 0 }));
     throws(() => engine.setCurrency('dollars'), /3-letter currency code/);
     eq(engine.handle({ id: 1, op: 'setCurrency', args: ['eur'] }).result.results.insights, base.results.insights);
+    // it is a setting, not part of the ledger: later imports and a reset keep it
+    engine.setCurrency('USD');
+    eq(engine.ingest(threeFiles()).results.insights, usd.results.insights);
+    engine.reset();
+    eq(engine.ingest(threeFiles()).results.insights, usd.results.insights);
   } finally {
     setCurrency('EUR');                                       // module-level in analyze.js: leave it as other suites expect
   }
@@ -410,7 +421,7 @@ test('state survives structured clone and JSON, as it must to cross the worker b
   eq(JSON.parse(JSON.stringify(state)), state);
   eq(structuredClone(engine.rows({ month: '2026-02' })), engine.rows({ month: '2026-02' }));
   eq(Object.keys(state), ['run', 'results']);
-  eq(Object.keys(state.run), ['op', 'files', 'totals', 'ledger', 'stages', 'quarantine', 'totalMs']);
+  eq(Object.keys(state.run), ['op', 'files', 'totals', 'ledger', 'stages', 'reread', 'quarantine', 'totalMs']);
   eq(Object.keys(state.results), ['summary', 'monthly', 'byCategory', 'topMerchants', 'daily', 'recurring', 'anomalies', 'insights', 'footers', 'usedCategories']);
   // Returned state is a snapshot: a later call does not rewrite it.
   const files = state.run.files.length;

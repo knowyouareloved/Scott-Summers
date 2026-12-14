@@ -1,6 +1,6 @@
 // Detection kernels vs. their oracle: the v1 functions in src/analyze.js run on row objects.
 // Every comparison is JSON equality (entries, order, rounded numbers, strings), with only
-// the kernels' extra lineage fields (`id` on anomalies, `ids` on recurring) set aside.
+// the kernels' extra lineage fields (`id`, `file` and `line` on anomalies, `ids` on recurring) set aside.
 import { test, eq, ok } from './harness.js';
 import { loadTransactions } from '../src/csv.js';
 import { categorizeAll, merchantKey, CATEGORY_NAMES } from '../src/categorize.js';
@@ -27,6 +27,8 @@ function batchOf(rows, { sort = true } = {}) {
   const batch = {
     n, day: new Int32Array(n), cents: new Float64Array(n), desc: new Uint32Array(n), dict: [],
     merchant: new Uint32Array(n), merchants: [], cat: new Uint8Array(n), months: [], monthStart: null,
+    // lineage, as buildBatch carries it: one source file, rows on the lines after its header
+    src: new Uint32Array(n), line: Uint32Array.from({ length: n }, (_, i) => i + 2), fileNames: ['batch.csv'],
   };
   const descCode = new Map(), merchantCode = new Map(), starts = [];
   const code = (map, list, s) => {
@@ -57,8 +59,8 @@ const rowsOf = b => Array.from({ length: b.n }, (_, i) => ({
 const mk = (date, description, amount, category = 'Other') => ({ date, description, amount, merchant: merchantKey(description), category });
 const sample = (opts, overrides = {}) => batchOf(categorizeAll(loadTransactions(generateSampleCSV(opts)), overrides));
 
-// The kernels' output minus the fields v1 does not have (v1's spread of a toRows() row
-// would also carry file and line, which the kernels leave to the trace sheet).
+// The kernels' output minus the lineage fields v1 does not have: `id`/`ids` (row indices)
+// and, on anomalies, the `file` and `line` the row was loaded from.
 const bare = entries => entries.map(({ id, ids, file, line, ...rest }) => rest);
 
 /** eq() for long lists: on a mismatch, name the first entry that differs instead of printing both lists. */
@@ -84,7 +86,8 @@ function checkParity(batch, label, { recurringOpts, anomalyOpts } = {}) {
   return { rows, recurring, anomalies, insights };
 }
 
-/** `ids` / `id` must point at the rows the entry was computed from. */
+/** `ids` / `id` must point at the rows the entry was computed from, and an anomaly's
+ *  `file` and `line` must be that row's own. */
 function checkLineage(batch, rows, recurring, anomalies, label) {
   for (const r of recurring) {
     const expected = rows.flatMap((t, i) => (t.merchant === r.merchant && t.amount < 0 ? [i] : []));
@@ -93,8 +96,9 @@ function checkLineage(batch, rows, recurring, anomalies, label) {
     eq(rows[r.ids.at(-1)].date, r.lastDate, `${label}: last charge of ${r.merchant}`);
   }
   for (const a of anomalies) {
-    const { id, score, typical, multiple, ...row } = a;
+    const { id, file, line, score, typical, multiple, ...row } = a;
     eq(row, rows[id], `${label}: anomaly row ${id}`);
+    eq([file, line], [batch.fileNames[batch.src[id]], batch.line[id]], `${label}: anomaly lineage ${id}`);
   }
 }
 
@@ -255,7 +259,7 @@ test('kDetectRecurring ignores irregular merchants', () => {
 test('kDetectAnomalies flags a large outlier and names its row', () => {
   const batch = batchOf([12, 15, 9, 14, 11, 13, 10, 148].map((a, i) => mk(`2026-01-${String(i + 1).padStart(2, '0')}`, 'Glovo', -a, 'Dining')));
   const found = kDetectAnomalies(batch);
-  eq(found, [{ date: '2026-01-08', description: 'Glovo', amount: -148, merchant: 'glovo', category: 'Dining', id: 7, score: 45.7, typical: 12.5, multiple: 11.8 }]);
+  eq(found, [{ date: '2026-01-08', description: 'Glovo', amount: -148, merchant: 'glovo', category: 'Dining', id: 7, file: 'batch.csv', line: 9, score: 45.7, typical: 12.5, multiple: 11.8 }]);
   checkParity(batch, 'glovo');
 });
 

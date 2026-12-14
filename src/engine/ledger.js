@@ -22,7 +22,7 @@ export function emptyLedger() {
     day: new Int32Array(0), cents: new Float64Array(0), desc: new Uint32Array(0),
     dict: [],
     src: new Uint32Array(0), line: new Uint32Array(0),
-    files: [], quarantine: [],
+    files: [], quarantine: [], quarantineKeys: new Set(),
     checksum: '',
   };
 }
@@ -89,10 +89,12 @@ function contentChecksum(n, day, cents, desc, dict) {
 }
 
 /**
- * Merge one parsed file (a FileResult from ingest.js) into the ledger.
+ * Merge one parsed file (a FileResult from ingest.js) into the ledger. `identity` says
+ * which file this is across imports (the engine passes an id of the content); it defaults to
+ * the name, so two merges of a file with one name count as the same file imported twice.
  * Returns { ledger, receipt }: a new ledger, and what happened to every row of the file.
  */
-export function mergeFile(ledger, file) {
+export function mergeFile(ledger, file, identity = file.name) {
   const fileIndex = ledger.files.length;
   const { dict, fromLedger, fromFile } = mergeDicts(ledger.dict, file.dict);
 
@@ -135,26 +137,25 @@ export function mergeFile(ledger, file) {
     format: file.format,
   };
   // The quarantine is a set, like the ledger: importing the same file again must not list
-  // its rejected rows twice. (The receipt still counts them: they were read again.)
-  let quarantine = ledger.quarantine;
-  if (file.quarantined.length) {
-    const qKey = q => `${q.fileName}\u0000${q.line}\u0000${q.reason}\u0000${q.raw}`;
-    const seen = new Set(ledger.quarantine.map(qKey));
-    const fresh = [];
-    for (const q of file.quarantined) {
-      const entry = { file: fileIndex, fileName: file.name, line: q.line, raw: q.raw, reason: q.reason, detail: q.detail };
-      const k = qKey(entry);
-      if (!seen.has(k)) { seen.add(k); fresh.push(entry); }
-    }
-    if (fresh.length) quarantine = ledger.quarantine.concat(fresh);
+  // its rejected rows twice. (The receipt still counts them: they were read again.) A row is
+  // the same row when it is the same line of the same file with the same verdict.
+  let quarantine = ledger.quarantine, quarantineKeys = ledger.quarantineKeys;
+  const fresh = [];
+  for (const q of file.quarantined) {
+    const key = `${identity}\u0000${q.line}\u0000${q.reason}\u0000${q.raw}`;
+    if (quarantineKeys.has(key)) continue;
+    if (!fresh.length) quarantineKeys = new Set(quarantineKeys);
+    quarantineKeys.add(key);
+    fresh.push({ file: fileIndex, fileName: file.name, line: q.line, raw: q.raw, reason: q.reason, detail: q.detail });
   }
+  if (fresh.length) quarantine = quarantine.concat(fresh);
   const merged = {
     n,
     day: fit(day), cents: fit(cents), desc: fit(desc),
     dict,
     src: fit(src), line: fit(line),
     files: [...ledger.files, receipt],
-    quarantine,
+    quarantine, quarantineKeys,
     checksum: '',
   };
   merged.checksum = contentChecksum(n, merged.day, merged.cents, merged.desc, dict);
