@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spendscape</title>
   <meta name="description" content="Privacy-first personal finance dashboard. Drop in a bank CSV — everything is analysed locally in your browser.">
-  <!-- Privacy as a rule the browser enforces, not only a promise: no connection of any kind may leave this origin. -->
+  <!-- The page may not connect to any other origin. A worker is not covered by a meta policy; tests/browser.mjs checks it. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b6cf0'/><path d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <link rel="stylesheet" href="styles.css">
@@ -40,7 +40,7 @@
         <input type="file" id="fileInput" accept=".csv,text/csv" multiple hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
         <strong>Drop your bank CSV here</strong>
-        <span>or click to choose one or more files · works with most bank exports (comma or semicolon, EU or US formats)</span>
+        <span>or click to choose one or more files · bank CSV exports with English or Spanish headers (comma or semicolon, EU or US formats)</span>
       </label>
       <div class="or"><span>or</span></div>
       <button class="btn primary" id="sampleBtn">Explore with sample data</button>

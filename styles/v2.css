@@ -70,7 +70,7 @@
 .run-files .run-zero { color: var(--muted); }
 .run-files .run-warn { font-weight: 600; }
 .run-file-name { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
-.run-files tr.run-under { display: none; }   /* the detected format as a row of its own: narrow screens only */
+.run-files tr.run-under { display: none; }   /* the detected format and format notes as a row of their own: narrow screens only */
 .run-files tbody tr.has-under:nth-last-child(2) > * { border-bottom: 0; }
 .run-files .run-fmt { color: var(--muted); font-size: 12.5px; padding-left: 20px; }
 .run-files .run-file-error { color: var(--bad); }
@@ -135,15 +135,19 @@
   .run-files tr.run-under { display: table-row; }
   .run-files tr.has-under > * { border-bottom: 0; padding-bottom: 0; }
   .run-files .run-fmt-under { padding-top: 1px; padding-left: 0; color: var(--muted); font-size: 12px; }
+  /* format notes: under the file across the whole table, not inside the narrow name column */
+  .run-files .run-file .run-file-note { display: none; }
   .run-term b { font-size: 18px; }
   /* quarantine rows stack: where + why on one line, the raw text under them */
   .run-qtable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .run-qtable, .run-qtable tbody { display: block; }
-  .run-qtable tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; padding: 8px 10px; border-top: 1px solid var(--border); }
+  .run-qtable tr { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 8px 10px; border-top: 1px solid var(--border); }
   .run-qtable tr:first-child { border-top: 0; }
   .run-qtable td { display: block; padding: 0; border: 0; }
+  /* a long file name wraps, and the reason moves under it instead of being pushed off the card */
+  .run-q-where { white-space: normal; overflow-wrap: anywhere; }
   .run-q-why { min-width: 0; }
-  .run-q-raw { grid-column: 1 / -1; grid-row: 2; color: var(--muted); }
+  .run-q-raw { order: 3; flex-basis: 100%; color: var(--muted); }
 }
 
 /* ---------- Trace sheet ---------- */
@@ -184,8 +188,10 @@
 .trace-desc { overflow-wrap: anywhere; }
 .trace-amount { text-align: right; white-space: nowrap; font-weight: 600; }
 .trace-amount.is-in { color: var(--good-ink); }
-.trace-meta { font-size: 12px; color: var(--muted); }
-.trace-src { font-family: var(--mono); font-size: 11.5px; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+/* Date and category, then file:line, each on a line of its own across the row: a long file name
+   in the amount's column would squeeze the description into a few characters per line. */
+.trace-meta { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+.trace-src { grid-column: 1 / -1; font-family: var(--mono); font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
 .trace-status { margin: 10px 0 0; color: var(--muted); }
 .trace-status.is-error { color: var(--bad); }
 .trace-foot { display: flex; gap: 8px; margin-top: 14px; }

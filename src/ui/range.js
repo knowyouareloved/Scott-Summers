@@ -22,6 +22,7 @@ function htmlEl(tag, className, text) {
 }
 
 const r1 = v => Math.round(v * 10) / 10;
+const defaultCount = n => Number(n).toLocaleString();
 const byMonth = (a, b) => (a.month < b.month ? -1 : a.month > b.month ? 1 : 0);
 
 /** Calendar length of a 'YYYY-MM' month, so February's ridge ends on the 28th, not the 31st. */
@@ -105,7 +106,7 @@ const ordinal = n => {
 };
 
 /** The facts one footer can state about its month, as the tooltip, readout and aria-label say them. */
-export function ridgeFacts(footer, { fmt = String, labelFor = m => m, fmtCount = n => Number(n).toLocaleString() } = {}) {
+export function ridgeFacts(footer, { fmt = String, labelFor = m => m, fmtCount = defaultCount } = {}) {
   const year = String(footer.month).slice(0, 4);
   const name = labelFor(footer.month);
   const title = String(name).includes(year) ? name : `${name} ${year}`;
@@ -119,13 +120,21 @@ export function ridgeFacts(footer, { fmt = String, labelFor = m => m, fmtCount =
     `${fmt(footer.spend ?? 0)} spent`,
     peak < 0 ? 'no spending' : `biggest day the ${ordinal(peak + 1)}, ${fmt(daily[peak])}`,
   ];
-  return { title, peakDay: peak < 0 ? null : peak + 1, peakValue: peak < 0 ? 0 : daily[peak], text: parts.join(' · ') };
+  return {
+    title,
+    peakDay: peak < 0 ? null : peak + 1,
+    peakValue: peak < 0 ? 0 : daily[peak],
+    text: parts.join(' · '),
+  };
 }
 
 /** The claim under the chart. It is true by construction: this module is only handed footers. */
 export const rangeCaption = n => `drawn from ${n} monthly ${n === 1 ? 'footer' : 'footers'} · 0 rows read`;
 
-/** Which ridges get a permanently visible month label: as many as fit `minGap` px apart, always including the front one. */
+/**
+ * Every how-many-th ridge gets a permanently visible month label: as many as fit `minGap` px
+ * apart. The caller counts from the front ridge, so that one is always labelled.
+ */
 export function labelStep(pitch, minGap = 14) {
   return pitch <= 0 ? 1 : Math.max(1, Math.ceil(minGap / pitch));
 }
@@ -169,7 +178,8 @@ export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect,
   // SVG: decoration for assistive tech (the buttons carry the meaning), stretched to the
   // plot box; strokes keep their width because of vector-effect in the stylesheet.
   const svg = svgEl('svg', {
-    viewBox: `0 0 ${W} ${height}`, preserveAspectRatio: 'none', class: 'range-svg', 'aria-hidden': 'true', focusable: 'false',
+    viewBox: `0 0 ${W} ${height}`, preserveAspectRatio: 'none', class: 'range-svg',
+    'aria-hidden': 'true', focusable: 'false',
   });
 
   const months = htmlEl('ol', 'range-months');
@@ -187,7 +197,10 @@ export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect,
 
   geo.ridges.forEach((ridge, i) => {
     const facts = ridgeFacts(byKey.get(ridge.month), { fmt, labelFor });
-    const g = svgEl('g', { class: 'range-ridge', 'data-month': ridge.month, 'data-tip': facts.text, style: `--t:${ridge.depth.toFixed(3)};--haze:${Math.round(10 + 62 * ridge.depth)}%` }, [
+    // --t (0 back … 1 front) and --haze drive the stroke opacity and the fill in the stylesheet.
+    const depthStyle = `--t:${ridge.depth.toFixed(3)};--haze:${Math.round(10 + 62 * ridge.depth)}%`;
+    const attrs = { class: 'range-ridge', 'data-month': ridge.month, 'data-tip': facts.text, style: depthStyle };
+    const g = svgEl('g', attrs, [
       svgEl('path', { d: ridge.mask, class: 'range-mask' }),
       svgEl('path', { d: ridge.mask, class: 'range-fill' }),
       svgEl('path', { d: ridge.line, class: 'range-line' }),

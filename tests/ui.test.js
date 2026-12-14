@@ -6,7 +6,15 @@ import { stripModel, fmtMs, fmtBytes, describeFormat, quarantineCSV } from '../s
 import { traceSummary, moreLabel, rowSource } from '../src/ui/trace.js';
 import { ridgePaths, smoothDaily, daysInMonth, ridgeFacts, rangeCaption, labelStep, rangeLabel, rangeMove } from '../src/ui/range.js';
 import { barLabels } from '../src/charts.js';
-import { guardFormula, csvCell, ledgerCSV, receiptsOfCall, failedNotice, emptyImportMessage, hasRows, withQuarantine } from '../src/ui/helpers.js';
+import {
+  guardFormula, csvCell, ledgerCSV, receiptsOfCall, failedNotice, emptyImportMessage, hasRows, withQuarantine,
+  rereadNotice, readingText,
+} from '../src/ui/helpers.js';
+import {
+  sqlText, monthYear, triggerLabel, kpiCards, monthTrace, segmentTrace, categoryTrace, merchantTrace, dayTrace,
+  recurringTrace, anomalyTrace, linearMove, calendarMove, stackMove,
+} from '../src/ui/traces.js';
+import { clampTipX } from '../src/ui/tooltip.js';
 import { createEngine } from '../src/engine/engine.js';
 import { generateDemoFiles, DEMO_EXPECTED } from '../src/demo.js';
 
@@ -46,7 +54,7 @@ test('strip: zero duplicates and zero quarantined are printed but not highlighte
   eq(m.stages[0].notes, [{ text: '1 file' }, { text: '0 quarantined', warn: false }]);
   eq(m.stages[1].notes, [{ text: '0 duplicates', warn: false }]);
   eq(m.where, 'on this device · in-process');
-  eq(m.quarantine, { total: 0, shown: 0, reasons: [], rows: [] });
+  eq(m.quarantine, { total: 0, counted: 0, heading: '0 quarantined rows', shown: 0, reasons: [], rows: [] });
 });
 
 test('strip: ribbon shares are each stage\'s part of the time and sum to exactly 100', () => {
@@ -284,4 +292,191 @@ test('csv: the rejected-rows download guards formula-looking cells too', () => {
     `"a.csv","7","bad_amount","""=1+1"" is not a number","'=HYPERLINK(""http://x""),-5,@x"`,
     `"'+b.csv","2","bad_date","'-","2026-01-01,x"`,
   ]);
+});
+
+// ---- run strip: re-imports and format notes ----
+const H = 'Date,Description,Amount';
+test('strip: after a re-import the heading gives the distinct rows and the per-import count', () => {
+  const file = { name: 'a.csv', text: `${H}\n2026-01-05,A,-1\n2026-01-06,BAD,abc` };
+  const engine = createEngine();
+  const once = stripModel(engine.ingest([file]).run, { fmtCount });
+  eq([once.quarantine.total, once.quarantine.counted, once.quarantine.heading], [1, 1, '1 quarantined row']);
+  const twice = stripModel(engine.ingest([file]).run, { fmtCount });
+  // The identity line counts the bad row once per import; the list holds it once.
+  eq([twice.totals.quarantined, twice.quarantine.total, twice.quarantine.rows.length], [2, 1, 1]);
+  eq(twice.quarantine.heading, '1 distinct quarantined row (2 counted across re-imports)');
+  ok(twice.balance.ok, 'the identity still balances');
+  const many = stripModel({ totals: { rowsRead: 26, quarantined: 26 }, quarantine: { total: 13, sample: [] } }, { fmtCount });
+  eq(many.quarantine.heading, '13 distinct quarantined rows (26 counted across re-imports)');
+  eq(stripModel(demoRun().run, { fmtCount }).quarantine.heading, '13 quarantined rows', 'no re-import, one number;');
+});
+
+test('strip: a file whose format was borrowed carries the note, and the strip counts it', () => {
+  const p2 = n => String(n).padStart(2, '0');
+  const jan = { name: 'jan.csv', text: [H, ...Array.from({ length: 28 }, (_, i) => `01/${p2(i + 1)}/2026,SHOP ${i},-${i + 1}.00`)].join('\n') };
+  const feb = { name: 'feb.csv', text: [H, ...Array.from({ length: 12 }, (_, i) => `02/${p2(i + 1)}/2026,SHOP ${i},-${i + 1}.00`)].join('\n') };
+  const m = stripModel(createEngine().ingest([jan, feb]).run, { fmtCount });
+  eq(m.files.map(f => f.notes.length), [0, 1]);
+  ok(m.files[1].notes[0].includes('month/day/year'), m.files[1].notes[0]);
+  eq(m.stages[0].notes.at(-1), { text: '1 format note', warn: true });
+});
+
+// ---- page helpers: earlier files read again ----
+const reading = (name, dateOrder, decimal = '.', error) => ({ name, format: error ? null : { dateOrder, decimal }, ...(error ? { error } : {}) });
+test('re-read: an import that changes how an earlier file is read says which file and how', () => {
+  const before = { files: [reading('us-jan.csv', 'mdy'), reading('us-feb.csv', 'mdy')] };
+  const after = { files: [reading('us-jan.csv', 'mdy'), reading('us-feb.csv', 'dmy'), reading('eu.csv', 'dmy')] };
+  eq(rereadNotice(before, after, 1), 'us-feb.csv was read again as day/month/year after this import; totals changed.');
+  // Nothing changed, nothing to compare with, or the "changed" file is one this import added: no notice.
+  eq([rereadNotice(before, { files: [...before.files, reading('c.csv', 'dmy')] }, 1), rereadNotice(null, after, 3), rereadNotice(before, after, 2), rereadNotice(undefined, undefined, 1)], ['', '', '', '']);
+  const decimal = rereadNotice({ files: [reading('a.csv', 'dmy', '.')] }, { files: [reading('a.csv', 'dmy', ','), reading('b.csv', 'dmy', ',')] }, 1);
+  eq(decimal, 'a.csv was read again with a decimal comma after this import; totals changed.');
+  const both = rereadNotice({ files: [reading('a.csv', 'dmy', '.')] }, { files: [reading('a.csv', 'mdy', ','), reading('b.csv', 'mdy', ',')] }, 1);
+  eq(both, 'a.csv was read again as month/day/year with a decimal comma after this import; totals changed.');
+});
+
+test('re-read: several files, a failed file, a renamed slot and the engine\'s own list', () => {
+  const before = { files: [reading('a.csv', 'mdy'), reading('b.csv', 'mdy'), reading('c.csv', 'mdy', '.'), reading('bad.csv', '', '', 'no date column'), reading('d.csv', 'mdy')] };
+  const after = { files: [reading('a.csv', 'dmy'), reading('b.csv', 'dmy'), reading('c.csv', 'dmy', ','), reading('bad.csv', '', '', 'no date column'), reading('d.csv', 'dmy'), reading('new.csv', 'dmy')] };
+  eq(rereadNotice({ files: before.files.slice(0, 2) }, { files: [...after.files.slice(0, 2), reading('new.csv', 'dmy')] }, 1),
+    'a.csv (day/month/year) and b.csv (day/month/year) were read again after this import; totals changed.');
+  eq(rereadNotice(before, after, 1),
+    'a.csv (day/month/year), b.csv (day/month/year) and 2 other earlier files were read again after this import; totals changed.');
+  // A receipt is only compared with the same file's earlier receipt.
+  eq(rereadNotice({ files: [reading('x.csv', 'mdy')] }, { files: [reading('y.csv', 'dmy'), reading('z.csv', 'dmy')] }, 1), '');
+  // When the engine names the files whose reading changed, that list decides.
+  const same = { files: [reading('a.csv', 'mdy'), reading('b.csv', 'mdy')] };
+  const engineSays = changed => ({ files: [...same.files, reading('n.csv', 'dmy')], reread: { count: 1, changed } });
+  eq(rereadNotice(same, engineSays(['b.csv']), 1), 'b.csv was read again after this import; totals changed.');
+  eq(rereadNotice(same, engineSays([{ name: 'a.csv' }]), 1), 'a.csv was read again after this import; totals changed.');
+  eq(rereadNotice(before, { ...after, reread: { count: 3, changed: [] } }, 1), '', 'read again with the same result: nothing to say;');
+  // One file imported twice has two receipts; it is named once, with how its reading changed.
+  const twice = { files: [reading('a.csv', 'dmy'), reading('a.csv', 'dmy')] };
+  const settled = { files: [reading('a.csv', 'mdy'), reading('a.csv', 'mdy'), reading('b.csv', 'mdy')], reread: { count: 2, changed: ['a.csv'] } };
+  eq(rereadNotice(twice, settled, 1), 'a.csv was read again as month/day/year after this import; totals changed.');
+});
+
+test('re-read: the engine and the notice agree on the two-bank case', () => {
+  const p2 = n => String(n).padStart(2, '0');
+  const us = (name, month, days) => ({ name, text: [H, ...Array.from({ length: days }, (_, i) => `${month}/${p2(i + 1)}/2026,US SHOP ${i},-${i + 1}.00`)].join('\n') });
+  const eu = { name: 'eu-bank.csv', text: [H, '25/01/2026,EU SHOP,-5.00', '26/01/2026,EU SHOP,-6.00'].join('\n') };
+  const engine = createEngine();
+  const first = engine.ingest([us('us-bank-jan.csv', '01', 28), us('us-bank-feb-1-12.csv', '02', 12)]).run;
+  eq(rereadNotice(null, first, 2), '');
+  const second = engine.ingest([eu]).run;
+  const notice = rereadNotice(first, second, 1);
+  // Whichever way the engine settles the February file, the page reports it exactly when its reading moved.
+  const moved = first.files[1].format.dateOrder !== second.files[1].format.dateOrder;
+  eq(notice !== '', moved);
+  if (moved) ok(notice.startsWith('us-bank-feb-1-12.csv was read again as ') && notice.endsWith('after this import; totals changed.'), notice);
+});
+
+test('import: the working text counts the files', () => {
+  eq([readingText(1), readingText(3)], ['Reading 1 file…', 'Reading 3 files…']);
+});
+
+// ---- trace specs: what each number says when it is opened ----
+test('traces: small wording helpers', () => {
+  eq([sqlText('Groceries'), sqlText("O'HARE"), sqlText(7)], ["'Groceries'", "'O''HARE'", "'7'"]);
+  ok(/^\S+ 2026$/.test(monthYear('2026-03')), monthYear('2026-03'));
+  eq(triggerLabel('Income', '€5'), 'Income: €5. Show the rows behind this number.');
+});
+
+test('traces: the KPI cards carry a trace for every sum and none for the recurring formula', () => {
+  const summary = { income: 3000, expenses: 1200.5, net: 1799.5, months: 2, avgMonthlySpend: 600.25, savingsRate: 0.59983 };
+  const recurring = [{ active: true, annualCost: 120 }, { active: false, annualCost: 999 }, { active: true, annualCost: 60 }];
+  const cards = kpiCards(summary, recurring, money);
+  eq(cards.map(c => [c.label, c.value, c.sub]), [
+    ['Income', '€3000.00', '€1500.00 / month'],
+    ['Spending', '€1200.50', '€600.25 / month'],
+    ['Net saved', '€1799.50', '60.0% savings rate'],
+    ['Recurring', '€180.00', '2 active · per year'],
+  ]);
+  eq(cards.map(c => c.trace?.query), [{ sign: 'in' }, { sign: 'out' }, {}, undefined]);
+  eq(cards.map(c => c.trace?.computedAs), ['sum(amount) where amount > 0', 'sum(-amount) where amount < 0', 'sum(amount)', undefined]);
+  eq(cards.map(c => c.trace?.value), [3000, 1200.5, 1799.5, undefined]);
+  eq([cards[2].tone, kpiCards({ ...summary, net: -1 }, [], money)[2].tone], ['good', 'bad']);
+  ok(cards[2].trace.note.startsWith('Net saved is a formula') && !cards[0].trace.note, 'only the formula has a note');
+});
+
+test('traces: label, computed-as text and query for each kind of trigger', () => {
+  const my = monthYear('2026-03');
+  eq(monthTrace('2026-03', { spend: 812.4 }), {
+    label: `Spending in ${my}`, value: 812.4,
+    computedAs: 'sum(-amount) where amount < 0 and month = 2026-03', query: { month: '2026-03', sign: 'out' },
+  });
+  const monthly = { months: ['2026-02', '2026-03'], series: { Groceries: [10, 20], "Kids' stuff": [0, 5] } };
+  eq(segmentTrace('Groceries', '2026-03', monthly), {
+    label: `Groceries in ${my}`, value: 20,
+    computedAs: "sum(-amount) where amount < 0 and category = 'Groceries' and month = 2026-03",
+    query: { category: 'Groceries', month: '2026-03', sign: 'out' },
+  });
+  ok(segmentTrace("Kids' stuff", '2026-03', monthly).computedAs.includes("category = 'Kids'' stuff'"), 'quotes are doubled');
+  eq(categoryTrace('Travel', 99.5), {
+    label: 'Travel · all months', value: 99.5,
+    computedAs: "sum(-amount) where amount < 0 and category = 'Travel'", query: { category: 'Travel', sign: 'out' },
+  });
+  const merchant = merchantTrace({ merchant: 'mercadona', total: 412.3 });
+  eq([merchant.label, merchant.value, merchant.computedAs, merchant.query],
+    ['Mercadona', 412.3, "sum(-amount) where amount < 0 and merchant = 'mercadona'", { merchant: 'mercadona', sign: 'out' }]);
+  eq(dayTrace('2026-03-07', { '2026-03-07': 42.1 }), {
+    label: 'Spending on 2026-03-07', value: 42.1,
+    computedAs: 'sum(-amount) where amount < 0 and date = 2026-03-07', query: { date: '2026-03-07', sign: 'out' },
+  });
+  eq(dayTrace('2026-03-08', {}).value, 0, 'a day without spending is zero, not undefined;');
+});
+
+test('traces: a recurring charge and an unusual charge explain themselves in a note', () => {
+  const r = recurringTrace({ merchant: 'netflix', cadence: 'monthly', amount: 12.99, annualCost: 155.88, ids: [4, 9, 15] });
+  eq([r.label, r.value, r.query], ['Netflix · monthly', 12.99, { ids: [4, 9, 15] }]);
+  eq(r.computedAs, "latest of the 3 charges where merchant = 'netflix' and amount < 0");
+  eq(r.note, 'These 3 charges are the evidence for "monthly". The charge shown is the most recent one, not their sum; per year is that charge × 12.');
+  const a = anomalyTrace({ merchant: 'apple store', amount: -1299, id: 77, category: 'Shopping', typical: 45, multiple: 28.9, score: 31.2 }, money);
+  eq([a.label, a.value, a.computedAs, a.query], ['Unusual charge · Apple Store', 1299, '-amount where id = 77', { ids: [77] }]);
+  eq(a.note, 'Baseline: the median charge at this merchant when it has five or more (otherwise the median for Shopping) is €45.00. This one is 28.9× that, with a robust z-score (median / MAD) of 31.2.');
+});
+
+test('traces: on the demo ledger every spec\'s query returns rows that reproduce its value', () => {
+  const engine = createEngine();
+  const { results } = engine.ingest(generateDemoFiles());
+  const reproduces = spec => {
+    const found = engine.rows(spec.query, { offset: 0, limit: 1 });
+    return Math.abs(Math.round(Math.abs(found.sum) * 100) - Math.round(Math.abs(spec.value) * 100)) === 0;
+  };
+  const month = results.monthly.months[3];
+  const category = results.byCategory[0][0];
+  const day = Object.keys(results.daily)[5];
+  const specs = [
+    ...kpiCards(results.summary, results.recurring, money).flatMap(c => (c.trace ? [c.trace] : [])),
+    monthTrace(month, results.footers.find(f => f.month === month)),
+    segmentTrace(category, month, results.monthly),
+    categoryTrace(category, results.byCategory[0][1]),
+    merchantTrace(results.topMerchants[0]),
+    dayTrace(day, results.daily),
+  ];
+  for (const spec of specs) ok(reproduces(spec), `${spec.label}: ${spec.computedAs}`);
+  const recurring = recurringTrace(results.recurring[0]);
+  eq(engine.rows(recurring.query, { offset: 0, limit: 1 }).total, results.recurring[0].ids.length, 'the evidence rows;');
+  const anomaly = anomalyTrace(results.anomalies[0], money);
+  ok(reproduces(anomaly), anomaly.label);
+});
+
+test('traces: arrow keys inside the charts', () => {
+  eq([linearMove(3, 'ArrowRight'), linearMove(3, 'ArrowDown'), linearMove(3, 'ArrowLeft'), linearMove(3, 'ArrowUp')], [4, 4, 2, 2]);
+  eq([calendarMove(10, 'ArrowRight'), calendarMove(10, 'ArrowLeft'), calendarMove(10, 'ArrowDown'), calendarMove(10, 'ArrowUp')], [17, 3, 11, 9]);
+  // Three months; March has no Travel segment.
+  const months = ['2026-01', '2026-02', '2026-03'];
+  const marks = [
+    { cat: 'Groceries', month: '2026-01' }, { cat: 'Travel', month: '2026-01' },
+    { cat: 'Groceries', month: '2026-02' }, { cat: 'Travel', month: '2026-02' },
+    { cat: 'Rent', month: '2026-03' }, { cat: 'Groceries', month: '2026-03' },
+  ];
+  eq([stackMove(marks, months, 2, 'ArrowUp'), stackMove(marks, months, 3, 'ArrowDown')], [3, 2], 'up and down walk the stack;');
+  eq([stackMove(marks, months, 0, 'ArrowRight'), stackMove(marks, months, 3, 'ArrowLeft')], [2, 1], 'same category, next month;');
+  eq(stackMove(marks, months, 3, 'ArrowRight'), 4, 'no Travel in March: the month\'s first segment;');
+  eq([stackMove(marks, months, 0, 'ArrowLeft'), stackMove(marks, months, 5, 'ArrowRight')], [null, null], 'the ends stay put;');
+});
+
+test('tooltip: stays inside the window', () => {
+  eq([clampTipX(200, 100, 400), clampTipX(10, 100, 400), clampTipX(395, 100, 400)], [200, 58, 342]);
 });

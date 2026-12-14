@@ -6,10 +6,11 @@
   --muted: #646b78;
   --border: #e3e6ee;
   --accent: #5b6cf0;
-  --accent-text: #4f60e6; /* small link text and the primary button: 4.7:1 on --bg, white on it 5.1:1 (--accent: 4.1 and 4.3) */
+  --accent-text: #4f60e6; /* small link text and the primary button: 4.7:1 on --bg, white on it 5.1:1 (--accent is too light for either) */
+  --accent-hover: #4453d6; /* the primary button while hovered: darker, so white on it gains contrast (6.1:1) */
   --accent-ink: #ffffff;
-  --good: #1f7a54; /* text on --bg: 4.9:1 (was #2f9e6e, 3.2:1) */
-  --bad: #bf3030; /* small text: 5.3:1 on --bg, 5.7:1 on white, 4.5:1 on its own 15% tint (was #d64545, 4.1:1) */
+  --good: #1f7a54; /* text on --bg: 4.9:1 */
+  --bad: #bf3030; /* small text: 5.3:1 on --bg, 5.7:1 on white, 4.5:1 on its own 15% tint */
   --heat-0: #ebedf2; --heat-1: #c9d0fb; --heat-2: #9aa6f6; --heat-3: #6f7ef2; --heat-4: #4453d6; --heat-5: #2a338f;
   --shadow: 0 1px 2px rgba(20, 24, 40, .04), 0 4px 16px rgba(20, 24, 40, .05);
   --radius: 14px;
@@ -19,8 +20,9 @@
   :root {
     --bg: #0f1116; --surface: #171a22; --surface-2: #1f232d; --text: #e9ecf2; --muted: #9098a8;
     --border: #2a2f3b; --accent: #7d8bff; --accent-text: #7d8bff; --accent-ink: #0f1116;
+    --accent-hover: #96a1ff; /* dark ink on a light button: here lighter is what gains contrast (7.9:1) */
     --good: #2f9e6e;
-    --bad: #ef6b6b; /* 6.3:1 on --bg, 5.8:1 on --surface (the light-theme red was 4.0:1 here) */
+    --bad: #ef6b6b; /* 6.3:1 on --bg, 5.8:1 on --surface */
     --heat-0: #1f232d; --heat-1: #2b3266; --heat-2: #3c48a3; --heat-3: #5664d8; --heat-4: #7d8bff; --heat-5: #b7bfff;
     --shadow: none;
     color-scheme: dark;
@@ -36,6 +38,8 @@ body {
 }
 a { color: var(--accent-text); }
 [hidden] { display: none !important; }
+/* in the accessibility tree, not on screen: the live region that announces a running import */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .topbar {
   position: sticky; top: 0; z-index: 10;
@@ -57,7 +61,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
 }
 .btn:active { transform: translateY(1px); }
 .btn.primary { background: var(--accent-text); color: var(--accent-ink); }
-.btn.primary:hover { filter: brightness(1.08); }
+.btn.primary:hover { background: var(--accent-hover); }
 .btn.ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
 .btn.ghost:hover { background: var(--surface-2); }
 select, input[type=search] {
@@ -181,7 +185,7 @@ h1 em { font-style: normal; color: var(--accent); }
   .topbar-actions .btn { padding: 6px 10px; font-size: 14px; }
   .barlist li { grid-template-columns: 90px 1fr auto; }
   .table .desc { max-width: 160px; }
-  .card { scroll-margin-top: 110px; }   /* the top bar is two rows high here */
+  .card { scroll-margin-top: 110px; }   /* the landing page's top bar wraps to two rows here; clear it in either state */
   /* The monthly chart is drawn in a 400-unit box on a phone (see app.js); with this its text renders at about 10px. */
   .chart.bars .axis { font-size: 12.5px; }
   /* Transactions stack: description and amount on one line, date and category under them,
@@ -213,6 +217,8 @@ html.dropping .dashboard { outline: 2px dashed var(--accent); outline-offset: 6p
 /* On the landing page a drop anywhere lands in the dropzone. */
 html.dropping .dropzone { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
 .notice { margin: 0 0 12px; }
+/* something to know, not something that went wrong (an earlier file was read again): no red */
+.notice.is-info { color: var(--text); padding: 8px 12px; border-radius: 10px; background: var(--surface-2); border-left: 3px solid var(--muted); }
 
 /* Numbers that open the rows behind them. KPI values are real buttons; chart marks and table
    rows get role="button" and share one tab stop per chart (arrow keys move inside it). */

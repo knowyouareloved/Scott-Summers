@@ -19,7 +19,10 @@ const readFile = async f => (typeof f.text === 'function' ? { name: f.name, text
  * Every method returns a Promise of the engine's result. `mode` is 'worker' or 'in-process'.
  * `createWorker` / `loadEngine` / `readyTimeout` exist so tests can inject fakes.
  */
-export function createClient({ forceSync = false, createWorker = defaultWorker, loadEngine = defaultEngine, readyTimeout = READY_TIMEOUT_MS } = {}) {
+export function createClient(options = {}) {
+  const {
+    forceSync = false, createWorker = defaultWorker, loadEngine = defaultEngine, readyTimeout = READY_TIMEOUT_MS,
+  } = options;
   let mode = 'in-process';
   let fallbackReason = null;
   let worker = null;
@@ -94,7 +97,10 @@ export function createClient({ forceSync = false, createWorker = defaultWorker, 
       worker = createWorker();
       mode = 'worker';
       worker.addEventListener('message', onMessage);
-      worker.addEventListener('error', e => { e.preventDefault?.(); fallBack(`worker error: ${e.message || 'failed to load'}`); });
+      worker.addEventListener('error', e => {
+        e.preventDefault?.();
+        fallBack(`worker error: ${e.message || 'failed to load'}`);
+      });
       worker.addEventListener('messageerror', () => fallBack('worker message could not be read'));
       watchdog = setTimeout(() => fallBack('worker did not start in time'), readyTimeout);
     } catch (err) {

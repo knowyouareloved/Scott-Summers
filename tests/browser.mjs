@@ -451,15 +451,72 @@ async function checkEdgeCases(cdp, origin) {
   }
 }
 
+/** An import that changes how an earlier file is read, and the same file imported twice. */
+async function checkReimports(cdp, origin) {
+  const label = 're-imports';
+  const page = await openPage(cdp, `${origin}${PREFIX}`, origin);
+  const HEADER = 'Date,Description,Amount';
+  const p2 = n => String(n).padStart(2, '0');
+  // Dates that never pass the 12th: read day-first until another file shows the bank writes month-first.
+  const early = [HEADER, ...[3, 5, 9].map(d => `02/${p2(d)}/2026,CAFE ${d},-${d}.00`), '02/11/2026,BROKEN,abc'].join('\n');
+  const january = [HEADER, ...Array.from({ length: 28 }, (_, i) => `01/${p2(i + 1)}/2026,SHOP ${i},-${i + 1}.00`)].join('\n');
+  const state = `({
+    ...${PAGE_STATE},
+    tone: document.querySelector('#notice').classList.contains('is-info') ? 'info' : 'error',
+    heading: document.querySelector('#period .run-quarantine .run-warn')?.textContent ?? '',
+    identity: document.querySelector('#period .run-identity [data-k="quarantined"]')?.textContent ?? '',
+    listed: document.querySelectorAll('#period .run-qtable tbody tr').length,
+  })`;
+  const loadedIs = n => `document.querySelector('#period .run-identity [data-k="loaded"]')?.textContent === '${n}'`;
+  try {
+    await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden`, `${label}: the landing page`);
+    await sleep(150); // the module script wires the file input after the first paint
+
+    await page.evaluate(chooseFiles([['early-feb.csv', early]]));
+    await page.waitFor(`!document.querySelector('#dashboard').hidden && ${loadedIs(3)}`, `${label}: the first file`);
+    const alone = await page.evaluate(state);
+    await page.evaluate(chooseFiles([['january.csv', january]]));
+    await page.waitFor(loadedIs(31), `${label}: the second file`);
+    const settled = await page.evaluate(state);
+    check(`${label}: an import that changes how an earlier file is read says so, and not as an error ("${settled.notice}")`,
+      alone.notice === '' && settled.tone === 'info'
+        && settled.notice === 'early-feb.csv was read again as month/day/year after this import; totals changed.',
+      JSON.stringify({ alone: alone.notice, settled }));
+
+    // The same file again: its bad row is counted a second time on the identity line and listed once.
+    await page.evaluate(`document.querySelector('#period summary')?.click()`);
+    const once = await page.evaluate(state);
+    await page.evaluate(chooseFiles([['early-feb.csv', early]]));
+    await page.waitFor(`document.querySelector('#period .run-identity [data-k="quarantined"]')?.textContent === '2'`,
+      `${label}: the re-import`);
+    const twice = await page.evaluate(state);
+    check(`${label}: after a re-import the heading gives both quarantine counts ("${twice.heading}")`,
+      once.heading === '1 quarantined row' && twice.listed === 1 && int(twice.loaded) === 31
+        && twice.heading === '1 distinct quarantined row (2 counted across re-imports)',
+      JSON.stringify({ once: once.heading, twice }));
+
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkUnitTests(cdp, origin) {
   const label = 'tests/index.html';
   const page = await openPage(cdp, `${origin}${PREFIX}tests/index.html`, origin);
   try {
+    // The page sets a ✓ or ✗ title when it is done, and a ✗ one as soon as a suite cannot be
+    // imported or no test ran, so a broken run is reported at once instead of after the timeout.
     const title = await page.waitFor(`/^[✓✗]/.test(document.title) && document.title`, 'the in-browser test run to finish', 60_000);
-    const tail = await page.evaluate(`document.getElementById('out').textContent.trim().split('\\n').pop()`);
+    const report = await page.evaluate(`document.getElementById('out').textContent`);
+    const lines = report.trim().split('\n');
+    const tail = lines.at(-1);
+    const ran = Number(/^(\d+)\/(\d+) passed$/.exec(tail)?.[2] ?? 0);
     // Each failure with the message printed under it.
-    const failed = await page.evaluate(`document.getElementById('out').textContent.split('\\n').flatMap((l, i, all) => l.startsWith('✗') ? [l + ' ' + (all[i + 1] ?? '').trim()] : []).join('\\n    ')`);
-    check(`${label}: all tests pass in the browser (${tail})`, title === '✓ all passed', failed || title);
+    const failed = lines.flatMap((l, i) => (l.startsWith('✗') ? [`${l} ${(lines[i + 1] ?? '').trim()}`] : [])).join('\n    ');
+    check(`${label}: all tests pass in the browser (${tail})`, title === '✓ all passed' && ran > 0, failed || title);
     checkClean(label, page);
   } catch (err) {
     check(`${label}: ${err.message}`, false);
@@ -495,6 +552,7 @@ try {
   await checkDemo(cdp, origin, 'demo', 'worker', truth);
   await checkDemo(cdp, origin, 'demo&engine=sync', 'in-process', truth);
   await checkEdgeCases(cdp, origin);
+  await checkReimports(cdp, origin);
   await checkUnitTests(cdp, origin);
 } catch (err) {
   crashed = err;
