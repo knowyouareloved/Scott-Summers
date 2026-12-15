@@ -6,18 +6,21 @@
 // dashboard · tables · transactions · trace triggers · keyboard · events and start-up.
 // Wording and arithmetic live in pure modules under src/ui/ (helpers.js, traces.js), where
 // they are unit-tested; this file wires them to elements.
-import { CATEGORIES, CATEGORY_NAMES, merchantLabel } from './categorize.js';
-import { fmtMoney, setCurrency, monthName } from './analyze.js';
-import { stackedBars, donut, calendarHeatmap, barList } from './charts.js';
+import { CATEGORIES, CATEGORY_NAMES } from './categorize.js';
+import { monthName } from './analyze.js';
+import { stackedBars, donut, calendarHeatmap, barList, barsWidth } from './charts.js';
 import { generateDemoFiles } from './demo.js';
 import { createClient } from './client.js';
 import { renderStrip, resetStrip } from './ui/strip.js';
-import { openTrace } from './ui/trace.js';
+import { openTrace, closeTrace } from './ui/trace.js';
 import { rangeChart } from './ui/range.js';
 import { installTooltip } from './ui/tooltip.js';
-import { h } from './ui/dom.js';
+import { h, download } from './ui/dom.js';
+import { formatMoney as fmtMoney, setCurrency, validCurrency } from './ui/money.js';
 import {
-  ledgerCSV, failedNotice, rereadNotice, readingText, emptyImportMessage, hasRows, withQuarantine,
+  ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
+  withQuarantine, storedOverrides, withOverride, descriptionText, merchantName, shortMonth, insightText,
+  figureSizeClass,
 } from './ui/helpers.js';
 import {
   kpiCards, monthTrace, segmentTrace, categoryTrace, merchantTrace, dayTrace, recurringTrace, anomalyTrace,
@@ -37,17 +40,18 @@ const EXPORT_PAGE = 5000;        // rows per request while exporting
 const EXPORT_COLUMNS = ['date', 'description', 'merchant', 'category', 'amount'];
 // An import that takes longer than this says "Reading 3 files…". Shorter ones would only flash it.
 const READING_DELAY_MS = 300;
-const BARS_WIDTH = { wide: 720, narrow: 400 };
+// The value of the option that takes a category correction back.
+const AUTOMATIC = '';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-// Under 600px the monthly chart is drawn in a narrower box, so its text is not scaled down to 5px.
-const narrow = matchMedia('(max-width: 600px)');
 
 const dz = $('#dropzone');
 const dzTitle = dz.querySelector('strong');
 const addBtn = $('#addBtn');
+// The button's words, and the shorter ones (data-short) the stylesheet shows on a narrow phone.
+const addLabel = addBtn.querySelector('.btn-text');
 // What the two import controls say when no import is running.
-const IDLE_TEXT = { dropzone: dzTitle.textContent, add: addBtn.textContent };
+const IDLE_TEXT = { dropzone: dzTitle.textContent, add: addLabel.textContent, addShort: addBtn.dataset.short };
 
 // Browser storage is a convenience only; the app works without it.
 const store = {
@@ -67,9 +71,10 @@ const client = createClient({ forceSync: params.get('engine') === 'sync' });
 const state = {
   run: null,        // what the last engine call did: files, stages, quarantine
   results: null,    // every aggregate the dashboard draws
-  overrides: store.get('spendscape.overrides', {}),
+  overrides: storedOverrides(store.get('spendscape.overrides', {}), CATEGORY_NAMES),
   table: { rows: [], total: 0 },   // the pages of the transactions table fetched so far
   busy: false,      // an import is running: a second one may not start
+  exporting: false, // "Export all" is collecting rows: a second click does not start another download
   emptyRun: null,   // the run of an import that loaded no rows; its receipt is on the landing page
   quarantineAll: null,   // { total, rows } once "Show all" was asked for; see withQuarantine
 };
@@ -77,12 +82,22 @@ const state = {
 // Replies are async, so each request is numbered and a reply is used only if nothing newer
 // has replaced the question it answers.
 const seq = {
-  issued: 0,    // state-changing engine calls sent
-  applied: 0,   // the newest of those that has been drawn; older replies are dropped
-  table: 0,     // transactions-table requests; only the latest one's reply is drawn
-  load: 0,      // imports; "New file" bumps it so a running import no longer reports back
   epoch: 0,     // bumped by "New file": every reply from before belongs to a discarded ledger
+  issued: 0,    // state-changing engine calls sent
+  drawn: 0,     // the newest of those that is on screen (see apply)
+  table: 0,     // transactions-table requests
+  load: 0,      // imports
+  quarantine: 0,   // "Show all" requests for the quarantined rows
 };
+
+/**
+ * Number a request of one kind. The function it returns says, when the reply is in, whether
+ * that request is still the newest of its kind and the ledger it asked about still exists.
+ */
+function latest(kind) {
+  const mine = ++seq[kind], era = seq.epoch;
+  return () => mine === seq[kind] && era === seq.epoch;
+}
 
 // A live region for the import's progress text: a touch screen has no cursor to turn into
 // a spinner, and a screen reader cannot see one either.
@@ -100,23 +115,20 @@ let readingTimer = 0;
 function setMessage(node, msg, after) {
   node.hidden = !msg;
   if (!msg) return node.replaceChildren();
-  const text = document.createElement('span');
-  text.className = 'msg-text';
-  text.textContent = msg;
-  const close = document.createElement('button');
+  const close = h('button', 'msg-close', '✕');
   close.type = 'button';
-  close.className = 'msg-close';
-  close.textContent = '✕';
   close.setAttribute('aria-label', 'Dismiss this message');
   close.title = 'Dismiss';
   close.addEventListener('click', () => { setMessage(node, ''); after?.(); });
-  node.replaceChildren(text, ' ', close);
+  node.replaceChildren(h('span', 'msg-text', msg), ' ', close);
 }
 
 /**
- * The line above the dashboard's cards. tone 'error' is something that went wrong; 'info' is
- * something the user should know that is nobody's fault (an earlier file was read again),
- * so it is not red and is announced politely instead of as an alert.
+ * The line above the dashboard's cards; the stylesheet keeps it in view under the top bar,
+ * because "Add files" is reachable from anywhere on the page and the message would otherwise
+ * appear thousands of pixels above what the user is looking at. tone 'error' is something that
+ * went wrong; 'info' is something the user should know that is nobody's fault (an earlier file
+ * was read again), so it is not red and is announced politely instead of as an alert.
  */
 function showNotice(msg, tone = 'error') {
   const node = $('#notice');
@@ -165,8 +177,8 @@ function setBusy(on, fileCount = 0) {
 /** "Reading 3 files…" on the dropzone and on "Add files"; '' puts their own words back. */
 function showReading(text) {
   dzTitle.textContent = text || IDLE_TEXT.dropzone;
-  addBtn.textContent = text || IDLE_TEXT.add;
-  addBtn.classList.toggle('is-reading', !!text);
+  addLabel.textContent = text || IDLE_TEXT.add;
+  addBtn.dataset.short = text ? 'Reading…' : IDLE_TEXT.addShort;
   importStatus.textContent = text;
 }
 
@@ -183,12 +195,15 @@ function showPage(name) {
 /**
  * Wait for an engine call that returns { run, results } and draw it unless something newer is
  * on screen. A reply with an empty ledger is handed back undrawn: there is no dashboard of nothing.
+ * Unlike latest(), a reply that a newer request has overtaken is still drawn if it is newer than
+ * what is on screen: every reply carries the whole state, and an import's reply is what load()
+ * builds its notice from, also when the currency was changed while the import ran.
  */
 async function apply(promise) {
   const mine = ++seq.issued, era = seq.epoch;
   const next = await promise;
-  if (era !== seq.epoch || mine < seq.applied) return null;
-  seq.applied = mine;
+  if (era !== seq.epoch || mine < seq.drawn) return null;
+  seq.drawn = mine;
   if (!hasRows(next.run)) return next;
   state.run = next.run;
   state.results = next.results;
@@ -205,7 +220,9 @@ async function load(files) {
   const wasOnDashboard = !$('#dashboard').hidden;
   const focusWasOnLanding = $('#landing').contains(document.activeElement);
   const before = state.run;
-  const mine = ++seq.load;
+  const current = latest('load');   // false once "New file" has thrown this import's ledger away
+  // A trace sheet left open would go on showing a sum the import is about to change.
+  closeTrace();
   setBusy(true, list.length);
   // An import that loaded nothing left its files in the engine; the next try starts clean.
   if (state.emptyRun) {
@@ -216,42 +233,47 @@ async function load(files) {
   try {
     next = await apply(client.ingest(list));
   } catch (err) {
-    if (mine === seq.load) showError(err?.message || 'Could not read that file.');
+    if (current()) showError(err?.message || 'Could not read that file.');
     return;
   } finally {
-    if (mine === seq.load) setBusy(false);   // "New file" in the meantime already cleared it
+    if (current()) setBusy(false);   // "New file" in the meantime already cleared it
   }
   if (!next) return;
   if (!hasRows(next.run)) return showNothingLoaded(next.run, list.length);
   showLandingError('');
   showPage('dashboard');
   showImportNotice(before, next.run, list.length);
-  if (!wasOnDashboard) window.scrollTo({ top: 0 });
+  if (!wasOnDashboard) {
+    window.scrollTo({ top: 0 });
+    showNewestDays();   // the calendar was drawn while the dashboard was hidden and had no size
+  }
   // The control that had focus is now hidden; the run strip is where the import is described.
   if (focusWasOnLanding) $('#period summary')?.focus({ preventScroll: true });
 }
 
 /**
  * What the user has to be told after an import that loaded rows: files of this import that
- * failed (an error), and earlier files whose reading this import changed (not an error, but
- * numbers that were already on screen have moved).
+ * failed (an error), files that were read and added nothing, and earlier files whose reading
+ * this import changed (neither is an error, but the first would otherwise pass unnoticed and
+ * the second has moved numbers that were already on screen).
  */
 function showImportNotice(before, run, fileCount) {
   // Only the receipts this call added are looked at, not earlier files of the same name.
   const failed = failedNotice(run, fileCount);
-  const reread = rereadNotice(before, run, fileCount);
-  if (failed) showNotice([failed, reread].filter(Boolean).join(' '));
-  else showNotice(reread, 'info');
+  const addedNothing = addedNothingNotice(run, fileCount, fmtCount);
+  const info = [addedNothing, rereadNotice(before, run, fileCount)].filter(Boolean).join(' ');
+  if (failed) showNotice([failed, info].filter(Boolean).join(' '));
+  else showNotice(info, 'info');
 }
 
 // The run carries the first 100 quarantined rows; the rest are fetched when asked for, and
 // kept in state.quarantineAll so the next redraw (currency, category) does not fold them away.
 async function showAllQuarantined() {
-  const era = seq.epoch, run = state.run ?? state.emptyRun;
-  if (!run) return;
+  const run = state.run ?? state.emptyRun;
+  const current = latest('quarantine');
   try {
     const all = await client.quarantine(0, run.quarantine.total);
-    if (era !== seq.epoch || run !== (state.run ?? state.emptyRun)) return;
+    if (!current() || run !== (state.run ?? state.emptyRun)) return;
     state.quarantineAll = { total: run.quarantine.total, rows: all.rows };
     if (state.run) renderRun(); else renderLandingRun();
   } catch (err) {
@@ -262,8 +284,6 @@ async function showAllQuarantined() {
 /** "New file": throw the ledger away and go back to the landing page. */
 function startOver() {
   seq.epoch++;   // anything still in flight belongs to the ledger being thrown away
-  seq.table++;
-  seq.load++;
   setBusy(false);
   client.reset().catch(() => {});
   state.run = state.results = null;
@@ -289,9 +309,12 @@ function changeCurrency(code) {
   apply(client.setCurrency(code)).catch(() => render());
 }
 
-/** Remember a category for a merchant, here and on the next visit, and let the engine recompute. */
+/**
+ * Remember a category for a merchant, here and on the next visit, and let the engine recompute.
+ * `category` null takes the correction back: the merchant gets its automatic category again.
+ */
 function changeCategory(merchant, category) {
-  state.overrides[merchant] = category;
+  state.overrides = withOverride(state.overrides, merchant, category);
   store.set('spendscape.overrides', state.overrides);
   apply(client.setOverride(merchant, category))
     .catch(err => showNotice(`Could not change the category: ${err.message}`));
@@ -299,6 +322,8 @@ function changeCategory(merchant, category) {
 
 /** Download every categorised row, oldest first. The search and filter do not apply. */
 async function exportAll() {
+  if (state.exporting) return;   // three quick clicks are one download
+  state.exporting = true;
   const rows = [];
   try {
     for (let total = Infinity; rows.length < total;) {
@@ -309,14 +334,13 @@ async function exportAll() {
     }
   } catch (err) {
     return showNotice(`Export failed: ${err.message}`);
+  } finally {
+    state.exporting = false;
   }
   // Text cells are guarded against being run as spreadsheet formulas; amounts get two decimals.
-  const labelled = rows.map(t => ({ ...t, merchant: merchantLabel(t.merchant) }));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([ledgerCSV(labelled, EXPORT_COLUMNS)], { type: 'text/csv' }));
-  a.download = 'spendscape-categorised.csv';
-  a.click();
-  URL.revokeObjectURL(a.href);
+  // The file keeps an empty merchant empty: "(no merchant name)" is the page's wording, not data.
+  const labelled = rows.map(t => ({ ...t, merchant: t.merchant && merchantName(t.merchant) }));
+  download('spendscape-categorised.csv', ledgerCSV(labelled, EXPORT_COLUMNS));
 }
 
 // ---------- Landing page ----------
@@ -366,31 +390,60 @@ function render() {
   renderRun();
   renderKpis(summary, recurring);
   renderRange(footers);
+  renderBars();
 
-  const bars = stackedBars({
-    ...monthly, colors: COLORS, fmt: fmtMoney, labelFor: monthName,
-    width: narrow.matches ? BARS_WIDTH.narrow : BARS_WIDTH.wide,
-  });
   const ring = donut({ entries: byCategory, colors: COLORS, fmt: fmtMoney, centerLabel: 'total spent' });
-  const merchants = barList(topMerchants, {
-    colors: COLORS, fmt: fmtMoney, label: m => merchantLabel(m.merchant),
-  });
-  const heat = calendarHeatmap({ daily, from: summary.from, to: summary.to, fmt: fmtMoney });
-  $('#monthlyChart').replaceChildren(bars);
-  renderLegend(Object.keys(monthly.series));
+  const merchants = barList(topMerchants, { colors: COLORS, fmt: fmtMoney, label: m => merchantName(m.merchant) });
   $('#donutChart').replaceChildren(ring);
   $('#merchants').replaceChildren(merchants);
-  $('#heatmap').replaceChildren(heat);
-  wireBarTraces(bars, monthly);
   wireDonutTraces(ring, byCategory);
   wireMerchantTraces(merchants, topMerchants);
-  wireCalendarTraces(heat, daily);
+  renderCalendar(daily, summary);
 
   renderInsights(insights);
   renderRecurring(recurring);
   renderAnomalies(anomalies);
   renderCategoryFilter();
   refreshTransactions();
+}
+
+// The width, in px, the monthly bars were last drawn for (see barsWidth in charts.js).
+let barsDrawnFor = 0;
+
+/**
+ * The monthly bars, drawn for the width of their card. They are redrawn on their own when
+ * that width changes (a rotated phone, a resized window, the two-column layout appearing).
+ */
+function renderBars() {
+  const { monthly } = state.results;
+  barsDrawnFor = barsWidth($('#monthlyChart').clientWidth);
+  const bars = stackedBars({
+    ...monthly, colors: COLORS, width: barsDrawnFor,
+    fmt: fmtMoney, fmtTick: amount => fmtMoney(amount, 'whole'), labelFor: monthName, shortLabelFor: shortMonth,
+  });
+  $('#monthlyChart').replaceChildren(bars);
+  renderLegend(Object.keys(monthly.series));
+  if (monthly.months.length) wireBarTraces(bars, monthly);
+}
+
+/**
+ * The calendar has a fixed cell size, so a long history is wider than its card and scrolls
+ * sideways. A redraw of the same period (a currency or category change) keeps the scroll
+ * position; a new period starts at its newest days.
+ */
+function renderCalendar(daily, summary) {
+  const box = $('#heatmap');
+  const before = { width: box.scrollWidth, left: box.scrollLeft, drawn: box.childElementCount > 0 };
+  const heat = calendarHeatmap({ daily, from: summary.from, to: summary.to, fmt: fmtMoney });
+  box.replaceChildren(heat);
+  wireCalendarTraces(heat, daily);
+  if (before.drawn && box.scrollWidth === before.width) box.scrollLeft = before.left;
+  else showNewestDays();
+}
+
+function showNewestDays() {
+  const box = $('#heatmap');
+  box.scrollLeft = box.scrollWidth;
 }
 
 /** The run strip: what the pipeline did to the files; it expands into the import receipt. */
@@ -402,7 +455,7 @@ function renderRun() {
 function renderRange(footers) {
   const byMonth = new Map(footers.map(f => [f.month, f]));
   $('#range').replaceChildren(rangeChart({
-    footers, fmt: fmtMoney, labelFor: monthName,
+    footers, fmt: fmtMoney, labelFor: monthName, shortLabelFor: shortMonth,
     onSelect: month => trace(monthTrace(month, byMonth.get(month))),
   }));
 }
@@ -413,16 +466,22 @@ function renderKpis(summary, recurring) {
     const value = k.trace ? traceButton(k.value, k.label, () => k.trace) : k.value;
     return h('div', 'kpi',
       h('div', 'kpi-label', k.label),
-      h('div', `kpi-value ${k.tone ?? ''}`, value),
+      h('div', `kpi-value ${k.tone ?? ''} ${figureSizeClass(k.value)}`, value),
       h('div', 'kpi-sub', k.sub));
   }));
 }
 
+/** The dot in a category's colour, beside its name in the legend and in the tables. */
+function swatch(category) {
+  const dot = h('i');
+  dot.style.background = COLORS[category];
+  return dot;
+}
+
 function renderLegend(categories) {
   $('#legend').replaceChildren(...categories.map(category => {
-    const b = document.createElement('button');
-    b.innerHTML = `<i style="background:${COLORS[category]}"></i>`;
-    b.append(category);
+    const b = h('button', '', swatch(category), category);
+    b.type = 'button';
     b.addEventListener('mouseenter', () => highlight(category));
     b.addEventListener('focus', () => highlight(category));
     b.addEventListener('mouseleave', () => highlight(null));
@@ -448,12 +507,10 @@ function highlight(category) {
 }
 
 function renderInsights(insights) {
-  $('#insights').replaceChildren(...insights.map(insight => {
-    const li = document.createElement('li');
-    li.className = insight.tone;
-    li.textContent = insight.text;
-    return li;
-  }));
+  const items = insights.map(insight => h('li', insight.tone, insightText(insight.text)));
+  const none = h('li', 'empty',
+    'Nothing to point out yet. Insights need income, recurring charges or a few months of spending.');
+  $('#insights').replaceChildren(...(items.length ? items : [none]));
 }
 
 function renderCategoryFilter() {
@@ -466,45 +523,24 @@ function renderCategoryFilter() {
 
 // ---------- Tables ----------
 
-function cell(content, cls) {
-  const td = document.createElement('td');
-  if (cls) td.className = cls;
-  if (content instanceof Node) td.append(content); else td.textContent = content;
+/**
+ * A table cell. `label` names the cell on a phone, where the stylesheet stacks each row and the
+ * column headings are not on screen (it is printed before the value from data-label).
+ */
+function cell(content, cls, label) {
+  const td = h('td', cls, content);
+  if (label) td.dataset.label = label;
   return td;
 }
 
 /** A header row. A column name that starts with # is a number column (right-aligned). */
 function header(...columns) {
-  const tr = document.createElement('tr');
-  for (const name of columns) {
-    const th = document.createElement('th');
-    th.textContent = name.replace(/^#/, '');
-    if (name.startsWith('#')) th.className = 'num';
-    tr.append(th);
-  }
-  return tr;
+  return h('tr', '', ...columns.map(name => h('th', name.startsWith('#') ? 'num' : '', name.replace(/^#/, ''))));
 }
 
-function row(...cells) {
-  const tr = document.createElement('tr');
-  tr.append(...cells);
-  return tr;
-}
-
-function pill(category) {
-  const span = document.createElement('span');
-  span.className = 'pill';
-  span.innerHTML = `<i style="background:${COLORS[category]}"></i>`;
-  span.append(category);
-  return span;
-}
-
-function badge(text, cls = '') {
-  const span = document.createElement('span');
-  span.className = `badge ${cls}`;
-  span.textContent = text;
-  return span;
-}
+const row = (...cells) => h('tr', '', ...cells);
+const pill = category => h('span', 'pill', swatch(category), category);
+const badge = (text, cls = '') => h('span', `badge ${cls}`, text);
 
 function emptyRow(table, msg, columnCount) {
   const td = cell(msg, 'empty');
@@ -512,53 +548,77 @@ function emptyRow(table, msg, columnCount) {
   table.append(row(td));
 }
 
+/** A description cell: cut off with an ellipsis when it is long, so the title keeps all of it. */
+function descriptionCell(description) {
+  const td = cell(descriptionText(description), 'desc');
+  td.title = description;
+  td.dir = 'auto';   // Arabic and Hebrew descriptions align and read right to left
+  return td;
+}
+
+/**
+ * The stylesheet stacks the rows of these tables on narrow screens, which drops the implicit
+ * table semantics in some browsers; the explicit roles keep them.
+ */
+function setTableRoles(table) {
+  table.setAttribute('role', 'table');
+  for (const tr of table.rows) {
+    tr.setAttribute('role', 'row');
+    for (const c of tr.cells) c.setAttribute('role', c.tagName === 'TH' ? 'columnheader' : 'cell');
+  }
+}
+
 /** Stopped, a price rise, or how sure the detector is, in that order of importance. */
 function recurringStatus(r) {
-  const status = document.createElement('span');
-  if (!r.active) status.append(badge('stopped', 'off'));
-  else if (r.priceChange > 0) status.append(badge(`▲ ${fmtMoney(r.priceChange)}`, 'up'));
-  else status.append(badge(`${Math.round(r.confidence * 100)}% sure`));
-  return status;
+  if (!r.active) return badge('stopped', 'off');
+  if (r.priceChange > 0) return badge(`▲ ${fmtMoney(r.priceChange)}`, 'up');
+  return badge(`${Math.round(r.confidence * 100)}% sure`);
 }
 
 function renderRecurring(list) {
   const table = $('#recurring');
   table.replaceChildren(header('Merchant', 'Category', 'Cadence', '#Charge', '#Per year', 'Next expected', 'Status'));
   $('#recurringTotal').textContent = '';
-  if (!list.length) return emptyRow(table, 'No recurring charges detected.', 7);
+  if (!list.length) emptyRow(table, 'No recurring charges detected.', 7);
   for (const r of list) {
-    const name = merchantLabel(r.merchant);
+    const name = merchantName(r.merchant);
     const charge = traceButton(fmtMoney(r.amount), `${name}, ${r.cadence}`, () => recurringTrace(r));
     table.append(row(
-      cell(name),
-      cell(pill(r.category)),
-      cell(r.cadence),
-      cell(charge, 'num'),
-      cell(fmtMoney(r.annualCost), 'num'),
-      cell(r.active ? r.nextDate : '—', 'nowrap'),
-      cell(recurringStatus(r)),
+      cell(name, 'stack-title'),
+      cell(pill(r.category), 'stack-meta'),
+      cell(r.cadence, 'stack-meta'),
+      cell(charge, 'num stack-figure'),
+      cell(fmtMoney(r.annualCost), 'num stack-meta', 'Per year'),
+      cell(r.active ? r.nextDate : '—', 'nowrap stack-meta', 'Next expected'),
+      cell(recurringStatus(r), 'stack-meta'),
     ));
   }
+  setTableRoles(table);
   const active = list.filter(r => r.active);
+  if (!active.length) return;
   const perMonth = active.reduce((sum, r) => sum + r.annualCost / 12, 0);
-  $('#recurringTotal').textContent = `${fmtMoney(perMonth)} / month across ${active.length} active`;
+  $('#recurringTotal').textContent = `${fmtMoney(perMonth, 'rounded')} / month across ${active.length} active`;
 }
 
 function renderAnomalies(list) {
   const table = $('#anomalies');
   table.replaceChildren(header('Date', 'Description', 'Category', '#Amount', '#Typical', '#Multiple'));
-  if (!list.length) return emptyRow(table, 'Nothing unusual. Every charge looks typical for its category.', 6);
+  if (!list.length) emptyRow(table, 'Nothing unusual. Every charge looks typical for its category.', 6);
   for (const a of list.slice(0, 10)) {
-    const amount = traceButton(fmtMoney(-a.amount), `${a.description}, ${a.date}`, () => anomalyTrace(a, fmtMoney));
+    const label = `${descriptionText(a.description)}, ${a.date}`;
+    const amount = traceButton(fmtMoney(-a.amount), label, () => anomalyTrace(a, fmtMoney));
+    const description = descriptionCell(a.description);
+    description.classList.add('stack-title');
     table.append(row(
-      cell(a.date, 'nowrap'),
-      cell(a.description, 'desc'),
-      cell(pill(a.category)),
-      cell(amount, 'num'),
-      cell(fmtMoney(a.typical), 'num'),
-      cell(`${a.multiple}×`, 'num'),
+      cell(a.date, 'nowrap stack-meta'),
+      description,
+      cell(pill(a.category), 'stack-meta'),
+      cell(amount, 'num stack-figure'),
+      cell(fmtMoney(a.typical), 'num stack-meta', 'Typical'),
+      cell(`${a.multiple}×`, 'num stack-meta', 'Multiple'),
     ));
   }
+  setTableRoles(table);
 }
 
 // ---------- Transactions: pages of rows fetched from the engine ----------
@@ -573,8 +633,7 @@ function tableQuery() {
 
 /** Fetch rows [offset, offset + limit) of the current filter, newest first. */
 async function fetchTable(offset, limit) {
-  const mine = ++seq.table, era = seq.epoch;
-  const current = () => mine === seq.table && era === seq.epoch;
+  const current = latest('table');
   let page;
   try {
     page = await client.rows(tableQuery(), { offset, limit, order: 'desc' });
@@ -594,46 +653,46 @@ const refreshTransactions = () => fetchTable(0, Math.max(PAGE, state.table.rows.
 const moreTransactions = () => fetchTable(state.table.rows.length, PAGE);
 
 function categorySelect(t) {
-  const select = document.createElement('select');
-  select.setAttribute('aria-label', `Category for ${t.description}`);
+  const select = h('select');
+  select.setAttribute('aria-label', `Category for ${descriptionText(t.description)}`);
   select.dataset.id = t.id;
   select.append(...CATEGORY_NAMES.map(c => new Option(c, c)));
+  // A merchant that carries a correction can be handed back to the keyword rules.
+  if (Object.hasOwn(state.overrides, t.merchant)) select.append(new Option('Automatic (undo)', AUTOMATIC));
   select.value = t.category;
-  select.addEventListener('change', () => changeCategory(t.merchant, select.value));
+  select.addEventListener('change', () => {
+    changeCategory(t.merchant, select.value === AUTOMATIC ? null : select.value);
+  });
   return select;
 }
 
 function transactionRow(t) {
-  const description = cell(t.description, 'desc');
-  description.title = t.description;   // the cell is cut off with an ellipsis when it is long
   return row(
     cell(t.date, 'nowrap'),
-    description,
+    descriptionCell(t.description),
     cell(categorySelect(t)),
     cell(fmtMoney(t.amount), `num ${t.amount > 0 ? 'pos' : ''}`),
   );
 }
 
-/** On a phone the stylesheet stacks each row, which drops the implicit table semantics. */
-function setTableRoles(table) {
-  table.setAttribute('role', 'table');
-  for (const tr of table.rows) {
-    tr.setAttribute('role', 'row');
-    for (const c of tr.cells) c.setAttribute('role', c.tagName === 'TH' ? 'columnheader' : 'cell');
-  }
-}
-
 function drawTransactions() {
   const { rows, total } = state.table;
   const table = $('#txTable');
+  const more = $('#moreBtn');
   // Redrawing replaces the select the user just changed; put the keyboard focus back on its row.
   const focusedId = document.activeElement?.closest?.('#txTable select')?.dataset.id;
+  const moreHadFocus = document.activeElement === more;
+  const rowsBefore = table.querySelectorAll('select').length;
   table.replaceChildren(header('Date', 'Description', 'Category', '#Amount'));
   if (!rows.length) emptyRow(table, 'No matching transactions.', 4);
   for (const t of rows) table.append(transactionRow(t));
   setTableRoles(table);
+  more.hidden = total <= rows.length;
+  const selects = table.querySelectorAll('select');
   if (focusedId != null) table.querySelector(`select[data-id="${focusedId}"]`)?.focus();
-  $('#moreBtn').hidden = total <= rows.length;
+  // "Show more" has just loaded the last page and gone: the focus moves to the first row it
+  // added, instead of dropping to the top of the page.
+  else if (moreHadFocus && more.hidden) (selects[rowsBefore] ?? selects[selects.length - 1])?.focus();
 }
 
 // ---------- Trace triggers: every sum on the page can show the rows behind it ----------
@@ -651,10 +710,8 @@ function trace(spec) {
  * `spec` is a function, so the trace is built from the data on screen at the time of the click.
  */
 function traceButton(text, label, spec) {
-  const b = document.createElement('button');
+  const b = h('button', 'trace-btn', text);
   b.type = 'button';
-  b.className = 'trace-btn';
-  b.textContent = text;
   b.setAttribute('aria-label', triggerLabel(label, text));
   b.addEventListener('click', () => trace(spec()));
   return b;
@@ -679,11 +736,11 @@ function wireDonutTraces(ring, byCategory) {
 /** Top merchants: the amount is the button; clicking anywhere on the line works too. */
 function wireMerchantTraces(list, topMerchants) {
   const byKey = new Map(topMerchants.map(m => [m.merchant, m]));
-  for (const li of list.querySelectorAll('li[data-merchant]')) {
+  for (const li of list.querySelectorAll('li')) {
     const merchant = byKey.get(li.dataset.merchant);
     const spec = () => merchantTrace(merchant);
     const value = li.querySelector('.barlist-value');
-    const button = traceButton(value.textContent, merchantLabel(merchant.merchant), spec);
+    const button = traceButton(value.textContent, merchantName(merchant.merchant), spec);
     // The click would also reach the line's own listener below and open the sheet twice.
     button.addEventListener('click', e => e.stopPropagation());
     value.replaceChildren(button);
@@ -792,10 +849,20 @@ $('#moreBtn').addEventListener('click', moreTransactions);
 
 installTooltip($('#tooltip'));
 
-// Crossing the phone breakpoint (a rotated phone, a resized window) redraws the charts at the new size.
-narrow.addEventListener('change', () => render());
+// The monthly bars are drawn for the width of their card; when that changes they are drawn again.
+new ResizeObserver(() => {
+  if (state.results && barsWidth($('#monthlyChart').clientWidth) !== barsDrawnFor) renderBars();
+}).observe($('#monthlyChart'));
 
-$('#currency').value = store.get('spendscape.currency', 'EUR');
+// The notice sticks under the top bar, whose height depends on the screen and on wrapping.
+const topbar = $('.topbar');
+new ResizeObserver(() => {
+  html.style.setProperty('--topbar-height', `${topbar.offsetHeight}px`);
+}).observe(topbar);
+
+// A stored currency is used only if the selector offers it: storage can hold anything.
+const offeredCurrencies = [...$('#currency').options].map(option => option.value);
+$('#currency').value = validCurrency(store.get('spendscape.currency'), offeredCurrencies);
 setCurrency($('#currency').value);
 // The engine formats insight sentences itself, and applies saved corrections to every import,
 // so it is told both before the first file arrives.

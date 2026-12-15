@@ -8,3 +8,12 @@ export function h(tag, className, ...children) {
   for (const c of children) if (c != null && c !== false) node.append(c);
   return node;
 }
+
+/** Hand `text` to the browser as a file download. Built in the tab: nothing is requested. */
+export function download(fileName, text, type = 'text/csv') {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}

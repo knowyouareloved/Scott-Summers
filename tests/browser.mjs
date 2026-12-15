@@ -129,7 +129,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
  * Open a fresh tab on `url` and record everything the page (and any worker it starts) does:
  * console errors, uncaught exceptions, every network request, every worker started.
  */
-async function openPage(cdp, url, origin) {
+async function openPage(cdp, url, origin, { init } = {}) {
   // A private context per page: no localStorage (saved overrides, currency) leaks between checks.
   const { browserContextId } = await cdp.send('Target.createBrowserContext');
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId });
@@ -169,6 +169,8 @@ async function openPage(cdp, url, origin) {
 
   for (const domain of ['Runtime', 'Page', 'Network', 'Log']) await cdp.send(`${domain}.enable`, {}, sessionId);
   await cdp.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }, sessionId);
+  // `init` runs in the page before any of its scripts: the way to plant stored settings.
+  if (init) await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: init }, sessionId);
   await cdp.send('Page.navigate', { url }, sessionId);
 
   const evaluate = async expression => {
@@ -277,7 +279,7 @@ async function checkDemo(cdp, origin, query, mode, truth) {
 
     // The Spending KPI is the number the engine computes in Node for the same files.
     const spendingText = kpis.find(([name]) => name === 'Spending')?.[1];
-    const expectedText = await page.evaluate(money(truth.expenses, 0));
+    const expectedText = await page.evaluate(money(truth.expenses, 2));
     check(`${label}: Spending KPI ${spendingText} equals the engine's value in Node (${truth.expenses.toFixed(2)})`, spendingText === expectedText, `page ${spendingText}, expected ${expectedText}`);
 
     // Click the Spending KPI: the trace sheet opens with rows, and their sum reproduces it to the cent.
@@ -503,6 +505,147 @@ async function checkReimports(cdp, origin) {
   }
 }
 
+const digits = text => String(text).replace(/\D/g, '');
+const DASHBOARD_READY = `!document.querySelector('#dashboard').hidden && document.querySelectorAll('#txTable tr').length > 1`;
+// The calendar's cells and box, in CSS pixels as laid out.
+const HEAT_STATE = `(() => {
+  const box = document.querySelector('#heatmap'), svg = box.querySelector('svg');
+  const cells = [...svg.querySelectorAll('rect.heat')].map(r => r.getBoundingClientRect());
+  const round = v => Math.round(v * 10) / 10;
+  return {
+    cells: cells.length, sizes: [...new Set(cells.flatMap(c => [round(c.width), round(c.height)]))],
+    width: round(svg.getBoundingClientRect().width), height: round(svg.getBoundingClientRect().height),
+    boxWidth: box.clientWidth, scrollWidth: box.scrollWidth, scrollLeft: Math.round(box.scrollLeft),
+    pageOverflow: document.documentElement.scrollWidth - innerWidth,
+  };
+})()`;
+
+/** The "Daily rhythm" calendar keeps one cell size for a month, a year and ten years of data. */
+async function checkHeatmap(cdp, origin) {
+  const label = 'calendar';
+  const page = await openPage(cdp, `${origin}${PREFIX}`, origin);
+  const HEADER = 'Date,Description,Amount';
+  const p2 = n => String(n).padStart(2, '0');
+  const month = [HEADER, ...Array.from({ length: 28 }, (_, i) => `2026-02-${p2(i + 1)},SHOP ${i % 5},-${i + 1}.25`)].join('\n');
+  const decade = [HEADER];
+  for (let y = 2016; y <= 2025; y++) {
+    for (let m = 1; m <= 12; m++) for (const d of [3, 14, 27]) decade.push(`${y}-${p2(m)}-${p2(d)},SHOP ${m},-${d}.50`);
+  }
+  try {
+    await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden`, `${label}: the landing page`);
+    await sleep(150); // the module script wires the file input after the first paint
+
+    await page.evaluate(chooseFiles([['february.csv', month]]));
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#heatmap rect.heat').length === 28`, `${label}: one month`);
+    const one = await page.evaluate(HEAT_STATE);
+    check(`${label}: one month of data is drawn with 14px cells, ${one.width}×${one.height}px, not stretched to the card (${one.boxWidth}px)`,
+      one.sizes.join() === '14' && one.height === 142 && one.width < 200 && one.scrollWidth <= one.boxWidth, JSON.stringify(one));
+
+    await page.evaluate(`document.querySelector('#resetBtn').click()`);
+    await page.waitFor(`!document.querySelector('#landing').hidden`, `${label}: the landing page again`);
+    await page.evaluate(chooseFiles([['ten-years.csv', decade.join('\n')]]));
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#heatmap rect.heat').length > 3600`, `${label}: ten years`);
+    const ten = await page.evaluate(HEAT_STATE);
+    check(`${label}: ten years keep the same 14px cells (${ten.cells} days, ${ten.width}px wide) and scroll inside the card, newest days first`,
+      ten.sizes.join() === '14' && ten.height === 142 && ten.width > 8000 && ten.scrollWidth > ten.boxWidth
+        && ten.scrollLeft >= ten.scrollWidth - ten.boxWidth - 1 && ten.pageOverflow <= 0, JSON.stringify(ten));
+
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
+/** Amounts keep their cents, the KPI figures add up as displayed, a correction can be undone. */
+async function checkCents(cdp, origin) {
+  const label = 'cents';
+  const page = await openPage(cdp, `${origin}${PREFIX}`, origin);
+  const file = 'Date,Description,Amount\n2026-03-02,SALARY ACME,"1234.56"\n2026-03-03,LAPTOP SHOP,-1234.56\n2026-03-04,KIOSK,-3.50\n';
+  const state = `({
+    kpis: Object.fromEntries([...document.querySelectorAll('#kpis .kpi')].map(k => [k.querySelector('.kpi-label').textContent, k.querySelector('.kpi-value').textContent.trim()])),
+    amounts: [...document.querySelectorAll('#txTable td.num')].map(td => td.textContent),
+    merchants: [...document.querySelectorAll('#merchants .barlist-value')].map(n => n.textContent),
+    donut: document.querySelector('#donutChart .donut-total')?.textContent ?? '',
+    categories: [...document.querySelectorAll('#txTable select')].map(s => s.value),
+    undo: [...document.querySelectorAll('#txTable select')].map(s => [...s.options].some(o => o.value === '')),
+    saved: localStorage.getItem('spendscape.overrides'),
+  })`;
+  try {
+    await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden`, `${label}: the landing page`);
+    await sleep(150); // the module script wires the file input after the first paint
+    await page.evaluate(chooseFiles([['three-days.csv', file]]));
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#txTable td.num').length === 3`, `${label}: the dashboard`);
+    const shown = await page.evaluate(state);
+    check(`${label}: rows of 1,234.56 and 3.50 are shown to the cent in the table and the merchant list (${shown.amounts.join(' ')})`,
+      shown.amounts.map(digits).join() === '350,123456,123456' && shown.merchants.map(digits).join() === '123456,350', JSON.stringify(shown));
+    const { Income: income, Spending: spending, 'Net saved': net } = shown.kpis;
+    check(`${label}: the KPI figures add up as displayed (${income} − ${spending} = ${net}), and the donut's total is the Spending figure`,
+      digits(income) === '123456' && digits(spending) === '123806' && Number(digits(income)) - Number(digits(spending)) === -Number(digits(net))
+        && shown.donut === spending, JSON.stringify(shown));
+
+    // Correct a category, then take the correction back with the option that appears for it.
+    const change = value => `(() => {
+      const select = document.querySelector('#txTable select');
+      select.value = ${JSON.stringify(value)};
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`;
+    await page.evaluate(change('Travel'));
+    await page.waitFor(`document.querySelector('#txTable select').value === 'Travel' && [...document.querySelector('#txTable select').options].some(o => o.value === '')`, `${label}: the corrected category`);
+    const corrected = await page.evaluate(state);
+    await page.evaluate(change(''));
+    await page.waitFor(`document.querySelector('#txTable select').value === ${JSON.stringify(shown.categories[0])}`, `${label}: the automatic category again`);
+    const undone = await page.evaluate(state);
+    check(`${label}: a category correction can be taken back ("${shown.categories[0]}" → "Travel" → "${undone.categories[0]}"), and is forgotten in storage`,
+      shown.undo.every(has => !has) && corrected.undo[0] && JSON.parse(corrected.saved).kiosk === 'Travel'
+        && undone.categories.join() === shown.categories.join() && undone.undo.every(has => !has) && undone.saved === '{}',
+      JSON.stringify({ shown: shown.categories, corrected, undone }));
+
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
+/** Stored settings that are damaged or foreign are ignored: the demo opens and corrections still work. */
+async function checkStoredSettings(cdp, origin) {
+  const label = 'stored settings';
+  const init = `localStorage.setItem('spendscape.currency', '"usd"'); localStorage.setItem('spendscape.overrides', '"oops"');`;
+  const page = await openPage(cdp, `${origin}${PREFIX}?demo`, origin, { init: `if (!sessionStorage.planted) { sessionStorage.planted = '1'; ${init} }` });
+  try {
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#kpis .kpi-value').length >= 4`, `${label}: the dashboard`);
+    const opened = await page.evaluate(`({
+      currency: document.querySelector('#currency').value,
+      spending: [...document.querySelectorAll('#kpis .kpi')].find(k => k.querySelector('.kpi-label').textContent === 'Spending').querySelector('.kpi-value').textContent.trim(),
+      error: document.querySelector('#error').hidden ? '' : document.querySelector('#error').textContent,
+    })`);
+    const expected = await page.evaluate(money(25365.5, 2));
+    check(`${label}: a stored currency the selector does not offer ("usd") falls back to EUR and the demo opens (Spending ${opened.spending})`,
+      opened.currency === 'EUR' && opened.spending === expected && opened.error === '', JSON.stringify(opened));
+
+    await page.evaluate(`(() => {
+      const select = document.querySelector('#txTable select');
+      select.value = select.value === 'Travel' ? 'Other' : 'Travel';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await page.waitFor(`[...document.querySelector('#txTable select').options].some(o => o.value === '')`, `${label}: the corrected category`);
+    const saved = await page.evaluate(`localStorage.getItem('spendscape.overrides')`);
+    const map = JSON.parse(saved);
+    check(`${label}: stored overrides that are not a map ("oops") are replaced by the first correction (${saved})`,
+      map !== null && typeof map === 'object' && Object.keys(map).length === 1, saved);
+    // The session marker only kept the planted values from being planted twice; it is not the app's.
+    await page.evaluate(`sessionStorage.removeItem('planted')`);
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkUnitTests(cdp, origin) {
   const label = 'tests/index.html';
   const page = await openPage(cdp, `${origin}${PREFIX}tests/index.html`, origin);
@@ -553,6 +696,9 @@ try {
   await checkDemo(cdp, origin, 'demo&engine=sync', 'in-process', truth);
   await checkEdgeCases(cdp, origin);
   await checkReimports(cdp, origin);
+  await checkHeatmap(cdp, origin);
+  await checkCents(cdp, origin);
+  await checkStoredSettings(cdp, origin);
   await checkUnitTests(cdp, origin);
 } catch (err) {
   crashed = err;

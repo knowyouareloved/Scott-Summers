@@ -4,59 +4,51 @@
 // module never holds more rows than it shows.
 
 import { h } from './dom.js';
-import { plural } from './helpers.js';
+import { plural, descriptionText } from './helpers.js';
 
 const PAGE = 50;
-const cents = v => Math.round(Number(v) * 100);
+const cents = v => Math.round(v * 100);
 const defaultCount = n => Number(n).toLocaleString();
-// Money in the sheet is always printed with cents: the check compares to the cent.
-const EXACT = { maximumFractionDigits: 2 };
 
 /** `card-2026.csv:212`, the line a row was first read from. */
-export const rowSource = row => (row?.file != null && row?.line != null ? `${row.file}:${row.line}` : '');
+export const rowSource = row => `${row.file}:${row.line}`;
 
 /**
- * The text lines under "Computed as", from one queryRows result.
+ * The text lines under "Computed as", from one row-query result { total, sum, rowsScanned }.
  *   count    "5 rows"
  *   scanned  "scanned 94 of 1,198" (or "scanned 94 rows" when the table size is unknown)
  *   check    { kind: 'match' | 'mismatch' | 'note' | 'info', text }
- * A number is checked against the signed sum of every matching row, to the cent, ignoring
+ * The value is checked against the signed sum of every matching row, to the cent, ignoring
  * sign (spending is shown positive, its rows are negative). When the caller passes a
  * `note` the value is not a plain sum, and the note is shown instead of a tick.
+ * `fmtMoney` must print cents: the check compares to the cent.
  */
 export function traceSummary(result, value, { fmtMoney = String, fmtCount = defaultCount, note, totalRows } = {}) {
-  const total = Number(result?.total) || 0;
-  const sum = Number(result?.sum) || 0;
+  const { total, sum, rowsScanned } = result;
   const count = `${fmtCount(total)} ${plural(total, 'row')}`;
-  const scanned = scannedText(Number(result?.rowsScanned), Number(totalRows ?? result?.tableRows), fmtCount);
-  const sumText = fmtMoney(sum, EXACT);
+  // "scanned 94 of 1,198", or "scanned 94 rows" when the caller did not say how big the table is.
+  const scanned = totalRows > 0
+    ? `scanned ${fmtCount(rowsScanned)} of ${fmtCount(totalRows)}`
+    : `scanned ${fmtCount(rowsScanned)} ${plural(rowsScanned, 'row')}`;
+  const sumText = fmtMoney(sum);
   const check = checkOf({ total, sum, sumText, value, note, fmtMoney, fmtCount });
-  return { count, scanned, line: [count, scanned].filter(Boolean).join(' · '), sum, sumText, check };
-}
-
-/** "scanned 94 of 1,198", "scanned 94 rows" when the table size is unknown, '' when nothing is. */
-function scannedText(scanned, tableRows, fmtCount) {
-  if (!Number.isFinite(scanned)) return '';
-  if (Number.isFinite(tableRows) && tableRows > 0) return `scanned ${fmtCount(scanned)} of ${fmtCount(tableRows)}`;
-  return `scanned ${fmtCount(scanned)} ${plural(scanned, 'row')}`;
+  return { count, scanned, line: `${count} · ${scanned}`, sum, sumText, check };
 }
 
 /** Whether the rows reproduce the value, and the sentence that says so. */
 function checkOf({ total, sum, sumText, value, note, fmtMoney, fmtCount }) {
-  const isNumber = typeof value === 'number' && Number.isFinite(value);
   const rowsSumTo = `The ${plural(total, 'row')} below ${plural(total, 'sums', 'sum')} to ${sumText}.`;
   // Nothing matched and the value is zero: there is no sum to tick off. The sheet's own
   // "No rows match" line says the rest.
-  if (!total && !note && typeof value === 'number' && cents(value) === 0) return { kind: 'info', text: '' };
+  if (!total && !note && cents(value) === 0) return { kind: 'info', text: '' };
   if (note) return { kind: 'note', text: `${note} ${rowsSumTo}` };
-  if (!isNumber) return { kind: 'info', text: rowsSumTo };
   if (Math.abs(cents(sum)) === Math.abs(cents(value))) {
     // Spending is shown as a positive number while its rows are negative: same figure, other sign.
     const flipped = cents(sum) !== cents(value) ? ' (money out, shown as a positive number)' : '';
     const subject = total === 1 ? 'This row is' : `These ${fmtCount(total)} rows sum to`;
     return { kind: 'match', text: `✓ ${subject} ${sumText}${flipped}, which reproduces the value above.` };
   }
-  const text = `These ${fmtCount(total)} rows sum to ${sumText}, which does not reproduce ${fmtMoney(value, EXACT)}.`;
+  const text = `These ${fmtCount(total)} rows sum to ${sumText}, which does not reproduce ${fmtMoney(value)}.`;
   return { kind: 'mismatch', text };
 }
 
@@ -122,32 +114,34 @@ function build() {
 }
 
 function rowItem(row, fmtMoney) {
-  const amount = h('span', `trace-amount${row.amount > 0 ? ' is-in' : ''}`, fmtMoney(row.amount, EXACT));
-  const date = h('span', 'trace-date', row.date ?? '');
-  const meta = h('span', 'trace-meta', date, row.category ? ` · ${row.category}` : '');
+  const amount = h('span', `trace-amount${row.amount > 0 ? ' is-in' : ''}`, fmtMoney(row.amount));
+  const meta = h('span', 'trace-meta', h('span', 'trace-date', row.date), ` · ${row.category}`);
   const src = h('span', 'trace-src', rowSource(row));
-  return h('li', 'trace-row', h('span', 'trace-desc', row.description ?? ''), amount, meta, src);
+  // A very long description is clamped by the stylesheet; the title keeps all of it readable.
+  const description = h('span', 'trace-desc', descriptionText(row.description));
+  description.title = row.description;
+  description.dir = 'auto';   // Arabic and Hebrew descriptions align and read right to left
+  return h('li', 'trace-row', description, amount, meta, src);
 }
 
 /**
  * openTrace({ label, value, computedAs, query, note }, { fetchRows, fmtMoney, fmtCount, totalRows, pageSize })
- *   value       number (checked against the rows' sum, printed with fmtMoney) or a ready string
+ *   value       the figure on screen, a number: checked against the rows' sum, printed with fmtMoney
  *   note        optional sentence for values that are not a plain sum of the rows
  *   fetchRows   (query, { offset, limit }) → Promise<{ total, sum, rowsScanned, rows }>
  *   totalRows   optional size of the whole table, for "scanned X of T"
  */
-export function openTrace(spec = {}, options = {}) {
+export function openTrace(spec, options) {
   const { fetchRows, fmtMoney = String, fmtCount = defaultCount, totalRows, pageSize = PAGE } = options;
   sheet ??= build();
   const { dialog, title, value, code, scan, check, status, rows, more, retry } = sheet;
   const my = ++token;
   if (!dialog.open) trigger = document.activeElement;
 
-  title.textContent = spec.label ?? '';
+  title.textContent = spec.label;
   // With cents, so the headline is the same figure the check under it reproduces.
-  value.textContent = typeof spec.value === 'number' ? fmtMoney(spec.value, EXACT) : String(spec.value ?? '');
-  value.hidden = spec.value == null || spec.value === '';
-  code.textContent = spec.computedAs ?? '';
+  value.textContent = fmtMoney(spec.value);
+  code.textContent = spec.computedAs;
   scan.textContent = '';
   check.textContent = '';
   check.className = 'trace-check';
@@ -160,24 +154,33 @@ export function openTrace(spec = {}, options = {}) {
     status.textContent = shown ? 'Loading more rows…' : 'Loading rows…';
     status.className = 'trace-status';
     status.hidden = false;
+    // Read before the button is disabled: a disabled button may not report itself as focused.
+    const moreHadFocus = document.activeElement === more;
     more.disabled = true;
     retry.hidden = true;
     // Starting from a resolved promise turns a synchronous throw from fetchRows into a rejection too.
-    const request = Promise.resolve().then(() => fetchRows(spec.query ?? {}, { offset: shown, limit: pageSize }));
+    const request = Promise.resolve().then(() => fetchRows(spec.query, { offset: shown, limit: pageSize }));
     request.then(result => {
       if (my !== token) return;
       const s = traceSummary(result, spec.value, { fmtMoney, fmtCount, note: spec.note, totalRows });
       scan.textContent = s.line;
       check.textContent = s.check.text;
       check.className = `trace-check is-${s.check.kind}`;
-      const page = result?.rows ?? [];
-      rows.append(...page.map(r => rowItem(r, fmtMoney)));
-      shown += page.length;
-      const total = Number(result?.total) || 0;
-      const label = page.length ? moreLabel(shown, total, pageSize, fmtCount) : '';
+      const added = result.rows.map(r => rowItem(r, fmtMoney));
+      rows.append(...added);
+      shown += added.length;
+      const { total } = result;
+      const label = added.length ? moreLabel(shown, total, pageSize, fmtCount) : '';
+      // The button is about to disappear from under the keyboard: without a new home the focus
+      // falls back to the top of the sheet. The first row it just loaded is where reading goes on.
+      const focusMoves = !label && moreHadFocus && added.length > 0;
       more.textContent = label;
       more.hidden = !label;
       more.disabled = false;
+      if (focusMoves) {
+        added[0].tabIndex = -1;
+        added[0].focus();
+      }
       status.hidden = total > 0;
       status.textContent = total > 0 ? '' : 'No rows match. Nothing in the ledger is behind this number.';
       status.className = 'trace-status is-empty';

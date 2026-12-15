@@ -141,11 +141,12 @@ export function labelStep(pitch, minGap = 14) {
 
 /**
  * The short label beside a ridge: "Dec", or "Dec ’25" once more than 12 months are shown,
- * because then the same month name stands for several years.
+ * because then the same month name stands for several years. `shortLabelFor` gives the
+ * month's abbreviation.
  */
-export function rangeLabel(month, { labelFor = m => m, count = 1 } = {}) {
-  const short = String(labelFor(month)).slice(0, 3);
-  return count > 12 ? `${short} ’${String(month).slice(2, 4)}` : short;
+export function rangeLabel(month, { shortLabelFor = m => m, count = 1 } = {}) {
+  const short = shortLabelFor(month);
+  return count > 12 ? `${short} ’${month.slice(2, 4)}` : short;
 }
 
 /** Where an arrow key moves the one tab stop of the month list: older is up/left, newer is down/right. */
@@ -155,11 +156,13 @@ export function rangeMove(i, key, n) {
 }
 
 /**
- * rangeChart({ footers, fmt, labelFor, onSelect }) → <figure class="range">
+ * rangeChart({ footers, fmt, labelFor, shortLabelFor, onSelect }) → <figure class="range">
+ * `labelFor` names a month in full (tooltips), `shortLabelFor` beside its ridge.
  * `height` (px, default 140) is the height of the plot itself; the figure adds a day axis
  * and one caption line below it.
  */
-export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect, height = 140 } = {}) {
+export function rangeChart(options) {
+  const { footers, fmt = String, labelFor = m => m, shortLabelFor = labelFor, onSelect, height = 140 } = options;
   const W = 720;
   const geo = ridgePaths(footers, { width: W, height });
   const n = geo.ridges.length;
@@ -213,7 +216,7 @@ export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect,
 
     const li = htmlEl('li', 'range-month');
     li.style.top = `${(ridge.baseline / height) * 100}%`;
-    const b = htmlEl('button', 'range-label', rangeLabel(ridge.month, { labelFor, count: n }));
+    const b = htmlEl('button', 'range-label', rangeLabel(ridge.month, { shortLabelFor, count: n }));
     b.type = 'button';
     // One tab stop for the whole list (the newest month, at the front); arrow keys move it.
     b.tabIndex = i === n - 1 ? 0 : -1;

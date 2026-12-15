@@ -5,8 +5,8 @@
 // out for the reader; `value` is the figure on screen, which the trace sheet checks against
 // the rows the query returns. Pure (no DOM), so every wording is tested in tests/ui.test.js.
 
-import { merchantLabel } from '../categorize.js';
 import { monthName } from '../analyze.js';
+import { merchantName, descriptionText } from './helpers.js';
 
 /** A value as a quoted literal inside "computed as" text: O'Hare → 'O''Hare'. */
 export const sqlText = value => `'${String(value).replaceAll("'", "''")}'`;
@@ -26,6 +26,8 @@ const NET_NOTE = 'Net saved is a formula, income − spending, which comes to th
  * The four cards at the top. Income, Spending and Net saved are sums of rows, so each
  * carries a trace. The recurring total is a formula over detected subscriptions (charge ×
  * times per year) with no rows of its own, so it has none.
+ * The figures are printed with their cents (fmtMoney(n)), so income − spending = net saved
+ * holds for the three numbers as displayed; the per-month averages under them are rounded.
  */
 export function kpiCards(summary, recurring, fmtMoney) {
   const s = summary;
@@ -35,13 +37,13 @@ export function kpiCards(summary, recurring, fmtMoney) {
     {
       label: 'Income',
       value: fmtMoney(s.income),
-      sub: `${fmtMoney(s.income / s.months)} / month`,
+      sub: `${fmtMoney(s.income / s.months, 'rounded')} / month`,
       trace: { label: 'Income', value: s.income, computedAs: 'sum(amount) where amount > 0', query: { sign: 'in' } },
     },
     {
       label: 'Spending',
       value: fmtMoney(s.expenses),
-      sub: `${fmtMoney(s.avgMonthlySpend)} / month`,
+      sub: `${fmtMoney(s.avgMonthlySpend, 'rounded')} / month`,
       trace: {
         label: 'Spending', value: s.expenses, computedAs: 'sum(-amount) where amount < 0', query: { sign: 'out' },
       },
@@ -92,7 +94,7 @@ export function categoryTrace(category, total) {
 /** One line of the top merchants list. */
 export function merchantTrace(merchant) {
   return {
-    label: merchantLabel(merchant.merchant),
+    label: merchantName(merchant.merchant),
     value: merchant.total,
     computedAs: `sum(-amount) where amount < 0 and merchant = ${sqlText(merchant.merchant)}`,
     query: { merchant: merchant.merchant, sign: 'out' },
@@ -117,7 +119,7 @@ export function recurringTrace(r) {
   const perYear = Math.round(r.annualCost / r.amount);
   const charges = r.ids.length;
   return {
-    label: `${merchantLabel(r.merchant)} · ${r.cadence}`,
+    label: `${merchantName(r.merchant)} · ${r.cadence}`,
     value: r.amount,
     computedAs: `latest of the ${charges} charges where merchant = ${sqlText(r.merchant)} and amount < 0`,
     query: { ids: r.ids },
@@ -129,7 +131,7 @@ export function recurringTrace(r) {
 /** An unusual charge: a single row, with the baseline it was measured against as the note. */
 export function anomalyTrace(a, fmtMoney) {
   return {
-    label: `Unusual charge · ${merchantLabel(a.merchant)}`,
+    label: `Unusual charge · ${a.merchant ? merchantName(a.merchant) : descriptionText(a.description)}`,
     value: -a.amount,
     computedAs: `-amount where id = ${a.id}`,
     query: { ids: [a.id] },

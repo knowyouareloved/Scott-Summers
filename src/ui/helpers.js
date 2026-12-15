@@ -1,12 +1,63 @@
 // Pure helpers behind the page (src/app.js): the text of the two CSV downloads and of the
-// import messages, and two small reshapings of the engine's `run`. No DOM, so they run in
-// Node and are tested in tests/ui.test.js.
+// import messages, what stored settings are worth, and small reshapings of the engine's `run`.
+// No DOM, so they run in Node and are tested in tests/ui.test.js.
+import { merchantLabel } from '../categorize.js';
 
 export const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
 
 /** How a date order and a decimal mark are named wherever the page prints them. */
 export const DATE_ORDER_TEXT = { ymd: 'year-month-day', dmy: 'day/month/year', mdy: 'month/day/year' };
 export const DECIMAL_TEXT = { ',': 'decimal comma', '.': 'decimal point' };
+
+// ---------- names for things that have none ----------
+
+/**
+ * A bank row may have an empty description, and a description of digits only has an empty
+ * merchant key. Both are loaded (the amount is real), so both need something to be called by.
+ */
+export const descriptionText = description => (String(description ?? '').trim() ? description : '(no description)');
+export const merchantName = key => merchantLabel(key) || '(no merchant name)';
+
+/** The month as the axis prints it. Intl's own abbreviation: three letters of "juin" and "juillet" are both "jui". */
+export function shortMonth(month, locale) {
+  return new Date(`${month}-01T00:00:00Z`).toLocaleString(locale, { month: 'short', timeZone: 'UTC' });
+}
+
+/**
+ * The engine words its insights like the first version does, plural included ("1 active
+ * recurring charges add up to"). The page fixes the one sentence that can be singular.
+ */
+export function insightText(text) {
+  return text.replace(/^1 active recurring charges add up to /, '1 active recurring charge adds up to ');
+}
+
+/**
+ * The class that sets a headline figure a size smaller when it is long: the KPI cards are a
+ * fixed width (two to a row on a phone) and "€1,234,567.89" must still fit on one line.
+ */
+export function figureSizeClass(text) {
+  if (text.length >= 16) return 'is-longer';
+  return text.length >= 13 ? 'is-long' : '';
+}
+
+// ---------- stored settings ----------
+
+/**
+ * The category corrections read from storage: { merchant: category }. Storage is outside the
+ * page's control (an older version, another tab, a user in DevTools), so anything that is not
+ * a plain object of known category names is dropped instead of being written to later.
+ */
+export function storedOverrides(value, categories) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter(([, category]) => categories.includes(category)));
+}
+
+/** The corrections with one merchant set to `category`, or back to automatic when it is null. */
+export function withOverride(overrides, merchant, category) {
+  const next = { ...overrides };
+  if (category) next[merchant] = category; else delete next[merchant];
+  return next;
+}
 
 // ---------- CSV downloads ----------
 
@@ -48,8 +99,7 @@ export function ledgerCSV(rows, columns, { amounts = ['amount'] } = {}) {
  * with the same name is somebody else's receipt.
  */
 export function receiptsOfCall(run, n) {
-  const files = run?.files ?? [];
-  return n > 0 ? files.slice(-n) : [];
+  return n > 0 ? run.files.slice(-n) : [];
 }
 
 /** "x.csv was not imported: reason", for the files of this import that failed; '' when none did. */
@@ -68,20 +118,12 @@ export const readingText = n => `Reading ${n} ${plural(n, 'file')}…`;
  * { date: 'day/month/year', decimal: 'decimal comma' }, each '' when that part did not change.
  */
 function readingChange(before, after) {
-  const same = { date: '', decimal: '' };
-  if (!before || before.error || before.name !== after.name) return same;
-  const was = before.format ?? {}, is = after.format ?? {};
+  if (!before || before.error) return { date: '', decimal: '' };
+  const was = before.format, is = after.format;
   return {
-    date: was.dateOrder === is.dateOrder ? '' : DATE_ORDER_TEXT[is.dateOrder] ?? String(is.dateOrder ?? ''),
-    decimal: was.decimal === is.decimal ? '' : DECIMAL_TEXT[is.decimal] ?? 'another decimal mark',
+    date: was.dateOrder === is.dateOrder ? '' : DATE_ORDER_TEXT[is.dateOrder],
+    decimal: was.decimal === is.decimal ? '' : DECIMAL_TEXT[is.decimal],
   };
-}
-
-/** The names the engine itself lists as re-read with a changed reading, or null if it does not say. */
-function engineChanged(run) {
-  const list = run?.reread?.changed;
-  if (!Array.isArray(list)) return null;
-  return new Set(list.map(entry => (typeof entry === 'string' ? entry : entry?.name)).filter(Boolean));
 }
 
 /**
@@ -89,22 +131,18 @@ function engineChanged(run) {
  * earlier; the engine then reads that file again and numbers already on screen move. This is
  * the sentence that says so, or '' when no earlier file's reading changed.
  *   before  the run on screen before the import (null on the landing page)
- *   after   the run the import returned
+ *   after   the run the import returned; after.reread.changed names the files concerned
  *   n       how many files the import added: the last n receipts are its own, not "earlier"
- * The engine's own list (run.reread.changed, file names) decides which files are named when
- * it is there. Without it the receipts are compared, which also tells a real change of
- * reading apart from a re-read that came out the same. A file imported twice has two
- * receipts and is named once.
+ * The receipts before and after are compared only for the wording (which part of the reading
+ * changed). A file imported twice has two receipts and is named once.
  */
 export function rereadNotice(before, after, n) {
-  const files = after?.files ?? [];
-  const earlier = files.slice(0, Math.max(0, files.length - Math.max(0, n)));
-  const named = engineChanged(after);
+  const named = new Set(after.reread.changed);
+  const earlier = after.files.slice(0, Math.max(0, after.files.length - n));
   const changed = new Map();   // name → how its reading changed
   earlier.forEach((file, i) => {
-    if (file.error || changed.has(file.name)) return;
-    const how = readingChange(before?.files?.[i], file);
-    if (named ? named.has(file.name) : how.date || how.decimal) changed.set(file.name, how);
+    if (file.error || changed.has(file.name) || !named.has(file.name)) return;
+    changed.set(file.name, readingChange(before?.files[i], file));
   });
   if (!changed.size) return '';
   const tail = 'after this import; totals changed.';
@@ -126,8 +164,34 @@ export function rereadNotice(before, after, n) {
   return `${names} were read again ${tail}`;
 }
 
+/**
+ * Files of this import that were read without an error and still added nothing to the ledger:
+ * a header with no rows, rows that were all set aside, or rows that were all loaded already.
+ * On the landing page the same import gets a full message (emptyImportMessage); on an open
+ * dashboard nothing visible changes, so this sentence is the only sign the file arrived.
+ */
+export function addedNothingNotice(run, n, fmtCount = v => Number(v).toLocaleString()) {
+  const why = file => {
+    const rows = `${fmtCount(file.rowsRead)} ${plural(file.rowsRead, 'row')}`;
+    if (!file.rowsRead) return 'it has a header row but no transactions under it';
+    if (file.duplicates === file.rowsRead) {
+      return file.rowsRead === 1 ? 'its 1 row was already loaded' : `all ${rows} were already loaded`;
+    }
+    if (file.quarantined === file.rowsRead) {
+      return file.rowsRead === 1 ? 'its 1 row was set aside (see the import receipt)'
+        : `all ${rows} were set aside (see the import receipt)`;
+    }
+    return `of its ${rows}, ${fmtCount(file.duplicates)} were already loaded and `
+      + `${fmtCount(file.quarantined)} set aside`;
+  };
+  return receiptsOfCall(run, n)
+    .filter(file => !file.error && file.loaded === 0)
+    .map(file => `${file.name} added nothing: ${why(file)}.`)
+    .join(' ');
+}
+
 /** True when the ledger holds at least one row, i.e. there is something a dashboard could show. */
-export const hasRows = run => Number(run?.ledger?.rows) > 0;
+export const hasRows = run => run.ledger.rows > 0;
 
 /**
  * What the landing page says when an import ends with an empty ledger. It names the files,
@@ -137,8 +201,8 @@ export function emptyImportMessage(run, n, fmtCount = v => Number(v).toLocaleStr
   const receipts = receiptsOfCall(run, n);
   const read = receipts.filter(f => !f.error);
   const names = read.map(f => f.name).join(', ');
-  const rowsRead = read.reduce((a, f) => a + (Number(f.rowsRead) || 0), 0);
-  const quarantined = read.reduce((a, f) => a + (Number(f.quarantined) || 0), 0);
+  const rowsRead = read.reduce((sum, f) => sum + f.rowsRead, 0);
+  const quarantined = read.reduce((sum, f) => sum + f.quarantined, 0);
   const parts = [];
   const from = `No rows could be loaded from ${names}:`;
   if (!read.length) {
@@ -167,7 +231,6 @@ export function emptyImportMessage(run, n, fmtCount = v => Number(v).toLocaleStr
  * as long as the number of quarantined rows has not changed.
  */
 export function withQuarantine(run, all) {
-  if (!run?.quarantine || !all || !Array.isArray(all.rows)) return run;
-  if (all.total !== run.quarantine.total) return run;
+  if (!all || all.total !== run.quarantine.total) return run;
   return { ...run, quarantine: { ...run.quarantine, sample: all.rows } };
 }

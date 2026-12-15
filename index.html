@@ -23,9 +23,10 @@
           <option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option><option>JPY</option>
         </select>
       </label>
-      <button class="btn ghost" id="addBtn" title="Add more exports of this account; rows already loaded are not counted twice">Add files</button>
-      <button class="btn ghost" id="exportBtn" title="Download every loaded row as a CSV file. The search and category filter below do not apply.">Export all</button>
-      <button class="btn ghost" id="resetBtn" title="Clear everything and start again">New file</button>
+      <!-- data-short: what the button says on a phone too narrow for the full words (styles.css) -->
+      <button class="btn ghost" id="addBtn" data-short="Add" title="Add more exports of this account; rows already loaded are not counted twice"><span class="btn-text">Add files</span></button>
+      <button class="btn ghost" id="exportBtn" data-short="Export" title="Download every loaded row as a CSV file. The search and category filter below do not apply."><span class="btn-text">Export all</span></button>
+      <button class="btn ghost" id="resetBtn" data-short="New" title="Clear everything and start again"><span class="btn-text">New file</span></button>
     </div>
   </header>
 
@@ -108,7 +109,7 @@
             <select id="catFilter" aria-label="Filter by category"><option value="">All categories</option></select>
           </div>
         </header>
-        <p class="muted small">Tip: change a category and Spendscape will remember it for that merchant.</p>
+        <p class="muted small">Tip: change a category and Spendscape will remember it for that merchant. To take a correction back, choose “Automatic (undo)” in the same list.</p>
         <div class="table-wrap"><table class="table" id="txTable"></table></div>
         <button class="btn ghost" id="moreBtn" hidden>Show more</button>
       </article>
