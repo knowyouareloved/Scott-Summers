@@ -56,6 +56,13 @@ test('mergeFile does not mutate the ledger it is given', () => {
   mergeFile(first, slice(body, 150, 376, 'b.csv'));
   eq(JSON.stringify(content(first)), before);
   eq(first.files.length, filesBefore);
+  // the quarantine and its key set too: a failed import must leave the engine's ledger as it was
+  const dirty = parseFile('dirty.csv', 'Date,Description,Amount\n2026-01-05,COFFEE,-4.50\n2026-01-06,TEA,abc\n2026-02-31,X,-1');
+  const base = mergeFile(emptyLedger(), parseFile('one.csv', 'Date,Description,Amount\n2026-01-07,BAD,abc')).ledger;
+  const keysBefore = [...base.quarantineKeys], listBefore = base.quarantine.length;
+  const merged = mergeFile(base, dirty).ledger;
+  eq([[...base.quarantineKeys], base.quarantine.length], [keysBefore, listBefore]);
+  eq([merged.quarantineKeys.size, merged.quarantine.length], [3, 3]);
 });
 
 // ---- the three invariants ----
@@ -269,7 +276,8 @@ test('receipt identity holds for dirty, overlapping and re-imported files; copie
   eq(mergeAll([files[0], files[3]]).receipts[1].duplicates, 90, 'the clean export repeats the 90 distinct lines the dirty one had;');
   eq(ledger.n, receipts.reduce((sum, r) => sum + r.loaded, 0));
   eq(ledger.files, receipts);
-  eq(ledger.quarantine.map(q => q.file), [...Array(6).fill(0), ...Array(6).fill(1), ...Array(6).fill(2)]);
+  // the third file is the first one again: its rejected rows are already listed, once
+  eq(ledger.quarantine.map(q => q.file), [...Array(6).fill(0), ...Array(6).fill(1)]);
   eq(Object.keys(ledger.quarantine[0]), ['file', 'fileName', 'line', 'raw', 'reason', 'detail']);
   eq(ledger.quarantine.slice(0, 6).map(q => q.reason), ['impossible_date', 'bad_amount', 'column_count', 'zero_amount', 'missing_date', 'unterminated_quote']);
   eq(ledger.quarantine[0].raw, '2026-02-31,"NO SUCH DAY",-1.00');
@@ -284,7 +292,7 @@ test('mergeFile returns new typed columns trimmed to n, leaves the file result u
   eq(JSON.stringify([[...first.src], [...first.line], first.files, first.quarantine]), lineage, 'input ledger lineage changed;');
   eq(JSON.stringify([[...b.day], [...b.cents], [...b.desc], b.dict, [...b.line]]), fileBefore, 'input file changed;');
   ok(second.day !== first.day && second.files !== first.files && second.dict !== first.dict, 'new arrays');
-  ok(second.day instanceof Int32Array && second.cents instanceof Float64Array && second.desc instanceof Uint32Array && second.src instanceof Uint16Array && second.line instanceof Uint32Array, 'column types');
+  ok(second.day instanceof Int32Array && second.cents instanceof Float64Array && second.desc instanceof Uint32Array && second.src instanceof Uint32Array && second.line instanceof Uint32Array, 'column types');
   eq([second.n, second.day.length, second.cents.length, second.desc.length, second.src.length, second.line.length], Array(6).fill(200));
   const empty = mergeFile(second, parseFile('empty.csv', HEADER));
   eq(content(empty.ledger), content(second));
@@ -296,4 +304,14 @@ test('ledgerFromTransactions: integer cents from float amounts, synthetic file n
   eq([[...l.cents], l.dict, [...l.line], l.files[0].name, l.files[0].loaded], [[29, -10], ['a', 'b'], [3, 2], 'mine', 2]);
   eq(ledgerFromTransactions(loadTransactions(generateSampleCSV())).files[0].name, 'transactions');
   eq(content(ledgerFromTransactions([])), content(emptyLedger()));
+});
+
+test('re-importing a file does not list its quarantined rows twice, but the receipt still counts them', () => {
+  const dirty = parseFile('dirty.csv', [HEADER, '2026-02-31,GHOST,-1.00', '2026-02-02,LIDL,-5.00'].join('\n'));
+  const { ledger, receipts } = mergeAll([dirty, dirty]);
+  eq(ledger.quarantine.length, 1);
+  eq(receipts.map(r => [r.rowsRead, r.loaded, r.duplicates, r.quarantined]), [[2, 1, 0, 1], [2, 0, 1, 1]]);
+  // the same line number in a different file is a different row
+  const other = parseFile('other.csv', [HEADER, '2026-02-31,GHOST,-1.00'].join('\n'));
+  eq(mergeAll([dirty, other]).ledger.quarantine.length, 2);
 });

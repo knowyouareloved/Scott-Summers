@@ -2,16 +2,18 @@
 
 Why Spendscape's engine looks the way it does. Each section is a question, what I chose,
 what I rejected, and the evidence. Numbers marked *(BENCH.md)* are produced by
-`npm run bench`; the rest are one-off measurements I made while designing and are
-described without precise figures unless a test in this repo pins them.
+`npm run bench`; the rest are one-off measurements made while designing.
 
 ## 1. Why keep the old code at all?
 
-v1 was ~1,500 lines of row objects on the main thread, and it was correct for one clean
-file. I kept every v1 function untouched (`src/csv.js`, `src/categorize.js`,
-`src/analyze.js`) and made it the **oracle**: the engine has to agree with it.
+v1 was about 950 lines of JavaScript working on row objects on the main thread, and it was
+correct for one clean file. I kept every v1 function unchanged (`src/csv.js`,
+`src/categorize.js`, `src/analyze.js`) and made it the **oracle**: the engine has to agree
+with it. The engine still calls v1's category rules, merchant key and formatting helpers, so
+there is one copy of those; v1's parser and analysis functions are run only by the tests and
+the benchmark.
 
-"Agree" means two different things, and mixing them up was the first mistake I avoided:
+"Agree" means two different things:
 
 - **Compute parity is strict.** Given the same accepted rows, every kernel equals its v1
   function to the cent, in the same key and array order (`tests/kernels.test.js`,
@@ -22,24 +24,33 @@ file. I kept every v1 function untouched (`src/csv.js`, `src/categorize.js`,
   loads `31/02/2026`, reads `12,500` as 12.50, loses every row after a stray quote, and
   drops unusable rows without counting them.
 
+Compute parity has a few named exceptions too, where v1 has a bug the kernels do not copy:
+a merchant whose key is literally `constructor` makes v1 throw, override values that are not
+categories are ignored, and the month-over-month insight leaves out a trailing partial month
+(an export that stops on the 7th otherwise reports "Housing fell 100%"). Each has a test.
+
 Rejected: fixing v1 in place. That would have moved the oracle while building against it.
 
 ## 2. Why columns and a dictionary?
 
-A bank statement repeats itself: the 1M-row benchmark input has far fewer distinct
-descriptions than rows. Storing each description once and a `Uint32` code per row means
-categorisation (eight regexes in `merchantKey`) runs once per distinct description, and a
-category correction rewrites a few dictionary entries instead of re-categorising every row.
-At 1M rows the engine finishes in about a fifth of v1's time and keeps about an eighth of
+A bank statement repeats itself. The 1M-row benchmark input has 225,771 distinct
+descriptions (a generator setting, and BENCH.md also sweeps it). Storing each description
+once and a `Uint32` code per row means categorisation (the regexes in `merchantKey`) runs
+once per distinct description, and a category correction rewrites a few dictionary entries
+instead of re-categorising every row.
+At 1M rows the engine finishes in about a quarter of v1's time and keeps under a quarter of
 the memory; with the heap capped at 768 MB v1 runs out of memory and the engine finishes
-*(BENCH.md)*.
+*(BENCH.md)*. That run is a stress test of the design: at the size of one person's bank
+history the first version was already instant.
 
 ## 3. Why integer cents in a Float64Array?
 
 Floats of currency units give sums that depend on row order, which breaks any claim that
 import order does not matter. Integer cents are exact. `Int32Array` was the obvious
-container and it is wrong: a single ¥21.5M row overflows it silently. A `Float64Array`
-holds integers exactly up to 2⁵³ and measured the same speed for the group-bys.
+container and it is wrong: amounts are stored ×100 for every currency, so a single ¥21.5M
+row is 2.15 billion and overflows it silently. A `Float64Array`
+holds integers exactly up to 2⁵³ and was as fast for the group-bys when I tried both. Ingest
+refuses amounts above 100,000,000,000.00, so sums of cents stay exact in practice.
 
 ## 4. Why multiset de-dup with max-count semantics?
 
@@ -60,35 +71,62 @@ numeric two-pointer pass and the raw columns are identical for any import order.
 
 The headline is an identity, not a speed: **rows read = loaded + duplicates + quarantined**,
 for every file, always. A row that cannot be used is set aside with its line number, raw
-text and one of eight reason codes, and the page shows them. A fuzz test feeds the parser
-400 files of seeded junk and checks the identity on each.
+text and one of eight reason codes, and the page shows them.
 
-## 6. Why one worker and not a pool?
+`rows read` is computed as accepted plus quarantined, so the identity cannot fail and is not
+the evidence. The evidence is that `rows read` equals an independent count of the data rows:
+the generator's own count for the demo's 460 rows and for a 100,000-row dirty benchmark file,
+and a line-by-line count for the fixtures. The benchmark gate also compares the reasons with
+the kinds of dirt the generator wrote. The receipt on the page shows each reason in the
+engine's own words (one table of sentences, `REASONS` in `src/engine/ingest.js`).
 
-Parsing a large file is the only thing slow enough to freeze the page, so the engine runs
-in one worker. A pool for parallel aggregation would be theatre here: the aggregates over
-a million rows take milliseconds on one thread, splitting them across workers was slower
-because the columns have to be copied, and GitHub Pages cannot send the COOP/COEP headers
-that SharedArrayBuffer needs. The worker is a ~25-line shell around `engine.handle`; if it
-cannot start, the client runs the same engine in-process and replays what it has seen
-(`?engine=sync` forces that path, and the browser test runs both).
+## 6. What if a file cannot say how to read itself?
 
-## 7. Why monthly footers, and why no "pruning" claim?
+A file whose dates never pass the 12th does not show whether it is day-first or month-first,
+and a column of `1,234` does not show whether the comma is a decimal mark. Deciding per file
+with a silent default is wrong: one export cut into 1–12 January and 9–28 January is then
+read two ways, lands rows in December and de-duplicates nothing, while both import orders
+still agree with each other, so a commutativity test passes.
+
+Each file reports whether its date order and decimal mark were decided by its own rows.
+An undecided file borrows from decided files (same header row first; date order also from
+any decided day/month file), and when a later import settles an earlier file, that file is
+re-read and the ledger rebuilt, so grouping and order still cannot change the result. If
+nothing decides, the default is used and the receipt says so in amber. When a re-read changes
+an earlier file's reading, the page says so in a line that stays in view under the top bar,
+because numbers already on screen have moved. A rebuild happens only when a reading really changes, not on
+every import. The cost is memory: the engine keeps each distinct file's parsed rows so it can
+re-read them (a re-import of the same content shares them).
+
+## 7. Why one worker and not a pool?
+
+At a million rows the whole pipeline takes about 2.3 seconds (parse 1,205 ms, merge 458 ms,
+categorise 375 ms, aggregates and detection 310 ms; BENCH.md), which would freeze the page, so
+all of it runs in one worker. A pool would not help: the aggregate stage is the smallest of
+the four, splitting it was slower in a one-off trial because the columns have to be copied,
+and GitHub Pages cannot send the COOP/COEP headers that SharedArrayBuffer needs. The worker
+is a ~25-line shell around `engine.handle`; if it cannot start, the client runs the same
+engine in-process and replays what it has seen (`?engine=sync` forces that path, and the
+browser test runs both).
+
+## 8. Why monthly footers, and why no "pruning" claim?
 
 Each month keeps a small rollup (rows, spend, per-day totals, min/max charge). The Range
 chart is drawn from those footers and reads zero rows, and a test checks footer = scan
-for every month. I do not claim footers make filters faster: for "one month" a binary
-search on the sorted day column beats min/max checks. Footers earn their place on the
-opposite query, every month by every day.
+for every month. I do not claim footers make filters faster: for "one month" the
+stored partition offsets (or a binary search for a single day) already give the exact row
+range. Footers earn their place on the opposite query, every month by every day.
 
-## 8. Why is nothing stored in the browser?
+## 9. Why is nothing stored in the browser?
 
 OPFS or IndexedDB would let the ledger survive a reload. I rejected it: the README's
-promise is that only category corrections are stored; it cannot be unit-tested in Node;
-and a persisted format on a site that deploys `main` as-is is a migration obligation from
-the first visitor on.
+promise is that only category corrections and the display currency are stored; it cannot be
+unit-tested in Node; and a persisted format on a site that deploys `main` as-is is a
+migration obligation from the first visitor on. What is stored is read back defensively: a
+currency the selector does not offer, or corrections that are not a map of known categories,
+are ignored.
 
-## 9. What I decided not to build
+## 10. What I decided not to build
 
 - **A SQL console.** A blank prompt is a poor first screen, and a parser plus its error
   states is the largest bug surface on the list. The page shows the query behind each
@@ -97,17 +135,102 @@ the first visitor on.
   which charges were flagged, so it could not pass the oracle.
 - **Budgets, forecasts, an ML categoriser.** None of them is about the ledger.
 
-## 10. What is a million rows for?
-
-A person makes roughly 400 to 2,000 bank rows a year, and at that size v1 was already
-instant. The large runs are a stress test of the design: they show where the row-object
-approach breaks and that the columnar one does not. They are not a use case.
-
 ## Known limits
 
-- A column whose only separator-bearing amounts look like `1.005` is read as thousands.
+Reading files:
+
+- Supported input is a CSV whose first row is a header with a date, a description and an
+  amount (or debit and credit) column, named in English or Spanish; a plain German export is
+  also in the tests. French headers, files with title lines above the header and files with
+  no header row are refused with the headers that were found.
+- Which column is which is decided from the header row alone, so a constant `Description`
+  beside a varying `Memo` stays the description, and a file whose `Merchant Name` is filled on
+  card rows only shows the merchant name on those rows and the `Transaction Details` text on
+  the others.
+- When a file has two amount columns, the one named for the account's currency (`Billing
+  Amount`, `Amount (USD)`, a plain `Amount`) is read and the receipt says how many rows of the
+  other column differ; if the names do not tell them apart the leftmost is read.
+- An ambiguous file that is the only thing imported so far is read with the default
+  (day/month/year; `1,234` as 1234) and flagged on its receipt. Its numbers change if a later
+  file proves the other reading; the page then says which file was read again.
+- When decided files disagree (a month-first export from one bank, a day-first one from
+  another, same header row), an undecided file falls back to the default, so importing the
+  second bank can move rows of an earlier file to other months. The receipt and the notice
+  line say so; nothing picks the "closer" lender.
+- A two-digit date such as `26/01/05` is read year-first only when a row of the file is a
+  real date that way alone; otherwise the file is read by what its dates look like, is not
+  marked decided, lends its order to no other file, and its receipt says what was assumed. A
+  day/month file with two-digit years whose only telling row is dated more than a year ahead
+  (`15/01/28` in 2026) is read year-first, because that row is a real date only that way.
+- A two-digit year that would fall more than a year ahead, or before 1970, is quarantined as
+  `bad_date` instead of being read as 19xx.
+- A `Type` column signs the amounts only when its words are known (debit/credit). An unsigned
+  card statement (Amex, Apple Card, `Purchase`/`Payment` words, a `CR` suffix on credits only)
+  still loads its charges as money in; a file of five or more rows with no money-out row says
+  so on its receipt, but a statement that also holds one signed row gets no note.
+- A `Type` export whose debit rows are written both with and without a minus is read as
+  written, so its unsigned debits load as money in. The receipt says so in amber.
+- A slice of a typed export that has no debit row, imported alone, is read as written; it is
+  corrected once a file with the same header settles the rule.
+- An amount written with both parentheses and a minus sign, such as `(-5.00)`, is quarantined
+  as `bad_amount`, because exports disagree on whether it means minus five or plus five.
+  Letters next to an amount load only if they are `DR`, `CR` or a known currency code or
+  abbreviation; anything else (`4.50 OUT`, `4.50 DEB`) is quarantined.
+- A row with both its debit and its credit cell filled is netted (credit minus debit), as in
+  the first version, not quarantined.
+- A `Status` or `State` column is not read, so rows marked reverted or declined load like any
+  other row.
+- Identical rows on the same day from two different accounts (same date, description and
+  amount in two files) are merged as duplicates, because a row's identity is its day,
+  description and amount and nothing says which account a file belongs to; the receipt counts
+  them as duplicates.
 - A stray opening quote later answered by a stray closing quote exactly at a cell boundary
   cannot be told apart from a legal multi-line cell.
-- The parser keeps each row's raw text until the file ends, so peak memory during a parse
-  is about the size of the file.
+- Dates before 1900 or after 2199 and amounts above 100,000,000,000.00 are refused.
+
+Size and memory:
+
+- The page reads each file as one string (the parser can take chunks; the app does not use
+  that yet).
+- The engine keeps the parsed rows of every distinct file so it can read them again.
+  Importing the same content again adds a receipt and no second copy. Descriptions are copied
+  out of the file's text, so a decided file does not keep that text alive; an undecided file
+  keeps its scan, which holds the text. Measured in Node 22 on 100,000 rows of 40 characters:
+  53 bytes a row with 500 distinct descriptions and about 120 when every description is
+  distinct; 164 and 241 for the same files while undecided (also in the header comment of
+  `src/engine/engine.js`).
+- Importing many undecided files one call at a time is quadratic in the number of files; one
+  call with all the files is the fast way.
+
+Privacy, and how it is enforced:
+
+- A content-security policy in `index.html` stops the page from connecting to any other
+  origin. The engine's worker is outside a `<meta>` policy, and GitHub Pages cannot send the
+  header that would cover it, so the worker is held to the claim by a test instead:
+  `tests/browser.mjs` loads the demo in headless Chrome and fails on any request to another
+  origin from the page or the worker, and on any stored key other than the category
+  corrections and the display currency.
+- The strip's reason sentences come from the engine's module, so the page loads
+  `src/engine/ingest.js` on the main thread as well; the engine still runs in the worker.
+
+The page:
+
+- The `file:line` shown for a row that is in two overlapping files is the one from whichever
+  file was imported first; the checksum and every total do not depend on that.
+- The exported CSV puts a `'` before text cells that start with `= + - @` so a spreadsheet
+  will not run them as formulas; such a row no longer matches its bank original on re-import.
+- Refunds count as income. The currency selector relabels amounts; it does not convert, so a
+  yen figure is printed with the cents of the file.
+- Amounts on the page are printed to the cent. The insight sentences are worded by the engine
+  like the first version's and round from 1,000 up ("€12,816 per year" beside €12,815.52).
+- The re-read notice names the new reading for a date order or a decimal mark; after a change
+  of sign rule it names the file only.
+- A file that fails on its own on an open dashboard gets a notice and no receipt row; the same
+  file in a mixed import gets both.
+- A description that contains a right-to-left override character is shown as the browser
+  renders it, inside its own cell.
+- The transactions search matches descriptions only, not dates or amounts.
+- A long import shows "Reading N files…" and no progress bar.
 - The browser test runs in Chrome only; Safari and Firefox are untested.
+- GitHub Pages publishes `main` whatever CI says: the tests gate the pull request, not the
+  deploy.

@@ -2,8 +2,8 @@
 // Categorisation runs once per distinct description (the dictionary), then fans out to
 // rows by code, so its cost follows the number of distinct strings, not the number of rows.
 import { CATEGORIES, CATEGORY_NAMES, merchantKey } from '../categorize.js';
+import { daysFromCivil, civilFromDay, isoDay, isoMonth } from './calendar.js';
 
-const DAY_MS = 86_400_000;
 const CODE = new Map(CATEGORY_NAMES.map((name, i) => [name, i]));
 const INCOME = CODE.get('Income');
 const OTHER = CODE.get('Other');
@@ -18,37 +18,6 @@ const KEYWORD_RE = CATEGORY_NAMES.map(name => {
   return keywords.length ? new RegExp(keywords.map(escapeRe).join('|')) : null;
 });
 
-// ---- dates: the day column is days since 1970-01-01 UTC ----
-
-const pad2 = v => (v < 10 ? '0' : '') + v;
-
-/** Days since epoch → [year, month 1-12, day 1-31] (Howard Hinnant's civil_from_days). */
-export function civilFromDay(z) {
-  z += 719468;
-  const era = Math.floor(z / 146097), doe = z - era * 146097;
-  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
-  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
-  const mp = Math.floor((5 * doy + 2) / 153);
-  const d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp < 10 ? mp + 3 : mp - 9;
-  return [yoe + era * 400 + (m <= 2 ? 1 : 0), m, d];
-}
-
-/** Days since epoch → 'YYYY-MM-DD'. */
-export function isoDay(day) {
-  const [y, m, d] = civilFromDay(day);
-  return `${String(y).padStart(4, '0')}-${pad2(m)}-${pad2(d)}`;
-}
-
-/**
- * 'YYYY-MM-DD' → days since epoch (same arithmetic as toDay() in analyze.js).
- * NaN for anything that is not a real calendar date ('2026-02-30' does not roll over).
- */
-export function dayOfIso(date) {
-  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NaN;
-  const day = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) / DAY_MS;
-  return isoDay(day) === date ? day : NaN;
-}
-
 // ---- overrides ----
 
 /**
@@ -59,6 +28,15 @@ export function dayOfIso(date) {
  */
 function overrideCode(overrides, merchant) {
   return overrides && Object.hasOwn(overrides, merchant) ? categoryCode(overrides[merchant]) : -1;
+}
+
+/** The code an override to `category` sets: the category's code, or -1 for null or '', which
+ *  lift the override. Throws for a name that is not a category. */
+export function overrideTarget(category) {
+  if (category == null || category === '') return -1;
+  const code = categoryCode(category);
+  if (code === -1) throw new Error(`Unknown category "${category}".`);
+  return code;
 }
 
 /** Keep only the entries of an override map the engine will honour. */
@@ -94,6 +72,9 @@ function fanOut(batch, only = -1) {
 
 // ---- build ----
 
+// Longest description prefix handed to merchantKey (see buildBatch).
+const KEY_INPUT_MAX = 512;
+
 /**
  * ledger (+ overrides: merchant → category) → batch.
  * Equals categorize()/merchantKey() from src/categorize.js row for row:
@@ -112,7 +93,10 @@ export function buildBatch(ledger, overrides = {}) {
   const merchants = [], merchantIndex = new Map();
   for (let d = 0; d < nd; d++) {
     const description = dict[d];
-    const key = merchantKey(description);
+    // merchantKey keeps at most three words, but one of its regexes is quadratic on a long
+    // run of digits, so a hostile megabyte-long cell could hang the worker. Past KEY_INPUT_MAX
+    // characters only the head is given to it (v1 has no such cap; pinned by a test).
+    const key = merchantKey(description.length > KEY_INPUT_MAX ? description.slice(0, KEY_INPUT_MAX) : description);
     let m = merchantIndex.get(key);
     if (m === undefined) { m = merchants.length; merchants.push(key); merchantIndex.set(key, m); }
     merchantOfDesc[d] = m;
@@ -135,10 +119,10 @@ export function buildBatch(ledger, overrides = {}) {
     const d = day[i];
     if (i && d < day[i - 1]) throw new Error('buildBatch: the ledger must be sorted by day.');
     if (d < nextMonthDay) continue;
-    const [y, m] = civilFromDay(d);
-    months.push(`${String(y).padStart(4, '0')}-${pad2(m)}`);
+    const [year, month] = civilFromDay(d);
+    months.push(isoMonth(d));
     starts.push(i);
-    nextMonthDay = Date.UTC(y, m, 1) / DAY_MS;         // month is 1-based here, so this is the 1st of the next one
+    nextMonthDay = month === 12 ? daysFromCivil(year + 1, 1, 1) : daysFromCivil(year, month + 1, 1);
   }
   starts.push(n);
 
@@ -168,9 +152,7 @@ export function buildBatch(ledger, overrides = {}) {
  * Returns the same batch.
  */
 export function applyOverride(batch, merchant, category) {
-  const lift = category == null || category === '';
-  const code = lift ? -1 : categoryCode(category);
-  if (!lift && code === -1) throw new Error(`Unknown category "${category}".`);
+  const code = overrideTarget(category);
   const m = batch.merchantIndex.get(merchant);
   if (m === undefined) return batch;                    // merchant not in this ledger: nothing to rewrite
   const { merchantOfDesc } = batch;

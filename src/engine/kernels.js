@@ -6,7 +6,8 @@
 // use the same stable sort over the same group order as v1; the one case that can differ
 // is two totals equal to the cent, where v1's order may hang on float noise.
 import { CATEGORY_NAMES } from '../categorize.js';
-import { toRows, isoDay, dayOfIso, civilFromDay, categoryCode } from './batch.js';
+import { toRows, categoryCode } from './batch.js';
+import { isoDay, dayOfIso, civilFromDay } from './calendar.js';
 
 const NCAT = CATEGORY_NAMES.length;
 
@@ -116,7 +117,9 @@ export function kTopMerchants(batch, n = 8) {
   return v1ObjectOrder(order, m => merchants[m])
     .sort((a, b) => totals[b] - totals[a])
     .slice(0, n)
-    .map(m => ({ merchant: merchants[m], category: CATEGORY_NAMES[firstCat[m]], total: totals[m] / 100, count: counts[m] }));
+    .map(m => ({
+      merchant: merchants[m], category: CATEGORY_NAMES[firstCat[m]], total: totals[m] / 100, count: counts[m],
+    }));
 }
 
 /** { 'YYYY-MM-DD': spend } for days with at least one expense, oldest first. Same shape as dailySpend(). */
@@ -190,7 +193,9 @@ export function lowerBound(day, n, target) {
   return lo;
 }
 
-const EMPTY = { total: 0, sum: 0, rowsScanned: 0, rows: [] };
+// A fresh object each time: a caller may push into `rows`, and the in-process engine hands
+// results straight to the page.
+const empty = () => ({ total: 0, sum: 0, rowsScanned: 0, rows: [] });
 
 /**
  * Rows matching a query, one page at a time: { total, sum, rowsScanned, rows }.
@@ -204,39 +209,46 @@ const EMPTY = { total: 0, sum: 0, rowsScanned: 0, rows: [] };
  *  - ids reads only those rows.
  * order 'desc' is newest first (the transaction table's order), 'asc' is ledger order.
  */
-export function queryRows(batch, query = {}, { offset = 0, limit = 50, order = 'desc' } = {}) {
+export function queryRows(batch, query = {}, page = {}) {
   const { n, cents, cat, merchant, desc, day } = batch;
+  // A missing or junk page falls back to the defaults instead of silently returning no rows.
+  const offset = Number.isFinite(page?.offset) ? Math.max(0, Math.floor(page.offset)) : 0;
+  const limit = Number.isFinite(page?.limit) ? Math.max(0, Math.floor(page.limit)) : 50;
+  const order = page?.order === 'asc' ? 'asc' : 'desc';
   const q = query ?? {};
   const has = v => v !== undefined && v !== null && v !== '';
+  // Checked before anything can answer early, so a wrong sign fails on an empty ledger too.
+  let sign = 0;
+  if (has(q.sign)) {
+    if (q.sign !== 'out' && q.sign !== 'in') throw new Error(`queryRows: sign must be 'out' or 'in', got "${q.sign}".`);
+    sign = q.sign === 'out' ? -1 : 1;
+  }
 
   // 1. Row range from the partition offsets and the sorted day column.
   let lo = 0, hi = n;
   if (has(q.month)) {
     const m = batch.months.indexOf(q.month);
-    if (m === -1) return { ...EMPTY };
+    if (m === -1) return empty();
     lo = batch.monthStart[m]; hi = batch.monthStart[m + 1];
   }
   if (has(q.date)) {
     const d = dayOfIso(q.date);
-    if (Number.isNaN(d)) return { ...EMPTY };
+    if (Number.isNaN(d)) return empty();
     lo = Math.max(lo, lowerBound(day, n, d));
     hi = Math.min(hi, lowerBound(day, n, d + 1));
   }
-  if (lo >= hi) return { ...EMPTY };
+  if (lo >= hi) return empty();
 
   // 2. Predicates on codes. Anything that names a value is looked up in its dictionary first.
-  let catCode = -1, merchantCode = -1, sign = 0, descMatch = null;
+  let catCode = -1, merchantCode = -1, descMatch = null;
   if (has(q.category)) {
     catCode = categoryCode(q.category);
-    if (catCode === -1) return { ...EMPTY };
+    if (catCode === -1) return empty();
   }
-  if (has(q.merchant)) {
+  // '' is a real merchant key (rows with an empty description), so only undefined/null mean "no filter".
+  if (q.merchant !== undefined && q.merchant !== null) {
     merchantCode = batch.merchantIndex.get(q.merchant) ?? -1;
-    if (merchantCode === -1) return { ...EMPTY };
-  }
-  if (has(q.sign)) {
-    sign = q.sign === 'out' ? -1 : q.sign === 'in' ? 1 : NaN;
-    if (Number.isNaN(sign)) throw new Error(`queryRows: sign must be 'out' or 'in', got "${q.sign}".`);
+    if (merchantCode === -1) return empty();
   }
   const needle = has(q.search) ? String(q.search).trim().toLowerCase() : '';
   if (needle) {
@@ -246,7 +258,7 @@ export function queryRows(batch, query = {}, { offset = 0, limit = 50, order = '
     for (let d = 0; d < dict.length; d++) {
       if (dict[d].toLowerCase().includes(needle)) { descMatch[d] = 1; hits++; }
     }
-    if (!hits) return { ...EMPTY };              // the dictionary alone answers "no such text"
+    if (!hits) return empty();              // the dictionary alone answers "no such text"
   }
   const matches = i =>
     (catCode === -1 || cat[i] === catCode) &&
@@ -260,17 +272,17 @@ export function queryRows(batch, query = {}, { offset = 0, limit = 50, order = '
     ids = [...new Set(q.ids)].filter(i => Number.isInteger(i) && i >= lo && i < hi).sort((a, b) => a - b);
   }
   const count = ids ? ids.length : hi - lo;
-  const from = Math.max(0, offset), to = from + Math.max(0, limit);
+  const to = offset + limit;
   const asc = order === 'asc';
-  const page = [];
+  const pageIds = [];
   let total = 0, sum = 0;
   for (let k = 0; k < count; k++) {
     const p = asc ? k : count - 1 - k;
     const i = ids ? ids[p] : lo + p;
     if (!matches(i)) continue;
-    if (total >= from && total < to) page.push(i);
+    if (total >= offset && total < to) pageIds.push(i);
     total++;
     sum += cents[i];
   }
-  return { total, sum: sum / 100, rowsScanned: count, rows: toRows(batch, page) };
+  return { total, sum: sum / 100, rowsScanned: count, rows: toRows(batch, pageIds) };
 }

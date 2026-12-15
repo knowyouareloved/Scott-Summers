@@ -129,7 +129,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
  * Open a fresh tab on `url` and record everything the page (and any worker it starts) does:
  * console errors, uncaught exceptions, every network request, every worker started.
  */
-async function openPage(cdp, url, origin) {
+async function openPage(cdp, url, origin, { init } = {}) {
   // A private context per page: no localStorage (saved overrides, currency) leaks between checks.
   const { browserContextId } = await cdp.send('Target.createBrowserContext');
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId });
@@ -169,6 +169,8 @@ async function openPage(cdp, url, origin) {
 
   for (const domain of ['Runtime', 'Page', 'Network', 'Log']) await cdp.send(`${domain}.enable`, {}, sessionId);
   await cdp.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }, sessionId);
+  // `init` runs in the page before any of its scripts: the way to plant stored settings.
+  if (init) await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: init }, sessionId);
   await cdp.send('Page.navigate', { url }, sessionId);
 
   const evaluate = async expression => {
@@ -277,7 +279,7 @@ async function checkDemo(cdp, origin, query, mode, truth) {
 
     // The Spending KPI is the number the engine computes in Node for the same files.
     const spendingText = kpis.find(([name]) => name === 'Spending')?.[1];
-    const expectedText = await page.evaluate(money(truth.expenses, 0));
+    const expectedText = await page.evaluate(money(truth.expenses, 2));
     check(`${label}: Spending KPI ${spendingText} equals the engine's value in Node (${truth.expenses.toFixed(2)})`, spendingText === expectedText, `page ${spendingText}, expected ${expectedText}`);
 
     // Click the Spending KPI: the trace sheet opens with rows, and their sum reproduces it to the cent.
@@ -288,7 +290,28 @@ async function checkDemo(cdp, origin, query, mode, truth) {
     check(`${label}: clicking the Spending KPI opens the trace with rows (${trace.rows} shown · ${trace.scan} · first from ${trace.source})`,
       trace.title === 'Spending' && trace.rows > 0 && /sum\(-amount\)/.test(trace.code) && /:\d+$/.test(trace.source));
     check(`${label}: the trace's rows sum to ${exactSum}, reproducing the KPI to the cent`, trace.check.startsWith('✓') && trace.check.includes(exactSum), trace.check);
+    const headline = await page.evaluate(`document.querySelector('.trace-value').textContent`);
+    check(`${label}: the trace's headline ${headline} is printed to the cent, like the check under it`, headline === await page.evaluate(money(truth.expenses, 2)), headline);
+
+    // Close the sheet and reopen it in the same instant, before the dialog's (late) close event.
+    // That event must not cancel the new trace: its rows load, and so does the next page.
+    // (A real click focuses the button first; .click() alone does not.)
+    await page.evaluate(`(() => {
+      ${TRACE_CLOSE};
+      const b = [...document.querySelectorAll('#kpis .kpi')].find(k => k.querySelector('.kpi-label').textContent === 'Spending').querySelector('button');
+      b.focus();
+      b.click();
+    })()`);
+    await page.waitFor(TRACE_OPEN, `${label}: the reopened trace`);
+    await sleep(80); // longer than the close event takes to arrive
+    await page.evaluate(`document.querySelector('.trace-more').click()`);
+    const paged = await page.waitFor(`document.querySelectorAll('dialog.trace-sheet .trace-rows li').length === 100`, `${label}: the second page of the reopened trace`, 3000).catch(() => false);
+    const reopened = await page.evaluate(`({ rows: document.querySelectorAll('dialog.trace-sheet .trace-rows li').length, status: document.querySelector('.trace-status').textContent, open: document.querySelector('dialog.trace-sheet').open })`);
+    check(`${label}: a trace reopened in the same instant as it was closed keeps loading (${reopened.rows} rows after "Show more")`, paged && reopened.open, JSON.stringify(reopened));
     await page.evaluate(TRACE_CLOSE);
+    await sleep(60);
+    check(`${label}: closing the reopened trace hands focus back to the number that opened it`,
+      await page.evaluate(`document.activeElement?.closest('.kpi')?.querySelector('.kpi-label').textContent === 'Spending'`));
 
     // The Range is drawn from the footers; a month's trace re-reads its rows and must agree.
     const ridges = await page.evaluate(`document.querySelectorAll('#range .range-ridge').length`);
@@ -298,6 +321,7 @@ async function checkDemo(cdp, origin, query, mode, truth) {
     check(`${label}: the Range draws ${ridges} ridges from ${truth.footers} footers, and a month's footer equals its rows (${monthTrace.title})`,
       ridges === truth.footers && monthTrace.check.startsWith('✓'), monthTrace.check);
     await page.evaluate(TRACE_CLOSE);
+    await sleep(60); // the dialog's close event (which hands focus back) arrives a task later
 
     // Keyboard: each chart is one tab stop, and Enter on a focused mark opens its trace.
     const marks = await page.evaluate(`['#monthlyChart', '#donutChart', '#heatmap'].map(sel => ({
@@ -318,18 +342,26 @@ async function checkDemo(cdp, origin, query, mode, truth) {
     // Change one category: the dashboard is recomputed by the engine and matches Node.
     const o = truth.override;
     await page.evaluate(`(() => {
-      document.querySelector('#txTable').dataset.stale = '1';
       const select = document.querySelector('#txTable select');
       select.value = ${JSON.stringify(o.to)};
       select.dispatchEvent(new Event('change', { bubbles: true }));
     })()`);
-    await page.waitFor(`document.querySelector('#txTable select')?.value === ${JSON.stringify(o.to)} && document.querySelector('#donutChart path[data-cat]') && !document.querySelector('#donutChart').dataset.seen && (document.querySelector('#donutChart').dataset.seen = '1')`, `${label}: the dashboard after a category change`);
+    // Wait on something only the engine's reply changes: the donut's slice order.
+    await page.waitFor(`JSON.stringify([...document.querySelectorAll('#donutChart path[data-cat]')].map(p => p.dataset.cat)) === ${JSON.stringify(JSON.stringify(o.donut))}`, `${label}: the dashboard after a category change`, 5000).catch(() => {});
     const afterChange = await page.evaluate(`({
       donut: [...document.querySelectorAll('#donutChart path[data-cat]')].map(p => p.dataset.cat),
       saved: JSON.parse(localStorage.getItem('spendscape.overrides') ?? '{}'),
       notice: document.querySelector('#notice').hidden ? '' : document.querySelector('#notice').textContent,
       strip: Object.fromEntries([...document.querySelectorAll('#period .run-identity [data-k]')].map(b => [b.dataset.k, b.textContent])),
     })`);
+    // The privacy note says what is stored; hold the page to it.
+    const stored = await page.evaluate(`(async () => ({
+      local: Object.keys(localStorage).sort(), session: Object.keys(sessionStorage),
+      idb: indexedDB.databases ? (await indexedDB.databases()).length : 0, cookie: document.cookie,
+    }))()`);
+    check(`${label}: nothing is stored but category corrections and currency (${stored.local.join(', ')})`,
+      stored.local.every(key => ['spendscape.overrides', 'spendscape.currency'].includes(key)) && stored.session.length === 0 && stored.idb === 0 && stored.cookie === '',
+      JSON.stringify(stored));
     check(`${label}: changing "${o.description}" from ${o.from} to ${o.to} updates the dashboard like the engine in Node, and is remembered`,
       JSON.stringify(afterChange.donut) === JSON.stringify(o.donut) && afterChange.saved[o.merchant] === o.to && afterChange.notice === '' && int(afterChange.strip.loaded) === want.loaded,
       `donut ${afterChange.donut.join(',')} vs ${o.donut.join(',')} · saved ${JSON.stringify(afterChange.saved)} · notice "${afterChange.notice}"`);
@@ -342,15 +374,292 @@ async function checkDemo(cdp, origin, query, mode, truth) {
   }
 }
 
+// Choose files the way the file input does, without touching the disk.
+const chooseFiles = files => `(() => {
+  const dt = new DataTransfer();
+  for (const [name, text] of ${JSON.stringify(files)}) dt.items.add(new File([text], name, { type: 'text/csv' }));
+  const input = document.querySelector('#fileInput');
+  input.files = dt.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+})()`;
+const PAGE_STATE = `({
+  landing: !document.querySelector('#landing').hidden, dashboard: !document.querySelector('#dashboard').hidden,
+  error: document.querySelector('#error').hidden ? '' : document.querySelector('#error .msg-text').textContent,
+  notice: document.querySelector('#notice').hidden ? '' : document.querySelector('#notice .msg-text').textContent,
+  receipt: document.querySelector('#landingRun').hidden ? '' : document.querySelector('#landingRun').textContent,
+  quarantined: document.querySelectorAll('#landingRun .run-qtable tbody tr').length,
+  loaded: document.querySelector('#period .run-identity [data-k="loaded"]')?.textContent ?? '',
+  donut: document.querySelector('#donutChart .donut-total')?.textContent ?? '',
+})`;
+
+/** Files that load nothing, a failed file's name reused by a good one, a fast trace reopen, the export. */
+async function checkEdgeCases(cdp, origin) {
+  const label = 'edge cases';
+  const page = await openPage(cdp, `${origin}${PREFIX}`, origin);
+  const HEADER = 'Date,Description,Amount\n';
+  try {
+    await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden && typeof document.querySelector('#fileInput').onchange !== 'undefined'`, `${label}: the landing page`);
+    await sleep(150); // the module script wires the file input after the first paint
+
+    // A header and nothing else: no dashboard of invented numbers, a message on the landing page.
+    await page.evaluate(chooseFiles([['header_only.csv', HEADER]]));
+    await page.waitFor(`!document.querySelector('#error').hidden`, `${label}: a message for the header-only file`);
+    const headerOnly = await page.evaluate(PAGE_STATE);
+    check(`${label}: a header-only file stays on the landing page and says so ("${headerOnly.error}")`,
+      headerOnly.landing && !headerOnly.dashboard && /No rows could be loaded from header_only\.csv/.test(headerOnly.error) && headerOnly.receipt === '' && headerOnly.donut === '', JSON.stringify(headerOnly));
+
+    // Every row quarantined: still no dashboard, and the rows are shown with their reasons.
+    await page.evaluate(chooseFiles([['all_bad.csv', `${HEADER}2026-02-31,X,-5\n2026-13-01,Y,-6\n`]]));
+    await page.waitFor(`!document.querySelector('#landingRun').hidden`, `${label}: the receipt for the all-quarantined file`);
+    const allBad = await page.evaluate(PAGE_STATE);
+    check(`${label}: a file whose rows were all quarantined shows them on the landing page (${allBad.quarantined} rows listed)`,
+      allBad.landing && !allBad.dashboard && /all 2 rows/.test(allBad.error) && allBad.quarantined === 2 && /2026-02-31,X,-5/.test(allBad.receipt), JSON.stringify(allBad));
+
+    // A good file and a bad one: the dashboard opens and names the file that failed. The earlier
+    // files that loaded nothing are not part of this ledger.
+    const good = `${HEADER}2026-03-01,"=HYPERLINK(""http://x"")",-12.5\n2026-03-02,+PLUS SHOP,-3\n2026-03-05,SALARY ACME,2650\n2026-03-06,LIDL,-20.1\n`;
+    await page.evaluate(chooseFiles([['good.csv', good], ['unmappable.csv', 'foo,bar,baz\n1,2,3\n']]));
+    await page.waitFor(`!document.querySelector('#dashboard').hidden && document.querySelectorAll('#txTable tr').length > 1`, `${label}: the dashboard`);
+    const mixed = await page.evaluate(PAGE_STATE);
+    const files = await page.evaluate(`[...document.querySelectorAll('#period .run-file-name')].map(n => n.textContent)`);
+    check(`${label}: a failed file is named in the notice, the rest loads (${mixed.loaded} rows from ${files.join(', ')})`,
+      mixed.dashboard && !mixed.landing && mixed.error === '' && /^unmappable\.csv was not imported/.test(mixed.notice) && int(mixed.loaded) === 4 && files.join() === 'good.csv,unmappable.csv', JSON.stringify({ mixed, files }));
+
+    // A valid file that happens to share the failed file's name is not reported as failed.
+    await page.evaluate(chooseFiles([['unmappable.csv', `${HEADER}2026-03-07,MERCADONA,-42.10\n`]]));
+    await page.waitFor(`document.querySelector('#period .run-identity [data-k="loaded"]')?.textContent === '5'`, `${label}: the fifth row`);
+    const reused = await page.evaluate(PAGE_STATE);
+    check(`${label}: a good file named like an earlier failed one loads without a "was not imported" notice`, reused.notice === '' && int(reused.loaded) === 5, JSON.stringify(reused));
+
+    // Export: every row, formula-looking text neutralised, amounts with two decimals.
+    await page.evaluate(`(() => {
+      window.__csv = null;
+      URL.createObjectURL = blob => { blob.text().then(t => { window.__csv = t; }); return 'blob:captured'; };
+      URL.revokeObjectURL = () => {};
+      HTMLAnchorElement.prototype.click = function () {};   // no real download in the test browser
+      document.querySelector('#exportBtn').click();
+    })()`);
+    const csv = await page.waitFor(`window.__csv`, `${label}: the exported CSV`);
+    const lines = csv.split('\n');
+    check(`${label}: the export has every row, guards formulas and writes two decimals`,
+      lines.length === 6 && lines[1] === `2026-03-01,"'=HYPERLINK(""http://x"")",Hyperlink Http,Other,-12.50` && lines[2].startsWith(`2026-03-02,'+PLUS SHOP,`)
+        && lines.slice(1).every(l => /,-?\d+\.\d\d$/.test(l)), csv);
+
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
+/** An import that changes how an earlier file is read, and the same file imported twice. */
+async function checkReimports(cdp, origin) {
+  const label = 're-imports';
+  const page = await openPage(cdp, `${origin}${PREFIX}`, origin);
+  const HEADER = 'Date,Description,Amount';
+  const p2 = n => String(n).padStart(2, '0');
+  // Dates that never pass the 12th: read day-first until another file shows the bank writes month-first.
+  const early = [HEADER, ...[3, 5, 9].map(d => `02/${p2(d)}/2026,CAFE ${d},-${d}.00`), '02/11/2026,BROKEN,abc'].join('\n');
+  const january = [HEADER, ...Array.from({ length: 28 }, (_, i) => `01/${p2(i + 1)}/2026,SHOP ${i},-${i + 1}.00`)].join('\n');
+  const state = `({
+    ...${PAGE_STATE},
+    tone: document.querySelector('#notice').classList.contains('is-info') ? 'info' : 'error',
+    heading: document.querySelector('#period .run-quarantine .run-warn')?.textContent ?? '',
+    identity: document.querySelector('#period .run-identity [data-k="quarantined"]')?.textContent ?? '',
+    listed: document.querySelectorAll('#period .run-qtable tbody tr').length,
+  })`;
+  const loadedIs = n => `document.querySelector('#period .run-identity [data-k="loaded"]')?.textContent === '${n}'`;
+  try {
+    await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden`, `${label}: the landing page`);
+    await sleep(150); // the module script wires the file input after the first paint
+
+    await page.evaluate(chooseFiles([['early-feb.csv', early]]));
+    await page.waitFor(`!document.querySelector('#dashboard').hidden && ${loadedIs(3)}`, `${label}: the first file`);
+    const alone = await page.evaluate(state);
+    await page.evaluate(chooseFiles([['january.csv', january]]));
+    await page.waitFor(loadedIs(31), `${label}: the second file`);
+    const settled = await page.evaluate(state);
+    check(`${label}: an import that changes how an earlier file is read says so, and not as an error ("${settled.notice}")`,
+      alone.notice === '' && settled.tone === 'info'
+        && settled.notice === 'early-feb.csv was read again as month/day/year after this import; totals changed.',
+      JSON.stringify({ alone: alone.notice, settled }));
+
+    // The same file again: its bad row is counted a second time on the identity line and listed once.
+    await page.evaluate(`document.querySelector('#period summary')?.click()`);
+    const once = await page.evaluate(state);
+    await page.evaluate(chooseFiles([['early-feb.csv', early]]));
+    await page.waitFor(`document.querySelector('#period .run-identity [data-k="quarantined"]')?.textContent === '2'`,
+      `${label}: the re-import`);
+    const twice = await page.evaluate(state);
+    check(`${label}: after a re-import the heading gives both quarantine counts ("${twice.heading}")`,
+      once.heading === '1 quarantined row' && twice.listed === 1 && int(twice.loaded) === 31
+        && twice.heading === '1 distinct quarantined row (2 counted across re-imports)',
+      JSON.stringify({ once: once.heading, twice }));
+
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
+const digits = text => String(text).replace(/\D/g, '');
+const DASHBOARD_READY = `!document.querySelector('#dashboard').hidden && document.querySelectorAll('#txTable tr').length > 1`;
+// The calendar's cells and box, in CSS pixels as laid out.
+const HEAT_STATE = `(() => {
+  const box = document.querySelector('#heatmap'), svg = box.querySelector('svg');
+  const cells = [...svg.querySelectorAll('rect.heat')].map(r => r.getBoundingClientRect());
+  const round = v => Math.round(v * 10) / 10;
+  return {
+    cells: cells.length, sizes: [...new Set(cells.flatMap(c => [round(c.width), round(c.height)]))],
+    width: round(svg.getBoundingClientRect().width), height: round(svg.getBoundingClientRect().height),
+    boxWidth: box.clientWidth, scrollWidth: box.scrollWidth, scrollLeft: Math.round(box.scrollLeft),
+    pageOverflow: document.documentElement.scrollWidth - innerWidth,
+  };
+})()`;
+
+/** The "Daily rhythm" calendar keeps one cell size for a month, a year and ten years of data. */
+async function checkHeatmap(cdp, origin) {
+  const label = 'calendar';
+  const page = await openPage(cdp, `${origin}${PREFIX}`, origin);
+  const HEADER = 'Date,Description,Amount';
+  const p2 = n => String(n).padStart(2, '0');
+  const month = [HEADER, ...Array.from({ length: 28 }, (_, i) => `2026-02-${p2(i + 1)},SHOP ${i % 5},-${i + 1}.25`)].join('\n');
+  const decade = [HEADER];
+  for (let y = 2016; y <= 2025; y++) {
+    for (let m = 1; m <= 12; m++) for (const d of [3, 14, 27]) decade.push(`${y}-${p2(m)}-${p2(d)},SHOP ${m},-${d}.50`);
+  }
+  try {
+    await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden`, `${label}: the landing page`);
+    await sleep(150); // the module script wires the file input after the first paint
+
+    await page.evaluate(chooseFiles([['february.csv', month]]));
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#heatmap rect.heat').length === 28`, `${label}: one month`);
+    const one = await page.evaluate(HEAT_STATE);
+    check(`${label}: one month of data is drawn with 14px cells, ${one.width}×${one.height}px, not stretched to the card (${one.boxWidth}px)`,
+      one.sizes.join() === '14' && one.height === 142 && one.width < 200 && one.scrollWidth <= one.boxWidth, JSON.stringify(one));
+
+    await page.evaluate(`document.querySelector('#resetBtn').click()`);
+    await page.waitFor(`!document.querySelector('#landing').hidden`, `${label}: the landing page again`);
+    await page.evaluate(chooseFiles([['ten-years.csv', decade.join('\n')]]));
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#heatmap rect.heat').length > 3600`, `${label}: ten years`);
+    const ten = await page.evaluate(HEAT_STATE);
+    check(`${label}: ten years keep the same 14px cells (${ten.cells} days, ${ten.width}px wide) and scroll inside the card, newest days first`,
+      ten.sizes.join() === '14' && ten.height === 142 && ten.width > 8000 && ten.scrollWidth > ten.boxWidth
+        && ten.scrollLeft >= ten.scrollWidth - ten.boxWidth - 1 && ten.pageOverflow <= 0, JSON.stringify(ten));
+
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
+/** Amounts keep their cents, the KPI figures add up as displayed, a correction can be undone. */
+async function checkCents(cdp, origin) {
+  const label = 'cents';
+  const page = await openPage(cdp, `${origin}${PREFIX}`, origin);
+  const file = 'Date,Description,Amount\n2026-03-02,SALARY ACME,"1234.56"\n2026-03-03,LAPTOP SHOP,-1234.56\n2026-03-04,KIOSK,-3.50\n';
+  const state = `({
+    kpis: Object.fromEntries([...document.querySelectorAll('#kpis .kpi')].map(k => [k.querySelector('.kpi-label').textContent, k.querySelector('.kpi-value').textContent.trim()])),
+    amounts: [...document.querySelectorAll('#txTable td.num')].map(td => td.textContent),
+    merchants: [...document.querySelectorAll('#merchants .barlist-value')].map(n => n.textContent),
+    donut: document.querySelector('#donutChart .donut-total')?.textContent ?? '',
+    categories: [...document.querySelectorAll('#txTable select')].map(s => s.value),
+    undo: [...document.querySelectorAll('#txTable select')].map(s => [...s.options].some(o => o.value === '')),
+    saved: localStorage.getItem('spendscape.overrides'),
+  })`;
+  try {
+    await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden`, `${label}: the landing page`);
+    await sleep(150); // the module script wires the file input after the first paint
+    await page.evaluate(chooseFiles([['three-days.csv', file]]));
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#txTable td.num').length === 3`, `${label}: the dashboard`);
+    const shown = await page.evaluate(state);
+    check(`${label}: rows of 1,234.56 and 3.50 are shown to the cent in the table and the merchant list (${shown.amounts.join(' ')})`,
+      shown.amounts.map(digits).join() === '350,123456,123456' && shown.merchants.map(digits).join() === '123456,350', JSON.stringify(shown));
+    const { Income: income, Spending: spending, 'Net saved': net } = shown.kpis;
+    check(`${label}: the KPI figures add up as displayed (${income} − ${spending} = ${net}), and the donut's total is the Spending figure`,
+      digits(income) === '123456' && digits(spending) === '123806' && Number(digits(income)) - Number(digits(spending)) === -Number(digits(net))
+        && shown.donut === spending, JSON.stringify(shown));
+
+    // Correct a category, then take the correction back with the option that appears for it.
+    const change = value => `(() => {
+      const select = document.querySelector('#txTable select');
+      select.value = ${JSON.stringify(value)};
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`;
+    await page.evaluate(change('Travel'));
+    await page.waitFor(`document.querySelector('#txTable select').value === 'Travel' && [...document.querySelector('#txTable select').options].some(o => o.value === '')`, `${label}: the corrected category`);
+    const corrected = await page.evaluate(state);
+    await page.evaluate(change(''));
+    await page.waitFor(`document.querySelector('#txTable select').value === ${JSON.stringify(shown.categories[0])}`, `${label}: the automatic category again`);
+    const undone = await page.evaluate(state);
+    check(`${label}: a category correction can be taken back ("${shown.categories[0]}" → "Travel" → "${undone.categories[0]}"), and is forgotten in storage`,
+      shown.undo.every(has => !has) && corrected.undo[0] && JSON.parse(corrected.saved).kiosk === 'Travel'
+        && undone.categories.join() === shown.categories.join() && undone.undo.every(has => !has) && undone.saved === '{}',
+      JSON.stringify({ shown: shown.categories, corrected, undone }));
+
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
+/** Stored settings that are damaged or foreign are ignored: the demo opens and corrections still work. */
+async function checkStoredSettings(cdp, origin) {
+  const label = 'stored settings';
+  const init = `localStorage.setItem('spendscape.currency', '"usd"'); localStorage.setItem('spendscape.overrides', '"oops"');`;
+  const page = await openPage(cdp, `${origin}${PREFIX}?demo`, origin, { init: `if (!sessionStorage.planted) { sessionStorage.planted = '1'; ${init} }` });
+  try {
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#kpis .kpi-value').length >= 4`, `${label}: the dashboard`);
+    const opened = await page.evaluate(`({
+      currency: document.querySelector('#currency').value,
+      spending: [...document.querySelectorAll('#kpis .kpi')].find(k => k.querySelector('.kpi-label').textContent === 'Spending').querySelector('.kpi-value').textContent.trim(),
+      error: document.querySelector('#error').hidden ? '' : document.querySelector('#error').textContent,
+    })`);
+    const expected = await page.evaluate(money(25365.5, 2));
+    check(`${label}: a stored currency the selector does not offer ("usd") falls back to EUR and the demo opens (Spending ${opened.spending})`,
+      opened.currency === 'EUR' && opened.spending === expected && opened.error === '', JSON.stringify(opened));
+
+    await page.evaluate(`(() => {
+      const select = document.querySelector('#txTable select');
+      select.value = select.value === 'Travel' ? 'Other' : 'Travel';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await page.waitFor(`[...document.querySelector('#txTable select').options].some(o => o.value === '')`, `${label}: the corrected category`);
+    const saved = await page.evaluate(`localStorage.getItem('spendscape.overrides')`);
+    const map = JSON.parse(saved);
+    check(`${label}: stored overrides that are not a map ("oops") are replaced by the first correction (${saved})`,
+      map !== null && typeof map === 'object' && Object.keys(map).length === 1, saved);
+    // The session marker only kept the planted values from being planted twice; it is not the app's.
+    await page.evaluate(`sessionStorage.removeItem('planted')`);
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkUnitTests(cdp, origin) {
   const label = 'tests/index.html';
   const page = await openPage(cdp, `${origin}${PREFIX}tests/index.html`, origin);
   try {
+    // The page sets a ✓ or ✗ title when it is done, and a ✗ one as soon as a suite cannot be
+    // imported or no test ran, so a broken run is reported at once instead of after the timeout.
     const title = await page.waitFor(`/^[✓✗]/.test(document.title) && document.title`, 'the in-browser test run to finish', 60_000);
-    const tail = await page.evaluate(`document.getElementById('out').textContent.trim().split('\\n').pop()`);
+    const report = await page.evaluate(`document.getElementById('out').textContent`);
+    const lines = report.trim().split('\n');
+    const tail = lines.at(-1);
+    const ran = Number(/^(\d+)\/(\d+) passed$/.exec(tail)?.[2] ?? 0);
     // Each failure with the message printed under it.
-    const failed = await page.evaluate(`document.getElementById('out').textContent.split('\\n').flatMap((l, i, all) => l.startsWith('✗') ? [l + ' ' + (all[i + 1] ?? '').trim()] : []).join('\\n    ')`);
-    check(`${label}: all tests pass in the browser (${tail})`, title === '✓ all passed', failed || title);
+    const failed = lines.flatMap((l, i) => (l.startsWith('✗') ? [`${l} ${(lines[i + 1] ?? '').trim()}`] : [])).join('\n    ');
+    check(`${label}: all tests pass in the browser (${tail})`, title === '✓ all passed' && ran > 0, failed || title);
     checkClean(label, page);
   } catch (err) {
     check(`${label}: ${err.message}`, false);
@@ -385,6 +694,11 @@ try {
     ['rowsRead', 'loaded', 'duplicates', 'quarantined'].every(k => truth.totals[k] === truth.expected[k]));
   await checkDemo(cdp, origin, 'demo', 'worker', truth);
   await checkDemo(cdp, origin, 'demo&engine=sync', 'in-process', truth);
+  await checkEdgeCases(cdp, origin);
+  await checkReimports(cdp, origin);
+  await checkHeatmap(cdp, origin);
+  await checkCents(cdp, origin);
+  await checkStoredSettings(cdp, origin);
   await checkUnitTests(cdp, origin);
 } catch (err) {
   crashed = err;

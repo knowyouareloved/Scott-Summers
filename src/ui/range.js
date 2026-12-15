@@ -22,6 +22,7 @@ function htmlEl(tag, className, text) {
 }
 
 const r1 = v => Math.round(v * 10) / 10;
+const defaultCount = n => Number(n).toLocaleString();
 const byMonth = (a, b) => (a.month < b.month ? -1 : a.month > b.month ? 1 : 0);
 
 /** Calendar length of a 'YYYY-MM' month, so February's ridge ends on the 28th, not the 31st. */
@@ -105,7 +106,7 @@ const ordinal = n => {
 };
 
 /** The facts one footer can state about its month, as the tooltip, readout and aria-label say them. */
-export function ridgeFacts(footer, { fmt = String, labelFor = m => m, fmtCount = n => Number(n).toLocaleString() } = {}) {
+export function ridgeFacts(footer, { fmt = String, labelFor = m => m, fmtCount = defaultCount } = {}) {
   const year = String(footer.month).slice(0, 4);
   const name = labelFor(footer.month);
   const title = String(name).includes(year) ? name : `${name} ${year}`;
@@ -119,29 +120,55 @@ export function ridgeFacts(footer, { fmt = String, labelFor = m => m, fmtCount =
     `${fmt(footer.spend ?? 0)} spent`,
     peak < 0 ? 'no spending' : `biggest day the ${ordinal(peak + 1)}, ${fmt(daily[peak])}`,
   ];
-  return { title, peakDay: peak < 0 ? null : peak + 1, peakValue: peak < 0 ? 0 : daily[peak], text: parts.join(' · ') };
+  return {
+    title,
+    peakDay: peak < 0 ? null : peak + 1,
+    peakValue: peak < 0 ? 0 : daily[peak],
+    text: parts.join(' · '),
+  };
 }
 
 /** The claim under the chart. It is true by construction: this module is only handed footers. */
 export const rangeCaption = n => `drawn from ${n} monthly ${n === 1 ? 'footer' : 'footers'} · 0 rows read`;
 
-/** Which ridges get a permanently visible month label: as many as fit `minGap` px apart, always including the front one. */
+/**
+ * Every how-many-th ridge gets a permanently visible month label: as many as fit `minGap` px
+ * apart. The caller counts from the front ridge, so that one is always labelled.
+ */
 export function labelStep(pitch, minGap = 14) {
   return pitch <= 0 ? 1 : Math.max(1, Math.ceil(minGap / pitch));
 }
 
 /**
- * rangeChart({ footers, fmt, labelFor, onSelect }) → <figure class="range">
+ * The short label beside a ridge: "Dec", or "Dec ’25" once more than 12 months are shown,
+ * because then the same month name stands for several years. `shortLabelFor` gives the
+ * month's abbreviation.
+ */
+export function rangeLabel(month, { shortLabelFor = m => m, count = 1 } = {}) {
+  const short = shortLabelFor(month);
+  return count > 12 ? `${short} ’${month.slice(2, 4)}` : short;
+}
+
+/** Where an arrow key moves the one tab stop of the month list: older is up/left, newer is down/right. */
+export function rangeMove(i, key, n) {
+  const to = { ArrowUp: i - 1, ArrowLeft: i - 1, ArrowDown: i + 1, ArrowRight: i + 1, Home: 0, End: n - 1 }[key];
+  return to == null || to < 0 || to >= n ? null : to;
+}
+
+/**
+ * rangeChart({ footers, fmt, labelFor, shortLabelFor, onSelect }) → <figure class="range">
+ * `labelFor` names a month in full (tooltips), `shortLabelFor` beside its ridge.
  * `height` (px, default 140) is the height of the plot itself; the figure adds a day axis
  * and one caption line below it.
  */
-export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect, height = 140 } = {}) {
+export function rangeChart(options) {
+  const { footers, fmt = String, labelFor = m => m, shortLabelFor = labelFor, onSelect, height = 140 } = options;
   const W = 720;
   const geo = ridgePaths(footers, { width: W, height });
   const n = geo.ridges.length;
   const byKey = new Map((footers ?? []).map(f => [f.month, f]));
 
-  const figure = htmlEl('figure', 'range');
+  const figure = htmlEl('figure', n > 12 ? 'range has-years' : 'range');
   const caption = htmlEl('p', 'range-caption', rangeCaption(n));
   if (!n) {
     figure.append(htmlEl('p', 'range-empty', 'No months to draw yet.'), caption);
@@ -154,7 +181,8 @@ export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect,
   // SVG: decoration for assistive tech (the buttons carry the meaning), stretched to the
   // plot box; strokes keep their width because of vector-effect in the stylesheet.
   const svg = svgEl('svg', {
-    viewBox: `0 0 ${W} ${height}`, preserveAspectRatio: 'none', class: 'range-svg', 'aria-hidden': 'true', focusable: 'false',
+    viewBox: `0 0 ${W} ${height}`, preserveAspectRatio: 'none', class: 'range-svg',
+    'aria-hidden': 'true', focusable: 'false',
   });
 
   const months = htmlEl('ol', 'range-months');
@@ -172,7 +200,10 @@ export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect,
 
   geo.ridges.forEach((ridge, i) => {
     const facts = ridgeFacts(byKey.get(ridge.month), { fmt, labelFor });
-    const g = svgEl('g', { class: 'range-ridge', 'data-month': ridge.month, 'data-tip': facts.text, style: `--t:${ridge.depth.toFixed(3)};--haze:${Math.round(10 + 62 * ridge.depth)}%` }, [
+    // --t (0 back … 1 front) and --haze drive the stroke opacity and the fill in the stylesheet.
+    const depthStyle = `--t:${ridge.depth.toFixed(3)};--haze:${Math.round(10 + 62 * ridge.depth)}%`;
+    const attrs = { class: 'range-ridge', 'data-month': ridge.month, 'data-tip': facts.text, style: depthStyle };
+    const g = svgEl('g', attrs, [
       svgEl('path', { d: ridge.mask, class: 'range-mask' }),
       svgEl('path', { d: ridge.mask, class: 'range-fill' }),
       svgEl('path', { d: ridge.line, class: 'range-line' }),
@@ -185,11 +216,10 @@ export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect,
 
     const li = htmlEl('li', 'range-month');
     li.style.top = `${(ridge.baseline / height) * 100}%`;
-    const short = String(labelFor(ridge.month)).slice(0, 3);
-    // With more than a year on screen, January (and the very first ridge) show the year instead.
-    const showYear = n > 12 && (i === 0 || ridge.month.endsWith('-01'));
-    const b = htmlEl('button', 'range-label', showYear ? ridge.month.slice(0, 4) : short);
+    const b = htmlEl('button', 'range-label', rangeLabel(ridge.month, { shortLabelFor, count: n }));
     b.type = 'button';
+    // One tab stop for the whole list (the newest month, at the front); arrow keys move it.
+    b.tabIndex = i === n - 1 ? 0 : -1;
     if ((n - 1 - i) % step !== 0) b.classList.add('is-quiet');   // still focusable, shown on hover/focus
     b.dataset.month = ridge.month;
     b.dataset.tip = facts.text;
@@ -199,6 +229,14 @@ export function rangeChart({ footers, fmt = String, labelFor = m => m, onSelect,
     b.addEventListener('pointerenter', () => setActive(i));
     b.addEventListener('pointerleave', () => { if (document.activeElement !== b) setActive(null); });
     b.addEventListener('click', () => select(ridge.month));
+    b.addEventListener('keydown', e => {
+      const to = rangeMove(i, e.key, n);           // Enter and Space stay the button's own click
+      if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') e.preventDefault();
+      if (to == null || to === i) return;
+      b.tabIndex = -1;
+      buttons[to].tabIndex = 0;
+      buttons[to].focus();
+    });
     li.append(b);
     months.append(li);
     buttons.push(b);

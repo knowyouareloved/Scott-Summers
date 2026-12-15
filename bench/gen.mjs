@@ -36,7 +36,7 @@ const END_DAY = Date.UTC(2026, 8, 30);   // every generated statement ends on 20
 
 /** Fill in the defaults so callers (and BENCH.md) can print exactly what was generated. */
 export function generatorParams({ rows = 100_000, years = 10, seed = 42, refShare = 0.2, dirtyShare = 0 } = {}) {
-  // One "household" makes roughly 2,200 rows a year; a bigger table is more households
+  // One generated "household" writes about 2,200 rows a year (a busy shared account); a bigger table is more households
   // sharing one statement, which is what keeps rent, salary and subscriptions realistic.
   const households = Math.max(1, Math.round(rows / (years * 2200)));
   return { rows, years, seed, refShare, dirtyShare, households, to: '2026-09-30' };

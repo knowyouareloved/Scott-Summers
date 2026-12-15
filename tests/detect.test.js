@@ -1,12 +1,12 @@
 // Detection kernels vs. their oracle: the v1 functions in src/analyze.js run on row objects.
 // Every comparison is JSON equality (entries, order, rounded numbers, strings), with only
-// the kernels' extra lineage fields (`id` on anomalies, `ids` on recurring) set aside.
+// the kernels' extra lineage fields (`id`, `file` and `line` on anomalies, `ids` on recurring) set aside.
 import { test, eq, ok } from './harness.js';
 import { loadTransactions } from '../src/csv.js';
 import { categorizeAll, merchantKey, CATEGORY_NAMES } from '../src/categorize.js';
 import { summarize, monthlyByCategory, detectRecurring, detectAnomalies, buildInsights } from '../src/analyze.js';
 import { generateSampleCSV } from '../src/sample.js';
-import { kDetectRecurring, kDetectAnomalies, kBuildInsights } from '../src/engine/detect.js';
+import { kDetectRecurring, kDetectAnomalies, kBuildInsights, completeMonths } from '../src/engine/detect.js';
 import { buildBatch, toRows, applyOverride } from '../src/engine/batch.js';
 import { kSummarize, kMonthlyByCategory } from '../src/engine/kernels.js';
 import { ledgerFromRows, sampleLedger, scaledLedger, OVERRIDE_SETS } from './fixtures.js';
@@ -27,6 +27,8 @@ function batchOf(rows, { sort = true } = {}) {
   const batch = {
     n, day: new Int32Array(n), cents: new Float64Array(n), desc: new Uint32Array(n), dict: [],
     merchant: new Uint32Array(n), merchants: [], cat: new Uint8Array(n), months: [], monthStart: null,
+    // lineage, as buildBatch carries it: one source file, rows on the lines after its header
+    src: new Uint32Array(n), line: Uint32Array.from({ length: n }, (_, i) => i + 2), fileNames: ['batch.csv'],
   };
   const descCode = new Map(), merchantCode = new Map(), starts = [];
   const code = (map, list, s) => {
@@ -57,8 +59,8 @@ const rowsOf = b => Array.from({ length: b.n }, (_, i) => ({
 const mk = (date, description, amount, category = 'Other') => ({ date, description, amount, merchant: merchantKey(description), category });
 const sample = (opts, overrides = {}) => batchOf(categorizeAll(loadTransactions(generateSampleCSV(opts)), overrides));
 
-// The kernels' output minus the fields v1 does not have (v1's spread of a toRows() row
-// would also carry file and line, which the kernels leave to the trace sheet).
+// The kernels' output minus the lineage fields v1 does not have: `id`/`ids` (row indices)
+// and, on anomalies, the `file` and `line` the row was loaded from.
 const bare = entries => entries.map(({ id, ids, file, line, ...rest }) => rest);
 
 /** eq() for long lists: on a mismatch, name the first entry that differs instead of printing both lists. */
@@ -84,7 +86,8 @@ function checkParity(batch, label, { recurringOpts, anomalyOpts } = {}) {
   return { rows, recurring, anomalies, insights };
 }
 
-/** `ids` / `id` must point at the rows the entry was computed from. */
+/** `ids` / `id` must point at the rows the entry was computed from, and an anomaly's
+ *  `file` and `line` must be that row's own. */
 function checkLineage(batch, rows, recurring, anomalies, label) {
   for (const r of recurring) {
     const expected = rows.flatMap((t, i) => (t.merchant === r.merchant && t.amount < 0 ? [i] : []));
@@ -93,8 +96,9 @@ function checkLineage(batch, rows, recurring, anomalies, label) {
     eq(rows[r.ids.at(-1)].date, r.lastDate, `${label}: last charge of ${r.merchant}`);
   }
   for (const a of anomalies) {
-    const { id, score, typical, multiple, ...row } = a;
+    const { id, file, line, score, typical, multiple, ...row } = a;
     eq(row, rows[id], `${label}: anomaly row ${id}`);
+    eq([file, line], [batch.fileNames[batch.src[id]], batch.line[id]], `${label}: anomaly lineage ${id}`);
   }
 }
 
@@ -255,7 +259,7 @@ test('kDetectRecurring ignores irregular merchants', () => {
 test('kDetectAnomalies flags a large outlier and names its row', () => {
   const batch = batchOf([12, 15, 9, 14, 11, 13, 10, 148].map((a, i) => mk(`2026-01-${String(i + 1).padStart(2, '0')}`, 'Glovo', -a, 'Dining')));
   const found = kDetectAnomalies(batch);
-  eq(found, [{ date: '2026-01-08', description: 'Glovo', amount: -148, merchant: 'glovo', category: 'Dining', id: 7, score: 45.7, typical: 12.5, multiple: 11.8 }]);
+  eq(found, [{ date: '2026-01-08', description: 'Glovo', amount: -148, merchant: 'glovo', category: 'Dining', id: 7, file: 'batch.csv', line: 9, score: 45.7, typical: 12.5, multiple: 11.8 }]);
   checkParity(batch, 'glovo');
 });
 
@@ -569,4 +573,40 @@ test('on buildBatch output: parity holds after applyOverride, on a scaled ledger
   const empty = buildBatch(ledgerFromRows([]));
   eq([kDetectRecurring(empty), kDetectAnomalies(empty)], [[], []]);
   checkEngineParity(empty, 'empty');
+});
+
+// ---- found by review ----
+test('completeMonths drops a trailing partial month so the mover insight compares like with like', () => {
+  const rows = [];
+  for (let m = 1; m <= 9; m++) {
+    const mm = String(m).padStart(2, '0');
+    rows.push({ date: `2026-${mm}-03`, description: 'RENT LANDLORD', amount: -950 });
+    rows.push({ date: `2026-${mm}-28`, description: 'MERCADONA MADRID', amount: m === 9 ? -400 : -200 });
+    rows.push({ date: `2026-${mm}-${m === 2 ? 28 : 30}`, description: 'NOMINA ACME', amount: 2650 });
+  }
+  const full = buildBatch(ledgerFromRows(rows));
+  const monthlyFull = kMonthlyByCategory(full);
+  eq(completeMonths(full, monthlyFull), monthlyFull, 'a ledger that ends at a month end is left alone;');
+
+  // the same account exported on 2 October: one coffee, no rent yet
+  const partial = buildBatch(ledgerFromRows([...rows, { date: '2026-10-02', description: 'STARBUCKS', amount: -4 }]));
+  const monthly = kMonthlyByCategory(partial);
+  const trimmed = completeMonths(partial, monthly);
+  eq(trimmed.months.at(-1), '2026-09');
+  eq(Object.values(trimmed.series).every(v => v.length === trimmed.months.length), true);
+  const text = m => kBuildInsights(partial, { recurring: [], anomalies: [], monthly: m }).map(i => i.text).join(' | ');
+  ok(/Housing fell 100% in October/.test(text(monthly)), `untrimmed: ${text(monthly)}`);
+  ok(!/October/.test(text(trimmed)) && /Groceries rose/.test(text(trimmed)), `trimmed: ${text(trimmed)}`);
+  eq(completeMonths(buildBatch(ledgerFromRows([])), { months: [], series: {} }), { months: [], series: {} });
+});
+
+test('completeMonths: a month is complete when the last row falls in its final three days, in any month length', () => {
+  const lastMonthKept = last => {
+    const rows = [{ date: `${last.slice(0, 4)}-01-15`, description: 'RENT', amount: -950 }, { date: last, description: 'COFFEE', amount: -4 }];
+    const batch = buildBatch(ledgerFromRows(rows));
+    return completeMonths(batch, kMonthlyByCategory(batch)).months.at(-1) === last.slice(0, 7);
+  };
+  // 31 days: the 29th is in, the 28th is out; 30 days: 28th / 27th; February: 26th / 25th, 27th / 26th in a leap year
+  eq(['2026-03-29', '2026-03-28', '2026-04-28', '2026-04-27', '2026-02-26', '2026-02-25', '2024-02-27', '2024-02-26']
+    .map(lastMonthKept), [true, false, true, false, true, false, true, false]);
 });

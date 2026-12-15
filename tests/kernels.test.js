@@ -4,7 +4,8 @@
 import { test, eq, ok, close, throws } from './harness.js';
 import { categorizeAll, merchantKey, CATEGORY_NAMES } from '../src/categorize.js';
 import { summarize, monthlyByCategory, byCategory, topMerchants, dailySpend } from '../src/analyze.js';
-import { buildBatch, toRows, applyOverride, applyOverrides, cleanOverrides, columnBytes, isoDay, dayOfIso } from '../src/engine/batch.js';
+import { buildBatch, toRows, applyOverride, applyOverrides, cleanOverrides, columnBytes } from '../src/engine/batch.js';
+import { isoDay, dayOfIso } from '../src/engine/calendar.js';
 import {
   kSummarize, kMonthlyByCategory, kByCategory, kTopMerchants, kDailySpend, kUsedCategories,
   buildFooters, queryRows, lowerBound, v1ObjectOrder,
@@ -435,5 +436,42 @@ test('lowerBound finds the first row of a day and columnBytes counts the typed a
   }
   const n = batch.n, nd = batch.dict.length;
   // day 4 + cents 8 + desc 4 + src 2 + line 4 + cat 1 + merchant 4 per row; 4 + 6×1 per description; 4 per month offset
-  eq(columnBytes(batch), n * 27 + nd * 10 + (batch.months.length + 1) * 4);
+  eq(columnBytes(batch), n * 29 + nd * 10 + (batch.months.length + 1) * 4);
+});
+
+// ---- found by review ----
+test('queryRows: the empty-description merchant is a real merchant, not "no filter"', () => {
+  const batch = buildBatch(ledgerFromRows([
+    { date: '2026-01-01', description: '', amount: -50 }, { date: '2026-01-02', description: '', amount: -60 },
+    { date: '2026-01-03', description: 'MERCADONA', amount: -10 }, { date: '2026-01-04', description: 'SALARY', amount: 1000 },
+  ]));
+  const top = kTopMerchants(batch)[0];
+  eq([top.merchant, top.total, top.count], ['', 110, 2]);
+  const r = queryRows(batch, { merchant: '', sign: 'out' });
+  eq([r.total, r.sum], [2, -110], 'the trace of that merchant must reproduce its total;');
+  eq(queryRows(batch, { merchant: null }).total, 4);
+  eq(queryRows(batch, {}).total, 4);
+});
+
+test('queryRows: a missing or junk page uses the defaults, and empty results are never shared', () => {
+  const batch = buildBatch(sampleLedger({ seed: 3 }));
+  const all = queryRows(batch, {});
+  for (const page of [null, undefined, {}, { offset: NaN, limit: null }, { order: 'sideways' }]) {
+    const r = queryRows(batch, {}, page);
+    eq([r.total, r.rows.length, r.rows[0].id], [all.total, 50, all.rows[0].id], `page ${JSON.stringify(page)};`);
+  }
+  const a = queryRows(batch, { month: '1999-01' });
+  a.rows.push('x');
+  eq(queryRows(batch, { month: '1999-01' }).rows, [], 'one empty result leaked into the next;');
+});
+
+test('divergence: a description with a huge run of digits is categorised in linear time (v1\'s merchantKey is quadratic there)', () => {
+  const hostile = `REF ${'7'.repeat(200_000)} NETFLIX`;
+  const t0 = Date.now();
+  const batch = buildBatch(ledgerFromRows([{ date: '2026-01-01', description: hostile, amount: -5 }, { date: '2026-01-02', description: 'LIDL MADRID', amount: -9 }]));
+  ok(Date.now() - t0 < 1500, `buildBatch took ${Date.now() - t0} ms`);
+  eq(batch.merchants.length, 2);
+  // ordinary long descriptions are unaffected: only the first three words ever make the key
+  const long = `MERCADONA MADRID CENTRO ${'x '.repeat(400)}`;
+  eq(buildBatch(ledgerFromRows([{ date: '2026-01-01', description: long, amount: -5 }])).merchants[0], merchantKey(long));
 });
