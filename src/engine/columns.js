@@ -1,32 +1,35 @@
-// Columns: which header is the date, the description and the money.
+// Columns: which header is the date, the description, the money and the debit/credit marker.
 //
-// Two steps, because a header name alone is not enough:
-//   mapColumns(headers)            names → candidate columns per role, best first
-//   chooseColumns(map, rows, kind) the first rows of the file pick among the candidates
+// The choice is made from the header row alone. Nothing here looks at a data row, so two
+// slices of one export always get the same columns, whichever rows each of them holds; that
+// is what lets overlapping exports de-duplicate. Where a header cannot settle it, the answer
+// is a ranked list and the reader decides per row, by a rule that looks at that row only:
+//   - description: the first candidate whose cell is not empty ("Merchant Name" where it is
+//     filled, "Transaction Details" on the rows where it is not);
+//   - money: the "Amount" cell if it reads as a number, otherwise the debit/credit cells
+//     (see `primary` below);
+//   - debit/credit marker: the first candidate whose cell says a direction ("Dr/Cr" when the
+//     "Type" column says POS or ATM).
 //
-// Names. Every header is folded (accents off, lower case, punctuation to spaces) and scored
-// per role; the best score wins and ties go to the leftmost column. What the scores encode:
-//   - an exact name ("Credit") beats a header that merely contains the word;
+// Every header is folded (accents off, lower case, punctuation to spaces) and scored per
+// role; the best score wins and ties go to the leftmost column. What the scores encode:
+//   - an exact name ("Credit", "Amount") beats a header that merely contains the word;
 //   - money words count as whole words only: "Checkout Ref" and "Routing" hold no "out";
 //   - "in" and "out" are money words only as the last word of a header ("Money In",
 //     "Paid out"): "Amount in EUR" is an amount, "In Dispute" is nothing;
 //   - a header that also says card, number, account, balance, type, date ... is never a money
 //     column ("Credit Card", "Card Number", "Value Date", "Outstanding Balance");
-//   - "Account Name" is a description only when nothing better exists.
+//   - of two amount columns, the one in the account's currency wins: "Billing Amount" and
+//     "Amount (USD)" over "Transaction Amount", "Original Amount" and "Foreign Amount";
+//   - "Name" and "Payee" beat "Memo", which banks fill with boilerplate;
+//   - "Account Name" is a description, and "Posted Account" a date, only when nothing better
+//     exists.
 // v1's detectColumns (src/csv.js) takes the first header that contains a keyword, which picks
 // "Credit Card" as the credit column and "Value Date" as the amount; tests/ingest.test.js
 // shows both answers side by side.
 //
-// Rows. A well-named column can still be the wrong one: an "Amount" column of words next to
-// filled debit/credit columns, a "Memo" that says the same thing on every row, a "Merchant
-// Name" that is mostly empty. So the first PROBE_ROWS records are looked at before a money
-// column or the description is fixed.
-//
 // Languages: English and Spanish header names, plus the plain German export
 // (Buchungstag;Verwendungszweck;Betrag). Anything else is refused with the headers named.
-
-/** How many data records are looked at before the columns are chosen. */
-export const PROBE_ROWS = 32;
 
 const wordSet = list => new Set(list.split('|'));
 
@@ -42,50 +45,74 @@ const DATE_NAMES = wordSet('date|transaction date|trans date|fecha|fecha operaci
 // The pattern v1 uses, kept so every date header v1 accepts is still accepted.
 const DATE_START = /^(transaction\s*)?(date|fecha|datum|posted|booking)/;
 const DATE_WORDS = wordSet('date|fecha|datum');
+// "Posted Account" and "Booking Reference" start like a date header and are not one.
+const NOT_A_DATE = wordSet('account|acct|number|no|ref|reference|currency|amount|balance|by|type|status|id');
 
 const DESCRIPTION_NAMES = new Map([
   ...scored(6, 'description|descripcion|desc|transaction description|concepto|concept|merchant'
     + '|merchant name|payee|payee name|narrative|verwendungszweck'),
-  ...scored(5, 'details|transaction details|detalle|detalles|memo'),
-  ...scored(4, 'name'),
+  ...scored(5, 'details|transaction details|detalle|detalles'),
+  ...scored(4.5, 'name'),
+  ...scored(4, 'memo'),
 ]);
 const DESCRIPTION_STEM = /^(desc|merchant|payee|concept|detail|narrat|memo)/;
 // The pattern v1 uses: the last resort, so a file v1 could map is still mapped.
 const DESCRIPTION_ANYWHERE = /(desc|merchant|payee|concept|details|narrative|name|memo)/;
 const NOT_A_DESCRIPTION = wordSet('account|acct|card|bank|holder|customer|client|user|branch|file'
   + '|category|type|code|currency|id|number');
-// A candidate scoring below this is used only when it is the best one there is; the rows may
-// not promote it over a better-named column ("Merchant Category Code" over "Description").
+// A candidate scoring below this is used only when it is the best one there is; it never
+// stands in for a better-named column whose cell is empty ("Merchant Category Code").
 const DESCRIPTION_ALTERNATIVE = 2;
 
+// The usual names of the amount column, and looser ones that lose to them ("Value" next to
+// "Amount" is something else).
+const AMOUNT_NAMES = wordSet('amount|amounts|amt|importe|betrag|monto');
 const AMOUNT_WORDS = wordSet('amount|amounts|amt|importe|value|valor|betrag|sum|summe|monto');
+// Next to another amount column these say "in the merchant's currency" / "in the account's".
+const FOREIGN_AMOUNT = wordSet('original|foreign|transaction|local|instructed|source|merchant|exchange');
+const ACCOUNT_AMOUNT = wordSet('billing|billed|settled|settlement|posted|home|base');
 const DEBIT_WORDS = wordSet('debit|debits|debito|debitos|withdrawal|withdrawals|withdrawn|outflow'
   + '|cargo|cargos|debe|soll|retiro|retiros|salida|salidas|gasto|gastos|egreso|egresos');
 const CREDIT_WORDS = wordSet('credit|credits|credito|creditos|deposit|deposits|inflow|abono|abonos'
   + '|haber|haben|deposito|depositos|entrada|entradas|ingreso|ingresos');
 const NOT_MONEY = wordSet('card|number|no|nr|num|id|ref|reference|account|acct|type|tipo|code|limit'
-  + '|score|balance|saldo|name|currency|category|rate|status|time');
+  + '|score|balance|saldo|name|currency|category|rate|status|time|indicator|flag');
 const NOT_MONEY_ANYWHERE = /card|balance|saldo|number|limit|date/;
+// Score of a header that names both directions ("Debit/Credit", "Cargo/Abono", "In/Out"): an
+// amount column if it is the best there is, otherwise the marker next to the amount.
+const BOTH_WAYS = 2;
 
-const TYPE_NAMES = wordSet('type|tipo|transaction type|trans type|tipo de movimiento|tipo movimiento'
-  + '|dr cr|cr dr|debit credit|credit debit|d c|c d|dc|indicator|debit credit indicator'
-  + '|credit debit indicator');
-// What a cell of the type column may say (folded). Anything else is "does not say".
-const TYPE_SAYS_OUT = wordSet('debit|dr|db|d|withdrawal|cargo|debito|out');
-const TYPE_SAYS_IN = wordSet('credit|cr|c|deposit|abono|credito|in');
+// Headers of a column that says which way the money went. The first list is columns that
+// exist for that purpose; a plain "Type" often holds POS / ATM / FEE instead, so it ranks
+// below them.
+const MARKER_NAMES = wordSet('dr cr|cr dr|debit credit|credit debit|d c|c d|dc|indicator'
+  + '|debit credit indicator|credit debit indicator|cargo abono|abono cargo|direction|sign|signo'
+  + '|in out|out in|debit or credit|credit or debit');
+const TYPE_NAMES = wordSet('type|tipo|transaction type|trans type|tran type|txn type|tipo de movimiento'
+  + '|tipo movimiento|tipo de transaccion');
+// What a cell of such a column may say (folded). Anything else is "does not say".
+const SAYS_OUT = wordSet('debit|dr|db|d|withdrawal|cargo|debito|out|retiro|salida|egreso|money out|paid out');
+const SAYS_IN = wordSet('credit|cr|c|deposit|abono|credito|in|deposito|entrada|ingreso|money in|paid in');
 
 function scored(score, names) { return names.split('|').map(name => [name, score]); }
 
-/** -1 if a cell of the "Type" column says money out, 1 if it says money in, 0 if neither. */
+/** -1 if a cell of a "Type" or "Dr/Cr" column says money out, 1 if it says money in, 0 if neither. */
 export function typeSign(cell) {
   const said = fold(cell);
-  return TYPE_SAYS_OUT.has(said) ? -1 : TYPE_SAYS_IN.has(said) ? 1 : 0;
+  if (said === '') {
+    const mark = cell.trim();
+    return mark === '-' || mark === '−' ? -1 : mark === '+' ? 1 : 0;
+  }
+  return SAYS_OUT.has(said) ? -1 : SAYS_IN.has(said) ? 1 : 0;
 }
 
 function dateScore(header, folded) {
   if (DATE_NAMES.has(folded)) return 4;
-  if (DATE_START.test(folded) || DATE_START.test(header.trim().toLowerCase())) return 3;
-  return folded.split(' ').some(word => DATE_WORDS.has(word)) ? 2 : 0;
+  const words = folded.split(' ');
+  if (DATE_START.test(folded) || DATE_START.test(header.trim().toLowerCase())) {
+    return words.some(word => NOT_A_DATE.has(word)) && !words.some(word => DATE_WORDS.has(word)) ? 1 : 3;
+  }
+  return words.some(word => DATE_WORDS.has(word)) ? 2 : 0;
 }
 
 function descriptionScore(header, folded) {
@@ -115,10 +142,14 @@ function moneyRole(folded) {
   const debit = saysOut || words.some(word => DEBIT_WORDS.has(word));
   const credit = saysIn || words.some(word => CREDIT_WORDS.has(word));
   const score = words.length === 1 ? 4 : 3;
-  if (debit && credit) return { role: 'amount', score: 2 };   // "Debit/Credit": one column, both ways
+  if (debit && credit) return { role: 'amount', score: BOTH_WAYS };
   if (debit) return { role: 'debit', score };                 // "Debit Amount" is a debit column
   if (credit) return { role: 'credit', score };
-  if (words.some(word => AMOUNT_WORDS.has(word))) return { role: 'amount', score };
+  if (words.some(word => AMOUNT_WORDS.has(word))) {
+    if (words.length === 1) return { role: 'amount', score: AMOUNT_NAMES.has(folded) ? 4 : 3.75 };
+    if (words.some(word => ACCOUNT_AMOUNT.has(word))) return { role: 'amount', score: 3.5 };
+    return { role: 'amount', score: words.some(word => FOREIGN_AMOUNT.has(word)) ? 2.5 : 3 };
+  }
   if (NOT_MONEY_ANYWHERE.test(folded)) return null;
   if (/debit|withdraw|cargo/.test(folded)) return { role: 'debit', score: 1 };   // "Withdrawals2026"
   if (/credit|deposit|abono/.test(folded)) return { role: 'credit', score: 1 };
@@ -126,121 +157,76 @@ function moneyRole(folded) {
   return null;
 }
 
+/** 2 for a header that exists to say debit or credit, 1 for a "Type" column, else 0. */
+function markerScore(folded) {
+  return MARKER_NAMES.has(folded) ? 2 : TYPE_NAMES.has(folded) ? 1 : 0;
+}
+
 /**
  * Header cells → the columns a statement needs:
- *   { date, description, descriptions: number[],
- *     amount: number[], debit: number[], credit: number[], type }
- * date is a column index. description is the best-named description column and descriptions
- * the candidates, best first (description itself, then every other header that names a
- * description outright). amount, debit and credit are candidate lists, best first. The lists
- * exist because the rows get a say before one column is chosen (chooseColumns). type is the
- * index of a "Type"/"Tipo" column or -1. Throws when a role has no column at all; the three
- * messages are the ones v1 shows.
+ *   { date, descriptions: number[], amount, amounts: number[], debit, credit,
+ *     primary: 'amount' | 'debit-credit', types: number[] }
+ * date, amount, debit and credit are column indices, -1 for a money column the file does not
+ * have (at least one of the three exists). The lists are ranked, best first:
+ *   descriptions  a row's description is its first non-empty cell among these
+ *   amounts       every header that names an amount; `amount` is amounts[0]
+ *   types         columns that may say debit or credit; a row takes the first that does
+ * primary says which money cells a row is read from when the file has both an amount and
+ * debit/credit columns: 'amount' means the amount cell, and the debit/credit cells on a row
+ * where it is empty or not a number; 'debit-credit' means those two only (the amount column
+ * is then a second-rate one, like "Local Currency Amount" beside "Debit Amount").
+ * Throws when a role has no column at all; the three messages are the ones v1 shows.
  */
 export function mapColumns(headers) {
   const names = headers.map(header => String(header));
   const folded = names.map(fold);
-  const scoresOf = (score, taken) => names
-    .map((name, column) => ({ column, score: taken.includes(column) ? 0 : score(name, folded[column]) }))
+  const ranked = (score, taken) => names
+    .map((name, column) => ({ column, score: taken.includes(column) ? 0 : score(name, folded[column], column) }))
     .filter(entry => entry.score > 0)
     .sort((a, b) => b.score - a.score || a.column - b.column);
 
-  const dates = scoresOf(dateScore, []);
+  const dates = ranked(dateScore, []);
   if (!dates.length) throw new Error('Could not find a date column. Expected a header like "Date".');
   const date = dates[0].column;
 
-  const described = scoresOf(descriptionScore, [date]);
+  const described = ranked(descriptionScore, [date]);
   if (!described.length) {
     throw new Error('Could not find a description column (e.g. "Description", "Merchant").');
   }
-  const description = described[0].column;
-  const descriptions = described
-    .filter((entry, rank) => rank === 0 || entry.score >= DESCRIPTION_ALTERNATIVE)
-    .map(entry => entry.column);
 
-  const taken = [date, description];
+  const taken = [date, described[0].column];
   const moneyScore = role => (name, foldedName) => {
     if (dateScore(name, foldedName) > 0) return 0;            // a date-like header is never money
     const money = moneyRole(foldedName);
     return money && money.role === role ? money.score : 0;
   };
-  const columnsOf = role => scoresOf(moneyScore(role), taken).map(entry => entry.column);
-  const amount = columnsOf('amount'), debit = columnsOf('debit'), credit = columnsOf('credit');
-  if (!amount.length && !debit.length && !credit.length) {
+  let amounts = ranked(moneyScore('amount'), taken);
+  const debits = ranked(moneyScore('debit'), taken), credits = ranked(moneyScore('credit'), taken);
+  if (!amounts.length && !debits.length && !credits.length) {
     throw new Error('Could not find an amount column (e.g. "Amount", or "Debit"/"Credit").');
   }
-  const types = scoresOf((name, foldedName) => (TYPE_NAMES.has(foldedName) ? 1 : 0), taken);
-  return { date, description, descriptions, amount, debit, credit, type: types.length ? types[0].column : -1 };
-}
+  // "Cargo/Abono" beside "Importe" is the marker, not a second amount.
+  const markers = amounts.length && amounts[0].score > BOTH_WAYS
+    ? amounts.filter(entry => entry.score === BOTH_WAYS).map(entry => entry.column) : [];
+  amounts = amounts.filter(entry => !markers.includes(entry.column));
 
-// ---- the rows' say -------------------------------------------------------------------------
+  const sideScore = Math.max(debits.length ? debits[0].score : 0, credits.length ? credits[0].score : 0);
+  const primary = amounts.length && amounts[0].score >= sideScore ? 'amount' : 'debit-credit';
+  const columnsOf = entries => entries.map(entry => entry.column);
+  const money = [...columnsOf(amounts), ...columnsOf(debits), ...columnsOf(credits)];
 
-/** Among candidate columns, the first one with the highest quality, and that quality (-1: none). */
-function bestOf(candidates, quality, except = -1) {
-  let column = -1, top = -1;
-  for (const candidate of candidates) {
-    if (candidate === except) continue;
-    const q = quality(candidate);
-    if (q > top) { top = q; column = candidate; }
-  }
-  return { column, quality: top };
-}
+  const types = ranked((name, foldedName, column) => (markers.includes(column) ? 2 : markerScore(foldedName)),
+    [...taken, ...money]).map(entry => entry.column);
 
-/**
- * Choose the columns to read, given the header map and the first records of the file.
- *   rows      arrays of cells, only records with the header's column count
- *   cellKind  cell → 1 if it reads as an amount, 0 if it is empty, -1 if it is something else
- * Returns { columns: { date, description, amount, debit, credit, type }, doubtful: number[] }.
- * Either `amount` is a column and debit/credit are -1, or the other way round (one of debit
- * and credit may then be -1 too). `doubtful` lists chosen money columns whose cells are
- * mostly not amounts: nothing better was on offer, and the caller should say so.
- *
- * Money. A candidate is good if it holds amounts, unknown if it is empty so far, and bad if
- * most of its cells are not amounts. A good "Amount" column wins, as in v1; otherwise the
- * debit/credit columns are used if they look better than it.
- *
- * Description. The best-named candidate that the rows do not speak against: a column that
- * varies and is filled on at least half the rows beats one that says the same thing on every
- * row (a constant "Memo"), which beats an empty one. With a single row nothing can vary, so
- * the best-named column that is not empty is kept.
- */
-export function chooseColumns(map, rows, cellKind) {
-  const moneyQuality = column => {
-    let good = 0, bad = 0;
-    for (const cells of rows) {
-      const kind = cellKind(cells[column]);
-      if (kind === 1) good++; else if (kind === -1) bad++;
-    }
-    return bad > good ? 0 : good > 0 ? 2 : 1;
+  const descriptions = described
+    .filter((entry, rank) => rank === 0
+      || (entry.score >= DESCRIPTION_ALTERNATIVE && !money.includes(entry.column) && !types.includes(entry.column)))
+    .map(entry => entry.column);
+
+  return {
+    date, descriptions,
+    amount: amounts.length ? amounts[0].column : -1, amounts: columnsOf(amounts),
+    debit: debits.length ? debits[0].column : -1, credit: credits.length ? credits[0].column : -1,
+    primary, types,
   };
-  const amount = bestOf(map.amount, moneyQuality);
-  const debit = bestOf(map.debit, moneyQuality);
-  const credit = bestOf(map.credit, moneyQuality, debit.column);
-  const amountIsGood = amount.quality === 2;
-  const nothingBetter = Math.max(debit.quality, credit.quality) <= amount.quality;
-  const single = amount.column !== -1 && (amountIsGood || nothingBetter);
-
-  const money = single ? [amount] : [debit, credit];
-  const doubtful = money.filter(m => m.column !== -1 && m.quality === 0).map(m => m.column);
-  const type = single ? map.type : -1;
-
-  const used = [map.date, type, ...money.map(m => m.column)];
-  const descriptionQuality = column => {
-    const values = new Set();
-    let filled = 0;
-    for (const cells of rows) {
-      const value = cells[column].trim();
-      if (value) { filled++; values.add(value); }
-    }
-    if (values.size >= 2 && filled * 2 >= rows.length) return 2;
-    return filled > 0 ? 1 : 0;
-  };
-  const candidates = (map.descriptions ?? [map.description]).filter(column => !used.includes(column));
-  const described = bestOf(candidates, descriptionQuality);
-  const description = described.column === -1 ? map.description : described.column;
-
-  const columns = single
-    ? { date: map.date, description, amount: amount.column, debit: -1, credit: -1, type }
-    : { date: map.date, description, amount: -1, debit: debit.column, credit: credit.column, type };
-  return { columns, doubtful };
 }

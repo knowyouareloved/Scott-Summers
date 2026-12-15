@@ -4,7 +4,8 @@
 import { test, eq, ok, close, throws } from './harness.js';
 import { categorizeAll, merchantKey, CATEGORY_NAMES } from '../src/categorize.js';
 import { summarize, monthlyByCategory, byCategory, topMerchants, dailySpend } from '../src/analyze.js';
-import { buildBatch, toRows, applyOverride, applyOverrides, cleanOverrides, columnBytes, isoDay, dayOfIso } from '../src/engine/batch.js';
+import { buildBatch, toRows, applyOverride, applyOverrides, cleanOverrides, columnBytes } from '../src/engine/batch.js';
+import { isoDay, dayOfIso } from '../src/engine/calendar.js';
 import {
   kSummarize, kMonthlyByCategory, kByCategory, kTopMerchants, kDailySpend, kUsedCategories,
   buildFooters, queryRows, lowerBound, v1ObjectOrder,

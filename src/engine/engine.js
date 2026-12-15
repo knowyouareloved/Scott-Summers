@@ -11,36 +11,38 @@
 // to them would be editing the engine's own answers.
 //
 // Files of one ledger are read consistently. A file whose own rows do not show its date
-// order, its decimal mark, or whether its "Type" column gives the sign (see ingest.js) borrows
-// the answer from files that do show it:
+// order, where its two-digit years stand, its decimal mark, or whether its "Type" column
+// gives the sign (see ingest.js) borrows the answer from files that do show it:
 //   - from the decided files with the same header row, if those agree with each other;
 //   - for the date order only, otherwise from all decided day/month or month/day files, if
-//     those agree (people's banks tend to share a date habit; a decimal mark or a sign rule
-//     is not borrowed across different layouts, where the parser's default is the better
-//     guess);
+//     those agree (people's banks tend to share a date habit; a year place, a decimal mark
+//     or a sign rule is not borrowed across different layouts, where the parser's default is
+//     the better guess);
 //   - otherwise the parser's default, and the file's receipt says what was assumed.
 // "The decided files" means every file imported so far, in this call or an earlier one, so
 // the reading of a file depends on the set of files and never on their order. The price:
 // when a later import changes how an earlier undecided file is read, that file is read again
 // from its kept scan and the ledger is rebuilt from every file's rows. Only a changed reading
-// (date order, decimal mark, sign rule) costs a rebuild; when just the wording of a note
+// (date order, year place, decimal mark, sign rule) costs a rebuild; when just the wording of a note
 // changes ("taken from a.csv and 3 other files"), the receipts are refreshed and nothing is
 // merged again. run.reread reports both numbers that matter to the page: how many earlier
 // imports were read again and which files now read differently.
 //
 // What is kept for that, per distinct content: a file is identified by its name and a hash
 // of its text, and importing the same content again shares the first import's parsed rows,
-// so re-imports add a receipt and nothing else. The parsed rows cost 20 bytes of columns a
-// row plus the file's own description dictionary (measured: 21 bytes a row with 500 distinct
-// descriptions in 100,000 rows, 62 when every description is distinct); for undecided files
-// the scan is kept too, at two to three times the size of the file's text (75 to 115 bytes
-// a row for 35-character rows).
+// so re-imports add a receipt and nothing else. Descriptions are copied out of the file's
+// text, so a decided file does not keep that text alive. Measured in Node 22 with the caller
+// having dropped the text, 100,000 rows of 40 characters: the engine holds 53 bytes a row
+// with 500 distinct descriptions and about 120 when every description is distinct (the
+// parsed file and the ledger each hold the columns). For an undecided file the scan is kept
+// too, and with it the text: 164 and 241 bytes a row for the same two files.
 // Limitation, stated plainly: a file that is ambiguous and is the only thing imported so far
 // is shown under the default (day/month/year, "1,234" = 1234, amounts as written) with a
 // note on its receipt, and its numbers change if a later file proves the other reading.
 import { scanFile } from './ingest.js';
-import { emptyLedger, mergeFile } from './ledger.js';
-import { buildBatch, applyOverride, applyOverrides, cleanOverrides, categoryCode, columnBytes, isoDay } from './batch.js';
+import { emptyLedger, mergeFile, textHash } from './ledger.js';
+import { buildBatch, applyOverride, applyOverrides, cleanOverrides, overrideTarget, columnBytes } from './batch.js';
+import { isoDay } from './calendar.js';
 import {
   kSummarize, kMonthlyByCategory, kByCategory, kTopMerchants, kDailySpend, kUsedCategories, buildFooters, queryRows,
 } from './kernels.js';
@@ -58,25 +60,28 @@ function timed(fn) {
   return [value, now() - start];
 }
 
+/** The insight sentences for results that hold summary, recurring, anomalies and monthly. */
+function insightsOf(batch, { summary, recurring, anomalies, monthly }, currency) {
+  const given = { summary, recurring, anomalies, monthly: completeMonths(batch, monthly) };
+  return kBuildInsights(batch, given, { currency });
+}
+
 /** Every dashboard number, from the columns. */
 function aggregate(batch, currency) {
-  const summary = kSummarize(batch);
-  const monthly = kMonthlyByCategory(batch);
-  const recurring = kDetectRecurring(batch);
-  const anomalies = kDetectAnomalies(batch);
-  return {
-    summary,
-    monthly,
+  const results = {
+    summary: kSummarize(batch),
+    monthly: kMonthlyByCategory(batch),
     byCategory: kByCategory(batch),
     topMerchants: kTopMerchants(batch),
     daily: kDailySpend(batch),
-    recurring,
-    anomalies,
-    insights: kBuildInsights(batch, { summary, recurring, anomalies, monthly: completeMonths(batch, monthly) },
-      { currency }),
+    recurring: kDetectRecurring(batch),
+    anomalies: kDetectAnomalies(batch),
+    insights: null,
     footers: buildFooters(batch),
     usedCategories: kUsedCategories(batch),
   };
+  results.insights = insightsOf(batch, results, currency);
+  return results;
 }
 
 /** A file that could not be read at all still gets a line on the receipt. */
@@ -86,70 +91,95 @@ const failedReceipt = (name, size, error) =>
 /** Freeze a plain value all the way down, once. Typed arrays are left alone (they cannot be
  *  frozen); nothing that is handed out contains one. */
 function deepFreeze(value) {
-  if (value === null || typeof value !== 'object' || ArrayBuffer.isView(value) || Object.isFrozen(value)) return value;
+  const plain = value !== null && typeof value === 'object' && !ArrayBuffer.isView(value);
+  if (!plain || Object.isFrozen(value)) return value;
   Object.freeze(value);
-  for (const k of Object.keys(value)) deepFreeze(value[k]);
+  for (const key of Object.keys(value)) deepFreeze(value[key]);
   return value;
 }
 
 const headerKey = headers => headers.map(h => h.trim().toLowerCase()).join('\u0001');
 
 /**
- * Identity of a file's content: its name, its length and a 64-bit hash of its text (two
- * 32-bit lanes with different multipliers). Two imports with the same id share one parsed
- * file. The name is part of it because receipts and quarantined rows carry the name.
+ * Identity of a file's content: its name, its length and a 64-bit hash of its text. Two
+ * imports with the same id share one parsed file. The name is part of it because receipts
+ * and quarantined rows carry the name. Two different texts with one name, one length and
+ * one hash would be taken for the same file; the hash is not built to resist that on purpose.
  */
 function contentId(name, text) {
-  let a = 0x811c9dc5, b = 0x9747b28c;
-  for (let k = 0; k < text.length; k++) {
-    const unit = text.charCodeAt(k);
-    a = Math.imul(a ^ unit, 0x01000193);
-    b = Math.imul(b ^ unit, 0x5bd1e995); b ^= b >>> 15;
-  }
+  const [a, b] = textHash(text);
   return `${name}\u0000${text.length}\u0000${(a >>> 0).toString(16)}${(b >>> 0).toString(16)}`;
 }
 
 /** The questions a file may leave open, and who may answer each for another file. */
 const OPEN_QUESTIONS = [
   { field: 'dateOrder', anyHeader: true, decides: e => e.dateOrder === 'dmy' || e.dateOrder === 'mdy' },
+  { field: 'yearPlace', anyHeader: false, decides: e => e.yearPlace !== null },
   { field: 'decimal', anyHeader: false, decides: e => e.decimal !== null },
   { field: 'signFromType', anyHeader: false, decides: e => e.signFromType !== null },
 ];
 
 /** "a.csv", or "a.csv and 2 other files": the lenders named on a receipt. */
-function lenderNames(pool) {
-  const names = [...new Set(pool.map(content => content.name))].sort();
-  if (names.length === 1) return names[0];
-  return `${names[0]} and ${names.length - 1} other ${names.length === 2 ? 'file' : 'files'}`;
+function lenderNames(names) {
+  const sorted = [...names].sort();
+  if (sorted.length === 1) return sorted[0];
+  return `${sorted[0]} and ${sorted.length - 1} other ${sorted.length === 2 ? 'file' : 'files'}`;
 }
 
 /**
- * What an undecided file should borrow, given every distinct file imported so far (see the
- * header comment). Returns the hints for ParsedFile.reading and .resolve; an empty object
- * means "use the default".
+ * Who can answer each open question, among every distinct file imported so far: per question
+ * one pool for all files and one per header row, each holding the answers its files give and
+ * their names. Built once per import, so that settling many undecided files does not walk
+ * the whole file list again for each of them.
  */
-function hintsFor(content, all) {
+function lenderPools(all) {
+  const pools = {};
+  for (const { field, decides } of OPEN_QUESTIONS) {
+    const anyHeader = { answers: new Set(), names: new Set() }, byHeader = new Map();
+    for (const content of all) {
+      if (!decides(content.evidence)) continue;
+      let sameHeader = byHeader.get(content.key);
+      if (!sameHeader) byHeader.set(content.key, sameHeader = { answers: new Set(), names: new Set() });
+      for (const pool of [anyHeader, sameHeader]) {
+        pool.answers.add(content.evidence[field]);
+        pool.names.add(content.name);
+      }
+    }
+    pools[field] = { anyHeader, byHeader };
+  }
+  return pools;
+}
+
+/**
+ * What an undecided file should borrow (see the header comment). Returns the hints for
+ * ParsedFile.reading and .resolve; an empty object means "use the default". A file never
+ * lends to itself: it asks only where its own evidence is null (ingest.js, collectEvidence).
+ */
+function hintsFor(content, pools) {
   const hints = {};
-  for (const { field, anyHeader, decides } of OPEN_QUESTIONS) {
+  for (const { field, anyHeader } of OPEN_QUESTIONS) {
     if (!content.needs[field]) continue;
-    const lenders = all.filter(other => other !== content && decides(other.evidence));
-    let pool = lenders.filter(other => other.key === content.key);
-    if (!pool.length && anyHeader) pool = lenders;
-    if (!pool.length) continue;
-    const answers = new Set(pool.map(other => other.evidence[field]));
-    if (answers.size > 1) { hints[`${field}Conflict`] = true; continue; }
-    hints[field] = pool[0].evidence[field];
-    hints[`${field}From`] = lenderNames(pool);
+    const pool = pools[field].byHeader.get(content.key) ?? (anyHeader ? pools[field].anyHeader : null);
+    if (!pool || pool.answers.size === 0) continue;
+    if (pool.answers.size > 1) { hints[`${field}Conflict`] = true; continue; }
+    [hints[field]] = pool.answers;
+    hints[`${field}From`] = pool.label ??= lenderNames(pool.names);
   }
   return hints;
 }
 
 /** The part of a reading that decides the rows; the notes are wording on top of it. */
-const readingKey = reading => `${reading.dateOrder}|${reading.decimal}|${reading.signFromType}`;
+const readingKey = reading =>
+  `${reading.dateOrder}|${reading.shortYearFirst}|${reading.decimal}|${reading.signFromType}`;
 
 const NO_REREAD = deepFreeze({ count: 0, changed: [] });
 
-export function createEngine() {
+/**
+ * options: { currentYear } fixes the year that two-digit years are read against (see
+ * ingest.js); without it the machine's clock decides. Tests pass it; the page does not.
+ */
+export function createEngine(options) {
+  const scanOptions = Number.isInteger(options?.currentYear) ? { currentYear: options.currentYear } : undefined;
   let ledger, batch, results, files, overrides = {};
   // One entry per import, in import order, parallel to `files` (the receipts):
   // { name, size, error } for a file that could not be read, otherwise { name, size, id }.
@@ -161,8 +191,6 @@ export function createEngine() {
   let contents;
   let currency = 'EUR';                               // of the insight sentences; survives reset
   let last;                                           // { op, stages, reread, totalMs } of the last call
-
-  const insightsOf = given => kBuildInsights(batch, given, { currency });
 
   function clear() {
     ledger = emptyLedger();
@@ -211,7 +239,7 @@ export function createEngine() {
         quarantine: {
           total: ledger.quarantine.length,
           byReason,
-          sample: ledger.quarantine.slice(0, QUARANTINE_SAMPLE).map(deepFreeze),
+          sample: deepFreeze(ledger.quarantine.slice(0, QUARANTINE_SAMPLE)),
         },
         totalMs: last.totalMs,
       },
@@ -227,7 +255,7 @@ export function createEngine() {
       if (typeof text !== 'string') throw new Error('The file could not be read as text.');
       const id = contentId(name, text);
       if (!known.has(id)) {
-        const scan = scanFile(name, text);
+        const scan = scanFile(name, text, scanOptions);
         const { evidence, needs } = scan;
         known.set(id, { name, key: headerKey(scan.headers), evidence, needs, scan, reading: null, result: null });
       }
@@ -244,11 +272,11 @@ export function createEngine() {
    * whose notes are worded differently (`renoted`).
    */
   function settle(known) {
-    const all = [...known.values()];
+    const pools = lenderPools([...known.values()]);
     const changed = new Set(), renoted = new Set();
     for (const [id, content] of known) {
       if (!content.scan) continue;                            // every question long answered
-      const hints = hintsFor(content, all);
+      const hints = hintsFor(content, pools);
       const reading = content.scan.reading(hints);
       const key = readingKey(reading);
       if (content.result && key === content.reading) {
@@ -260,7 +288,7 @@ export function createEngine() {
         continue;
       }
       if (content.result) changed.add(id);
-      const open = content.needs.dateOrder || content.needs.decimal || content.needs.signFromType;
+      const open = OPEN_QUESTIONS.some(question => content.needs[question.field]);
       known.set(id, { ...content, reading: key, result: content.scan.resolve(hints), scan: open ? content.scan : null });
     }
     return { changed, renoted };
@@ -368,12 +396,10 @@ export function createEngine() {
   /** Set one override; a category of null or '' lifts it. `distinct` counts the descriptions rewritten. */
   function setOverride(merchant, category) {
     if (typeof merchant !== 'string') throw new Error('setOverride: merchant must be a string.');
-    const lift = category == null || category === '';
-    if (!lift && categoryCode(category) === -1) throw new Error(`Unknown category "${category}".`);
-    if (lift) delete overrides[merchant]; else overrides[merchant] = category;
-    const m = batch.merchantIndex.get(merchant);
+    if (overrideTarget(category) === -1) delete overrides[merchant]; else overrides[merchant] = category;
+    const code = batch.merchantIndex.get(merchant);
     let distinct = 0;
-    if (m !== undefined) for (let d = 0; d < batch.merchantOfDesc.length; d++) if (batch.merchantOfDesc[d] === m) distinct++;
+    if (code !== undefined) for (const merchantCode of batch.merchantOfDesc) if (merchantCode === code) distinct++;
     return recategorised('setOverride', () => applyOverride(batch, merchant, category), distinct);
   }
 
@@ -387,22 +413,17 @@ export function createEngine() {
       throw new Error(`setCurrency: expected a 3-letter currency code, got "${code}".`);
     }
     currency = code.toUpperCase();
-    const { summary, recurring, anomalies, monthly } = results;
-    const insights = insightsOf({ summary, recurring, anomalies, monthly: completeMonths(batch, monthly) });
-    results = deepFreeze({ ...results, insights });
+    results = deepFreeze({ ...results, insights: insightsOf(batch, results, currency) });
+    last = { ...last, op: 'setCurrency' };
     return state();
   }
 
   /** One page of rows matching a query, see queryRows(). A missing, null or junk query or
-   *  page means "no filter" and "the first 50, newest first"; it never throws for that. */
+   *  page means "no filter" and "the first 50, newest first". The one thing that throws is
+   *  a `sign` that is neither 'in' nor 'out', on an empty ledger as on a full one. */
   function rows(query, page) {
-    const q = query !== null && typeof query === 'object' ? query : {};
-    const p = page !== null && typeof page === 'object' ? page : {};
-    const clean = {};
-    if (Number.isFinite(p.offset)) clean.offset = Math.max(0, Math.floor(p.offset));
-    if (Number.isFinite(p.limit)) clean.limit = Math.max(0, Math.floor(p.limit));
-    if (p.order === 'asc' || p.order === 'desc') clean.order = p.order;
-    return queryRows(batch, q, clean);
+    const isObject = value => value !== null && typeof value === 'object';
+    return queryRows(batch, isObject(query) ? query : {}, isObject(page) ? page : {});
   }
 
   /** One page of the rows that were refused, in import order. */

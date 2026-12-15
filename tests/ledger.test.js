@@ -56,6 +56,13 @@ test('mergeFile does not mutate the ledger it is given', () => {
   mergeFile(first, slice(body, 150, 376, 'b.csv'));
   eq(JSON.stringify(content(first)), before);
   eq(first.files.length, filesBefore);
+  // the quarantine and its key set too: a failed import must leave the engine's ledger as it was
+  const dirty = parseFile('dirty.csv', 'Date,Description,Amount\n2026-01-05,COFFEE,-4.50\n2026-01-06,TEA,abc\n2026-02-31,X,-1');
+  const base = mergeFile(emptyLedger(), parseFile('one.csv', 'Date,Description,Amount\n2026-01-07,BAD,abc')).ledger;
+  const keysBefore = [...base.quarantineKeys], listBefore = base.quarantine.length;
+  const merged = mergeFile(base, dirty).ledger;
+  eq([[...base.quarantineKeys], base.quarantine.length], [keysBefore, listBefore]);
+  eq([merged.quarantineKeys.size, merged.quarantine.length], [3, 3]);
 });
 
 // ---- the three invariants ----

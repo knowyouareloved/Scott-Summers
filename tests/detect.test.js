@@ -599,3 +599,14 @@ test('completeMonths drops a trailing partial month so the mover insight compare
   ok(!/October/.test(text(trimmed)) && /Groceries rose/.test(text(trimmed)), `trimmed: ${text(trimmed)}`);
   eq(completeMonths(buildBatch(ledgerFromRows([])), { months: [], series: {} }), { months: [], series: {} });
 });
+
+test('completeMonths: a month is complete when the last row falls in its final three days, in any month length', () => {
+  const lastMonthKept = last => {
+    const rows = [{ date: `${last.slice(0, 4)}-01-15`, description: 'RENT', amount: -950 }, { date: last, description: 'COFFEE', amount: -4 }];
+    const batch = buildBatch(ledgerFromRows(rows));
+    return completeMonths(batch, kMonthlyByCategory(batch)).months.at(-1) === last.slice(0, 7);
+  };
+  // 31 days: the 29th is in, the 28th is out; 30 days: 28th / 27th; February: 26th / 25th, 27th / 26th in a leap year
+  eq(['2026-03-29', '2026-03-28', '2026-04-28', '2026-04-27', '2026-02-26', '2026-02-25', '2024-02-27', '2024-02-26']
+    .map(lastMonthKept), [true, false, true, false, true, false, true, false]);
+});

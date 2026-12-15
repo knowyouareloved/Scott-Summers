@@ -13,8 +13,9 @@
 //
 // mergeFile never mutates its input; it returns a new ledger and a receipt whose counts
 // always balance: rowsRead === loaded + duplicates + quarantined.
+import { dayOfIso } from './calendar.js';
 
-const DAY_MS = 86_400_000;
+const FNV_PRIME = 0x01000193, MURMUR_PRIME = 0x5bd1e995;
 
 export function emptyLedger() {
   return {
@@ -47,45 +48,60 @@ function mergeDicts(ledgerDict, fileDict) {
 
 /** Row indices of a file in canonical order (day, description code, cents), ties in line order. */
 function canonicalOrder(n, day, code, cents) {
-  const idx = new Uint32Array(n);
+  const compare = (a, b) => day[a] - day[b] || code[a] - code[b] || cents[a] - cents[b];
+  const order = new Uint32Array(n);
   let sorted = true;
   for (let i = 0; i < n; i++) {
-    idx[i] = i;
-    if (sorted && i > 0 && (day[i] - day[i - 1] || code[i] - code[i - 1] || cents[i] - cents[i - 1]) < 0) sorted = false;
+    order[i] = i;
+    if (sorted && i > 0 && compare(i, i - 1) < 0) sorted = false;
   }
   // rows arrive in line order, so "a - b" as the last key keeps identical rows in line order
-  if (!sorted) idx.sort((a, b) => day[a] - day[b] || code[a] - code[b] || cents[a] - cents[b] || a - b);
-  return idx;
+  if (!sorted) order.sort((a, b) => compare(a, b) || a - b);
+  return order;
 }
 
 /**
+ * A 64-bit hash of a string as two 32-bit lanes with different multipliers (FNV-1a, and a
+ * Murmur-style mix seeded with the length). Not cryptographic: it tells contents apart, it
+ * does not resist someone constructing a collision.
+ */
+export function textHash(text) {
+  let a = 0x811c9dc5, b = 0x9747b28c ^ text.length;
+  for (let k = 0; k < text.length; k++) {
+    const unit = text.charCodeAt(k);
+    a = Math.imul(a ^ unit, FNV_PRIME);
+    b = Math.imul(b ^ unit, MURMUR_PRIME); b ^= b >>> 15;
+  }
+  return [a, b];
+}
+
+const hex8 = lane => (lane >>> 0).toString(16).padStart(8, '0');
+
+/**
  * Hex checksum of the canonical content: (day, cents, description text) of every row in
- * order, plus the row count. Lineage is not included. Two 32-bit lanes with different
- * multipliers; every step is a bijection of the lane's state, so changing a single value
- * (one cent, one day, one character) always changes the result.
+ * order, plus the row count. Lineage is not included. Two lanes again; every step is a
+ * bijection of the lane's state, so changing a single value (one cent, one day, one
+ * character) always changes the result.
  */
 function contentChecksum(n, day, cents, desc, dict) {
   if (n === 0) return '';
-  const D = dict.length, h1 = new Uint32Array(D), h2 = new Uint32Array(D);
-  for (let c = 0; c < D; c++) {
-    const s = dict[c];
-    let a = 0x811c9dc5, b = 0x9747b28c ^ s.length;
-    for (let k = 0; k < s.length; k++) {
-      const u = s.charCodeAt(k);
-      a = Math.imul(a ^ u, 0x01000193);
-      b = Math.imul(b ^ u, 0x5bd1e995); b ^= b >>> 15;
-    }
-    h1[c] = a; h2[c] = b;
-  }
+  const textA = new Uint32Array(dict.length), textB = new Uint32Array(dict.length);
+  for (let code = 0; code < dict.length; code++) [textA[code], textB[code]] = textHash(dict[code]);
   let a = 0x811c9dc5, b = 0x2545f491;
   for (let i = 0; i < n; i++) {
-    const v = cents[i], lo = v % 4294967296 | 0, hi = Math.floor(v / 4294967296) | 0, d = desc[i];
-    a = Math.imul(a ^ day[i], 0x01000193); a = Math.imul(a ^ lo, 0x01000193); a = Math.imul(a ^ hi, 0x01000193); a = Math.imul(a ^ h1[d], 0x01000193);
-    b = Math.imul(b ^ h2[d], 0x5bd1e995); b ^= b >>> 13; b = Math.imul(b ^ lo, 0x5bd1e995); b = Math.imul(b ^ hi, 0x5bd1e995); b = Math.imul(b ^ day[i], 0x5bd1e995);
+    // cents as two 32-bit halves: |cents| can exceed 2^32
+    const low = cents[i] % 4294967296 | 0, high = Math.floor(cents[i] / 4294967296) | 0;
+    a = Math.imul(a ^ day[i], FNV_PRIME);
+    a = Math.imul(a ^ low, FNV_PRIME);
+    a = Math.imul(a ^ high, FNV_PRIME);
+    a = Math.imul(a ^ textA[desc[i]], FNV_PRIME);
+    b = Math.imul(b ^ textB[desc[i]], MURMUR_PRIME); b ^= b >>> 13;
+    b = Math.imul(b ^ low, MURMUR_PRIME);
+    b = Math.imul(b ^ high, MURMUR_PRIME);
+    b = Math.imul(b ^ day[i], MURMUR_PRIME);
   }
-  a = Math.imul(a ^ n, 0x01000193); b = Math.imul(b ^ n, 0x5bd1e995);
-  const hex = x => (x >>> 0).toString(16).padStart(8, '0');
-  return hex(a) + hex(b);
+  a = Math.imul(a ^ n, FNV_PRIME); b = Math.imul(b ^ n, MURMUR_PRIME);
+  return hex8(a) + hex8(b);
 }
 
 /**
@@ -170,7 +186,7 @@ export function ledgerFromTransactions(txs, name = 'transactions') {
   const codes = new Map(), dict = [];
   for (let i = 0; i < n; i++) {
     const t = txs[i], date = t.date;
-    day[i] = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) / DAY_MS;
+    day[i] = dayOfIso(date);
     cents[i] = Math.round(t.amount * 100);
     let code = codes.get(t.description);
     if (code === undefined) { code = dict.length; codes.set(t.description, code); dict.push(t.description); }
@@ -178,7 +194,9 @@ export function ledgerFromTransactions(txs, name = 'transactions') {
   }
   const file = {
     name, bytes: 0, rowsRead: n, n, day, cents, desc, dict, line, quarantined: [],
-    format: { delimiter: ',', dateOrder: 'ymd', decimal: '.', layout: 'amount', headers: ['date', 'description', 'amount'] },
+    format: {
+      delimiter: ',', dateOrder: 'ymd', decimal: '.', layout: 'amount', headers: ['date', 'description', 'amount'],
+    },
   };
   return mergeFile(emptyLedger(), file).ledger;
 }

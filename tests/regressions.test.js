@@ -1,7 +1,8 @@
 // Regression suite from the mutation review: each test here kills a small, plausible bug
 // that the other suites let through when it was planted in src/engine/ by hand.
 import { test, eq, ok } from './harness.js';
-import { parseFile } from '../src/engine/ingest.js';
+import { parseFile, scanFile, createFileParser } from '../src/engine/ingest.js';
+import { mapColumns } from '../src/engine/columns.js';
 import { emptyLedger, mergeFile } from '../src/engine/ledger.js';
 import { createEngine } from '../src/engine/engine.js';
 import { loadTransactions } from '../src/csv.js';
@@ -90,9 +91,7 @@ test('amount and date shapes at their boundaries', () => {
   eq([[...z.cents], z.format.decimal], [[50, 25], ','], '"0,500" cannot be a thousands group;');
 });
 
-// ---- from the pre-release consultant review ----
-// Each test below reproduces one finding and failed before its fix.
-import { mapColumns, createFileParser } from '../src/engine/ingest.js';
+// ---- header mapping, signs and the columns a row is read from ----
 
 const centsOf = r => [...r.cents];
 const descriptionsOf = r => [...r.desc].map(code => r.dict[code]);
@@ -103,7 +102,8 @@ test('"Amount in EUR" is an amount column: "in" and "out" are money words only a
   eq([eur.format.layout, centsOf(eur), reasons(eur), eur.format.notes], ['amount', [-90000, 200000], [], []]);
   const usd = parseFile('usd.csv', 'Date,Description,Amount (in USD),Balance (in USD)\n2026-01-15,COFFEE,-4.50,1000.00');
   eq([usd.format.layout, centsOf(usd)], ['amount', [-450]]);
-  const roles = h => { const m = mapColumns(h.split(',')); return [m.amount, m.debit, m.credit]; };
+  const one = column => (column === -1 ? [] : [column]);
+  const roles = h => { const m = mapColumns(h.split(',')); return [m.amounts, one(m.debit), one(m.credit)]; };
   eq(roles('Date,Description,Amount in EUR'), [[2], [], []]);
   eq(roles('Date,Description,Value in GBP,Fee in GBP'), [[2], [], []]);
   eq(roles('Date,Description,Money In,Money Out'), [[], [3], [2]]);
@@ -136,32 +136,29 @@ test('a credit column keeps a minus sign that is written in it; a debit column i
   eq(centsOf(parseFile('n.csv', 'Date,Details,Debit,Credit\n2026-01-01,Fee and refund,10.00,2.50')), [-750]);
 });
 
-test('the description column is probed like the money columns: a constant or mostly empty one yields', () => {
-  // a "Memo" that says the same on every row loses to "Name"
+test('a row takes its description from the best-named column that it fills, whatever the other rows hold', () => {
+  // "Name" is the payee and "Memo" the bank's boilerplate, constant or not
   const usBank = 'Date,Transaction,Name,Memo,Amount\n2026-01-15,DEBIT,STARBUCKS STORE 123,Download from usbank.com.,-4.50\n'
-    + '2026-01-16,DEBIT,SHELL OIL,Download from usbank.com.,-40.00';
+    + '2026-01-16,DEBIT,SHELL OIL,Download from usbank.com. SHELL 0042,-40.00';
   eq(descriptionsOf(parseFile('usbank.csv', usBank)), ['STARBUCKS STORE 123', 'SHELL OIL']);
   eq(loadTransactions(usBank).map(t => t.description), ['STARBUCKS STORE 123', 'SHELL OIL'], 'v1 agrees;');
-  // an empty "Merchant Name" loses to "Transaction Details", also in a one-row file
+  eq(mapColumns('Date,Memo,Name,Merchant Category Code,Amount'.split(',')).descriptions, [2, 1]);
+  // an empty "Merchant Name" yields to "Transaction Details" on that row, and only on that row
   const head = 'Date,Amount,Account Number,,Transaction Type,Transaction Details,Balance,Category,Merchant Name';
   eq(descriptionsOf(parseFile('nab1.csv', `${head}\n15/01/2026,-4.50,123456,,EFTPOS DEBIT,STARBUCKS SYDNEY,1000.00,Dining,`)), ['STARBUCKS SYDNEY']);
-  // filled on a few rows only is still "mostly empty"
   const nab = [head, ...Array.from({ length: 40 }, (_, i) => `${p2(1 + (i % 28))}/01/2026,-${i + 1}.50,123456,,EFTPOS DEBIT,SHOP ${i} SYDNEY,1000.00,Dining,${i % 5 ? '' : `Shop ${i}`}`)].join('\n');
   const whole = parseFile('nab.csv', nab);
-  eq(descriptionsOf(whole).slice(0, 3), ['SHOP 0 SYDNEY', 'SHOP 1 SYDNEY', 'SHOP 2 SYDNEY']);
-  // the choice is made on the first 32 records, so chunking cannot change it
+  eq(descriptionsOf(whole).slice(0, 6), ['Shop 0', 'SHOP 1 SYDNEY', 'SHOP 2 SYDNEY', 'SHOP 3 SYDNEY', 'SHOP 4 SYDNEY', 'Shop 5']);
   for (const cut of [1, 150, 700, nab.length - 1]) {
     const p = createFileParser('nab.csv'); p.push(nab.slice(0, cut)); p.push(nab.slice(cut));
     eq(descriptionsOf(p.finish()), descriptionsOf(whole), `cut at ${cut};`);
   }
-  // nothing to compare against: the best-named column is kept, constant or not
-  eq(descriptionsOf(parseFile('one.csv', 'Date,Description,Memo,Amount\n2026-01-15,COFFEE,ref 1,-4.50\n2026-01-16,COFFEE,ref 2,-4.50')), ['ref 1', 'ref 2'],
-    'known limit: two rows of one merchant next to a varying memo read the memo;');
-  eq(descriptionsOf(parseFile('k.csv', 'Date,Description,Amount\n2026-01-15,COFFEE,-4.50\n2026-01-16,COFFEE,-4.50')), ['COFFEE', 'COFFEE']);
+  // a constant "Description" is still the description: two coffees do not turn the memo into the merchant
+  eq(descriptionsOf(parseFile('one.csv', 'Date,Description,Memo,Amount\n2026-01-15,COFFEE,ref 1,-4.50\n2026-01-16,COFFEE,ref 2,-4.50')), ['COFFEE', 'COFFEE']);
   eq(descriptionsOf(parseFile('e.csv', 'Date,Description,Amount\n2026-01-15,,-4.50')), ['']);
-  // a column that only resembles a description name is never promoted over a real one
-  eq(descriptionsOf(parseFile('mcc.csv', 'Date,Description,Merchant Category Code,Amount\n2026-01-15,CARD,5411,-4.50\n2026-01-16,CARD,5812,-4.50')), ['CARD', 'CARD']);
-  eq(mapColumns('Date,Memo,Name,Merchant Category Code,Amount'.split(',')).descriptions, [1, 2]);
+  eq(descriptionsOf(parseFile('s.csv', 'Date,Description,Memo,Amount\n2026-01-15,  ,ref 1,-4.50')), ['ref 1'], 'a cell of spaces is empty;');
+  // a column that only resembles a description name never stands in for a real one, even an empty one
+  eq(descriptionsOf(parseFile('mcc.csv', 'Date,Description,Merchant Category Code,Amount\n2026-01-15,CARD,5411,-4.50\n2026-01-16,,5812,-4.50')), ['CARD', '']);
 });
 
 test('Spanish in/out column names, and the plain German export', () => {
@@ -332,4 +329,210 @@ test('after a re-import the run gives both quarantine counts: distinct rows, and
   const files = [{ name: 'bank.csv', text }, { name: 'bank.csv', text: other }, { name: 'bank.csv', text }];
   eq(counts(createEngine().ingest(files)).slice(0, 2), [5, 3]);
   eq(counts(createEngine().ingest([...files].reverse())).slice(0, 2), [5, 3]);
+});
+
+// ---- columns come from the header alone; a row is read by a rule that looks at that row only ----
+const importAll = (files, options) => { const engine = createEngine(options); return engine.ingest(files); };
+const contentOf = s => [s.run.ledger.rows, s.run.ledger.checksum, s.results.summary.expenses, s.run.quarantine.total];
+const orders = files => [files, [...files].reverse(), [files[1], files[2], files[0]], [files[2], files[0], files[1]]];
+const csv = (header, rows) => [header, ...rows].join('\n');
+
+test('overlapping slices of one export rebuild the whole when two columns could be the description', () => {
+  // a slice that holds only the two coffees: "Description" is constant in it and "Memo" varies
+  const memoHead = 'Date,Description,Memo,Amount';
+  const memo = ['2026-01-02,MERCADONA MADRID,CARD 4821,-42.10', '2026-01-03,NETFLIX.COM,CARD 4821,-12.99',
+    '2026-01-10,STARBUCKS,CARD 4821 ORDER 771,-4.50', '2026-01-11,STARBUCKS,CARD 4821 ORDER 802,-5.10',
+    '2026-01-20,IKEA,CARD 4821,-100.00', '2026-01-21,UBER,CARD 4821,-12.00'];
+  // "Merchant Name" is filled on card rows only, so some slices are mostly empty there and some are not
+  const nabHead = 'Date,Amount,Transaction Details,Merchant Name';
+  const nab = ['02/01/2026,-42.10,V1234 MERCADONA MADRID,Mercadona', '03/01/2026,-12.99,V1234 NETFLIX.COM,Netflix',
+    '14/01/2026,-1200.00,INTERNET TRANSFER RENT JAN,', '15/01/2026,2650.00,SALARY ACME PTY LTD,',
+    '16/01/2026,-60.00,DIRECT DEBIT ENERGY CO,', '20/01/2026,-100.00,V1234 IKEA,Ikea', '21/01/2026,-35.00,BPAY WATER BILL,'];
+  // "Memo" is the bank's boilerplate, the same on most rows and different on a few
+  const usHead = '"Date","Transaction","Name","Memo","Amount"';
+  const us = Array.from({ length: 9 }, (_, i) => `"2026-01-${p2(10 + i)}","DEBIT","SHOP ${i % 4}","Download from usbank.com.${i > 6 ? ` REF ${i}` : ''}","-${i + 1}.0000"`);
+  const cases = [[memoHead, memo, [[0, 4], [2, 4], [2, 6]], 6, 176.69], [nabHead, nab, [[0, 5], [1, 7], [0, 3]], 7, 1450.09],
+    [usHead, us, [[0, 6], [5, 9], [7, 9]], 9, 45]];
+  for (const [head, rows, cuts, count, spend] of cases) {
+    const whole = importAll([{ name: 'whole.csv', text: csv(head, rows) }]);
+    eq([whole.run.ledger.rows, whole.results.summary.expenses], [count, spend], head);
+    const slices = cuts.map(([from, to], k) => ({ name: `slice-${k}.csv`, text: csv(head, rows.slice(from, to)) }));
+    for (const order of orders(slices)) eq(contentOf(importAll(order)), contentOf(whole), `${head}: ${order.map(f => f.name)};`);
+    // one call per file, and the whole export on top: nothing new
+    const engine = createEngine();
+    for (const f of slices) engine.ingest([f]);
+    eq(contentOf(engine.state()), contentOf(whole), `${head}: one by one;`);
+    eq(engine.ingest([{ name: 'whole.csv', text: csv(head, rows) }]).run.files.at(-1).loaded, 0, `${head}: the whole adds nothing;`);
+  }
+  // the rent keeps its text, and the merchant totals have no empty merchant
+  const rent = parseFile('nab.csv', csv(nabHead, nab));
+  eq(descriptionsOf(rent)[2], 'INTERNET TRANSFER RENT JAN');
+  eq(importAll([{ name: 'nab.csv', text: csv(nabHead, nab) }]).results.topMerchants.some(m => m.merchant === ''), false);
+});
+
+test('overlapping slices agree on the money columns too: the amount cell where it is a number, else debit and credit', () => {
+  const head = 'Date,Description,Amount,Debit,Credit';
+  const rows = ['2026-01-02,COFFEE,,4.50,', '2026-01-03,TEA,,2.00,', '2026-01-04,PAY,,,1000.00', '2026-01-05,BOOK,-12.00,,',
+    '2026-01-06,TAXI,-9.00,,', '2026-01-07,LUNCH,-11.00,,', '2026-01-08,RENT,n/a,900.00,'];
+  const whole = importAll([{ name: 'whole.csv', text: csv(head, rows) }]);
+  eq([whole.run.ledger.rows, whole.results.summary.expenses, whole.results.summary.income], [7, 938.5, 1000]);
+  const slices = [[0, 3], [2, 6], [3, 7]].map(([from, to], k) => ({ name: `s${k}.csv`, text: csv(head, rows.slice(from, to)) }));
+  for (const order of orders(slices)) eq(contentOf(importAll(order)), contentOf(whole), `${order.map(f => f.name)};`);
+});
+
+test('DR and CR next to a currency are the sign; other letters next to a number are refused', () => {
+  const amounts = cells => {
+    const r = parseFile('c.csv', csv('Date;Description;Amount', cells.map((c, i) => `2026-01-${p2(i + 1)};row ${i};${c}`)));
+    const out = cells.map(() => 'bad_amount');
+    for (let i = 0; i < r.n; i++) out[r.line[i] - 2] = r.cents[i] / 100;
+    return out;
+  };
+  eq(amounts(['4.50 € DR', '4.50€ DR', '4.50 DR €', '4.50 £DR', '$4.50 DR', '4.50 $ DR', 'DR € 4.50', '€DR 4.50', '4.50 EUR DR', '4.50 kr DR']),
+    Array(10).fill(-4.5));
+  eq(amounts(['4.50 € CR', '4.50 CR $', 'CR £ 4.50', 'US$ 4.50 CR']), Array(4).fill(4.5));
+  eq(amounts(['4.50 DEB', '4.50 OUT', '4.50 NEG', '4.50 OD', '4.50 DBT', '4.50 abc', '4.50 € OUT', '-4.50 € DR', '4.50 DR CR', '4.50 € $']),
+    Array(10).fill('bad_amount'));
+  // currencies as before, by code, abbreviation or symbol with a country prefix
+  eq(amounts(['4.50 USD', 'MXN 4.50', '4.50 zł', '4.50 Kč', 'A$4.50', 'R$ 4.50', '4.50 Fr']), Array(7).fill(4.5));
+});
+
+test('a column that says debit or credit is found by its name, and a row takes the first one that speaks', () => {
+  const totals = text => { const s = importAll([{ name: 't.csv', text }]); return [s.results.summary.income, s.results.summary.expenses, s.run.quarantine.total]; };
+  const rows = (type, out, back) => `15/01/2026,MERCADONA,${type('POS', out)}\n16/01/2026,ATM MADRID,${type('ATM', out)}\n28/01/2026,SALARY ACME,${type('BGC', back)}`;
+  // "Type" says POS / ATM and stands left of the column that says DR / CR
+  eq(totals(`Date,Description,Type,Amount,Dr/Cr\n15/01/2026,MERCADONA,POS,42.10,DR\n16/01/2026,ATM MADRID,ATM,50.00,DR\n28/01/2026,SALARY ACME,BGC,2650.00,CR`), [2650, 92.1, 0]);
+  eq(mapColumns('Date,Description,Type,Amount,Dr/Cr'.split(',')).types, [4, 2]);
+  for (const [header, out, back] of [['Cargo/Abono', 'Cargo', 'Abono'], ['Cargo/Abono', '-', '+'], ['Txn Type', 'DEBIT', 'CREDIT'],
+    ['Direction', 'Out', 'In'], ['Sign', '-', '+'], ['Tipo', 'Retiro', 'Depósito']]) {
+    const body = rows((_, word) => `${word},${word === out ? '10.00' : '2650.00'}`, out, back);
+    eq(totals(`Fecha,Descripción,${header},Importe\n${body}`), [2650, 20, 0], header);
+  }
+  // "Cargo/Abono" alone is still an amount column, and beside one it is not read as money
+  eq([mapColumns(['Fecha', 'Concepto', 'Cargo/Abono']).amount, mapColumns(['Fecha', 'Concepto', 'Cargo/Abono', 'Importe']).amounts], [2, [3]]);
+  // beside debit and credit columns a "Type" column has nothing to add: every row loads
+  const dc = parseFile('dc.csv', 'Date,Description,Type,Debit,Credit\n2026-01-05,COFFEE,POS,4.50,\n2026-01-06,RENT,DEBIT,900.00,\n2026-01-07,PAY,ACH,,1000.00');
+  eq([dc.format.layout, centsOf(dc), reasons(dc)], ['debit-credit', [-450, -90000, 100000], []]);
+  // more distinct type words than a byte can count, then a DEBIT: it is still money out
+  const many = ['Date,Description,Amount,Type', ...Array.from({ length: 600 }, (_, i) => `2026-01-${p2(1 + (i % 28))},SHOP ${i},-${i + 1}.00,WORD${i}`),
+    '2026-02-01,COFFEE,4.50,DEBIT', '2026-02-02,PAY,1000.00,CREDIT'].join('\n');
+  const typed = parseFile('many.csv', many);
+  eq([typed.format.layout, typed.n, [...typed.cents]], ['amount-type', 2, [-450, 100000]]);
+  eq(typed.quarantined.at(-1).detail, 'the amounts in this file take their sign from "Type", and "WORD599" does not say money in or money out');
+});
+
+test('yy/mm/dd is read year first when a row proves it, and is neither decided nor silent when none does', () => {
+  const at2026 = { currentYear: 2026 };
+  const dates = r => Array.from(r.day, iso);
+  const yy = rows => csv(H, rows);
+  const proven = parseFile('jp.csv', yy(['26/01/05,SEVEN ELEVEN,-680', '26/01/25,SALARY,320000', '26/02/03,RENT,-125000', '26/03/31,LAWSON,-216']), at2026);
+  eq([dates(proven), proven.format.dateOrder, proven.format.dateOrderDecided, proven.format.notes, reasons(proven)],
+    [['2026-01-05', '2026-01-25', '2026-02-03', '2026-03-31'], 'ymd', true, [], []]);
+  eq(dates(parseFile('se.csv', yy(['26-01-05,a,-1', '26-03-31,b,-2']), at2026)), ['2026-01-05', '2026-03-31'], 'dashes too;');
+  // no row settles it: read by what the parts look like, not decided, and the receipt says so
+  const open = parseFile('jp2.csv', yy(['26/01/05,COFFEE,-4.50', '26/01/13,NETFLIX,-12.99']), at2026);
+  eq([dates(open), open.format.dateOrderDecided], [['2026-01-05', '2026-01-13'], false]);
+  eq(open.format.notes, ['two-digit dates assumed year-month-day: every date in this file is a real date both ways']);
+  const scan = scanFile('jp2.csv', yy(['26/01/05,COFFEE,-4.50', '26/01/13,NETFLIX,-12.99']), at2026);
+  eq([scan.evidence.dateOrder, scan.evidence.yearPlace, scan.needs.yearPlace], [null, null, true], 'so it lends its order to nobody;');
+  // an ordinary day/month/year file: proven by a row that cannot be year-first, quiet when none is there
+  const uk = parseFile('uk.csv', yy(['15/01/26,a,-1', '16/01/26,b,-2', '28/01/26,c,-3']), at2026);
+  eq([dates(uk), uk.format.dateOrder, uk.format.dateOrderDecided, uk.format.notes], [['2026-01-15', '2026-01-16', '2026-01-28'], 'dmy', true, []]);
+  const early = parseFile('uk2.csv', yy(['15/01/26,a,-1', '16/01/26,b,-2', '17/01/26,c,-3']), at2026);
+  eq([dates(early), early.format.dateOrderDecided, early.format.notes], [['2026-01-15', '2026-01-16', '2026-01-17'], false, []]);
+  // a hint from a file with the same headers settles an open file, and only an open one
+  const hinted = parseFile('jp2.csv', yy(['25/12/20,a,-1', '26/01/02,b,-2']), { ...at2026, yearPlace: 'first', yearPlaceFrom: 'jp.csv' });
+  eq([dates(hinted), hinted.format.notes], [['2025-12-20', '2026-01-02'],
+    ['two-digit dates read year-month-day as in jp.csv: every date in this file is a real date both ways']]);
+  eq(dates(parseFile('uk.csv', yy(['15/01/26,a,-1', '28/01/26,c,-3']), { ...at2026, yearPlace: 'first' })), ['2026-01-15', '2026-01-28']);
+  // a two-digit year more than a year ahead is refused, in a file that is otherwise day/month/year
+  const ahead = parseFile('a.csv', yy(['15/01/26,a,-1', '16/01/26,b,-2', '30/01/26,c,-3', '31/01/26,d,-4', '15/01/28,e,-5']), at2026);
+  eq([dates(ahead), reasons(ahead)], [['2026-01-15', '2026-01-16', '2026-01-30', '2026-01-31'], ['6:bad_date']]);
+});
+
+test('slices of a yy/mm/dd export borrow the year place from the slice that proves it, in any order', () => {
+  const head = 'Date,Description,Amount';
+  const rows = ['26/01/05,SEVEN ELEVEN,-680', '26/01/13,NETFLIX,-990', '26/01/25,SALARY,320000', '26/02/03,RENT,-125000', '26/03/31,LAWSON,-216'];
+  const options = { currentYear: 2026 };
+  const whole = importAll([{ name: 'whole.csv', text: csv(head, rows) }], options);
+  eq([whole.run.ledger.from, whole.run.ledger.to, whole.run.ledger.rows], ['2026-01-05', '2026-03-31', 5]);
+  // the first slice alone leans year-first; the second, one row, would be read day/month/year alone
+  const slices = [[0, 3], [2, 3], [1, 5]].map(([from, to], k) => ({ name: `s${k}.csv`, text: csv(head, rows.slice(from, to)) }));
+  eq(importAll([slices[1]], options).run.ledger.from, '2025-01-26', 'one row, nothing to go on;');
+  for (const order of orders(slices)) eq(contentOf(importAll(order, options)), contentOf(whole), `${order.map(f => f.name)};`);
+  const engine = createEngine(options);
+  engine.ingest([slices[1]]);
+  const after = engine.ingest([slices[2]]);
+  eq(after.run.reread, { count: 1, changed: ['s1.csv'] });
+  eq(after.run.files[0].format.notes, ['two-digit dates read year-month-day as in s2.csv: every date in this file is a real date both ways']);
+  // an undecided two-digit file does not lend "day/month" to a file of another bank
+  const other = { name: 'other.csv', text: 'Fecha;Concepto;Importe\n01/02/2026;CAFE;-1,50' };
+  const mixed = importAll([{ name: 'open.csv', text: csv(head, ['26/01/05,COFFEE,-4.50', '26/01/13,NETFLIX,-12.99']) }, other], options);
+  eq(mixed.run.files[1].format.notes, ['date order assumed day/month/year: no date in this file has a day above 12']);
+});
+
+test('of two amount columns the one in the account\'s currency is read, and the receipt names the other', () => {
+  const billing = parseFile('b.csv', 'Date,Description,Transaction Amount,Transaction Currency,Billing Amount,Billing Currency\n'
+    + '01/15/2026,OXXO REFORMA,-842.00,MXN,-42.10,USD\n01/16/2026,NETFLIX,-12.99,USD,-12.99,USD');
+  eq([centsOf(billing), billing.format.notes], [[-4210, -1299], ['amounts were read from "Billing Amount"; "Transaction Amount" holds other numbers on 1 rows']]);
+  const original = parseFile('o.csv', 'Date,Description,Original Amount,Amount (USD)\n01/15/2026,OXXO REFORMA,-842.00,-42.10');
+  eq(centsOf(original), [-4210]);
+  // two columns that say the same get no note
+  eq(parseFile('s.csv', 'Date,Description,Amount,Instructed Amount\n01/15/2026,OXXO,-42.10,-42.10').format.notes, []);
+});
+
+test('cells that used to load and should not: split digits, text after a date, a debit cell that says CR', () => {
+  const amount = cell => { const r = parseFile('c.csv', `Date;Description;Amount\n2026-01-05;x;${cell}`); return r.n ? r.cents[0] / 100 : reasons(r)[0]; };
+  eq(['12 34', '1 2 3 4', '12.50 3', "12'34", '1 2345', '1234 567'].map(amount), Array(6).fill('2:bad_amount'));
+  eq(['1 234', "1'234.50", '12 345 678', '1 234,5', '1 234.56'].map(amount), [1234, 1234.5, 12345678, 1234.5, 1234.56]);
+  const date = cell => { const r = parseFile('d.csv', `Date,Description,Amount\n${cell},x,-1`); return r.n ? iso(r.day[0]) : reasons(r)[0]; };
+  eq(['05/01/2026 garbage', '05/01/2026 - 07/01/2026', '05/01/2026Tx', '2026-01-05 x'].map(date), Array(4).fill('2:bad_date'));
+  eq(['2026-01-05T10:00:00', '2026-01-05 10:00', '2026-01-05T10:00:00.000Z', '2026-01-05 9:05 pm', '2026-01-05T10:00:00+01:00', '2026-01-05 10:00:00 UTC']
+    .map(date), Array(6).fill('2026-01-05'));
+  const dc = parseFile('dc.csv', 'Date,Details,Debit,Credit\n2026-01-01,A,5.00 CR,\n2026-01-02,B,5.00 DR,\n2026-01-03,C,,7.00 CR');
+  eq([centsOf(dc), reasons(dc), dc.quarantined[0].detail], [[-500, 700], ['2:bad_amount'], 'the cell under "Debit" says CR, against its own column']);
+});
+
+test('a header that only starts like a date is not the date column when a real one exists', () => {
+  const aib = 'Posted Account, Posted Transactions Date, Description1, Description2, Debit Amount, Credit Amount,Balance,Posted Currency,Local Currency Amount\n'
+    + '"931012-12345678","15/01/2026","VDP-MERCADONA","","42.10","","1000.00",EUR,"42.10"\n'
+    + '"931012-12345678","28/01/2026","","ACME SALARY","","2650.00","3650.00",EUR,"2650.00"';
+  const r = parseFile('aib.csv', aib);
+  eq([Array.from(r.day, iso), descriptionsOf(r), centsOf(r), reasons(r)], [['2026-01-15', '2026-01-28'], ['VDP-MERCADONA', 'ACME SALARY'], [-4210, 265000], []]);
+  eq(mapColumns(['Posted', 'Payee', 'Amount']).date, 0, 'alone, "Posted" is still the date;');
+});
+
+test('a file with no money-out row says so, and a file with nothing accepted asks for nothing', () => {
+  const NOTE = 'no row of this file was read as money out: if it is a card statement that writes charges without a minus sign, they are counted as income here';
+  const card = csv(H, Array.from({ length: 5 }, (_, i) => `2026-01-${p2(i + 1)},SHOP ${i},${i + 1}.00`));
+  eq(parseFile('card.csv', card).format.notes, [NOTE]);
+  eq(parseFile('four.csv', card.split('\n').slice(0, 5).join('\n')).format.notes, [], 'too few rows to tell;');
+  eq(parseFile('ok.csv', `${card}\n2026-01-09,RENT,-900.00`).format.notes, []);
+  // nothing accepted: no hint is wanted and no note is written, whatever the header promises
+  const empty = scanFile('empty.csv', 'Date,Description,Amount,Type\n');
+  const allBad = scanFile('bad.csv', 'Date,Description,Amount,Type\n01/02/26,COFFEE,abc,DEBIT\n03/04/26,TEA,n/a,\n,X,1.50,DEBIT');
+  for (const scan of [empty, allBad]) {
+    eq(scan.needs, { dateOrder: false, yearPlace: false, decimal: false, signFromType: false }, scan.name);
+    eq(scan.resolve().format.notes.filter(note => !note.startsWith('most cells')), [], scan.name);
+  }
+});
+
+test('small engine promises: the last call is named, the sample is frozen, a wrong sign always throws', () => {
+  const engine = createEngine();
+  let thrown = '';
+  try { engine.rows({ sign: 'both' }); } catch (e) { thrown = e.message; }
+  ok(/sign must be/.test(thrown), 'on an empty ledger too');
+  engine.ingest([{ name: 'a.csv', text: `${H}\n2026-01-05,COFFEE,-4.50\n2026-01-06,TEA,abc` }]);
+  eq(engine.handle({ id: 1, op: 'rows', args: [{ sign: 'both' }] }).ok, false);
+  const s = engine.setCurrency('USD');
+  eq(s.run.op, 'setCurrency');
+  ok(Object.isFrozen(s.run.quarantine.sample) && Object.isFrozen(s.run.quarantine.sample[0]));
+});
+
+test('a note names its lenders: one by name, two as "and 1 other file", more as "other files"', () => {
+  const us = (name, from, to) => ({ name, text: csv(H, Array.from({ length: to - from }, (_, i) => `01/${p2(from + i)}/2026,COFFEE ${from + i},-1.00`)) });
+  const noteWith = lenders => importAll([us('open.csv', 1, 9), ...lenders]).run.files[0].format.notes[0];
+  const why = ': no date in this file has a day above 12';
+  eq(noteWith([us('b.csv', 13, 20)]), `date order month/day/year taken from b.csv${why}`);
+  eq(noteWith([us('b.csv', 13, 20), us('a.csv', 14, 22)]), `date order month/day/year taken from a.csv and 1 other file${why}`);
+  eq(noteWith([us('b.csv', 13, 20), us('a.csv', 14, 22), us('c.csv', 15, 23)]), `date order month/day/year taken from a.csv and 2 other files${why}`);
 });

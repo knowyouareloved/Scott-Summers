@@ -8,10 +8,9 @@
 // only the grouping changes. Rows are grouped by merchant or category *code* with a
 // counting sort into typed arrays, and objects are built only for the few entries returned.
 import { CATEGORY_NAMES } from '../categorize.js';
-import { fmtMoney as formatMoney, titleCase, monthName, mean } from '../analyze.js';
-
-const DAY_MS = 86_400_000;
-const isoDate = day => new Date(day * DAY_MS).toISOString().slice(0, 10);
+import { fmtMoney, titleCase, monthName, mean } from '../analyze.js';
+import { isoDay, civilFromDay, daysInMonth } from './calendar.js';
+import { v1ObjectOrder } from './kernels.js';
 
 // Same table as v1.
 const CADENCES = [
@@ -43,17 +42,6 @@ function groupExpenses(key, cents, n, nKeys) {
   return { off, rows, order, longest };
 }
 
-// v1 collects its groups in a plain object and walks Object.entries(), and a plain object
-// does not keep pure insertion order: keys that are array indices ('7', '42': what
-// merchantKey() falls back to for an all-digits description) come first in ascending
-// numeric order, then every other key as first inserted. The stable sort that follows
-// keeps this order among ties, so it shows in the output.
-const isArrayIndex = s => /^(0|[1-9]\d{0,9})$/.test(s) && +s < 4294967295;
-function objectKeyOrder(codes, names) {
-  const indexLike = codes.filter(c => isArrayIndex(names[c])).sort((a, b) => +names[a] - +names[b]);
-  return indexLike.length ? [...indexLike, ...codes.filter(c => !isArrayIndex(names[c]))] : codes;
-}
-
 const medianSorted = (s, len) => {
   const mid = len >> 1;
   return len % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
@@ -70,7 +58,7 @@ export function kDetectRecurring(batch, { minOccurrences = 3, maxAmountCv = 0.2 
   const scratch = new Int32Array(g.longest);   // one merchant's days, then its gaps
   const results = [];
 
-  for (const m of objectKeyOrder(g.order, merchants)) {
+  for (const m of v1ObjectOrder(g.order, code => merchants[code])) {
     const lo = g.off[m], hi = g.off[m + 1], len = hi - lo;
     if (len < minOccurrences) continue;
 
@@ -122,8 +110,8 @@ export function kDetectRecurring(batch, { minOccurrences = 3, maxAmountCv = 0.2 
       amount: current,
       annualCost: Math.round(current * cadence.perYear * 100) / 100,
       occurrences: len,
-      lastDate: isoDate(lastDay),
-      nextDate: isoDate(lastDay + Math.round(cadence.days)),
+      lastDate: isoDay(lastDay),
+      nextDate: isoDay(lastDay + Math.round(cadence.days)),
       // A charge that stopped appearing is probably cancelled already.
       active: day[n - 1] - lastDay <= cadence.days + cadence.tolerance * 2,
       confidence: Math.round(Math.min(1, onSchedule * (1 - cv) * Math.min(1, len / 6)) * 100) / 100,
@@ -178,17 +166,17 @@ export function kDetectAnomalies(batch, { threshold = 3.5, minSamples = 5, minAm
   for (let i = 0; i < n; i++) {
     if (!(cents[i] < 0)) continue;
     let med = byMerchant.med[merchant[i]], mad = byMerchant.mad[merchant[i]];
-    if (med !== med) {   // NaN: this merchant has no baseline of its own
+    if (Number.isNaN(med)) {   // this merchant has no baseline of its own
       med = byCat.med[cat[i]];
       mad = byCat.mad[cat[i]];
-      if (med !== med) continue;
+      if (Number.isNaN(med)) continue;
     }
     const amt = -cents[i] / 100;
     const score = (0.6745 * (amt - med)) / mad;
     const multiple = amt / med;
     if (score > threshold && amt >= minAmount && multiple >= minMultiple) {
       out.push({
-        date: isoDate(day[i]),
+        date: isoDay(day[i]),
         description: dict[desc[i]],
         amount: cents[i] / 100,
         merchant: merchants[merchant[i]],
@@ -235,25 +223,28 @@ function insightTotals({ n, day, cents }) {
  */
 export function kBuildInsights(batch, { recurring, anomalies, monthly }, { currency } = {}) {
   const insights = [];
-  const money = currency ? amount => formatMoney(amount, { currency }) : formatMoney;
+  const money = currency ? amount => fmtMoney(amount, { currency }) : fmtMoney;
   const { income, expenses, weekend } = insightTotals(batch);
   const savingsRate = income > 0 ? (income - expenses) / income : 0;
 
   if (income > 0) {
     insights.push({
       tone: savingsRate >= 0.2 ? 'good' : savingsRate >= 0 ? 'neutral' : 'bad',
-      text: `You kept ${(savingsRate * 100).toFixed(0)}% of your income${savingsRate >= 0.2 ? ' (above the common 20% guideline)' : savingsRate < 0 ? ' (spending exceeded income)' : ''}.`,
+      text: `You kept ${(savingsRate * 100).toFixed(0)}% of your income${
+        savingsRate >= 0.2 ? ' (above the common 20% guideline)' : savingsRate < 0 ? ' (spending exceeded income)' : ''}.`,
     });
   }
 
   const active = recurring.filter(r => r.active);
   if (active.length) {
     const yearly = active.reduce((a, r) => a + r.annualCost, 0);
-    insights.push({ tone: 'neutral', text: `${active.length} active recurring charges add up to ${money(yearly)} per year.` });
+    const text = `${active.length} active recurring charges add up to ${money(yearly)} per year.`;
+    insights.push({ tone: 'neutral', text });
   }
   const raised = active.filter(r => r.priceChange > 0);
   for (const r of raised.slice(0, 2)) {
-    insights.push({ tone: 'bad', text: `${titleCase(r.merchant)} has gone up by ${money(r.priceChange)} since your first charge.` });
+    const text = `${titleCase(r.merchant)} has gone up by ${money(r.priceChange)} since your first charge.`;
+    insights.push({ tone: 'bad', text });
   }
 
   // Month-over-month category movers (last full month vs. average of earlier months).
@@ -266,24 +257,31 @@ export function kBuildInsights(batch, { recurring, anomalies, monthly }, { curre
       if (values.filter(v => v > 0).length < months.length * 0.6) continue;
       const prior = mean(values.slice(0, lastIdx));
       const delta = values[lastIdx] - prior;
-      if (prior > 30 && (!biggest || Math.abs(delta) > Math.abs(biggest.delta))) biggest = { category, delta, prior };
+      if (prior > 30 && (!biggest || Math.abs(delta) > Math.abs(biggest.delta))) {
+        biggest = { category, delta, prior };
+      }
     }
     if (biggest && Math.abs(biggest.delta) / biggest.prior > 0.25) {
       const up = biggest.delta > 0;
+      const percent = Math.abs((biggest.delta / biggest.prior) * 100).toFixed(0);
       insights.push({
         tone: up ? 'bad' : 'good',
-        text: `${biggest.category} ${up ? 'rose' : 'fell'} ${Math.abs((biggest.delta / biggest.prior) * 100).toFixed(0)}% in ${monthName(months[lastIdx])} versus your average.`,
+        text: `${biggest.category} ${up ? 'rose' : 'fell'} ${percent}% in ${monthName(months[lastIdx])} versus your average.`,
       });
     }
   }
 
   if (anomalies.length) {
     const a = anomalies[0];
-    insights.push({ tone: 'bad', text: `Unusual: ${money(-a.amount)} at ${titleCase(a.merchant)} on ${a.date}, about ${a.multiple}× the usual amount.` });
+    const text = `Unusual: ${money(-a.amount)} at ${titleCase(a.merchant)} on ${a.date}, `
+      + `about ${a.multiple}× the usual amount.`;
+    insights.push({ tone: 'bad', text });
   }
 
   const weekendShare = -weekend / (expenses || 1);
-  if (weekendShare > 0.4) insights.push({ tone: 'neutral', text: `${(weekendShare * 100).toFixed(0)}% of your spending happens on weekends.` });
+  if (weekendShare > 0.4) {
+    insights.push({ tone: 'neutral', text: `${(weekendShare * 100).toFixed(0)}% of your spending happens on weekends.` });
+  }
 
   return insights;
 }
@@ -298,9 +296,8 @@ export function kBuildInsights(batch, { recurring, anomalies, monthly }, { curre
 export function completeMonths(batch, monthly) {
   const { months, series } = monthly;
   if (!batch.n || !months.length) return monthly;
-  const last = new Date(batch.day[batch.n - 1] * 86_400_000);
-  const daysInMonth = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() + 1, 0)).getUTCDate();
-  if (last.getUTCDate() >= daysInMonth - 2) return monthly;
+  const [year, month, day] = civilFromDay(batch.day[batch.n - 1]);
+  if (day >= daysInMonth(year, month) - 2) return monthly;
   return {
     months: months.slice(0, -1),
     series: Object.fromEntries(Object.entries(series).map(([category, values]) => [category, values.slice(0, -1)])),

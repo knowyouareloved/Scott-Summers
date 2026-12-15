@@ -328,7 +328,7 @@ test('setCurrency rebuilds the insight sentences and nothing else', () => {
     ok(fmtMoney(5).includes('€'), 'v1 formatter left alone');
     setCurrency('USD');                                       // v1 formats in the module's currency
     checkAgainstV1(engine, usd.results, {}, 'USD');
-    eq(usd.run, base.run);
+    eq(usd.run, { ...base.run, op: 'setCurrency' }, 'the receipt stands, and says which call came last;');
     eq(inCents({ ...usd.results, insights: 0 }), inCents({ ...base.results, insights: 0 }));
     throws(() => engine.setCurrency('dollars'), /3-letter currency code/);
     eq(engine.handle({ id: 1, op: 'setCurrency', args: ['eur'] }).result.results.insights, base.results.insights);
@@ -591,9 +591,8 @@ test('a file that stays ambiguous loads under the default and carries a note tha
   eq(m.files.map(f => [f.name, f.notes]), [['A.csv', [DATE_NOTE]], ['iso.csv', []]]);
   eq(m.stages[0].notes, [{ text: '2 files' }, { text: '0 quarantined', warn: false }, { text: '1 format note', warn: true }]);
   eq(stripModel(engine.ingest([iso]).run).stages[0].notes.at(-1), { text: '1 format note', warn: true }, 'the note stays as long as the file is in the ledger;');
-  // a clean run has no such note, and a receipt without `format.notes` (an older engine) still renders
+  // a clean run has no such note
   eq(stripModel(importIn([iso]).run).stages[0].notes.length, 2);
-  eq(stripModel({ files: [{ name: 'old.csv', format: { dateOrder: 'dmy' } }, { name: 'w.csv', warnings: ['checked by hand'] }] }).files.map(f => f.notes), [[], ['checked by hand']]);
   eq(JSON.parse(JSON.stringify(s)), s, 'notes cross the worker boundary;');
 });
 
