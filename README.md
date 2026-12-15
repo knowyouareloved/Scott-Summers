@@ -2,10 +2,10 @@
 
 **A small data engine in a browser tab, with a personal-finance dashboard on top.**
 
-Drop in every bank export you have. Import a file twice, in any order, with overlapping
-dates, and you get the same ledger: the same rows, in the same order, with the same checksum.
-Every row is accounted for, every total can show the rows it came from, and nothing leaves
-the tab.
+Import overlapping bank exports in any order, as often as you like, and you get the same
+ledger: the same rows, in the same order, with the same checksum. Imports are idempotent and
+commutative, every row is accounted for, every sum can show the rows it came from, and
+nothing leaves the tab.
 
 ```
 460 rows read  =  379 loaded  +  68 duplicates  +  13 quarantined
@@ -17,28 +17,29 @@ import orders.
 
 **Live demo:** https://hiroyukisen.com/spendscape/?demo
 
-**Privacy.** There is no backend. Files are read in the tab and never leave it. A
-content-security policy stops the page from connecting to any other origin. The engine's
-worker is outside that policy (GitHub Pages cannot send the header it would need), so it is
-covered by a test instead: CI loads the demo in headless Chrome and fails on any request that
-leaves, from the page or the worker. The only thing stored (in `localStorage`) is your
-category corrections and the display currency, and the same test checks that.
+**Privacy.** No backend: files are read in the tab and never leave it. CI loads the demo in
+headless Chrome and fails on any request to another origin, from the page or the worker, and
+on anything stored beyond your category corrections and display currency.
+([How that is enforced](docs/DESIGN.md#known-limits).)
 
 ## What it does
 
 - **Imports several files into one ledger.** Overlapping exports are de-duplicated as a
   multiset, so two identical coffees on one day survive and a re-import adds nothing.
 - **Sets broken rows aside with a reason** (impossible date, unreadable amount, wrong column
-  count, unterminated quote, and four more) instead of dropping them, and shows them.
+  count, unterminated quote, and four more) instead of dropping them, and shows them: data
+  quality is on the page, not in a log.
 - **Reads files consistently.** A file whose dates never pass the 12th cannot say whether it
-  is day-first or month-first. It borrows the answer from the other files of the ledger, and
-  says so on the receipt when nothing can decide. If a later import changes how an earlier
-  file is read, a line above the dashboard names the file and the new reading.
-- **Traces every total.** Click a KPI, a bar, a donut slice or a recurring charge and a sheet
-  shows how it was computed and the rows behind it, each with its `file:line`.
+  is day-first or month-first, so it borrows the answer from the other files of the ledger.
+  The receipt says when a reading was assumed, and a notice names any earlier file that a
+  later import caused to be read again.
+- **Traces every sum.** Click a KPI, a bar, a donut slice or a recurring charge and a sheet
+  shows how it was computed and the rows behind it, each with its `file:line` (row-level
+  lineage). Amounts are printed to the cent, so the figures on screen add up.
 - **Categorises, finds subscriptions, flags unusual charges and writes plain-language
   insights** (rules below).
-- **Draws "the range"**: one ridge per month, drawn only from monthly rollups, zero rows read.
+- **Answers "every month by every day" without reading a row**: the ridge chart is drawn
+  from one small rollup per month.
 
 ## How the engine works
 
@@ -51,9 +52,10 @@ files ─► ingest.js ─► ledger.js ─► batch.js ─► kernels.js + dete
                  └──────────── src/engine/engine.js, inside one Web Worker ─────────┘
 ```
 
-- **Columnar ledger.** Dates are `Int32` day numbers, amounts are integer cents in a
-  `Float64Array`, descriptions are dictionary codes. Categorisation runs once per distinct
-  description, not once per row, and a category correction rewrites dictionary entries.
+- **Columnar, dictionary-encoded ledger.** Dates are `Int32` day numbers, amounts are integer
+  cents in a `Float64Array`, and each description is stored once with a code per row.
+  Categorisation runs once per distinct description, not once per row, and a category
+  correction rewrites dictionary entries.
 - **Imports commute.** Row order is defined by content only and de-dup keeps
   `max(k₁, k₂)` copies of a row seen k₁ and k₂ times, so `import(A, A) = import(A)`,
   `import(A, B) = import(B, A)`, and overlapping slices rebuild the whole. A content
@@ -89,8 +91,8 @@ Why it is built this way, and what I decided not to build: [docs/DESIGN.md](docs
 
 | | |
 |---|---|
-| Unit and property tests | 245 tests in 11 suites, zero dependencies, `npm test` |
-| Browser test | 51 checks in headless Chrome over the DevTools protocol, no install, `npm run test:browser` |
+| Unit and property tests | 275 tests in 11 suites, zero dependencies, `npm test` |
+| Browser test | 64 checks in headless Chrome over the DevTools protocol, no install, `npm run test:browser` |
 | Benchmark gate in CI | the first version and the engine on the same 100,000 generated rows: answers equal to the cent, row and reason counts equal to the generator's, engine at least 2× faster |
 | Review log | fuzzing, a browser QA pass and hand-run mutation testing; what broke and what was done about it is in [docs/REVIEW.md](docs/REVIEW.md) |
 
@@ -98,19 +100,18 @@ Stress test from [BENCH.md](BENCH.md) (generated by `npm run bench -- --full`; 2
 
 | 1,000,000 rows | first version (row objects) | engine (columns) |
 |---|---:|---:|
-| total, median of 3 runs | 8,598 ms | 2,210 ms |
-| memory retained after the run | 299.5 MB | 62.3 MB |
-| heap capped at 768 MB | ran out of memory | finished in 2,356 ms |
+| total, median of 3 runs | 9,820 ms | 2,332 ms |
+| memory retained after the run | 299.4 MB | 69.3 MB |
+| heap capped at 768 MB | ran out of memory | finished in 2,114 ms |
 
 At the size of one person's bank history both versions are instant (BENCH.md has a 1,000-row
-table and my estimate of what "personal size" means). A million rows is a stress test of the
-design, not a use case.
+table). A million rows is a stress test of the design, not a use case.
 
 ## Tech
 
 - Vanilla JavaScript (ES modules), HTML and CSS. **Zero dependencies, zero build step.**
 - Engine code is DOM-free, so the same modules run in the worker, in the page and under Node.
-- Automatic light/dark theme, responsive down to phone width, keyboard access to every
+- Automatic light/dark theme, responsive down to a 360 px phone, keyboard access to every
   chart value.
 - Deployed on GitHub Pages straight from `main`.
 
@@ -144,10 +145,8 @@ Fecha;Concepto;Importe
 01/03/2026;NOMINA ACME SL;2.650,00
 ```
 
-```csv
-Transaction Date,Payee,Debit,Credit
-03/15/2026,Starbucks,4.50,
-```
+What is not read correctly yet is listed under
+[Known limits](docs/DESIGN.md#known-limits).
 
 ## Project structure
 
@@ -158,6 +157,7 @@ src/client.js        promise RPC to the engine: worker first, in-process fallbac
 src/worker.js        thin shell around engine.handle
 src/engine/
   columns.js         header row → which column is the date, the description, the amount
+  calendar.js        day numbers ↔ calendar dates
   ingest.js          parser → typed columns + quarantine with reasons
   ledger.js          multiset de-dup merge, canonical order, checksum, lineage
   batch.js           dictionary categorisation, overrides, toRows
@@ -166,7 +166,7 @@ src/engine/
   engine.js          one entry point: files in, run manifest + results out
 src/charts.js        SVG charts: stacked bars, donut, bar list, calendar heatmap
 src/ui/              run strip + receipt, trace sheet and trace wording, the range,
-                     tooltip, CSV and message helpers
+                     tooltip, money formatting, CSV and message helpers
 src/demo.js          the three dirty demo files and what they must add up to
 src/csv.js, categorize.js, analyze.js, sample.js
                      the first version: category rules and formatting the engine reuses,
@@ -185,8 +185,9 @@ not planned (see the design notes).
 
 ## How this was built
 
-I used an AI coding assistant for much of the implementation and for the review rounds. The
-design decisions and the reasoning behind them are in [docs/DESIGN.md](docs/DESIGN.md).
+Most of the code in this version was written with an AI coding assistant (Claude); I set the
+direction. The design decisions and their trade-offs are recorded in
+[docs/DESIGN.md](docs/DESIGN.md).
 
 ## License
 

@@ -3,7 +3,8 @@
 Before release the engine and the page went through four review rounds: fuzzing the engine
 with overlapping and malformed files, a QA pass of the page in a browser (desktop and phone
 width), a check of every claim in the docs together with hand-run mutation testing of the
-test suites, and a second opinion on the fixes. This file lists what those rounds found and
+test suites, and a second opinion on the fixes. A final patrol and another second opinion
+followed; they have their own section below. This file lists what those rounds found and
 what was done about each finding.
 
 "Fixed" means the behaviour was corrected and checked again, by a test in the tree where the
@@ -16,9 +17,9 @@ row names one or says nothing else, by hand where the row says so. "Left" means 
 |---|---|
 | Overlapping exports of one account were read in different date orders (1 to 12 January day-first, 9 to 28 January month-first), so nothing de-duplicated and rows landed in December | Fixed. An undecided file borrows its reading from decided files, and is read again when a later import settles it (`tests/engine.test.js`) |
 | A row query for the merchant with an empty key returned every row | Fixed |
-| The header mapper could pick the wrong column (`Credit Card` as the credit column, `Account Name` as the description, `Value Date` as the amount) | Fixed. The engine has its own mapper, `src/engine/columns.js`, that scores header names and then checks the rows |
+| The header mapper could pick the wrong column (`Credit Card` as the credit column, `Account Name` as the description, `Value Date` as the amount) | Fixed. The engine has its own mapper, `src/engine/columns.js`, that ranks the header names; since the last round it decides from the header row alone |
 | The new mapper read `Amount in EUR` as a credit column, so expenses loaded as income | Fixed. "in" and "out" count as money words only at the end of a header (`tests/regressions.test.js`) |
-| The new mapper preferred a constant `Memo` or an empty `Merchant Name` column over the real description | Fixed. The description column is probed like the money columns |
+| The new mapper preferred a constant `Memo` or an empty `Merchant Name` column over the real description | Fixed. Since the last round a row's description is its first non-empty cell among the ranked description columns. A constant `Description` beside a varying `Memo` still stays the description: left, documented |
 | Unknown sign markers (en dash, `DR`, `5%`) loaded as positive amounts | Fixed. Dash characters and `DR`/`CR` are signs; anything else next to a number is quarantined |
 | A description with a very long run of digits made categorisation quadratic | Fixed |
 | Amounts whose cents are not exact in a double were accepted | Fixed. Amounts above 100,000,000,000.00 are quarantined |
@@ -43,7 +44,7 @@ row names one or says nothing else, by hand where the row says so. "Left" means 
 | "Show all" quarantined rows was undone by the next redraw | Fixed |
 | Ten years of data: unreadable month axis, every Range label "Dec", 120 tab stops | Fixed. Labels are thinned and carry the year; each chart is one tab stop with arrow keys inside |
 | Phone width: chart text about 6 px, receipt format column one word per line, two-row top bar | Fixed, checked on screenshots at 390 px |
-| Red text slightly under 4.5:1 contrast | Fixed for the cases measured in the review (the colours and their ratios are in `styles.css`); not re-measured since |
+| Red text slightly under 4.5:1 contrast | Fixed for the cases measured in the review (the colours and their ratios are in `styles.css`); re-measured in the last round, see below |
 | Spreadsheet formulas in exported text cells | Fixed with a leading apostrophe. Side effect left, documented: such a row no longer matches its original on re-import |
 | A double click imported the files twice | Fixed |
 | Refunds count as income; the currency selector relabels and does not convert; search matches descriptions only; no progress bar | Left, documented |
@@ -63,8 +64,69 @@ row names one or says nothing else, by hand where the row says so. "Left" means 
 | The test harness treated `NaN` as equal to `null` | Fixed |
 | `tests/index.html` reported "all passed" when no test ran | Fixed. Zero tests, or a suite that cannot be imported, is a failure |
 | No `engines` field although Node 22 is required; no job timeouts or `permissions` in CI | Fixed |
-| Real file upload, reset, currency change, search and export had no automated coverage | Partly. The browser test now uploads files, exports, and re-imports; reset, currency and search are still checked by hand only |
+| Real file upload, reset, currency change, search and export had no automated coverage | Partly. The browser test now uploads files, exports, and re-imports, and one check starts over with "New file"; currency and search are still checked by hand only |
 | GitHub Pages deploys `main` whatever CI says | Left, documented |
+
+## Last round: a final patrol and a second opinion
+
+A last patrol drove the page in a browser with synthetic files (one row to 100,000 rows,
+hostile names, damaged storage, seven locales, widths from 320 to 1280 px) and found 18 things
+on the page; a second consultant re-checked the earlier fixes, the docs and the code. Nothing
+was wrong in the engine's numbers, the traces, the export or the privacy claims.
+
+### Page
+
+| Finding | Status |
+|---|---|
+| The "Daily rhythm" calendar was stretched to its card: 111 px cells for one month of data, 1.7 px cells for ten years | Fixed. Cells are 14 px whatever the period; a long history scrolls inside the card and opens at its newest days (unit tests and a browser check) |
+| A stored currency the selector does not offer blocked every import; stored corrections that were not a map threw on the next correction | Fixed. Both are validated when read and ignored if damaged (unit tests and a browser check) |
+| Amounts from 1,000 up lost their cents in the tables, the donut rounded small totals, and the three rounded KPIs did not subtract; yen mixed `¥2` and `¥12.47` | Fixed. The page has its own formatter and prints amounts to the cent; per-month averages and axis ticks are still rounded (unit tests and a browser check). Left: the engine's insight sentences round like the first version's |
+| A trace sheet left open went stale when files were dropped on the page | Fixed. An import closes the sheet |
+| 360 px phones: the top bar was wider than the screen | Fixed. Under 380 px the buttons say "Add", "Export", "New"; checked at 360 and 320 px |
+| Import messages appeared off screen when the user had scrolled down | Fixed. The notice stays in view under the top bar |
+| Between 601 and 700 px the transactions table hid its Amount column; on phones two tables hid the figure that opens the trace | Fixed. Tables stack up to 720 px, Recurring and Unusual charges included |
+| Keyboard focus was dropped when the last page of rows was loaded | Fixed, in the transactions table and in the trace sheet; checked by hand |
+| A file that added nothing to an open dashboard said nothing | Fixed. The notice names the file and why (no rows, all already loaded, all set aside). Left: a file that fails on its own gets a notice and no receipt row |
+| Rows with an empty or digits-only description had no name | Fixed. "(no description)" and "(no merchant name)" |
+| A category correction could not be undone | Fixed. A corrected merchant's list has "Automatic (undo)" (browser check) |
+| "Export all" started one download per click | Fixed |
+| Monthly chart axis text about 6 px between 900 and 1024 px | Fixed. The chart is drawn for the width of its card, so the text is 11 px at every width |
+| A tooltip wider than a phone was cut off | Fixed. It wraps |
+| A seven-digit total touched the donut's ring | Fixed. The total shrinks to fit |
+| Quarantine reason chips at 4.2:1 in the light theme | Fixed, 5.6:1; the patrol measured every other text, light and dark, and found no other failure |
+| "1 active recurring charges"; French June and July both "jui"; empty Insights and Top merchants boxes | Fixed on the page (the engine keeps the first version's sentence). Left: two files failing together repeat the file name in the message |
+| Very long names were never clamped; right-to-left text was left-aligned | Fixed: long file names and trace descriptions are cut with the full text in a tooltip, descriptions follow their own direction. Left, documented: a description with an override character is shown as the browser renders it |
+| Two quarantine reasons were shown with a label the page made up (a second table of sentences had drifted from the engine's) | Fixed. The receipt shows the engine's own sentences |
+| The page defended against shapes the engine never sends, and tracked replies with five counters checked four ways | Simplified. The strip, the notices and the trace sheet read the run as the engine documents it |
+| README: "every total" can be traced; the notice "names the new reading" | Fixed in the wording: every sum; the reading is named for a date order or a decimal mark |
+
+### Engine
+
+The engine patrol loaded 124 bank layouts and compared each with the file's own rows: 91
+loaded exactly before this round and 104 after; of the rest, 5 are refused, 6 are fully
+quarantined and 9 load with differences (two of those with a receipt note).
+
+| Finding | Status |
+|---|---|
+| Overlapping slices of one export could pick different description columns, so shared rows were counted twice | Fixed. Columns are chosen from the header row alone, so every slice of an export reads the same columns |
+| `DR` or `CR` next to a currency symbol was read as part of the currency, so debits loaded as money in | Fixed. `DR`/`CR` beside a currency is the sign; other letters next to an amount are quarantined |
+| Dates written yy/mm/dd loaded as dd/mm/yy with wrong years, and the file counted as decided | Fixed. Such a file is read year-first only when one of its rows proves it; otherwise it stays undecided and its receipt says what was assumed. Left, documented: a day/month file whose only telling row is dated more than a year ahead is read year-first |
+| A column that says debit or credit was present, but the file loaded entirely as money in | Fixed for the marker columns `Dr/Cr`, `Cargo/Abono`, `Txn Type`, `Direction` and `Sign`. Left, documented: unsigned card statements still load as money in; a file of five or more rows with no money-out row says so on its receipt |
+| Parentheses and a minus sign together cancelled out | Fixed. `(-5.00)` is quarantined as `bad_amount` |
+| With two amount columns of equal rank the left one won, whatever its currency | Fixed. `Billing Amount`, `Amount (USD)` or a plain `Amount` is read before a transaction, original or foreign amount, with a receipt note when the two differ. Left: names that do not tell them apart, the leftmost is read |
+| One description column per file: rows whose cell was empty lost their text | Fixed. A row's description is its first non-empty cell among the ranked candidates |
+| Identical same-day rows from two different accounts are merged as duplicates | Left, documented. A row's identity is its day, description and amount, and nothing says which account a file belongs to |
+| Lenient cells: `12 34` loaded as 1234, text after a date was accepted | Fixed, both are refused. Left, documented: a row with both its debit and its credit cell filled is netted, as in the first version |
+| Two-digit years could be read as 19xx | Fixed. A two-digit year more than a year ahead, or before 1970, is quarantined as `bad_date` |
+| A `Status` column is ignored, so reverted or declined rows load | Left, documented |
+| More than 255 distinct words in a `Type` column hid a later `DEBIT` | Fixed |
+| Importing many undecided files one call at a time was cubic in the number of files | Improved to roughly quadratic; one call with all the files is the fast way |
+| `rows()` with an unknown sign threw on a loaded ledger and answered on an empty one; `run.op` kept its old value after a currency change | Fixed |
+| The engine kept every imported file's text alive through its description strings, and the documented memory per row left that out | Fixed. Descriptions are copied out of the text; the figures were measured again (53 to about 120 bytes a row, 164 to 241 for an undecided file) |
+| A `Type` export whose debit rows are written both with and without a minus loads its unsigned debits as money in | Left, documented; the receipt says so in amber |
+| The readability split of `src/engine/ingest.js` suggested by the second opinion | Not done; the file is 1,319 lines. Dead code was removed and the date helpers moved to `src/engine/calendar.js` |
+
+After the fixes the patrol's 1,400 seeded sets of overlapping slices ran again with no failure.
 
 ## What held up
 
