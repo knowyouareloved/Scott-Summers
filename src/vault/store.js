@@ -113,13 +113,21 @@ function storageError(error) {
  */
 export function idbStore({ name = VAULT_DB, indexedDB = globalThis.indexedDB } = {}) {
   /**
-   * Open the database. With create = false a database that does not exist is not created:
-   * the upgrade that would create it is aborted, and the answer is null. That is how the
-   * page can ask "is a ledger kept here?" on every visit without leaving anything behind.
+   * Open the database. With create = false a database that does not exist is not created and
+   * the answer is null: that is how the page can ask "is a ledger kept here?" on every visit
+   * and leave nothing behind. Where the browser can list its databases the list is asked,
+   * which touches no storage at all. Where it cannot (Firefox before 126), the database is
+   * opened and the upgrade that would create it is aborted; that creates no database, but
+   * the browser may set up its empty storage area for the site.
    */
-  function open(create) {
+  async function open(create) {
+    if (!indexedDB) throw new VaultError('unavailable', 'This browser has no IndexedDB here.');
+    if (!create && typeof indexedDB.databases === 'function') {
+      let listed;
+      try { listed = await indexedDB.databases(); } catch (error) { throw storageError(error); }
+      if (!listed.some(db => db.name === name)) return null;
+    }
     return new Promise((resolve, reject) => {
-      if (!indexedDB) return reject(new VaultError('unavailable', 'This browser has no IndexedDB here.'));
       let request, absent = false;
       try { request = indexedDB.open(name, 1); } catch (error) { return reject(storageError(error)); }
       request.onupgradeneeded = () => {

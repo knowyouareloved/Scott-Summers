@@ -318,6 +318,9 @@ async function restore({ files, overrides, currency }) {
   state.overrides = storedOverrides(overrides, CATEGORY_NAMES);
   $('#currency').value = validCurrency(currency, offeredCurrencies);
   setCurrency($('#currency').value);
+  // Remembered like any other change: in the vault while one is kept, otherwise in localStorage.
+  store.set('spendscape.currency', $('#currency').value);
+  store.set('spendscape.overrides', state.overrides);
   client.setCurrency($('#currency').value).catch(() => {});
   client.setOverrides(state.overrides).catch(() => {});
   await load(files);
@@ -905,7 +908,6 @@ const vault = installVault({
   host: {
     settings: () => ({ currency: $('#currency').value, overrides: state.overrides }),
     restore,
-    clear: startOver,
     hasLedger: () => state.run !== null,
     notify: showNotice,
     scratchEngine: () => createClient({ forceSync }),

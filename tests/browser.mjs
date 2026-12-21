@@ -129,9 +129,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
  * Open a fresh tab on `url` and record everything the page (and any worker it starts) does:
  * console errors, uncaught exceptions, every network request, every worker started.
  */
-async function openPage(cdp, url, origin, { init } = {}) {
+async function openPage(cdp, url, origin, { init, shareWith, before } = {}) {
   // A private context per page: no localStorage (saved overrides, currency) leaks between checks.
-  const { browserContextId } = await cdp.send('Target.createBrowserContext');
+  // `shareWith` opens a second tab in another page's context instead: same storage, as two tabs have.
+  const { browserContextId } = shareWith ? { browserContextId: shareWith.contextId } : await cdp.send('Target.createBrowserContext');
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId });
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
   const errors = [], requests = [], workers = [];
@@ -171,6 +172,8 @@ async function openPage(cdp, url, origin, { init } = {}) {
   await cdp.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }, sessionId);
   // `init` runs in the page before any of its scripts: the way to plant stored settings.
   if (init) await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: init }, sessionId);
+  // `before` runs with the tab open and nothing loaded: for what must be set before the page touches storage.
+  if (before) await before((method, params = {}) => cdp.send(method, params, sessionId));
   await cdp.send('Page.navigate', { url }, sessionId);
 
   const evaluate = async expression => {
@@ -179,7 +182,7 @@ async function openPage(cdp, url, origin, { init } = {}) {
     return result.value;
   };
   return {
-    errors, requests, workers, evaluate,
+    errors, requests, workers, evaluate, contextId: browserContextId,
     send: (method, params = {}) => cdp.send(method, params, sessionId),
     /** Poll until the expression is truthy; returns its value. */
     async waitFor(expression, what = expression, timeout = TIMEOUT) {
@@ -192,7 +195,11 @@ async function openPage(cdp, url, origin, { init } = {}) {
       }
     },
     offOrigin: () => requests.filter(u => !u.startsWith(origin + '/') && !u.startsWith('data:') && !u.startsWith('blob:') && !u.startsWith('about:')),
-    async close() { off(); await cdp.send('Target.disposeBrowserContext', { browserContextId }); },
+    async close() {
+      off();
+      if (shareWith) await cdp.send('Target.closeTarget', { targetId });
+      else await cdp.send('Target.disposeBrowserContext', { browserContextId });
+    },
   };
 }
 
@@ -651,6 +658,562 @@ async function checkStoredSettings(cdp, origin) {
   }
 }
 
+// ---------- the vault and the snapshot file ----------
+
+const PASSPHRASE = 'correct horse battery staple';
+const NEW_PASSPHRASE = 'nine quiet lamps under a bridge';
+
+const clickButton = (scope, text) => `(() => {
+  const b = [...document.querySelectorAll(${JSON.stringify(scope)})].flatMap(n => [...n.querySelectorAll('button')]).find(b => b.textContent.trim() === ${JSON.stringify(text)});
+  if (!b) throw new Error('no button "${text}" in ${scope}');
+  b.click();
+})()`;
+/** Fill the passphrase fields of the form in `scope` by name and submit it. `tick` ticks the "I understand" box. */
+const submitForm = (scope, values = {}, { tick = false } = {}) => `(() => {
+  const form = document.querySelector(${JSON.stringify(scope)} + ' form');
+  for (const [name, value] of Object.entries(${JSON.stringify(values)})) form.querySelector('[name="' + name + '"]').value = value;
+  const box = form.querySelector('.vault-check input[required]');
+  if (box) box.checked = ${tick};
+  form.requestSubmit();
+})()`;
+const DIALOG = 'dialog.vault-sheet';
+const DIALOG_OPEN = `!!document.querySelector('${DIALOG}[open] .vault-panel')`;
+const DIALOG_CLOSED = `!document.querySelector('${DIALOG}').open`;
+const DIALOG_MESSAGE = `(() => { const m = document.querySelector('${DIALOG}[open] .vault-msg'); return m && !m.hidden ? m.textContent : ''; })()`;
+const KEEP = `(() => { const k = document.querySelector('#dashboard:not([hidden]) #keep .keep') ?? document.querySelector('#landing:not([hidden]) #vaultLanding .keep'); return k ? k.className.replace('keep ', '') + ': ' + k.querySelector('.keep-text').textContent : ''; })()`;
+const keepIs = tone => `(${KEEP}).startsWith('is-${tone}:')`;
+const NOTICE = `(() => { const n = document.querySelector('#notice'); return n.hidden ? { text: '', tone: '' } : { text: n.querySelector('.msg-text').textContent, tone: n.classList.contains('is-info') ? 'info' : 'error' }; })()`;
+const IDENTITY = `Object.fromEntries([...document.querySelectorAll('#period .run-identity [data-k]')].map(b => [b.dataset.k, Number(b.textContent.replace(/\\D/g, ''))]))`;
+
+// Everything the origin has stored, as the browser hands it back: every database, object store,
+// key and value in IndexedDB (binary values as base64), localStorage, sessionStorage and cookies.
+const STORAGE = `(async () => {
+  const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 4096) s += String.fromCharCode(...bytes.subarray(i, i + 4096)); return btoa(s); };
+  const done = request => new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+  const databases = [];
+  for (const { name, version } of await indexedDB.databases()) {
+    const db = await done(indexedDB.open(name));
+    const stores = [];
+    for (const storeName of db.objectStoreNames) {
+      const store = db.transaction(storeName).objectStore(storeName);
+      const [keys, values] = await Promise.all([done(store.getAllKeys()), done(store.getAll())]);
+      stores.push({ name: storeName, indexes: [...store.indexNames], entries: keys.map((key, k) => {
+        const value = values[k];
+        if (value instanceof Uint8Array) return { key, bytes: b64(value) };
+        if (value instanceof ArrayBuffer) return { key, bytes: b64(new Uint8Array(value)) };
+        return { key, other: typeof value === 'string' ? value : JSON.stringify(value) };
+      }) });
+    }
+    db.close();
+    databases.push({ name, version, stores });
+  }
+  const { usage } = await navigator.storage.estimate();
+  return { databases, usage, local: Object.fromEntries(Object.entries(localStorage)), session: Object.fromEntries(Object.entries(sessionStorage)), cookie: document.cookie };
+})()`;
+
+/** One byte string of everything in a storage dump, names and keys included. */
+function storedBytes(dump) {
+  const parts = [Buffer.from(JSON.stringify({ local: dump.local, session: dump.session, cookie: dump.cookie }))];
+  for (const db of dump.databases) {
+    parts.push(Buffer.from(`${db.name}\n`));
+    for (const store of db.stores) {
+      parts.push(Buffer.from(`${store.name}\n${store.indexes.join('\n')}\n`));
+      for (const entry of store.entries) parts.push(Buffer.from(`${entry.key}\n${entry.other ?? ''}\n`), Buffer.from(entry.bytes ?? '', 'base64'));
+    }
+  }
+  return Buffer.concat(parts);
+}
+
+/** The needles of `needles` that can be read in `bytes`, as UTF-8 or as UTF-16. */
+function readableIn(bytes, needles) {
+  const haystack = bytes.toString('latin1');
+  return needles.filter(text => haystack.includes(Buffer.from(text, 'utf8').toString('latin1')) || haystack.includes(Buffer.from(text, 'utf16le').toString('latin1')));
+}
+
+/** Everything of the demo that must never be readable: every cell of its files, their names, and what the test adds. */
+async function demoNeedles(extra) {
+  const { generateDemoFiles } = await import('../src/demo.js');
+  const files = generateDemoFiles();
+  const cells = new Set(files.flatMap(f => f.text.split(/[\r\n,;|\t"]+/)).map(cell => cell.trim()).filter(cell => cell.length >= 5));
+  return [...cells, ...files.map(f => f.name), ...extra];
+}
+
+const tagOf = dump => dump.databases[0]?.stores[0]?.entries.find(e => e.key === 'tag')?.other ?? '';
+/** Wait until the vault has committed a save after `before` (a dump) and the line says it is kept. */
+async function waitForSave(page, before, what) {
+  const tag = tagOf(before);
+  const deadline = Date.now() + TIMEOUT;
+  for (;;) {
+    const dump = await page.evaluate(STORAGE);
+    if (tagOf(dump) !== tag && await page.evaluate(keepIs('good'))) return dump;
+    if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}`);
+    await sleep(40);
+  }
+}
+
+/** Capture what the page hands to the browser as a download instead of saving it. */
+const CAPTURE_DOWNLOAD = `(() => {
+  window.__download = null;
+  let name = '';
+  URL.createObjectURL = blob => {
+    blob.arrayBuffer().then(buffer => {
+      const bytes = new Uint8Array(buffer);
+      let s = '';
+      for (let i = 0; i < bytes.length; i += 4096) s += String.fromCharCode(...bytes.subarray(i, i + 4096));
+      window.__download = { name, type: blob.type, base64: btoa(s) };
+    });
+    return 'blob:captured';
+  };
+  URL.revokeObjectURL = () => {};
+  HTMLAnchorElement.prototype.click = function () { name = this.download; };
+})()`;
+/** Choose a snapshot file the way its file input does. */
+const chooseSnapshot = (name, bytes, input = '#snapshotInput') => `(() => {
+  const bytes = Uint8Array.from(atob(${JSON.stringify(Buffer.from(bytes).toString('base64'))}), c => c.charCodeAt(0));
+  const dt = new DataTransfer();
+  dt.items.add(new File([bytes], ${JSON.stringify(name)}));
+  const input = document.querySelector(${JSON.stringify(input)});
+  input.files = dt.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+})()`;
+const changeFirstCategory = to => `(() => {
+  const select = document.querySelector('#txTable select');
+  select.value = ${JSON.stringify(to)};
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+})()`;
+const setCurrency = code => `(() => { const s = document.querySelector('#currency'); s.value = ${JSON.stringify(code)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`;
+
+/**
+ * The vault, start to finish, in one tab: off, on, saved, locked, a wrong passphrase, restored
+ * and verified, a changed passphrase, a snapshot exported, erased. Returns the exported
+ * snapshot's bytes for checkSnapshot.
+ */
+async function checkVault(cdp, origin, truth) {
+  const label = 'vault';
+  const page = await openPage(cdp, `${origin}${PREFIX}?demo`, origin);
+  const o = truth.override;
+  let snapshot = null;
+  try {
+    await page.waitFor(`${DASHBOARD_READY} && ${APP_READY}`, `${label}: the dashboard`);
+    await page.evaluate(changeFirstCategory(o.to));
+    await page.waitFor(`document.querySelector('#txTable select').value === ${JSON.stringify(o.to)} && [...document.querySelector('#txTable select').options].some(opt => opt.value === '')`, `${label}: the corrected category`);
+    await page.evaluate(setCurrency('USD'));
+    await page.waitFor(`/\\$/.test(document.querySelector('#kpis .kpi-value').textContent)`, `${label}: the dollar sign`);
+    const needles = await demoNeedles([o.merchant, 'spendscape.overrides', 'overrides', 'checksum', 'savedAt', PASSPHRASE, NEW_PASSPHRASE]);
+
+    // Off: what is stored is what was stored before there was a vault, and the search below can see it.
+    const off = await page.evaluate(STORAGE);
+    check(`${label}: off by default. Storage holds the corrections and the currency in localStorage and nothing else ("${await page.evaluate(KEEP)}")`,
+      off.databases.length === 0 && off.usage === 0 && Object.keys(off.local).sort().join() === 'spendscape.currency,spendscape.overrides' && JSON.parse(off.local['spendscape.overrides'])[o.merchant] === o.to
+        && off.local['spendscape.currency'] === '"USD"' && Object.keys(off.session).length === 0 && off.cookie === '' && await page.evaluate(keepIs('off')), JSON.stringify(off));
+    check(`${label}: the search for readable data finds the corrected merchant while it is in localStorage (so it can fail)`,
+      readableIn(storedBytes(off), needles).includes(o.merchant));
+
+    // Turning it on: the page says there is no recovery before anything is stored, and wants that confirmed.
+    await page.evaluate(clickButton('#keep', 'Keep on this device'));
+    await page.waitFor(DIALOG_OPEN, `${label}: the dialog`);
+    const dialogText = await page.evaluate(`document.querySelector('${DIALOG}').textContent`);
+    await page.evaluate(submitForm(DIALOG, { passphrase: 'short', repeat: 'short' }, { tick: true }));
+    const tooShort = await page.evaluate(DIALOG_MESSAGE);
+    await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE, repeat: `${PASSPHRASE}!` }, { tick: true }));
+    const notSame = await page.evaluate(DIALOG_MESSAGE);
+    await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE, repeat: PASSPHRASE }));
+    const unticked = await page.evaluate(DIALOG_MESSAGE);
+    await sleep(200);
+    const nothingYet = await page.evaluate(STORAGE);
+    check(`${label}: before the user commits the page says "There is no recovery", and it refuses a short passphrase, a mistyped repeat and an unticked box`,
+      /There is no recovery\./.test(dialogText) && /nobody can reset it/.test(dialogText) && /at least 10 characters/.test(tooShort) && /not the same/.test(notSame) && /Tick the box/.test(unticked)
+        && nothingYet.databases.length === 0, JSON.stringify({ tooShort, notSame, unticked, databases: nothingYet.databases.length }));
+
+    await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE, repeat: PASSPHRASE }, { tick: true }));
+    await page.waitFor(`${DIALOG_CLOSED} && ${keepIs('good')}`, `${label}: the vault to be on`);
+    const on = await page.evaluate(STORAGE);
+    const onNotice = await page.evaluate(NOTICE);
+    const records = on.databases[0]?.stores[0]?.entries ?? [];
+    const header = Buffer.from(records.find(e => e.key === 'header')?.bytes ?? '', 'base64');
+    const data = records.filter(e => typeof e.key === 'number');
+    check(`${label}: on. localStorage is emptied, and IndexedDB holds a 124-byte header (format ${header.readUInt16BE?.(8)}, ${header.readUInt32BE?.(12).toLocaleString()} rounds), a tag and ${data.length} encrypted records`,
+      Object.keys(on.local).length === 0 && on.databases.length === 1 && on.databases[0].name === 'spendscape-vault' && on.databases[0].stores.length === 1
+        && on.databases[0].stores[0].indexes.length === 0 && records.length === 2 + data.length && header.length === 124 && header.readUInt16BE(8) === 1 && header.readUInt32BE(12) === 600000
+        && /^[0-9a-f]{16}$/.test(tagOf(on)) && data.length === 4 && data.every(e => Buffer.from(e.bytes, 'base64').length >= 28) && data.some(e => e.key === 0),
+      JSON.stringify({ local: on.local, databases: on.databases.map(d => [d.name, d.stores.map(st => [st.name, st.entries.map(e => [e.key, e.bytes?.length ?? e.other])])]) }));
+    const readable = readableIn(storedBytes(on), needles);
+    check(`${label}: on. Nothing of the demo is readable in storage (${needles.length} cells, file names and the corrected merchant looked for in ${storedBytes(on).length.toLocaleString()} stored bytes)`,
+      readable.length === 0 && needles.length > 300, readable.slice(0, 10).join(' | '));
+    check(`${label}: turning it on says the saved copy was opened again and gave the same checksum ("${onNotice.text.slice(0, 60)}…")`,
+      onNotice.tone === 'info' && onNotice.text.includes(`379 rows, checksum ${truth.checksum}, as on this page`), onNotice.text);
+
+    // A change while it is on is saved into the vault, not next to it.
+    const second = await page.evaluate(`(() => {
+      const selects = [...document.querySelectorAll('#txTable select')];
+      const other = selects.find(s => s.getAttribute('aria-label') !== selects[0].getAttribute('aria-label'));
+      other.value = other.value === 'Health' ? 'Education' : 'Health';
+      other.dispatchEvent(new Event('change', { bubbles: true }));
+      return { label: other.getAttribute('aria-label'), category: other.value };
+    })()`);
+    const saved = await waitForSave(page, on, `${label}: the correction to be saved`);
+    check(`${label}: a correction made while it is on is saved inside it: localStorage stays empty and storage stays unreadable`,
+      Object.keys(saved.local).length === 0 && readableIn(storedBytes(saved), needles).length === 0 && saved.databases[0].stores[0].entries.length === records.length, JSON.stringify(saved.local));
+
+    // The next visit: locked, nothing shown, a wrong passphrase is an ordinary thing.
+    await page.send('Page.navigate', { url: `${origin}${PREFIX}` });
+    await page.waitFor(`!!document.querySelector('#vaultLanding .vault-card') && !document.querySelector('#landing').hidden`, `${label}: the unlock card`);
+    const locked = await page.evaluate(`({ dashboard: !document.querySelector('#dashboard').hidden, currency: document.querySelector('#currency').value, card: document.querySelector('#vaultLanding .vault-card').textContent, local: Object.keys(localStorage).length })`);
+    await page.evaluate(submitForm('#vaultLanding', { passphrase: 'not the passphrase' }));
+    await page.waitFor(`(() => { const m = document.querySelector('#vaultLanding .vault-msg'); return m && !m.hidden; })()`, `${label}: the answer to a wrong passphrase`);
+    const wrong = await page.evaluate(`({ message: document.querySelector('#vaultLanding .vault-msg').textContent, dashboard: !document.querySelector('#dashboard').hidden, card: !!document.querySelector('#vaultLanding .vault-card'),
+      enabled: !document.querySelector('#vaultLanding input[name=passphrase]').disabled })`);
+    check(`${label}: on the next visit the page shows nothing and asks for the passphrase; a wrong one is answered kindly ("${wrong.message}")`,
+      !locked.dashboard && locked.currency === 'EUR' && locked.local === 0 && /A ledger is kept on this device/.test(locked.card)
+        && /^That passphrase does not open the ledger kept on this device\. Nothing was changed\./.test(wrong.message) && !/Error|undefined|\bat\b .*\(/.test(wrong.message)
+        && !wrong.dashboard && wrong.card && wrong.enabled && page.errors.length === 0, JSON.stringify({ locked, wrong, errors: page.errors }));
+
+    // The right passphrase: files replayed, settings back, checksum compared and shown.
+    await page.evaluate(submitForm('#vaultLanding', { passphrase: PASSPHRASE }));
+    await page.waitFor(`${DASHBOARD_READY} && ${keepIs('good')}`, `${label}: the restored dashboard`);
+    const restored = await page.evaluate(`({ identity: ${IDENTITY}, notice: ${NOTICE}, currency: document.querySelector('#currency').value, first: document.querySelector('#txTable select').value,
+      other: [...document.querySelectorAll('#txTable select')].find(s => s.getAttribute('aria-label') === ${JSON.stringify(second.label)})?.value, spending: document.querySelector('#kpis .kpi-value').textContent, files: [...document.querySelectorAll('#period .run-file-name')].map(n => n.textContent), local: Object.keys(localStorage).length })`);
+    const want = truth.expected;
+    check(`${label}: unlocking restores the ledger (${restored.identity.rowsRead} read = ${restored.identity.loaded} loaded + ${restored.identity.duplicates} duplicates + ${restored.identity.quarantined} quarantined), the currency and both corrections`,
+      ['rowsRead', 'loaded', 'duplicates', 'quarantined'].every(k => restored.identity[k] === want[k]) && restored.currency === 'USD' && restored.first === o.to && restored.other === second.category
+        && /\$/.test(restored.spending) && restored.files.length === 3 && restored.local === 0, JSON.stringify(restored));
+    check(`${label}: the page says the restored ledger is the saved one, with the checksum the engine gives in Node (${truth.checksum})`,
+      restored.notice.tone === 'info' && restored.notice.text.startsWith(`Restored 3 files. ✓ 379 rows, checksum ${truth.checksum}: identical to what was saved`), restored.notice.text);
+
+    // Lock: the page is loaded afresh, so the tab holds neither the ledger nor the key.
+    await page.evaluate(`window.__sameDocument = true`);
+    await page.evaluate(clickButton('#keep', 'Lock'));
+    await page.waitFor(`!window.__sameDocument && !!document.querySelector('#vaultLanding .vault-card') && document.querySelector('#dashboard').hidden`, `${label}: the page after "Lock"`);
+    const afterLock = await page.evaluate(STORAGE);
+    const lockedPage = await page.evaluate(`({ kpis: document.querySelector('#kpis').childElementCount, rows: document.querySelectorAll('#txTable tr').length, url: location.search })`);
+    check(`${label}: "Lock" reloads the page: nothing of the ledger is left in it, the unlock card is back, storage is as it was and unreadable`,
+      lockedPage.kpis === 0 && lockedPage.rows === 0 && lockedPage.url === '' && tagOf(afterLock) === tagOf(saved)
+        && readableIn(storedBytes(afterLock), needles).length === 0 && Object.keys(afterLock.local).length === 0, JSON.stringify({ lockedPage, local: afterLock.local }));
+
+    // Change the passphrase: the old one stops working, the new one opens the same ledger.
+    await page.evaluate(submitForm('#vaultLanding', { passphrase: PASSPHRASE }));
+    await page.waitFor(`${DASHBOARD_READY} && ${keepIs('good')}`, `${label}: the dashboard again`);
+    await page.evaluate(clickButton('#keep', 'Vault'));
+    await page.waitFor(DIALOG_OPEN, `${label}: the vault menu`);
+    const menu = await page.evaluate(`[...document.querySelectorAll('${DIALOG} .vault-choices button')].map(b => b.textContent)`);
+    await page.evaluate(clickButton(DIALOG, 'Change passphrase'));
+    await page.waitFor(`!!document.querySelector('${DIALOG}[open] [name=current]')`, `${label}: the change form`);
+    await page.evaluate(submitForm(DIALOG, { current: 'not the current one', passphrase: NEW_PASSPHRASE, repeat: NEW_PASSPHRASE }));
+    await page.waitFor(`(${DIALOG_MESSAGE}) !== ''`, `${label}: the refusal of a wrong current passphrase`);
+    const refused = await page.evaluate(DIALOG_MESSAGE);
+    await page.evaluate(submitForm(DIALOG, { current: PASSPHRASE, passphrase: NEW_PASSPHRASE, repeat: NEW_PASSPHRASE }));
+    await page.waitFor(DIALOG_CLOSED, `${label}: the passphrase to be changed`);
+    const changed = await page.evaluate(STORAGE);
+    const entries = dump => Object.fromEntries(dump.databases[0].stores[0].entries.map(e => [e.key, e.bytes ?? e.other]));
+    const [was, is] = [entries(afterLock), entries(changed)];
+    check(`${label}: changing the passphrase needs the current one and rewrites the header only (${menu.join(', ')})`,
+      /does not open/.test(refused) && was.header !== is.header && Object.keys(was).every(key => key === 'header' || key === 'tag' || was[key] === is[key])
+        && menu.join() === 'Lock now,Change passphrase,Export snapshot,Open snapshot,Turn off and erase', JSON.stringify({ refused, menu }));
+    await page.send('Page.navigate', { url: `${origin}${PREFIX}` });
+    await page.waitFor(`!!document.querySelector('#vaultLanding .vault-card')`, `${label}: the unlock card after the change`);
+    await page.evaluate(submitForm('#vaultLanding', { passphrase: PASSPHRASE }));
+    await page.waitFor(`(() => { const m = document.querySelector('#vaultLanding .vault-msg'); return m && !m.hidden; })()`, `${label}: the old passphrase to be refused`);
+    await page.evaluate(submitForm('#vaultLanding', { passphrase: NEW_PASSPHRASE }));
+    await page.waitFor(`${DASHBOARD_READY} && ${keepIs('good')}`, `${label}: the dashboard under the new passphrase`);
+    const reopened = await page.evaluate(NOTICE);
+    check(`${label}: after the change the old passphrase is refused and the new one restores the same checksum`,
+      reopened.text.includes(`checksum ${truth.checksum}: identical to what was saved`), reopened.text);
+
+    // Export a snapshot: it is a file of the documented format, unreadable, and Node can open it.
+    await page.evaluate(CAPTURE_DOWNLOAD);
+    await page.evaluate(clickButton('#keep', 'Vault'));
+    await page.waitFor(DIALOG_OPEN, `${label}: the vault menu`);
+    await page.evaluate(clickButton(DIALOG, 'Export snapshot'));
+    await page.waitFor(`!!document.querySelector('${DIALOG}[open] [name=repeat]')`, `${label}: the export form`);
+    await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE, repeat: PASSPHRASE }));
+    const file = await page.waitFor(`window.__download`, `${label}: the exported snapshot`);
+    snapshot = Buffer.from(file.base64, 'base64');
+    const exportNotice = await page.evaluate(NOTICE);
+    const { openSnapshot, compareLedger } = await import('../src/vault/vault.js');
+    const { createEngine } = await import('../src/engine/engine.js');
+    const opened = await openSnapshot(new Blob([snapshot]), PASSPHRASE);
+    const texts = [];
+    for (const import_ of opened.imports) texts.push({ name: import_.name, text: await (await import_.file()).text() });
+    const verdict = compareLedger(opened.ledger, createEngine().ingest(texts).run);
+    check(`${label}: "Export snapshot" downloads ${file.name} (${snapshot.length.toLocaleString()} bytes), which Node opens and replays to the same checksum`,
+      /^spendscape-\d{4}-\d\d-\d\d\.spendscape$/.test(file.name) && snapshot.subarray(0, 8).equals(Buffer.from([0x89, 0x53, 0x50, 0x4e, 0x44, 0x0d, 0x0a, 0x1a]))
+        && verdict.matches && verdict.now.checksum === truth.checksum && opened.settings.currency === 'USD' && opened.settings.overrides[o.merchant] === o.to
+        && /Snapshot written .* and checked: opened again, it gives 379 rows/.test(exportNotice.text), JSON.stringify({ name: file.name, verdict, notice: exportNotice.text }));
+    const inFile = readableIn(snapshot, needles);
+    check(`${label}: nothing of the demo is readable in the snapshot file`, inFile.length === 0, inFile.slice(0, 10).join(' | '));
+
+    // Erase: nothing remains, anywhere, and the open ledger stays in the tab.
+    await page.evaluate(clickButton('#keep', 'Vault'));
+    await page.waitFor(DIALOG_OPEN, `${label}: the vault menu`);
+    await page.evaluate(clickButton(DIALOG, 'Turn off and erase'));
+    await page.waitFor(`!!document.querySelector('${DIALOG}[open] form .btn.danger')`, `${label}: the erase question`);
+    const question = await page.evaluate(`document.querySelector('${DIALOG}').textContent`);
+    await page.evaluate(submitForm(DIALOG));
+    await page.waitFor(`${DIALOG_CLOSED} && ${keepIs('off')}`, `${label}: the vault to be erased`);
+    const erased = await page.evaluate(STORAGE);
+    const stillOpen = await page.evaluate(`({ identity: ${IDENTITY}, dashboard: !document.querySelector('#dashboard').hidden })`);
+    check(`${label}: "Turn off and erase" says it cannot be undone and leaves nothing: no database, no localStorage, no cookie (the ledger stays open in the tab)`,
+      /cannot be undone/.test(question) && erased.databases.length === 0 && Object.keys(erased.local).length === 0 && Object.keys(erased.session).length === 0 && erased.cookie === ''
+        && stillOpen.dashboard && stillOpen.identity.loaded === want.loaded, JSON.stringify({ erased, stillOpen }));
+
+    // Off again: the next correction goes where corrections went before.
+    await page.evaluate(changeFirstCategory(o.from));
+    await page.waitFor(`localStorage.getItem('spendscape.overrides') !== null`, `${label}: the correction in localStorage`);
+    const offAgain = await page.evaluate(STORAGE);
+    check(`${label}: with the vault off again, a correction is stored in localStorage as before, and no database comes back`,
+      offAgain.databases.length === 0 && Object.keys(offAgain.local).join() === 'spendscape.overrides', JSON.stringify(offAgain));
+
+    // On the next visit there is no card and nothing to unlock.
+    await page.send('Page.navigate', { url: `${origin}${PREFIX}` });
+    await page.waitFor(APP_READY, `${label}: the landing page`);
+    await sleep(150);
+    check(`${label}: after erase the next visit is an ordinary first visit`,
+      await page.evaluate(`document.querySelector('#vaultLanding').hidden && !document.querySelector('#landing').hidden && !document.querySelector('#vaultLinks').hidden`));
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+  return snapshot;
+}
+
+/** A snapshot file opened with the vault off: restored and verified, and every way it can be unusable. */
+async function checkSnapshot(cdp, origin, truth, snapshot) {
+  const label = 'snapshot';
+  const page = await openPage(cdp, `${origin}${PREFIX}`, origin);
+  const o = truth.override;
+  try {
+    if (!snapshot) throw new Error('no snapshot was exported by the vault check');
+    await page.waitFor(APP_READY, `${label}: the page's script`);
+    await page.evaluate(clickButton('#vaultLinks', 'Open a snapshot file'));   // opens the file dialog; the test chooses for it
+    await page.evaluate(chooseSnapshot('ledger.spendscape', snapshot));
+    await page.waitFor(DIALOG_OPEN, `${label}: the passphrase question`);
+    await page.evaluate(submitForm(DIALOG, { passphrase: 'not the passphrase' }));
+    await page.waitFor(`(${DIALOG_MESSAGE}) !== ''`, `${label}: the answer to a wrong passphrase`);
+    const wrong = await page.evaluate(DIALOG_MESSAGE);
+    await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE }));
+    await page.waitFor(`${DASHBOARD_READY} && ${DIALOG_CLOSED} && (${NOTICE}).text !== ''`, `${label}: the restored dashboard`);
+    const opened = await page.evaluate(`({ identity: ${IDENTITY}, notice: ${NOTICE}, currency: document.querySelector('#currency').value, first: document.querySelector('#txTable select').value, keep: ${KEEP} })`);
+    const stored = await page.evaluate(STORAGE);
+    check(`${label}: a snapshot opens on a device without a vault after a wrong passphrase was refused ("${wrong.slice(0, 48)}…"): same receipt, currency and correction`,
+      /^That passphrase does not open this snapshot\./.test(wrong) && opened.identity.loaded === truth.expected.loaded && opened.identity.rowsRead === truth.expected.rowsRead
+        && opened.currency === 'USD' && opened.first === o.to && opened.keep.startsWith('is-off:'), JSON.stringify(opened));
+    check(`${label}: the page says the opened ledger is the saved one ("${opened.notice.text.slice(0, 70)}…")`,
+      opened.notice.tone === 'info' && opened.notice.text.startsWith(`Opened the snapshot: 3 files. ✓ 379 rows, checksum ${truth.checksum}: identical to what was saved`), opened.notice.text);
+    check(`${label}: with the vault off, opening a snapshot stores what a session stores (corrections and currency in localStorage) and no database`,
+      stored.databases.length === 0 && Object.keys(stored.local).sort().join() === 'spendscape.currency,spendscape.overrides' && JSON.parse(stored.local['spendscape.overrides'])[o.merchant] === o.to, JSON.stringify(stored));
+
+    // Files that cannot be opened: each has its own sentence, and the open ledger is not touched.
+    const damaged = Buffer.from(snapshot);
+    damaged[Math.floor(damaged.length / 2)] ^= 0x10;
+    const newer = Buffer.from(snapshot);
+    newer.writeUInt16BE(7, 8);
+    const cases = [
+      ['damaged', damaged, /^This snapshot file is damaged or incomplete, so it was not opened\./],
+      ['cut short', snapshot.subarray(0, Math.floor(snapshot.length * 0.6)), /^This snapshot file is damaged or incomplete/],
+      ['from a newer version', newer, /written by a newer version of Spendscape \(format 7;/],
+      ['not a snapshot', Buffer.from('Date,Description,Amount\n2026-03-01,CAFE,-4.50\n'), /^That file is not a Spendscape snapshot\./],
+    ];
+    const messages = [];
+    for (const [, bytes] of cases) {
+      await page.evaluate(`document.querySelector('${DIALOG}').close()`);
+      await sleep(30);
+      await page.evaluate(chooseSnapshot('ledger.spendscape', bytes));
+      await page.waitFor(DIALOG_OPEN, `${label}: the passphrase question`);
+      await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE }));
+      messages.push(await page.waitFor(DIALOG_MESSAGE, `${label}: the message for an unusable file`));
+    }
+    await page.evaluate(`document.querySelector('${DIALOG}').close()`);
+    const untouched = await page.evaluate(`({ identity: ${IDENTITY}, dashboard: !document.querySelector('#dashboard').hidden })`);
+    check(`${label}: a damaged file, a file cut short, a newer format and a foreign file each get their own message, and the open ledger stays`,
+      cases.every(([, , pattern], k) => pattern.test(messages[k])) && new Set(messages).size === 3 && untouched.dashboard && untouched.identity.loaded === truth.expected.loaded && page.errors.length === 0,
+      JSON.stringify({ messages, untouched, errors: page.errors }));
+
+    // A snapshot whose saved checksum is not what its files give: the page must say so, loudly.
+    const { writeSnapshot, ledgerFacts } = await import('../src/vault/vault.js');
+    const { createEngine } = await import('../src/engine/engine.js');
+    const { generateDemoFiles } = await import('../src/demo.js');
+    const files = generateDemoFiles();
+    const facts = ledgerFacts(createEngine().ingest(files).run);
+    const lying = await writeSnapshot(PASSPHRASE, {
+      ledger: { ...facts, rows: facts.rows + 1, checksum: 'feedfacefeedface' }, settings: { currency: 'EUR', overrides: {} },
+      imports: files.map(f => ({ name: f.name, blob: new Blob([f.text]) })),
+    }, { iterations: 1000 });
+    await page.evaluate(chooseSnapshot('other.spendscape', Buffer.from(await lying.arrayBuffer())));
+    await page.waitFor(DIALOG_OPEN, `${label}: the passphrase question`);
+    await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE }));
+    await page.waitFor(`${DIALOG_CLOSED} && (${NOTICE}).text.startsWith('⚠')`, `${label}: the warning`);
+    const mismatch = await page.evaluate(NOTICE);
+    check(`${label}: a restored ledger that is not the saved one is announced as an error with both checksums ("${mismatch.text.slice(0, 44)}…")`,
+      mismatch.tone === 'error' && mismatch.text.startsWith('⚠ This is not the ledger that was saved.') && mismatch.text.includes('380 rows, checksum feedfacefeedface')
+        && mismatch.text.includes(`379 rows, checksum ${truth.checksum}`) && await page.evaluate(`document.querySelector('#notice').getAttribute('role')`) === 'alert', mismatch.text);
+
+    // A snapshot dropped where bank files go is opened as a snapshot, not read as a CSV.
+    await page.evaluate(chooseSnapshot('ledger.spendscape', snapshot, '#fileInput'));
+    await page.waitFor(DIALOG_OPEN, `${label}: the passphrase question for a dropped snapshot`);
+    const dropped = await page.evaluate(`document.querySelector('${DIALOG} .vault-title').textContent`);
+    await page.evaluate(`document.querySelector('${DIALOG}').close()`);
+    check(`${label}: a .spendscape file chosen where bank files go is opened as a snapshot ("${dropped}")`, dropped === 'Open a snapshot' && page.errors.length === 0, page.errors.join('\n'));
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
+/** Two tabs on one vault: the tab that saves second is told and overwrites nothing; storage that fills up. */
+async function checkTwoTabs(cdp, origin, truth) {
+  const label = 'two tabs';
+  const first = await openPage(cdp, `${origin}${PREFIX}?demo`, origin);
+  let second = null;
+  try {
+    await first.waitFor(`${DASHBOARD_READY} && ${APP_READY}`, `${label}: the first tab`);
+    // A second tab that was open before the vault existed, with a ledger of its own.
+    second = await openPage(cdp, `${origin}${PREFIX}?demo`, origin, { shareWith: first });
+    await second.waitFor(`${DASHBOARD_READY} && ${APP_READY} && ${keepIs('off')}`, `${label}: the second tab`);
+    await first.evaluate(clickButton('#keep', 'Keep on this device'));
+    await first.waitFor(DIALOG_OPEN, `${label}: the dialog`);
+    await first.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE, repeat: PASSPHRASE }, { tick: true }));
+    await first.waitFor(`${DIALOG_CLOSED} && ${keepIs('good')}`, `${label}: the vault to be on`);
+    await second.waitFor(keepIs('warn'), `${label}: the second tab to notice the vault`);
+    await second.evaluate(changeFirstCategory(truth.override.to));
+    await second.waitFor(`[...document.querySelector('#txTable select').options].some(opt => opt.value === '')`, `${label}: the correction in the second tab`);
+    const beside = await second.evaluate(`({ keep: ${KEEP}, local: Object.keys(localStorage) })`);
+    check(`${label}: a tab that was open when the vault was turned on elsewhere stops writing to localStorage ("${beside.keep}")`,
+      /A kept ledger is locked\. This tab is not being saved\./.test(beside.keep) && beside.local.length === 0, JSON.stringify(beside));
+
+    // Both tabs unlocked. The first saves; the second, which read the vault earlier, must not overwrite that.
+    await second.evaluate(clickButton('#keep', 'Unlock'));
+    await second.waitFor(DIALOG_OPEN, `${label}: the unlock question`);
+    const warns = await second.evaluate(`document.querySelector('${DIALOG}').textContent`);
+    await second.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE }));
+    await second.waitFor(`${DIALOG_CLOSED} && ${DASHBOARD_READY} && ${keepIs('good')}`, `${label}: the second tab unlocked`);
+    const before = await first.evaluate(STORAGE);
+    await first.evaluate(setCurrency('GBP'));
+    await waitForSave(first, before, `${label}: the first tab's save`);
+    await second.waitFor(keepIs('bad'), `${label}: the second tab to stop saving`);
+    const stale = await second.evaluate(`({ keep: ${KEEP}, notice: ${NOTICE}, buttons: [...document.querySelectorAll('#keep button')].map(b => b.textContent) })`);
+    const mid = await first.evaluate(STORAGE);
+    await second.evaluate(setCurrency('JPY'));
+    await sleep(400);
+    const after = await first.evaluate(STORAGE);
+    check(`${label}: unlocking over an open ledger says it replaces it; the tab that did not save is told ("${stale.keep}") and writes nothing afterwards`,
+      /replaces the ledger open in this tab/.test(warns) && /Stopped saving: the kept ledger was changed in another tab/.test(stale.keep) && stale.notice.tone === 'error'
+        && /changed in another tab/.test(stale.notice.text) && stale.buttons.join() === 'Reload' && tagOf(after) === tagOf(mid) && Object.keys(after.local).length === 0,
+      JSON.stringify({ stale, tags: [tagOf(mid), tagOf(after)], local: after.local }));
+    await second.send('Page.navigate', { url: `${origin}${PREFIX}` });
+    await second.waitFor(`!!document.querySelector('#vaultLanding .vault-card')`, `${label}: the unlock card after a reload`);
+    await second.evaluate(submitForm('#vaultLanding', { passphrase: PASSPHRASE }));
+    await second.waitFor(`${DASHBOARD_READY} && ${keepIs('good')}`, `${label}: the reloaded tab`);
+    check(`${label}: after a reload the second tab opens what the first one saved (currency GBP)`, await second.evaluate(`document.querySelector('#currency').value`) === 'GBP');
+
+    // Erased in one tab: the other finds out and stops, without an error on the page.
+    await first.evaluate(clickButton('#keep', 'Vault'));
+    await first.waitFor(DIALOG_OPEN, `${label}: the vault menu`);
+    await first.evaluate(clickButton(DIALOG, 'Turn off and erase'));
+    await first.waitFor(`!!document.querySelector('${DIALOG}[open] form .btn.danger')`, `${label}: the erase question`);
+    await first.evaluate(submitForm(DIALOG));
+    await first.waitFor(`${DIALOG_CLOSED} && ${keepIs('off')}`, `${label}: the vault to be erased`);
+    await second.waitFor(keepIs('off'), `${label}: the second tab to notice the erase`);
+    const gone = await second.evaluate(`(async () => ({ notice: ${NOTICE}, databases: (await indexedDB.databases()).length, dashboard: !document.querySelector('#dashboard').hidden }))()`);
+    check(`${label}: a vault erased in one tab is reported in the other, which keeps its open ledger and no key ("${gone.notice.text.slice(0, 50)}…")`,
+      /no longer on this device/.test(gone.notice.text) && gone.databases === 0 && gone.dashboard, JSON.stringify(gone));
+    checkClean(`${label} (first)`, first);
+    checkClean(`${label} (second)`, second);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await second?.close().catch(() => {});
+    await first.close();
+  }
+}
+
+/** Storage that is full, and browsers that cannot store or cannot encrypt. */
+async function checkVaultLimits(cdp, origin) {
+  let label = 'storage full';
+  // Room for the demo's vault and not for a 3 MB file. Chrome reads an origin's quota when it
+  // first opens the origin's storage, so the limit is set before the page loads.
+  let page = await openPage(cdp, `${origin}${PREFIX}?demo`, origin, { before: send => send('Storage.overrideQuotaForOrigin', { origin, quotaSize: 600_000 }) });
+  try {
+    await page.waitFor(`${DASHBOARD_READY} && ${APP_READY}`, `${label}: the dashboard`);
+    await page.evaluate(clickButton('#keep', 'Keep on this device'));
+    await page.waitFor(DIALOG_OPEN, `${label}: the dialog`);
+    await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE, repeat: PASSPHRASE }, { tick: true }));
+    await page.waitFor(`${DIALOG_CLOSED} && ${keepIs('good')}`, `${label}: the vault to be on`);
+    const before = await page.evaluate(STORAGE);
+    const rows = Array.from({ length: 60_000 }, (_, i) => `2026-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')},SHOP NUMBER ${i} WITH A LONG NAME,-${(i % 900) + 1}.25`);
+    await page.evaluate(chooseFiles([['big.csv', `Date,Description,Amount\n${rows.join('\n')}\n`]]));
+    await page.waitFor(keepIs('bad'), `${label}: the failed save`, 60_000);
+    const full = await page.evaluate(`({ keep: ${KEEP}, notice: ${NOTICE}, loaded: (${IDENTITY}).loaded, buttons: [...document.querySelectorAll('#keep button')].map(b => b.textContent) })`);
+    const during = await page.evaluate(STORAGE);
+    check(`${label}: an import that does not fit is in the tab (${full.loaded?.toLocaleString()} rows) and the page says it was not saved ("${full.keep.slice(0, 70)}…")`,
+      /^is-bad: Not saved\. This device has no room left to keep the ledger\./.test(full.keep) && full.notice.tone === 'error' && /no room left/.test(full.notice.text) && full.loaded > 60_000
+        && full.buttons.join() === 'Try again,Lock,Vault' && page.errors.length === 0, JSON.stringify({ full, errors: page.errors }));
+    check(`${label}: the failed save left the vault as it was: same tag, same records, nothing half-written`,
+      tagOf(during) === tagOf(before) && during.databases[0].stores[0].entries.length === before.databases[0].stores[0].entries.length,
+      JSON.stringify([before, during].map(d => d.databases[0].stores[0].entries.map(e => e.key))));
+    // The next visit opens the last save that fitted: the demo, verified.
+    await page.send('Page.navigate', { url: `${origin}${PREFIX}` });
+    await page.waitFor(`!!document.querySelector('#vaultLanding .vault-card')`, `${label}: the unlock card`);
+    await page.evaluate(submitForm('#vaultLanding', { passphrase: PASSPHRASE }));
+    await page.waitFor(`${DASHBOARD_READY} && ${keepIs('good')}`, `${label}: the restored dashboard`);
+    const reopened = await page.evaluate(`({ notice: ${NOTICE}, loaded: (${IDENTITY}).loaded })`);
+    check(`${label}: the next visit opens the last save that fitted, and it verifies (${reopened.loaded} rows)`,
+      reopened.loaded === 379 && /^Restored 3 files\. ✓ 379 rows/.test(reopened.notice.text), JSON.stringify(reopened));
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+
+  // A browser that will not store (IndexedDB missing or refused) and one that cannot encrypt.
+  const blocked = [
+    ['no IndexedDB', `Object.defineProperty(window, 'indexedDB', { get() { return undefined; } });`, /^is-off: Not kept\. This browser will not store data for this page here; a snapshot file still works\./, 'Snapshot file'],
+    ['IndexedDB refuses', `IDBFactory.prototype.open = IDBFactory.prototype.databases = function () { throw new DOMException('The operation is insecure.', 'SecurityError'); };`, /^is-off: Not kept\. This browser will not store data/, 'Snapshot file'],
+    ['no WebCrypto', `Object.defineProperty(Crypto.prototype, 'subtle', { get() { return undefined; } });`, /^is-off: Not kept\. This page cannot encrypt here/, ''],
+  ];
+  for (const [name, init, pattern, buttons] of blocked) {
+    label = name;
+    page = await openPage(cdp, `${origin}${PREFIX}?demo`, origin, { init });
+    try {
+      await page.waitFor(`${DASHBOARD_READY} && ${APP_READY}`, `${label}: the dashboard`);
+      await page.waitFor(`(${KEEP}).includes('Not kept. ')`, `${label}: the status line`, 5000).catch(() => {});
+      const shown = await page.evaluate(`({ keep: ${KEEP}, buttons: [...document.querySelectorAll('#keep button')].map(b => b.textContent).join(), loaded: (${IDENTITY}).loaded, links: !document.querySelector('#vaultLinks').hidden })`);
+      check(`${label}: the dashboard works, and the page says why it cannot keep the ledger ("${shown.keep}")`,
+        pattern.test(shown.keep) && shown.buttons === buttons && shown.loaded === 379 && page.errors.length === 0, JSON.stringify({ shown, errors: page.errors }));
+      checkClean(label, page);
+    } catch (err) {
+      check(`${label}: ${err.message}`, false);
+    } finally {
+      await page.close();
+    }
+  }
+
+  // A browser that lists its databases and refuses to open one: found out at the first write.
+  label = 'IndexedDB refuses to open';
+  page = await openPage(cdp, `${origin}${PREFIX}?demo`, origin, { init: `IDBFactory.prototype.open = function () { throw new DOMException('The operation is insecure.', 'SecurityError'); };` });
+  try {
+    await page.waitFor(`${DASHBOARD_READY} && ${APP_READY}`, `${label}: the dashboard`);
+    await page.evaluate(clickButton('#keep', 'Keep on this device'));
+    await page.waitFor(DIALOG_OPEN, `${label}: the dialog`);
+    await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE, repeat: PASSPHRASE }, { tick: true }));
+    const refusal = await page.waitFor(DIALOG_MESSAGE, `${label}: the refusal`);
+    await page.evaluate(`document.querySelector('${DIALOG}').close()`);
+    const after = await page.evaluate(`({ keep: ${KEEP}, buttons: [...document.querySelectorAll('#keep button')].map(b => b.textContent).join(), local: Object.keys(localStorage).length })`);
+    check(`${label}: turning the vault on fails with a plain sentence ("${refusal.slice(0, 60)}…"), stores nothing, and the offer is withdrawn`,
+      /^This browser will not let the page encrypt or keep data here\./.test(refusal) && /This browser will not store data/.test(after.keep) && after.buttons === 'Snapshot file' && page.errors.length === 0,
+      JSON.stringify({ refusal, after, errors: page.errors }));
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkUnitTests(cdp, origin) {
   const label = 'tests/index.html';
   const page = await openPage(cdp, `${origin}${PREFIX}tests/index.html`, origin);
@@ -704,6 +1267,10 @@ try {
   await checkHeatmap(cdp, origin);
   await checkCents(cdp, origin);
   await checkStoredSettings(cdp, origin);
+  const snapshot = await checkVault(cdp, origin, truth);
+  await checkSnapshot(cdp, origin, truth, snapshot);
+  await checkTwoTabs(cdp, origin, truth);
+  await checkVaultLimits(cdp, origin);
   await checkUnitTests(cdp, origin);
 } catch (err) {
   crashed = err;

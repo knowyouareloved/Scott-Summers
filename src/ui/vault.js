@@ -34,6 +34,8 @@ const NO_RECOVERY = 'There is no recovery. The passphrase is not stored anywhere
 const count = n => Number(n).toLocaleString();
 const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
 const isSnapshotName = name => String(name ?? '').toLowerCase().endsWith(SNAPSHOT_SUFFIX);
+/** 2026-12-21, by the reader's own calendar (toISOString would give the UTC day). */
+const localDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const clock = time => time.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 
 function button(label, className, onClick) {
@@ -52,7 +54,6 @@ function button(label, className, onClick) {
  *   host      what the page lends:
  *     settings()                 → { currency, overrides } as they are now
  *     restore({ files, overrides, currency }) → Promise<run | null>: replace the open ledger
- *     clear()                    throw the open ledger away and show the landing page
  *     hasLedger()                is a ledger open?
  *     notify(text, tone)         the dashboard's notice line ('info' or 'error')
  *     scratchEngine()            a second, empty engine client with ingest() and close()
@@ -71,8 +72,9 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   let problem = '';            // why the last save failed, while it has not succeeded since
   let verified = null;         // did the last restore give the saved ledger? null: none yet
   let persisted = null;        // has the browser agreed not to evict the storage?
-  let restoring = false;       // host.restore or host.clear is running on our behalf
+  let restoring = false;       // host.restore is running on our behalf
   let landingNote = null;      // { text, tone } shown on the landing page
+  let saveInFlight = Promise.resolve();   // settles when the save in flight, if any, has ended
 
   const currentState = () => ({ ledger: facts, settings: host.settings(), imports });
   const keptBytes = () => imports.reduce((sum, i) => sum + i.blob.size, 0);
@@ -305,8 +307,12 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     try { for (const key of PLAIN_SETTINGS) localStorage.removeItem(key); } catch { /* no storage, nothing to remove */ }
   }
 
-  async function queueSave() {
-    if (mode !== 'unlocked') return;
+  function queueSave() {
+    if (mode !== 'unlocked') return saveInFlight;
+    return (saveInFlight = save());
+  }
+
+  async function save() {
     saving = true;
     render();
     try {
@@ -317,6 +323,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       lastSaved = new Date();
       problem = '';
       if (verified === false) verified = null;   // the vault now holds this tab's ledger and its checksum
+      announce();
     } catch (error) {
       if (error?.code === 'conflict') mode = 'stale';
       else if (error?.code === 'gone') mode = 'off';
@@ -362,7 +369,10 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       validate: v => passphraseProblem(v.passphrase, v.repeat),
       async run(values, say) {
         say('Encrypting…');
-        await vault.create(values.passphrase, currentState());
+        try { await vault.create(values.passphrase, currentState()); } catch (error) {
+          if (error?.code === 'unavailable') { canStore = false; render(); }   // refused only now, at the first write
+          throw error;
+        }
         try { await prove(vault.contents(), say); } catch (error) {
           await vault.erase().catch(() => {});
           throw error;
@@ -371,6 +381,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     }, from);
     if (!done) return;
     forgetPlainSettings();
+    announce();
     mode = 'unlocked';
     lastSaved = new Date();
     problem = '';
@@ -442,18 +453,17 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     render();
   }
 
-  function lockNow() {
+  /**
+   * Lock: forget the key, then load the page afresh. A reload is the one way to be sure that
+   * nothing of the ledger stays in this tab: not in the page, not in the engine's worker.
+   * The address loses "?demo", which would open the sample over the lock.
+   */
+  async function lockNow() {
+    await saveInFlight;
     vault.lock();
-    mode = 'locked';
-    imports = [];
-    facts = NO_LEDGER;
-    verified = null;
-    problem = '';
-    landingNote = null;
-    restoring = true;
-    try { host.clear(); } finally { restoring = false; }
-    render();
-    landing.querySelector('input')?.focus();
+    const url = new URL(location.href);
+    url.searchParams.delete('demo');
+    location.replace(url);
   }
 
   function changeFlow(from) {
@@ -468,7 +478,11 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       submit: 'Change passphrase',
       validate: v => passphraseProblem(v.passphrase, v.repeat),
       run: values => vault.changePassphrase(values.current, values.passphrase),
-    }, from).then(done => { if (done) tell('The passphrase was changed. The old one no longer opens the kept ledger.'); });
+    }, from).then(done => {
+      if (!done) return;
+      announce();
+      tell('The passphrase was changed. The old one no longer opens the kept ledger.');
+    });
   }
 
   async function eraseFlow(from) {
@@ -487,6 +501,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       },
     }, from);
     if (!done) return;
+    announce();
     mode = 'off';
     verified = null;
     problem = '';
@@ -543,7 +558,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       },
     }, from);
     if (!blob) return;
-    download(`spendscape-${new Date().toISOString().slice(0, 10)}${SNAPSHOT_SUFFIX}`, blob, 'application/octet-stream');
+    download(`spendscape-${localDate(new Date())}${SNAPSHOT_SUFFIX}`, blob, 'application/octet-stream');
     tell(`Snapshot written (${byteSize(blob.size)}) and checked: opened again, it gives ${count(facts.rows)} ${plural(facts.rows, 'row')}, checksum ${facts.checksum}.`);
   }
 
@@ -602,12 +617,19 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       } else if (mode === 'off' || mode === 'locked') {
         const there = await vault.exists();
         const next = there ? 'locked' : 'off';
-        if (next !== mode) { mode = next; render(); }
+        if (next === mode) return;
+        mode = next;
+        if (there) forgetPlainSettings();   // a vault was turned on in another tab
+        render();
       }
     } catch { /* storage refused: the next save says so */ }
   }
+  // Tabs of this site tell each other when the vault appears, changes or goes (a message
+  // inside the browser, not a request), and each looks again when it comes back into view.
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('spendscape-vault') : null;
+  channel?.addEventListener('message', look);
+  const announce = () => channel?.postMessage('changed');
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); });
-  addEventListener('storage', look);
   addEventListener('beforeunload', e => { if (saving) e.preventDefault(); });
 
   // ---------- start ----------
@@ -659,7 +681,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
      */
     keeps(key) {
       if (mode === 'off' || !PLAIN_SETTINGS.includes(key)) return false;
-      queueSave();
+      if (!restoring) queueSave();   // a restore saves once, when all of it is in place
       return true;
     },
 
