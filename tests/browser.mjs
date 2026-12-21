@@ -230,7 +230,7 @@ async function nodeTruth() {
   const after = engine.setOverride(first.merchant, newCategory).results;
   return {
     expected: DEMO_EXPECTED, totals: run.totals, checksum: run.ledger.checksum,
-    expenses: results.summary.expenses, footers: results.footers.length,
+    expenses: results.summary.expenses, footers: results.footers.length, forecast: results.forecast,
     override: { merchant: first.merchant, description: first.description, from: first.category, to: newCategory, donut: after.byCategory.map(([name]) => name) },
   };
 }
@@ -330,6 +330,36 @@ async function checkDemo(cdp, origin, query, mode, truth) {
     await page.evaluate(TRACE_CLOSE);
     await sleep(60); // the dialog's close event (which hands focus back) arrives a task later
 
+    // The forecast: the page prints the engine's numbers, and each one opens what it is made of.
+    const fc = truth.forecast;
+    const card = await page.evaluate(FORECAST_STATE);
+    const wantTiles = [];
+    for (const m of fc.months) wantTiles.push(await page.evaluate(money(m.point, m.point >= 1000 ? 0 : 2)));
+    const replayed = fc.backtest.folds.filter(fold => fold.lead === 1);
+    check(`${label}: the forecast card shows the engine's three months (${card.tiles.map(t => t.join(' ')).join(' · ')}) after ${replayed.length} replayed ones`,
+      JSON.stringify(card.tiles.map(t => t[1])) === JSON.stringify(wantTiles) && card.tiles[0][0].startsWith('October 2026')
+        && card.columns.join() === [...replayed.map(() => 'replay'), 'ahead', 'ahead', 'ahead'].join() && card.misses === replayed.filter(fold => !fold.inside).length
+        && card.evidence >= 1 && card.headline.includes(fc.asOf) && card.stops === 1,
+      `${JSON.stringify(card)} · expected ${wantTiles.join(', ')}`);
+    await page.evaluate(`document.querySelector('#forecast .fc-tile .trace-btn').click()`);
+    await page.waitFor(TRACE_OPEN, `${label}: the trace of a forecast`);
+    const fcTrace = await page.evaluate(TRACE_READ);
+    const fcHeadline = await page.evaluate(`document.querySelector('.trace-value').textContent`);
+    check(`${label}: a forecast opens what it is made of and the rows of the ${fc.basis.months.length} months it was computed from (${fcTrace.scan})`,
+      fcTrace.title === 'Forecast for October 2026' && fcHeadline === await page.evaluate(money(fc.months[0].point, 2))
+        && fcTrace.code.includes('regular charges, each at its latest amount') && fcTrace.code.includes(await page.evaluate(money(fc.basis.everyday, 2)))
+        && fcTrace.check.startsWith('A forecast is not a sum of rows.') && fcTrace.rows > 0,
+      `${fcHeadline} · ${fcTrace.code} · ${fcTrace.check}`);
+    await page.evaluate(TRACE_CLOSE);
+    await sleep(60);
+    await page.evaluate(`document.querySelector('#forecast .fc-col.is-replay').click()`);
+    await page.waitFor(TRACE_OPEN, `${label}: the trace of a replayed month`);
+    const replayTrace = await page.evaluate(TRACE_READ);
+    check(`${label}: a replayed month opens the rows that were really spent, and they reproduce it (${replayTrace.title})`,
+      replayTrace.check.startsWith('✓') && replayTrace.code.includes(`the forecast made after ${replayed[0].madeAfter}`), `${replayTrace.code} · ${replayTrace.check}`);
+    await page.evaluate(TRACE_CLOSE);
+    await sleep(60);
+
     // Keyboard: each chart is one tab stop, and Enter on a focused mark opens its trace.
     const marks = await page.evaluate(`['#monthlyChart', '#donutChart', '#heatmap'].map(sel => ({
       marks: document.querySelectorAll(sel + ' [role="button"]').length, stops: document.querySelectorAll(sel + ' [tabindex="0"]').length }))`);
@@ -393,6 +423,22 @@ const chooseFiles = files => `(() => {
   const input = document.querySelector('#fileInput');
   input.files = dt.files;
   input.dispatchEvent(new Event('change', { bubbles: true }));
+})()`;
+// What the forecast card shows, and whether it fits its card and the screen.
+const FORECAST_STATE = `(() => {
+  const box = document.querySelector('#forecast'), cols = [...box.querySelectorAll('.fc-col')];
+  return {
+    tiles: [...box.querySelectorAll('.fc-tile')].map(t => [t.querySelector('.fc-tile-label').textContent, t.querySelector('.fc-tile-value').textContent]),
+    note: box.querySelector('.fc-tile-note')?.textContent ?? '',
+    columns: cols.map(c => c.className.match(/is-(replay|now|ahead)/)[1]),
+    shown: cols.filter(c => getComputedStyle(c).display !== 'none').length, columnWidth: Math.floor(cols[0].getBoundingClientRect().width),
+    letters: getComputedStyle(box.querySelector('.fc-x-letter')).display !== 'none',
+    misses: box.querySelectorAll('.fc-col.is-miss').length, soFar: box.querySelectorAll('.fc-sofar').length,
+    evidence: box.querySelectorAll('.fc-evidence li').length, headline: document.querySelector('#forecastAsOf').textContent,
+    stops: box.querySelectorAll('.fc-chart [tabindex="0"]').length,
+    pageOverflow: document.documentElement.scrollWidth - innerWidth,
+    cardOverflow: Math.max(...[...box.querySelectorAll('*')].map(n => n.getBoundingClientRect().right)) - box.getBoundingClientRect().right,
+  };
 })()`;
 const PAGE_STATE = `({
   landing: !document.querySelector('#landing').hidden, dashboard: !document.querySelector('#dashboard').hidden,
@@ -561,6 +607,72 @@ async function checkHeatmap(cdp, origin) {
     check(`${label}: ten years keep the same 14px cells (${ten.cells} days, ${ten.width}px wide) and scroll inside the card, newest days first`,
       ten.sizes.join() === '14' && ten.height === 142 && ten.width > 8000 && ten.scrollWidth > ten.boxWidth
         && ten.scrollLeft >= ten.scrollWidth - ten.boxWidth - 1 && ten.pageOverflow <= 0, JSON.stringify(ten));
+
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
+/** The forecast on a phone: a month in progress, the keyboard, and a ledger too short to forecast. */
+async function checkForecast(cdp, origin) {
+  const label = 'forecast';
+  const { createEngine } = await import('../src/engine/engine.js');
+  const { generateSampleCSV } = await import('../src/sample.js');
+  const midMonth = generateSampleCSV({ seed: 7, months: 12, endDate: '2026-09-17' });
+  const tooShort = generateSampleCSV({ seed: 7, months: 3, endDate: '2026-09-17' });
+  const fc = createEngine().ingest([{ name: 'mid.csv', text: midMonth }]).results.forecast;
+  const page = await openPage(cdp, `${origin}${PREFIX}`, origin);
+  try {
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await page.waitFor(APP_READY, `${label}: the page's script`);
+    await page.evaluate(chooseFiles([['mid.csv', midMonth]]));
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#forecast .fc-tile').length === 4`, `${label}: four tiles`);
+    const card = await page.evaluate(FORECAST_STATE);
+    const spent = await page.evaluate(money(fc.currentMonth.spentSoFar, 2));
+    const replayed = fc.backtest.folds.filter(fold => fold.lead === 1).length;
+    check(`${label}: a ledger that stops on ${fc.asOf} shows the month in progress first (${card.tiles[0].join(' ')}, ${card.note})`,
+      fc.currentMonth.month === '2026-09' && card.tiles[0][0] === 'September 2026in progress' && card.tiles[0][1] === await page.evaluate(money(fc.currentMonth.point, 0))
+        && card.note.startsWith(spent) && card.columns.join() === [...new Array(replayed).fill('replay'), 'now', 'ahead', 'ahead', 'ahead'].join() && card.soFar === 1,
+      JSON.stringify(card));
+    check(`${label}: at 390px nothing runs off the screen, and all ${card.columns.length} columns are drawn at ${card.columnWidth}px each, one letter per month`,
+      card.pageOverflow <= 0 && card.cardOverflow <= 0 && card.shown === card.columns.length && card.columnWidth >= 14 && card.letters, JSON.stringify(card));
+
+    // The rows behind the month in progress are what is spent so far; the rest is said to be an estimate.
+    await page.evaluate(`document.querySelector('#forecast .fc-tile .trace-btn').click()`);
+    await page.waitFor(TRACE_OPEN, `${label}: the trace of the month in progress`);
+    const now = await page.evaluate(TRACE_READ);
+    check(`${label}: the month in progress opens its parts, and its rows sum to what is spent so far (${spent})`,
+      now.title === 'September 2026, forecast for the whole month' && now.code.startsWith(`spent so far, up to ${fc.asOf} (the rows below): ${spent}`)
+        && now.check.startsWith('Only the first line is a sum of rows') && now.check.endsWith(`sum to ${await page.evaluate(money(-fc.currentMonth.spentSoFar, 2))}.`),
+      `${now.code} · ${now.check}`);
+    await page.evaluate(TRACE_CLOSE);
+    // The sheet hands the focus back a task after it closes; only then may the test move it.
+    await page.waitFor(`!!document.activeElement?.closest('#forecast .fc-tile')`, `${label}: focus back on the tile that opened the trace`);
+
+    // Keyboard: the chart is one tab stop; End goes to the last forecast month and Enter opens it.
+    await page.evaluate(`document.querySelector('#forecast .fc-chart [tabindex="0"]').focus()`);
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 });
+    await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35 });
+    const focused = await page.evaluate(`({ label: document.activeElement.getAttribute('aria-label') ?? '', role: document.activeElement.getAttribute('role') })`);
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+    await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await page.waitFor(TRACE_OPEN, `${label}: the trace sheet from the keyboard`);
+    const keyTrace = await page.evaluate(TRACE_READ);
+    check(`${label}: the chart is keyboard reachable (End moved to "${focused.label.slice(0, 40)}…", Enter opened "${keyTrace.title}")`,
+      focused.role === 'button' && focused.label.startsWith('December 2026 · forecast') && keyTrace.title === 'Forecast for December 2026', JSON.stringify(focused));
+    await page.evaluate(TRACE_CLOSE);
+
+    // Three months of history: no forecast is drawn, and the card says why.
+    await page.evaluate(`document.querySelector('#resetBtn').click()`);
+    await page.waitFor(`!document.querySelector('#landing').hidden`, `${label}: the landing page again`);
+    await page.evaluate(chooseFiles([['short.csv', tooShort]]));
+    await page.waitFor(`${DASHBOARD_READY} && !!document.querySelector('#forecast .fc-none')`, `${label}: the short ledger`);
+    const none = await page.evaluate(`({ text: document.querySelector('#forecast').textContent, tiles: document.querySelectorAll('#forecast .fc-tile, #forecast .fc-col').length, headline: document.querySelector('#forecastAsOf').textContent })`);
+    check(`${label}: a ledger with too little history draws no forecast and says why ("${none.text}")`,
+      none.tiles === 0 && none.headline === '' && /^No forecast yet\. A forecast needs 4 complete months of history.*This ledger has 2\.$/.test(none.text), JSON.stringify(none));
 
     checkClean(label, page);
   } catch (err) {
@@ -1326,6 +1438,7 @@ try {
   await checkEdgeCases(cdp, origin);
   await checkReimports(cdp, origin);
   await checkHeatmap(cdp, origin);
+  await checkForecast(cdp, origin);
   await checkCents(cdp, origin);
   await checkStoredSettings(cdp, origin);
   const snapshot = await checkVault(cdp, origin, truth);
