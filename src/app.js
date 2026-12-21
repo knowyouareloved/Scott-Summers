@@ -14,6 +14,7 @@ import { createClient } from './client.js';
 import { renderStrip, resetStrip } from './ui/strip.js';
 import { openTrace, closeTrace } from './ui/trace.js';
 import { rangeChart } from './ui/range.js';
+import { forecastView, forecastCard } from './ui/forecast.js';
 import { installTooltip } from './ui/tooltip.js';
 import { installVault } from './ui/vault.js';
 import { h, download } from './ui/dom.js';
@@ -416,6 +417,7 @@ function render() {
   renderRun();
   renderKpis(summary, recurring);
   renderRange(footers);
+  renderForecast(state.results.forecast);
   renderBars();
 
   const ring = donut({ entries: byCategory, colors: COLORS, fmt: fmtMoney, centerLabel: 'total spent' });
@@ -484,6 +486,18 @@ function renderRange(footers) {
     footers, fmt: fmtMoney, labelFor: monthName, shortLabelFor: shortMonth,
     onSelect: (month, label) => trace(monthTrace(month, byMonth.get(month)), label),
   }));
+}
+
+/**
+ * The forecast card: tiles, the replay chart and its sentences (src/ui/forecast.js). Every
+ * forecast opens what it is made of, and every replayed month the rows that were really spent.
+ */
+function renderForecast(forecast) {
+  const view = forecastView(forecast, { fmt: fmtMoney, shortLabel: shortMonth });
+  const { node, marks } = forecastCard(view, { traceButton });
+  $('#forecastAsOf').textContent = view.ok ? view.headline : '';
+  $('#forecast').replaceChildren(node);
+  traceMarks(node.querySelector('.fc-chart'), marks, mark => view.chart.columns[mark.dataset.index].trace, linearMove);
 }
 
 function renderKpis(summary, recurring) {

@@ -1,0 +1,69 @@
+/* The Forecast card (.fc-*): tiles, the replay chart, its legend and sentences.
+   Link after styles/v2.css. Only new classes; every colour is one of the page's tokens. */
+
+.fc { display: grid; gap: 14px; min-width: 0; }
+.fc > * { min-width: 0; margin: 0; }
+.fc-none { color: var(--muted); padding: 4px 0; }
+.fc-none strong { color: var(--text); font-weight: 600; }
+
+/* ---------- tiles: one per forecast month ---------- */
+
+.fc-tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.fc-tile { padding: 12px 14px; border-radius: 10px; background: var(--surface-2); min-width: 0; }
+.fc-tile-label { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 13px; color: var(--muted); }
+.fc-tile-label .badge { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
+.fc-tile-value { font-size: clamp(18px, 2.6vw, 22px); font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.fc-tile-band { font-size: 13px; }
+.fc-tile-note { font-size: 13px; color: var(--muted); }
+
+/* ---------- the chart: bands and dots on one scale that starts at zero ---------- */
+
+.fc-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; padding: 6px 0 22px; }
+.fc-axis, .fc-plot { position: relative; height: 150px; }
+.fc-tick-sizer { display: block; height: 0; visibility: hidden; font-size: 11px; white-space: nowrap; }
+.fc-tick { position: absolute; right: 0; transform: translateY(50%); font-size: 11px; line-height: 1; color: var(--muted); white-space: nowrap; }
+.fc-gridline { position: absolute; left: 0; right: 0; height: 1px; transform: translateY(50%); background: var(--border); }
+.fc-cols { position: absolute; inset: 0; display: flex; }
+.fc-col { position: relative; flex: 1 1 0; min-width: 0; border-radius: 6px; }
+.fc-col:hover { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+/* today: the forecast starts right of this line */
+.fc-col.is-first::before { content: ""; position: absolute; left: 0; top: -6px; bottom: -18px; border-left: 1px dashed var(--muted); }
+.fc-band, .fc-sofar, .fc-point, .fc-actual { position: absolute; left: 50%; pointer-events: none; }
+.fc-band { width: min(64%, 26px); min-height: 2px; transform: translateX(-50%); border-radius: 4px; background: color-mix(in srgb, var(--accent) 20%, var(--surface)); }
+.fc-col.is-now .fc-band, .fc-col.is-ahead .fc-band { background: color-mix(in srgb, var(--accent) 46%, var(--surface)); }
+.fc-point { width: min(64%, 26px); height: 2px; transform: translate(-50%, 50%); background: color-mix(in srgb, var(--accent) 55%, var(--surface)); }
+.fc-col.is-now .fc-point, .fc-col.is-ahead .fc-point { background: var(--text); }
+.fc-sofar { bottom: 0; width: min(26%, 10px); transform: translateX(-50%); border-radius: 3px 3px 0 0; background: var(--accent); }
+.fc-actual { width: 8px; height: 8px; margin-bottom: -4px; margin-left: -4px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 2px var(--surface); }
+/* outside the band: another colour and another shape, so it does not rest on colour alone */
+.fc-col.is-miss .fc-actual { border-radius: 1px; background: var(--warn); transform: rotate(45deg); }
+.fc-x { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; font-size: 11px; line-height: 1; color: var(--muted); white-space: nowrap; }
+.fc-col.is-now .fc-x, .fc-col.is-ahead .fc-x { color: var(--text); font-weight: 600; }
+.fc-x-letter { display: none; }
+
+.fc-legend { display: flex; flex-wrap: wrap; gap: 3px 16px; font-size: 12px; color: var(--muted); }
+.fc-key { display: inline-flex; align-items: center; gap: 6px; }
+.fc-swatch { flex: none; display: inline-block; width: 10px; height: 10px; }
+.fc-swatch.is-band { border-radius: 3px; background: color-mix(in srgb, var(--accent) 46%, var(--surface)); }
+.fc-swatch.is-point { height: 2px; background: var(--text); }
+.fc-swatch.is-actual { width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
+.fc-swatch.is-miss { width: 7px; height: 7px; margin: 0 1px; border-radius: 1px; background: var(--warn); transform: rotate(45deg); }
+.fc-swatch.is-sofar { width: 5px; border-radius: 2px 2px 0 0; background: var(--accent); }
+
+/* ---------- what the replay found, and the method ---------- */
+
+.fc-evidence { list-style: none; padding: 10px 12px; display: grid; gap: 4px; border-radius: 10px; background: var(--surface-2); border-left: 3px solid var(--muted); font-size: 14px; }
+.fc-method { font-size: 13px; color: var(--muted); }
+
+@media (max-width: 720px) {
+  /* tiles become lines: the month and its forecast on one line, the band under them */
+  .fc-tiles { grid-template-columns: 1fr; gap: 6px; }
+  .fc-tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; padding: 9px 12px; }
+  .fc-tile-value { font-size: 18px; text-align: right; }
+  .fc-tile-band, .fc-tile-note { grid-column: 1 / -1; }
+  /* a phone prints one letter per month, and narrower marks */
+  .fc-band, .fc-point { width: min(70%, 18px); }
+  .fc-actual { width: 7px; height: 7px; margin-bottom: -3.5px; margin-left: -3.5px; }
+  .fc-x-short { display: none; }
+  .fc-x-letter { display: inline; }
+}

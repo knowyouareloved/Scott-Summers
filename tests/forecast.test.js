@@ -1,10 +1,11 @@
-// The forecast (src/engine/forecast.js). Four kinds of test:
+// The forecast (src/engine/forecast.js) and its card (src/ui/forecast.js). Tests of the engine:
 //   1. ledgers small enough to forecast by hand, so a wrong number fails, not just a crash;
 //   2. the contract: which months, when there is a current month, when it refuses;
 //   3. the replay is honest: every replayed forecast equals a real forecast made on the
 //      ledger cut off at that point;
 //   4. out of sample: ledgers are cut, forecast, and scored against the months that were
 //      held back, for accuracy against a naive baseline and for how often the range holds.
+// Then the row query behind the forecast's trace, and what the card prints.
 import { test, eq, ok, close } from './harness.js';
 import { ledgerFromRows, scaledLedger } from './fixtures.js';
 import { loadTransactions } from '../src/csv.js';
@@ -14,6 +15,10 @@ import { buildBatch } from '../src/engine/batch.js';
 import { emptyLedger } from '../src/engine/ledger.js';
 import { createEngine } from '../src/engine/engine.js';
 import { forecastSpend, tQuantile, FORECAST } from '../src/engine/forecast.js';
+import { queryRows } from '../src/engine/kernels.js';
+import { forecastView, evidenceText, methodText, likelyOdds, percentText, axisTop } from '../src/ui/forecast.js';
+import { traceSummary } from '../src/ui/trace.js';
+import { monthYear } from '../src/ui/traces.js';
 
 // ---------- building ledgers ----------
 
@@ -46,6 +51,9 @@ function handLedger(everyday, { start = [2026, 1], rent = () => 1000 } = {}) {
   return rows;
 }
 const SIX = [300, 500, 400, 600, 200, 450];   // median 425; halves after the 10th: median 212.50
+// A rent that is never "about the same amount": with SIX the months total
+// 1300, 1800, 1400, 2300, 1200, 1750, median 1575.
+const UNSTEADY = k => [1000, 1300, 1000, 1700, 1000, 1300][k];
 
 function mulberry32(seed) {
   return () => {
@@ -502,4 +510,146 @@ test('engine: results.forecast is the forecast of the ledger, on every path that
   eq(engine.setOverride('mercadona madrid', 'Dining').results.forecast, expected);
   eq(engine.handle({ id: 1, op: 'setCurrency', args: ['USD'] }).result.results.forecast, expected);
   eq(engine.reset().results.forecast.status, 'insufficient');
+});
+
+// ---------- the trace's row query: the months a forecast was computed from ----------
+
+test('rows: a list of months reads exactly those partitions, in either order, page by page', () => {
+  const engine = createEngine({ currentYear: 2026 });
+  engine.ingest(generateDemoFiles());
+  const one = month => engine.rows({ month, sign: 'out' }, { limit: 1e9, order: 'asc' });
+  const picked = ['2026-06', '2025-12', '2026-03'];   // not neighbours, not in order
+  const parts = ['2025-12', '2026-03', '2026-06'].map(one);
+  const all = engine.rows({ months: picked, sign: 'out' }, { limit: 1e9, order: 'asc' });
+  eq(all.rows.map(r => r.id), parts.flatMap(p => p.rows.map(r => r.id)), 'oldest first, month after month;');
+  eq([all.total, Math.round(all.sum * 100)], [parts.reduce((a, p) => a + p.total, 0), parts.reduce((a, p) => a + Math.round(p.sum * 100), 0)]);
+  eq(all.rowsScanned, parts.reduce((a, p) => a + p.rowsScanned, 0), 'only those months are read');
+  const newestFirst = engine.rows({ months: picked, sign: 'out' }, { limit: 1e9 });
+  eq(newestFirst.rows.map(r => r.id), all.rows.map(r => r.id).reverse());
+  // Pages run across the months' edges.
+  const paged = [];
+  for (let offset = 0; offset < all.total; offset += 7) paged.push(...engine.rows({ months: picked, sign: 'out' }, { offset, limit: 7, order: 'asc' }).rows);
+  eq(paged.map(r => r.id), all.rows.map(r => r.id));
+  // With other filters; months the ledger does not have; a value that is not a list.
+  eq(engine.rows({ months: picked, month: '2026-03', sign: 'out' }, { limit: 1e9, order: 'asc' }).rows.map(r => r.id), parts[1].rows.map(r => r.id));
+  eq(engine.rows({ months: picked, ids: [all.rows[0].id, parts[2].rows[0].id, 0] }).total, 2, 'row 0 is in October 2025');
+  eq(engine.rows({ months: ['1999-01', 'junk', null] }).total, 0);
+  eq(engine.rows({ months: [] }).total, 0);
+  eq(engine.rows({ months: '2026-03' }).total, engine.rows({}).total, 'not a list: no filter, like any other junk');
+});
+
+// ---------- the card: what the page prints, and the trace behind each number ----------
+
+const money = (amount, style) => `€${Number(amount).toFixed(style === 'whole' ? 0 : 2)}`;
+const viewOf = (forecast, shortLabel = month => month.slice(5)) => forecastView(forecast, { fmt: money, shortLabel });
+/** The engine's answer to a trace's query, as the trace sheet would fetch it. */
+const traceRows = (rows, spec) => queryRows(batchOf(rows), spec.query, { limit: 1e9 });
+
+test('card: a ledger too short to forecast shows the reason and draws nothing', () => {
+  const view = viewOf(forecastOf(handLedger(SIX.slice(0, 2))));
+  eq(view, { ok: false, reason: 'A forecast needs 4 complete months of history, three to learn from and one to check itself against. This ledger has 2.' });
+  eq(viewOf(undefined).ok, false, 'results from an older engine without a forecast');
+});
+
+test('card: one tile per forecast month, and the trace of each adds up to it', () => {
+  const rows = [...handLedger(SIX),
+    { date: '2026-07-02', description: 'MERCADONA', amount: -40 },
+    { date: '2026-07-03', description: 'MERCADONA', amount: -110 }];
+  const forecast = forecastOf(rows), view = viewOf(forecast);
+  eq(view.headline, 'as of 2026-07-03 · “likely” means 8 times in 10');
+  eq(view.tiles.map(t => [t.label, t.tag, t.value]), [
+    ['July 2026', 'in progress', '€1575.00'], ['August 2026', '', '€1425.00'], ['September 2026', '', '€1425.00'], ['October 2026', '', '€1425.00']]);
+  eq(view.tiles[0].note, '€150.00 spent by the 3rd');
+  ok(/^likely €\d+\.\d\d to €\d+\.\d\d$/.test(view.tiles[1].band), view.tiles[1].band);
+
+  // The month in progress: the rows behind it are what is spent so far, and the three lines add up.
+  const now = view.tiles[0].trace;
+  eq([now.label, now.value, now.query], ['July 2026, forecast for the whole month', 1575, { month: '2026-07', sign: 'out' }]);
+  eq(now.computedAs.split('\n'), [
+    'spent so far, up to 2026-07-03 (the rows below): €150.00',
+    '+ regular charges still due this month: €1000.00',
+    '    Rent Landlord: €1000.00, usually by the 1st',
+    '+ median spent after the 3rd in each of 2026-01 to 2026-06, regular charges left out: €425.00',
+  ]);
+  eq(Math.round(-traceRows(rows, now).sum * 100), 15000, 'the rows are the first line');
+  ok(/^Only the first line is a sum of rows/.test(now.note) && /Likely between €\d/.test(now.note), now.note);
+  ok(now.note.includes(`replayed on ${forecast.backtest.currentMonth.n} earlier months cut at the 3rd`), now.note);
+
+  // A month ahead: its rows are the money out of the months it was computed from.
+  const ahead = view.tiles[1].trace;
+  eq([ahead.label, ahead.value], ['Forecast for August 2026', 1425]);
+  eq(ahead.query, { months: ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'], sign: 'out' });
+  eq(ahead.computedAs.split('\n'), [
+    'regular charges, each at its latest amount',
+    '    Rent Landlord: €1000.00',
+    '  = €1000.00',
+    '+ median of everything else in each of 2026-01 to 2026-06',
+    '  = €425.00',
+  ]);
+  eq(Math.round(-traceRows(rows, ahead).sum * 100), (6 * 1000 + SIX.reduce((a, b) => a + b, 0)) * 100);
+  ok(ahead.note.startsWith('A forecast is not a sum of rows.'), ahead.note);
+
+  // A regular charge that is late is named as left out.
+  const late = viewOf(forecastOf([...handLedger(SIX), { date: '2026-07-10', description: 'MERCADONA', amount: -150 }])).tiles[0].trace;
+  ok(late.computedAs.includes('not counted, more than three days late: Rent Landlord'), late.computedAs);
+  // No regular charge at all (the rent is never the same): one line, the median of whole months.
+  eq(viewOf(forecastOf(handLedger(SIX, { rent: UNSTEADY }))).tiles[0].trace.computedAs.split('\n'),
+    ['median spending of 2026-01 to 2026-06', '  = €1575.00']);
+});
+
+test('card: the chart replays up to twelve months, then draws the forecast, on one scale from zero', () => {
+  const rows = until(household(42, 22, { start: [2024, 9] }), '2026-06-12');
+  const forecast = forecastOf(rows), view = viewOf(forecast);
+  const { columns, ticks } = view.chart;
+  const lead1 = forecast.backtest.folds.filter(fold => fold.lead === 1);
+  eq(columns.map(c => c.kind), [...new Array(12).fill('replay'), 'now', 'ahead', 'ahead', 'ahead']);
+  eq(columns.slice(0, 12).map(c => [c.month, c.miss]), lead1.slice(-12).map(fold => [fold.month, !fold.inside]), 'the newest twelve, oldest first;');
+  eq(columns.filter(c => c.firstForecast).map(c => c.kind), ['now'], 'the dashed line stands before the first forecast');
+  eq([ticks[0].at, ticks[2].at, ticks[0].text], [0, 100, '€0']);
+  for (const c of columns) {
+    ok(c.lo >= 0 && c.lo <= c.point && c.point <= c.hi && c.hi <= 100, `${c.month}: ${c.lo} ≤ ${c.point} ≤ ${c.hi}`);
+    ok(c.kind === 'replay' ? c.actual >= 0 && c.actual <= 100 : c.actual === null, `${c.month} actual`);
+    ok(c.tip.startsWith(monthYear(c.month)), c.tip);
+  }
+  ok(columns[12].soFar > 0 && columns[12].soFar <= columns[12].lo, 'what is spent so far is under the band');
+  eq(columns[12].short, '06', 'the axis label comes from the caller');
+  // A replayed column opens the rows that were really spent, and they reproduce its value.
+  const replay = columns[11].trace, fold = lead1.at(-1);
+  eq([replay.value, replay.query], [fold.actual, { month: fold.month, sign: 'out' }]);
+  eq(Math.round(-traceRows(rows, replay).sum * 100), Math.round(fold.actual * 100));
+  eq(traceSummary(traceRows(rows, replay), replay.value, { fmtMoney: money }).check.kind, 'match');
+  ok(replay.computedAs.includes(`the forecast made after ${fold.madeAfter}`) && /is (inside|outside) that band$/.test(replay.computedAs));
+});
+
+test('card: the sentences state the replay as it is, and say when it is too short to judge by', () => {
+  // Five months: forecasts of 1400 and 1450 for months that came to 1600 and 1200 (off by 12.5%
+  // and 20.8%, median 17%); repeating the month before was off by 12.5% and 33.3%.
+  const short = forecastOf(handLedger(SIX.slice(0, 5)));
+  eq(evidenceText(short), [
+    'One month ahead, replayed on 2 earlier months: 2 of 2 totals landed inside the likely band, and half the forecasts were off by less than 17% (repeating the month before: 23%).',
+    'That is few months to judge by: until there are more, the band leans on a starting assumption of about ±20% a month.',
+  ]);
+  const long = forecastOf(until(household(42, 22, { start: [2024, 9] }), '2026-06-12'));
+  const sentences = evidenceText(long), { backtest } = long;
+  const lead1 = backtest.monthsAhead[0], far = backtest.monthsAhead.at(-1);
+  eq(sentences.length, 3);
+  ok(sentences[0].startsWith(`This month's total, replayed from the 12th of ${backtest.currentMonth.n} earlier months: ${backtest.currentMonth.inside} of ${backtest.currentMonth.n} landed inside`), sentences[0]);
+  ok(sentences[1].startsWith(`One month ahead, replayed on ${lead1.n} earlier months: ${lead1.inside} of ${lead1.n} totals`), sentences[1]);
+  ok(sentences[1].includes(`less than ${percentText(lead1.medianError)} (repeating the month before: ${percentText(lead1.baselineMedianError)})`), sentences[1]);
+  eq(sentences[2], `The furthest month, September 2026, is 4 months past the last complete one: replayed at that distance, ${far.inside} of ${far.n} inside.`);
+  eq(viewOf(long).evidence, sentences);
+});
+
+test('card: the method is said in two sentences with this ledger’s numbers, and small helpers', () => {
+  eq(methodText(forecastOf(handLedger(SIX)), money),
+    '1 regular charge (€1000.00 a month) is carried forward at its latest amount, and everything else at its median over the last 6 complete months (€425.00). '
+    + 'The band is how far the same recipe missed when it was replayed on this ledger’s own past.');
+  const none = methodText(forecastOf(handLedger(SIX, { rent: UNSTEADY })), money);
+  ok(none.startsWith('No charge repeats steadily enough to be carried forward on its own, so a month is forecast as the median of the last 6 complete months (€1575.00).'), none);
+  const several = forecastOf(until(household(42, 22), '2025-12-31'));
+  eq(several.basis.regular.map(r => r.merchant), ['rent landlord', 'basic fit gym', 'netflix', 'spotify stockholm'], 'largest first');
+  ok(methodText(several, money).startsWith('4 regular charges (') && methodText(several, money).includes(') are carried forward at their latest amount'));
+  eq([likelyOdds(0.8), likelyOdds(0.5), likelyOdds(0.95), likelyOdds(0.77)], ['8 times in 10', '5 times in 10', '19 times in 20', '77% of the time']);
+  eq([percentText(0.0614), percentText(0.0996), percentText(0.234), percentText(0)], ['6.1%', '10%', '23%', '0.0%']);
+  eq([axisTop(4100), axisTop(5000), axisTop(0.4), axisTop(12_345_678), axisTop(0), axisTop(NaN)], [5000, 5000, 0.4, 15_000_000, 1, 1]);
 });
