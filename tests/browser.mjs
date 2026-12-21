@@ -634,7 +634,7 @@ async function checkForecast(cdp, origin) {
     const spent = await page.evaluate(money(fc.currentMonth.spentSoFar, 2));
     const replayed = fc.backtest.folds.filter(fold => fold.lead === 1).length;
     check(`${label}: a ledger that stops on ${fc.asOf} shows the month in progress first (${card.tiles[0].join(' ')}, ${card.note})`,
-      fc.currentMonth.month === '2026-09' && card.tiles[0][0] === 'September 2026in progress' && card.tiles[0][1] === await page.evaluate(money(fc.currentMonth.point, 0))
+      fc.currentMonth.month === '2026-09' && card.tiles[0][0] === 'September 2026 in progress' && card.tiles[0][1] === await page.evaluate(money(fc.currentMonth.point, 0))
         && card.note.startsWith(spent) && card.columns.join() === [...new Array(replayed).fill('replay'), 'now', 'ahead', 'ahead', 'ahead'].join() && card.soFar === 1,
       JSON.stringify(card));
     check(`${label}: at 390px nothing runs off the screen, and all ${card.columns.length} columns are drawn at ${card.columnWidth}px each, one letter per month`,

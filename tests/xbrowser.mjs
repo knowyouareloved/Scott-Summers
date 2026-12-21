@@ -207,6 +207,28 @@ async function checkDemo(browser, origin, truth) {
     await traceClosed(page);
     check(`${label}: closing with ✕ returns the focus to the month's label`, await page.evaluate(m => document.activeElement?.dataset?.month === m, month));
 
+    // The forecast chart is laid out in percentages of its plot: every band, line and dot must
+    // land inside it in this engine too, and a real click on a forecast month opens its parts.
+    const forecast = await page.evaluate(() => {
+      const plot = document.querySelector('#forecast .fc-plot').getBoundingClientRect();
+      const marks = [...document.querySelectorAll('#forecast .fc-band, #forecast .fc-point, #forecast .fc-actual')].map(n => n.getBoundingClientRect());
+      return {
+        tiles: document.querySelectorAll('#forecast .fc-tile').length, columns: document.querySelectorAll('#forecast .fc-col').length,
+        bands: [...document.querySelectorAll('#forecast .fc-band')].every(n => n.getBoundingClientRect().height >= 2 && n.getBoundingClientRect().width >= 6),
+        inside: marks.every(r => r.top >= plot.top - 5 && r.bottom <= plot.bottom + 5 && r.left >= plot.left && r.right <= plot.right),
+      };
+    });
+    const ahead = page.locator('#forecast .fc-col.is-ahead').first();
+    await ahead.click();
+    await traceOpen(page);
+    const forecastTrace = await traceRead(page);
+    check(`${label}: the forecast card draws ${forecast.tiles} months after ${forecast.columns - forecast.tiles} replayed ones inside its plot, and a click opens "${forecastTrace.title}"`,
+      forecast.tiles === 3 && forecast.columns > 3 && forecast.bands && forecast.inside && forecastTrace.title === 'Forecast for October 2026'
+        && forecastTrace.check.startsWith('A forecast is not a sum of rows.'), JSON.stringify({ forecast, forecastTrace }));
+    await page.keyboard.press('Escape');
+    await traceClosed(page);
+    check(`${label}: after Esc the focus is back on the forecast month`, await page.evaluate(() => document.activeElement?.classList.contains('is-ahead') === true));
+
     // A category correction and the currency survive a reload.
     const from = await page.locator('#txTable select').first().inputValue();
     const to = from === 'Travel' ? 'Education' : 'Travel';

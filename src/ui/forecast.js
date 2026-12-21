@@ -270,7 +270,7 @@ export function forecastCard(view, { traceButton }) {
     return { node: h('div', 'fc', h('p', 'fc-none', h('strong', '', 'No forecast yet. '), view.reason)), marks: [] };
   }
   const tiles = h('ul', 'fc-tiles', ...view.tiles.map(tile => h('li', 'fc-tile',
-    h('div', 'fc-tile-label', tile.label, tile.tag && h('span', 'badge', tile.tag)),
+    h('div', 'fc-tile-label', tile.label, tile.tag && ' ', tile.tag && h('span', 'badge', tile.tag)),
     h('div', 'fc-tile-value', traceButton(tile.value, `Forecast for ${tile.label}`, () => tile.trace)),
     h('div', 'fc-tile-band', tile.band),
     tile.note && h('div', 'fc-tile-note', tile.note))));
