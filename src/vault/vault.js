@@ -242,6 +242,12 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
      */
     save,
 
+    /** What the unlocked vault holds now, in the shape unlock() returns. Throws 'locked'. */
+    contents() {
+      if (!key) throw locked();
+      return saved();
+    },
+
     /** Forget the key. What is in the store stays; only the passphrase opens it again. */
     lock: forget,
 

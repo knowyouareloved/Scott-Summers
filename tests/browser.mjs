@@ -374,6 +374,11 @@ async function checkDemo(cdp, origin, query, mode, truth) {
   }
 }
 
+// The page's module script has run to its end, where it wires the file input: the status line
+// under the run strip is drawn by the last thing it installs. (A fixed pause here lost the race
+// on a busy machine, and a file chosen before the listener exists is never imported.)
+const APP_READY = `!!document.querySelector('#keep .keep')`;
+
 // Choose files the way the file input does, without touching the disk.
 const chooseFiles = files => `(() => {
   const dt = new DataTransfer();
@@ -399,7 +404,7 @@ async function checkEdgeCases(cdp, origin) {
   const HEADER = 'Date,Description,Amount\n';
   try {
     await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden && typeof document.querySelector('#fileInput').onchange !== 'undefined'`, `${label}: the landing page`);
-    await sleep(150); // the module script wires the file input after the first paint
+    await page.waitFor(APP_READY, `${label}: the page's script`);
 
     // A header and nothing else: no dashboard of invented numbers, a message on the landing page.
     await page.evaluate(chooseFiles([['header_only.csv', HEADER]]));
@@ -472,7 +477,7 @@ async function checkReimports(cdp, origin) {
   const loadedIs = n => `document.querySelector('#period .run-identity [data-k="loaded"]')?.textContent === '${n}'`;
   try {
     await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden`, `${label}: the landing page`);
-    await sleep(150); // the module script wires the file input after the first paint
+    await page.waitFor(APP_READY, `${label}: the page's script`);
 
     await page.evaluate(chooseFiles([['early-feb.csv', early]]));
     await page.waitFor(`!document.querySelector('#dashboard').hidden && ${loadedIs(3)}`, `${label}: the first file`);
@@ -533,7 +538,7 @@ async function checkHeatmap(cdp, origin) {
   }
   try {
     await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden`, `${label}: the landing page`);
-    await sleep(150); // the module script wires the file input after the first paint
+    await page.waitFor(APP_READY, `${label}: the page's script`);
 
     await page.evaluate(chooseFiles([['february.csv', month]]));
     await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#heatmap rect.heat').length === 28`, `${label}: one month`);
@@ -574,7 +579,7 @@ async function checkCents(cdp, origin) {
   })`;
   try {
     await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden`, `${label}: the landing page`);
-    await sleep(150); // the module script wires the file input after the first paint
+    await page.waitFor(APP_READY, `${label}: the page's script`);
     await page.evaluate(chooseFiles([['three-days.csv', file]]));
     await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#txTable td.num').length === 3`, `${label}: the dashboard`);
     const shown = await page.evaluate(state);

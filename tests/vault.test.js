@@ -643,7 +643,7 @@ if (globalThis.indexedDB) {
 // ---------- wording ----------
 
 test('words: every failure has its own plain sentence, and none shows an error object', () => {
-  const codes = ['wrong-passphrase', 'damaged', 'newer', 'not-a-snapshot', 'unavailable', 'conflict', 'gone', 'exists', 'full', 'locked', 'unreadable'];
+  const codes = ['wrong-passphrase', 'damaged', 'newer', 'not-a-snapshot', 'unavailable', 'conflict', 'gone', 'exists', 'full', 'locked', 'unreadable', 'unproven'];
   const sentences = codes.map(code => explain(new VaultError(code, 'internal detail', { version: 3, file: 'bank.csv' }), 'snapshot'));
   eq(new Set(sentences).size, codes.length, 'two failures share a sentence');
   for (const sentence of sentences) ok(sentence.length > 20 && !/internal detail|undefined|\[object|Error/.test(sentence), sentence);

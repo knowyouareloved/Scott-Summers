@@ -15,6 +15,7 @@ import { renderStrip, resetStrip } from './ui/strip.js';
 import { openTrace, closeTrace } from './ui/trace.js';
 import { rangeChart } from './ui/range.js';
 import { installTooltip } from './ui/tooltip.js';
+import { installVault } from './ui/vault.js';
 import { h, download } from './ui/dom.js';
 import { formatMoney as fmtMoney, setCurrency, validCurrency } from './ui/money.js';
 import {
@@ -59,6 +60,8 @@ const store = {
     try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
   },
   set(key, value) {
+    // While a ledger is kept on this device, settings go into it, encrypted, and not here.
+    if (vault.keeps(key)) return;
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ }
   },
 };
@@ -66,7 +69,8 @@ const store = {
 // ---------- State ----------
 
 // ?engine=sync runs the same engine on the main thread (also what happens if the worker fails).
-const client = createClient({ forceSync: params.get('engine') === 'sync' });
+const forceSync = params.get('engine') === 'sync';
+const client = createClient({ forceSync });
 
 const state = {
   run: null,        // what the last engine call did: files, stages, quarantine
@@ -217,6 +221,7 @@ async function apply(promise) {
 async function load(files) {
   const list = [...(files ?? [])];
   if (!list.length || state.busy) return;
+  if (vault.takes(list)) return;   // a .spendscape snapshot is opened, not imported
   const wasOnDashboard = !$('#dashboard').hidden;
   const focusWasOnLanding = $('#landing').contains(document.activeElement);
   const before = state.run;
@@ -243,6 +248,7 @@ async function load(files) {
   showLandingError('');
   showPage('dashboard');
   showImportNotice(before, next.run, list.length);
+  vault.imported(list, next.run);
   if (!wasOnDashboard) {
     window.scrollTo({ top: 0 });
     showNewestDays();   // the calendar was drawn while the dashboard was hidden and had no size
@@ -289,6 +295,7 @@ function startOver() {
   state.run = state.results = null;
   state.table = { rows: [], total: 0 };
   state.emptyRun = state.quarantineAll = null;
+  vault.cleared();
   resetStrip();   // the next ledger's receipt starts closed
   showLandingError('');
   $('#search').value = '';
@@ -299,6 +306,22 @@ function startOver() {
   delete html.dataset.engine;
   window.scrollTo({ top: 0 });
   dz.focus({ preventScroll: true });   // the button that was pressed is hidden now
+}
+
+/**
+ * Replace the open ledger with a saved one (the vault or a snapshot file, src/ui/vault.js):
+ * its corrections and its currency first, then its files in one import, in their saved order.
+ * Resolves with the run of that import, or null when nothing was loaded.
+ */
+async function restore({ files, overrides, currency }) {
+  startOver();
+  state.overrides = storedOverrides(overrides, CATEGORY_NAMES);
+  $('#currency').value = validCurrency(currency, offeredCurrencies);
+  setCurrency($('#currency').value);
+  client.setCurrency($('#currency').value).catch(() => {});
+  client.setOverrides(state.overrides).catch(() => {});
+  await load(files);
+  return state.run;
 }
 
 function changeCurrency(code) {
@@ -841,7 +864,8 @@ document.addEventListener('drop', e => {
 
 addBtn.addEventListener('click', () => $('#fileInput').click());
 $('#sampleBtn').addEventListener('click', () => load(generateDemoFiles()));
-$('#resetBtn').addEventListener('click', startOver);
+// With the vault open, "New file" deletes the kept files too, so it asks first.
+$('#resetBtn').addEventListener('click', async e => { if (await vault.mayStartOver(e.currentTarget)) startOver(); });
 $('#exportBtn').addEventListener('click', exportAll);
 $('#currency').addEventListener('change', e => changeCurrency(e.target.value));
 $('#search').addEventListener('input', loadTransactions);
@@ -874,6 +898,19 @@ setCurrency($('#currency').value);
 // so it is told both before the first file arrives.
 client.setCurrency($('#currency').value).catch(() => {});
 client.setOverrides(state.overrides).catch(() => {});
+
+// Keeping the ledger between visits is opt-in and encrypted; the module owns its own controls.
+const vault = installVault({
+  line: $('#keep'), landing: $('#vaultLanding'), links: $('#vaultLinks'),
+  host: {
+    settings: () => ({ currency: $('#currency').value, overrides: state.overrides }),
+    restore,
+    clear: startOver,
+    hasLedger: () => state.run !== null,
+    notify: showNotice,
+    scratchEngine: () => createClient({ forceSync }),
+  },
+});
 
 // Deep link: ?demo opens straight into the sample dashboard.
 if (params.has('demo')) load(generateDemoFiles());

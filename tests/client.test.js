@@ -149,3 +149,19 @@ test('a worker that cannot be constructed, or never starts, falls back', () => w
   eq(client.mode, 'in-process');
   eq(state.files, ['a.csv:A']);
 }));
+
+test('close() stops the worker, rejects what was waiting and refuses later calls', () => withWorkerGlobal(async () => {
+  const worker = fakeWorker();
+  let engines = 0;
+  const client = createClient({ createWorker: () => worker, loadEngine: async () => { engines++; return fakeEngine(); } });
+  await client.ingest([{ name: 'a.csv', text: 'A' }]);
+  worker.hold = true;
+  const waiting = client.rows().then(() => 'answered', error => error.message);
+  client.close();
+  eq(worker.terminated, true);
+  eq(await waiting, 'The engine client was closed.');
+  eq(await client.ingest([{ name: 'b.csv', text: 'B' }]).then(() => 'answered', error => error.message), 'The engine client was closed.');
+  worker.crash();   // a late error from the dead worker starts no in-process engine
+  await new Promise(resolve => setTimeout(resolve, 5));
+  eq(engines, 0);
+}));

@@ -9,13 +9,14 @@ const STATE_OPS = new Set(['ingest', 'setOverrides', 'setOverride', 'setCurrency
 const OVERRIDE_OPS = new Set(['setOverrides', 'setOverride']);
 // How long the worker gets to load its modules before we stop waiting for it.
 const READY_TIMEOUT_MS = 8000;
+const CLOSED = 'The engine client was closed.';
 
 const defaultWorker = () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
 const defaultEngine = async () => (await import('./engine/engine.js')).createEngine();
 const readFile = async f => (typeof f.text === 'function' ? { name: f.name, text: await f.text() } : f);
 
 /**
- * createClient({ forceSync }) → { ingest, setOverrides, setOverride, setCurrency, rows, quarantine, reset, mode }
+ * createClient({ forceSync }) → { ingest, setOverrides, setOverride, setCurrency, rows, quarantine, reset, close, mode }
  * Every method returns a Promise of the engine's result. `mode` is 'worker' or 'in-process'.
  * `createWorker` / `loadEngine` / `readyTimeout` exist so tests can inject fakes.
  */
@@ -29,6 +30,7 @@ export function createClient(options = {}) {
   let engine = null;
   let nextId = 0;
   let watchdog = null;
+  let closed = false;
   const pending = new Map();     // id → { id, op, args, resolve, reject }, worker mode only
   let journal = [];              // acknowledged state-changing calls, in order: what a new engine must replay
   let chain = Promise.resolve(); // in-process requests run one at a time, in order
@@ -63,7 +65,7 @@ export function createClient(options = {}) {
   }
 
   function fallBack(reason) {
-    if (mode === 'in-process') return;
+    if (mode === 'in-process' || closed) return;
     mode = 'in-process';
     fallbackReason = reason;
     clearTimeout(watchdog);
@@ -112,6 +114,7 @@ export function createClient(options = {}) {
 
   function call(op, args) {
     return new Promise((resolve, reject) => {
+      if (closed) return reject(new Error(CLOSED));
       const req = { id: ++nextId, op, args, resolve, reject };
       if (mode !== 'worker') return enqueueLocal(req);
       pending.set(req.id, req);
@@ -132,6 +135,21 @@ export function createClient(options = {}) {
     rows: (query = {}, page = {}) => call('rows', [query, page]),
     quarantine: (offset = 0, limit = 100) => call('quarantine', [offset, limit]),
     reset: () => call('reset', []),
+    /**
+     * Stop the worker and drop the engine and everything kept for a replay. For a client made
+     * for one job (src/ui/vault.js checks a saved copy in a second engine). Calls still waiting,
+     * and calls made afterwards, are rejected.
+     */
+    close() {
+      closed = true;
+      clearTimeout(watchdog);
+      try { worker?.terminate(); } catch { /* already gone */ }
+      worker = null;
+      engine = null;
+      journal = [];
+      for (const req of pending.values()) req.reject(new Error(CLOSED));
+      pending.clear();
+    },
     get mode() { return mode; },
     /** Why the worker is not in use (null when it is, or when forceSync was asked for). */
     get fallbackReason() { return fallbackReason; },

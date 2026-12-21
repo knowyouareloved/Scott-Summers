@@ -1,0 +1,689 @@
+// "Keep on this device" and the snapshot file, on the page.
+//
+// The page's ledger normally dies with the tab. This module can keep it, opt-in: encrypted
+// with a passphrase in IndexedDB (the vault), or as one encrypted file the user downloads
+// (the snapshot). Both hold the imported files and the small settings, never a computed
+// number: a restore hands the files back to the engine and compares the checksum it arrives
+// at with the saved one (src/vault/vault.js). The format and the cryptography are in
+// src/vault/container.js, every sentence shown here is in src/vault/words.js, and
+// docs/DESIGN.md, section 9, says what this protects against and what it does not.
+//
+// The module keeps its own list of the session's files (the engine keeps parsed rows, not
+// file bytes), fed by three calls from app.js: imported(), cleared() and keeps(). Everything
+// it needs from the page comes in through `host`.
+//
+// Modes:
+//   off        nothing is kept. Corrections and currency live in localStorage, as before.
+//   locked     a vault exists and this tab has not opened it. The tab works, saves nothing,
+//              and writes nothing to localStorage either.
+//   unlocked   the vault mirrors this tab: every import, correction and currency change is
+//              saved. The data key is a non-extractable CryptoKey in memory.
+//   stale      another tab saved after this one read the vault. This tab stops saving.
+import { h, download } from './dom.js';
+import { VaultError } from '../vault/container.js';
+import { idbStore } from '../vault/store.js';
+import { createVault, writeSnapshot, openSnapshot, compareLedger, ledgerFacts } from '../vault/vault.js';
+import { explain, restoredNotice, passphraseProblem, savedTime, byteSize, MIN_PASSPHRASE } from '../vault/words.js';
+
+/** What the vault takes over from localStorage while it is on. */
+export const PLAIN_SETTINGS = ['spendscape.overrides', 'spendscape.currency'];
+export const SNAPSHOT_SUFFIX = '.spendscape';
+
+const NO_LEDGER = Object.freeze({ rows: 0, checksum: '', totals: { rowsRead: 0, loaded: 0, duplicates: 0, quarantined: 0 } });
+const NO_RECOVERY = 'There is no recovery. The passphrase is not stored anywhere and nobody can reset it: if it is forgotten, what it protects cannot be opened by you or by anyone.';
+const count = n => Number(n).toLocaleString();
+const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
+const isSnapshotName = name => String(name ?? '').toLowerCase().endsWith(SNAPSHOT_SUFFIX);
+const clock = time => time.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
+function button(label, className, onClick) {
+  const b = h('button', className, label);
+  b.type = 'button';
+  if (onClick) b.addEventListener('click', () => onClick(b));
+  return b;
+}
+
+/**
+ * installVault({ line, landing, links, host }) → { imported, cleared, keeps, takes, mayStartOver }
+ *
+ *   line      element on the dashboard for the one-line status and its buttons
+ *   landing   element on the landing page for the unlock card or the status line
+ *   links     element on the landing page for "Open a snapshot"
+ *   host      what the page lends:
+ *     settings()                 → { currency, overrides } as they are now
+ *     restore({ files, overrides, currency }) → Promise<run | null>: replace the open ledger
+ *     clear()                    throw the open ledger away and show the landing page
+ *     hasLedger()                is a ledger open?
+ *     notify(text, tone)         the dashboard's notice line ('info' or 'error')
+ *     scratchEngine()            a second, empty engine client with ingest() and close()
+ *   store     where the vault is kept (default: IndexedDB); tests pass their own
+ */
+export function installVault({ line, landing, links, host, store = idbStore() }) {
+  const vault = createVault(store);
+  const canEncrypt = Boolean(globalThis.crypto?.subtle);
+
+  let mode = 'off';
+  let canStore = true;         // false once the browser has refused to store anything here
+  let imports = [];            // the session's files, in import order: [{ name, blob }]
+  let facts = NO_LEDGER;       // rows, checksum and receipt totals of the open ledger
+  let saving = false;
+  let lastSaved = null;        // Date of the last successful save or restore
+  let problem = '';            // why the last save failed, while it has not succeeded since
+  let verified = null;         // did the last restore give the saved ledger? null: none yet
+  let persisted = null;        // has the browser agreed not to evict the storage?
+  let restoring = false;       // host.restore or host.clear is running on our behalf
+  let landingNote = null;      // { text, tone } shown on the landing page
+
+  const currentState = () => ({ ledger: facts, settings: host.settings(), imports });
+  const keptBytes = () => imports.reduce((sum, i) => sum + i.blob.size, 0);
+
+  // ---------- the dialog: one <dialog>, rebuilt for each question ----------
+
+  const dialog = h('dialog', 'vault-sheet');
+  dialog.setAttribute('aria-labelledby', 'vault-title');
+  document.body.append(dialog);
+  let working = false;         // a submitted form is running: the dialog may not be closed
+  let settle = null;           // resolves the promise of the question on screen
+  let opener = null;
+  dialog.addEventListener('cancel', e => { if (working) e.preventDefault(); });
+  dialog.addEventListener('click', e => { if (e.target === dialog && !working) dialog.close(); });
+  dialog.addEventListener('close', () => {
+    // The event arrives a moment after close() returns. If the next question is already on
+    // screen, this event belongs to the one before it: leave the new one alone.
+    if (dialog.open) return;
+    const done = settle, back = opener;
+    settle = opener = null;
+    dialog.replaceChildren();   // typed passphrases do not stay in the document
+    done?.(undefined);
+    if (back?.isConnected) back.focus();
+  });
+
+  /** One labelled passphrase field. */
+  function field({ name, label, autocomplete }) {
+    const input = h('input');
+    input.type = 'password';
+    input.name = name;
+    input.id = `vault-${name}`;
+    input.autocomplete = autocomplete;
+    input.required = true;
+    input.spellcheck = false;
+    input.setAttribute('autocapitalize', 'off');
+    const wrap = h('label', 'vault-field', h('span', '', label), input);
+    wrap.htmlFor = input.id;
+    return { wrap, input };
+  }
+
+  /**
+   * A form: paragraphs, passphrase fields, an optional "I understand" box, and one action.
+   *   run(values, say)   does the work; its value is what ask() resolves with. `say(text)`
+   *                      updates the progress line. A throw is explained under the fields
+   *                      and the form stays open.
+   *   validate(values)   a sentence if the values cannot be used yet, '' otherwise
+   * Returns { form, focus }.
+   */
+  function formOf({ lead = [], fields = [], understand, submit, danger = false, validate, run, what = 'vault', onCancel, onDone, extra = [] }) {
+    const inputs = fields.map(field);
+    const message = h('p', 'vault-msg');
+    message.setAttribute('role', 'alert');
+    message.hidden = true;
+    const progress = h('p', 'vault-progress');
+    progress.setAttribute('role', 'status');
+    const go = h('button', `btn ${danger ? 'danger' : 'primary'}`, submit);
+    go.type = 'submit';
+    const actions = h('div', 'vault-actions', go);
+    if (onCancel) actions.prepend(button('Cancel', 'btn ghost', onCancel));
+    let box = null, show = null;
+    if (understand) {
+      box = h('input');
+      box.type = 'checkbox';
+      box.required = true;
+    }
+    if (inputs.length) {
+      show = h('input');
+      show.type = 'checkbox';
+      show.addEventListener('change', () => { for (const { input } of inputs) input.type = show.checked ? 'text' : 'password'; });
+    }
+    const form = h('form', 'vault-form',
+      ...lead.map(text => (typeof text === 'string' ? h('p', 'vault-lead', text) : text)),
+      ...inputs.map(i => i.wrap),
+      show && h('label', 'vault-check', show, h('span', '', inputs.length > 1 ? 'Show passphrases' : 'Show passphrase')),
+      box && h('label', 'vault-check', box, h('span', '', understand)),
+      message, progress, actions, ...extra);
+    form.noValidate = true;
+    const say = text => { progress.textContent = text; };
+    const complain = text => { message.textContent = text; message.hidden = !text; };
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (working) return;
+      const values = Object.fromEntries(inputs.map(({ input }) => [input.name, input.value]));
+      const missing = inputs.find(({ input }) => !input.value);
+      let invalid = '', target = null;
+      if (missing) { invalid = 'Enter the passphrase.'; target = missing.input; }
+      else if ((invalid = validate?.(values) ?? '')) target = (inputs.find(({ input }) => input.name === 'passphrase') ?? inputs[0]).input;
+      else if (box && !box.checked) { invalid = 'Tick the box to confirm that you have read this.'; target = box; }
+      if (invalid) { complain(invalid); target.focus(); return; }
+      complain('');
+      working = true;
+      form.classList.add('is-working');
+      for (const control of form.querySelectorAll('input, button')) control.disabled = true;
+      let result, failed = null;
+      try { result = await run(values, say); } catch (error) { failed = error; }
+      working = false;
+      say('');
+      if (failed) {
+        form.classList.remove('is-working');
+        for (const control of form.querySelectorAll('input, button')) control.disabled = false;
+        complain(explain(failed, what));
+        if (failed.code === 'wrong-passphrase') { inputs[0]?.input.focus(); inputs[0]?.input.select(); }
+        return;
+      }
+      for (const { input } of inputs) input.value = '';
+      onDone(result ?? true);
+    });
+    return { form, focus: () => (inputs[0]?.input ?? go).focus() };
+  }
+
+  /** Ask one question in the dialog. Resolves with run()'s value, or undefined if it was closed. */
+  function ask(spec, from) {
+    if (dialog.open) dialog.close();
+    settle?.(undefined);
+    return new Promise(resolve => {
+      const finish = value => { settle = null; resolve(value); dialog.close(); };
+      const { form, focus } = formOf({ ...spec, onCancel: () => dialog.close(), onDone: finish });
+      const title = h('h2', 'vault-title', spec.title);
+      title.id = 'vault-title';
+      const close = button('✕', 'vault-close', () => { if (!working) dialog.close(); });
+      close.setAttribute('aria-label', 'Close');
+      dialog.replaceChildren(h('div', 'vault-panel', h('header', 'vault-head', title, close), form));
+      settle = resolve;
+      opener = from ?? document.activeElement;
+      dialog.showModal();
+      focus();
+    });
+  }
+
+  /** A dialog that only offers choices: each is [label, description, action, { disabled, danger }]. */
+  function menu(titleText, lead, choices, from) {
+    if (dialog.open) dialog.close();
+    settle?.(undefined);
+    settle = null;
+    const title = h('h2', 'vault-title', titleText);
+    title.id = 'vault-title';
+    const close = button('✕', 'vault-close', () => dialog.close());
+    close.setAttribute('aria-label', 'Close');
+    const list = h('ul', 'vault-choices', ...choices.filter(Boolean).map(([label, description, action, options = {}]) => {
+      const b = button(label, `btn ${options.danger ? 'danger-ghost' : 'ghost'}`, () => { const back = opener; dialog.close(); action(back); });
+      b.disabled = Boolean(options.disabled);
+      return h('li', '', b, h('span', 'vault-choice-note', description));
+    }));
+    dialog.replaceChildren(h('div', 'vault-panel', h('header', 'vault-head', title, close), ...lead, list));
+    opener = from ?? document.activeElement;
+    dialog.showModal();
+    close.focus();
+  }
+
+  // ---------- what is on the page ----------
+
+  function statusLine() {
+    let tone = 'off', text, buttons = [];
+    const snapshot = canEncrypt && button('Snapshot file', 'btn ghost keep-btn', snapshotMenu);
+    if (mode === 'unlocked') {
+      const manage = button('Vault', 'btn ghost keep-btn', manageMenu);
+      buttons = [button('Lock', 'btn ghost keep-btn', lockNow), manage];
+      if (problem) {
+        tone = 'bad';
+        text = `Not saved. ${problem}`;
+        buttons.unshift(button('Try again', 'btn ghost keep-btn', () => queueSave()));
+      } else if (saving) {
+        tone = 'busy';
+        text = 'Saving, encrypted, on this device…';
+      } else {
+        tone = verified === false ? 'warn' : 'good';
+        text = `Kept on this device, encrypted${lastSaved ? ` · saved ${clock(lastSaved)}` : ''}`;
+        if (verified === false) text += ' · ⚠ not identical to what was saved';
+      }
+    } else if (mode === 'locked') {
+      tone = 'warn';
+      text = 'A kept ledger is locked. This tab is not being saved.';
+      buttons = [button('Unlock', 'btn ghost keep-btn', unlockFlow), snapshot];
+    } else if (mode === 'stale') {
+      tone = 'bad';
+      text = 'Stopped saving: the kept ledger was changed in another tab.';
+      buttons = [button('Reload', 'btn ghost keep-btn', () => location.reload())];
+    } else if (!canEncrypt) {
+      text = 'Not kept. This page cannot encrypt here (it needs https or localhost), so nothing can be saved.';
+    } else if (!canStore) {
+      text = 'Not kept. This browser will not store data for this page here; a snapshot file still works.';
+      buttons = [snapshot];
+    } else {
+      text = 'Not kept: closing this tab forgets this ledger.';
+      buttons = [button('Keep on this device', 'btn ghost keep-btn', turnOn), snapshot];
+    }
+    const dot = h('span', `keep-dot is-${tone}`);
+    dot.setAttribute('aria-hidden', 'true');
+    return h('div', `keep is-${tone}`, dot, h('span', 'keep-text', text), h('span', 'keep-actions', ...buttons.filter(Boolean)));
+  }
+
+  /** The landing page's card while a vault is locked: the unlock form, in place. */
+  function unlockCard() {
+    const forgot = button('Forgotten the passphrase?', 'vault-link', eraseFlow);
+    const { form } = formOf({
+      fields: [{ name: 'passphrase', label: 'Passphrase', autocomplete: 'current-password' }],
+      submit: 'Unlock',
+      run: (values, say) => openVault(values.passphrase, say),
+      onDone: restored => adopt(restored, 'vault'),
+      extra: [h('p', 'vault-aside', 'Or carry on below without it: nothing from this visit is saved then. ', forgot)],
+    });
+    const title = h('h2', 'vault-card-title', '🔒 A ledger is kept on this device');
+    return h('section', 'vault-card', title,
+      h('p', 'vault-lead', 'It is encrypted. Its passphrase opens it and rebuilds the dashboard from the saved files.'), form);
+  }
+
+  function render() {
+    line.replaceChildren(statusLine());
+    const note = landingNote && h('p', `vault-note is-${landingNote.tone}`, landingNote.text);
+    if (note) note.setAttribute('role', landingNote.tone === 'error' ? 'alert' : 'status');
+    const top = mode === 'locked' ? unlockCard() : mode === 'off' ? null : statusLine();
+    // Rebuilding the card would throw away a passphrase being typed into it.
+    const typing = mode === 'locked' && landing.querySelector('.vault-card') && landing.contains(document.activeElement);
+    if (!typing) landing.replaceChildren(...[top, note].filter(Boolean));
+    landing.hidden = !landing.childElementCount;
+    const open = canEncrypt && mode !== 'stale' && button('Open a snapshot file', 'vault-link', chooseSnapshot);
+    links.replaceChildren(...(open ? [open] : []));
+    links.hidden = !open;
+  }
+
+  /** Say something about the vault where the user is looking. */
+  function tell(text, tone = 'info') {
+    if (host.hasLedger()) { landingNote = null; host.notify(text, tone); } else landingNote = { text, tone };
+    render();
+  }
+
+  // ---------- saving ----------
+
+  function forgetPlainSettings() {
+    try { for (const key of PLAIN_SETTINGS) localStorage.removeItem(key); } catch { /* no storage, nothing to remove */ }
+  }
+
+  async function queueSave() {
+    if (mode !== 'unlocked') return;
+    saving = true;
+    render();
+    try {
+      // Read the state when the save starts, not when it was asked for: the page updates its
+      // own settings just before or after telling us, and the latest is what must be saved.
+      await Promise.resolve();
+      await vault.save(currentState());
+      lastSaved = new Date();
+      problem = '';
+      if (verified === false) verified = null;   // the vault now holds this tab's ledger and its checksum
+    } catch (error) {
+      if (error?.code === 'conflict') mode = 'stale';
+      else if (error?.code === 'gone') mode = 'off';
+      else problem = explain(error);
+      if (mode !== 'unlocked') problem = '';
+      tell(explain(error), 'error');
+    } finally {
+      saving = false;
+      render();
+    }
+  }
+
+  /** Replay what a vault or snapshot holds in a second engine: does it give this tab's ledger? */
+  async function prove(saved, say) {
+    if (!saved.imports.length) return;
+    say('Checking it by opening it again…');
+    const files = [];
+    for (const import_ of saved.imports) files.push(await import_.file());
+    const scratch = host.scratchEngine();
+    try {
+      const { run } = await scratch.ingest(files);
+      if (!compareLedger(facts, run).matches) throw new VaultError('unproven', 'The copy does not replay to the open ledger.');
+    } finally {
+      scratch.close();
+    }
+  }
+
+  // ---------- flows ----------
+
+  async function turnOn(from) {
+    const done = await ask({
+      title: 'Keep this ledger on this device',
+      lead: [
+        'Your files, category corrections and currency are saved in this browser, encrypted with a passphrase you choose. Nothing is sent anywhere, and nothing readable is stored.',
+        h('p', 'vault-lead vault-warning', NO_RECOVERY),
+      ],
+      fields: [
+        { name: 'passphrase', label: `Passphrase (${MIN_PASSPHRASE} characters or more)`, autocomplete: 'new-password' },
+        { name: 'repeat', label: 'The same passphrase again', autocomplete: 'new-password' },
+      ],
+      understand: 'I understand that a forgotten passphrase cannot be recovered.',
+      submit: 'Keep on this device',
+      validate: v => passphraseProblem(v.passphrase, v.repeat),
+      async run(values, say) {
+        say('Encrypting…');
+        await vault.create(values.passphrase, currentState());
+        try { await prove(vault.contents(), say); } catch (error) {
+          await vault.erase().catch(() => {});
+          throw error;
+        }
+      },
+    }, from);
+    if (!done) return;
+    forgetPlainSettings();
+    mode = 'unlocked';
+    lastSaved = new Date();
+    problem = '';
+    verified = null;
+    try { persisted = await navigator.storage?.persist?.() ?? null; } catch { persisted = null; }
+    const checked = imports.length ? ` It was opened again as a check: ${count(facts.rows)} ${plural(facts.rows, 'row')}, checksum ${facts.checksum}, as on this page.` : '';
+    tell(`Kept on this device, encrypted.${checked} From now on this page asks for the passphrase when it opens.`);
+  }
+
+  /** Unlock the vault and decrypt its files. Resolves with { saved, files }. */
+  async function openVault(passphrase, say) {
+    say('Unlocking…');
+    const saved = await vault.unlock(passphrase);
+    try {
+      say('Decrypting…');
+      const files = [];
+      for (const import_ of saved.imports) files.push(await import_.file());
+      return { saved, files };
+    } catch (error) {
+      vault.lock();
+      throw error;
+    }
+  }
+
+  async function unlockFlow(from) {
+    const restored = await ask({
+      title: 'Unlock the kept ledger',
+      lead: host.hasLedger() ? ['This replaces the ledger open in this tab with the one kept on this device.'] : [],
+      fields: [{ name: 'passphrase', label: 'Passphrase', autocomplete: 'current-password' }],
+      submit: 'Unlock',
+      run: (values, say) => openVault(values.passphrase, say),
+    }, from);
+    if (restored) await adopt(restored, 'vault');
+  }
+
+  /**
+   * Hand restored files and settings to the page, then compare the ledger the engine built
+   * with the saved one, and say which it is. `source` is 'vault' or 'snapshot'.
+   */
+  async function adopt({ saved, files }, source) {
+    const wasUnlocked = mode === 'unlocked';
+    restoring = true;
+    let run = null;
+    try {
+      run = await host.restore({ files, overrides: saved.settings?.overrides, currency: saved.settings?.currency });
+    } finally {
+      restoring = false;
+    }
+    // Every restored file stays in the session, also one the engine no longer reads: a later
+    // save must never drop a source because of how this version read it.
+    imports = files.map(file => ({ name: file.name, blob: file }));
+    facts = run ? ledgerFacts(run) : NO_LEDGER;
+    if (source === 'vault') mode = 'unlocked';
+    if (mode === 'unlocked') navigator.storage?.persisted?.().then(yes => { persisted = yes; }, () => {});
+    lastSaved = new Date(saved.savedAt);
+    if (Number.isNaN(lastSaved.getTime())) lastSaved = null;
+    problem = '';
+    if (!files.length) {
+      verified = null;
+      tell(source === 'vault' ? 'Unlocked. Nothing is kept yet: files you import now are saved here.' : 'That snapshot holds no files.');
+    } else {
+      const verdict = run ? compareLedger(saved.ledger, run) : { matches: false, saved: saved.ledger, now: NO_LEDGER };
+      verified = verdict.matches;
+      const notice = restoredNotice(verdict, { files: files.length, savedAt: saved.savedAt });
+      tell(source === 'snapshot' && verdict.matches ? notice.text.replace(/^Restored/, 'Opened the snapshot:') : notice.text, notice.tone);
+    }
+    // An opened snapshot becomes what the vault keeps, if the vault was open.
+    if (source === 'snapshot' && wasUnlocked) { verified = null; queueSave(); }
+    render();
+  }
+
+  function lockNow() {
+    vault.lock();
+    mode = 'locked';
+    imports = [];
+    facts = NO_LEDGER;
+    verified = null;
+    problem = '';
+    landingNote = null;
+    restoring = true;
+    try { host.clear(); } finally { restoring = false; }
+    render();
+    landing.querySelector('input')?.focus();
+  }
+
+  function changeFlow(from) {
+    return ask({
+      title: 'Change the passphrase',
+      lead: ['The kept files are not encrypted again: only the key that opens them is locked under the new passphrase.', h('p', 'vault-lead vault-warning', NO_RECOVERY)],
+      fields: [
+        { name: 'current', label: 'Current passphrase', autocomplete: 'current-password' },
+        { name: 'passphrase', label: `New passphrase (${MIN_PASSPHRASE} characters or more)`, autocomplete: 'new-password' },
+        { name: 'repeat', label: 'The new passphrase again', autocomplete: 'new-password' },
+      ],
+      submit: 'Change passphrase',
+      validate: v => passphraseProblem(v.passphrase, v.repeat),
+      run: values => vault.changePassphrase(values.current, values.passphrase),
+    }, from).then(done => { if (done) tell('The passphrase was changed. The old one no longer opens the kept ledger.'); });
+  }
+
+  async function eraseFlow(from) {
+    const open = host.hasLedger();
+    const done = await ask({
+      title: 'Erase what is kept on this device',
+      lead: [
+        'This deletes the saved files, corrections and currency from this browser. It cannot be undone, and a snapshot file is the only other copy.',
+        open ? 'The ledger open in this tab stays until you close the tab or start a new file.' : '',
+      ].filter(Boolean),
+      submit: 'Erase from this device',
+      danger: true,
+      async run() {
+        await vault.erase();
+        forgetPlainSettings();
+      },
+    }, from);
+    if (!done) return;
+    mode = 'off';
+    verified = null;
+    problem = '';
+    lastSaved = null;
+    tell('Erased. Nothing is kept on this device now.');
+  }
+
+  function manageMenu(from) {
+    const files = `${count(imports.length)} ${plural(imports.length, 'file')}, ${byteSize(keptBytes())}`;
+    const saved = lastSaved ? ` Last saved ${savedTime(lastSaved.toISOString())}.` : '';
+    const eviction = persisted === true
+      ? 'The browser has agreed not to clear it on its own.'
+      : 'The browser may clear it when the device is short of space, or after weeks without a visit: a snapshot file is the copy that stays.';
+    menu('Kept on this device', [
+      h('p', 'vault-lead', `${files}, your category corrections and the currency, encrypted with your passphrase.${saved}`),
+      h('p', 'vault-lead', eviction),
+    ], [
+      ['Lock now', 'Forget the key in this tab and close the ledger. The passphrase opens it again.', lockNow],
+      ['Change passphrase', 'Needs the current one.', changeFlow],
+      ['Export snapshot', 'One encrypted file with everything in this ledger, to keep or to move.', exportFlow, { disabled: !imports.length }],
+      ['Open snapshot', 'Replace this ledger, and what is kept here, with a snapshot file.', chooseSnapshot],
+      ['Turn off and erase', 'Delete what is kept on this device.', eraseFlow, { danger: true }],
+    ], from);
+  }
+
+  function snapshotMenu(from) {
+    menu('Snapshot file', [
+      h('p', 'vault-lead', 'A snapshot is one encrypted file holding the imported files, your category corrections and the currency. It opens in Spendscape on this device or another, with the passphrase you give it.'),
+    ], [
+      ['Export snapshot', 'Write this ledger to a .spendscape file.', exportFlow, { disabled: !imports.length }],
+      ['Open snapshot', host.hasLedger() ? 'Replace the ledger open in this tab with a snapshot file.' : 'Open a .spendscape file.', chooseSnapshot],
+    ], from);
+  }
+
+  async function exportFlow(from) {
+    const blob = await ask({
+      title: 'Export a snapshot',
+      what: 'snapshot',
+      lead: [
+        `${count(imports.length)} ${plural(imports.length, 'file')} (${byteSize(keptBytes())}), your category corrections and the currency go into one encrypted file. Before it is handed to you it is opened again and replayed, to prove it gives this ledger.`,
+        h('p', 'vault-lead vault-warning', NO_RECOVERY),
+      ],
+      fields: [
+        { name: 'passphrase', label: `Passphrase for the file (${MIN_PASSPHRASE} characters or more)`, autocomplete: 'new-password' },
+        { name: 'repeat', label: 'The same passphrase again', autocomplete: 'new-password' },
+      ],
+      submit: 'Export snapshot',
+      validate: v => passphraseProblem(v.passphrase, v.repeat),
+      async run(values, say) {
+        say('Encrypting…');
+        const written = await writeSnapshot(values.passphrase, currentState());
+        await prove(await openSnapshot(written, values.passphrase), say);
+        return written;
+      },
+    }, from);
+    if (!blob) return;
+    download(`spendscape-${new Date().toISOString().slice(0, 10)}${SNAPSHOT_SUFFIX}`, blob, 'application/octet-stream');
+    tell(`Snapshot written (${byteSize(blob.size)}) and checked: opened again, it gives ${count(facts.rows)} ${plural(facts.rows, 'row')}, checksum ${facts.checksum}.`);
+  }
+
+  const picker = h('input');
+  picker.type = 'file';
+  picker.accept = SNAPSHOT_SUFFIX;
+  picker.hidden = true;
+  picker.id = 'snapshotInput';
+  picker.addEventListener('change', () => {
+    const [file] = picker.files;
+    picker.value = '';
+    if (file) openFlow(file);
+  });
+  document.body.append(picker);
+  let pickerOpener = null;
+  function chooseSnapshot(from) {
+    pickerOpener = from ?? null;
+    picker.click();
+  }
+
+  async function openFlow(file) {
+    const replaces = [
+      host.hasLedger() && 'Opening it replaces the ledger open in this tab.',
+      mode === 'unlocked' && 'It also replaces what is kept on this device.',
+    ].filter(Boolean).join(' ');
+    const restored = await ask({
+      title: 'Open a snapshot',
+      what: 'snapshot',
+      lead: [h('p', 'vault-lead', h('span', 'vault-file', file.name), ` · ${byteSize(file.size)}`), replaces].filter(Boolean),
+      fields: [{ name: 'passphrase', label: 'Passphrase of this file', autocomplete: 'current-password' }],
+      submit: 'Open snapshot',
+      async run(values, say) {
+        say('Unlocking…');
+        const saved = await openSnapshot(file, values.passphrase);
+        say('Decrypting…');
+        const files = [];
+        for (const import_ of saved.imports) files.push(await import_.file());
+        return { saved, files };
+      },
+    }, pickerOpener);
+    if (restored) await adopt(restored, 'snapshot');
+  }
+
+  // ---------- noticing other tabs ----------
+
+  /** Has the vault appeared, changed or gone since this tab last looked? */
+  async function look() {
+    if (working || restoring || saving) return;
+    try {
+      if (mode === 'unlocked') {
+        const now = await vault.check();
+        if (now === 'same' || mode !== 'unlocked' || saving) return;
+        if (now === 'gone') vault.lock();
+        mode = now === 'gone' ? 'off' : 'stale';
+        tell(explain(new VaultError(now === 'gone' ? 'gone' : 'conflict', '')), 'error');
+      } else if (mode === 'off' || mode === 'locked') {
+        const there = await vault.exists();
+        const next = there ? 'locked' : 'off';
+        if (next !== mode) { mode = next; render(); }
+      }
+    } catch { /* storage refused: the next save says so */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); });
+  addEventListener('storage', look);
+  addEventListener('beforeunload', e => { if (saving) e.preventDefault(); });
+
+  // ---------- start ----------
+
+  render();
+  const ready = (async () => {
+    if (!canEncrypt) return;
+    try {
+      if (await vault.exists()) {
+        mode = 'locked';
+        forgetPlainSettings();   // a vault is on: nothing readable is left beside it
+      }
+    } catch {
+      canStore = false;
+    }
+    render();
+  })();
+
+  return {
+    /** Resolves once the page knows whether a vault exists. */
+    ready,
+
+    /** An import loaded rows: `list` is what was handed to the engine, `run` its answer. */
+    imported(list, run) {
+      if (restoring) return;
+      // The receipts of this call are the last ones; a file with an error on its receipt was not read.
+      const receipts = run.files.slice(-list.length);
+      list.forEach((item, k) => {
+        if (receipts[k]?.error) return;
+        imports.push({ name: receipts[k]?.name ?? String(item.name), blob: item instanceof Blob ? item : new Blob([item.text]) });
+      });
+      facts = ledgerFacts(run);
+      landingNote = null;
+      if (mode === 'unlocked') queueSave(); else render();
+    },
+
+    /** The page threw its ledger away ("New file"). */
+    cleared() {
+      if (restoring) return;
+      imports = [];
+      facts = NO_LEDGER;
+      verified = null;
+      if (mode === 'unlocked') queueSave(); else render();
+    },
+
+    /**
+     * Should this setting stay out of localStorage? True whenever a vault exists: the vault
+     * saves it instead when it is unlocked, and nothing readable is written when it is not.
+     */
+    keeps(key) {
+      if (mode === 'off' || !PLAIN_SETTINGS.includes(key)) return false;
+      queueSave();
+      return true;
+    },
+
+    /** Files chosen or dropped: a snapshot among them is opened here, not imported. */
+    takes(list) {
+      const snapshots = list.filter(item => isSnapshotName(item?.name));
+      if (!snapshots.length) return false;
+      if (!canEncrypt) tell(explain(new VaultError('unavailable', '')), 'error');
+      else if (list.length > 1) tell('A snapshot is opened on its own: choose the .spendscape file alone.', 'error');
+      else openFlow(snapshots[0]);
+      return true;
+    },
+
+    /** "New file" with the vault open would delete the kept files too: ask first. */
+    async mayStartOver(from) {
+      if (mode !== 'unlocked' || !imports.length) return true;
+      const sure = await ask({
+        title: 'Start a new file',
+        lead: [`The vault keeps what this tab shows, so this also deletes the ${count(imports.length)} kept ${plural(imports.length, 'file')} from this device. Your category corrections and the currency stay. Export a snapshot first if you want a copy.`],
+        submit: 'Delete the kept files and start again',
+        danger: true,
+        run: async () => true,
+      }, from);
+      return Boolean(sure);
+    },
+  };
+}

@@ -280,7 +280,7 @@ async function checkUpload(browser, origin, dir) {
   for (const [name, text] of Object.entries(files)) { paths[name] = path.join(dir, name); await writeFile(paths[name], text); }
   try {
     await page.waitForFunction(() => !document.querySelector('#landing').hidden);
-    await sleep(200);   // the module script wires the file input after the first paint
+    await page.waitForSelector('#keep .keep', { state: 'attached' });   // the module script has run to its end, where it wires the file input
     await page.locator('#fileInput').setInputFiles([paths['first.csv'], paths['second.csv']]);
     await dashboardReady(page);
     const counts = await receipt(page);

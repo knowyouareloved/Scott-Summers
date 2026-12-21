@@ -36,6 +36,8 @@ export function explain(error, what = 'vault') {
       return 'The kept ledger is locked. Unlock it with its passphrase first.';
     case 'unreadable':
       return `${error.file} can no longer be read from the disk (moved, changed or deleted since it was imported), so nothing was saved. Import that file again.`;
+    case 'unproven':
+      return `The ${snapshot ? 'snapshot' : 'saved copy'} was opened again as a check and did not give the ledger in this tab, so it was not ${snapshot ? 'written' : 'kept'}. A file has probably changed on disk since it was imported: choose “New file” and import the files again.`;
     default:
       return `That could not be finished: ${error?.message ?? error}.`;
   }
