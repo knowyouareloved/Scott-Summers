@@ -97,7 +97,10 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     settle = opener = null;
     dialog.replaceChildren();   // typed passphrases do not stay in the document
     done?.(undefined);
-    if (back?.isConnected) back.focus();
+    // The button that opened the dialog is often gone by now (the status line was redrawn
+    // with other buttons): the focus then goes to the line's first control, not to the top.
+    const home = line.offsetParent ? line : landing;
+    (back?.isConnected ? back : home.querySelector('button, input'))?.focus();
   });
 
   /** One labelled passphrase field. */
@@ -386,7 +389,9 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     lastSaved = new Date();
     problem = '';
     verified = null;
-    try { persisted = await navigator.storage?.persist?.() ?? null; } catch { persisted = null; }
+    // Ask the browser not to evict what was just saved. Firefox asks the user, and answers
+    // only when they do, so nothing here waits for it.
+    try { navigator.storage?.persist?.().then(yes => { persisted = yes; }, () => {}); } catch { /* not offered here */ }
     const checked = imports.length ? ` It was opened again as a check: ${count(facts.rows)} ${plural(facts.rows, 'row')}, checksum ${facts.checksum}, as on this page.` : '';
     tell(`Kept on this device, encrypted.${checked} From now on this page asks for the passphrase when it opens.`);
   }

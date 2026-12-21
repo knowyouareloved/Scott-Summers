@@ -317,6 +317,131 @@ async function checkUpload(browser, origin, dir) {
   }
 }
 
+/** The vault and the snapshot file with real typing, a real download and a real file chooser. */
+async function checkVault(browser, origin, truth, dir) {
+  const label = 'vault';
+  const s = await openPage(browser, origin, `${origin}${PREFIX}?demo`);
+  const { page, rec } = s;
+  const PASS = 'correct horse battery staple';
+  const { generateDemoFiles } = await import('../src/demo.js');
+  const needles = [...new Set(generateDemoFiles().flatMap(f => [f.name, ...f.text.split(/[\r\n,;|\t"]+/)]).map(cell => cell.trim()).filter(cell => cell.length >= 5))];
+  // Everything in IndexedDB and localStorage, searched in the page for each needle as UTF-8 and UTF-16.
+  const stored = () => page.evaluate(async needles => {
+    const done = request => new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const latin = bytes => { let text = ''; for (let i = 0; i < bytes.length; i += 4096) text += String.fromCharCode(...bytes.subarray(i, i + 4096)); return text; };
+    let haystack = JSON.stringify(Object.entries(localStorage)), records = 0;
+    const names = (await indexedDB.databases()).map(db => db.name);
+    for (const name of names) {
+      const db = await done(indexedDB.open(name));
+      for (const storeName of db.objectStoreNames) {
+        const store = db.transaction(storeName).objectStore(storeName);
+        const [keys, values] = await Promise.all([done(store.getAllKeys()), done(store.getAll())]);
+        records += keys.length;
+        haystack += `\n${name}\n${storeName}\n${keys.join('\n')}`;
+        for (const value of values) haystack += value instanceof Uint8Array ? latin(value) : JSON.stringify(value);
+      }
+      db.close();
+    }
+    const utf8 = new TextEncoder();
+    const wide = text => latin(new Uint8Array(new Uint16Array(Array.from(text, c => c.charCodeAt(0))).buffer));
+    return { databases: names, records, local: Object.keys(localStorage), bytes: haystack.length,
+      readable: needles.filter(text => haystack.includes(latin(utf8.encode(text))) || haystack.includes(wide(text))) };
+  }, needles);
+  const keep = () => page.evaluate(() => document.querySelector('#dashboard:not([hidden]) #keep .keep')?.className ?? '');
+  const notice = () => page.evaluate(() => document.querySelector('#notice .msg-text')?.textContent ?? '');
+  const vaultIs = tone => page.waitForSelector(`#dashboard:not([hidden]) #keep .keep.is-${tone}`, { timeout: TIMEOUT });
+  try {
+    await dashboardReady(page);
+    await page.locator('#txTable select').first().selectOption(await page.evaluate(() => (document.querySelector('#txTable select').value === 'Travel' ? 'Education' : 'Travel')));
+    await page.waitForFunction(() => localStorage.getItem('spendscape.overrides') !== null);
+    const corrected = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('spendscape.overrides')))[0]);
+    const before = await stored();
+    check(`${label}: off, the search finds the corrected merchant in localStorage and no database exists`,
+      before.databases.length === 0 && before.readable.length === 0 && (await page.evaluate(m => localStorage.getItem('spendscape.overrides').includes(m), corrected)), JSON.stringify(before));
+
+    // On, with typed passphrases. The line must turn green without waiting for a permission prompt.
+    await page.getByRole('button', { name: 'Keep on this device' }).click();
+    await page.getByLabel(/^Passphrase \(/).fill(PASS);
+    await page.getByLabel('The same passphrase again').fill(PASS);
+    await page.getByLabel(/I understand/).check();
+    await page.getByRole('button', { name: 'Keep on this device' }).last().click();
+    await vaultIs('good');
+    await sleep(150);   // the dialog's close event hands the focus back a task later
+    const on = await stored();
+    const focus = await page.evaluate(() => document.activeElement?.closest('#keep') !== null && document.activeElement.tagName);
+    check(`${label}: on, localStorage is empty and nothing of the demo is readable in ${on.records} stored records (${on.bytes.toLocaleString()} bytes searched for ${needles.length} cells)`,
+      on.local.length === 0 && on.databases.join() === 'spendscape-vault' && on.records === 6 && on.readable.length === 0 && !on.readable.includes(corrected), JSON.stringify({ ...on, readable: on.readable.slice(0, 8) }));
+    check(`${label}: when the dialog closes, the keyboard focus is on the status line's first button`, focus === 'BUTTON', String(focus));
+
+    // The next visit: the unlock card, a wrong passphrase, then the right one with the Enter key.
+    await page.goto(`${origin}${PREFIX}`);
+    const field = page.locator('#vaultLanding input[name=passphrase]');
+    await field.fill('not the passphrase');
+    await field.press('Enter');
+    await page.waitForSelector('#vaultLanding .vault-msg:not([hidden])');
+    const wrong = await page.locator('#vaultLanding .vault-msg').textContent();
+    const stillLocked = await page.evaluate(() => document.querySelector('#dashboard').hidden && document.activeElement?.name === 'passphrase');
+    await field.fill(PASS);
+    await field.press('Enter');
+    await vaultIs('good');
+    await dashboardReady(page);
+    const counts = await receipt(page);
+    const restored = await notice();
+    check(`${label}: the next visit asks for the passphrase, answers a wrong one kindly and keeps the focus in the field`,
+      /^That passphrase does not open the ledger kept on this device\./.test(wrong) && stillLocked, JSON.stringify({ wrong, stillLocked }));
+    check(`${label}: the right passphrase restores the ledger and the page says it is the saved one ("${restored.slice(0, 58)}…")`,
+      counts.rowsRead === truth.expected.rowsRead && counts.loaded === truth.expected.loaded && counts.quarantined === truth.expected.quarantined
+        && /^Restored 3 files\. ✓ 379 rows, checksum [0-9a-f]{16}: identical to what was saved/.test(restored)
+        && (await page.evaluate(m => [...document.querySelectorAll('#txTable select')].some(sel => [...sel.options].some(o => o.value === '')), corrected)), JSON.stringify({ counts, restored }));
+
+    // A snapshot through a real download, read back here in Node.
+    await page.getByRole('button', { name: 'Vault', exact: true }).click();
+    await page.getByRole('button', { name: 'Export snapshot' }).click();
+    await page.getByLabel(/^Passphrase for the file/).fill(PASS);
+    await page.getByLabel('The same passphrase again').fill(PASS);
+    const [saved] = await Promise.all([page.waitForEvent('download', { timeout: TIMEOUT }), page.getByRole('button', { name: 'Export snapshot' }).last().click()]);
+    const file = path.join(dir, `${engineName}-${saved.suggestedFilename()}`);
+    await saved.saveAs(file);
+    const bytes = await readFile(file);
+    const { openSnapshot, compareLedger } = await import('../src/vault/vault.js');
+    const { createEngine } = await import('../src/engine/engine.js');
+    const opened = await openSnapshot(new Blob([bytes]), PASS);
+    const texts = [];
+    for (const import_ of opened.imports) texts.push({ name: import_.name, text: await (await import_.file()).text() });
+    const verdict = compareLedger(opened.ledger, createEngine().ingest(texts).run);
+    const haystack = bytes.toString('latin1');
+    const inFile = needles.filter(text => haystack.includes(Buffer.from(text).toString('latin1')) || haystack.includes(Buffer.from(text, 'utf16le').toString('latin1')));
+    check(`${label}: "Export snapshot" downloads ${saved.suggestedFilename()} (${bytes.length.toLocaleString()} bytes): unreadable, and Node replays it to the saved checksum`,
+      /^spendscape-\d{4}-\d\d-\d\d\.spendscape$/.test(saved.suggestedFilename()) && bytes[0] === 0x89 && bytes.subarray(1, 5).toString() === 'SPND' && inFile.length === 0 && verdict.matches
+        && opened.settings.overrides[corrected] !== undefined, JSON.stringify({ verdict, inFile: inFile.slice(0, 8) }));
+
+    // Erase, then open the snapshot on what is now a device without a vault.
+    await page.getByRole('button', { name: 'Vault', exact: true }).click();
+    await page.getByRole('button', { name: 'Turn off and erase' }).click();
+    await page.getByRole('button', { name: 'Erase from this device' }).click();
+    await vaultIs('off');
+    const erased = await stored();
+    check(`${label}: "Turn off and erase" leaves no database and nothing in localStorage`, erased.databases.length === 0 && erased.local.length === 0 && erased.records === 0, JSON.stringify(erased));
+    await page.goto(`${origin}${PREFIX}`);
+    await page.waitForSelector('#vaultLinks button');
+    const cardAfterErase = await page.locator('#vaultLanding .vault-card').count();
+    await page.locator('#snapshotInput').setInputFiles(file);
+    await page.getByLabel('Passphrase of this file').fill(PASS);
+    await page.getByLabel('Passphrase of this file').press('Enter');
+    await dashboardReady(page);
+    await page.waitForFunction(() => /^Opened the snapshot/.test(document.querySelector('#notice .msg-text')?.textContent ?? ''), null, { timeout: TIMEOUT });
+    const reopened = await notice();
+    check(`${label}: after erase there is nothing to unlock, and the snapshot file opens to the same ledger ("${reopened.slice(0, 50)}…")`,
+      cardAfterErase === 0 && /^Opened the snapshot: 3 files\. ✓ 379 rows, checksum [0-9a-f]{16}: identical/.test(reopened) && (await receipt(page)).loaded === truth.expected.loaded
+        && (await stored()).databases.length === 0, reopened);
+    checkClean(label, rec);
+  } catch (err) {
+    check(`${label}: ${err.message.split('\n')[0]}`, false, `${err.stack}\n    ${rec.errors.join('\n    ')}`);
+  } finally {
+    await s.close();
+  }
+}
+
 async function checkUnitTests(browser, origin) {
   const label = 'tests/index.html';
   const s = await openPage(browser, origin, `${origin}${PREFIX}tests/index.html`);
@@ -363,6 +488,7 @@ try {
       // The 404 itself is the one error a browser may log here.
       await checkInProcess(browser, origin, truth, { label: 'worker 404', query: 'demo', route404: '**/src/worker.js', allow: [/worker\.js/i, /404/, /MIME type/i] });
       await checkUpload(browser, origin, dir);
+      await checkVault(browser, origin, truth, dir);
       await checkUnitTests(browser, origin);
     } finally {
       await browser.close();

@@ -405,6 +405,11 @@ test('vault: a save writes only what the store does not hold yet', async () => {
   const again = { name: 'extra.csv', blob: new Blob([SMALL[0].text]) }, renamed = { name: 'copy.csv', blob: new Blob([SMALL[0].text]) };
   await vault.save({ ...state, imports: [...state.imports, more, again, renamed] });
   eq(puts.length, 1, 'identical content was stored twice');
+  // the same size and other bytes is another file
+  const twin = { name: 'twin.csv', blob: new Blob([SMALL[0].text.replace('CAFE NERO', 'CAFE ZERO')]) };
+  await vault.save({ ...state, imports: [...state.imports, more, again, renamed, twin] });
+  eq([twin.blob.size, puts.length], [more.blob.size, 2], 'a file of the same size was taken for the same file');
+  await vault.save({ ...state, imports: [...state.imports, more, again, renamed] });
   eq((await store.ids()).length, 1 + 3 + 1);
   const saved = await createVault(store, FAST).unlock(PASS);
   eq(saved.imports.map(i => i.name), [...state.imports.map(i => i.name), 'extra.csv', 'extra.csv', 'copy.csv']);
@@ -420,7 +425,7 @@ test('vault: files handed back by unlock are not read or stored again by the nex
   const put = store.put;
   store.put = (...args) => { puts++; return put(...args); };
   const imports = files.map(file => ({ name: file.name, blob: file }));
-  for (const file of files) file.arrayBuffer = () => { reads++; return Blob.prototype.arrayBuffer.call(file); };
+  for (const file of files) file.slice = (...range) => { reads++; return Blob.prototype.slice.apply(file, range); };
   await vault.save({ ...state, imports });
   eq([puts, reads], [0, 0]);
 });
@@ -529,7 +534,8 @@ test('vault: records left by a save that died are deleted at the next unlock', a
 test('vault: a file that can no longer be read fails the save by name and changes nothing', async () => {
   const { store, vault, state } = await demoVault();
   const before = String(await store.ids());
-  const lost = { name: 'moved.csv', blob: { arrayBuffer: async () => { throw new DOMException('gone', 'NotReadableError'); } } };
+  const unreadable = { arrayBuffer: async () => { throw new DOMException('gone', 'NotReadableError'); } };
+  const lost = { name: 'moved.csv', blob: { size: 2048, slice: () => unreadable } };
   let error = null;
   try { await vault.save({ ...state, imports: [...state.imports, lost] }); } catch (e) { error = e; }
   eq([error?.code, error?.file], ['unreadable', 'moved.csv']);

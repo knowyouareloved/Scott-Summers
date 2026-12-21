@@ -10,10 +10,11 @@
 // Records (container.js says how each is encrypted):
 //   record 0, the manifest, JSON:
 //     { format, savedAt, ledger: { rows, checksum, totals }, settings: { currency, overrides },
-//       contents: [{ sha256, bytes, records: [id, …] }],     one per distinct file content
+//       contents: [{ digest, bytes, records: [id, …] }],     one per distinct file content
 //       imports:  [{ name, content }] }                      the files in import order
 //   every other record: one chunk (at most CHUNK_BYTES) of one content's bytes.
-// A file imported twice, or under two names, is stored once. Record ids are random and never
+// A content's digest is the SHA-256 of its chunks' SHA-256 digests. A file imported twice, or
+// under two names, is stored once. Record ids are random and never
 // reused, and a data record is written once and never changed, so the only record that is
 // ever replaced is the manifest, in the same atomic commit that drops the records it stopped
 // naming. A save that dies half-way leaves unnamed records, which the next unlock deletes.
@@ -42,7 +43,7 @@ function parseManifest(bytes) {
   }
   const { contents, imports, ledger, settings } = manifest;
   const sound = Array.isArray(contents) && Array.isArray(imports) && isObject(ledger) && isObject(settings)
-    && contents.every(c => isObject(c) && typeof c.sha256 === 'string' && isCount(c.bytes)
+    && contents.every(c => isObject(c) && typeof c.digest === 'string' && isCount(c.bytes)
       && Array.isArray(c.records) && c.records.every(id => Number.isInteger(id) && id > MANIFEST_ID))
     && imports.every(i => isObject(i) && typeof i.name === 'string' && isCount(i.content) && i.content < contents.length);
   if (!sound) throw damaged('the manifest is not complete');
@@ -81,7 +82,7 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
   let key = null;        // the data key while unlocked: a non-extractable CryptoKey, in memory only
   let tag = null;        // the store's tag at our last read or commit
   let manifest = null;
-  const digests = new WeakMap();   // Blob → sha256 of its bytes, so a file is read once
+  const digests = new WeakMap();   // Blob → the digest of its content, so a file is read once
   let running = null, wanted = null;
 
   const forget = () => { key = null; tag = null; manifest = null; wanted = null; };
@@ -90,42 +91,60 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
     return sealRecord(key, MANIFEST_ID, new TextEncoder().encode(JSON.stringify(next)));
   }
 
-  /** Read a blob's bytes and name them by their SHA-256. */
-  async function contentOf(import_) {
-    let bytes;
-    try { bytes = new Uint8Array(await import_.blob.arrayBuffer()); } catch {
-      throw new VaultError('unreadable', `${import_.name} can no longer be read.`, { file: import_.name });
+  /**
+   * Read a blob chunk by chunk, handing each chunk to `each`, and name the content by the
+   * SHA-256 of its chunks' SHA-256 digests. Nothing larger than a chunk is ever held or
+   * handed to WebCrypto, which copies its input on the calling thread: one digest over a
+   * 48 MB file was a 100 ms stall of the page.
+   */
+  async function readChunks({ name, blob }, each = null) {
+    const digests = [];
+    try {
+      for (let offset = 0; offset < blob.size; offset += chunkBytes) {
+        const chunk = new Uint8Array(await blob.slice(offset, offset + chunkBytes).arrayBuffer());
+        digests.push(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', chunk)));
+        if (each) await each(chunk);
+      }
+    } catch (error) {
+      if (error instanceof VaultError) throw error;
+      throw new VaultError('unreadable', `${name} can no longer be read.`, { file: name });
     }
-    const sha256 = hex(await globalThis.crypto.subtle.digest('SHA-256', bytes));
-    digests.set(import_.blob, sha256);
-    return { sha256, bytes };
+    const all = new Uint8Array(32 * digests.length);
+    digests.forEach((digest, k) => all.set(digest, 32 * k));
+    return hex(await globalThis.crypto.subtle.digest('SHA-256', all));
   }
 
   /** Make the store hold `state`. Only the caller's queue (save) may run this. */
   async function sync(state) {
     if (!key) throw locked();
-    const held = new Map(manifest.contents.map(content => [content.sha256, content]));
+    const held = new Map(manifest.contents.map(content => [content.digest, content]));
     const contents = [], indexOf = new Map(), imports = [], written = [];
+    const known = digest => held.has(digest) || indexOf.has(digest);
     try {
       for (const import_ of state.imports) {
-        let sha256 = digests.get(import_.blob), bytes = null;
-        if (sha256 === undefined || !(held.has(sha256) || indexOf.has(sha256))) ({ sha256, bytes } = await contentOf(import_));
-        if (!indexOf.has(sha256)) {
-          let content = held.get(sha256);
-          if (!content) {
-            const records = [];
-            for (let offset = 0; offset < bytes.length; offset += chunkBytes) {
+        const { blob } = import_;
+        let digest = digests.get(blob), records = null;
+        if (digest === undefined || !known(digest)) {
+          // Only a content of the same size can be this one again. If there is one, the blob is
+          // read once to compare digests before anything is written for it.
+          const sameSize = [...held.values(), ...contents].some(content => content.bytes === blob.size);
+          if (sameSize) digest = await readChunks(import_);
+          if (!sameSize || !known(digest)) {
+            records = [];
+            digest = await readChunks(import_, async chunk => {
               const id = newRecordId();
               written.push(id);
-              await store.put(id, await sealRecord(key, id, bytes.subarray(offset, offset + chunkBytes)));
               records.push(id);
-            }
-            content = { sha256, bytes: bytes.length, records };
+              await store.put(id, await sealRecord(key, id, chunk));
+            });
           }
-          indexOf.set(sha256, contents.length);
-          contents.push(content);
+          digests.set(blob, digest);
         }
-        imports.push({ name: String(import_.name), content: indexOf.get(sha256) });
+        if (!indexOf.has(digest)) {
+          indexOf.set(digest, contents.length);
+          contents.push(held.get(digest) ?? { digest, bytes: blob.size, records });
+        }
+        imports.push({ name: String(import_.name), content: indexOf.get(digest) });
       }
       const next = {
         format: MANIFEST_FORMAT, savedAt: new Date().toISOString(),
@@ -166,15 +185,16 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
     };
     const using = key;
     async function decrypt(content) {
-      const parts = [];
-      let bytes = 0;
+      // The blob grows by one chunk at a time: building it from all chunks at once copies the
+      // whole file on the calling thread.
+      let blob = new Blob([]), bytes = 0;
       for (const id of content.records) {
         const part = await openRecord(using, id, await store.get(id));
         bytes += part.length;
-        parts.push(part);
+        blob = new Blob([blob, part]);
       }
       if (bytes !== content.bytes) throw damaged('a file is not the size it was saved with');
-      return new Blob(parts);
+      return blob;
     }
     return {
       savedAt: manifest.savedAt,
@@ -186,7 +206,7 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
         bytes: manifest.contents[content].bytes,
         async file() {
           const file = new File([await blobOf(content)], name, { type: 'text/csv' });
-          digests.set(file, manifest.contents[content].sha256);
+          digests.set(file, manifest.contents[content].digest);
           return file;
         },
       })),
