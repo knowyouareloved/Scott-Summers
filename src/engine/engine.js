@@ -48,6 +48,7 @@ import {
   kSummarize, kMonthlyByCategory, kByCategory, kTopMerchants, kDailySpend, kUsedCategories, buildFooters, queryRows,
 } from './kernels.js';
 import { kDetectRecurring, kDetectAnomalies, kBuildInsights, completeMonths } from './detect.js';
+import { forecastSpend } from './forecast.js';
 
 const QUARANTINE_SAMPLE = 100;
 const now = () => performance.now();
@@ -67,7 +68,7 @@ function insightsOf(batch, { summary, recurring, anomalies, monthly }, currency)
   return kBuildInsights(batch, given, { currency });
 }
 
-/** Every dashboard number, from the columns. */
+/** Every dashboard number, from the columns, and the forecast made from them. */
 function aggregate(batch, currency) {
   const results = {
     summary: kSummarize(batch),
@@ -80,6 +81,9 @@ function aggregate(batch, currency) {
     insights: null,
     footers: buildFooters(batch),
     usedCategories: kUsedCategories(batch),
+    // Where spending is heading, with its own backtest. It reads merchants and amounts, never
+    // categories, so a category correction recomputes it to the same answer.
+    forecast: forecastSpend(batch),
   };
   results.insights = insightsOf(batch, results, currency);
   return results;

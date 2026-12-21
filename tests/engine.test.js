@@ -422,7 +422,7 @@ test('state survives structured clone and JSON, as it must to cross the worker b
   eq(structuredClone(engine.rows({ month: '2026-02' })), engine.rows({ month: '2026-02' }));
   eq(Object.keys(state), ['run', 'results']);
   eq(Object.keys(state.run), ['op', 'files', 'totals', 'ledger', 'stages', 'reread', 'quarantine', 'totalMs']);
-  eq(Object.keys(state.results), ['summary', 'monthly', 'byCategory', 'topMerchants', 'daily', 'recurring', 'anomalies', 'insights', 'footers', 'usedCategories']);
+  eq(Object.keys(state.results), ['summary', 'monthly', 'byCategory', 'topMerchants', 'daily', 'recurring', 'anomalies', 'insights', 'footers', 'usedCategories', 'forecast']);
   // Returned state is a snapshot: a later call does not rewrite it.
   const files = state.run.files.length;
   engine.ingest([{ name: 'more.csv', text: sample(5) }]);

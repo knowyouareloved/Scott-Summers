@@ -8,6 +8,7 @@ export const SUITES = [
   'kernels.test.js',
   'detect.test.js',
   'engine.test.js',
+  'forecast.test.js',
   'demo.test.js',
   'client.test.js',
   'ui.test.js',
