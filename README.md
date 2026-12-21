@@ -44,6 +44,10 @@ be read in it with the vault on, or if anything is left after erase.
   lineage). Amounts are printed to the cent, so the figures on screen add up.
 - **Categorises, finds subscriptions, flags unusual charges and writes plain-language
   insights** (rules below).
+- **Forecasts, and shows its own track record.** Where this month will end and what the next
+  three will cost, each as a range that should hold 8 times in 10, beside a replay of the
+  same method on the ledger's earlier months: what it would have said, and what was spent.
+  A click on a forecast shows what it is made of.
 - **Answers "every month by every day" without reading a row**: the ridge chart is drawn
   from one small rollup per month.
 - **Keeps the ledger between visits, if you ask it to**, encrypted on the device or as one
@@ -54,10 +58,10 @@ be read in it with the vault on, or if anything is left after erase.
 
 ```
 files ─► ingest.js ─► ledger.js ─► batch.js ─► kernels.js + detect.js ─► page
-         parse into    multiset     categorise   aggregates, recurring,     run strip,
-         columns,      de-dup,      once per     anomalies, monthly         trace sheet,
-         quarantine    canonical    distinct     footers                    the range
-         bad rows      order        description
+         parse into    multiset     categorise   + forecast.js              run strip,
+         columns,      de-dup,      once per     aggregates, recurring,     trace sheet,
+         quarantine    canonical    distinct     anomalies, monthly         the range,
+         bad rows      order        description  footers, forecast          the forecast
                  └──────────── src/engine/engine.js, inside one Web Worker ─────────┘
 ```
 
@@ -91,6 +95,12 @@ The analysis itself is deliberately simple and robust:
 - **Unusual charges.** The modified z-score, `0.6745 × (x − median) / MAD`, above 3.5. Median
   and MAD are robust: a €1,299 laptop cannot inflate the baseline enough to hide itself. The
   baseline is the merchant's own history when it has 5+ charges, otherwise the category's.
+- **Forecast.** A regular charge (one merchant, once a month for three months, about the same
+  amount) is carried forward at its latest amount; everything else at its median over the
+  last six complete months. The month in progress is what is spent, plus the regular charges
+  still due, plus the median of what those months spent after the same day. The range comes
+  from replaying exactly that on the ledger's past, using only what was known at each point.
+  It is flat (no trend, no season), needs four complete months, and says so when it has fewer.
 - **Charts.** Hand-written SVG, no chart library; the calendar heatmap uses quantile colour
   buckets so one huge day does not wash out the year.
 
@@ -129,6 +139,7 @@ to a `.spendscape` file that opens in Spendscape on any device.
 | Unit and property tests | 343 tests in 12 suites, zero dependencies, `npm test` |
 | Browser test | 123 checks in headless Chrome over the DevTools protocol, no install, `npm run test:browser` |
 | Firefox and WebKit | 41 checks per engine and the unit tests inside each (347 there: the storage tests also run against real IndexedDB), with Playwright when it is installed (optional, not in CI), `npm run test:xbrowser` |
+| Forecast study | 1,800 simulated households cut at a random day and scored on the months held back: the method against five simpler rules, and how often its ranges hold, `npm run bench:forecast` ([results](docs/DESIGN.md#11-how-is-spending-forecast-and-why-so-simply)) |
 | Benchmark gate in CI | the first version and the engine on the same 100,000 generated rows: answers equal to the cent, row and reason counts equal to the generator's, engine at least 2× faster |
 | What is stored | everything the site stores is dumped and searched for every cell of the demo files: off, on and after erase (in the browser test above) |
 | Review log | fuzzing, a browser QA pass and hand-run mutation testing; what broke and what was done about it is in [docs/REVIEW.md](docs/REVIEW.md) |
@@ -175,6 +186,7 @@ npm install --no-save playwright && npx playwright install firefox webkit
 npm run test:xbrowser    # without Playwright it says so and tests nothing
 npm run bench            # rewrites BENCH.md; use -- --full to keep the 1M-row section
 npm run bench:vault      # what sealing and opening a vault costs; -- --full adds 1M rows
+npm run bench:forecast   # the forecast study: prints the tables quoted in docs/DESIGN.md
 ```
 
 ## Supported files
@@ -200,7 +212,7 @@ What is not read correctly yet is listed under
 ## Project structure
 
 ```
-index.html, styles.css, styles/         UI shell and styles (v2.css, vault.css)
+index.html, styles.css, styles/         UI shell and styles (v2.css, vault.css, forecast.css)
 src/app.js           page state, rendering, trace triggers
 src/client.js        promise RPC to the engine: worker first, in-process fallback
 src/worker.js        thin shell around engine.handle
@@ -220,6 +232,7 @@ src/engine/
   batch.js           dictionary categorisation, overrides, toRows
   kernels.js         aggregates, monthly footers, row queries
   detect.js          recurring charges, anomalies, insights on columns
+  forecast.js        the month in progress and the next three as ranges, and their replay
   engine.js          one entry point: files in, run manifest + results out
 src/charts.js        SVG charts: stacked bars, donut, bar list, calendar heatmap
 src/vault/
@@ -227,15 +240,15 @@ src/vault/
   store.js           where the bytes are kept: IndexedDB, memory, or a snapshot file read in place
   vault.js           what is saved (files, settings, checksum) and the replay comparison
   words.js           every sentence the page says about it
-src/ui/              run strip + receipt, trace sheet and trace wording, the range,
-                     tooltip, money formatting, CSV and message helpers, and vault.js:
-                     the status line, the unlock card and the vault's dialog
+src/ui/              run strip + receipt, trace sheet and trace wording, the range, the
+                     forecast card, tooltip, money formatting, CSV and message helpers, and
+                     vault.js: the status line, the unlock card and the vault's dialog
 src/demo.js          the three dirty demo files and what they must add up to
 src/csv.js, categorize.js, analyze.js, sample.js
                      the first version: category rules and formatting the engine reuses,
                      and the parser and analysis the engine is tested against
 bench/               scale generator, benchmark checked against the first version, CI gate,
-                     and what the vault costs (vault.mjs)
+                     what the vault costs (vault.mjs) and the forecast study (forecast.mjs)
 tests/               12 suites (tests/suites.js), the browser test (tests/browser.mjs) and the
                      optional Firefox and WebKit run (tests/xbrowser.mjs)
 docs/DESIGN.md       decisions and rejected alternatives
@@ -244,9 +257,12 @@ docs/REVIEW.md       what was thrown at the engine, what broke, what was done ab
 
 ## Not built (on purpose, for now)
 
-Budgets, forecasting and an on-device categoriser are still ideas. Syncing a kept ledger
-between devices is not planned: the snapshot file is how one moves, and nothing of yours has
-to pass through a server for that.
+Budgets and an on-device categoriser are still ideas. The forecast is deliberately plain: it
+does not model trends, seasons or yearly bills, and its starting assumption about how much a
+month varies comes from simulated households, not from real statements
+([its limits](docs/DESIGN.md#known-limits)). Syncing a kept ledger between devices is not
+planned: the snapshot file is how one moves, and nothing of yours has to pass through a
+server for that.
 
 ## How this was built
 
