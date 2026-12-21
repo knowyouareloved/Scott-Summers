@@ -340,6 +340,42 @@ test('forecast: deterministic, does not touch the batch, and takes any batch the
   eq(forecastOf(odd).status, 'ok');
 });
 
+test('forecast: 400 random ledgers (any century, any size of amount, holes, income only) never throw', () => {
+  let forecasts = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    const rand = mulberry32(seed);
+    const count = Math.floor(rand() * rand() * 500) + (rand() < 0.1 ? 0 : 1);
+    const start = Date.UTC(1900 + Math.floor(rand() * 290), Math.floor(rand() * 12), 1 + Math.floor(rand() * 28));
+    const span = 1 + Math.floor(rand() * rand() * 3000);                  // days
+    const scale = [0.01, 1, 100, 1e6, 1e9][Math.floor(rand() * 5)];
+    const merchants = 1 + Math.floor(rand() * 30);
+    const incomeShare = rand() < 0.1 ? 1 : rand() * 0.3;
+    const holeFrom = rand() < 0.3 ? rand() : 2, holeLength = rand() * 0.5;   // a stretch of the span with no rows
+    const rows = [];
+    for (let k = 0; k < count; k++) {
+      const where = rand();
+      if (where > holeFrom && where < holeFrom + holeLength) continue;
+      const amount = Math.max(0.01, Math.round(rand() * rand() * scale * 100) / 100) * (rand() < incomeShare ? 1 : -1);
+      const date = new Date(start + Math.floor(where * span) * 86_400_000).toISOString().slice(0, 10);
+      rows.push({ date, description: rand() < 0.05 ? '' : `SHOP ${Math.floor(rand() * merchants)}`, amount });
+    }
+    const opts = [undefined, { horizon: 1 + Math.floor(rand() * 12), level: 0.5 + rand() * 0.49 }, { horizon: -1, level: 5 }][seed % 3];
+    const f = forecastOf(rows, opts);
+    if (f.status !== 'ok') {
+      ok(f.reason.length > 20 && f.months.length === 0 && f.currentMonth === null, `seed ${seed}`);
+      continue;
+    }
+    forecasts++;
+    eq(f.months.length, f.horizon, `seed ${seed}`);
+    for (const m of [...f.months, ...(f.currentMonth ? [f.currentMonth] : [])]) {
+      ok(m.lo >= 0 && m.lo <= m.point && m.point <= m.hi && Number.isFinite(m.hi), `seed ${seed} ${m.month}: ${m.lo} ≤ ${m.point} ≤ ${m.hi}`);
+    }
+    ok(!f.currentMonth || f.currentMonth.lo >= f.currentMonth.spentSoFar, `seed ${seed}`);
+    ok(forecastView(f, { fmt: String }).chart.columns.every(c => c.lo >= 0 && c.hi <= 100), `seed ${seed}: the chart stays inside its plot`);
+  }
+  ok(forecasts > 150, `${forecasts} of the 400 were long enough to forecast`);
+});
+
 test('forecast: Student-t quantiles match the printed tables', () => {
   for (const [p, dof, expected] of [[0.9, 1, 3.0777], [0.9, 3, 1.6377], [0.9, 10, 1.3722], [0.975, 4, 2.7764], [0.975, 10, 2.2281],
     [0.95, 30, 1.6973], [0.995, 5, 4.0321], [0.75, 2, 0.8165], [0.9, 200, 1.2858]]) {

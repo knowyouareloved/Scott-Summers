@@ -136,7 +136,7 @@ to a `.spendscape` file that opens in Spendscape on any device.
 
 | | |
 |---|---|
-| Unit and property tests | 343 tests in 12 suites, zero dependencies, `npm test` |
+| Unit and property tests | 372 tests in 13 suites, zero dependencies, `npm test` |
 | Browser test | 123 checks in headless Chrome over the DevTools protocol, no install, `npm run test:browser` |
 | Firefox and WebKit | 41 checks per engine and the unit tests inside each (347 there: the storage tests also run against real IndexedDB), with Playwright when it is installed (optional, not in CI), `npm run test:xbrowser` |
 | Forecast study | 1,800 simulated households cut at a random day and scored on the months held back: the method against five simpler rules, and how often its ranges hold, `npm run bench:forecast` ([results](docs/DESIGN.md#11-how-is-spending-forecast-and-why-so-simply)) |
@@ -249,7 +249,7 @@ src/csv.js, categorize.js, analyze.js, sample.js
                      and the parser and analysis the engine is tested against
 bench/               scale generator, benchmark checked against the first version, CI gate,
                      what the vault costs (vault.mjs) and the forecast study (forecast.mjs)
-tests/               12 suites (tests/suites.js), the browser test (tests/browser.mjs) and the
+tests/               13 suites (tests/suites.js), the browser test (tests/browser.mjs) and the
                      optional Firefox and WebKit run (tests/xbrowser.mjs)
 docs/DESIGN.md       decisions and rejected alternatives
 docs/REVIEW.md       what was thrown at the engine, what broke, what was done about it
