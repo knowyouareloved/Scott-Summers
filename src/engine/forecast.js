@@ -54,9 +54,9 @@ function median(values) {
   return n % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
 }
 
-/** Simpson's rule for ∫ cos(θ)^power dθ from 0 to `upTo`. */
+/** Simpson's rule for ∫ cos(θ)^power dθ from 0 to `upTo`. The curve is smooth and at most 1 high. */
 function cosPowerIntegral(power, upTo) {
-  const steps = 256, width = upTo / steps;
+  const steps = 64, width = upTo / steps;
   let sum = 1 + Math.cos(upTo) ** power;
   for (let k = 1; k < steps; k++) sum += (k % 2 ? 4 : 2) * Math.cos(k * width) ** power;
   return (sum * width) / 3;
@@ -67,20 +67,24 @@ const quantiles = new Map();
 /**
  * The p-quantile (p ≥ 0.5) of Student's t with `dof` degrees of freedom. With t = √dof·tan θ
  * the density becomes cos(θ)^(dof − 1), so the distribution function is a ratio of two
- * integrals of a smooth bounded curve and needs no gamma function: the quantile is the θ where
- * the integral from 0 reaches (2p − 1) of the integral to π/2, found by bisection.
+ * integrals of a smooth bounded curve and needs no gamma function: the quantile is the θ
+ * where the integral from 0 reaches (2p − 1) of the integral to π/2. Newton's method finds it
+ * from θ = 0: the integral rises and flattens, so every step lands short of the answer and
+ * the steps never overshoot.
  */
 export function tQuantile(p, dof) {
   const key = `${p}/${dof}`;
   let t = quantiles.get(key);
   if (t !== undefined) return t;
-  const target = (2 * p - 1) * cosPowerIntegral(dof - 1, Math.PI / 2);
-  let lo = 0, hi = Math.PI / 2;
-  for (let k = 0; k < 60; k++) {
-    const mid = (lo + hi) / 2;
-    if (cosPowerIntegral(dof - 1, mid) < target) lo = mid; else hi = mid;
+  const power = dof - 1;
+  const target = (2 * p - 1) * cosPowerIntegral(power, Math.PI / 2);
+  let theta = 0;
+  for (let k = 0; k < 100; k++) {
+    const step = (target - cosPowerIntegral(power, theta)) / Math.cos(theta) ** power;
+    theta += step;
+    if (!(step > 1e-13)) break;
   }
-  t = Math.sqrt(dof) * Math.tan((lo + hi) / 2);
+  t = Math.sqrt(dof) * Math.tan(theta);
   if (quantiles.size < 4096) quantiles.set(key, t);
   return t;
 }
@@ -119,27 +123,41 @@ const monthKey = ordinal => {
 };
 
 /**
- * One pass over the columns: per month its spending and the spending after day `cutDay`, and
- * per (month, merchant) the same two sums, the number of charges and the day of the last one.
- * A month's entries are entries[from .. to). Sums are integer cents.
+ * The ledger's months without reading their rows: where each starts and ends in the calendar
+ * and in the columns. A month's sums are filled in later, by sumMonths(), if it is needed.
  */
-function scan(batch, cutDay) {
-  const { day, cents, merchant, monthStart } = batch;
+function outlineMonths(batch) {
+  const { day, monthStart } = batch;
+  return batch.months.map((key, m) => {
+    const start = monthStart[m], end = monthStart[m + 1];
+    const [year, month, firstDay] = civilFromDay(day[start]);
+    const dayZero = day[start] - firstDay;             // day number of the day before the 1st
+    return {
+      ordinal: year * 12 + month - 1, key, start, end, dayZero,
+      firstDay, lastDay: day[end - 1] - dayZero, length: daysInMonth(year, month),
+      spend: 0, after: 0, from: 0, to: 0,
+    };
+  });
+}
+
+/**
+ * One pass over the rows of `months`: per month its spending and the spending after day
+ * `cutDay`, and per (month, merchant) the same two sums, the number of charges and the day
+ * of the last one. A month's entries are entries[month.from .. month.to). Sums are integer cents.
+ */
+function sumMonths(batch, months, cutDay) {
+  const { day, cents, merchant } = batch;
   const merchantCount = batch.merchants.length;
   const total = new Float64Array(merchantCount), after = new Float64Array(merchantCount);
   const charges = new Uint32Array(merchantCount), lastDay = new Uint8Array(merchantCount);
   const entries = { merchant: [], total: [], after: [], charges: [], lastDay: [] };
-  const months = [];
-  for (let m = 0; m < batch.months.length; m++) {
-    const start = monthStart[m], end = monthStart[m + 1];
-    const [year, month, firstDay] = civilFromDay(day[start]);
-    const dayZero = day[start] - firstDay;             // day number of the day before the 1st
+  for (const month of months) {
     const touched = [];
     let spend = 0, spendAfter = 0;
-    for (let i = start; i < end; i++) {
+    for (let i = month.start; i < month.end; i++) {
       const out = -cents[i];
       if (!(out > 0)) continue;
-      const dayOfMonth = day[i] - dayZero, code = merchant[i];
+      const dayOfMonth = day[i] - month.dayZero, code = merchant[i];
       if (!charges[code]) touched.push(code);
       charges[code]++;
       total[code] += out;
@@ -147,7 +165,7 @@ function scan(batch, cutDay) {
       if (dayOfMonth > cutDay) { after[code] += out; spendAfter += out; }
       if (dayOfMonth > lastDay[code]) lastDay[code] = dayOfMonth;
     }
-    const from = entries.merchant.length;
+    month.from = entries.merchant.length;
     for (const code of touched) {
       entries.merchant.push(code);
       entries.total.push(total[code]);
@@ -156,13 +174,11 @@ function scan(batch, cutDay) {
       entries.lastDay.push(lastDay[code]);
       total[code] = after[code] = charges[code] = lastDay[code] = 0;
     }
-    months.push({
-      ordinal: year * 12 + month - 1, key: batch.months[m],
-      spend, after: spendAfter, from, to: entries.merchant.length,
-      firstDay, lastDay: day[end - 1] - dayZero, length: daysInMonth(year, month),
-    });
+    month.to = entries.merchant.length;
+    month.spend = spend;
+    month.after = spendAfter;
   }
-  return { months, entries };
+  return entries;
 }
 
 /**
@@ -355,17 +371,16 @@ export function forecastSpend(batch, opts) {
   const today = year * 12 + month - 1;                  // ordinal of the ledger's last month
   const firstAhead = today + 1;
 
-  const { months, entries } = scan(batch, cutDay);
-  const history = completeMonths(months);                // never holds a month in progress: its rows stop early
-  const count = history.length;
+  const months = outlineMonths(batch);
+  const complete = completeMonths(months);               // never holds a month in progress: its rows stop early
+  const count = complete.length;
   if (count < MIN_MONTHS) {
-    const have = count === 1 ? 'has 1' : `has ${count}`;
     return insufficient(asOf, `A forecast needs ${MIN_MONTHS} complete months of history, three to learn from and `
-      + `one to check itself against. This ledger ${have}.`, count);
+      + `one to check itself against. This ledger has ${count}.`, count);
   }
   // How many months after the newest complete month the first forecast month is: 1 when the
   // ledger ends with a complete month, 2 when a month is in progress, more when months are missing.
-  const newest = history[count - 1];
+  const newest = complete[count - 1];
   const firstLead = firstAhead - newest.ordinal;
   const lag = firstLead - (inProgress ? 2 : 1);
   if (lag > MAX_LAG) {
@@ -373,14 +388,20 @@ export function forecastSpend(batch, opts) {
       + 'missing or partial. A forecast from history that old would be a guess.', count);
   }
 
+  // Only the months the replay can reach are read: its oldest forecast is made REPLAY_MONTHS
+  // before the newest month and looks WINDOW months back. Ten years of rows cost what three do.
+  const history = complete.slice(-(REPLAY_MONTHS + WINDOW));
+  const last = history.length - 1;
+  const target = inProgress ? months[months.length - 1] : null;
+  const entries = sumMonths(batch, target ? [...history, target] : history, cutDay);
   const model = createModel(history, entries, batch.merchants.length, cutDay);
-  const now = model.wholeMonth(count - 1);
+  const now = model.wholeMonth(last);
   // Read before the replay runs: the model's per-merchant scratch belongs to the last call.
   const regularNow = now.regular.map(code => ({
     code, merchant: batch.merchants[code], amount: units(model.latestOf(code)), usualDay: model.usualDayOf(code), state: null,
   }));
   let recent = 0;
-  for (let j = Math.max(0, count - WINDOW); j < count; j++) recent += history[j].spend;
+  for (const month of history.slice(-WINDOW)) recent += month.spend;
   if (!(recent > 0)) return insufficient(asOf, 'There is no spending in the recent months of this ledger.', count);
   if (!(now.point > 0)) {
     return insufficient(asOf, 'Most recent months of this ledger have no spending, so there is no typical month '
@@ -395,7 +416,7 @@ export function forecastSpend(batch, opts) {
   const errors = Array.from({ length: maxLead + 1 }, () => []);
   const measuredOn = Array.from({ length: maxLead + 1 }, () => []);
   const folds = [];
-  for (let origin = Math.max(REGULAR_MONTHS - 1, count - 1 - REPLAY_MONTHS); origin < count - 1; origin++) {
+  for (let origin = Math.max(REGULAR_MONTHS - 1, last - REPLAY_MONTHS); origin < last; origin++) {
     const point = model.wholeMonth(origin).point;
     for (let lead = 1; lead <= maxLead; lead++) {
       const j = indexOf.get(history[origin].ordinal + lead);
@@ -425,15 +446,14 @@ export function forecastSpend(batch, opts) {
 
   // ---- the month in progress, and its replay: earlier months cut at the same day ----
   let currentMonth = null, basisCurrent = null, replayCurrent = null;
-  if (inProgress) {
-    const target = months[months.length - 1];
+  if (target) {
     const cutErrors = [], cutFolds = [];
     const openShare = guess => (guess.point > 0 ? (guess.point - guess.spentSoFar) / guess.point : 0);
     const rangeOf = guess => {
       const [lo, hi] = rangeAround(guess.point, cutErrors, cutErrors.length, level, PRIOR_SCALE * Math.sqrt(openShare(guess)));
       return [Math.max(lo, guess.spentSoFar), hi];
     };
-    for (let t = Math.max(REGULAR_MONTHS, count - REPLAY_MONTHS); t < count; t++) {
+    for (let t = Math.max(REGULAR_MONTHS, history.length - REPLAY_MONTHS); t <= last; t++) {
       const guess = model.monthInProgress(t - 1, history[t]);
       const [lo, hi] = rangeOf(guess);
       const actual = history[t].spend;
@@ -443,7 +463,7 @@ export function forecastSpend(batch, opts) {
       });
       cutErrors.push(logError(actual, guess.point));
     }
-    const guess = model.monthInProgress(count - 1, target);
+    const guess = model.monthInProgress(last, target);
     const [lo, hi] = rangeOf(guess);
     currentMonth = {
       month: target.key, spentSoFar: units(guess.spentSoFar), point: units(guess.point), lo: units(lo), hi: units(hi),
