@@ -199,11 +199,12 @@ const empty = () => ({ total: 0, sum: 0, rowsScanned: 0, rows: [] });
 
 /**
  * Rows matching a query, one page at a time: { total, sum, rowsScanned, rows }.
- * query fields are AND-ed: { category, merchant, month, date, sign, search, ids }.
+ * query fields are AND-ed: { category, merchant, month, months, date, sign, search, ids }.
  *
  * rowsScanned is the number of rows whose columns were actually read:
  *  - month narrows the scan to that partition (monthStart), date to a binary-searched
- *    run of the sorted day column;
+ *    run of the sorted day column; months (a list of 'YYYY-MM') to those partitions, which
+ *    need not be neighbours (the forecast's trace asks for the months it was computed from);
  *  - category / merchant / search are resolved against their dictionaries first, so a
  *    value that does not exist answers with zero rows read;
  *  - ids reads only those rows.
@@ -238,6 +239,14 @@ export function queryRows(batch, query = {}, page = {}) {
     hi = Math.min(hi, lowerBound(day, n, d + 1));
   }
   if (lo >= hi) return empty();
+  // The row ranges to read, oldest first: all of [lo, hi), or the listed months inside it.
+  let spans = [[lo, hi]];
+  if (Array.isArray(q.months)) {
+    const listed = [...new Set(q.months)].map(month => batch.months.indexOf(month)).filter(m => m !== -1).sort((a, b) => a - b);
+    spans = listed.map(m => [Math.max(lo, batch.monthStart[m]), Math.min(hi, batch.monthStart[m + 1])]).filter(([from, to]) => from < to);
+    if (!spans.length) return empty();
+  }
+  const inSpans = i => spans.some(([from, to]) => i >= from && i < to);
 
   // 2. Predicates on codes. Anything that names a value is looked up in its dictionary first.
   let catCode = -1, merchantCode = -1, descMatch = null;
@@ -266,23 +275,27 @@ export function queryRows(batch, query = {}, page = {}) {
     (sign === 0 || (sign < 0 ? cents[i] < 0 : cents[i] > 0)) &&
     (descMatch === null || descMatch[desc[i]] === 1);
 
-  // 3. Candidates: an explicit id list, or the whole range.
-  let ids = null;
-  if (Array.isArray(q.ids) || ArrayBuffer.isView(q.ids)) {
-    ids = [...new Set(q.ids)].filter(i => Number.isInteger(i) && i >= lo && i < hi).sort((a, b) => a - b);
-  }
-  const count = ids ? ids.length : hi - lo;
+  // 3. Candidates: an explicit id list, or every row of the ranges.
   const to = offset + limit;
   const asc = order === 'asc';
   const pageIds = [];
-  let total = 0, sum = 0;
-  for (let k = 0; k < count; k++) {
-    const p = asc ? k : count - 1 - k;
-    const i = ids ? ids[p] : lo + p;
-    if (!matches(i)) continue;
+  let total = 0, sum = 0, scanned = 0;
+  const visit = i => {
+    scanned++;
+    if (!matches(i)) return;
     if (total >= offset && total < to) pageIds.push(i);
     total++;
     sum += cents[i];
+  };
+  if (Array.isArray(q.ids) || ArrayBuffer.isView(q.ids)) {
+    const ids = [...new Set(q.ids)].filter(i => Number.isInteger(i) && inSpans(i)).sort((a, b) => a - b);
+    for (let k = 0; k < ids.length; k++) visit(ids[asc ? k : ids.length - 1 - k]);
+  } else {
+    for (let s = 0; s < spans.length; s++) {
+      const [from, end] = spans[asc ? s : spans.length - 1 - s];
+      if (asc) for (let i = from; i < end; i++) visit(i);
+      else for (let i = end - 1; i >= from; i--) visit(i);
+    }
   }
-  return { total, sum: sum / 100, rowsScanned: count, rows: toRows(batch, pageIds) };
+  return { total, sum: sum / 100, rowsScanned: scanned, rows: toRows(batch, pageIds) };
 }
