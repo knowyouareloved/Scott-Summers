@@ -9,8 +9,8 @@
 // docs/DESIGN.md, section 9, says what this protects against and what it does not.
 //
 // The module keeps its own list of the session's files (the engine keeps parsed rows, not
-// file bytes), fed by three calls from app.js: imported(), cleared() and keeps(). Everything
-// it needs from the page comes in through `host`.
+// file bytes). app.js tells it what happens through the five functions installVault returns
+// (imported, cleared, keeps, takes, mayStartOver), and lends it what it needs through `host`.
 //
 // Modes:
 //   off        nothing is kept. Corrections and currency live in localStorage, as before.

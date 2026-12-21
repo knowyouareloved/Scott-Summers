@@ -33,7 +33,9 @@ jobs:
       - run: npm run bench:check
 
   # The real page in a real browser: worker path, in-process path, no console errors,
-  # no off-origin requests. Uses the Google Chrome that ships on the runner; no npm install.
+  # no off-origin requests, and what is stored: only two settings with the vault off, nothing
+  # readable with it on, nothing after erase. Uses the Google Chrome that ships on the runner;
+  # no npm install.
   browser:
     needs: test
     runs-on: ubuntu-latest

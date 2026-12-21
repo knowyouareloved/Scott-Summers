@@ -180,9 +180,10 @@ It does **not** protect against:
 - **Copies the vault never had.** The bank exports in the Downloads folder are still plain
   files. While the vault is unlocked the ledger is in memory, and an operating system may
   write memory to its swap file.
-- **Loss.** A browser may delete a site's storage when the disk is nearly full, Safari
-  removes it after seven days without a visit, and a private window drops it when it closes.
-  The snapshot file is the copy that stays.
+- **Loss.** A browser may delete a site's storage when the disk is nearly full, Safari's
+  tracking prevention deletes what a site's scripts stored after seven days of use without a
+  visit to the site, and a private window drops it when it closes. The snapshot file is the
+  copy that stays.
 
 ### The container, byte by byte
 
@@ -212,7 +213,7 @@ PNG's does, so a transfer that mangles binary files breaks the first eight bytes
 is refused as "not a snapshot" rather than as a wrong passphrase. The digest at the end is
 not a secret and not a defence. It is there for one sentence on the page: without it a
 damaged header and a wrong passphrase are the same event (the data key fails to unwrap), and
-the brief for this feature was that they get different messages.
+the person looking at the page needs to know which of the two happened.
 
 **A record** is `nonce (12) ‖ ciphertext ‖ tag (16)`: AES-256-GCM under the data key, with a
 fresh random nonce every time, and the record's id (6 bytes) as additional authenticated
@@ -232,7 +233,7 @@ records exchanged, or one put in another's place, fail.
 ```
 
 `contents` has one entry per distinct file content: its size, the ids of its records in
-order (each holds at most 4 MiB of the file), and a digest, which is the SHA-256 of the
+order (each holds at most 1 MiB of the file), and a digest, which is the SHA-256 of the
 SHA-256 digests of its chunks. `imports` is the list of files in import order, each pointing
 at a content, so a file imported twice or under two names is stored once and the receipt
 still shows every import. Because the manifest is authenticated and names every record by id
@@ -266,7 +267,8 @@ time they were last written.
 
 `tests/vault.test.js` pins every byte of that description: the offsets, a flip of every
 single byte of a snapshot (each is detected: the first eight as "not a snapshot", the version
-as "newer", every other one as "damaged", never as a wrong passphrase and never as success),
+as "newer" or, if it becomes zero, "damaged", every other one as "damaged"; never as a wrong
+passphrase and never as success),
 a cut at every length, and records swapped, dropped, added or repeated.
 
 ### The choices
@@ -290,14 +292,19 @@ a cut at every length, and records swapped, dropped, added or repeated.
 - **Random 96-bit nonces.** A nonce must never repeat under one key. With random nonces the
   chance of a repeat stays below one in four billion for the first four billion records
   written; a vault writes a handful per import.
-- **4 MiB chunks, and nothing bigger ever handed to WebCrypto.** AES-GCM on 4 MiB takes about
-  5 ms in all three engines (4 to 12 ms measured), 16 MiB 25 to 60 ms. The reason is not the
-  cipher's speed but the thread it is called from: WebCrypto works off the main thread, yet it
-  copies its input on the thread that calls it. My first version hashed a whole file in one
-  call and built a restored file from all its chunks at once; on the 1,000,000-row file
-  (47.8 MB) each of those was a stall of the page of 100 to 340 ms. Reading, hashing and
-  encrypting one chunk at a time, and growing the restored file one chunk at a time, removed
-  both: no main-thread task over 50 ms was left in sealing (three runs).
+- **1 MiB chunks, and a turn for the page after each.** The cipher is not the problem:
+  AES-GCM does 4 MiB in about 5 ms in all three engines. The problem is the thread it is
+  called from. WebCrypto works off the main thread, but it copies its input on the thread
+  that calls it, and awaiting it does not give the page a turn. Measured in Chromium on the
+  1,000,000-row file (47.8 MB), on a busy machine: one SHA-256 call over the whole file
+  stalled the page for 130 to 190 ms; building the restored file from all its chunks at once,
+  50 to 80 ms; and a loop of awaited decrypt calls on 4 MiB chunks ran as a single task of 200
+  to 280 ms. So a file is read, hashed, encrypted and decrypted 1 MiB at a time, a restored
+  file grows one chunk at a time, and after every chunk the code posts itself a message and
+  waits for it, which is a task of its own. With that, on the same 47.8 MB, no task over 50 ms
+  was left in sealing or opening, and the longest gap between 5 ms timers was 6 to 17 ms in
+  Chromium, Firefox and WebKit. It also means a file is never in memory whole on its way into
+  the vault.
 - **A save is one atomic commit.** New data records are written first, each in its own
   transaction; they mean nothing until one last transaction replaces the manifest and deletes
   the records it stopped naming. A save that fails or is interrupted leaves the previous save
@@ -328,32 +335,36 @@ a cut at every length, and records swapped, dropped, added or repeated.
 
 ### What it costs
 
-`npm run bench:vault -- --full` (Node 22, two cores, in memory, medians):
+Every number here was measured on two cores shared with other work (load average 5 to 9), so
+read them as upper bounds and trust the proportions more than the milliseconds.
+
+`npm run bench:vault -- --full` (Node 22, in memory, medians of 5 and 3):
 
 | rows | file | records | seal | open | engine replay |
 |---:|---:|---:|---:|---:|---:|
-| 100,000 | 4.8 MB | 3 | 173 ms | 88 ms | 428 ms |
-| 1,000,000 | 47.8 MB | 13 | 332 ms | 159 ms | 2,558 ms |
+| 100,000 | 4.8 MB | 6 | 341 ms | 155 ms | 612 ms |
+| 1,000,000 | 47.8 MB | 47 | 780 ms | 323 ms | 4,802 ms |
 
-Seal and open each include one key derivation (about 0.1 to 0.2 s). The cryptography is the
-small part; a restore is dominated by the engine reading the files again.
+Seal and open each include one key derivation. The cryptography is the small part: a restore
+is dominated by the engine reading the files again, which is the price of storing sources.
 
-On the page (Chromium 158, IndexedDB, three runs each; the machine was shared and busy, with a
-load average of 4 to 7 on two cores, so these are upper bounds):
+On the page (Chromium 158, IndexedDB, three runs each):
 
-| | 2 × 100,000 rows (2 × 4.8 MB) | 1,000,000 rows (47.8 MB) |
+| | 100,000 rows a file (4.8 MB) | 1,000,000 rows (47.8 MB) |
 |---|---:|---:|
-| importing the files, vault off | 1.1 s | 3.5 to 4.8 s |
-| turning the vault on: encrypt, write, reopen and replay as a check | 1.4 to 1.5 s | 4.5 to 6.1 s |
-| saving one more imported file | 12 to 133 ms | |
-| unlock to the verified dashboard | 1.8 s | 4.3 to 4.9 s |
-| … of which the engine's replay | 0.8 to 1.0 s | 3.2 to 3.7 s |
-| longest main-thread task while the vault worked | 59 to 89 ms | 79 to 87 ms |
-| longest main-thread task of an import without it | 250 to 310 ms | 260 to 360 ms |
+| importing the file, vault off | 1.2 to 2.2 s | 3.4 to 5.6 s |
+| turning the vault on: encrypt, write, reopen and replay as a check | 1.4 to 2.0 s | 3.9 to 5.0 s |
+| saving a second imported file | 0.1 to 0.2 s | |
+| unlock to the verified dashboard | 1.2 to 2.2 s (two files) | 3.4 to 4.8 s |
+| … of which the engine's replay | 0.6 to 1.0 s | 2.3 to 3.3 s |
+| longest main-thread task while the vault worked | 74 to 113 ms | 53 to 111 ms |
+| longest main-thread task of the import itself | 256 to 533 ms | 255 to 680 ms |
 
-One run each in the other engines, same files: Firefox 155 turned the vault on in 3.3 s and
-unlocked in 4.0 s at 2 × 100,000 rows, 16.2 s and 13.0 s at 1,000,000 (its engine replay
-alone is 9.6 s there); WebKit 26.6 took 3.0 s and 5.8 s, and 9.7 s and 9.4 s.
+The vault's longest task is not cryptography (that is the 6 to 17 ms above): it is the second
+engine's answer being unpacked for the check, the same message the page unpacks after every
+import. One run each in the other engines, same files: Firefox 155 turned the vault on in
+2.1 s and unlocked in 5.7 s at 100,000 rows a file, 16.9 s and 11.3 s at 1,000,000 (its
+engine replay alone is 8.1 s there); WebKit 26.6 took 3.7 s and 4.1 s, and 10.9 s and 8.9 s.
 
 ### Known limits of the vault and the snapshot
 

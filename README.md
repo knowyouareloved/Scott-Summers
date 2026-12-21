@@ -17,10 +17,16 @@ import orders.
 
 **Live demo:** https://hiroyukisen.com/spendscape/?demo
 
-**Privacy.** No backend: files are read in the tab and never leave it. CI loads the demo in
-headless Chrome and fails on any request to another origin, from the page or the worker, and
-on anything stored beyond your category corrections and display currency.
-([How that is enforced](docs/DESIGN.md#known-limits).)
+**Privacy.** No backend: files are read in the tab and never leave it. By default nothing
+outlives the tab except your category corrections and display currency. If you turn on *Keep
+on this device*, the files you imported and those two settings are stored in the browser
+encrypted with a passphrase only you have, and nothing readable is stored at all. None of
+that is a promise: CI loads the demo in headless Chrome and fails on any request to another
+origin, from the page or a worker; it then dumps everything the site has stored and fails if
+it holds more than those two settings with the vault off, if any cell of the demo files can
+be read in it with the vault on, or if anything is left after erase.
+([How that is enforced](docs/DESIGN.md#known-limits), and
+[what the vault does and does not protect against](docs/DESIGN.md#9-keeping-the-ledger-between-visits-the-vault-and-the-snapshot-file).)
 
 ## What it does
 
@@ -40,6 +46,9 @@ on anything stored beyond your category corrections and display currency.
   insights** (rules below).
 - **Answers "every month by every day" without reading a row**: the ridge chart is drawn
   from one small rollup per month.
+- **Keeps the ledger between visits, if you ask it to**, encrypted on the device or as one
+  encrypted file, and proves on every restore that it rebuilt exactly what was saved
+  (below).
 
 ## How the engine works
 
@@ -87,14 +96,41 @@ The analysis itself is deliberately simple and robust:
 
 Why it is built this way, and what I decided not to build: [docs/DESIGN.md](docs/DESIGN.md).
 
+## Keeping a ledger
+
+Off by default. *Keep on this device* asks for a passphrase and from then on the page opens
+with a prompt for it instead of an empty drop area. *Export snapshot* writes the same thing
+to a `.spendscape` file that opens in Spendscape on any device.
+
+- **The files are saved, not the numbers.** The engine gives the same ledger for the same
+  files, so the vault keeps each imported file (once, however often it was imported), your
+  corrections and the currency. Unlocking replays the files through the engine and compares
+  the result with the row count, checksum and receipt totals that were saved inside the
+  encrypted part. The page then says `✓ 379 rows, checksum e9f65cda973fc88d: identical to
+  what was saved`, or, if a newer version reads a file differently, says that as an error
+  with both checksums. There is no stored ledger format to migrate.
+- **WebCrypto only.** A random AES-256-GCM data key encrypts every record with a fresh
+  nonce; the passphrase (PBKDF2-HMAC-SHA-256, 600,000 rounds, random salt) only wraps that
+  key, so changing the passphrase rewrites 124 bytes. Keys are non-extractable and live in
+  memory only. The format is documented byte by byte, and a test flips every byte of a file.
+- **There is no recovery.** The passphrase is stored nowhere. The page says so before it
+  saves anything.
+- **A copy is proven before you rely on it.** A new vault and every exported snapshot are
+  opened again and replayed in a second engine; only if that gives the ledger on screen is
+  the file handed over.
+- **It protects stored bytes**: a lost laptop, a copied browser profile. It does not protect
+  against malware on the device, a weak passphrase or someone at the unlocked tab.
+  [The whole list, and the limits](docs/DESIGN.md#9-keeping-the-ledger-between-visits-the-vault-and-the-snapshot-file).
+
 ## Evidence
 
 | | |
 |---|---|
-| Unit and property tests | 298 tests in 11 suites, zero dependencies, `npm test` |
-| Browser test | 64 checks in headless Chrome over the DevTools protocol, no install, `npm run test:browser` |
-| Firefox and WebKit | 31 checks per engine and the 298 unit tests inside each, with Playwright when it is installed (optional, not in CI), `npm run test:xbrowser` |
+| Unit and property tests | 343 tests in 12 suites, zero dependencies, `npm test` |
+| Browser test | 123 checks in headless Chrome over the DevTools protocol, no install, `npm run test:browser` |
+| Firefox and WebKit | 41 checks per engine and the unit tests inside each (347 there: the storage tests also run against real IndexedDB), with Playwright when it is installed (optional, not in CI), `npm run test:xbrowser` |
 | Benchmark gate in CI | the first version and the engine on the same 100,000 generated rows: answers equal to the cent, row and reason counts equal to the generator's, engine at least 2× faster |
+| What is stored | everything the site stores is dumped and searched for every cell of the demo files: off, on and after erase (in the browser test above) |
 | Review log | fuzzing, a browser QA pass and hand-run mutation testing; what broke and what was done about it is in [docs/REVIEW.md](docs/REVIEW.md) |
 
 Stress test from [BENCH.md](BENCH.md) (generated by `npm run bench -- --full`; 2 cores, Node 22):
@@ -138,6 +174,7 @@ npm run test:browser     # needs Chrome or Chromium on the machine
 npm install --no-save playwright && npx playwright install firefox webkit
 npm run test:xbrowser    # without Playwright it says so and tests nothing
 npm run bench            # rewrites BENCH.md; use -- --full to keep the 1M-row section
+npm run bench:vault      # what sealing and opening a vault costs; -- --full adds 1M rows
 ```
 
 ## Supported files
@@ -163,7 +200,7 @@ What is not read correctly yet is listed under
 ## Project structure
 
 ```
-index.html, styles.css, styles/v2.css   UI shell and styles
+index.html, styles.css, styles/         UI shell and styles (v2.css, vault.css)
 src/app.js           page state, rendering, trace triggers
 src/client.js        promise RPC to the engine: worker first, in-process fallback
 src/worker.js        thin shell around engine.handle
@@ -185,14 +222,21 @@ src/engine/
   detect.js          recurring charges, anomalies, insights on columns
   engine.js          one entry point: files in, run manifest + results out
 src/charts.js        SVG charts: stacked bars, donut, bar list, calendar heatmap
+src/vault/
+  container.js       the encrypted format: header, key wrapping, records, the snapshot file
+  store.js           where the bytes are kept: IndexedDB, memory, or a snapshot file read in place
+  vault.js           what is saved (files, settings, checksum) and the replay comparison
+  words.js           every sentence the page says about it
 src/ui/              run strip + receipt, trace sheet and trace wording, the range,
-                     tooltip, money formatting, CSV and message helpers
+                     tooltip, money formatting, CSV and message helpers, and vault.js:
+                     the status line, the unlock card and the vault's dialog
 src/demo.js          the three dirty demo files and what they must add up to
 src/csv.js, categorize.js, analyze.js, sample.js
                      the first version: category rules and formatting the engine reuses,
                      and the parser and analysis the engine is tested against
-bench/               scale generator, benchmark checked against the first version, CI gate
-tests/               11 suites (tests/suites.js), the browser test (tests/browser.mjs) and the
+bench/               scale generator, benchmark checked against the first version, CI gate,
+                     and what the vault costs (vault.mjs)
+tests/               12 suites (tests/suites.js), the browser test (tests/browser.mjs) and the
                      optional Firefox and WebKit run (tests/xbrowser.mjs)
 docs/DESIGN.md       decisions and rejected alternatives
 docs/REVIEW.md       what was thrown at the engine, what broke, what was done about it
@@ -200,9 +244,9 @@ docs/REVIEW.md       what was thrown at the engine, what broke, what was done ab
 
 ## Not built (on purpose, for now)
 
-Budgets, forecasting and an on-device categoriser are still ideas. A snapshot file you can
-export and re-import is the next thing I would add; storing the ledger in the browser is
-not planned (see the design notes).
+Budgets, forecasting and an on-device categoriser are still ideas. Syncing a kept ledger
+between devices is not planned: the snapshot file is how one moves, and nothing of yours has
+to pass through a server for that.
 
 ## How this was built
 
