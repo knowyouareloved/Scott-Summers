@@ -339,7 +339,7 @@ test('snapshot: a file of several chunks comes back whole, and its chunks cannot
   [records[1].bytes, records[2].bytes] = [records[2].bytes, records[1].bytes];
   const bent = await openSnapshot(new Blob(snapshotParts(header, records)), PASS);
   eq(await codeOf(bent.imports[0].file()), 'damaged');
-  eq(CHUNK_BYTES, 4 * 1024 * 1024, 'the shipped chunk size');
+  eq(CHUNK_BYTES, 1024 * 1024, 'the shipped chunk size');
 });
 
 // ---------- the vault ----------

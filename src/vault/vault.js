@@ -24,8 +24,27 @@ import {
 import { memoryStore, snapshotOf, snapshotStore } from './store.js';
 
 export const MANIFEST_FORMAT = 1;
-/** Plaintext bytes per data record. 4 MiB encrypts in about 5 ms (docs/DESIGN.md, section 9). */
-export const CHUNK_BYTES = 4 * 1024 * 1024;
+/**
+ * Plaintext bytes per data record. WebCrypto works off the main thread but copies its input
+ * on the thread that calls it, so the size of a chunk is the length of a stall: 1 MiB is a
+ * millisecond or two (docs/DESIGN.md, section 9, has the measurements).
+ */
+export const CHUNK_BYTES = 1024 * 1024;
+
+/**
+ * Let the page run between two chunks: input, painting, timers. Awaiting WebCrypto alone
+ * does not do that in Chromium, where a loop of awaited decrypt calls over a 48 MB file ran
+ * as one task of 200 to 280 ms. A message to ourselves is a task of its own and is not
+ * slowed down the way nested zero-delay timers are.
+ */
+function pause() {
+  if (typeof MessageChannel !== 'function') return new Promise(resolve => setTimeout(resolve, 0));
+  return new Promise(resolve => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => { port1.close(); resolve(); };
+    port2.postMessage(0);
+  });
+}
 
 const damaged = what => new VaultError('damaged', `The saved data is damaged: ${what}.`);
 const locked = () => new VaultError('locked', 'The vault is locked.');
@@ -94,8 +113,7 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
   /**
    * Read a blob chunk by chunk, handing each chunk to `each`, and name the content by the
    * SHA-256 of its chunks' SHA-256 digests. Nothing larger than a chunk is ever held or
-   * handed to WebCrypto, which copies its input on the calling thread: one digest over a
-   * 48 MB file was a 100 ms stall of the page.
+   * handed to WebCrypto: one digest call over a 48 MB file stalled the page for 130 to 190 ms.
    */
   async function readChunks({ name, blob }, each = null) {
     const digests = [];
@@ -104,6 +122,7 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
         const chunk = new Uint8Array(await blob.slice(offset, offset + chunkBytes).arrayBuffer());
         digests.push(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', chunk)));
         if (each) await each(chunk);
+        await pause();
       }
     } catch (error) {
       if (error instanceof VaultError) throw error;
@@ -185,13 +204,14 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
     };
     const using = key;
     async function decrypt(content) {
-      // The blob grows by one chunk at a time: building it from all chunks at once copies the
-      // whole file on the calling thread.
+      // The blob grows by one chunk at a time, with the page given a turn after each: building
+      // it from all chunks at once copies the whole file on the calling thread (50 to 80 ms at 48 MB).
       let blob = new Blob([]), bytes = 0;
       for (const id of content.records) {
         const part = await openRecord(using, id, await store.get(id));
         bytes += part.length;
         blob = new Blob([blob, part]);
+        await pause();
       }
       if (bytes !== content.bytes) throw damaged('a file is not the size it was saved with');
       return blob;

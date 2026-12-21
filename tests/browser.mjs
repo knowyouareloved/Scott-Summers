@@ -1063,7 +1063,68 @@ async function checkSnapshot(cdp, origin, truth, snapshot) {
   }
 }
 
-/** Two tabs on one vault: the tab that saves second is told and overwrites nothing; storage that fills up. */
+/** "New file" with the vault open, the vault on an empty ledger, and "?demo" over a locked vault. */
+async function checkVaultSession(cdp, origin, truth) {
+  const label = 'vault session';
+  const page = await openPage(cdp, `${origin}${PREFIX}?demo`, origin);
+  const entryCount = dump => dump.databases[0]?.stores[0]?.entries.length ?? 0;
+  try {
+    await page.waitFor(`${DASHBOARD_READY} && ${APP_READY}`, `${label}: the dashboard`);
+    await page.evaluate(clickButton('#keep', 'Keep on this device'));
+    await page.waitFor(DIALOG_OPEN, `${label}: the dialog`);
+    await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE, repeat: PASSPHRASE }, { tick: true }));
+    await page.waitFor(`${DIALOG_CLOSED} && ${keepIs('good')}`, `${label}: the vault to be on`);
+    const on = await page.evaluate(STORAGE);
+
+    // "New file" would delete the kept files: it asks, and "Cancel" changes nothing.
+    await page.evaluate(`document.querySelector('#resetBtn').click()`);
+    await page.waitFor(DIALOG_OPEN, `${label}: the question before "New file"`);
+    const question = await page.evaluate(`document.querySelector('${DIALOG}').textContent`);
+    await page.evaluate(clickButton(DIALOG, 'Cancel'));
+    await page.waitFor(DIALOG_CLOSED, `${label}: the question to close`);
+    const kept = await page.evaluate(`({ dashboard: !document.querySelector('#dashboard').hidden, loaded: (${IDENTITY}).loaded })`);
+    check(`${label}: with the vault open, "New file" says it deletes the 3 kept files and "Cancel" leaves ledger and vault alone`,
+      /also deletes the 3 kept files from this device/.test(question) && kept.dashboard && kept.loaded === 379 && tagOf(await page.evaluate(STORAGE)) === tagOf(on), question);
+
+    // Confirmed: the landing page, a vault that holds no file, and the status line still there.
+    await page.evaluate(`document.querySelector('#resetBtn').click()`);
+    await page.waitFor(DIALOG_OPEN, `${label}: the question again`);
+    await page.evaluate(submitForm(DIALOG));
+    await page.waitFor(`!document.querySelector('#landing').hidden && ${keepIs('good')}`, `${label}: the landing page`);
+    const emptied = await waitForSave(page, on, `${label}: the emptied vault to be saved`);
+    const landing = await page.evaluate(`({ keep: ${KEEP}, buttons: [...document.querySelectorAll('#vaultLanding button')].map(b => b.textContent).join() })`);
+    check(`${label}: confirmed, the kept files are deleted with the ledger (${entryCount(on) - 2} records before, ${entryCount(emptied) - 2} after) and the landing page says the vault is on ("${landing.keep}")`,
+      entryCount(on) === 6 && entryCount(emptied) === 3 && /^is-good: Kept on this device, encrypted/.test(landing.keep) && landing.buttons === 'Lock,Vault', JSON.stringify({ landing, keys: emptied.databases[0].stores[0].entries.map(e => e.key) }));
+
+    // What is imported now is saved; the next visit unlocks it.
+    await page.evaluate(`document.querySelector('#sampleBtn').click()`);
+    await page.waitFor(DASHBOARD_READY, `${label}: the sample`);
+    await waitForSave(page, emptied, `${label}: the sample to be saved`);
+    // "?demo" on a device with a locked vault opens the sample beside it and saves nothing.
+    await page.send('Page.navigate', { url: `${origin}${PREFIX}?demo` });
+    await page.waitFor(`${DASHBOARD_READY} && ${keepIs('warn')}`, `${label}: the sample over a locked vault`);
+    const beside = await page.evaluate(STORAGE);
+    await page.evaluate(changeFirstCategory(truth.override.to));
+    await page.waitFor(`[...document.querySelector('#txTable select').options].some(opt => opt.value === '')`, `${label}: a correction beside the vault`);
+    const after = await page.evaluate(STORAGE);
+    check(`${label}: "?demo" over a locked vault opens the sample, says it is not being saved, and a correction is written nowhere`,
+      /A kept ledger is locked\. This tab is not being saved\./.test(await page.evaluate(KEEP)) && tagOf(after) === tagOf(beside) && Object.keys(after.local).length === 0, JSON.stringify(after.local));
+    await page.evaluate(clickButton('#keep', 'Unlock'));
+    await page.waitFor(DIALOG_OPEN, `${label}: the unlock question`);
+    await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE }));
+    await page.waitFor(`${DIALOG_CLOSED} && ${keepIs('good')} && (${NOTICE}).text.startsWith('Restored')`, `${label}: the kept ledger`);
+    const unlocked = await page.evaluate(`({ notice: ${NOTICE}, first: document.querySelector('#txTable select').value, undo: [...document.querySelector('#txTable select').options].some(opt => opt.value === '') })`);
+    check(`${label}: unlocking from there replaces the sample session with the kept ledger, without the correction made beside it`,
+      unlocked.notice.text.includes(`379 rows, checksum ${truth.checksum}: identical`) && unlocked.first === truth.override.from && !unlocked.undo, JSON.stringify(unlocked));
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
+/** Two tabs on one vault: the tab that saves second is told and overwrites nothing. */
 async function checkTwoTabs(cdp, origin, truth) {
   const label = 'two tabs';
   const first = await openPage(cdp, `${origin}${PREFIX}?demo`, origin);
@@ -1269,6 +1330,7 @@ try {
   await checkStoredSettings(cdp, origin);
   const snapshot = await checkVault(cdp, origin, truth);
   await checkSnapshot(cdp, origin, truth, snapshot);
+  await checkVaultSession(cdp, origin, truth);
   await checkTwoTabs(cdp, origin, truth);
   await checkVaultLimits(cdp, origin);
   await checkUnitTests(cdp, origin);

@@ -125,14 +125,267 @@ for every month. I do not claim footers make filters faster: for "one month" the
 stored partition offsets (or a binary search for a single day) already give the exact row
 range. Footers earn their place on the opposite query, every month by every day.
 
-## 9. Why is nothing stored in the browser?
+## 9. Keeping the ledger between visits: the vault and the snapshot file
 
-OPFS or IndexedDB would let the ledger survive a reload. I rejected it: the README's
-promise is that only category corrections and the display currency are stored; it cannot be
-unit-tested in Node; and a persisted format on a site that deploys `main` as-is is a
-migration obligation from the first visitor on. What is stored is read back defensively: a
-currency the selector does not offer, or corrections that are not a map of known categories,
-are ignored.
+Until this version the ledger died with the tab, and this section argued for that: a stored
+ledger cannot be unit-tested in Node, and a persisted format on a site that deploys `main`
+as-is is a migration obligation from the first visitor on. Both objections were to storing
+*the ledger*. What is stored now is not the ledger.
+
+**The sources are stored, not the answers.** The engine is deterministic: the same set of
+files gives the same rows in the same order with the same checksum, in any import order
+(section 4). So the files are the ledger. "Keep on this device" saves each imported file's
+bytes and the small settings (category corrections, display currency), encrypted. Opening it
+hands the files back to the engine, which builds the ledger again, and the page compares what
+the engine arrives at with what was written down inside the encrypted part when it was saved:
+row count, content checksum and the receipt totals (rows read = loaded + duplicates +
+quarantined; the checksum covers loaded rows only, the totals cover the rest). If they are
+equal the page says so with the checksum. If they are not, it says that, as an error, with
+both sets of numbers.
+
+That removes both objections. There is no stored column format to migrate: a new engine
+version reads the same files. If it reads them *differently*, that is exactly what the
+comparison reports, instead of old numbers being shown as if they were current. And all of it
+is tested in Node: the container, the storage logic against an in-memory store, and the round
+trip through the engine (`tests/vault.test.js`, 44 tests; the same suite runs in each browser,
+where the storage contract is also run against real IndexedDB).
+
+It is off by default, and nothing changes for someone who never turns it on.
+
+### What it protects against, in plain words
+
+It protects against **someone who gets the stored bytes**: a laptop that is lost or stolen
+while this page is closed, a copy or backup of the browser profile, another account or an
+administrator reading the profile folder, a disk thrown away. What they find is ciphertext.
+To read it they must guess the passphrase, and every guess costs 600,000 rounds of
+HMAC-SHA-256. They also cannot change it unnoticed: a changed byte anywhere fails to open.
+
+It does **not** protect against:
+
+- **Malware, or a browser extension that can read this page.** It sees the screen, the
+  memory and the keyboard. No page can defend against the machine it runs on.
+- **Someone at the unlocked tab.** There is no timer that locks it. "Lock" reloads the page;
+  so does closing the tab.
+- **A weak passphrase.** The attacker guesses offline, as fast as their hardware allows.
+  PBKDF2 is the only password function WebCrypto has; it is not memory-hard, so a graphics
+  card tries guesses far faster than this page derives one key. Length is the defence that is
+  left, which is why the page asks for ten characters or more and suggests several words.
+- **A forgotten passphrase.** It is stored nowhere. There is no recovery, by design, and the
+  page says so before anything is saved and asks for a tick.
+- **This site's own code being replaced.** GitHub Pages serves whatever is on `main`. Code
+  that reads the passphrase as it is typed would defeat all of this, as it would for any web
+  page that encrypts in the browser.
+- **Going back in time.** Someone who can write to the profile can put back an older,
+  complete copy of the vault. It opens, and nothing says it is old.
+- **Copies the vault never had.** The bank exports in the Downloads folder are still plain
+  files. While the vault is unlocked the ledger is in memory, and an operating system may
+  write memory to its swap file.
+- **Loss.** A browser may delete a site's storage when the disk is nearly full, Safari
+  removes it after seven days without a visit, and a private window drops it when it closes.
+  The snapshot file is the copy that stays.
+
+### The container, byte by byte
+
+One format serves the browser's storage and the snapshot file (`src/vault/container.js`).
+Integers are big-endian.
+
+```
+passphrase ─PBKDF2-HMAC-SHA-256─► passphrase key ─unwraps─► data key ─AES-256-GCM─► records
+```
+
+**Header, 124 bytes.**
+
+| offset | size | field |
+|---:|---:|---|
+| 0 | 8 | magic `89 53 50 4E 44 0D 0A 1A` (`\x89SPND\r\n\x1a`) |
+| 8 | 2 | format version, `1` |
+| 10 | 1 | key derivation, `1` = PBKDF2-HMAC-SHA-256 |
+| 11 | 1 | cipher, `1` = AES-256-GCM with a 12-byte nonce and a 16-byte tag |
+| 12 | 4 | PBKDF2 iteration count (600,000 when written by this version) |
+| 16 | 16 | salt, random, new with every passphrase |
+| 32 | 12 | nonce of the wrapped data key |
+| 44 | 48 | the 32-byte data key encrypted under the passphrase key, then its 16-byte tag; bytes 0 to 43 are the additional authenticated data |
+| 92 | 32 | SHA-256 of bytes 0 to 91 |
+
+The magic starts with a byte above 127 and contains a line ending and a control-Z, the way
+PNG's does, so a transfer that mangles binary files breaks the first eight bytes and the file
+is refused as "not a snapshot" rather than as a wrong passphrase. The digest at the end is
+not a secret and not a defence. It is there for one sentence on the page: without it a
+damaged header and a wrong passphrase are the same event (the data key fails to unwrap), and
+the brief for this feature was that they get different messages.
+
+**A record** is `nonce (12) ‖ ciphertext ‖ tag (16)`: AES-256-GCM under the data key, with a
+fresh random nonce every time, and the record's id (6 bytes) as additional authenticated
+data. Record 0 is the manifest. Every other id is a random 48-bit number, written once and
+never reused or rewritten. A record therefore opens only under the id it was written for: two
+records exchanged, or one put in another's place, fail.
+
+**The manifest** (record 0) is UTF-8 JSON:
+
+```
+{ "format": 1, "savedAt": "2026-12-21T10:00:00.000Z",
+  "ledger":   { "rows": 379, "checksum": "e9f65cda973fc88d",
+                "totals": { "rowsRead": 460, "loaded": 379, "duplicates": 68, "quarantined": 13 } },
+  "settings": { "currency": "EUR", "overrides": { "merchant key": "Category" } },
+  "contents": [ { "digest": "…64 hex…", "bytes": 6397, "records": [218005461596232] } ],
+  "imports":  [ { "name": "statement.csv", "content": 0 } ] }
+```
+
+`contents` has one entry per distinct file content: its size, the ids of its records in
+order (each holds at most 4 MiB of the file), and a digest, which is the SHA-256 of the
+SHA-256 digests of its chunks. `imports` is the list of files in import order, each pointing
+at a content, so a file imported twice or under two names is stored once and the receipt
+still shows every import. Because the manifest is authenticated and names every record by id
+and in order, nothing else has to be: dropping, adding, repeating or reordering records is
+detected against it.
+
+**A snapshot file** (`.spendscape`) is:
+
+| offset | size | field |
+|---:|---:|---|
+| 0 | 124 | the header |
+| 124 | 4 | record count N |
+| 128 | 10 × N | index: for each record its id (6 bytes) and its length (4 bytes) |
+| 128 + 10N | | the records, in index order; the first is the manifest |
+
+and it ends with the last record. The reader checks that to the byte before it asks for a
+passphrase: a file that is cut short, has bytes left over or whose index does not add up is
+"damaged".
+
+**In IndexedDB** the same bytes sit in one database (`spendscape-vault`), one object store
+(`records`): the header under the key `header`, each record under its id, and under `tag` a
+random 8-byte token that is replaced on every save (how two tabs notice each other, below).
+
+**What can be read without the passphrase.** The header fields above; for each record its
+random id, its nonce and its length; how many records there are; in IndexedDB the tag and the
+database's name. Nothing else: no file name, no date, no description, no amount, no currency,
+no row count, and no count of saves. Sizes are not hidden: a record is 28 bytes longer than
+the piece of file in it, so the stored bytes show roughly how many files there are and how
+big each is. Padding them was out of scope. The browser's own storage files also carry the
+time they were last written.
+
+`tests/vault.test.js` pins every byte of that description: the offsets, a flip of every
+single byte of a snapshot (each is detected: the first eight as "not a snapshot", the version
+as "newer", every other one as "damaged", never as a wrong passphrase and never as success),
+a cut at every length, and records swapped, dropped, added or repeated.
+
+### The choices
+
+- **A random data key, wrapped by the passphrase key.** The alternative is to encrypt the
+  records with the passphrase key directly. Then a changed passphrase means encrypting every
+  file again, and doing so atomically across many records. With a wrapped key it rewrites the
+  header: 124 bytes, one write. Both keys are non-extractable `CryptoKey`s, held in memory
+  only. The data key is generated, wrapped and unwrapped inside WebCrypto (`wrapKey`,
+  `unwrapKey`), so its bytes are never in a JavaScript value; it is extractable only for the
+  two moments WebCrypto requires that, when it is first wrapped and when it is wrapped again
+  under a new passphrase (which needs the current one).
+- **600,000 PBKDF2 rounds.** It is the count OWASP's password-storage guidance gives for
+  PBKDF2-HMAC-SHA-256 (2023). Measured here, five derivations each on the two cores this was
+  built on: 81 to 177 ms in Chromium 158, 123 to 149 ms in Firefox 155, 114 to 137 ms in
+  WebKit 26.6. That is one unlock a visit; a phone will take several times longer, and I have
+  not measured one. The count is in the header, so a later version can raise it for new
+  vaults and still open old ones. A header asking for more than ten million rounds is refused
+  as damaged rather than worked on for minutes. The passphrase is normalised (Unicode NFKC)
+  before it is used, so `é` typed as one key or as `e` and an accent is the same passphrase.
+- **Random 96-bit nonces.** A nonce must never repeat under one key. With random nonces the
+  chance of a repeat stays below one in four billion for the first four billion records
+  written; a vault writes a handful per import.
+- **4 MiB chunks, and nothing bigger ever handed to WebCrypto.** AES-GCM on 4 MiB takes about
+  5 ms in all three engines (4 to 12 ms measured), 16 MiB 25 to 60 ms. The reason is not the
+  cipher's speed but the thread it is called from: WebCrypto works off the main thread, yet it
+  copies its input on the thread that calls it. My first version hashed a whole file in one
+  call and built a restored file from all its chunks at once; on the 1,000,000-row file
+  (47.8 MB) each of those was a stall of the page of 100 to 340 ms. Reading, hashing and
+  encrypting one chunk at a time, and growing the restored file one chunk at a time, removed
+  both: no main-thread task over 50 ms was left in sealing (three runs).
+- **A save is one atomic commit.** New data records are written first, each in its own
+  transaction; they mean nothing until one last transaction replaces the manifest and deletes
+  the records it stopped naming. A save that fails or is interrupted leaves the previous save
+  intact, and its orphaned records are deleted at the next unlock. A full disk is that case:
+  the page says the change was not saved and offers to try again, and the vault still opens
+  to the last save (tested in Chrome with the origin's quota set to 600 kB).
+- **Two tabs.** Every commit first checks that the tag in storage is the one this tab last
+  saw. A tab that finds another tag stops saving and says the ledger was changed in another
+  tab; it overwrites nothing, and a reload opens what the other tab saved. Tabs also tell
+  each other through a `BroadcastChannel` (a message inside the browser, not a request), so
+  the second tab usually knows before it tries. I did not merge the two tabs' work: imports
+  would commute, but corrections and "New file" do not, and a wrong merge of someone's
+  finances is worse than a refused save.
+- **Settings move into the vault.** Corrections are merchant names; they are personal data
+  too. While a vault exists the two `localStorage` items are removed and nothing is written
+  there, whether the vault is unlocked (they are saved inside it) or locked (a tab used
+  without unlocking saves nothing at all). After "Turn off and erase" they are not written
+  back; the next correction is stored the old way.
+- **A copy is proven before it is relied on.** Turning the vault on, and every snapshot
+  export, ends by opening what was just written and replaying it through a second engine in
+  its own worker; only if that gives the ledger on screen is the vault kept or the file
+  handed over. It costs one more pass of the engine and catches the case a checksum inside
+  the file cannot: a bank export that was changed on disk after it was imported.
+- **Asking "is a ledger kept here?" leaves nothing behind.** The page asks on every visit.
+  Opening a database to look would create it, and opening and aborting, which I tried first,
+  creates no database but left 49 to 74 kB of empty storage area in Firefox and Chrome. The
+  page lists the origin's databases instead, which touches nothing.
+
+### What it costs
+
+`npm run bench:vault -- --full` (Node 22, two cores, in memory, medians):
+
+| rows | file | records | seal | open | engine replay |
+|---:|---:|---:|---:|---:|---:|
+| 100,000 | 4.8 MB | 3 | 173 ms | 88 ms | 428 ms |
+| 1,000,000 | 47.8 MB | 13 | 332 ms | 159 ms | 2,558 ms |
+
+Seal and open each include one key derivation (about 0.1 to 0.2 s). The cryptography is the
+small part; a restore is dominated by the engine reading the files again.
+
+On the page (Chromium 158, IndexedDB, three runs each; the machine was shared and busy, with a
+load average of 4 to 7 on two cores, so these are upper bounds):
+
+| | 2 × 100,000 rows (2 × 4.8 MB) | 1,000,000 rows (47.8 MB) |
+|---|---:|---:|
+| importing the files, vault off | 1.1 s | 3.5 to 4.8 s |
+| turning the vault on: encrypt, write, reopen and replay as a check | 1.4 to 1.5 s | 4.5 to 6.1 s |
+| saving one more imported file | 12 to 133 ms | |
+| unlock to the verified dashboard | 1.8 s | 4.3 to 4.9 s |
+| … of which the engine's replay | 0.8 to 1.0 s | 3.2 to 3.7 s |
+| longest main-thread task while the vault worked | 59 to 89 ms | 79 to 87 ms |
+| longest main-thread task of an import without it | 250 to 310 ms | 260 to 360 ms |
+
+One run each in the other engines, same files: Firefox 155 turned the vault on in 3.3 s and
+unlocked in 4.0 s at 2 × 100,000 rows, 16.2 s and 13.0 s at 1,000,000 (its engine replay
+alone is 9.6 s there); WebKit 26.6 took 3.0 s and 5.8 s, and 9.7 s and 9.4 s.
+
+### Known limits of the vault and the snapshot
+
+- **No recovery, no hint, no reset.** Stated before the user commits; repeated here.
+- **Sizes are visible** (above), and so is the fact that a vault exists.
+- **Erase asks the browser to delete.** The object store is cleared and the database deleted,
+  and the test finds no database, no key and no item afterwards. When the bytes are physically
+  overwritten on the disk is up to the browser and the drive. What was ever written was
+  ciphertext.
+- **A restore can differ from what was saved, and then says so.** The engine reads two-digit
+  years against the current year, so a file with such dates can be read differently in a
+  later year; a newer version of Spendscape may read a file differently on purpose. The page
+  shows the ledger as it reads now, with an error line giving both checksums. The files
+  themselves are intact in that case (they decrypted and authenticated). The saved checksum
+  is replaced at the next save.
+- **Only the first save and every export are proven by a replay.** A file added while the
+  vault is on is read for the vault a moment after the engine read it and is not replayed
+  again until the next unlock, which does compare.
+- **A file that failed to import is not kept**, so a ledger restored from a mixed import
+  shows no receipt row for it.
+- **After a restore the tab holds the decrypted files in memory** (as `Blob`s, which the
+  engine's replay log also references), where a fresh import holds handles to files on disk.
+  A browser may move large blobs to a temporary file of its own.
+- **Opening a snapshot replaces the open ledger**, and what the vault keeps if it is
+  unlocked; it is not merged in. "New file" with the vault unlocked deletes the kept files,
+  after asking.
+- **One vault per browser profile and site.** No sync between devices; the snapshot file is
+  how a ledger moves.
+- **Password managers** may offer to remember the passphrase, because the fields say what
+  they are (`new-password`, `current-password`). That stores it in the password manager,
+  which is the user's decision to make.
+- **Not run on a phone or in Safari itself**, like the rest of the page (below).
 
 ## 10. What I decided not to build
 
@@ -238,8 +491,16 @@ Privacy, and how it is enforced:
   origin. The engine's worker is outside a `<meta>` policy, and GitHub Pages cannot send the
   header that would cover it, so the worker is held to the claim by a test instead:
   `tests/browser.mjs` loads the demo in headless Chrome and fails on any request to another
-  origin from the page or the worker, and on any stored key other than the category
-  corrections and the display currency.
+  origin from the page or a worker.
+- What is stored is tested the same way, not promised. The test dumps everything the origin
+  holds (every IndexedDB database, object store, key and value, `localStorage`,
+  `sessionStorage`, cookies) and searches it, as UTF-8 and as UTF-16, for every cell of the
+  demo files of five characters or more, the file names and a corrected merchant. With the
+  vault off it must hold the category corrections and the display currency and nothing else,
+  zero bytes of other storage. With the vault on, `localStorage` must be empty and nothing may
+  be readable. After "Turn off and erase" nothing may be left at all. The search is shown to
+  work first: it has to find the corrected merchant while that is still in `localStorage`.
+  Section 9 says what the vault protects against and what it does not.
 - The strip's reason sentences come from the engine's module, so the page loads
   `src/engine/ingest.js` and the reader modules it imports on the main thread as well; the
   engine still runs in the worker.

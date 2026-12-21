@@ -11,6 +11,7 @@
     "test:xbrowser": "node tests/xbrowser.mjs",
     "bench": "node bench/run.mjs",
     "bench:check": "node bench/check.mjs",
+    "bench:vault": "node bench/vault.mjs",
     "start": "python3 -m http.server 8000"
   },
   "license": "MIT"
