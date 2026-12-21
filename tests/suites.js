@@ -11,4 +11,5 @@ export const SUITES = [
   'demo.test.js',
   'client.test.js',
   'ui.test.js',
+  'vault.test.js',
 ];

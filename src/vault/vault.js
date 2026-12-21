@@ -1,0 +1,294 @@
+// The vault: a ledger kept encrypted in a store (src/vault/store.js), as its sources.
+//
+// What is saved is each imported file's bytes and the small settings, never a computed
+// number. The engine is deterministic, so the files are the ledger: opening a vault hands the
+// files back, the page replays them through the engine, and the checksum the engine arrives
+// at is compared with the one saved inside the encrypted manifest (compareLedger below).
+// A stored format for the columns would have to be migrated with every engine change; the
+// files only have to be read again.
+//
+// Records (container.js says how each is encrypted):
+//   record 0, the manifest, JSON:
+//     { format, savedAt, ledger: { rows, checksum, totals }, settings: { currency, overrides },
+//       contents: [{ sha256, bytes, records: [id, …] }],     one per distinct file content
+//       imports:  [{ name, content }] }                      the files in import order
+//   every other record: one chunk (at most CHUNK_BYTES) of one content's bytes.
+// A file imported twice, or under two names, is stored once. Record ids are random and never
+// reused, and a data record is written once and never changed, so the only record that is
+// ever replaced is the manifest, in the same atomic commit that drops the records it stopped
+// naming. A save that dies half-way leaves unnamed records, which the next unlock deletes.
+import {
+  VaultError, MANIFEST_ID, ITERATIONS, createHeader, openHeader, rewrapHeader, sealRecord, openRecord, newRecordId,
+} from './container.js';
+import { memoryStore, snapshotOf, snapshotStore } from './store.js';
+
+export const MANIFEST_FORMAT = 1;
+/** Plaintext bytes per data record. 4 MiB encrypts in about 5 ms (docs/DESIGN.md, section 9). */
+export const CHUNK_BYTES = 4 * 1024 * 1024;
+
+const damaged = what => new VaultError('damaged', `The saved data is damaged: ${what}.`);
+const locked = () => new VaultError('locked', 'The vault is locked.');
+const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isCount = value => Number.isInteger(value) && value >= 0;
+
+/** The manifest a decrypted record 0 holds, or a 'damaged' error if it is not one. */
+function parseManifest(bytes) {
+  let manifest;
+  try { manifest = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); } catch { throw damaged('the manifest cannot be read'); }
+  if (!isObject(manifest) || !isCount(manifest.format)) throw damaged('the manifest cannot be read');
+  if (manifest.format > MANIFEST_FORMAT) {
+    throw new VaultError('newer', `Its manifest is format ${manifest.format}; this code reads format ${MANIFEST_FORMAT}.`, { version: manifest.format });
+  }
+  const { contents, imports, ledger, settings } = manifest;
+  const sound = Array.isArray(contents) && Array.isArray(imports) && isObject(ledger) && isObject(settings)
+    && contents.every(c => isObject(c) && typeof c.sha256 === 'string' && isCount(c.bytes)
+      && Array.isArray(c.records) && c.records.every(id => Number.isInteger(id) && id > MANIFEST_ID))
+    && imports.every(i => isObject(i) && typeof i.name === 'string' && isCount(i.content) && i.content < contents.length);
+  if (!sound) throw damaged('the manifest is not complete');
+  return manifest;
+}
+
+const recordIds = manifest => manifest.contents.flatMap(content => content.records);
+
+/**
+ * Does the ledger the engine rebuilt equal the one that was saved? `saved` is the manifest's
+ * `ledger`, `run` the engine's run after the replay. Equal means the same row count, the same
+ * content checksum and the same receipt totals (read = loaded + duplicates + quarantined),
+ * which also covers the rows the checksum does not: duplicates and quarantined rows.
+ */
+export function compareLedger(saved, run) {
+  const now = ledgerFacts(run);
+  const sameTotals = ['rowsRead', 'loaded', 'duplicates', 'quarantined'].every(k => saved?.totals?.[k] === now.totals[k]);
+  return { matches: saved?.rows === now.rows && saved?.checksum === now.checksum && sameTotals, saved, now };
+}
+
+/** What a manifest records about a ledger, from an engine run. */
+export function ledgerFacts(run) {
+  const { rowsRead, loaded, duplicates, quarantined } = run.totals;
+  return { rows: run.ledger.rows, checksum: run.ledger.checksum, totals: { rowsRead, loaded, duplicates, quarantined } };
+}
+
+/**
+ * createVault(store, { iterations, chunkBytes }) → the vault kept in `store`.
+ *
+ * A `state` is what the page wants saved:
+ *   { ledger, settings: { currency, overrides }, imports: [{ name, blob }] }
+ * `blob` is the file as the engine was given it (a File, or any Blob). save(state) makes the
+ * store hold exactly that: it reads and encrypts only contents it does not hold yet.
+ */
+export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK_BYTES } = {}) {
+  let key = null;        // the data key while unlocked: a non-extractable CryptoKey, in memory only
+  let tag = null;        // the store's tag at our last read or commit
+  let manifest = null;
+  const digests = new WeakMap();   // Blob → sha256 of its bytes, so a file is read once
+  let running = null, wanted = null;
+
+  const forget = () => { key = null; tag = null; manifest = null; wanted = null; };
+
+  async function sealManifest(next) {
+    return sealRecord(key, MANIFEST_ID, new TextEncoder().encode(JSON.stringify(next)));
+  }
+
+  /** Read a blob's bytes and name them by their SHA-256. */
+  async function contentOf(import_) {
+    let bytes;
+    try { bytes = new Uint8Array(await import_.blob.arrayBuffer()); } catch {
+      throw new VaultError('unreadable', `${import_.name} can no longer be read.`, { file: import_.name });
+    }
+    const sha256 = hex(await globalThis.crypto.subtle.digest('SHA-256', bytes));
+    digests.set(import_.blob, sha256);
+    return { sha256, bytes };
+  }
+
+  /** Make the store hold `state`. Only the caller's queue (save) may run this. */
+  async function sync(state) {
+    if (!key) throw locked();
+    const held = new Map(manifest.contents.map(content => [content.sha256, content]));
+    const contents = [], indexOf = new Map(), imports = [], written = [];
+    try {
+      for (const import_ of state.imports) {
+        let sha256 = digests.get(import_.blob), bytes = null;
+        if (sha256 === undefined || !(held.has(sha256) || indexOf.has(sha256))) ({ sha256, bytes } = await contentOf(import_));
+        if (!indexOf.has(sha256)) {
+          let content = held.get(sha256);
+          if (!content) {
+            const records = [];
+            for (let offset = 0; offset < bytes.length; offset += chunkBytes) {
+              const id = newRecordId();
+              written.push(id);
+              await store.put(id, await sealRecord(key, id, bytes.subarray(offset, offset + chunkBytes)));
+              records.push(id);
+            }
+            content = { sha256, bytes: bytes.length, records };
+          }
+          indexOf.set(sha256, contents.length);
+          contents.push(content);
+        }
+        imports.push({ name: String(import_.name), content: indexOf.get(sha256) });
+      }
+      const next = {
+        format: MANIFEST_FORMAT, savedAt: new Date().toISOString(),
+        ledger: state.ledger, settings: state.settings, contents, imports,
+      };
+      const keep = new Set(recordIds(next));
+      const remove = recordIds(manifest).filter(id => !keep.has(id));
+      tag = await store.commit({ expect: tag, manifest: await sealManifest(next), remove });
+      manifest = next;
+    } catch (error) {
+      // Nothing was committed: the store still holds the last save. Take back what this one wrote.
+      await store.discard(written).catch(() => {});
+      if (error?.code === 'gone') forget();
+      throw error;
+    }
+  }
+
+  async function drain() {
+    while (wanted) {
+      const state = wanted;
+      wanted = null;
+      await sync(state);
+    }
+  }
+
+  function save(state) {
+    if (!key) return Promise.reject(locked());
+    wanted = state;
+    return (running ??= drain().finally(() => { running = null; }));
+  }
+
+  /** What an unlocked vault or an opened snapshot hands back. */
+  function saved() {
+    const blobs = new Map();   // content index → Promise<Blob>, so a content is decrypted once
+    const blobOf = index => {
+      if (!blobs.has(index)) blobs.set(index, decrypt(manifest.contents[index]));
+      return blobs.get(index);
+    };
+    const using = key;
+    async function decrypt(content) {
+      const parts = [];
+      let bytes = 0;
+      for (const id of content.records) {
+        const part = await openRecord(using, id, await store.get(id));
+        bytes += part.length;
+        parts.push(part);
+      }
+      if (bytes !== content.bytes) throw damaged('a file is not the size it was saved with');
+      return new Blob(parts);
+    }
+    return {
+      savedAt: manifest.savedAt,
+      ledger: manifest.ledger,
+      settings: manifest.settings,
+      /** The files in the order they were imported; file() decrypts one. */
+      imports: manifest.imports.map(({ name, content }) => ({
+        name,
+        bytes: manifest.contents[content].bytes,
+        async file() {
+          const file = new File([await blobOf(content)], name, { type: 'text/csv' });
+          digests.set(file, manifest.contents[content].sha256);
+          return file;
+        },
+      })),
+    };
+  }
+
+  return {
+    get unlocked() { return key !== null; },
+
+    /** Is anything saved in the store? Leaves no trace when nothing is. */
+    async exists() { return (await store.meta()) !== null; },
+
+    /** Start a vault under `passphrase` holding `state`. Throws 'exists' if there is one. */
+    async create(passphrase, state) {
+      const made = await createHeader(passphrase, { iterations });
+      key = made.key;
+      manifest = { format: MANIFEST_FORMAT, savedAt: new Date().toISOString(), ledger: null, settings: {}, contents: [], imports: [] };
+      try {
+        tag = await store.commit({ expect: null, header: made.header, manifest: await sealManifest(manifest) });
+        await save(state);
+      } catch (error) {
+        // A vault that could not take its first save is not left behind half-made.
+        if (error?.code !== 'exists') await store.erase().catch(() => {});
+        forget();
+        throw error;
+      }
+    },
+
+    /**
+     * Open the vault with its passphrase. Returns the saved state: { savedAt, ledger, settings,
+     * imports: [{ name, bytes, file() }] }. Throws 'gone', 'wrong-passphrase', 'damaged', 'newer'.
+     */
+    async unlock(passphrase) {
+      const meta = await store.meta();
+      if (!meta) throw new VaultError('gone', 'Nothing is saved here.');
+      const opened = await openHeader(meta.header, passphrase);
+      const read = parseManifest(await openRecord(opened, MANIFEST_ID, await store.get(MANIFEST_ID)));
+      const named = new Set(recordIds(read)), present = new Set(await store.ids());
+      for (const id of named) if (!present.has(id)) throw damaged('a record the manifest names is missing');
+      const unnamed = [...present].filter(id => id !== MANIFEST_ID && !named.has(id));
+      // A snapshot is exactly its manifest's records. In a vault, leftovers are a save that died.
+      if (unnamed.length && store.readOnly) throw damaged('it holds records its manifest does not name');
+      if (unnamed.length) await store.discard(unnamed).catch(() => {});
+      key = opened; tag = meta.tag; manifest = read;
+      return saved();
+    },
+
+    /**
+     * Make the store hold `state`. Calls made while a save runs are folded into one: the
+     * latest state wins, and every caller's promise settles when the store has caught up.
+     * Throws 'locked', 'conflict' (another tab saved first), 'gone' (erased elsewhere),
+     * 'full', 'unreadable' (a file's bytes can no longer be read).
+     */
+    save,
+
+    /** Forget the key. What is in the store stays; only the passphrase opens it again. */
+    lock: forget,
+
+    /** Wrap the same data key under a new passphrase. `current` must be right ('wrong-passphrase'). */
+    async changePassphrase(current, next) {
+      if (!key) throw locked();
+      const meta = await store.meta();
+      if (!meta) { forget(); throw new VaultError('gone', 'Nothing is saved here any more.'); }
+      const header = await rewrapHeader(meta.header, current, next, { iterations });
+      tag = await store.commit({ expect: tag, header });
+    },
+
+    /** Delete everything in the store and forget the key. */
+    async erase() {
+      forget();
+      await store.erase();
+    },
+
+    /** Has the store changed under this vault? 'same', 'changed' (another tab saved) or 'gone'. */
+    async check() {
+      const meta = await store.meta();
+      if (!meta) return 'gone';
+      return key && meta.tag !== tag ? 'changed' : 'same';
+    },
+
+    /** The store's bytes as the parts of a snapshot file. Needs the vault unlocked (for the order). */
+    async snapshot() {
+      if (!key) throw locked();
+      return snapshotOf(store, recordIds(manifest));
+    },
+  };
+}
+
+/**
+ * A snapshot file of `state` under `passphrase`: a new container with its own salt and its
+ * own data key, assembled in memory. Resolves with a Blob.
+ */
+export async function writeSnapshot(passphrase, state, options) {
+  const vault = createVault(memoryStore(), options);
+  await vault.create(passphrase, state);
+  return new Blob(await vault.snapshot(), { type: 'application/octet-stream' });
+}
+
+/**
+ * Open a snapshot file. Resolves like unlock(): { savedAt, ledger, settings, imports }.
+ * Throws 'not-a-snapshot', 'newer', 'damaged', 'wrong-passphrase'.
+ */
+export async function openSnapshot(blob, passphrase) {
+  return createVault(await snapshotStore(blob)).unlock(passphrase);
+}
