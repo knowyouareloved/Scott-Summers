@@ -4,7 +4,7 @@
 //
 // It is synchronous and DOM-free, so the same object runs inside the worker
 // (src/worker.js), in-process as the fallback (src/client.js) and under `npm test`.
-// Every call that changes the data (ingest, setOverrides, setOverride, setCurrency, reset)
+// Every call that changes the data (ingest, setOverrides, setOverride, setLearning, setCurrency, reset)
 // returns state = { run, results }: `results` is what the dashboard draws, `run` is the
 // receipt of how those numbers were produced. What is handed out is frozen, not copied: the
 // in-process fallback gives these very objects to the page, and a caller that could write
@@ -42,7 +42,11 @@
 // note on its receipt, and its numbers change if a later file proves the other reading.
 import { scanFile } from './ingest.js';
 import { emptyLedger, mergeFile, textHash } from './ledger.js';
-import { buildBatch, applyOverride, applyOverrides, cleanOverrides, overrideTarget, columnBytes } from './batch.js';
+import {
+  buildBatch, applyOverride, applyOverrides, cleanOverrides, overrideTarget, columnBytes, countLearned, toRows,
+} from './batch.js';
+import { readTexts, learnFrom, learnWords, THRESHOLD } from './learn.js';
+import { CATEGORY_NAMES } from '../categorize.js';
 import { isoDay } from './calendar.js';
 import {
   kSummarize, kMonthlyByCategory, kByCategory, kTopMerchants, kDailySpend, kUsedCategories, buildFooters, queryRows,
@@ -194,12 +198,33 @@ export function createEngine(options) {
   // only while the file leaves a question open; `reading` is the readingKey its current
   // `result` was read under.
   let contents;
+  // Learning from the corrections (learn.js). `learned` belongs to one batch: { read, model },
+  // where `read` is the words of its descriptions, kept because no correction changes them.
+  // It is null until there is a correction to learn from, so without one nothing is computed
+  // and every category is the word list's.
+  let learning = true, learned = null;
   let currency = 'EUR';                               // of the insight sentences; survives reset
   let last;                                           // { op, stages, reread, totalMs } of the last call
+
+  /**
+   * Categorise a batch again: the corrections, then what they teach. `read` is the batch's
+   * texts if they are known already. Returns the new `learned` for the caller to commit.
+   */
+  function categorise(target, read = null) {
+    if (!learning || !Object.keys(overrides).length) {
+      applyOverrides(target, overrides);
+      return read && { read, model: null };
+    }
+    const texts = read ?? readTexts(target.dict);
+    const { model, learnedOfDesc } = learnFrom(overrides, target, texts);
+    applyOverrides(target, overrides, learnedOfDesc);
+    return { read: texts, model };
+  }
 
   function clear() {
     ledger = emptyLedger();
     batch = buildBatch(ledger, overrides);
+    learned = null;
     results = deepFreeze(aggregate(batch, currency));
     files = [];
     entries = [];
@@ -236,6 +261,9 @@ export function createEngine(options) {
           columnBytes: columnBytes(batch),
         },
         stages: last.stages,
+        // Learning: is it on, how many corrections it has to learn from, and how many
+        // merchants and rows (money out) it has filed differently from the word list.
+        learning: { on: learning, corrections: Object.keys(overrides).length, ...countLearned(batch) },
         // Earlier imports that the last call read again: `count` receipts, and the names of
         // the files whose date order, decimal mark or sign rule changed with it.
         reread: last.reread,
@@ -351,7 +379,10 @@ export function createEngine(options) {
       return { ledger: next, files: earlier.concat(receipts), receipts };
     });
 
-    const [nextBatch, categoriseMs] = timed(() => buildBatch(merged.ledger, overrides));
+    const [[nextBatch, nextLearned], categoriseMs] = timed(() => {
+      const built = buildBatch(merged.ledger, overrides);
+      return [built, learning && Object.keys(overrides).length ? categorise(built) : null];
+    });
     const [nextResults, aggregateMs] = timed(() => aggregate(nextBatch, currency));
 
     const sum = (xs, f) => xs.reduce((a, x) => a + f(x), 0);
@@ -367,7 +398,7 @@ export function createEngine(options) {
     ];
     if (parsed.reread.count) stages[0].reread = parsed.reread.count;
 
-    ledger = merged.ledger; batch = nextBatch; results = deepFreeze(nextResults);
+    ledger = merged.ledger; batch = nextBatch; learned = nextLearned; results = deepFreeze(nextResults);
     files = merged.files; entries = entries.concat(parsed.fresh); contents = parsed.known;
     const reread = deepFreeze(parsed.reread);
     last = { op: 'ingest', stages: deepFreeze(stages), reread, totalMs: round(now() - start) };
@@ -397,17 +428,57 @@ export function createEngine(options) {
   /** Replace the override map (merchant → category). Entries that do not name a category are dropped. */
   function setOverrides(map) {
     overrides = cleanOverrides(map);
-    return recategorised('setOverrides', () => applyOverrides(batch, overrides), batch.dict.length);
+    return recategorised('setOverrides', () => { learned = categorise(batch, learned?.read); }, batch.dict.length);
   }
 
-  /** Set one override; a category of null or '' lifts it. `distinct` counts the descriptions rewritten. */
+  /**
+   * Set one override; a category of null or '' lifts it. `distinct` counts the merchant's own
+   * descriptions. With learning on, other merchants may follow the correction or stop following it.
+   */
   function setOverride(merchant, category) {
     if (typeof merchant !== 'string') throw new Error('setOverride: merchant must be a string.');
     if (overrideTarget(category) === -1) delete overrides[merchant]; else overrides[merchant] = category;
     const code = batch.merchantIndex.get(merchant);
     let distinct = 0;
     if (code !== undefined) for (const merchantCode of batch.merchantOfDesc) if (merchantCode === code) distinct++;
-    return recategorised('setOverride', () => applyOverride(batch, merchant, category), distinct);
+    return recategorised('setOverride', () => {
+      // One merchant's rows can be rewritten alone only if no other merchant learns from it.
+      if (learning) learned = categorise(batch, learned?.read);
+      else applyOverride(batch, merchant, category);
+    }, distinct);
+  }
+
+  /** Turn learning from the corrections on or off. The corrections themselves are not touched. */
+  function setLearning(on) {
+    if (typeof on !== 'boolean') throw new Error('setLearning: expected true or false.');
+    learning = on;
+    return recategorised('setLearning', () => { learned = categorise(batch, learned?.read); }, batch.dict.length);
+  }
+
+  /**
+   * Where the category of one row comes from, or null if there is no such row:
+   *   { row, by, withoutLearning, score, threshold, words, corrections }
+   * `row` is the row as rows() gives it. `by` is 'correction', 'learned', or 'words' (the word
+   * list, or its default when no word matched). For a learned category `score` is the model's,
+   * `withoutLearning` is the category the word list gives, `words` the words of the description
+   * that were compared, and `corrections` the corrections that share some of them, most alike
+   * first: { merchant, category, likeness, words }.
+   */
+  function explain(id) {
+    if (!Number.isInteger(id) || id < 0 || id >= batch.n) return null;
+    const [row] = toRows(batch, [id]);
+    const base = { row, by: 'words', withoutLearning: row.category, score: null, threshold: THRESHOLD, words: [], corrections: [] };
+    if (Object.hasOwn(overrides, row.merchant)) return { ...base, by: 'correction' };
+    if (!row.learned) return base;
+    const words = learnWords(row.description), { score } = learned.model.predict(words);
+    return {
+      ...base,
+      by: 'learned',
+      withoutLearning: CATEGORY_NAMES[batch.ruleNegOfDesc[batch.desc[id]]],
+      score,
+      words,
+      corrections: learned.model.explain(words).map(({ code, ...rest }) => ({ ...rest, category: CATEGORY_NAMES[code] })),
+    };
   }
 
   /**
@@ -441,10 +512,10 @@ export function createEngine(options) {
   }
 
   /** Forget the ledger and the file log, and return the (empty) state like every other call
-   *  that changes the data. The override map is the user's and is kept. */
+   *  that changes the data. The override map and the learning switch are the user's and are kept. */
   function reset() { clear(); return state(); }
 
-  const ops = { ingest, setOverrides, setOverride, setCurrency, rows, quarantine, reset, state };
+  const ops = { ingest, setOverrides, setOverride, setLearning, setCurrency, rows, explain, quarantine, reset, state };
 
   /** Message form for the worker: never throws, always answers with the request's id. */
   function handle(msg) {

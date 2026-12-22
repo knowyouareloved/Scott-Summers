@@ -5,7 +5,7 @@
 // and replays the files and overrides it has seen, so the user loses nothing.
 // `createClient({ forceSync: true })` skips the worker; that also works in Node, for tests.
 
-const STATE_OPS = new Set(['ingest', 'setOverrides', 'setOverride', 'setCurrency', 'reset']);
+const STATE_OPS = new Set(['ingest', 'setOverrides', 'setOverride', 'setLearning', 'setCurrency', 'reset']);
 const OVERRIDE_OPS = new Set(['setOverrides', 'setOverride']);
 // How long the worker gets to load its modules before we stop waiting for it.
 const READY_TIMEOUT_MS = 8000;
@@ -16,7 +16,7 @@ const defaultEngine = async () => (await import('./engine/engine.js')).createEng
 const readFile = async f => (typeof f.text === 'function' ? { name: f.name, text: await f.text() } : f);
 
 /**
- * createClient({ forceSync }) → { ingest, setOverrides, setOverride, setCurrency, rows, quarantine, reset, close, mode }
+ * createClient({ forceSync }) → { ingest, setOverrides, setOverride, setLearning, setCurrency, rows, explain, quarantine, reset, close, mode }
  * Every method returns a Promise of the engine's result. `mode` is 'worker' or 'in-process'.
  * `createWorker` / `loadEngine` / `readyTimeout` exist so tests can inject fakes.
  */
@@ -40,7 +40,7 @@ export function createClient(options = {}) {
     if (!STATE_OPS.has(op)) return;
     if (op === 'reset') journal = journal.filter(e => e.op !== 'ingest');        // the ledger is gone
     if (op === 'setOverrides') journal = journal.filter(e => !OVERRIDE_OPS.has(e.op)); // the map was replaced
-    if (op === 'setCurrency') journal = journal.filter(e => e.op !== 'setCurrency');
+    if (op === 'setCurrency' || op === 'setLearning') journal = journal.filter(e => e.op !== op);
     journal.push({ op, args });
   }
 
@@ -130,9 +130,13 @@ export function createClient(options = {}) {
     ingest: files => call('ingest', [[...files]]),
     setOverrides: map => call('setOverrides', [{ ...map }]),
     setOverride: (merchant, category) => call('setOverride', [merchant, category]),
+    /** Whether similar merchants follow the corrections (src/engine/learn.js). On unless told otherwise. */
+    setLearning: on => call('setLearning', [on]),
     /** Insight sentences are formatted inside the engine, so it has to know the display currency. */
     setCurrency: code => call('setCurrency', [code]),
     rows: (query = {}, page = {}) => call('rows', [query, page]),
+    /** Where the category of one row comes from. */
+    explain: id => call('explain', [id]),
     quarantine: (offset = 0, limit = 100) => call('quarantine', [offset, limit]),
     reset: () => call('reset', []),
     /**

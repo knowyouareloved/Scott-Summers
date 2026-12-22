@@ -18,6 +18,9 @@ const KEYWORD_RE = CATEGORY_NAMES.map(name => {
   return keywords.length ? new RegExp(keywords.map(escapeRe).join('|')) : null;
 });
 
+/** In learnedOfDesc: this description's category does not come from learning. */
+export const NOT_LEARNED = 255;
+
 // ---- overrides ----
 
 /**
@@ -68,6 +71,21 @@ function fanOut(batch, only = -1) {
     const c = cents[i], d = desc[i];
     cat[i] = c < 0 ? catNegOfDesc[d] : c > 0 ? catPosOfDesc[d] : catZeroOfDesc[d];
   }
+}
+
+/** Did learning, and not the word list or a correction, give this description's money out its category? */
+const isLearned = (batch, d) => batch.learnedOfDesc[d] !== NOT_LEARNED;
+
+/** How much of the batch learning has filed: { merchants, rows }. */
+export function countLearned(batch) {
+  const seen = new Uint8Array(batch.merchants.length);
+  let merchants = 0, rows = 0;
+  for (let i = 0; i < batch.n; i++) {
+    if (batch.cents[i] >= 0 || !isLearned(batch, batch.desc[i])) continue;
+    rows++;
+    if (!seen[batch.merchant[i]]) { seen[batch.merchant[i]] = 1; merchants++; }
+  }
+  return { merchants, rows };
 }
 
 // ---- build ----
@@ -132,6 +150,7 @@ export function buildBatch(ledger, overrides = {}) {
     merchantOfDesc, merchants, merchantIndex,
     catPosOfDesc: new Uint8Array(nd), catNegOfDesc: new Uint8Array(nd), catZeroOfDesc: new Uint8Array(nd),
     ruleNegOfDesc, rulePosOfDesc, ruleZeroOfDesc,
+    learnedOfDesc: new Uint8Array(nd).fill(NOT_LEARNED),   // see applyOverrides
     cat: new Uint8Array(n),
     merchant: new Uint32Array(n),
     months,
@@ -163,12 +182,23 @@ export function applyOverride(batch, merchant, category) {
   return batch;
 }
 
-/** Replace the whole override map in place (same no-strings rule as applyOverride). */
-export function applyOverrides(batch, overrides) {
+/**
+ * Replace the whole override map in place (same no-strings rule as applyOverride), and with it
+ * what learning adds: `learnedOfDesc` (learn.js) holds a category code or NOT_LEARNED per
+ * description, or is null when nothing is learned. A learned category is for money out only,
+ * where the word list has to guess too; an override beats it.
+ */
+export function applyOverrides(batch, overrides, learnedOfDesc = null) {
   const { merchantOfDesc, merchants } = batch;
   const codeOfMerchant = new Int16Array(merchants.length);
   for (let m = 0; m < merchants.length; m++) codeOfMerchant[m] = overrideCode(overrides, merchants[m]);
-  for (let d = 0; d < merchantOfDesc.length; d++) setDescCodes(batch, d, codeOfMerchant[merchantOfDesc[d]]);
+  if (learnedOfDesc) batch.learnedOfDesc.set(learnedOfDesc); else batch.learnedOfDesc.fill(NOT_LEARNED);
+  for (let d = 0; d < merchantOfDesc.length; d++) {
+    const code = codeOfMerchant[merchantOfDesc[d]];
+    setDescCodes(batch, d, code);
+    if (code !== -1) batch.learnedOfDesc[d] = NOT_LEARNED;
+    else if (isLearned(batch, d)) batch.catNegOfDesc[d] = batch.learnedOfDesc[d];
+  }
   fanOut(batch);
   return batch;
 }
@@ -177,7 +207,8 @@ export function applyOverrides(batch, overrides) {
 
 /**
  * v1-shaped row objects { date, description, amount, merchant, category } plus lineage
- * { id, file, line }. Without ids: every row, in ledger order. This is the only place
+ * { id, file, line }, and `learned: true` on the rows whose category was learned from the
+ * user's corrections (the key is absent on every other row). Without ids: every row, in ledger order. This is the only place
  * the engine materialises row objects, and it is meant for one page at a time.
  */
 export function toRows(batch, ids) {
@@ -198,6 +229,7 @@ export function toRows(batch, ids) {
       file: fileNames[src[i]] ?? '',
       line: line[i],
     };
+    if (cents[i] < 0 && isLearned(batch, desc[i])) rows[k].learned = true;
   }
   return rows;
 }

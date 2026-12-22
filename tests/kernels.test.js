@@ -435,8 +435,8 @@ test('lowerBound finds the first row of a day and columnBytes counts the typed a
     ok((i === batch.n || batch.day[i] >= target) && (i === 0 || batch.day[i - 1] < target), `lowerBound(${target}) = ${i}`);
   }
   const n = batch.n, nd = batch.dict.length;
-  // day 4 + cents 8 + desc 4 + src 2 + line 4 + cat 1 + merchant 4 per row; 4 + 6×1 per description; 4 per month offset
-  eq(columnBytes(batch), n * 29 + nd * 10 + (batch.months.length + 1) * 4);
+  // day 4 + cents 8 + desc 4 + src 2 + line 4 + cat 1 + merchant 4 per row; 4 + 7×1 per description; 4 per month offset
+  eq(columnBytes(batch), n * 29 + nd * 11 + (batch.months.length + 1) * 4);
 });
 
 // ---- found by review ----
