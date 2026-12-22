@@ -185,8 +185,9 @@ const steadyRun = (a, b, c, spread) => Math.max(a, b, c) <= spread * Math.min(a,
 /**
  * Two passes over the rows of `months`. The first fills each month's `upTo` (upTo[d] is what
  * was spent on days 1 to d, in cents; upTo[31] is the month) and marks the merchants that
- * are a bill at some point: their charges somewhere pass the test of billFrom() below, which
- * very few merchants' do. The second collects the charges of those merchants only:
+ * could be a bill at some point: somewhere their charges come a month, a quarter or a year
+ * apart at a steady price the way billFrom() below asks, which very few merchants' do. The
+ * second collects the charges of those merchants only:
  * code → { month: [ordinal], day: [day of month], cents: [] }, oldest first.
  */
 function readMonths(batch, months) {
@@ -206,7 +207,8 @@ function readMonths(batch, months) {
       const code = merchant[i], before = lastMonth[code], gap = before < 0 ? 0 : ordinal - before;
       if (gap && !candidate[code]) {
         const pair = lastCents[code];
-        const isBill = gap === 12 ? steady(out, pair, YEARLY_SPREAD)
+        // Never stricter than billFrom(), which decides: this only spares the other merchants a list.
+        const isBill = gap === 12 ? steady(out, pair, BILL_SPREAD)
           : (gap === 1 || gap === 3) && gap === lastGap[code] && steadyRun(out, pair, earlierCents[code], BILL_SPREAD);
         if (isBill) { candidate[code] = 1; candidates++; }
       }

@@ -37,9 +37,9 @@ function monthAfter(year, month, offset) {
 }
 
 /**
- * A ledger to forecast by hand. Each month: RENT on the 1st (a regular charge) and two
+ * A ledger to forecast by hand. Each month: RENT on the 1st (a bill) and two
  * MERCADONA charges, one on the 10th and one on the last day, each half of that month's
- * `everyday` amount (two charges a month, so it is not a regular charge).
+ * `everyday` amount (two charges a month, so it is not a bill).
  */
 function handLedger(everyday, { start = [2026, 1], rent = () => 1000 } = {}) {
   const rows = [];
@@ -239,6 +239,27 @@ test('forecast: a one-off does not move the point, it widens the range above it'
   eq(shocked.months[0].point, quiet.months[0].point);
   ok(shocked.months[0].hi > quiet.months[0].hi + 100, `hi should rise: ${quiet.months[0].hi} → ${shocked.months[0].hi}`);
   close(shocked.months[0].lo, quiet.months[0].lo, 25);   // the months below the point were not touched
+});
+
+test('forecast: a miss older than the replay reaches no longer shapes the range', () => {
+  // Forty calm months. A 3,000 one-off 30 months before the last one is behind the 24 forecasts
+  // the range is built from and behind the six months each of them looked back on; the same
+  // one-off 10 months back is among them.
+  const everyday = Array.from({ length: 40 }, (_, k) => 400 + (k * 7) % 30);   // January 2023 to April 2026
+  const withOneOff = (monthsBack, later = []) => {
+    const [year, month] = monthAfter(2023, 1, 39 - monthsBack);
+    return forecastOf([...handLedger(everyday, { start: [2023, 1] }), { date: iso(year, month, 14), description: 'APPLE STORE', amount: -3000 }, ...later]);
+  };
+  const quiet = forecastOf(handLedger(everyday, { start: [2023, 1] }));
+  eq(FORECAST.REPLAY_MONTHS, 24);
+  eq(withOneOff(30).months, quiet.months, 'forgotten;');
+  const recent = withOneOff(10).months[0];
+  ok(recent.point === quiet.months[0].point && recent.hi > quiet.months[0].hi + 200, `remembered: ${quiet.months[0].hi} → ${recent.hi}`);
+  // The same for a month in progress: May 2026, cut on the 10th, the one-off on a 14th.
+  const may = [{ date: '2026-05-01', description: 'RENT LANDLORD', amount: -1000 }, { date: '2026-05-10', description: 'MERCADONA', amount: -200 }];
+  const quietMay = forecastOf([...handLedger(everyday, { start: [2023, 1] }), ...may]).currentMonth;
+  eq(withOneOff(30, may).currentMonth, quietMay, 'forgotten;');
+  ok(withOneOff(10, may).currentMonth.hi > quietMay.hi + 200, `remembered: ${quietMay.hi} → ${withOneOff(10, may).currentMonth.hi}`);
 });
 
 test('forecast: a lasting change is followed once most of the window has seen it', () => {
