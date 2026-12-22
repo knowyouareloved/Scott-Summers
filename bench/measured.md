@@ -8,6 +8,12 @@ so that a busy minute hits all of them. A figure is a median; the range after it
 and slowest run. Version 2 is commit `e670086`; "before" is version 3 as it was when the
 encrypted vault, the forecast and learning had all been added and nothing had been tuned.
 
+The tables above this section come from one sitting of the script and move with the machine.
+In three sittings on that day the first version's 1,000,000-row total was 11,881, 12,488 and
+12,438 ms and the engine's 2,689, 3,145 and 2,564 ms (the first sitting is the one in this
+file; three days earlier the same script printed 10,558 and 2,327 ms). To compare versions,
+use the figures below.
+
 ### The engine: version 2, version 3 before tuning, version 3 now
 
 100,000 rows (the input of the table above), 7 rounds; each round is a new process per version.
