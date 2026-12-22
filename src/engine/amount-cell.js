@@ -17,7 +17,7 @@
 // some exports mean minus five by it and some plus five.
 import {
   QUOTE, DOT, COMMA, MINUS, PLUS, SPACE, APOSTROPHE, OPEN_PAREN, CLOSE_PAREN, DIGIT_0,
-  OK, MISSING, BAD, isDigit, isSpace,
+  OK, MISSING, BAD, NBSP, isDigit, isSpace,
 } from './text.js';
 
 // Amount shape bits (Uint16 per cell): which separator came last, whether the cell is valid
@@ -67,6 +67,9 @@ const SIGNS_AND_SPACES = /[\s\u00a0\u202f+\-\u2010-\u2015\u2212\ufe63\uff0d]+/;
  */
 export function readAmountCell(cell, shape) {
   shape.digits = 0; shape.meta = 0;
+  // white space beyond the kinds isSpace() knows (a figure space, an ideographic one) only at the ends
+  const outer = cell.charCodeAt(0) >= NBSP || cell.charCodeAt(cell.length - 1) >= NBSP;
+  if (outer) cell = cell.trim();
   let i = 0, end = cell.length;
   while (i < end && (cell.charCodeAt(i) <= SPACE || isSpace(cell.charCodeAt(i)))) i++;
   while (end > i && (cell.charCodeAt(end - 1) <= SPACE || isSpace(cell.charCodeAt(end - 1)))) end--;

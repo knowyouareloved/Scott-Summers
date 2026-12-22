@@ -15,7 +15,7 @@
 // is anyone's guess, and neither is this row's date.
 import { daysInMonth, daysFromCivil } from './calendar.js';
 import { fold } from './columns.js';
-import { DOT, MINUS, SPACE, SLASH, DIGIT_0, OK, MISSING, BAD, isDigit, pad2 } from './text.js';
+import { DOT, MINUS, SPACE, SLASH, NBSP, DIGIT_0, OK, MISSING, BAD, isDigit, pad2 } from './text.js';
 
 export const MIN_YEAR = 1900, MAX_YEAR = 2199;
 // A year written with two digits is read as the latest year with that ending that is not
@@ -87,6 +87,13 @@ export function readDateCell(cell, shape) {
   while (start < end && cell.charCodeAt(start) <= SPACE) start++;
   while (end > start && cell.charCodeAt(end - 1) <= SPACE) end--;
   if (start === end) return MISSING;
+  // A no-break space, or any other white space beyond ASCII, at either end: exports made from
+  // a web page pad cells with them, and the amount and description cells are read without.
+  if (cell.charCodeAt(start) >= NBSP || cell.charCodeAt(end - 1) >= NBSP) {
+    cell = cell.slice(start, end).trim();
+    start = 0; end = cell.length;
+    if (end === 0) return MISSING;
+  }
   if (readNumericDate(cell, start, end, shape) === OK) return OK;
   return readNamedMonthDate(cell.slice(start, end), shape);
 }

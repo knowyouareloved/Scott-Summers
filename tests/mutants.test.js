@@ -209,6 +209,24 @@ test('two-digit years spread over more than a statement can hold: the receipt na
   eq(read(`${HEAD}11/01/24,a,-1\n24/06/24,b,-2\n24/09/23,c,-3`).format.notes.filter(note => /run from/.test(note)), [], 'two years apart is one statement;');
 });
 
+test('white space round a date or an amount is not part of it: no-break, figure and ideographic spaces included', () => {
+  // Found by the fuzz: a statement and its twin with padded cells were two ledgers, because
+  // "\u00a02026-01-05" was refused as a date while "\u00a0-5\u00a0" was read as an amount.
+  for (const space of [' ', '\t', '\u00a0', '\u202f', '\u2007', '\u3000', '\ufeff', ' \u00a0 ']) {
+    const name = JSON.stringify(space);
+    eq([date(`${space}2026-01-05`), date(`2026-01-05${space}`), date(`${space}2026-01-05${space}`)], Array(3).fill('2026-01-05'), `${name} round a date;`);
+    eq(date(`${space}5 Jan 2026${space}`), '2026-01-05', `${name} round a named month;`);
+    eq([amount(`${space}-5.00`), amount(`-5.00${space}`), amount(`${space}(5.00)${space}`)], Array(3).fill(-500), `${name} round an amount;`);
+  }
+  // a cell of nothing but such spaces is empty, not unreadable
+  const r = read(`${HEAD}\u00a0,A,-5\n2026-01-06,B,\u3000\n2026-01-07,C,-7`);
+  eq(refused(r), ['2:missing_date', '3:missing_amount']);
+  // white space is still not allowed inside a date, and other characters at its ends are not white space
+  for (const cell of ['2026\u00a0-01-05', '2026-01-\u00a005', '\u200b2026-01-05', '٠2026-01-05', '2026-01-05é'])
+    eq(date(cell), 'bad_date', `${JSON.stringify(cell)};`);
+  eq(amount('\u200b5.00'), 'bad_amount');
+});
+
 // ---------- rows and columns ----------
 
 test('a quoted cell that spans lines may be the last cell of its row', () => {
