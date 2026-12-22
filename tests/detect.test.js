@@ -616,6 +616,28 @@ test('on buildBatch output: parity holds after applyOverride, on a scaled ledger
   checkEngineParity(empty, 'empty');
 });
 
+test('a kept memo changes no answer: after each category change the kernels give what they give from nothing, and what v1 gives', () => {
+  for (const ledger of [sampleLedger(), scaledLedger({ rows: 8000, seed: 9 })]) {
+    const batch = buildBatch(ledger), memo = {};
+    const both = () => [kDetectRecurring(batch, undefined, memo), kDetectAnomalies(batch, undefined, memo)];
+    const fresh = () => [kDetectRecurring(batch), kDetectAnomalies(batch)];
+    eq(both(), fresh(), 'first use');
+    const merchants = [...new Set([...kDetectRecurring(batch).map(r => r.merchant), ...kDetectAnomalies(batch).map(a => a.merchant), ...batch.merchants.slice(0, 12)])];
+    merchants.forEach((merchant, k) => {
+      applyOverride(batch, merchant, CATEGORY_NAMES[1 + (k % (CATEGORY_NAMES.length - 1))]);
+      eq(both(), fresh(), `after correcting ${merchant}`);
+    });
+    checkEngineParity(batch, 'all corrected');     // v1 on the same rows
+    eq(both(), fresh());
+    for (const merchant of merchants) applyOverride(batch, merchant, null);
+    eq(both(), fresh(), 'corrections lifted');
+    // What comes back is the caller's to keep: changing it does not reach the memo.
+    const [recurring] = both();
+    if (recurring.length) { recurring[0].category = 'changed'; recurring[0].ids.length = 0; }
+    eq(both(), fresh(), 'after a caller wrote to an answer');
+  }
+});
+
 // ---- found by review ----
 test('completeMonths drops a trailing partial month so the mover insight compares like with like', () => {
   const rows = [];

@@ -92,9 +92,25 @@ export function medianOf(v, len) {
  * Recurring charges: same merchant, regular interval, stable amount. Same output as v1's
  * detectRecurring(toRows(batch), opts); each entry also carries `ids`, the row indices of
  * the charges behind it (ascending).
+ *
+ * Which charges recur is decided by merchants, days and amounts; a category only labels the
+ * result. `memo`, if given, is an object the caller keeps for as long as the batch's rows
+ * stand and the options are the same: the search is then done once, and a category change
+ * only reads the labels again.
  */
-export function kDetectRecurring(batch, { minOccurrences = 3, maxAmountCv = 0.2 } = {}) {
-  const { n, day, cents, merchant, cat, merchants } = batch;
+export function kDetectRecurring(batch, options, memo = {}) {
+  const { cat } = batch;
+  memo.recurring ??= findRecurring(batch, options);
+  // New objects and new `ids` every time: what is handed out never leads back into the memo.
+  return memo.recurring.map(({ last, merchant, ids, ...rest }) => (
+    { merchant, category: CATEGORY_NAMES[cat[last]], ...rest, ids: ids.slice() }
+  ));
+}
+
+/** The recurring charges without their category: kDetectRecurring's entries, each with `last`
+ *  (the row of its latest charge) where the category will be read from. Sorted by annual cost. */
+function findRecurring(batch, { minOccurrences = 3, maxAmountCv = 0.2 } = {}) {
+  const { n, day, cents, merchant, merchants } = batch;
   const g = groupExpenses(merchant, cents, n, merchants.length);
   const scratch = new Int32Array(g.longest);   // one merchant's days, then its gaps
   const results = [];
@@ -145,8 +161,8 @@ export function kDetectRecurring(batch, { minOccurrences = 3, maxAmountCv = 0.2 
     const lastDay = day[last];
     const current = -cents[last] / 100, initial = -cents[first] / 100;
     results.push({
+      last,
       merchant: merchants[m],
-      category: CATEGORY_NAMES[cat[last]],
       cadence: cadence.name,
       amount: current,
       annualCost: Math.round(current * cadence.perYear * 100) / 100,
@@ -196,10 +212,13 @@ function baselines(g, cents, minSamples) {
  * history when it has enough of it, otherwise the category's. Same output as v1's
  * detectAnomalies(toRows(batch), opts); each entry also carries the lineage rows() gives:
  * `id` (its row index) and the `file` and `line` the row was loaded from.
+ *
+ * A merchant's own baseline does not read a category. `memo` is as in kDetectRecurring: with
+ * it the merchants' baselines are worked out once and only the categories' again.
  */
-export function kDetectAnomalies(batch, { threshold = 3.5, minSamples = 5, minAmount = 20, minMultiple = 2.5 } = {}) {
+export function kDetectAnomalies(batch, { threshold = 3.5, minSamples = 5, minAmount = 20, minMultiple = 2.5 } = {}, memo = {}) {
   const { n, day, cents, desc, dict, merchant, cat, merchants, src, line, fileNames } = batch;
-  const byMerchant = baselines(groupExpenses(merchant, cents, n, merchants.length), cents, minSamples);
+  const byMerchant = memo.merchantBaselines ??= baselines(groupExpenses(merchant, cents, n, merchants.length), cents, minSamples);
   const byCat = baselines(groupExpenses(cat, cents, n, 256), cents, minSamples);
 
   const out = [];

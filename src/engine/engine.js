@@ -72,22 +72,32 @@ function insightsOf(batch, { summary, recurring, anomalies, monthly }, currency)
   return kBuildInsights(batch, given, { currency });
 }
 
-/** Every dashboard number, from the columns, and the forecast made from them. */
-function aggregate(batch, currency) {
+/**
+ * Every dashboard number, from the columns, and the forecast made from them.
+ *
+ * `memo` belongs to one batch's rows. What reads no category is kept in it: the headline sums,
+ * the daily totals, the monthly footers, the forecast (it reads merchants and amounts), which
+ * charges recur and each merchant's own baseline. A call with the same memo, after a category
+ * correction or a turn of the learning switch, computes only what a category can change.
+ */
+function aggregate(batch, currency, memo = {}) {
+  memo.summary ??= kSummarize(batch);
+  memo.daily ??= kDailySpend(batch);
+  memo.footers ??= buildFooters(batch);
+  memo.forecast ??= forecastSpend(batch);
   const results = {
-    summary: kSummarize(batch),
+    summary: memo.summary,
     monthly: kMonthlyByCategory(batch),
     byCategory: kByCategory(batch),
     topMerchants: kTopMerchants(batch),
-    daily: kDailySpend(batch),
-    recurring: kDetectRecurring(batch),
-    anomalies: kDetectAnomalies(batch),
+    daily: memo.daily,
+    recurring: kDetectRecurring(batch, undefined, memo),
+    anomalies: kDetectAnomalies(batch, undefined, memo),
     insights: null,
-    footers: buildFooters(batch),
+    footers: memo.footers,
     usedCategories: kUsedCategories(batch),
-    // Where spending is heading, with its own backtest. It reads merchants and amounts, never
-    // categories, so a category correction recomputes it to the same answer.
-    forecast: forecastSpend(batch),
+    // Where spending is heading, with its own backtest.
+    forecast: memo.forecast,
   };
   results.insights = insightsOf(batch, results, currency);
   return results;
@@ -190,6 +200,7 @@ const NO_REREAD = deepFreeze({ count: 0, changed: [] });
 export function createEngine(options) {
   const scanOptions = Number.isInteger(options?.currentYear) ? { currentYear: options.currentYear } : undefined;
   let ledger, batch, results, files, overrides = {};
+  let memo;                                           // see aggregate(): replaced with the batch's rows
   // One entry per import, in import order, parallel to `files` (the receipts):
   // { name, size, error } for a file that could not be read, otherwise { name, size, id }.
   let entries;
@@ -225,7 +236,8 @@ export function createEngine(options) {
     ledger = emptyLedger();
     batch = buildBatch(ledger, overrides);
     learned = null;
-    results = deepFreeze(aggregate(batch, currency));
+    memo = {};
+    results = deepFreeze(aggregate(batch, currency, memo));
     files = [];
     entries = [];
     contents = new Map();
@@ -398,7 +410,8 @@ export function createEngine(options) {
       const built = buildBatch(merged.ledger, overrides);
       return [built, learning && Object.keys(overrides).length ? categorise(built) : null];
     });
-    const [nextResults, aggregateMs] = timed(() => (nothingNew ? results : aggregate(nextBatch, currency)));
+    const nextMemo = nothingNew ? memo : {};
+    const [nextResults, aggregateMs] = timed(() => (nothingNew ? results : aggregate(nextBatch, currency, nextMemo)));
 
     const sum = (xs, f) => xs.reduce((a, x) => a + f(x), 0);
     const accepted = sum(good, e => resultOf(e).n);
@@ -413,7 +426,7 @@ export function createEngine(options) {
     ];
     if (parsed.reread.count) stages[0].reread = parsed.reread.count;
 
-    ledger = merged.ledger; batch = nextBatch; learned = nextLearned; results = deepFreeze(nextResults);
+    ledger = merged.ledger; batch = nextBatch; learned = nextLearned; memo = nextMemo; results = deepFreeze(nextResults);
     files = merged.files; entries = entries.concat(parsed.fresh); contents = parsed.known;
     const reread = deepFreeze(parsed.reread);
     last = { op: 'ingest', stages: deepFreeze(stages), reread, totalMs: round(now() - start) };
@@ -424,7 +437,7 @@ export function createEngine(options) {
   function recategorised(op, recategorise, distinct) {
     const start = now();
     const [, categoriseMs] = timed(recategorise);
-    const [nextResults, aggregateMs] = timed(() => aggregate(batch, currency));
+    const [nextResults, aggregateMs] = timed(() => aggregate(batch, currency, memo));
     results = deepFreeze(nextResults);
     last = {
       op,

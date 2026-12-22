@@ -192,6 +192,33 @@ test('an import that adds nothing costs no merge and no recomputing, and leaves 
   eq(everything(short), everything(long));
 });
 
+test('after any run of corrections the results are those of an engine that was told the same corrections before its first file', () => {
+  const files = [...generateDemoFiles(), ...threeFiles(5)];
+  const engine = createEngine();
+  const base = engine.ingest(files);
+  const steps = [
+    e => e.setOverride('netflix', 'Travel'),                 // a recurring charge changes its label
+    e => e.setOverride('glovo app order', 'Groceries'),      // an unusual charge moves to another category's baseline
+    e => e.setOverride('mercadona madrid', 'Dining'),
+    e => e.setLearning(false),
+    e => e.setOverride('netflix', null),
+    e => e.setCurrency('USD'),
+    e => e.setLearning(true),
+    e => e.setOverrides({ 'lidl supermercado': 'Shopping', 'rent alquiler calle': 'Other' }),
+    e => e.setOverrides({}),
+  ];
+  let last;
+  steps.forEach((step, k) => {
+    last = step(engine);
+    // the same switches and corrections, set before the files arrive: nothing kept from an earlier answer
+    const expected = createEngine();
+    for (const earlier of steps.slice(0, k + 1)) earlier(expected);
+    eq(last.results, expected.ingest(files).results, `step ${k + 1}`);
+    ok(Object.isFrozen(last.results.recurring) && Object.isFrozen(last.results.recurring[0].ids) && Object.isFrozen(last.results.forecast));
+  });
+  eq({ ...last.results, insights: null }, { ...base.results, insights: null }, 'and with every correction lifted, the first answer again');
+});
+
 test('three overlapping files: every row is accounted for once, results equal v1 (6 seeds)', () => {
   for (const seed of [1, 2, 3, 42, 77, 1234]) {
     const engine = createEngine();
