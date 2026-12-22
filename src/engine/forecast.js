@@ -1,11 +1,11 @@
 // Forecast: where this month's spending will end and what the next months will cost, each as
 // a range, with a replay of the same method over the ledger's own past as the evidence.
 //
-// The method, in two sentences. Spending is split into bills (a merchant that charged once
-// in each of three months in a row, for about the same amount) and everything else; a bill
-// is carried forward at its latest amount, and everything else at its median over the last
-// six complete months. The range is how far that same recipe missed when it was replayed on
-// this ledger's earlier months.
+// The method, in two sentences. Spending is split into bills (a merchant that charged three
+// times in a row a month or a quarter apart, or twice a year apart, for about the same
+// amount) and everything else; a bill is added in the months its schedule says, at its latest
+// amount, and everything else at its median over the last six complete months. The range is
+// how far that same recipe missed when it was replayed on this ledger's earlier months.
 //
 // One question is asked of every month: how much is still to come after day d?
 //
@@ -38,8 +38,10 @@ import { civilFromDay, daysInMonth, isoDay } from './calendar.js';
 /** The numbers the method is made of. Changing one changes the forecast; tests pin them. */
 export const FORECAST = Object.freeze({
   WINDOW: 6,              // complete months the medians are taken over
-  BILL_CHARGES: 3,        // charges in a row, each a month after the one before, make a bill…
+  BILL_CHARGES: 3,        // charges in a row, each a month or each a quarter after the one before, make a bill…
   BILL_SPREAD: 1.25,      // …if the largest is at most this multiple of the smallest
+  YEARLY_SPREAD: 1.1,     // a yearly bill is believed after two charges, so the two must agree more closely
+  BILL_LOOKBACK: 24,      // months back in which a bill's charges are looked for
   GRACE_DAYS: 3,          // a bill this many days late is no longer expected this month
   MIN_MONTHS: 4,          // complete months needed: three to learn from, one to check against
   MAX_LAG: 2,             // missing months tolerated between the last complete month and today
@@ -52,10 +54,11 @@ export const FORECAST = Object.freeze({
 });
 
 const {
-  WINDOW, BILL_CHARGES, BILL_SPREAD, GRACE_DAYS, MIN_MONTHS, MAX_LAG, REPLAY_MONTHS,
+  WINDOW, BILL_CHARGES, BILL_SPREAD, YEARLY_SPREAD, BILL_LOOKBACK, GRACE_DAYS, MIN_MONTHS, MAX_LAG, REPLAY_MONTHS,
   PRIOR_SCALE, PRIOR_WEIGHT, MAX_HORIZON, MIN_CHECKS, UNLIKELY,
 } = FORECAST;
 const MIN_ORIGIN = MIN_MONTHS - 2;   // index of the first month a replayed forecast is made after: three months behind it
+const CADENCE = { 1: 'monthly', 3: 'quarterly', 12: 'yearly' };
 
 // ---------- small numerics ----------
 
@@ -176,6 +179,7 @@ function completeMonths(months) {
   });
 }
 
+const steady = (a, b, spread) => a <= spread * b && b <= spread * a;
 const steadyRun = (a, b, c, spread) => Math.max(a, b, c) <= spread * Math.min(a, b, c);
 
 /**
@@ -201,10 +205,10 @@ function readMonths(batch, months) {
       upTo[day[i] - dayZero] += out;
       const code = merchant[i], before = lastMonth[code], gap = before < 0 ? 0 : ordinal - before;
       if (gap && !candidate[code]) {
-        if (gap === 1 && lastGap[code] === 1 && steadyRun(out, lastCents[code], earlierCents[code], BILL_SPREAD)) {
-          candidate[code] = 1;
-          candidates++;
-        }
+        const pair = lastCents[code];
+        const isBill = gap === 12 ? steady(out, pair, YEARLY_SPREAD)
+          : (gap === 1 || gap === 3) && gap === lastGap[code] && steadyRun(out, pair, earlierCents[code], BILL_SPREAD);
+        if (isBill) { candidate[code] = 1; candidates++; }
       }
       lastGap[code] = gap;
       earlierCents[code] = lastCents[code];
@@ -253,27 +257,43 @@ function lastRowDay(batch, month, cut) {
 // ---------- bills ----------
 
 /**
- * The bill a merchant's charges make as of the end of month `asOf`, or null: its last three
- * charges are each one month after the one before, the last of them in `asOf` itself, and
- * the largest is at most BILL_SPREAD times the smallest. Two charges a month apart are not a
- * bill: two trips to the same shop look exactly like that.
- * → { amount (the latest, cents), lastMonth, usualDay (the latest day of the month it came on) }
+ * The bill a merchant's charges make as of the end of month `asOf`, or null. Only its latest
+ * charges count, and only those of the last BILL_LOOKBACK months:
+ *   monthly, quarterly   the last three are each one month (each three months) after the one
+ *                        before, and the largest is at most BILL_SPREAD times the smallest
+ *   yearly               the last two are twelve months apart and within YEARLY_SPREAD, and
+ *                        the merchant did not charge in between or in the year before
+ * Two charges a month apart are not a bill: two trips to the same shop look exactly like that.
+ * → { period (months), amount (the latest, cents), lastMonth, usualDay (the latest day of the
+ *     month it came on), stopped: a month in which it was due has passed without it }
  */
 function billFrom(list, asOf) {
-  const n = countUpTo(list.month, asOf), first = n - BILL_CHARGES;
-  if (first < 0 || list.month[n - 1] !== asOf) return null;
+  const n = countUpTo(list.month, asOf);
+  if (n < 2) return null;
+  const lastMonth = list.month[n - 1], period = lastMonth - list.month[n - 2], oldest = asOf - BILL_LOOKBACK;
+  let first;
+  if (period === 12) {
+    first = n - 2;
+    if (first > 0 && list.month[first - 1] >= oldest && list.month[first] - list.month[first - 1] !== 12) return null;
+  } else if (period === 1 || period === 3) {
+    first = n - BILL_CHARGES;
+    for (let k = first; k < n - 2; k++) if (k < 0 || list.month[k + 1] - list.month[k] !== period) return null;
+  } else {
+    return null;
+  }
+  if (first < 0 || list.month[first] < oldest) return null;
   let least = Infinity, most = 0, usualDay = 0;
   for (let k = first; k < n; k++) {
-    if (k > first && list.month[k] - list.month[k - 1] !== 1) return null;
     least = Math.min(least, list.cents[k]);
     most = Math.max(most, list.cents[k]);
     usualDay = Math.max(usualDay, list.day[k]);
   }
-  return most > BILL_SPREAD * least ? null : { amount: list.cents[n - 1], lastMonth: asOf, usualDay };
+  if (most > (period === 12 ? YEARLY_SPREAD : BILL_SPREAD) * least) return null;
+  return { period, amount: list.cents[n - 1], lastMonth, usualDay, stopped: asOf >= lastMonth + period };
 }
 
-/** Whether a bill falls due in month `ordinal`: every month after its last charge. */
-const dueIn = (bill, ordinal) => ordinal > bill.lastMonth;
+/** Whether a bill falls due in month `ordinal`: a whole number of its periods after its last charge. */
+const dueIn = (bill, ordinal) => ordinal > bill.lastMonth && (ordinal - bill.lastMonth) % bill.period === 0;
 
 // ---------- the forecast of a ledger as it ended at some point ----------
 
@@ -286,20 +306,22 @@ function createForecaster(batch, history, charges) {
   const views = new Array(history.length);
 
   /**
-   * What is known at the end of history[i]: the bills, their charges in each month of the
-   * window (they are left out of "everything else"), the median of everything else, and a
-   * typical month (everything else + the bills), which is the unit misses are measured in.
+   * What is known at the end of history[i]: the bills and the bills that have stopped, the
+   * charges of both in each month of the window (they are left out of "everything else", so
+   * a bill that has gone does not linger in the medians), the median of everything else, and
+   * a typical month (everything else + the monthly bills), which is the unit misses are measured in.
    */
   function viewAt(i) {
     if (views[i]) return views[i];
     const asOf = history[i].ordinal, first = Math.max(0, i - WINDOW + 1);
-    const bills = [];
+    const bills = [], stopped = [];
     const taken = Array.from({ length: i - first + 1 }, () => ({ day: [], cents: [] }));
     for (const [code, list] of charges) {
       const bill = billFrom(list, asOf);
       if (!bill) continue;
       bill.code = code;
-      bills.push(bill);
+      if (bill.stopped && bill.lastMonth < history[first].ordinal) continue;   // gone from the window: nothing left to take out
+      (bill.stopped ? stopped : bills).push(bill);
       for (let k = countUpTo(list.month, asOf) - 1; k >= 0 && list.month[k] >= history[first].ordinal; k--) {
         const slot = indexOf.get(list.month[k]);
         if (slot === undefined) continue;
@@ -307,10 +329,10 @@ function createForecaster(batch, history, charges) {
         taken[slot - first].cents.push(list.cents[k]);
       }
     }
-    const view = views[i] = { i, asOf, first, bills, taken, everyday: 0, typical: 0 };
+    const view = views[i] = { i, asOf, first, bills, stopped, taken, everyday: 0, typical: 0 };
     view.everyday = everythingElseAfter(view, 0);
     view.typical = view.everyday;
-    for (const bill of bills) view.typical += bill.amount;
+    for (const bill of bills) if (bill.period === 1) view.typical += bill.amount;
     return view;
   }
 
@@ -516,9 +538,13 @@ const insufficient = (asOf, reason, completeMonths = 0) => ({
  *   basis: {                            what the points are made of (when ok); the page's trace reads it
  *     months: ['YYYY-MM'],              the complete months the medians were taken over
  *     everyday,                         the median of everything else in those months
- *     bills: [{ merchant, amount, usualDay, lastCharged: 'YYYY-MM', due: ['YYYY-MM'], state }],
- *                                       due: the forecast months it is added to; state in the current
- *                                       month: 'arrived', 'due' or 'missed' (null when there is none)
+ *     bills: [{ merchant, cadence, amount, usualDay, lastCharged: 'YYYY-MM', due: ['YYYY-MM'], state }],
+ *                                       cadence 'monthly' | 'quarterly' | 'yearly'; due: the forecast
+ *                                       months it is added to; state in the current month: 'arrived',
+ *                                       'due', 'missed', or null when it is not due in it (or there is none)
+ *     stopped: [{ merchant, cadence, amount, lastCharged }],
+ *                                       bills that did not come when they were due: in no forecast,
+ *                                       and left out of the medians
  *     currentMonth: null | { day },     the day of the month the ledger stops on
  *   },
  *   backtest: {
@@ -580,9 +606,10 @@ export function forecastSpend(batch, opts) {
 
   // Only the months the replay can reach are read. A replayed forecast is made up to
   // REPLAY_MONTHS before the newest month; its range rests on the forecasts of the
-  // REPLAY_MONTHS before that, each of which looks WINDOW months back. Ten years of rows
-  // cost what four and a half do.
-  const readFrom = history[Math.max(0, last - 2 * REPLAY_MONTHS - WINDOW + 1)].ordinal;
+  // REPLAY_MONTHS before that, each of which looks WINDOW months back for its medians and
+  // BILL_LOOKBACK months back for its bills. Ten years of rows cost what six do.
+  const oldestOrigin = history[Math.max(0, last - 2 * REPLAY_MONTHS)].ordinal;
+  const readFrom = Math.min(oldestOrigin - BILL_LOOKBACK, history[Math.max(0, last - 2 * REPLAY_MONTHS - WINDOW + 1)].ordinal);
   const target = inProgress ? months[months.length - 1] : null;
   const charges = readMonths(batch, months.filter(entry => entry.ordinal >= readFrom));
   const { forecastAt, viewAt, cutStation, indexOf } = createForecaster(batch, history, charges);
@@ -641,6 +668,7 @@ export function forecastSpend(batch, opts) {
   }
 
   const { view } = now;
+  const named = bill => ({ merchant: batch.merchants[bill.code], cadence: CADENCE[bill.period], amount: units(bill.amount) });
   const byAmount = (a, b) => b.amount - a.amount || (a.merchant < b.merchant ? -1 : 1);
   return {
     status: 'ok',
@@ -655,10 +683,11 @@ export function forecastSpend(batch, opts) {
       months: history.slice(view.first, last + 1).map(entry => entry.key),
       everyday: units(view.everyday),
       bills: view.bills.map(bill => ({
-        merchant: batch.merchants[bill.code], amount: units(bill.amount), usualDay: bill.usualDay, lastCharged: monthKey(bill.lastMonth),
+        ...named(bill), usualDay: bill.usualDay, lastCharged: monthKey(bill.lastMonth),
         due: now.months.filter(entry => dueIn(bill, entry.ordinal)).map(entry => monthKey(entry.ordinal)),
         state: now.current?.states.get(bill.code) ?? null,
       })).sort(byAmount),
+      stopped: view.stopped.map(bill => ({ ...named(bill), lastCharged: monthKey(bill.lastMonth) })).sort(byAmount),
       currentMonth: target ? { day: dayOfMonth } : null,
     },
     backtest: {

@@ -53,7 +53,7 @@ export function aheadTrace(forecast, k, fmt) {
   const month = forecast.months[k], { basis, backtest } = forecast;
   const lines = [];
   if (basis.bills.length) {
-    lines.push('regular charges, each at its latest amount', ...chargeLines(basis.bills, fmt), `  = ${fmt(month.bills)}`);
+    lines.push('regular charges, each at its latest amount', ...chargeLines(basis.bills.filter(c => c.due.includes(month.month)), fmt), `  = ${fmt(month.bills)}`);
     lines.push(`+ median of everything else in each of ${monthsList(basis.months)}`, `  = ${fmt(basis.everyday)}`);
   } else {
     lines.push(`median spending of ${monthsList(basis.months)}`, `  = ${fmt(basis.everyday)}`);

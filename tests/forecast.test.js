@@ -118,10 +118,10 @@ test('forecast: next months = bills at their latest amount + median of everythin
     'rent 1000 + median(300, 500, 400, 600, 200, 450) = 425;');
   eq(f.basis.months, ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06']);
   eq(f.basis.bills, [{
-    merchant: 'rent landlord', amount: 1000, usualDay: 1, lastCharged: '2026-06',
+    merchant: 'rent landlord', cadence: 'monthly', amount: 1000, usualDay: 1, lastCharged: '2026-06',
     due: ['2026-07', '2026-08', '2026-09'], state: null,
   }]);
-  eq([f.basis.everyday, f.basis.currentMonth], [425, null]);
+  eq([f.basis.everyday, f.basis.stopped, f.basis.currentMonth], [425, [], null]);
   eq([f.level, f.horizon], [0.8, 3]);
 });
 
@@ -482,6 +482,7 @@ test('forecast: Student-t quantiles match the printed tables', () => {
 
 const shown = ({ month, point, lo, hi }) => ({ month, point, lo, hi });
 const current = ({ month, spentSoFar, point, lo, hi }) => ({ month, spentSoFar, point, lo, hi });
+const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 
 test('backtest: every replayed month equals a forecast made on the ledger cut off there', () => {
   const rows = household(42, 13, { start: [2025, 4] });   // April 2025 to April 2026
@@ -534,12 +535,23 @@ function sparseLedger(months, { start = [2024, 1] } = {}) {
   }
   return rows;
 }
+/** Bills that come and go, for the replay to keep up with: a quarterly one, a yearly one, a gym that is cancelled. */
+function comingAndGoing(months, { start = [2024, 1] } = {}) {
+  const rows = [];
+  for (let k = 0; k < months; k++) {
+    const [year, month] = monthAfter(start[0], start[1], k);
+    if (k % 3 === 1) rows.push({ date: iso(year, month, 19), description: 'COMUNIDAD PROPIETARIOS', amount: -(150 + (k % 2)) });
+    if (k % 12 === 4) rows.push({ date: iso(year, month, 9), description: 'SEGUROS MAPFRE', amount: -(480 + k) });
+    if (k >= 5 && k < months - 9) rows.push({ date: iso(year, month, 11), description: 'BASIC-FIT GYM', amount: -29.99 });
+  }
+  return rows;
+}
 /** The date of the last row of `rows` in `month` ('YYYY-MM') on or before its day `day`. */
 const lastRowBy = (rows, month, day) => rows.filter(row => row.date.startsWith(month) && row.date <= `${month}-${pad(day)}`).at(-1)?.date;
 
 test('backtest: on a ledger without a row every day, "today" in a replayed month is the day of its last row', () => {
-  {
-    const all = sparseLedger(16);
+  for (const extras of [false, true]) {
+    const all = [...sparseLedger(16), ...(extras ? comingAndGoing(16) : [])].sort(byDate);
     const rows = until(all, '2025-04-12');                  // 15 complete months, and April in progress
     const f = forecastOf(rows);
     eq([f.status, f.currentMonth.month, f.backtest.currentMonth.folds.length], ['ok', '2025-04', 12], f.asOf);
@@ -569,7 +581,7 @@ test('backtest: on a ledger without a row every day, "today" in a replayed month
 test('backtest: on a ledger longer than the replay reaches, a replayed range still rests on the misses known then', () => {
   // Five years. The replay shows the last 24 months; the range of the oldest of them was
   // built, at the time, from the 24 forecasts before it, so those are made again as well.
-  const rows = household(77, 60, { start: [2021, 1] });
+  const rows = [...household(77, 60, { start: [2021, 1] }), ...comingAndGoing(60, { start: [2021, 1] })].sort(byDate);
   const f = forecastOf(rows);
   const lead1 = f.backtest.folds.filter(fold => fold.lead === 1);
   eq([f.backtest.completeMonths, lead1.length, lead1[0].madeAfter], [60, FORECAST.REPLAY_MONTHS, '2023-12']);
@@ -629,6 +641,64 @@ test('backtest: the verdict says when the ranges have not held, and nothing whil
   // A steady household holds.
   eq(forecastOf(household(42, 20)).backtest.verdict.holds, true);
 });
+
+// ---------- bills on a schedule ----------
+
+test('bills: a quarterly bill is added in the months it falls due, and left out of the others and of the medians', () => {
+  const rows = handLedger([...SIX, 300, 500, 400]);                    // January to September 2026
+  for (const month of [1, 4, 7]) rows.push({ date: iso(2026, month, 14), description: 'COMUNIDAD PROPIETARIOS', amount: -(88 + month) });
+  const f = forecastOf(rows);
+  eq(f.basis.bills.map(b => [b.merchant, b.cadence, b.amount, b.lastCharged, b.due]), [
+    ['rent landlord', 'monthly', 1000, '2026-09', ['2026-10', '2026-11', '2026-12']],
+    ['comunidad propietarios', 'quarterly', 95, '2026-07', ['2026-10']],
+  ]);
+  eq(f.months.map(m => [m.month, m.bills, m.everyday, m.point]), [['2026-10', 1095, 425, 1520], ['2026-11', 1000, 425, 1425], ['2026-12', 1000, 425, 1425]],
+    'the quarter is due in October at its latest amount; April to September hold 600, 200, 450, 300, 500, 400 besides the bills;');
+  // Two quarterly charges are not enough, and neither are three that are not a quarter apart.
+  eq(forecastOf(rows.filter(row => row.date !== '2026-01-14')).basis.bills.length, 1);
+  const uneven = rows.map(row => (row.date === '2026-04-14' ? { ...row, date: '2026-05-14' } : row));
+  eq(forecastOf(uneven).basis.bills.length, 1);
+
+  // In the month it is due, before and after it has come.
+  const october = [...rows, { date: '2026-10-01', description: 'RENT LANDLORD', amount: -1000 }, { date: '2026-10-10', description: 'MERCADONA', amount: -100 }];
+  const before = forecastOf(october);
+  eq([before.currentMonth.billsDue, before.basis.bills[1].state], [95, 'due'], 'usually by the 14th, and today is the 10th');
+  const after = forecastOf([...october, { date: '2026-10-12', description: 'COMUNIDAD PROPIETARIOS', amount: -95 }]);
+  eq([after.currentMonth.billsDue, after.basis.bills[1].state, after.currentMonth.spentSoFar], [0, 'arrived', 1195]);
+});
+
+test('bills: a yearly bill is believed after two charges a year apart that agree closely', () => {
+  const yearly = (first, second, extra = []) => {
+    const rows = handLedger(new Array(25).fill(400), { start: [2024, 1] });   // January 2024 to January 2026
+    rows.push({ date: '2024-02-09', description: 'SEGUROS MAPFRE ANUAL', amount: -first }, { date: '2025-02-11', description: 'SEGUROS MAPFRE ANUAL', amount: -second }, ...extra);
+    return forecastOf(rows);
+  };
+  const f = yearly(600, 640);
+  eq(f.basis.bills.map(b => [b.merchant, b.cadence, b.amount, b.usualDay, b.due]), [
+    ['rent landlord', 'monthly', 1000, 1, ['2026-02', '2026-03', '2026-04']], ['seguros mapfre anual', 'yearly', 640, 11, ['2026-02']]]);
+  eq(f.months.map(m => m.point), [2040, 1400, 1400], 'February 2026: rent 1000 + insurance 640 + 400');
+  // 700 after 600 is more than 10% apart: with only two charges to go by, not believed.
+  eq(yearly(600, 700).months.map(m => m.point), [1400, 1400, 1400]);
+  // The same merchant also charged in between: not a yearly bill.
+  eq(yearly(600, 640, [{ date: '2024-08-20', description: 'SEGUROS MAPFRE ANUAL', amount: -75 }]).months[0].point, 1400);
+});
+
+test('bills: a bill that has stopped is in no forecast and no longer in the medians', () => {
+  // A gym at 20 a month from January to June, cancelled; the ledger runs to September.
+  const rows = handLedger(new Array(9).fill(400));
+  for (let month = 1; month <= 6; month++) rows.push({ date: iso(2026, month, 15), description: 'BASIC-FIT GYM', amount: -20 });
+  const f = forecastOf(rows);
+  eq(f.basis.bills.map(b => b.merchant), ['rent landlord']);
+  eq(f.basis.stopped, [{ merchant: 'basic fit gym', cadence: 'monthly', amount: 20, lastCharged: '2026-06' }]);
+  eq(f.months.map(m => [m.bills, m.everyday]), new Array(3).fill([1000, 400]),
+    'April to June held 420 with the gym: counted as everything else the median would be 410;');
+  // In July it was late (not counted that month, still expected in August); by the end of July it had stopped.
+  const july = forecastOf([...until(rows, '2026-07-20'), { date: '2026-07-20', description: 'PAYROLL ACME', amount: 2000 }]);
+  eq([july.asOf, july.basis.bills.find(b => b.merchant === 'basic fit gym').state, july.basis.stopped, july.months[0].bills], ['2026-07-20', 'missed', [], 1020]);
+  eq(july.currentMonth.billsDue, 0);
+  eq(forecastOf(until(rows, '2026-07-31')).basis.stopped.length, 1);
+});
+
 
 // ---------- 4. out of sample ----------
 
