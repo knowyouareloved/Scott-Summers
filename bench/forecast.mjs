@@ -5,12 +5,13 @@
 // against the months that were held back. Nothing is scored on months the forecast saw.
 //   1. point accuracy, months ahead: the shipped method against the simple rules it was
 //      chosen over, all given the same complete months;
-//   2. point accuracy, month in progress: with and without the regular-charge split;
+//   2. point accuracy, month in progress: with and without the bills still due;
 //   3. how often the range holds, by level, by kind of household and by length of history.
 //
 // The simulator is deliberately not the one in tests/forecast.test.js: the method's two
 // constants (FORECAST.PRIOR_SCALE and PRIOR_WEIGHT) were chosen on this one, and the tests
-// hold them to account on another and on src/sample.js.
+// hold them to account on another and on src/sample.js. Its yearly and quarterly bills come
+// on a fixed day at a fixed price, which is the easy case for the rule that schedules them.
 //
 //   node bench/forecast.mjs --households=1800 --seed=11
 import { buildBatch } from '../src/engine/batch.js';
@@ -144,7 +145,7 @@ const RULES = [
   ['median of the last 6 months', totals => median(totals.slice(-6))],
 ];
 
-/** "Spent so far + the median of what the last six months spent after the same day": no regular-charge split. */
+/** "Spent so far + the median of what the last six months spent after the same day": no bills taken out. */
 function plainMonthInProgress(history, asOf) {
   const cut = asOf.slice(8), current = asOf.slice(0, 7);
   const rest = new Map();
@@ -205,7 +206,7 @@ console.log(`### 1. The next three months (${shipped.all.n} forecasts): total er
 const line = (name, score, mark = '') => [`${mark}${name}${mark}`, ...[score.all.total, score.all.typical, score.everyday.total, score.hard.total].map(v => `${mark}${v}${mark}`)];
 console.log(`${table(['rule', 'all households', '(median error)', 'the six everyday kinds', 'big shift, strong trend, strong season'], [
   ...RULES.map(([name], r) => line(name, rules[r])),
-  line('shipped: regular charges + median of the rest, 6 months', shipped, '**'),
+  line('shipped: bills on their schedule + median of everything else, 6 months', shipped, '**'),
 ])}\n`);
 
 // 2. the month in progress, by how far into the month the ledger stops
@@ -219,7 +220,7 @@ cases.forEach((c, k) => {
   plain[b].add(plainMonthInProgress(c.history, c.asOf), c.truth.current);
 });
 console.log('### 2. The month in progress: total error ÷ total spending\n');
-console.log(`${table(['the ledger stops on', 'forecasts', 'spent so far + median rest of the month', '**shipped: + regular charges still due**'],
+console.log(`${table(['the ledger stops on', 'forecasts', 'spent so far + median rest of the month', '**shipped: + bills still due**'],
   BUCKETS.map(([name], b) => [name, withSplit[b].n, plain[b].total, `**${withSplit[b].total}**`]))}\n`);
 
 // 3. how often the range holds
