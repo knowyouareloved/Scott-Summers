@@ -4,7 +4,7 @@
 // genuinely identical rows survive, and every row of every file is accounted for.
 import { test, eq, ok } from './harness.js';
 import { parseFile } from '../src/engine/ingest.js';
-import { emptyLedger, mergeFile, ledgerFromTransactions } from '../src/engine/ledger.js';
+import { emptyLedger, mergeFile, repeatFile, ledgerFromTransactions } from '../src/engine/ledger.js';
 import { loadTransactions } from '../src/csv.js';
 import { generateSampleCSV } from '../src/sample.js';
 
@@ -74,6 +74,25 @@ test('invariant: merge(A, A) is merge(A): a second import of the same file adds 
     const again = twice.receipts[1];
     eq([again.loaded, again.duplicates], [0, file.n], `seed ${seed} second receipt;`);
     ok(balances(again), 'receipt identity');
+  }
+});
+
+test('repeatFile is mergeFile for a file the ledger already holds: the same ledger and the same receipt, without the merge', () => {
+  const whole = l => ({ ...content(l), src: [...l.src], line: [...l.line], files: l.files, quarantine: l.quarantine, keys: [...l.quarantineKeys] });
+  for (let seed = 1; seed <= 12; seed++) {
+    const body = bodyOf(generateSampleCSV({ seed }));
+    const dirty = [...body.slice(0, 80), '2026-02-31,X,-1', 'nonsense,Y,-2', ...body.slice(40, 120), body[5], body[5]];
+    const a = parseFile('a.csv', [HEADER, ...dirty].join('\n')), b = slice(body, 100, 300, 'b.csv');
+    // a again right after itself, and again after another file was merged on top of it
+    for (const before of [[a], [a, b], [b, a, b]]) {
+      const { ledger } = mergeAll(before);
+      const slow = mergeFile(ledger, a), fast = repeatFile(ledger, a);
+      eq(fast.receipt, slow.receipt, `seed ${seed}, after ${before.length} files: receipt`);
+      eq(whole(fast.ledger), whole(slow.ledger), `seed ${seed}, after ${before.length} files: ledger`);
+      ok(fast.ledger.day === ledger.day && fast.ledger.dict === ledger.dict, 'the columns are shared');
+      eq([fast.receipt.loaded, fast.receipt.duplicates, fast.receipt.quarantined], [0, a.n, 2]);
+      eq(ledger.files.length, before.length, 'the ledger it was given is not changed');
+    }
   }
 });
 

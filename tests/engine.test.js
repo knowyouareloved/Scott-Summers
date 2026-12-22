@@ -141,6 +141,57 @@ test('stages: four in order, row counts chain, timings are real numbers', () => 
   eq(again.stages[2].rowsIn, again.ledger.rows);
 });
 
+test('an import that adds nothing costs no merge and no recomputing, and leaves exactly what the long way leaves', () => {
+  const [jan, feb, mar] = threeFiles(11);
+  const inside = { name: 'inside.csv', text: slice(sample(11), 130, 190) };     // a different file, wholly inside the ledger
+  const overrides = { mercadona: 'Dining', netflix: 'Travel' };
+  // The stages describe one call, and the two ways make different calls: left out, with the time.
+  const without = ({ run, results }) => ({ run: { ...run, stages: null, totalMs: 0 }, results });
+  const everything = engine => ({
+    rows: engine.rows({}, { limit: 1e6, order: 'asc' }), quarantine: engine.quarantine(0, 1e6),
+    why: [0, 1, 2].map(id => engine.explain(id)),
+  });
+  // The long way: one call, where a file met for the second time is merged like any other.
+  const sequence = [jan, DIRTY, feb, mar, jan, inside, DIRTY, UNMAPPABLE, mar];
+  const long = createEngine();
+  long.setOverrides(overrides);
+  const expected = long.ingest(sequence);
+
+  // The short way: the ledger first, then the same files again in later calls.
+  const short = createEngine();
+  short.setOverrides(overrides);
+  const first = short.ingest([jan, DIRTY, feb, mar]);
+  const repeated = short.ingest([jan]);
+  ok(repeated.results === first.results, 'the same results object: nothing was computed again');
+  eq(repeated.run.files.at(-1), { ...first.run.files[0], file: 4, loaded: 0, duplicates: first.run.files[0].rowsRead - first.run.files[0].quarantined });
+  eq(repeated.run.stages.map(s => [s.id, s.rowsIn, s.rowsOut]), [
+    ['parse', repeated.run.files.at(-1).rowsRead, repeated.run.files.at(-1).rowsRead], ['dedupe', repeated.run.files.at(-1).rowsRead, 0],
+    ['categorise', first.run.ledger.rows, first.run.ledger.rows], ['aggregate', first.run.ledger.rows, first.results.footers.length],
+  ]);
+  const contained = short.ingest([inside]);
+  ok(contained.results === first.results, 'an export that lies inside the ledger computes nothing either');
+  const last = short.ingest([DIRTY, UNMAPPABLE, mar]);
+  ok(last.results === first.results);
+  eq(without(last), without(expected), 'run and results');
+  eq(everything(short), everything(long), 'rows with their lineage, quarantine, explanations');
+
+  // The engine goes on as if nothing had been skipped: a correction, the switch, a new file.
+  for (const engine of [short, long]) {
+    engine.setOverride('lidl', 'Shopping');
+    engine.setLearning(false);
+    engine.setLearning(true);
+  }
+  const more = { name: 'more.csv', text: `${HEADER}\n2031-01-05,"CAFE NUEVO",-4.50\n2031-01-06,"MERCADONA MADRID",-10.00` };
+  eq(without(short.ingest([more, jan])), without(long.ingest([more, jan])), 'after a new file');
+  eq(everything(short), everything(long));
+  // A file that reads differently now is not "the same file again": it goes the long way.
+  const undecided = { name: 'undecided.csv', text: `${HEADER}\n01/02/2026,"TALLER",-30.00` };
+  const decider = { name: 'decider.csv', text: `${HEADER}\n01/25/2026,"TALLER",-31.00` };
+  for (const engine of [short, long]) engine.ingest([undecided]);
+  eq(without(short.ingest([decider, undecided])), without(long.ingest([decider, undecided])), 'a re-read file imported again');
+  eq(everything(short), everything(long));
+});
+
 test('three overlapping files: every row is accounted for once, results equal v1 (6 seeds)', () => {
   for (const seed of [1, 2, 3, 42, 77, 1234]) {
     const engine = createEngine();

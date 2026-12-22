@@ -41,7 +41,7 @@
 // is shown under the default (day/month/year, "1,234" = 1234, amounts as written) with a
 // note on its receipt, and its numbers change if a later file proves the other reading.
 import { scanFile } from './ingest.js';
-import { emptyLedger, mergeFile, textHash } from './ledger.js';
+import { emptyLedger, mergeFile, repeatFile, textHash } from './ledger.js';
 import {
   buildBatch, applyOverride, applyOverrides, cleanOverrides, overrideTarget, columnBytes, countLearned, toRows,
 } from './batch.js';
@@ -367,7 +367,11 @@ export function createEngine(options) {
       const receipts = [];
       for (const e of rebuilt ? entries.concat(parsed.fresh) : parsed.fresh) {
         if (e.error) { receipts.push(deepFreeze(failedReceipt(e.name, e.size, e.error.message))); continue; }
-        const { ledger: after, receipt } = mergeFile(next, resultOf(e), e.id);
+        // A content that an earlier call merged, and that still reads as it did then, can only
+        // add a receipt: the same file chosen again costs no merge.
+        const { ledger: after, receipt } = !rebuilt && contents.has(e.id)
+          ? repeatFile(next, resultOf(e))
+          : mergeFile(next, resultOf(e), e.id);
         next = after;
         receipts.push(deepFreeze(receipt));
       }
@@ -379,11 +383,22 @@ export function createEngine(options) {
       return { ledger: next, files: earlier.concat(receipts), receipts };
     });
 
+    // An import that loaded no row and brought no new description (a file imported again, an
+    // export that lies inside the ledger) leaves every row, code and category where it was:
+    // the batch and every result stand, and only the file names behind the lineage grow.
+    const nothingNew = parsed.reread.count === 0 && merged.ledger.n === ledger.n
+      && merged.ledger.dict.length === ledger.dict.length && merged.receipts.every(r => !(r.loaded > 0));
+    if (nothingNew && merged.ledger.day !== ledger.day) {
+      // The merge made equal columns; keep the ones the batch already reads.
+      const { files: nextFiles, quarantine, quarantineKeys } = merged.ledger;
+      merged.ledger = { ...ledger, files: nextFiles, quarantine, quarantineKeys };
+    }
     const [[nextBatch, nextLearned], categoriseMs] = timed(() => {
+      if (nothingNew) return [{ ...batch, fileNames: merged.ledger.files.map(f => f.name) }, learned];
       const built = buildBatch(merged.ledger, overrides);
       return [built, learning && Object.keys(overrides).length ? categorise(built) : null];
     });
-    const [nextResults, aggregateMs] = timed(() => aggregate(nextBatch, currency));
+    const [nextResults, aggregateMs] = timed(() => (nothingNew ? results : aggregate(nextBatch, currency)));
 
     const sum = (xs, f) => xs.reduce((a, x) => a + f(x), 0);
     const accepted = sum(good, e => resultOf(e).n);

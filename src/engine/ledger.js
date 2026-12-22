@@ -178,6 +178,21 @@ export function mergeFile(ledger, file, identity = file.name) {
   return { ledger: merged, receipt };
 }
 
+/**
+ * What mergeFile returns for a file the ledger has merged before, under the same identity and
+ * read the same way, without doing the merge: every row is a duplicate (the ledger holds at
+ * least as many copies of each as the file does), every rejected row is listed already, and
+ * the only thing that grows is the list of receipts. The columns are shared, not copied.
+ */
+export function repeatFile(ledger, file) {
+  const receipt = {
+    file: ledger.files.length, name: file.name, size: file.bytes,
+    rowsRead: file.rowsRead, loaded: 0, duplicates: file.n, quarantined: file.quarantined.length,
+    format: file.format,
+  };
+  return { ledger: { ...ledger, files: [...ledger.files, receipt] }, receipt };
+}
+
 /** v1 row objects ({ date: 'YYYY-MM-DD', description, amount }) → a ledger with one synthetic
  *  file. For tests and benchmarks; "line" is the row's position as if under a header row. */
 export function ledgerFromTransactions(txs, name = 'transactions') {
