@@ -6,6 +6,8 @@ import { test, eq, ok, throws } from './harness.js';
 import { parseFile, scanFile, createFileParser } from '../src/engine/ingest.js';
 import { mapColumns } from '../src/engine/columns.js';
 import { createEngine } from '../src/engine/engine.js';
+import { textHash } from '../src/engine/ledger.js';
+import { generateDemoFiles } from '../src/demo.js';
 
 const iso = day => new Date(day * 86_400_000).toISOString().slice(0, 10);
 const HEAD = 'Date,Description,Amount\n';
@@ -338,6 +340,65 @@ test('text pushed after the end of a file is refused in words, and the result th
   throws(() => parser.push('2026-01-06,B,-6\n'), /^t\.csv: push\(\) after the end of the file\.$/);
   parser.push('');                                           // nothing is nothing, before or after
   eq([result.n, parser.finish().n, parser.finish().bytes], [1, 1, result.bytes]);
+});
+
+test('rows a status column marks as cancelled are set aside in Spanish and German too', () => {
+  const r = read('Date,Description,Amount,Status\n2026-01-05,A,-5,anulada\n2026-01-06,B,-6,storniert\n2026-01-07,C,-7,abgelehnt\n2026-01-08,D,-8,ok');
+  eq(rows(r), [['2026-01-08', 'D', -800]]);
+  eq(r.quarantined.map(q => [q.reason, q.detail]), ['anulada', 'storniert', 'abgelehnt'].map(word => ['not_completed', `the row is marked "${word}" under "Status"`]));
+});
+
+test('the delimiter of a header: a pipe wherever it stands when there is no comma, and never because a name holds one', () => {
+  eq(rows(read('X|Date|Description|Amount\n1|2026-01-05|A|-5')), [['2026-01-05', 'A', -500]], 'the first pipe is the second character;');
+  eq(read('Date;Description|Memo;Amount\n2026-01-05;A|B;-5').dict, ['A|B'], 'semicolons, with a pipe in a name;');
+  eq(read('Date\tDescription|Memo\tAmount\n2026-01-05\tA|B\t-5').dict, ['A|B']);
+});
+
+test('a header whose quote never closes is still one row of names, and the refusal lists them', () => {
+  throws(() => read('Date,"Descr,Amount\n2026-01-05,A,-5'), /Could not find an amount column.*The headers in t\.csv are: "Date", "Descr,Amount"\.$/);
+});
+
+test('a money word counts at the start of a header name, not anywhere inside one', () => {
+  eq(mapColumns(['Date', 'Description', 'Amount2026']).amount, 2);
+  throws(() => mapColumns(['Date', 'Description', 'Preamount']), /Could not find an amount column/);
+  throws(() => mapColumns(['Date', 'Description', 'Subimporte']), /Could not find an amount column/);
+});
+
+test('debit and credit cells that are both zero are a zero amount; a day or a month of zero is an impossible date', () => {
+  const zero = read('Date,Description,Debit,Credit\n2026-01-05,A,0,0\n2026-01-06,B,5,');
+  eq([rows(zero), refused(zero)], [[['2026-01-06', 'B', -500]], ['2:zero_amount']]);
+  const dates = read(`${HEAD}00/01/26,A,-5\n05/00/26,B,-5\n25/01/26,C,-1`);
+  eq(dates.quarantined.map(q => [q.reason, q.detail]),
+    [['impossible_date', '2026-01 has 31 days, not 0'], ['impossible_date', 'there is no month 0 (dates in this file are day/month/year)']]);
+});
+
+test('the checksum is a fixed function of the content: the demo ledger\'s and three text hashes are written down', () => {
+  // A weaker mix would still be consistent with itself; only a known answer shows that it changed.
+  const { state } = engineWith(...generateDemoFiles().map(file => [file.name, file.text]));
+  eq(state.run.ledger.checksum, 'e9f65cda973fc88d');
+  eq([textHash(''), textHash('a'), textHash('LIDL MADRID')], [[2166136261, -1756908916], [-468965076, 1161782563], [343367475, 313131696]]);
+  const { state: small } = engineWith(['a.csv', `${HEAD}2026-01-05,A,-5\n2026-01-06,B,7`]);
+  const { state: other } = engineWith(['a.csv', `${HEAD}2026-01-06,A,-5\n2026-01-05,B,7`]);
+  ok(small.run.ledger.checksum !== other.run.ledger.checksum && /^[0-9a-f]{16}$/.test(small.run.ledger.checksum));
+});
+
+test('a forecast that is refused is empty all the way down', () => {
+  const { state } = engineWith(['a.csv', `${HEAD}2026-01-05,A,-5`]);
+  const { forecast } = state.results;
+  eq([forecast.status, forecast.months, forecast.currentMonth, forecast.backtest.monthsAhead, forecast.backtest.folds, forecast.backtest.currentMonth],
+    ['insufficient', [], null, [], [], null]);
+  eq(forecast.backtest.verdict, { about: null, n: 0, inside: 0, meanMiss: null, holds: null });
+});
+
+test('learning counts only what it changed: a merchant the word list files the same way is not "learned"', () => {
+  const engine = createEngine({ currentYear: 2026 });
+  engine.ingest([{ name: 'a.csv', text: `${HEAD}2026-01-05,MERCADONA MADRID,-5\n2026-01-06,MERCADONA VALENCIA,-6\n2026-01-07,ZAPFEL MADRID,-7\n2026-01-08,ZAPFEL LEEDS,-7` }]);
+  // the other branch is Groceries by the word list already: nothing was learned
+  eq(engine.setOverride('mercadona madrid', 'Groceries').run.learning, { on: true, corrections: 1, merchants: 0, rows: 0 });
+  eq(engine.setOverride('zapfel madrid', 'Other').run.learning, { on: true, corrections: 2, merchants: 0, rows: 0 });
+  eq(engine.setOverride('zapfel madrid', 'Dining').run.learning, { on: true, corrections: 2, merchants: 1, rows: 1 });
+  eq(engine.rows({ search: 'ZAPFEL LEEDS' }).rows.map(row => [row.category, row.learned]), [['Dining', true]]);
+  eq(engine.rows({ search: 'MERCADONA VALENCIA' }).rows.map(row => [row.category, row.learned]), [['Groceries', undefined]]);
 });
 
 test('scanFile: what a file proves and what it leaves open can be read without resolving it', () => {
