@@ -173,6 +173,8 @@ function ledgerFacts(ledger, fmtCount) {
 /**
  * run → everything the strip prints: the labels, counts and flags, so the wording and the
  * balance check are testable without a DOM. `mode` is 'worker' or 'in-process'.
+ * @param {import('../engine/types.js').Run} run
+ * @param {{ fmtCount?: (n: number) => string, mode?: string }} [options]
  */
 export function stripModel(run, { fmtCount = defaultCount, mode } = {}) {
   const files = run.files.map(file => fileModel(file, fmtCount));
@@ -412,6 +414,8 @@ function ledgerBlock(m) {
  *   fmtCount          integer → display string (default: toLocaleString)
  *   mode              'worker' | 'in-process', printed after "on this device"
  *   onShowQuarantine  called when the user asks for the quarantined rows beyond the sample
+ * @param {import('../engine/types.js').Run} run
+ * @param {{ fmtCount?: (n: number) => string, mode?: string, onShowQuarantine?: () => void }} [options]
  */
 export function renderStrip(run, { fmtCount = defaultCount, mode, onShowQuarantine } = {}) {
   const m = stripModel(run, { fmtCount, mode });

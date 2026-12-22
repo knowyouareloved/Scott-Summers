@@ -565,7 +565,7 @@ function renderLegend(categories) {
 function highlight(category) {
   document.querySelectorAll('.chart').forEach(svg => {
     svg.classList.toggle('dim', !!category);
-    svg.querySelectorAll('[data-cat]').forEach(n => n.classList.toggle('hl', n.dataset.cat === category));
+    svg.querySelectorAll('[data-cat]').forEach(n => n.classList.toggle('hl', /** @type {HTMLElement | SVGElement} */ (n).dataset.cat === category));
   });
 }
 
@@ -749,7 +749,7 @@ async function showLearned(id, opener) {
     onChoose(category) {
       closeTrace();
       // The button that opened the sheet goes when the row is drawn again; its select stays.
-      document.querySelector(`#txTable select[data-id="${id}"]`)?.focus();
+      /** @type {HTMLSelectElement | null} */ (document.querySelector(`#txTable select[data-id="${id}"]`))?.focus();
       changeCategory(why.row.merchant, category);
     },
   });
@@ -770,7 +770,7 @@ function drawTransactions() {
   const table = $('#txTable');
   const more = $('#moreBtn');
   // Redrawing replaces the select the user just changed; put the keyboard focus back on its row.
-  const focusedId = document.activeElement?.closest?.('#txTable [data-id]')?.dataset.id;
+  const focusedId = /** @type {HTMLElement | null} */ (document.activeElement?.closest?.('#txTable [data-id]'))?.dataset.id;
   const moreHadFocus = document.activeElement === more;
   const rowsBefore = table.querySelectorAll('select').length;
   table.replaceChildren(header('Date', 'Description', 'Category', '#Amount'));

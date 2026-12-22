@@ -26,6 +26,7 @@ const formatters = new Map();
 function formatter(code, digits) {
   const key = `${code}/${digits}`;
   if (!formatters.has(key)) {
+    /** @type {Intl.NumberFormatOptions} */
     const options = { style: 'currency', currency: code, minimumFractionDigits: digits, maximumFractionDigits: digits };
     formatters.set(key, new Intl.NumberFormat(undefined, options));
   }
@@ -39,6 +40,10 @@ function formatter(code, digits) {
  *              so the cents of the file are still there, and one column never mixes ¥2 and ¥12.47.
  *   'rounded'  an average or an estimate: no cents from 1,000 up.
  *   'whole'    axis ticks.
+ * @param {number} amount
+ * @param {'exact' | 'rounded' | 'whole' | string} [style]
+ * @param {string} [code]
+ * @returns {string}
  */
 export function formatMoney(amount, style = 'exact', code = currency) {
   const value = Number(amount) + 0;   // -0 would print as "-€0.00"

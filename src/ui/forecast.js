@@ -34,7 +34,13 @@ export function axisTop(value) {
 
 const monthsList = months => (months.length > 2 ? `${months[0]} to ${months.at(-1)}` : months.join(' and '));
 
-/** Bills, one per line, for a trace's "computed as". */
+/**
+ * Bills, one per line, for a trace's "computed as".
+ * @template {{ merchant: string, amount: number }} Charge
+ * @param {Charge[]} charges
+ * @param {(amount: number, style?: string) => string} fmt
+ * @param {(charge: Charge) => string} [detail]
+ */
 function chargeLines(charges, fmt, detail = () => '') {
   const lines = charges.slice(0, LISTED_CHARGES).map(c => `    ${merchantName(c.merchant)}: ${fmt(c.amount)}${detail(c)}`);
   if (charges.length > LISTED_CHARGES) lines.push(`    and ${charges.length - LISTED_CHARGES} more`);
@@ -53,7 +59,12 @@ function heldText(summary, level, cut = '') {
   return `The band is the ${share} one: replayed on ${summary.n} earlier ${plural(summary.n, 'month')}${cut}, the total landed inside it ${summary.inside} ${plural(summary.inside, 'time')}.`;
 }
 
-/** A month that has not started: the bills due in it + the median of everything else. */
+/**
+ * A month that has not started: the bills due in it + the median of everything else.
+ * @param {import('../engine/types.js').ForecastResult} forecast
+ * @param {number} k
+ * @param {(amount: number, style?: string) => string} fmt
+ */
 export function aheadTrace(forecast, k, fmt) {
   const month = forecast.months[k], { basis, backtest } = forecast;
   const due = basis.bills.filter(c => c.due.includes(month.month));
@@ -76,7 +87,11 @@ export function aheadTrace(forecast, k, fmt) {
   };
 }
 
-/** The month in progress: spent so far + bills still due + the median rest of a month. */
+/**
+ * The month in progress: spent so far + bills still due + the median rest of a month.
+ * @param {import('../engine/types.js').ForecastResult} forecast
+ * @param {(amount: number, style?: string) => string} fmt
+ */
 export function currentTrace(forecast, fmt) {
   const { currentMonth: month, basis, backtest } = forecast;
   const { day } = basis.currentMonth;
@@ -140,7 +155,11 @@ function verdictText(summary, level, fmt, baseline = '') {
   return `${summary.inside} of ${summary.n} landed inside the likely band (aim: ${aimText(level)})${miss}`;
 }
 
-/** What the replay found, as sentences in money. Says so when it is too short to judge by. */
+/**
+ * What the replay found, as sentences in money. Says so when it is too short to judge by.
+ * @param {import('../engine/types.js').ForecastResult} forecast
+ * @param {(amount: number, style?: string) => string} [fmt]
+ */
 export function evidenceText(forecast, fmt = String) {
   const { backtest, horizon, level } = forecast;
   const next = backtest.monthsAhead.find(s => s.lead === 1);
@@ -167,6 +186,7 @@ export function evidenceText(forecast, fmt = String) {
 /**
  * The sentence the card puts above everything else when the replay shows the bands failing
  * (backtest.verdict.holds === false), or '' when they hold or cannot be judged yet.
+ * @param {import('../engine/types.js').ForecastResult} forecast
  */
 export function warningText(forecast) {
   const { verdict } = forecast.backtest, { level } = forecast;
@@ -177,7 +197,11 @@ export function warningText(forecast) {
     + `where about ${expected} should have. Spending here changes more than its past explains, so read the bands below as too narrow.`;
 }
 
-/** The method in the page's words, with this ledger's own numbers in it. */
+/**
+ * The method in the page's words, with this ledger's own numbers in it.
+ * @param {import('../engine/types.js').ForecastResult} forecast
+ * @param {(amount: number, style?: string) => string} fmt
+ */
 export function methodText(forecast, fmt) {
   const { bills, everyday, months } = forecast.basis;
   const window = `the last ${months.length} complete months`;
@@ -217,6 +241,8 @@ function partsText(month, basis, estimate) {
  *              actual, soFar, miss, firstForecast, tip, trace }], label },
  *     evidence: [sentence], method }
  * Positions (at, lo, hi, point, actual, soFar) are percentages of the plot's height.
+ * @param {import('../engine/types.js').ForecastResult} forecast
+ * @param {{ fmt?: (amount: number, style?: string) => string, shortLabel?: (month: string) => string }} [options]
  */
 export function forecastView(forecast, { fmt = String, shortLabel = month => month } = {}) {
   if (forecast?.status !== 'ok') {

@@ -68,6 +68,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   let mode = 'off';
   let canStore = true;         // false once the browser has refused to store anything here
   let imports = [];            // the session's files, in import order: [{ name, blob }]
+  /** @type {import('../vault/types.js').SavedLedger} */
   let facts = NO_LEDGER;       // rows, checksum and receipt totals of the open ledger
   let saving = false;
   let lastSaved = null;        // Date of the last successful save or restore
@@ -127,6 +128,11 @@ export function installVault({ line, landing, links, host, store = idbStore() })
    *                      and the form stays open.
    *   validate(values)   a sentence if the values cannot be used yet, '' otherwise
    * Returns { form, focus }.
+   * @template Done
+   * @param {{ lead?: (Node | string)[], fields?: { name: string, label: string, autocomplete: string }[],
+   *   understand?: string, submit: string, danger?: boolean, validate?: (values: Record<string, string>) => string,
+   *   run: (values: Record<string, string>, say: (text: string) => void) => Done | Promise<Done>, what?: string,
+   *   onCancel?: () => void, onDone: (value: Done) => void, extra?: (Node | string)[] }} spec
    */
   function formOf({ lead = [], fields = [], understand, submit, danger = false, validate, run, what = 'vault', onCancel, onDone, extra = [] }) {
     const inputs = fields.map(field);
@@ -218,9 +224,9 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     title.id = 'vault-title';
     const close = button('✕', 'vault-close', () => dialog.close());
     close.setAttribute('aria-label', 'Close');
-    const list = h('ul', 'vault-choices', ...choices.filter(Boolean).map(([label, description, action, options = {}]) => {
-      const b = button(label, `btn ${options.danger ? 'danger-ghost' : 'ghost'}`, () => { const back = opener; dialog.close(); action(back); });
-      b.disabled = Boolean(options.disabled);
+    const list = h('ul', 'vault-choices', ...choices.filter(Boolean).map(([label, description, action, options]) => {
+      const b = button(label, `btn ${options?.danger ? 'danger-ghost' : 'ghost'}`, () => { const back = opener; dialog.close(); action(back); });
+      b.disabled = Boolean(options?.disabled);
       return h('li', '', b, h('span', 'vault-choice-note', description));
     }));
     dialog.replaceChildren(h('div', 'vault-panel', h('header', 'vault-head', title, close), ...lead, list));

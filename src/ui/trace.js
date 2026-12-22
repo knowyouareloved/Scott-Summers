@@ -22,6 +22,9 @@ export const rowSource = row => `${row.file}:${row.line}`;
  * sign (spending is shown positive, its rows are negative). When the caller passes a
  * `note` the value is not a plain sum, and the note is shown instead of a tick.
  * `fmtMoney` must print cents: the check compares to the cent.
+ * @param {import('../engine/types.js').RowsResult} result
+ * @param {number} value
+ * @param {{ fmtMoney?: (amount: number) => string, fmtCount?: (n: number) => string, note?: string, totalRows?: number }} [options]
  */
 export function traceSummary(result, value, { fmtMoney = String, fmtCount = defaultCount, note, totalRows } = {}) {
   const { total, sum, rowsScanned } = result;
