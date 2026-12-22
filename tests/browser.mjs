@@ -451,6 +451,9 @@ const FORECAST_STATE = `(() => {
     cardOverflow: Math.max(...[...box.querySelectorAll('*')].map(n => n.getBoundingClientRect().right)) - box.getBoundingClientRect().right,
   };
 })()`;
+// The forecast card's tiles as text (month, forecast, band, parts), and whether anything of a forecast is in the page.
+const FORECAST_SHOWN = `[...document.querySelectorAll('#forecast .fc-tile')].map(t => t.textContent).join(' | ')`;
+const FORECAST_NODES = `document.querySelector('#forecast').childElementCount + document.querySelector('#forecastAsOf').textContent.length`;
 const PAGE_STATE = `({
   landing: !document.querySelector('#landing').hidden, dashboard: !document.querySelector('#dashboard').hidden,
   error: document.querySelector('#error').hidden ? '' : document.querySelector('#error .msg-text').textContent,
@@ -944,7 +947,12 @@ async function checkVault(cdp, origin, truth) {
     await page.waitFor(`document.querySelector('#txTable select').value === ${JSON.stringify(o.to)} && [...document.querySelector('#txTable select').options].some(opt => opt.value === '')`, `${label}: the corrected category`);
     await page.evaluate(setCurrency('USD'));
     await page.waitFor(`/\\$/.test(document.querySelector('#kpis .kpi-value').textContent)`, `${label}: the dollar sign`);
-    const needles = await demoNeedles([o.merchant, 'spendscape.overrides', 'overrides', 'checksum', 'savedAt', PASSPHRASE, NEW_PASSPHRASE]);
+    // The forecast is worked out from the ledger and never saved: its words and its numbers, as the
+    // page prints them, are looked for in storage with everything else.
+    const forecastShown = await page.evaluate(FORECAST_SHOWN);
+    const forecastFigures = forecastShown.match(/\$[\d,.]+\d/g) ?? [];
+    const needles = await demoNeedles([o.merchant, 'spendscape.overrides', 'overrides', 'checksum', 'savedAt', PASSPHRASE, NEW_PASSPHRASE,
+      'forecast', 'backtest', 'everyday', ...new Set(forecastFigures)]);
 
     // Off: what is stored is what was stored before there was a vault, and the search below can see it.
     const off = await page.evaluate(STORAGE);
@@ -1003,13 +1011,13 @@ async function checkVault(cdp, origin, truth) {
     // The next visit: locked, nothing shown, a wrong passphrase is an ordinary thing.
     await page.send('Page.navigate', { url: `${origin}${PREFIX}` });
     await page.waitFor(`!!document.querySelector('#vaultLanding .vault-card') && !document.querySelector('#landing').hidden`, `${label}: the unlock card`);
-    const locked = await page.evaluate(`({ dashboard: !document.querySelector('#dashboard').hidden, currency: document.querySelector('#currency').value, card: document.querySelector('#vaultLanding .vault-card').textContent, local: Object.keys(localStorage).length })`);
+    const locked = await page.evaluate(`({ dashboard: !document.querySelector('#dashboard').hidden, currency: document.querySelector('#currency').value, card: document.querySelector('#vaultLanding .vault-card').textContent, local: Object.keys(localStorage).length, forecast: ${FORECAST_NODES} })`);
     await page.evaluate(submitForm('#vaultLanding', { passphrase: 'not the passphrase' }));
     await page.waitFor(`(() => { const m = document.querySelector('#vaultLanding .vault-msg'); return m && !m.hidden; })()`, `${label}: the answer to a wrong passphrase`);
     const wrong = await page.evaluate(`({ message: document.querySelector('#vaultLanding .vault-msg').textContent, dashboard: !document.querySelector('#dashboard').hidden, card: !!document.querySelector('#vaultLanding .vault-card'),
       enabled: !document.querySelector('#vaultLanding input[name=passphrase]').disabled })`);
     check(`${label}: on the next visit the page shows nothing and asks for the passphrase; a wrong one is answered kindly ("${wrong.message}")`,
-      !locked.dashboard && locked.currency === 'EUR' && locked.local === 0 && /A ledger is kept on this device/.test(locked.card)
+      !locked.dashboard && locked.currency === 'EUR' && locked.local === 0 && locked.forecast === 0 && /A ledger is kept on this device/.test(locked.card)
         && /^That passphrase does not open the ledger kept on this device\. Nothing was changed\./.test(wrong.message) && !/Error|undefined|\bat\b .*\(/.test(wrong.message)
         && !wrong.dashboard && wrong.card && wrong.enabled && page.errors.length === 0, JSON.stringify({ locked, wrong, errors: page.errors }));
 
@@ -1024,15 +1032,18 @@ async function checkVault(cdp, origin, truth) {
         && /\$/.test(restored.spending) && restored.files.length === 3 && restored.local === 0, JSON.stringify(restored));
     check(`${label}: the page says the restored ledger is the saved one, with the checksum the engine gives in Node (${truth.checksum})`,
       restored.notice.tone === 'info' && restored.notice.text.startsWith(`Restored 3 files. ✓ 379 rows, checksum ${truth.checksum}: identical to what was saved`), restored.notice.text);
+    const forecastRestored = await page.evaluate(FORECAST_SHOWN);
+    check(`${label}: the forecast is not kept, it is made again from the restored ledger and is the same (${forecastFigures.length} figures, e.g. ${forecastFigures[0]})`,
+      forecastFigures.length >= 12 && forecastRestored === forecastShown && forecastShown.includes('October 2026') && forecastShown.includes('everything else'), `${forecastShown} · ${forecastRestored}`);
 
     // Lock: the page is loaded afresh, so the tab holds neither the ledger nor the key.
     await page.evaluate(`window.__sameDocument = true`);
     await page.evaluate(clickButton('#keep', 'Lock'));
     await page.waitFor(`!window.__sameDocument && !!document.querySelector('#vaultLanding .vault-card') && document.querySelector('#dashboard').hidden`, `${label}: the page after "Lock"`);
     const afterLock = await page.evaluate(STORAGE);
-    const lockedPage = await page.evaluate(`({ kpis: document.querySelector('#kpis').childElementCount, rows: document.querySelectorAll('#txTable tr').length, url: location.search })`);
-    check(`${label}: "Lock" reloads the page: nothing of the ledger is left in it, the unlock card is back, storage is as it was and unreadable`,
-      lockedPage.kpis === 0 && lockedPage.rows === 0 && lockedPage.url === '' && tagOf(afterLock) === tagOf(saved)
+    const lockedPage = await page.evaluate(`({ kpis: document.querySelector('#kpis').childElementCount, rows: document.querySelectorAll('#txTable tr').length, url: location.search, forecast: ${FORECAST_NODES} })`);
+    check(`${label}: "Lock" reloads the page: nothing of the ledger or its forecast is left in it, the unlock card is back, storage is as it was and unreadable`,
+      lockedPage.kpis === 0 && lockedPage.rows === 0 && lockedPage.forecast === 0 && lockedPage.url === '' && tagOf(afterLock) === tagOf(saved)
         && readableIn(storedBytes(afterLock), needles).length === 0 && Object.keys(afterLock.local).length === 0, JSON.stringify({ lockedPage, local: afterLock.local }));
 
     // Change the passphrase: the old one stops working, the new one opens the same ledger.
@@ -1139,13 +1150,18 @@ async function checkSnapshot(cdp, origin, truth, snapshot) {
     const wrong = await page.evaluate(DIALOG_MESSAGE);
     await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE }));
     await page.waitFor(`${DASHBOARD_READY} && ${DIALOG_CLOSED} && (${NOTICE}).text !== ''`, `${label}: the restored dashboard`);
-    const opened = await page.evaluate(`({ identity: ${IDENTITY}, notice: ${NOTICE}, currency: document.querySelector('#currency').value, first: document.querySelector('#txTable select').value, keep: ${KEEP} })`);
+    const opened = await page.evaluate(`({ identity: ${IDENTITY}, notice: ${NOTICE}, currency: document.querySelector('#currency').value, first: document.querySelector('#txTable select').value, keep: ${KEEP},
+      forecast: [...document.querySelectorAll('#forecast .fc-tile-value')].map(n => n.textContent) })`);
+    const wantForecast = [];
+    for (const m of truth.forecast.months) wantForecast.push(await page.evaluate(money(m.point, m.point >= 1000 ? 0 : 2)));
     const stored = await page.evaluate(STORAGE);
     check(`${label}: a snapshot opens on a device without a vault after a wrong passphrase was refused ("${wrong.slice(0, 48)}…"): same receipt, currency and correction`,
       /^That passphrase does not open this snapshot\./.test(wrong) && opened.identity.loaded === truth.expected.loaded && opened.identity.rowsRead === truth.expected.rowsRead
         && opened.currency === 'USD' && opened.first === o.to && opened.keep.startsWith('is-off:'), JSON.stringify(opened));
     check(`${label}: the page says the opened ledger is the saved one ("${opened.notice.text.slice(0, 70)}…")`,
       opened.notice.tone === 'info' && opened.notice.text.startsWith(`Opened the snapshot: 3 files. ✓ 379 rows, checksum ${truth.checksum}: identical to what was saved`), opened.notice.text);
+    check(`${label}: the snapshot holds no forecast; the page makes the engine's own from the opened files (${opened.forecast.join(', ')})`,
+      opened.forecast.length === 3 && opened.forecast.every((text, k) => text === wantForecast[k].replace('€', '$')) && /^\$\d/.test(opened.forecast[0]), `${opened.forecast} · expected ${wantForecast} in dollars`);
     check(`${label}: with the vault off, opening a snapshot stores what a session stores (corrections and currency in localStorage) and no database`,
       stored.databases.length === 0 && Object.keys(stored.local).sort().join() === 'spendscape.currency,spendscape.overrides' && JSON.parse(stored.local['spendscape.overrides'])[o.merchant] === o.to, JSON.stringify(stored));
 

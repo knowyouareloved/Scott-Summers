@@ -365,6 +365,30 @@ test('vault: create, then unlock from nothing but the store and the passphrase',
   ok(!Number.isNaN(Date.parse(saved.savedAt)), 'savedAt is a time');
 });
 
+test('vault: the forecast is derived, not saved: a restore computes it again from the files, equal to the one before', async () => {
+  const files = generateDemoFiles();
+  const before = createEngine().ingest(files).results.forecast;
+  eq([before.status, before.months.length], ['ok', 3]);
+  const { store, state } = await demoVault();
+  // What the page hands over to be saved, and what comes back: files, settings and the ledger's
+  // identity. No aggregate of any kind is among them.
+  eq([Object.keys(state).sort(), Object.keys(state.ledger).sort()], [['imports', 'ledger', 'settings'], ['checksum', 'rows', 'totals']]);
+  const fromVault = await createVault(store, FAST).unlock(PASS);
+  const fromFile = await openSnapshot(await writeSnapshot(PASS, state, FAST), PASS);
+  for (const saved of [fromVault, fromFile]) {
+    eq(Object.keys(saved.ledger).sort(), ['checksum', 'rows', 'totals']);
+    ok(!/forecast|backtest|everyday/.test(JSON.stringify([Object.keys(saved), saved.ledger, saved.settings])), JSON.stringify(Object.keys(saved)));
+    const restored = [];
+    for (const import_ of saved.imports) {
+      const file = await import_.file();
+      restored.push({ name: file.name, text: await file.text() });
+    }
+    const { run, results } = createEngine().ingest(restored);
+    ok(compareLedger(saved.ledger, run).matches, 'the replay is the saved ledger');
+    eq(results.forecast, before, 'and its forecast is the forecast');
+  }
+});
+
 test('vault: what is in storage is the header, a tag and encrypted records, and nothing readable', async () => {
   const files = generateDemoFiles();
   const { store } = await demoVault({ currency: 'JPY', overrides: { 'el corte ingles': 'Shopping' } });
