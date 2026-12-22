@@ -21,6 +21,7 @@ import { quoted } from './text.js';
 const SHORT_YEAR_SPAN = 5;
 
 /** What the rows of this file prove about its dates, decimal mark and signs; what is
+ * @param {import('./file-scan.js').FileScan} scan
  *  assumed where they prove nothing; and where a hint would change how a row is read. */
 export function collectEvidence(scan) {
   // Date order. A four-digit first part means year-first. Otherwise a first part above 12
@@ -30,6 +31,7 @@ export function collectEvidence(scan) {
   const yearFirst = scan.yearFirstDates > 0 && scan.yearFirstDates >= scan.otherDates;
   const dayFirstVotes = scan.firstPartOver12 + scan.namedDayFirst;
   const monthFirstVotes = scan.secondPartOver12 + scan.namedMonthFirst;
+  /** @type {import('./types.js').DateOrder | null} */
   let dateOrder = null;
   if (yearFirst) dateOrder = 'ymd';
   else if (monthFirstVotes > dayFirstVotes) dateOrder = 'mdy';
@@ -57,6 +59,7 @@ export function collectEvidence(scan) {
   const distinct = seen => seen.reduce((sum, flag) => sum + flag, 0);
   const firstParts = distinct(scan.shortFirstParts), lastParts = distinct(scan.shortLastParts);
   const strayRowsOnly = lastParts < firstParts && scan.yearFirstOnly * 2 <= scan.shortDates;
+  /** @type {import('./types.js').YearPlace | null} */
   let yearPlace = null;
   if (!yearFirst && shortRows > 0) {
     if (scan.yearFirstOnly > scan.yearLastOnly && !strayRowsOnly) yearPlace = 'first';
@@ -72,6 +75,7 @@ export function collectEvidence(scan) {
   // separator-bearing cells are dots followed by three digits ("1.234"): a lone separator
   // before exactly three digits is read as a thousands separator, because an amount column
   // where every value has three decimals is not money.
+  /** @type {import('./types.js').DecimalMark | null} */
   let decimal = null;
   if (scan.commaIsDecimal > scan.dotIsDecimal) decimal = ',';
   else if (scan.dotIsDecimal > scan.commaIsDecimal) decimal = '.';

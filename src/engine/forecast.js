@@ -317,7 +317,7 @@ function createForecaster(batch, history, charges) {
     if (views[i]) return views[i];
     const asOf = history[i].ordinal, first = Math.max(0, i - WINDOW + 1);
     const bills = [], stopped = [];
-    const taken = Array.from({ length: i - first + 1 }, () => ({ day: [], cents: [] }));
+    const taken = Array.from({ length: i - first + 1 }, () => ({ day: /** @type {number[]} */ ([]), cents: /** @type {number[]} */ ([]) }));
     for (const [code, list] of charges) {
       const bill = billFrom(list, asOf);
       if (!bill) continue;
@@ -451,6 +451,7 @@ function createForecaster(batch, history, charges) {
       const [lo, hi] = rangeAround(point, view.typical, monthMisses(i, lead), level);
       months.push({ ordinal, lead, point, lo, hi, bills, everyday: view.everyday });
     }
+    /** @type {(ReturnType<typeof stillToCome> & { point: number, lo: number, hi: number }) | null} */
     let current = null;
     if (target) {
       const guess = stillToCome(view, target, cut);
@@ -507,6 +508,12 @@ function verdictOf(about, summary, level) {
   return { about, n, inside, meanMiss, holds: n >= MIN_CHECKS ? chanceOfAtMost(inside, n, level) >= UNLIKELY : null };
 }
 
+/**
+ * @param {string | null} asOf
+ * @param {string} reason
+ * @param {number} [completeMonths]
+ * @returns {import('./types.js').ForecastResult}
+ */
 const insufficient = (asOf, reason, completeMonths = 0) => ({
   status: 'insufficient',
   reason,
@@ -519,14 +526,17 @@ const insufficient = (asOf, reason, completeMonths = 0) => ({
   },
 });
 
+/** @typedef {NonNullable<ReturnType<ReturnType<typeof createForecaster>['forecastAt']>['current']>} CurrentGuess */
+
 /**
- * @param batch  the engine's batch (buildBatch in batch.js)
- * @param opts   { horizon = 3, level = 0.8 }. horizon: a whole number of months from 1 to
+ * @param {import('./types.js').Batch} batch  the engine's batch (buildBatch in batch.js)
+ * @param {{ horizon?: number, level?: number }} [opts]
+ *               horizon = 3, level = 0.8. horizon: a whole number of months from 1 to
  *               FORECAST.MAX_HORIZON; level: a number above 0 and below 1. A value that is
  *               neither is not replaced by a default: the forecast is refused (status
  *               'insufficient') and `reason` names the option, so that nobody is handed an 80%
  *               range who asked for another. An option left out or undefined is its default.
- * @returns {
+ * @returns {import('./types.js').ForecastResult}  in full:
  *   status: 'ok' | 'insufficient',
  *   reason?: string,                    plain words, when insufficient
  *   asOf: 'YYYY-MM-DD' | null,          the ledger's last day (null for an empty ledger)
@@ -567,7 +577,6 @@ const insufficient = (asOf, reason, completeMonths = 0) => ({
  *     verdict: { about: 'currentMonth' | 'months', n, inside, meanMiss, holds },
  *                                       the replay of the first forecast shown; see verdictOf
  *   }
- * }
  * Money is spending as positive currency units. lo ≤ point ≤ hi, lo ≥ 0, and for the current
  * month lo ≥ spentSoFar.
  */
@@ -648,20 +657,24 @@ export function forecastSpend(batch, opts) {
   for (let lead = 1; lead <= maxLead; lead++) monthsAhead.push({ lead, ...score(folds.filter(fold => fold.lead === lead)) });
 
   // ---- the month in progress, and its replay: earlier months as they stood on the same day ----
-  let currentMonth = null, replayCurrent = null;
+  /** @type {import('./types.js').ForecastCurrentMonth | null} */
+  let currentMonth = null;
+  /** @type {import('./types.js').Backtest['currentMonth']} */
+  let replayCurrent = null;
   if (target) {
     const cutFolds = [];
     for (let u = Math.max(MIN_ORIGIN + 1, count - REPLAY_MONTHS); u <= last; u++) {
       const station = cutStation(u, dayOfMonth);
       if (!station) continue;
-      const then = forecastAt(u - 1, station.target, station.day, 0, 0, level).current;
+      // a forecast made for a month in progress always has its `current`
+      const then = /** @type {CurrentGuess} */ (forecastAt(u - 1, station.target, station.day, 0, 0, level).current);
       const range = published(then), actual = units(station.target.spend);
       cutFolds.push({
         month: station.target.key, day: station.day, spentSoFar: units(then.spentSoFar), ...range,
         actual, inside: within(actual, range),
       });
     }
-    const { current } = now;
+    const current = /** @type {CurrentGuess} */ (now.current);
     currentMonth = {
       month: target.key, spentSoFar: units(current.spentSoFar), ...published(current),
       billsDue: units(current.billsDue), everydayRest: units(current.everydayRest),

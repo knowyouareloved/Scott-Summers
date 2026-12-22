@@ -27,6 +27,9 @@ const ROWS_BEFORE_FEW_SPEND_NOTE = 10;
  * hint, then the default; `notes` says in words what was borrowed or assumed. Cheap (no
  * row is touched), so a caller can ask whether new hints would change anything before
  * paying for resolve().
+ * @param {import('./file-scan.js').FileScan} scan
+ * @param {import('./types.js').Hints} [hints]
+ * @returns {import('./types.js').Reading}
  */
 export function readingOf(scan, hints) {
   const { evidence, defaults, needs, why } = scan;
@@ -35,11 +38,12 @@ export function readingOf(scan, hints) {
 
   let yearPlace = evidence.yearPlace ?? defaults.yearPlace;
   if (needs.yearPlace) {
-    const hinted = hints?.yearPlace === 'first' || hints?.yearPlace === 'last';
-    if (hinted) yearPlace = hints.yearPlace;
+    const hint = hints?.yearPlace;
+    const hinted = hint === 'first' || hint === 'last';
+    if (hinted) yearPlace = hint;
     const words = yearPlace === 'first' ? 'year-month-day' : 'with the year last';
     if (hinted) {
-      notes.push(`two-digit dates read ${words} as in ${hints.yearPlaceFrom || 'another file'}: ${why.yearPlace}`);
+      notes.push(`two-digit dates read ${words} as in ${hints?.yearPlaceFrom || 'another file'}: ${why.yearPlace}`);
     } else if (yearPlace === 'first' || !scan.yearPlaceIsPlain || hints?.yearPlaceConflict) {
       notes.push(`two-digit dates assumed ${words}: ${why.yearPlace}`
         + `${hints?.yearPlaceConflict ? ', and the other files with these headers disagree with each other' : ''}`);
@@ -49,11 +53,12 @@ export function readingOf(scan, hints) {
 
   let dateOrder = shortYearFirst ? 'ymd' : scan.ownDateOrder ?? defaults.dateOrder;
   if (needs.dateOrder && !shortYearFirst) {
-    const hinted = hints?.dateOrder === 'dmy' || hints?.dateOrder === 'mdy';
-    if (hinted) dateOrder = hints.dateOrder;
+    const hint = hints?.dateOrder;
+    const hinted = hint === 'dmy' || hint === 'mdy';
+    if (hinted) dateOrder = hint;
     const words = ORDER_WORDS[dateOrder];
     notes.push(hinted
-      ? `date order ${words} taken from ${hints.dateOrderFrom || 'another file'}: ${why.dateOrder}`
+      ? `date order ${words} taken from ${hints?.dateOrderFrom || 'another file'}: ${why.dateOrder}`
       : `date order assumed ${words}: ${why.dateOrder}${hints?.dateOrderConflict ? disagree : ''}`);
   }
   const span = shortYearSpan(scan, shortYearFirst);
@@ -61,11 +66,12 @@ export function readingOf(scan, hints) {
 
   let decimal = evidence.decimal ?? defaults.decimal;
   if (needs.decimal) {
-    const hinted = hints?.decimal === '.' || hints?.decimal === ',';
-    if (hinted) decimal = hints.decimal;
+    const hint = hints?.decimal;
+    const hinted = hint === '.' || hint === ',';
+    if (hinted) decimal = hint;
     const example = decimal === '.' ? '"1,234" read as 1234' : '"1.234" read as 1234';
     notes.push(hinted
-      ? `decimal mark "${decimal}" taken from ${hints.decimalFrom || 'another file'} (${example}): ${why.decimal}`
+      ? `decimal mark "${decimal}" taken from ${hints?.decimalFrom || 'another file'} (${example}): ${why.decimal}`
       : `decimal mark assumed "${decimal}" (${example}): ${why.decimal}${hints?.decimalConflict ? disagree : ''}`);
   }
 
@@ -116,6 +122,9 @@ export function readingOf(scan, hints) {
  * decimal: '.'|',', signRule: 'written'|'type'|'card', and for the notes dateOrderFrom /
  * yearPlaceFrom / decimalFrom / signRuleFrom (who the hint came from) and dateOrderConflict /
  * yearPlaceConflict / decimalConflict / signRuleConflict (other files disagree) }.
+ * @param {import('./file-scan.js').FileScan} scan
+ * @param {import('./types.js').Hints} [hints]
+ * @returns {import('./types.js').FileResult}
  */
 export function resolveScan(scan, hints) {
   const { dateOrder, shortYearFirst, decimal, signRule, notes } = readingOf(scan, hints);
@@ -147,6 +156,7 @@ export function resolveScan(scan, hints) {
   let quarantined = scan.quarantined;
   if (rejected.length) quarantined = quarantined.concat(rejected).sort((a, b) => a.line - b.line);
 
+  /** @type {import('./types.js').FileFormat['layout']} */
   let layout = 'amount';
   if (signRule === TYPE) layout = 'amount-type';
   else if (scan.map.amount === -1 ? !scan.creditIsSigned : scan.rowsFromDebitCredit > scan.rowsFromAmount) {

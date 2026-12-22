@@ -49,7 +49,7 @@ import { readTexts, learnFrom, learnWords, markWords, THRESHOLD } from './learn.
 import { CATEGORY_NAMES } from '../categorize.js';
 import { isoDay } from './calendar.js';
 import {
-  kSummarize, kMonthlyByCategory, kByCategory, kTopMerchants, kDailySpend, kUsedCategories, buildFooters, queryRows,
+  kSummarize, kMonthlyByCategory, kByCategory, kTopMerchants, kDailySpend, kUsedCategories, buildFooters, queryRows, wholeOr,
 } from './kernels.js';
 import { kDetectRecurring, kDetectAnomalies, kBuildInsights, completeMonths } from './detect.js';
 import { forecastSpend } from './forecast.js';
@@ -66,11 +66,23 @@ function timed(fn) {
   return [value, now() - start];
 }
 
-/** The insight sentences for results that hold summary, recurring, anomalies and monthly. */
+/**
+ * The insight sentences for results that hold summary, recurring, anomalies and monthly.
+ * @param {import('./types.js').Batch} batch
+ * @param {Pick<import('./types.js').Results, 'summary' | 'recurring' | 'anomalies' | 'monthly'>} results
+ * @param {string} currency
+ * @returns {import('./types.js').Insight[]}
+ */
 function insightsOf(batch, { summary, recurring, anomalies, monthly }, currency) {
   const given = { summary, recurring, anomalies, monthly: completeMonths(batch, monthly) };
   return kBuildInsights(batch, given, { currency });
 }
+
+/**
+ * What aggregate() keeps of one batch's rows between calls.
+ * @typedef {import('./detect.js').DetectMemo & { summary?: import('./types.js').Summary, daily?: Record<string, number>,
+ *   footers?: import('./types.js').Footer[], forecast?: import('./types.js').ForecastResult }} AggregateMemo
+ */
 
 /**
  * Every dashboard number, from the columns, and the forecast made from them.
@@ -79,12 +91,17 @@ function insightsOf(batch, { summary, recurring, anomalies, monthly }, currency)
  * the daily totals, the monthly footers, the forecast (it reads merchants and amounts), which
  * charges recur and each merchant's own baseline. A call with the same memo, after a category
  * correction or a turn of the learning switch, computes only what a category can change.
+ * @param {import('./types.js').Batch} batch
+ * @param {string} currency
+ * @param {AggregateMemo} [memo]
+ * @returns {import('./types.js').Results}
  */
 function aggregate(batch, currency, memo = {}) {
   memo.summary ??= kSummarize(batch);
   memo.daily ??= kDailySpend(batch);
   memo.footers ??= buildFooters(batch);
   memo.forecast ??= forecastSpend(batch);
+  /** @type {import('./types.js').Results} */
   const results = {
     summary: memo.summary,
     monthly: kMonthlyByCategory(batch),
@@ -93,7 +110,7 @@ function aggregate(batch, currency, memo = {}) {
     daily: memo.daily,
     recurring: kDetectRecurring(batch, undefined, memo),
     anomalies: kDetectAnomalies(batch, undefined, memo),
-    insights: null,
+    insights: [],                                     // written below: they read the lines above
     footers: memo.footers,
     usedCategories: kUsedCategories(batch),
     // Where spending is heading, with its own backtest.
@@ -103,7 +120,10 @@ function aggregate(batch, currency, memo = {}) {
   return results;
 }
 
-/** A file that could not be read at all still gets a line on the receipt. */
+/**
+ * A file that could not be read at all still gets a line on the receipt.
+ * @returns {import('./types.js').Receipt}
+ */
 const failedReceipt = (name, size, error) =>
   ({ file: -1, name, size, rowsRead: 0, loaded: 0, duplicates: 0, quarantined: 0, format: null, error });
 
@@ -196,10 +216,17 @@ const NO_REREAD = deepFreeze({ count: 0, changed: [] });
 /**
  * options: { currentYear } fixes the year that two-digit years are read against (see
  * ingest.js); without it the machine's clock decides. Tests pass it; the page does not.
+ * @param {{ currentYear?: number }} [options]
+ * @returns {import('./types.js').Engine}
  */
 export function createEngine(options) {
-  const scanOptions = Number.isInteger(options?.currentYear) ? { currentYear: options.currentYear } : undefined;
-  let ledger, batch, results, files, overrides = {};
+  const scanOptions = options && Number.isInteger(options.currentYear) ? { currentYear: options.currentYear } : undefined;
+  /** @type {import('./types.js').Ledger} */ let ledger;
+  /** @type {import('./types.js').Batch} */ let batch;
+  /** @type {import('./types.js').Results} */ let results;
+  /** @type {import('./types.js').Receipt[]} */ let files;
+  /** @type {import('./types.js').Overrides} */ let overrides = {};
+  /** @type {AggregateMemo} */
   let memo;                                           // see aggregate(): replaced with the batch's rows
   // One entry per import, in import order, parallel to `files` (the receipts):
   // { name, size, error } for a file that could not be read, otherwise { name, size, id }.
@@ -213,18 +240,23 @@ export function createEngine(options) {
   // where `read` is the words of its descriptions, kept because no correction changes them.
   // It is null until there is a correction to learn from, so without one nothing is computed
   // and every category is the word list's.
-  let learning = true, learned = null;
+  let learning = true;
+  /** @type {{ read: ReturnType<typeof readTexts>, model: ReturnType<typeof learnFrom>['model'] | null } | null} */
+  let learned = null;
   let currency = 'EUR';                               // of the insight sentences; survives reset
   let last;                                           // { op, stages, reread, totalMs } of the last call
 
   /**
    * Categorise a batch again: the corrections, then what they teach. `read` is the batch's
    * texts if they are known already. Returns the new `learned` for the caller to commit.
+   * @param {import('./types.js').Batch} target
+   * @param {ReturnType<typeof readTexts> | null} [read]
+   * @returns {typeof learned}
    */
   function categorise(target, read = null) {
     if (!learning || !Object.keys(overrides).length) {
       applyOverrides(target, overrides);
-      return read && { read, model: null };
+      return read ? { read, model: null } : null;
     }
     const texts = read ?? readTexts(target.dict);
     const { model, learnedOfDesc } = learnFrom(overrides, target, texts);
@@ -492,15 +524,20 @@ export function createEngine(options) {
    * that were compared, `pieces` the description with the words that met a correction marked
    * ({ text, hit }), and `corrections` those corrections, most alike first:
    * { merchant, category, likeness, words }.
+   * @param {number} id
+   * @returns {import('./types.js').Explanation | null}
    */
   function explain(id) {
     if (!Number.isInteger(id) || id < 0 || id >= batch.n) return null;
     const [row] = toRows(batch, [id]);
+    /** @type {import('./types.js').Explanation} */
     const base = { row, by: 'words', withoutLearning: row.category, score: null, threshold: THRESHOLD, words: [], pieces: [], corrections: [] };
     if (Object.hasOwn(overrides, row.merchant)) return { ...base, by: 'correction' };
     if (!row.learned) return base;
-    const words = learnWords(row.description), { score } = learned.model.predict(words);
-    const corrections = learned.model.explain(words).map(({ code, ...rest }) => ({ ...rest, category: CATEGORY_NAMES[code] }));
+    // a row is marked learned only by a model, so there is one
+    const model = /** @type {NonNullable<NonNullable<typeof learned>['model']>} */ (learned?.model);
+    const words = learnWords(row.description), score = model.predict(words)?.score ?? null;
+    const corrections = model.explain(words).map(({ code, ...rest }) => ({ ...rest, category: CATEGORY_NAMES[code] }));
     return {
       ...base,
       by: 'learned',
@@ -537,8 +574,7 @@ export function createEngine(options) {
 
   /** One page of the rows that were refused, in import order. */
   function quarantine(offset = 0, limit = 50) {
-    const from = Number.isFinite(offset) ? Math.max(0, Math.floor(offset)) : 0;
-    const count = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 50;
+    const from = wholeOr(offset, 0), count = wholeOr(limit, 50);
     return { total: ledger.quarantine.length, rows: ledger.quarantine.slice(from, from + count).map(deepFreeze) };
   }
 
@@ -548,7 +584,11 @@ export function createEngine(options) {
 
   const ops = { ingest, setOverrides, setOverride, setLearning, setCurrency, rows, explain, quarantine, reset, state };
 
-  /** Message form for the worker: never throws, always answers with the request's id. */
+  /**
+   * Message form for the worker: never throws, always answers with the request's id.
+   * @param {any} msg  whatever arrived: its shape is checked here, field by field, at run time
+   * @returns {import('./types.js').EngineReply}
+   */
   function handle(msg) {
     const id = msg?.id;
     try {

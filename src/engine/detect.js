@@ -97,6 +97,10 @@ export function medianOf(v, len) {
  * result. `memo`, if given, is an object the caller keeps for as long as the batch's rows
  * stand and the options are the same: the search is then done once, and a category change
  * only reads the labels again.
+ * @param {import('./types.js').Batch} batch
+ * @param {{ minOccurrences?: number, maxAmountCv?: number }} [options]
+ * @param {DetectMemo} [memo]
+ * @returns {import('./types.js').Recurring[]}
  */
 export function kDetectRecurring(batch, options, memo = {}) {
   const { cat } = batch;
@@ -107,7 +111,14 @@ export function kDetectRecurring(batch, options, memo = {}) {
   ));
 }
 
+/**
+ * What a caller may keep between calls for as long as the batch's rows stand.
+ * @typedef {{ recurring?: ReturnType<typeof findRecurring>, merchantBaselines?: ReturnType<typeof baselines> }} DetectMemo
+ */
+
 /** The recurring charges without their category: kDetectRecurring's entries, each with `last`
+ * @param {import('./types.js').Batch} batch
+ * @param {{ minOccurrences?: number, maxAmountCv?: number }} [options]
  *  (the row of its latest charge) where the category will be read from. Sorted by annual cost. */
 function findRecurring(batch, { minOccurrences = 3, maxAmountCv = 0.2 } = {}) {
   const { n, day, cents, merchant, merchants } = batch;
@@ -215,6 +226,10 @@ function baselines(g, cents, minSamples) {
  *
  * A merchant's own baseline does not read a category. `memo` is as in kDetectRecurring: with
  * it the merchants' baselines are worked out once and only the categories' again.
+ * @param {import('./types.js').Batch} batch
+ * @param {{ threshold?: number, minSamples?: number, minAmount?: number, minMultiple?: number }} [options]
+ * @param {DetectMemo} [memo]
+ * @returns {import('./types.js').Anomaly[]}
  */
 export function kDetectAnomalies(batch, { threshold = 3.5, minSamples = 5, minAmount = 20, minMultiple = 2.5 } = {}, memo = {}) {
   const { n, day, cents, desc, dict, merchant, cat, merchants, src, line, fileNames } = batch;
@@ -279,8 +294,13 @@ function insightTotals({ n, day, cents }) {
  * the cent rather than bit-equal to v1's float sums (see insightTotals).
  * Money is formatted in options.currency; without it, in the currency last given to
  * setCurrency() of src/analyze.js, which is one setting for the whole realm.
+ * @param {import('./types.js').Batch} batch
+ * @param {{ summary?: import('./types.js').Summary, recurring: import('./types.js').Recurring[], anomalies: import('./types.js').Anomaly[], monthly: import('./types.js').Monthly }} given
+ * @param {{ currency?: string }} [options]
+ * @returns {import('./types.js').Insight[]}
  */
 export function kBuildInsights(batch, { recurring, anomalies, monthly }, { currency } = {}) {
+  /** @type {import('./types.js').Insight[]} */
   const insights = [];
   const money = currency ? amount => fmtMoney(amount, { currency }) : fmtMoney;
   const { income, expenses, weekend } = insightTotals(batch);
@@ -311,6 +331,7 @@ export function kBuildInsights(batch, { recurring, anomalies, monthly }, { curre
   const { months, series } = monthly;
   if (months.length >= 3) {
     const lastIdx = months.length - 1;
+    /** @type {{ category: string, delta: number, prior: number } | null} */
     let biggest = null;
     for (const [category, values] of Object.entries(series)) {
       // Only compare categories you spend on most months, not one-off payments.
@@ -354,6 +375,9 @@ export function kBuildInsights(batch, { recurring, anomalies, monthly }, { curre
  * "Housing fell 100%" because rent has not been charged yet. The last month counts as
  * complete when the ledger's last row falls in that month's final three days.
  * (v1 has no such guard; kBuildInsights still equals v1 for whatever `monthly` it is given.)
+ * @param {import('./types.js').Batch} batch
+ * @param {import('./types.js').Monthly} monthly
+ * @returns {import('./types.js').Monthly}
  */
 export function completeMonths(batch, monthly) {
   const { months, series } = monthly;

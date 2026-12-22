@@ -52,6 +52,8 @@ export const REASONS = {
  * scan on first use and works out its evidence once; throws, every time, if the file has no
  * header row. The candidate rows and raw lines stay alive behind resolve(), so holding a
  * ParsedFile costs two to three times the file's text in memory.
+ * @param {import('./file-scan.js').FileScan} scan
+ * @returns {import('./types.js').ParsedFile}
  */
 function parsedFile(scan) {
   const firstUse = !scan.ended;
@@ -70,6 +72,9 @@ function parsedFile(scan) {
  * end() → ParsedFile if the format may have to be settled later (see scanFile).
  * push never throws; a header that cannot be mapped (or an empty file) throws in finish()/end().
  * `hints` are described at parseFile.
+ * @param {string} name
+ * @param {import('./types.js').Hints} [hints]
+ * @returns {{ push: (chunk: string) => void, end: () => import('./types.js').ParsedFile, finish: () => import('./types.js').FileResult }}
  */
 export function createFileParser(name, hints) {
   const scan = new FileScan(name, hints);
@@ -93,6 +98,10 @@ export function createFileParser(name, hints) {
  *     resolve(hints?) → FileResult }
  * reading and resolve may be called any number of times. options: { currentYear } for
  * two-digit years.
+ * @param {string} name
+ * @param {string} text
+ * @param {import('./types.js').Hints} [options]
+ * @returns {import('./types.js').ParsedFile}
  */
 export function scanFile(name, text, options) {
   const scan = new FileScan(name, options);
@@ -123,6 +132,10 @@ export function scanFile(name, text, options) {
  * undecided file is read day/month/year with "1,234" as a
  * thousand and its amounts as written, and format.notes names the assumptions about dates
  * and decimals.
+ * @param {string} name
+ * @param {string} text
+ * @param {import('./types.js').Hints} [hints]
+ * @returns {import('./types.js').FileResult}
  */
 export function parseFile(name, text, hints) {
   const scan = new FileScan(name, hints);

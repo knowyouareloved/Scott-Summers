@@ -17,6 +17,9 @@ import { dayOfIso } from './calendar.js';
 
 const FNV_PRIME = 0x01000193, MURMUR_PRIME = 0x5bd1e995;
 
+/**
+ * @returns {import('./types.js').Ledger}
+ */
 export function emptyLedger() {
   return {
     n: 0,
@@ -64,6 +67,8 @@ function canonicalOrder(n, day, code, cents) {
  * A 64-bit hash of a string as two 32-bit lanes with different multipliers (FNV-1a, and a
  * Murmur-style mix seeded with the length). Not cryptographic: it tells contents apart, it
  * does not resist someone constructing a collision.
+ * @param {string} text
+ * @returns {[number, number]}
  */
 export function textHash(text) {
   let a = 0x811c9dc5, b = 0x9747b28c ^ text.length;
@@ -109,6 +114,10 @@ function contentChecksum(n, day, cents, desc, dict) {
  * which file this is across imports (the engine passes an id of the content); it defaults to
  * the name, so two merges of a file with one name count as the same file imported twice.
  * Returns { ledger, receipt }: a new ledger, and what happened to every row of the file.
+ * @param {import('./types.js').Ledger} ledger
+ * @param {import('./types.js').FileResult} file
+ * @param {string} [identity]
+ * @returns {{ ledger: import('./types.js').Ledger, receipt: import('./types.js').Receipt }}
  */
 export function mergeFile(ledger, file, identity = file.name) {
   const fileIndex = ledger.files.length;
@@ -183,6 +192,9 @@ export function mergeFile(ledger, file, identity = file.name) {
  * read the same way, without doing the merge: every row is a duplicate (the ledger holds at
  * least as many copies of each as the file does), every rejected row is listed already, and
  * the only thing that grows is the list of receipts. The columns are shared, not copied.
+ * @param {import('./types.js').Ledger} ledger
+ * @param {import('./types.js').FileResult} file
+ * @returns {{ ledger: import('./types.js').Ledger, receipt: import('./types.js').Receipt }}
  */
 export function repeatFile(ledger, file) {
   const receipt = {
@@ -194,6 +206,9 @@ export function repeatFile(ledger, file) {
 }
 
 /** v1 row objects ({ date: 'YYYY-MM-DD', description, amount }) → a ledger with one synthetic
+ * @param {{ date: string, description: string, amount: number }[]} txs
+ * @param {string} [name]
+ * @returns {import('./types.js').Ledger}
  *  file. For tests and benchmarks; "line" is the row's position as if under a header row. */
 export function ledgerFromTransactions(txs, name = 'transactions') {
   const n = txs.length;
@@ -207,10 +222,12 @@ export function ledgerFromTransactions(txs, name = 'transactions') {
     if (code === undefined) { code = dict.length; codes.set(t.description, code); dict.push(t.description); }
     desc[i] = code; line[i] = i + 2;
   }
+  /** @type {import('./types.js').FileResult} */
   const file = {
     name, bytes: 0, rowsRead: n, n, day, cents, desc, dict, line, quarantined: [],
     format: {
       delimiter: ',', dateOrder: 'ymd', decimal: '.', layout: 'amount', headers: ['date', 'description', 'amount'],
+      dateOrderDecided: true, decimalDecided: true, notes: [],
     },
   };
   return mergeFile(emptyLedger(), file).ledger;

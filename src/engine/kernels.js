@@ -26,7 +26,11 @@ export function v1ObjectOrder(entries, keyOf = e => e) {
   return [...indexed, ...rest];
 }
 
-/** Headline numbers. Same shape as summarize(). */
+/**
+ * Headline numbers. Same shape as summarize().
+ * @param {import('./types.js').Batch} batch
+ * @returns {import('./types.js').Summary}
+ */
 export function kSummarize(batch) {
   const { n, cents, day } = batch;
   let income = 0, expenses = 0;                    // integer cents
@@ -52,6 +56,7 @@ export function kSummarize(batch) {
  * Spend per (month, category) in cents, plus the categories in the order their first
  * expense row appears (v1's object insertion order, which the charts' stacking follows).
  * Walks one month partition at a time, so no row ever needs its month computed.
+ * @param {import('./types.js').Batch} batch
  */
 function spendByMonthAndCategory(batch) {
   const { cents, cat, monthStart } = batch;
@@ -71,9 +76,14 @@ function spendByMonthAndCategory(batch) {
   return { cells, order, nm };
 }
 
-/** { months, series: { Category: [spend per month] } }, expenses only. Same shape as monthlyByCategory(). */
+/**
+ * { months, series: { Category: [spend per month] } }, expenses only. Same shape as monthlyByCategory().
+ * @param {import('./types.js').Batch} batch
+ * @returns {import('./types.js').Monthly}
+ */
 export function kMonthlyByCategory(batch) {
   const { cells, order, nm } = spendByMonthAndCategory(batch);
+  /** @type {Record<string, number[]>} */
   const series = {};
   for (const k of order) {
     const values = new Array(nm);
@@ -83,7 +93,11 @@ export function kMonthlyByCategory(batch) {
   return { months: [...batch.months], series };
 }
 
-/** [[category, spend], …] largest first. Same shape as byCategory(). */
+/**
+ * [[category, spend], …] largest first. Same shape as byCategory().
+ * @param {import('./types.js').Batch} batch
+ * @returns {[string, number][]}
+ */
 export function kByCategory(batch) {
   const { n, cents, cat } = batch;
   const totals = new Float64Array(NCAT);
@@ -99,7 +113,12 @@ export function kByCategory(batch) {
   return order.sort((a, b) => totals[b] - totals[a]).map(k => [CATEGORY_NAMES[k], totals[k] / 100]);
 }
 
-/** Top n merchants by spend: [{ merchant, category, total, count }]. Same shape as topMerchants(). */
+/**
+ * Top n merchants by spend: [{ merchant, category, total, count }]. Same shape as topMerchants().
+ * @param {import('./types.js').Batch} batch
+ * @param {number} [n]
+ * @returns {import('./types.js').TopMerchant[]}
+ */
 export function kTopMerchants(batch, n = 8) {
   const { cents, cat, merchant, merchants } = batch;
   const nm = merchants.length;
@@ -122,9 +141,14 @@ export function kTopMerchants(batch, n = 8) {
     }));
 }
 
-/** { 'YYYY-MM-DD': spend } for days with at least one expense, oldest first. Same shape as dailySpend(). */
+/**
+ * { 'YYYY-MM-DD': spend } for days with at least one expense, oldest first. Same shape as dailySpend().
+ * @param {import('./types.js').Batch} batch
+ * @returns {Record<string, number>}
+ */
 export function kDailySpend(batch) {
   const { n, cents, day } = batch;
+  /** @type {Record<string, number>} */
   const out = {};
   let i = 0;
   while (i < n) {                                  // the day column is sorted: one run per day
@@ -138,7 +162,11 @@ export function kDailySpend(batch) {
   return out;
 }
 
-/** Category names present in the batch, in CATEGORY_NAMES order (the table's filter list). */
+/**
+ * Category names present in the batch, in CATEGORY_NAMES order (the table's filter list).
+ * @param {import('./types.js').Batch} batch
+ * @returns {string[]}
+ */
 export function kUsedCategories(batch) {
   const { n, cat } = batch;
   const seen = new Uint8Array(NCAT);
@@ -150,6 +178,8 @@ export function kUsedCategories(batch) {
  * One rollup footer per month partition, built in a single pass over the columns.
  * A reader that only needs per-month or per-day-of-month spend (the Range) reads these
  * and touches zero rows. minCharge/maxCharge are 0 for a month with no spend.
+ * @param {import('./types.js').Batch} batch
+ * @returns {import('./types.js').Footer[]}
  */
 export function buildFooters(batch) {
   const { cents, day, months, monthStart } = batch;
@@ -193,8 +223,15 @@ export function lowerBound(day, n, target) {
   return lo;
 }
 
+/** A count from a caller: the whole number at or under it and at least 0, or the fallback
+ *  for anything that is not a finite number.
+ *  @param {unknown} value  @param {number} fallback */
+export const wholeOr = (value, fallback) => (
+  typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : fallback);
+
 // A fresh object each time: a caller may push into `rows`, and the in-process engine hands
 // results straight to the page.
+/** @returns {import('./types.js').RowsResult} */
 const empty = () => ({ total: 0, sum: 0, rowsScanned: 0, rows: [] });
 
 /**
@@ -209,14 +246,18 @@ const empty = () => ({ total: 0, sum: 0, rowsScanned: 0, rows: [] });
  *    value that does not exist answers with zero rows read;
  *  - ids reads only those rows.
  * order 'desc' is newest first (the transaction table's order), 'asc' is ledger order.
+ * @param {import('./types.js').Batch} batch
+ * @param {import('./types.js').RowQuery | null} [query]
+ * @param {import('./types.js').RowPage | null} [page]
+ * @returns {import('./types.js').RowsResult}
  */
 export function queryRows(batch, query = {}, page = {}) {
   const { n, cents, cat, merchant, desc, day } = batch;
   // A missing or junk page falls back to the defaults instead of silently returning no rows.
-  const offset = Number.isFinite(page?.offset) ? Math.max(0, Math.floor(page.offset)) : 0;
-  const limit = Number.isFinite(page?.limit) ? Math.max(0, Math.floor(page.limit)) : 50;
+  const offset = wholeOr(page?.offset, 0), limit = wholeOr(page?.limit, 50);
   const order = page?.order === 'asc' ? 'asc' : 'desc';
   const q = query ?? {};
+  /** @template T @param {T} v @returns {v is Exclude<T, undefined | null | ''>} */
   const has = v => v !== undefined && v !== null && v !== '';
   // Checked before anything can answer early, so a wrong sign fails on an empty ledger too.
   let sign = 0;
@@ -249,7 +290,9 @@ export function queryRows(batch, query = {}, page = {}) {
   const inSpans = i => spans.some(([from, to]) => i >= from && i < to);
 
   // 2. Predicates on codes. Anything that names a value is looked up in its dictionary first.
-  let catCode = -1, merchantCode = -1, descMatch = null;
+  let catCode = -1, merchantCode = -1;
+  /** @type {Uint8Array | null} */
+  let descMatch = null;
   if (has(q.category)) {
     catCode = categoryCode(q.category);
     if (catCode === -1) return empty();
@@ -262,10 +305,10 @@ export function queryRows(batch, query = {}, page = {}) {
   const needle = has(q.search) ? String(q.search).trim().toLowerCase() : '';
   if (needle) {
     const { dict } = batch;
-    descMatch = new Uint8Array(dict.length);
+    const match = descMatch = new Uint8Array(dict.length);
     let hits = 0;
     for (let d = 0; d < dict.length; d++) {
-      if (dict[d].toLowerCase().includes(needle)) { descMatch[d] = 1; hits++; }
+      if (dict[d].toLowerCase().includes(needle)) { match[d] = 1; hits++; }
     }
     if (!hits) return empty();              // the dictionary alone answers "no such text"
   }

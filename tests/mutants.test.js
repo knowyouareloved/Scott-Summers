@@ -313,6 +313,15 @@ test('rows(): an empty category or search is no filter, an empty merchant is the
   eq(engine.rows({ search: 'no such text' }).total, 0);
 });
 
+test('text pushed after the end of a file is refused in words, and the result that was given stands', () => {
+  const parser = createFileParser('t.csv', { currentYear: 2026 });
+  parser.push(`${HEAD}2026-01-05,A,-5\n`);
+  const result = parser.finish();
+  throws(() => parser.push('2026-01-06,B,-6\n'), /^t\.csv: push\(\) after the end of the file\.$/);
+  parser.push('');                                           // nothing is nothing, before or after
+  eq([result.n, parser.finish().n, parser.finish().bytes], [1, 1, result.bytes]);
+});
+
 test('scanFile: what a file proves and what it leaves open can be read without resolving it', () => {
   const open = scanFile('t.csv', `${HEAD}05/01/2026,A,-5`, { currentYear: 2026 });
   eq([open.evidence.dateOrder, open.needs.dateOrder], [null, true]);
