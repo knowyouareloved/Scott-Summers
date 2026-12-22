@@ -13,6 +13,7 @@
     "bench:check": "node bench/check.mjs",
     "bench:vault": "node bench/vault.mjs",
     "bench:forecast": "node bench/forecast.mjs",
+    "bench:learn": "node --expose-gc bench/learn.mjs",
     "start": "python3 -m http.server 8000"
   },
   "license": "MIT"
