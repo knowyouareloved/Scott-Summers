@@ -269,9 +269,14 @@ async function checkDemo(cdp, origin, query, mode, truth) {
 
     // Which engine path ran: the page says so, and the browser saw (or did not see) a worker start.
     const shown = await page.evaluate(`({ mode: document.documentElement.dataset.engine, strip: document.querySelector('#period .run-where')?.textContent ?? '' })`);
-    const workerSeen = page.workers.some(u => u.endsWith('/src/worker.js'));
+    // The worker is started ahead of the page's modules (src/prestart.js) and then taken by the
+    // client: exactly one, and none at all when the engine was asked to run on the main thread.
+    const enginesStarted = page.workers.filter(u => u.endsWith('/src/worker.js')).length;
+    const order = page.requests.map(url => new URL(url).pathname);
+    const early = order.findIndex(p => p.endsWith('/src/prestart.js')), app = order.findIndex(p => p.endsWith('/src/app.js'));
     check(`${label}: engine ran ${mode === 'worker' ? 'in a worker' : 'in-process'} (page says "${shown.mode}", strip says "${shown.strip}", workers started: ${page.workers.length})`,
-      shown.mode === mode && workerSeen === (mode === 'worker') && shown.strip.includes(mode === 'worker' ? 'in a worker' : 'in-process'));
+      shown.mode === mode && enginesStarted === (mode === 'worker' ? 1 : 0) && page.workers.length === enginesStarted && early !== -1 && early < app
+        && shown.strip.includes(mode === 'worker' ? 'in a worker' : 'in-process'), JSON.stringify({ workers: page.workers, early, app }));
 
     // The run strip: the demo's receipt is known by construction (src/demo.js), and it must balance.
     const strip = await page.evaluate(`Object.fromEntries([...document.querySelectorAll('#period .run-identity [data-k]')].map(b => [b.dataset.k, b.textContent]))`);

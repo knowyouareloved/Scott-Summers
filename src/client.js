@@ -4,6 +4,7 @@
 // blocked module workers, a load error) the client falls back to the *same engine* in-process
 // and replays the files and overrides it has seen, so the user loses nothing.
 // `createClient({ forceSync: true })` skips the worker; that also works in Node, for tests.
+import { takeWorker, missedEvents } from './engine-worker.js';
 
 const STATE_OPS = new Set(['ingest', 'setOverrides', 'setOverride', 'setLearning', 'setCurrency', 'reset']);
 const OVERRIDE_OPS = new Set(['setOverrides', 'setOverride']);
@@ -11,7 +12,8 @@ const OVERRIDE_OPS = new Set(['setOverrides', 'setOverride']);
 const READY_TIMEOUT_MS = 8000;
 const CLOSED = 'The engine client was closed.';
 
-const defaultWorker = () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+// The page's first client gets the worker that index.html started early (src/engine-worker.js).
+const defaultWorker = takeWorker;
 const defaultEngine = async () => (await import('./engine/engine.js')).createEngine();
 const readFile = async f => (typeof f.text === 'function' ? { name: f.name, text: await f.text() } : f);
 
@@ -98,13 +100,18 @@ export function createClient(options = {}) {
     try {
       worker = createWorker();
       mode = 'worker';
-      worker.addEventListener('message', onMessage);
-      worker.addEventListener('error', e => {
-        e.preventDefault?.();
-        fallBack(`worker error: ${e.message || 'failed to load'}`);
-      });
-      worker.addEventListener('messageerror', () => fallBack('worker message could not be read'));
+      const on = {
+        message: onMessage,
+        error(e) {
+          e.preventDefault?.();
+          fallBack(`worker error: ${e.message || 'failed to load'}`);
+        },
+        messageerror: () => fallBack('worker message could not be read'),
+      };
+      for (const [type, handler] of Object.entries(on)) worker.addEventListener(type, handler);
       watchdog = setTimeout(() => fallBack('worker did not start in time'), readyTimeout);
+      // A worker started ahead of this client may have said "ready", or failed, already.
+      for (const { type, event } of missedEvents(worker)) on[type]?.(event);
     } catch (err) {
       mode = 'in-process';
       fallbackReason = `worker could not be created: ${err.message}`;
