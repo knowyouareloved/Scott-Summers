@@ -137,7 +137,8 @@ as-is is a migration obligation from the first visitor on. Both objections were 
 **The sources are stored, not the answers.** The engine is deterministic: the same set of
 files gives the same rows in the same order with the same checksum, in any import order
 (section 4). So the files are the ledger. "Keep on this device" saves each imported file's
-bytes and the small settings (category corrections, display currency), encrypted. Opening it
+bytes and the small settings (category corrections, display currency, the learning switch),
+encrypted. Opening it
 hands the files back to the engine, which builds the ledger again, and the page compares what
 the engine arrives at with what was written down inside the encrypted part when it was saved:
 row count, content checksum and the receipt totals (rows read = loaded + duplicates +
@@ -229,7 +230,7 @@ records exchanged, or one put in another's place, fail.
 { "format": 1, "savedAt": "2026-12-21T10:00:00.000Z",
   "ledger":   { "rows": 379, "checksum": "e9f65cda973fc88d",
                 "totals": { "rowsRead": 460, "loaded": 379, "duplicates": 68, "quarantined": 13 } },
-  "settings": { "currency": "EUR", "overrides": { "merchant key": "Category" } },
+  "settings": { "currency": "EUR", "overrides": { "merchant key": "Category" }, "learning": true },
   "contents": [ { "digest": "…64 hex…", "bytes": 6397, "records": [218005461596232] } ],
   "imports":  [ { "name": "statement.csv", "content": 0 } ] }
 ```
@@ -240,7 +241,8 @@ SHA-256 digests of its chunks. `imports` is the list of files in import order, e
 at a content, so a file imported twice or under two names is stored once and the receipt
 still shows every import. Because the manifest is authenticated and names every record by id
 and in order, nothing else has to be: dropping, adding, repeating or reordering records is
-detected against it.
+detected against it. `settings.learning` was added without a new format number: a manifest
+without it is read as learning on, which is what such a save had.
 
 **A snapshot file** (`.spendscape`) is:
 
@@ -848,10 +850,11 @@ Privacy, and how it is enforced:
   holds (every IndexedDB database, object store, key and value, `localStorage`,
   `sessionStorage`, cookies) and searches it, as UTF-8 and as UTF-16, for every cell of the
   demo files of five characters or more, the file names and a corrected merchant. With the
-  vault off it must hold the category corrections and the display currency (and the learning
-  switch, only while that is off: section 10) and nothing else,
-  zero bytes of other storage. With the vault on, `localStorage` must be empty and nothing may
-  be readable. After "Turn off and erase" nothing may be left at all. The search is shown to
+  vault off it must hold the category corrections, the display currency and the learning
+  switch (the test turns it off, the one position that is stored: section 10) and nothing
+  else, zero bytes of other storage. With the vault on, `localStorage` must be empty and
+  nothing may be readable. After "Turn off and erase" nothing may be left at all, the switch
+  included. The search is shown to
   work first: it has to find the corrected merchant while that is still in `localStorage`.
   Section 9 says what the vault protects against and what it does not.
 - The strip's reason sentences come from the engine's module, so the page loads
@@ -961,10 +964,14 @@ Learning from corrections (section 10):
 - A guess can change when files are added: words become rarer or more common, and a merchant
   close to the threshold can cross it. It depends on the set of files, never on their order.
 - "Export all" writes a learned category like any other, without the mark.
-- The switch is a preference of the browser, stored in `localStorage` only while learning is
-  off (`spendscape.learning`: `"off"`). It is not in the vault or in a snapshot, so a snapshot
-  opened where the switch stands differently shows the same rows and checksum under different
-  categories, and "Turn off and erase" leaves the item. It says nothing about the ledger.
+- The switch is a setting like the corrections and the currency. With the vault off it is in
+  `localStorage`, and only while learning is off (`spendscape.learning`: `"off"`). With a vault
+  it is in the manifest's `settings` instead, encrypted, erased by "Turn off and erase",
+  restored by an unlock and carried by a snapshot, so a ledger opens under the categories it
+  was saved with. A vault or snapshot saved before the switch was kept there says nothing, and
+  that reads as on. While a vault is locked the switch is not readable, so a tab that imports
+  without unlocking starts with learning on, as it starts with the default currency. The
+  checksum covers rows, not categories: it is the same in both positions of the switch.
 - The benchmark is made of invented names. How much it helps on a real statement depends on how
   many of its merchants are chains the list does not know, and I have not measured that.
 

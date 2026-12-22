@@ -18,13 +18,14 @@ import orders.
 **Live demo:** https://hiroyukisen.com/spendscape/?demo
 
 **Privacy.** No backend: files are read in the tab and never leave it. By default nothing
-outlives the tab except your category corrections and display currency (and the word `off`, if
-you switch learning off). If you turn on *Keep on this device*, the files you imported and
-those two settings are stored in the browser encrypted with a passphrase only you have, and
-nothing readable about your money is stored at all. None of that is a promise: CI loads the demo in headless Chrome and fails on any request to another
+outlives the tab except three settings: your category corrections, the display currency and
+the learning switch (one word, and only while it is off). If you turn on *Keep on this
+device*, the files you imported and those settings are stored in the browser encrypted with a
+passphrase only you have, and nothing readable is stored at all, settings included. None of
+that is a promise: CI loads the demo in headless Chrome and fails on any request to another
 origin, from the page or a worker; it then dumps everything the site has stored and fails if
-it holds more than those two settings with the vault off, if any cell of the demo files can
-be read in it with the vault on, or if anything is left after erase.
+it holds more than those settings with the vault off, if any cell of the demo files can be
+read in it with the vault on, or if anything is left after erase.
 ([How that is enforced](docs/DESIGN.md#known-limits), and
 [what the vault does and does not protect against](docs/DESIGN.md#9-keeping-the-ledger-between-visits-the-vault-and-the-snapshot-file).)
 
@@ -141,9 +142,9 @@ to a `.spendscape` file that opens in Spendscape on any device.
 
 - **The files are saved, not the numbers.** The engine gives the same ledger for the same
   files, so the vault keeps each imported file (once, however often it was imported), your
-  corrections and the currency. Unlocking replays the files through the engine and compares
-  the result with the row count, checksum and receipt totals that were saved inside the
-  encrypted part. The page then says `✓ 379 rows, checksum e9f65cda973fc88d: identical to
+  corrections, the currency and the learning switch. Unlocking replays the files through the
+  engine and compares the result with the row count, checksum and receipt totals that were
+  saved inside the encrypted part. The page then says `✓ 379 rows, checksum e9f65cda973fc88d: identical to
   what was saved`, or, if a newer version reads a file differently, says that as an error
   with both checksums. There is no stored ledger format to migrate.
 - **WebCrypto only.** A random AES-256-GCM data key encrypts every record with a fresh
