@@ -4,7 +4,9 @@ import { test, eq, ok, throws } from './harness.js';
 import { categorize, merchantKey, CATEGORY_NAMES } from '../src/categorize.js';
 import { createEngine } from '../src/engine/engine.js';
 import { createClient } from '../src/client.js';
-import { learnWords, train, THRESHOLD } from '../src/engine/learn.js';
+import { learnWords, markWords, train, THRESHOLD } from '../src/engine/learn.js';
+import { learningText, sharedWords, alikeText } from '../src/ui/learned.js';
+import { learnedTrace } from '../src/ui/traces.js';
 import { generateWorld, correctionsOf } from '../bench/learn-gen.mjs';
 import { generateDemoFiles } from '../src/demo.js';
 import { memoryStore } from '../src/vault/store.js';
@@ -276,6 +278,32 @@ test('explain and setLearning through the message form: plain values, junk refus
   eq(engine.reset().run.learning.on, false);
   engine.ingest([file('a.csv', BRANCHES)]);
   eq(categoryOf(engine, 'CONSUM 1190 MADRID'), 'Other');
+});
+
+test('markWords: the words are marked where they stand and the description is not changed', () => {
+  const marked = (description, words) => {
+    const pieces = markWords(description, words);
+    eq(pieces.map(p => p.text).join(''), description);
+    return pieces.filter(p => p.hit).map(p => p.text);
+  };
+  eq(marked('SQ *PELUQUERÍA Ana 4821', ['peluqueria']), ['PELUQUERÍA']);
+  eq(marked('B&Q LEEDS b&q', ['bq']), ['B&Q', 'b&q']);
+  eq(marked('CONSUMO CONSUM', ['consum']), ['CONSUM'], 'whole words only');
+  eq(marked('', []), []);
+  eq(marked(`${'A '.repeat(5000)}CONSUM`, ['consum']), [], 'past what is compared nothing is marked');
+});
+
+test('words of the page: the line beside the switch, the shared words, the sheet', () => {
+  const line = learning => learningText(learning, String);
+  eq(line({ on: true, corrections: 0, merchants: 0, rows: 0 }), 'Nothing to learn from yet: correct a category and names like it can follow.');
+  eq(line({ on: true, corrections: 1, merchants: 0, rows: 0 }), 'No name is close enough to your 1 correction yet.');
+  eq(line({ on: true, corrections: 12, merchants: 1, rows: 3 }), '1 merchant (3 rows) filed from your 12 corrections, marked “learned”.');
+  eq(line({ on: false, corrections: 12, merchants: 0, rows: 0 }), 'Off: a correction changes that merchant only.');
+  eq([['a'], ['a', 'b'], ['a', 'b', 'c']].map(sharedWords), ['the word “a”', 'the words “a” and “b”', 'the words “a”, “b” and “c”']);
+  eq([0.99, 0.5049, 0.29, 0.0001].map(alikeText), ['99% alike', '50% alike', '29% alike', '1% alike']);
+  const spec = learnedTrace({ row: { id: 7, description: ' ', amount: -4.5, category: 'Dining' }, withoutLearning: 'Other', score: 0.7, threshold: 0.66 });
+  eq([spec.label, spec.value, spec.query], ['(no description)', -4.5, { ids: [7] }]);
+  eq(spec.computedAs, "amount where id = 7\ncategory = 'Dining', learned (score 0.70, used from 0.66)\nwithout learning = 'Other'");
 });
 
 // ---------- the client and the vault ----------

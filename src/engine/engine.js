@@ -45,7 +45,7 @@ import { emptyLedger, mergeFile, textHash } from './ledger.js';
 import {
   buildBatch, applyOverride, applyOverrides, cleanOverrides, overrideTarget, columnBytes, countLearned, toRows,
 } from './batch.js';
-import { readTexts, learnFrom, learnWords, THRESHOLD } from './learn.js';
+import { readTexts, learnFrom, learnWords, markWords, THRESHOLD } from './learn.js';
 import { CATEGORY_NAMES } from '../categorize.js';
 import { isoDay } from './calendar.js';
 import {
@@ -457,27 +457,30 @@ export function createEngine(options) {
 
   /**
    * Where the category of one row comes from, or null if there is no such row:
-   *   { row, by, withoutLearning, score, threshold, words, corrections }
+   *   { row, by, withoutLearning, score, threshold, words, pieces, corrections }
    * `row` is the row as rows() gives it. `by` is 'correction', 'learned', or 'words' (the word
    * list, or its default when no word matched). For a learned category `score` is the model's,
    * `withoutLearning` is the category the word list gives, `words` the words of the description
-   * that were compared, and `corrections` the corrections that share some of them, most alike
-   * first: { merchant, category, likeness, words }.
+   * that were compared, `pieces` the description with the words that met a correction marked
+   * ({ text, hit }), and `corrections` those corrections, most alike first:
+   * { merchant, category, likeness, words }.
    */
   function explain(id) {
     if (!Number.isInteger(id) || id < 0 || id >= batch.n) return null;
     const [row] = toRows(batch, [id]);
-    const base = { row, by: 'words', withoutLearning: row.category, score: null, threshold: THRESHOLD, words: [], corrections: [] };
+    const base = { row, by: 'words', withoutLearning: row.category, score: null, threshold: THRESHOLD, words: [], pieces: [], corrections: [] };
     if (Object.hasOwn(overrides, row.merchant)) return { ...base, by: 'correction' };
     if (!row.learned) return base;
     const words = learnWords(row.description), { score } = learned.model.predict(words);
+    const corrections = learned.model.explain(words).map(({ code, ...rest }) => ({ ...rest, category: CATEGORY_NAMES[code] }));
     return {
       ...base,
       by: 'learned',
       withoutLearning: CATEGORY_NAMES[batch.ruleNegOfDesc[batch.desc[id]]],
       score,
       words,
-      corrections: learned.model.explain(words).map(({ code, ...rest }) => ({ ...rest, category: CATEGORY_NAMES[code] })),
+      pieces: markWords(row.description, corrections.flatMap(correction => correction.words)),
+      corrections,
     };
   }
 

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="styles/v2.css">
   <link rel="stylesheet" href="styles/vault.css">
   <link rel="stylesheet" href="styles/forecast.css">
+  <link rel="stylesheet" href="styles/learn.css">
 </head>
 <body>
   <header class="topbar">
@@ -53,7 +54,7 @@
       <p class="error" id="error" role="alert" hidden></p>
       <div class="landing-run" id="landingRun" hidden></div>
       <ul class="features">
-        <li><strong>Auto-categorisation</strong><span>Keyword rules for 100+ common merchants, plus your own corrections, which it remembers.</span></li>
+        <li><strong>Auto-categorisation</strong><span>Keyword rules for 100+ common merchants, plus your own corrections, which it remembers and learns from.</span></li>
         <li><strong>Subscription radar</strong><span>Detects weekly, monthly, quarterly and yearly charges, and notices price rises.</span></li>
         <li><strong>Anomaly alerts</strong><span>Robust statistics (median absolute deviation) surface unusually large charges per category.</span></li>
       </ul>
@@ -121,6 +122,7 @@
           </div>
         </header>
         <p class="muted small">Tip: change a category and Spendscape will remember it for that merchant. To take a correction back, choose “Automatic (undo)” in the same list.</p>
+        <p class="learn-line small"><label class="learn-switch"><input type="checkbox" id="learning" checked> File similar merchants like your corrections</label> <span class="muted" id="learnStatus" role="status"></span></p>
         <div class="table-wrap"><table class="table" id="txTable"></table></div>
         <button class="btn ghost" id="moreBtn" hidden>Show more</button>
       </article>

@@ -13,6 +13,7 @@ import { generateDemoFiles } from './demo.js';
 import { createClient } from './client.js';
 import { renderStrip, resetStrip } from './ui/strip.js';
 import { openTrace, closeTrace } from './ui/trace.js';
+import { explanation, learningText } from './ui/learned.js';
 import { rangeChart } from './ui/range.js';
 import { forecastView, forecastCard } from './ui/forecast.js';
 import { installTooltip } from './ui/tooltip.js';
@@ -26,7 +27,7 @@ import {
 } from './ui/helpers.js';
 import {
   kpiCards, monthTrace, segmentTrace, categoryTrace, merchantTrace, dayTrace, recurringTrace, anomalyTrace,
-  triggerLabel, linearMove, calendarMove, stackMove,
+  learnedTrace, triggerLabel, linearMove, calendarMove, stackMove,
 } from './ui/traces.js';
 
 // ---------- Constants ----------
@@ -65,7 +66,13 @@ const store = {
     if (vault.keeps(key)) return;
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ }
   },
+  remove(key) {
+    try { localStorage.removeItem(key); } catch { /* private mode */ }
+  },
 };
+// Learning is on unless this item says otherwise. It is a switch of this browser, not part of
+// the ledger, so it is not in the vault, and while learning is on there is no item at all.
+const LEARNING = 'spendscape.learning';
 
 // ---------- State ----------
 
@@ -347,6 +354,13 @@ function changeCategory(merchant, category) {
     .catch(err => showNotice(`Could not change the category: ${err.message}`));
 }
 
+/** Let similar merchants follow the corrections, or not; remembered on this device. */
+function changeLearning(on) {
+  if (on) store.remove(LEARNING); else store.set(LEARNING, 'off');
+  apply(client.setLearning(on))
+    .catch(err => showNotice(`Could not change that setting: ${err.message}`));
+}
+
 /** Download every categorised row, oldest first. The search and filter do not apply. */
 async function exportAll() {
   if (state.exporting) return;   // three quick clicks are one download
@@ -432,6 +446,7 @@ function render() {
   renderRecurring(recurring);
   renderAnomalies(anomalies);
   renderCategoryFilter();
+  $('#learnStatus').textContent = learningText(state.run.learning, fmtCount);
   refreshTransactions();
 }
 
@@ -706,11 +721,38 @@ function categorySelect(t) {
   return select;
 }
 
+/** Beside a category the engine learned: opens the reasons. */
+function learnedButton(t) {
+  const b = h('button', 'learned-btn', 'learned');
+  b.type = 'button';
+  b.dataset.id = t.id;
+  b.title = 'Filed like merchants you corrected. Show why.';
+  b.setAttribute('aria-label', `${t.category} was learned from your corrections, for ${descriptionText(t.description)}. Show why.`);
+  b.addEventListener('click', () => showLearned(t.id, b));
+  return b;
+}
+
+async function showLearned(id, opener) {
+  let why;
+  try { why = await client.explain(id); } catch (err) { return showNotice(`Could not explain that category: ${err.message}`); }
+  if (why?.by !== 'learned') return;   // corrected in the meantime
+  const extra = explanation(why, {
+    categories: CATEGORY_NAMES, swatch,
+    onChoose(category) {
+      closeTrace();
+      // The button that opened the sheet goes when the row is drawn again; its select stays.
+      document.querySelector(`#txTable select[data-id="${id}"]`)?.focus();
+      changeCategory(why.row.merchant, category);
+    },
+  });
+  trace({ ...learnedTrace(why), extra }, opener);
+}
+
 function transactionRow(t) {
   return row(
     cell(t.date, 'nowrap'),
     descriptionCell(t.description),
-    cell(categorySelect(t)),
+    cell(t.learned ? h('span', 'learned-cell', categorySelect(t), learnedButton(t)) : categorySelect(t)),
     cell(fmtMoney(t.amount), `num ${t.amount > 0 ? 'pos' : ''}`),
   );
 }
@@ -720,7 +762,7 @@ function drawTransactions() {
   const table = $('#txTable');
   const more = $('#moreBtn');
   // Redrawing replaces the select the user just changed; put the keyboard focus back on its row.
-  const focusedId = document.activeElement?.closest?.('#txTable select')?.dataset.id;
+  const focusedId = document.activeElement?.closest?.('#txTable [data-id]')?.dataset.id;
   const moreHadFocus = document.activeElement === more;
   const rowsBefore = table.querySelectorAll('select').length;
   table.replaceChildren(header('Date', 'Description', 'Category', '#Amount'));
@@ -885,6 +927,7 @@ $('#sampleBtn').addEventListener('click', () => load(generateDemoFiles()));
 $('#resetBtn').addEventListener('click', async e => { if (await vault.mayStartOver(e.currentTarget)) startOver(); });
 $('#exportBtn').addEventListener('click', exportAll);
 $('#currency').addEventListener('change', e => changeCurrency(e.target.value));
+$('#learning').addEventListener('change', e => changeLearning(e.target.checked));
 $('#search').addEventListener('input', loadTransactions);
 $('#catFilter').addEventListener('change', loadTransactions);
 $('#moreBtn').addEventListener('click', moreTransactions);
@@ -915,6 +958,8 @@ setCurrency($('#currency').value);
 // so it is told both before the first file arrives.
 client.setCurrency($('#currency').value).catch(() => {});
 client.setOverrides(state.overrides).catch(() => {});
+$('#learning').checked = store.get(LEARNING, 'on') !== 'off';
+if (!$('#learning').checked) client.setLearning(false).catch(() => {});
 
 // Keeping the ledger between visits is opt-in and encrypted; the module owns its own controls.
 const vault = installVault({

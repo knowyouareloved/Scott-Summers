@@ -74,6 +74,23 @@ export function learnWords(description) {
   return words;
 }
 
+/**
+ * A description cut where the words in `marked` stand in it, as [{ text, hit }]: what the page
+ * highlights. The texts put together are the description, untouched.
+ */
+export function markWords(description, marked) {
+  const pieces = [], wanted = new Set(marked);
+  let from = 0;
+  for (const { 0: run, index } of description.slice(0, INPUT_MAX).matchAll(/[\p{L}\p{M}\p{N}&'’]+/gu)) {
+    if (!wanted.has(learnWords(run)[0])) continue;
+    if (index > from) pieces.push({ text: description.slice(from, index), hit: false });
+    pieces.push({ text: run, hit: true });
+    from = index + run.length;
+  }
+  if (from < description.length || !pieces.length) pieces.push({ text: description.slice(from), hit: false });
+  return pieces;
+}
+
 // ---------- the ledger's side ----------
 
 /**

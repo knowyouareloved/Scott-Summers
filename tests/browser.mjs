@@ -1436,6 +1436,116 @@ async function checkVaultLimits(cdp, origin) {
   }
 }
 
+/**
+ * Learning from corrections on the page: the other branches of a corrected merchant follow and
+ * are marked, the sheet says why, one action corrects a guess, the switch turns it all off and
+ * is remembered, and the vault gives back what was learned without having stored it.
+ */
+async function checkLearning(cdp, origin, mode) {
+  const label = `learning (${mode})`;
+  const url = `${origin}${PREFIX}${mode === 'in-process' ? '?engine=sync' : ''}`;
+  const page = await openPage(cdp, url, origin);
+  const file = ['Date,Description,Amount', '2026-03-09,CONSUM 4521 VALENCIA,-21.50', '2026-03-08,SQ *CONSUM MADRID,-8.25', '2026-03-07,CONSUM 7702 LEON,-12.00',
+    '2026-03-06,CONSUM 7702 LEON,4.00', '2026-03-05,TALLER RUIZ,-90.00', '2026-03-04,MERCADONA MADRID,-30.10', '2026-03-01,SALARY ACME,2000.00'].join('\n');
+  const state = `({
+    rows: [...document.querySelectorAll('#txTable tr')].slice(1).map(tr => [tr.querySelector('.desc').textContent, tr.querySelector('select').value, !!tr.querySelector('.learned-btn')]),
+    status: document.querySelector('#learnStatus').textContent, on: document.querySelector('#learning').checked,
+    local: Object.fromEntries(Object.entries(localStorage)),
+    checksum: document.querySelector('#period .run-fact-sum dd')?.textContent ?? '', engine: document.documentElement.dataset.engine,
+  })`;
+  const choose = (description, category) => `(() => {
+    const row = [...document.querySelectorAll('#txTable tr')].find(tr => tr.querySelector('.desc')?.textContent === ${JSON.stringify(description)});
+    const select = row.querySelector('select');
+    select.value = ${JSON.stringify(category)};
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`;
+  const learned = shown => shown.rows.filter(([, , mark]) => mark).map(([description, category]) => `${description}: ${category}`).join(', ');
+  const marks = n => `document.querySelectorAll('#txTable .learned-btn').length === ${n}`;
+  const SHEET = 'dialog.trace-sheet[open]';
+  const both = 'SQ *CONSUM MADRID: Groceries, CONSUM 7702 LEON: Groceries';
+  try {
+    await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden`, `${label}: the landing page`);
+    await page.waitFor(APP_READY, `${label}: the page's script`);
+    await page.evaluate(chooseFiles([['march.csv', file]]));
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#txTable select').length === 7`, `${label}: the dashboard`);
+    const before = await page.evaluate(state);
+    check(`${label}: with no correction nothing is learned and nothing is stored about it ("${before.status}")`,
+      before.engine === mode && before.on && learned(before) === '' && /Nothing to learn from yet/.test(before.status) && !('spendscape.learning' in before.local), JSON.stringify(before));
+
+    await page.evaluate(choose('CONSUM 4521 VALENCIA', 'Groceries'));
+    await page.waitFor(marks(2), `${label}: the learned rows`);
+    const after = await page.evaluate(state);
+    check(`${label}: one correction files the other branches, marked as learned; money in and unlike names stay (${learned(after)})`,
+      learned(after) === both && after.status === '2 merchants (2 rows) filed from your 1 correction, marked “learned”.'
+        && after.rows.filter(([, , mark]) => !mark).map(([, category]) => category).join() === 'Groceries,Income,Other,Groceries,Income'
+        && after.checksum === before.checksum && after.checksum !== '', JSON.stringify(after));
+    check(`${label}: only the correction itself is stored`,
+      after.local['spendscape.overrides'] === '{"consum valencia":"Groceries"}' && Object.keys(after.local).every(key => ['spendscape.overrides', 'spendscape.currency'].includes(key)), JSON.stringify(after.local));
+
+    // Why: the sheet names the correction and the word, and shows the row.
+    await page.evaluate(`(() => { const b = document.querySelector('#txTable .learned-btn'); b.focus(); b.click(); })()`);
+    await page.waitFor(`!!document.querySelector('${SHEET} .trace-row')`, `${label}: the sheet`);
+    const why = await page.evaluate(`({ heading: document.querySelector('${SHEET} .why h3').textContent, marked: [...document.querySelectorAll('${SHEET} .why mark')].map(m => m.textContent).join(),
+      text: document.querySelector('${SHEET} .why-text').textContent, reasons: [...document.querySelectorAll('${SHEET} .why-item')].map(li => [...li.children].map(n => n.textContent).join(' | ')),
+      leads: [...document.querySelectorAll('${SHEET} .why-lead')].map(n => n.textContent).join(' '), check: document.querySelector('${SHEET} .trace-check').className, meta: document.querySelector('${SHEET} .trace-meta').textContent })`);
+    check(`${label}: the sheet says why ("${why.heading}": ${why.reasons.join('; ')})`,
+      why.heading === 'Why Groceries' && why.marked === 'CONSUM' && why.text === 'SQ *CONSUM MADRID' && why.reasons.length === 1
+        && why.reasons[0] === 'Consum Valencia | Groceries | shares the word “consum” · 99% alike' && /Without learning it would be Other\./.test(why.leads)
+        && /is-match/.test(why.check) && /Groceries \(learned\)$/.test(why.meta), JSON.stringify(why));
+    await page.evaluate(`document.querySelector('${SHEET}').close()`);
+    await page.waitFor(`document.activeElement?.classList.contains('learned-btn')`, `${label}: the focus back on the mark`);
+
+    // One action corrects it, and the focus stays on the row.
+    await page.evaluate(`document.querySelector('#txTable .learned-btn').click()`);
+    await page.waitFor(`!!document.querySelector('${SHEET} .why-actions select')`, `${label}: the sheet again`);
+    await page.evaluate(`(() => { const s = document.querySelector('${SHEET} .why-actions select'); s.value = 'Dining'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await page.waitFor(`!document.querySelector('${SHEET}') && JSON.parse(localStorage.getItem('spendscape.overrides'))['sq madrid'] === 'Dining' && ${marks(0)}`, `${label}: the corrected guess`);
+    await sleep(50);
+    const corrected = await page.evaluate(state), focus = await page.evaluate(`document.activeElement?.closest('tr')?.querySelector('.desc')?.textContent ?? document.activeElement?.tagName`);
+    check(`${label}: a guess is corrected in one action, and the two corrections that now disagree teach nothing to the third branch ("${corrected.status}")`,
+      corrected.rows.find(([d]) => d === 'SQ *CONSUM MADRID')[1] === 'Dining' && corrected.rows.find(([d]) => d === 'CONSUM 7702 LEON')[1] === 'Other'
+        && focus === 'SQ *CONSUM MADRID' && /No name is close enough to your 2 corrections yet/.test(corrected.status), JSON.stringify({ corrected, focus }));
+    await page.evaluate(choose('SQ *CONSUM MADRID', ''));
+    await page.waitFor(marks(2), `${label}: the learned rows again`);
+
+    // The switch: off is the word list plus the corrections, it survives a reload, on leaves no trace.
+    await page.evaluate(`document.querySelector('#learning').click()`);
+    await page.waitFor(marks(0), `${label}: learning off`);
+    const off = await page.evaluate(state);
+    await page.send('Page.navigate', { url });
+    await page.waitFor(`document.querySelector('#dropzone') && !document.querySelector('#landing').hidden && ${APP_READY}`, `${label}: the page again`);
+    await page.evaluate(chooseFiles([['march.csv', file]]));
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#txTable select').length === 7`, `${label}: the dashboard again`);
+    const still = await page.evaluate(state);
+    check(`${label}: the switch turns it off, also after a reload ("${still.status}"); the correction itself stays`,
+      [off, still].every(shown => learned(shown) === '' && !shown.on && shown.rows.find(([d]) => d === 'SQ *CONSUM MADRID')[1] === 'Other' && shown.rows[0][1] === 'Groceries')
+        && still.local['spendscape.learning'] === '"off"', JSON.stringify({ off, still }));
+    await page.evaluate(`document.querySelector('#learning').click()`);
+    await page.waitFor(marks(2), `${label}: learning on again`);
+    const again = await page.evaluate(state);
+    check(`${label}: on again gives the same categories and leaves no setting behind`, learned(again) === both && !('spendscape.learning' in again.local), JSON.stringify(again));
+
+    // The vault keeps the correction; what was learned from it is worked out again and matches.
+    await page.evaluate(clickButton('#keep', 'Keep on this device'));
+    await page.waitFor(DIALOG_OPEN, `${label}: the vault's dialog`);
+    await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE, repeat: PASSPHRASE }, { tick: true }));
+    await page.waitFor(`${DIALOG_CLOSED} && ${keepIs('good')}`, `${label}: the vault to be on`);
+    await page.send('Page.navigate', { url });
+    await page.waitFor(`!!document.querySelector('#vaultLanding .vault-card') && !document.querySelector('#landing').hidden`, `${label}: the unlock card`);
+    await page.evaluate(submitForm('#vaultLanding', { passphrase: PASSPHRASE }));
+    await page.waitFor(`${DASHBOARD_READY} && ${keepIs('good')} && ${marks(2)}`, `${label}: the restored dashboard`);
+    const restored = await page.evaluate(state), notice = await page.evaluate(NOTICE);
+    check(`${label}: a restore from the vault verifies and learns the same again`,
+      learned(restored) === both && JSON.stringify(restored.rows) === JSON.stringify(again.rows) && /identical to what was saved/.test(notice.text) && Object.keys(restored.local).length === 0,
+      JSON.stringify({ restored, notice }));
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkUnitTests(cdp, origin) {
   const label = 'tests/index.html';
   const page = await openPage(cdp, `${origin}${PREFIX}tests/index.html`, origin);
@@ -1495,6 +1605,8 @@ try {
   await checkVaultSession(cdp, origin, truth);
   await checkTwoTabs(cdp, origin, truth);
   await checkVaultLimits(cdp, origin);
+  await checkLearning(cdp, origin, 'worker');
+  await checkLearning(cdp, origin, 'in-process');
   await checkUnitTests(cdp, origin);
 } catch (err) {
   crashed = err;

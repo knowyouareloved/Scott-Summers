@@ -141,6 +141,18 @@ export function anomalyTrace(a, fmtMoney) {
   };
 }
 
+/** One row whose category was learned. `why` is what the engine's explain() says about it. */
+export function learnedTrace({ row, withoutLearning, score, threshold }) {
+  return {
+    label: descriptionText(row.description),
+    value: row.amount,
+    computedAs: `amount where id = ${row.id}\n`
+      + `category = ${sqlText(row.category)}, learned (score ${score.toFixed(2)}, used from ${threshold.toFixed(2)})\n`
+      + `without learning = ${sqlText(withoutLearning)}`,
+    query: { ids: [row.id] },
+  };
+}
+
 // ---------- arrow keys inside a chart ----------
 // Each takes the index of the focused mark and the key, and returns the index to move to
 // (null, or an index that does not exist, means "stay").

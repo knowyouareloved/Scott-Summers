@@ -86,6 +86,7 @@ function build() {
   const parts = {
     dialog, close, title,
     value: h('p', 'trace-value'),
+    extra: h('div', 'trace-extra'),
     code: h('pre', 'trace-code'),
     scan: h('p', 'trace-scan'),
     check: h('p', 'trace-check'),
@@ -101,7 +102,7 @@ function build() {
   // The panel fills the dialog, so a click that lands on the dialog itself is on the backdrop.
   const panel = h('div', 'trace-panel',
     h('header', 'trace-head', h('span', 'trace-eyebrow', 'Trace'), close),
-    title, parts.value,
+    title, parts.value, parts.extra,
     h('h3', 'trace-h', 'Computed as'), parts.code,
     parts.scan, parts.check,
     h('h3', 'trace-h', 'Rows'), parts.rows, parts.status,
@@ -126,7 +127,7 @@ function build() {
 
 function rowItem(row, fmtMoney) {
   const amount = h('span', `trace-amount${row.amount > 0 ? ' is-in' : ''}`, fmtMoney(row.amount));
-  const meta = h('span', 'trace-meta', h('span', 'trace-date', row.date), ` · ${row.category}`);
+  const meta = h('span', 'trace-meta', h('span', 'trace-date', row.date), ` · ${row.category}${row.learned ? ' (learned)' : ''}`);
   const src = h('span', 'trace-src', rowSource(row));
   // A very long description is clamped by the stylesheet; the title keeps all of it readable.
   const description = h('span', 'trace-desc', descriptionText(row.description));
@@ -136,9 +137,10 @@ function rowItem(row, fmtMoney) {
 }
 
 /**
- * openTrace({ label, value, computedAs, query, note }, { fetchRows, fmtMoney, fmtCount, totalRows, pageSize, opener })
+ * openTrace({ label, value, computedAs, query, note, extra }, { fetchRows, fmtMoney, fmtCount, totalRows, pageSize, opener })
  *   value       the figure on screen, a number: checked against the rows' sum, printed with fmtMoney
  *   note        optional sentence for values that are not a plain sum of the rows
+ *   extra       optional element shown under the value (why a category was learned: learned.js)
  *   fetchRows   (query, { offset, limit }) → Promise<{ total, sum, rowsScanned, rows }>
  *   totalRows   optional size of the whole table, for "scanned X of T"
  *   opener      optional element that gets the focus back when the sheet closes. Without it the
@@ -148,13 +150,14 @@ function rowItem(row, fmtMoney) {
 export function openTrace(spec, options) {
   const { fetchRows, fmtMoney = String, fmtCount = defaultCount, totalRows, pageSize = PAGE, opener } = options;
   sheet ??= build();
-  const { dialog, title, value, code, scan, check, status, rows, more, retry } = sheet;
+  const { dialog, title, value, extra, code, scan, check, status, rows, more, retry } = sheet;
   const my = ++token;
   if (!dialog.open) trigger = focusReturnTarget(opener, document.activeElement);
 
   title.textContent = spec.label;
   // With cents, so the headline is the same figure the check under it reproduces.
   value.textContent = fmtMoney(spec.value);
+  extra.replaceChildren(...(spec.extra ? [spec.extra] : []));
   code.textContent = spec.computedAs;
   scan.textContent = '';
   check.textContent = '';
