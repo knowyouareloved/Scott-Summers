@@ -2,7 +2,8 @@
 //   1. ledgers small enough to forecast by hand, so a wrong number fails, not just a crash;
 //   2. the contract: which months, when there is a current month, when it refuses;
 //   3. the replay is honest: every replayed forecast equals a real forecast made on the
-//      ledger cut off at that point;
+//      ledger cut off at that point, also on a ledger without a row every day and on one
+//      longer than the replay reaches;
 //   4. out of sample: ledgers are cut, forecast, and scored against the months that were
 //      held back, for accuracy against a naive baseline and for how often the range holds.
 // Then the row query behind the forecast's trace, and what the card prints.
@@ -110,14 +111,17 @@ const medianOf = values => {
 
 // ---------- 1. forecasts that can be worked out by hand ----------
 
-test('forecast: next months = regular charges at their latest amount + median of the rest', () => {
+test('forecast: next months = bills at their latest amount + median of everything else', () => {
   const f = forecastOf(handLedger(SIX));
   eq([f.status, f.asOf, f.currentMonth], ['ok', '2026-06-30', null]);
-  eq(f.months.map(m => m.month), ['2026-07', '2026-08', '2026-09']);
-  eq(f.months.map(m => m.point), [1425, 1425, 1425], 'rent 1000 + median(300, 500, 400, 600, 200, 450) = 425;');
+  eq(f.months.map(m => [m.month, m.point, m.bills, m.everyday]), [['2026-07', 1425, 1000, 425], ['2026-08', 1425, 1000, 425], ['2026-09', 1425, 1000, 425]],
+    'rent 1000 + median(300, 500, 400, 600, 200, 450) = 425;');
   eq(f.basis.months, ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06']);
-  eq(f.basis.regular, [{ merchant: 'rent landlord', amount: 1000, usualDay: 1, state: null }]);
-  eq([f.basis.regularTotal, f.basis.everyday, f.basis.currentMonth], [1000, 425, null]);
+  eq(f.basis.bills, [{
+    merchant: 'rent landlord', amount: 1000, usualDay: 1, lastCharged: '2026-06',
+    due: ['2026-07', '2026-08', '2026-09'], state: null,
+  }]);
+  eq([f.basis.everyday, f.basis.currentMonth], [425, null]);
   eq([f.level, f.horizon], [0.8, 3]);
 });
 
@@ -127,29 +131,42 @@ test('forecast: the median is taken over the last six complete months only', () 
   eq(f.basis.months.length, FORECAST.WINDOW);
 });
 
-test('forecast: a price change in a regular charge is used at once, a new regular charge is added', () => {
+test('forecast: a price change in a bill is used at once, and three charges in a row make a new bill', () => {
   const raised = forecastOf(handLedger(SIX, { rent: k => (k === 5 ? 1100 : 1000) }));
-  eq([raised.basis.regularTotal, raised.months[0].point], [1100, 1525], 'the latest rent, not the median rent;');
+  eq([raised.months[0].bills, raised.months[0].point], [1100, 1525], 'the latest rent, not the median rent;');
 
   const rows = handLedger(SIX);
   for (const month of [4, 5, 6]) rows.push({ date: iso(2026, month, 15), description: 'NEW GYM MEMBERSHIP', amount: -20 });
   const added = forecastOf(rows);
-  eq(added.basis.regular.map(r => [r.merchant, r.amount]), [['rent landlord', 1000], ['new gym membership', 20]]);
+  eq(added.basis.bills.map(r => [r.merchant, r.amount]), [['rent landlord', 1000], ['new gym membership', 20]]);
   eq([added.basis.everyday, added.months[0].point], [425, 1445], 'three months of a new charge are enough to carry it forward;');
 });
 
-test('forecast: a charge that is not steady is not carried forward, it joins the rest', () => {
+test('forecast: two similar purchases a month apart are not a bill', () => {
+  // Two trips to IKEA, 560 on 10 May and 570 on 10 June. Had they been taken for a bill, every
+  // month ahead would be 1000 + 570 + 425 = 1995 with a narrow range around it.
+  const rows = handLedger(SIX);
+  rows.push({ date: '2026-05-10', description: 'IKEA MADRID', amount: -560 }, { date: '2026-06-10', description: 'IKEA MADRID', amount: -570 });
+  const f = forecastOf(rows);
+  eq(f.basis.bills.map(r => r.merchant), ['rent landlord']);
+  eq(f.months.map(m => [m.bills, m.everyday, m.point]), new Array(3).fill([1000, 550, 1550]), 'median(300, 500, 400, 600, 760, 1020) = 550;');
+  // A third one in July does make it look like a bill: that is the rule, and its price.
+  rows.push(...handLedger([400], { start: [2026, 7] }), { date: '2026-07-10', description: 'IKEA MADRID', amount: -565 });
+  eq(forecastOf(rows).basis.bills.map(r => r.merchant), ['rent landlord', 'ikea madrid']);
+});
+
+test('forecast: a charge that is not steady is not a bill, it joins everything else', () => {
   // 1300 is more than 1.25 × 1000: no longer "about the same amount".
   const f = forecastOf(handLedger(SIX, { rent: k => (k === 5 ? 1300 : 1000) }));
-  eq(f.basis.regular, []);
-  eq(f.months[0].point, 1450, 'median(1300, 1500, 1400, 1600, 1200, 1750);');
+  eq(f.basis.bills, []);
+  eq([f.months[0].point, f.months[0].bills], [1450, 0], 'median(1300, 1500, 1400, 1600, 1200, 1750);');
   // Twice in one month is not "once a month" either.
   const twice = handLedger(SIX);
   twice.push({ date: iso(2026, 6, 20), description: 'RENT LANDLORD', amount: -1000 });
-  eq(forecastOf(twice).basis.regular, []);
+  eq(forecastOf(twice).basis.bills, []);
 });
 
-test('forecast: the current month = spent so far + regular charges still due + median rest of the month', () => {
+test('forecast: the current month = spent so far + bills still due + median rest of the month', () => {
   const history = handLedger(SIX);
   // Rent has arrived, and the ledger stops on the 10th: after the 10th each earlier month
   // spent half of its everyday amount, median 212.50.
@@ -157,22 +174,60 @@ test('forecast: the current month = spent so far + regular charges still due + m
     { date: '2026-07-01', description: 'RENT LANDLORD', amount: -1000 },
     { date: '2026-07-10', description: 'MERCADONA', amount: -150 }]);
   eq(arrived.asOf, '2026-07-10');
-  eq([arrived.currentMonth.month, arrived.currentMonth.spentSoFar, arrived.currentMonth.point], ['2026-07', 1150, 1362.5]);
-  eq(arrived.basis.currentMonth, { day: 10, regularDue: 0, everydayRest: 212.5 });
-  eq(arrived.basis.regular[0].state, 'arrived');
+  const { lo, hi, ...parts } = arrived.currentMonth;
+  eq(parts, { month: '2026-07', spentSoFar: 1150, point: 1362.5, billsDue: 0, everydayRest: 212.5 });
+  ok(lo >= 1150 && lo < 1362.5 && hi > 1362.5, `${lo} to ${hi}`);
+  eq(arrived.basis.currentMonth, { day: 10 });
+  eq(arrived.basis.bills[0].state, 'arrived');
   eq(arrived.months.map(m => [m.month, m.point]), [['2026-08', 1425], ['2026-09', 1425], ['2026-10', 1425]],
     'the months after are forecast from complete months only;');
 
   // The ledger stops on the 3rd and rent (usually the 1st) is not there yet: still due.
   const due = forecastOf([...history, { date: '2026-07-03', description: 'MERCADONA', amount: -150 }]);
-  eq([due.currentMonth.spentSoFar, due.currentMonth.point], [150, 1575], '150 + rent 1000 + median 425;');
-  eq(due.basis.currentMonth, { day: 3, regularDue: 1000, everydayRest: 425 });
-  eq(due.basis.regular[0].state, 'due');
+  eq([due.currentMonth.spentSoFar, due.currentMonth.billsDue, due.currentMonth.everydayRest, due.currentMonth.point], [150, 1000, 425, 1575], '150 + rent 1000 + median 425;');
+  eq([due.basis.currentMonth, due.basis.bills[0].state], [{ day: 3 }, 'due']);
 
   // The 10th and still no rent: more than three days late, so it is not expected this month.
   const missed = forecastOf([...history, { date: '2026-07-10', description: 'MERCADONA', amount: -150 }]);
-  eq([missed.currentMonth.point, missed.basis.regular[0].state], [362.5, 'missed']);
+  eq([missed.currentMonth.point, missed.basis.bills[0].state], [362.5, 'missed']);
   eq(missed.months[0].point, 1425, 'one late month does not take it out of the months ahead;');
+});
+
+test('forecast: the range of a month in progress is built only on what is still to come', () => {
+  // The same ledger twice, cut on the 10th; the second has bought a laptop for 50,000 that day.
+  // What is still to come is the same, so the range around it must be: a large amount already
+  // spent is known to the cent and may not widen anything.
+  const rows = until(household(42, 13, { start: [2025, 1] }), '2026-01-10');
+  const plain = forecastOf(rows).currentMonth;
+  const laptop = forecastOf([...rows, { date: '2026-01-10', description: 'LAPTOP SHOP', amount: -50000 }]).currentMonth;
+  close(laptop.spentSoFar, plain.spentSoFar + 50000, 0.001);
+  close(laptop.point - laptop.spentSoFar, plain.point - plain.spentSoFar, 0.011);
+  close(laptop.hi - laptop.spentSoFar, plain.hi - plain.spentSoFar, 0.011, 'the same reach above what is spent;');
+  close(laptop.lo - laptop.spentSoFar, plain.lo - plain.spentSoFar, 0.011, 'and the same below;');
+  ok(plain.lo > plain.spentSoFar && plain.hi - plain.lo < plain.point, `a real range: ${plain.lo} to ${plain.hi} around ${plain.point}`);
+
+  // Late in the month, with nothing varying in what is left, the range still has a width.
+  const flat = [...handLedger(new Array(8).fill(400)), { date: '2026-09-01', description: 'RENT LANDLORD', amount: -1000 },
+    { date: '2026-09-27', description: 'MERCADONA', amount: -200 }];
+  const late = forecastOf(flat).currentMonth;
+  eq([late.point, late.spentSoFar], [1400, 1200]);
+  ok(late.lo < late.point && late.hi > late.point && late.hi < 1700, `${late.lo} to ${late.hi}`);
+});
+
+test('forecast: months without spending widen the range downwards, not to twenty times the forecast', () => {
+  // A year of statements in which March to July hold a salary and nothing else.
+  const rows = household(42, 12, { start: [2025, 1] }).filter(row => row.amount > 0 || row.date < '2025-03' || row.date >= '2025-08');
+  const f = forecastOf(rows);
+  eq([f.status, f.backtest.completeMonths], ['ok', 12]);
+  const { point, lo, hi } = f.months[0];
+  ok(hi < 2 * point, `the range above ${point} ends at ${hi}`);
+  ok(lo < 0.25 * point, `a month of nothing has happened five times: the range reaches down to ${lo}`);
+  // The replay scores the empty months as what they were, and makes no forecast from a window
+  // that is mostly empty: the page would have shown none.
+  const made = f.backtest.folds.filter(fold => fold.lead === 1);
+  ok(made.some(fold => fold.actual === 0 && !fold.inside), 'an empty month is a miss of the forecast made before it');
+  ok(!made.some(fold => fold.point === 0), 'no forecast of nothing');
+  eq(made.filter(fold => fold.madeAfter >= '2025-05' && fold.madeAfter <= '2025-07').length, 0, 'none made while most of the window was empty');
 });
 
 test('forecast: a one-off does not move the point, it widens the range above it', () => {
@@ -200,9 +255,10 @@ test('forecast: a ledger that never varies is forecast exactly, and its range na
   const width = f => f.months[0].hi / f.months[0].lo;
   ok(width(short) > width(long) && width(long) > 1, `the prior fades: ${width(short).toFixed(3)} → ${width(long).toFixed(3)}`);
   eq(long.backtest.monthsAhead[0].medianError, 0);
-  // With no measured error at all the range is the prior alone: ± t(0.9, 3 dof) × 0.2 in log space.
-  const prior = Math.exp(tQuantile(0.9, 3) * FORECAST.PRIOR_SCALE);
-  close(short.months[2].hi, Math.round(1500 * prior * 100) / 100, 0.011);
+  // With no measured miss at all the range is the prior alone: √1500 × (1 ± t(0.9, 3 dof) × 0.1), squared.
+  const reach = tQuantile(0.9, 3) * FORECAST.PRIOR_SCALE;
+  close(short.months[2].hi, Math.round(1500 * (1 + reach) ** 2 * 100) / 100, 0.011);
+  close(short.months[2].lo, Math.round(1500 * (1 - reach) ** 2 * 100) / 100, 0.011);
 });
 
 // ---------- 2. the contract ----------
@@ -293,11 +349,11 @@ test('forecast: every range is ordered, never negative, and never below what is 
       ok([m.lo, m.point, m.hi].every(v => Number.isFinite(v) && Math.round(v * 100) === +(v * 100).toFixed(6)), 'whole cents');
     }
     if (f.currentMonth) {
-      const c = f.currentMonth, b = f.basis.currentMonth;
+      const c = f.currentMonth;
       ok(c.lo >= c.spentSoFar && c.point >= c.spentSoFar, `seed ${seed}: the month cannot end below what is spent`);
-      eq(Math.round((c.spentSoFar + b.regularDue + b.everydayRest) * 100), Math.round(c.point * 100), `seed ${seed} parts`);
+      eq(Math.round((c.spentSoFar + c.billsDue + c.everydayRest) * 100), Math.round(c.point * 100), `seed ${seed} parts`);
     }
-    eq(Math.round((f.basis.regularTotal + f.basis.everyday) * 100), Math.round(f.months[0].point * 100), `seed ${seed} parts`);
+    for (const m of f.months) eq(Math.round((m.bills + m.everyday) * 100), Math.round(m.point * 100), `seed ${seed} parts`);
   }
 });
 
@@ -424,6 +480,9 @@ test('forecast: Student-t quantiles match the printed tables', () => {
 
 // ---------- 3. the replay is what the page would have shown ----------
 
+const shown = ({ month, point, lo, hi }) => ({ month, point, lo, hi });
+const current = ({ month, spentSoFar, point, lo, hi }) => ({ month, spentSoFar, point, lo, hi });
+
 test('backtest: every replayed month equals a forecast made on the ledger cut off there', () => {
   const rows = household(42, 13, { start: [2025, 4] });   // April 2025 to April 2026
   const f = forecastOf(rows);
@@ -432,13 +491,12 @@ test('backtest: every replayed month equals a forecast made on the ledger cut of
   for (const fold of f.backtest.folds) {
     const [year, month] = fold.madeAfter.split('-').map(Number);
     const then = forecastOf(until(rows, iso(year, month, daysIn(year, month))));
-    const { month: target, point, lo, hi } = fold;
     // With three months behind it the method has a number, and the replay scores it, but the
     // page would not have shown it yet: nothing had been checked.
     if (fold.madeAfter === '2025-06') eq(then.status, 'insufficient', 'three months');
-    else eq(then.months[fold.lead - 1], { month: target, point, lo, hi }, `made after ${fold.madeAfter}, lead ${fold.lead}`);
-    const actual = spendOf(rows, ...target.split('-').map(Number));
-    eq([fold.actual, fold.inside], [actual, actual >= lo && actual <= hi], `${target} actual`);
+    else eq(shown(then.months[fold.lead - 1]), shown(fold), `made after ${fold.madeAfter}, lead ${fold.lead}`);
+    const actual = spendOf(rows, ...fold.month.split('-').map(Number));
+    eq([fold.actual, fold.inside], [actual, actual >= fold.lo && actual <= fold.hi], `${fold.month} actual`);
     eq(fold.baseline, spendOf(rows, year, month), 'the baseline is the last complete month');
   }
   // The earliest replayed forecast had three months behind it and no error measured yet.
@@ -453,12 +511,78 @@ test('backtest: every replayed current month equals a forecast made on that day 
   eq([replay.day, replay.n, replay.folds.length], [17, 9, 9], 'months 4 to 12, each cut at the 17th');
   for (const fold of replay.folds) {
     const then = forecastOf(until(rows, `${fold.month}-17`));
-    const { month, spentSoFar, point, lo, hi } = fold;
     if (fold.month === '2025-07') eq(then.status, 'insufficient', 'three complete months before it: scored, not shown');
-    else eq(then.currentMonth, { month, spentSoFar, point, lo, hi }, fold.month);
-    eq(fold.actual, spendOf(rows, ...month.split('-').map(Number)));
+    else eq(current(then.currentMonth), current(fold), fold.month);
+    eq([fold.day, fold.actual], [17, spendOf(rows, ...fold.month.split('-').map(Number))]);
   }
   eq(replay.inside, replay.folds.filter(fold => fold.inside).length);
+});
+
+/**
+ * A ledger with four rows a month and none on most days: rent, two shops and one more, on days
+ * that move from month to month.
+ */
+function sparseLedger(months, { start = [2024, 1] } = {}) {
+  const rows = [];
+  for (let k = 0; k < months; k++) {
+    const [year, month] = monthAfter(start[0], start[1], k);
+    const days = [1 + (k * 2) % 3, 6 + (k * 5) % 7, 14 + (k * 3) % 8, 22 + (k * 4) % 5];
+    rows.push({ date: iso(year, month, days[0]), description: 'RENT LANDLORD', amount: -800 });
+    rows.push({ date: iso(year, month, days[1]), description: 'MERCADONA', amount: -(120 + (k * 37) % 90) });
+    rows.push({ date: iso(year, month, days[2]), description: 'MERCADONA', amount: -(80 + (k * 53) % 140) });
+    rows.push({ date: iso(year, month, days[3]), description: 'ZARA ESPANA', amount: -(30 + (k * 71) % 260) });
+  }
+  return rows;
+}
+/** The date of the last row of `rows` in `month` ('YYYY-MM') on or before its day `day`. */
+const lastRowBy = (rows, month, day) => rows.filter(row => row.date.startsWith(month) && row.date <= `${month}-${pad(day)}`).at(-1)?.date;
+
+test('backtest: on a ledger without a row every day, "today" in a replayed month is the day of its last row', () => {
+  {
+    const all = sparseLedger(16);
+    const rows = until(all, '2025-04-12');                  // 15 complete months, and April in progress
+    const f = forecastOf(rows);
+    eq([f.status, f.currentMonth.month, f.backtest.currentMonth.folds.length], ['ok', '2025-04', 12], f.asOf);
+    const today = +f.asOf.slice(8);
+    eq(f.backtest.currentMonth.day, today);
+    let moved = 0;
+    for (const fold of f.backtest.currentMonth.folds) {
+      // The page on that day: the ledger cut at the last row it had by that day of that month.
+      const cut = lastRowBy(rows, fold.month, today);
+      const then = forecastOf(until(rows, cut));
+      if (+cut.slice(8) !== today) moved++;
+      if (then.status === 'ok') eq(current(then.currentMonth), current(fold), `${fold.month}, as the ledger stood on ${cut}`);
+      else eq(fold.month, '2024-04', 'only the first, with three months behind it');
+    }
+    ok(moved >= 5, `${moved} of the 12 months have no row on day ${today}`);
+    // Months ahead, two months after the newest complete one: what the page showed all through
+    // the month in between, here on its last row by the 20th.
+    for (const fold of f.backtest.folds.filter(x => x.lead === 2)) {
+      const [year, month] = monthAfter(...fold.madeAfter.split('-').map(Number), 1);
+      const then = forecastOf(until(rows, lastRowBy(rows, `${year}-${pad(month)}`, 20)));
+      if (then.status === 'ok') eq(shown(then.months[0]), shown(fold), `${fold.month}, made after ${fold.madeAfter}`);
+      else eq(fold.madeAfter, '2024-03');
+    }
+  }
+});
+
+test('backtest: on a ledger longer than the replay reaches, a replayed range still rests on the misses known then', () => {
+  // Five years. The replay shows the last 24 months; the range of the oldest of them was
+  // built, at the time, from the 24 forecasts before it, so those are made again as well.
+  const rows = household(77, 60, { start: [2021, 1] });
+  const f = forecastOf(rows);
+  const lead1 = f.backtest.folds.filter(fold => fold.lead === 1);
+  eq([f.backtest.completeMonths, lead1.length, lead1[0].madeAfter], [60, FORECAST.REPLAY_MONTHS, '2023-12']);
+  for (const fold of [...lead1.slice(0, 3), lead1[11], lead1.at(-1), ...f.backtest.folds.filter(x => x.lead === 3).slice(0, 2)]) {
+    const [year, month] = fold.madeAfter.split('-').map(Number);
+    const then = forecastOf(until(rows, iso(year, month, daysIn(year, month))));
+    eq(shown(then.months[fold.lead - 1]), shown(fold), `made after ${fold.madeAfter}, lead ${fold.lead}`);
+  }
+  const cut = forecastOf(until(rows, '2025-12-14'));
+  eq(cut.backtest.currentMonth.folds.length, FORECAST.REPLAY_MONTHS);
+  for (const fold of [cut.backtest.currentMonth.folds[0], cut.backtest.currentMonth.folds[13], cut.backtest.currentMonth.folds.at(-1)]) {
+    eq(current(forecastOf(until(rows, `${fold.month}-14`)).currentMonth), current(fold), `${fold.month}, on the 14th`);
+  }
 });
 
 test('backtest: the summary is computed from the folds it comes with', () => {
@@ -469,7 +593,41 @@ test('backtest: the summary is computed from the folds it comes with', () => {
     eq([summary.n, summary.inside], [folds.length, folds.filter(fold => fold.inside).length]);
     close(summary.medianError, medianOf(folds.map(fold => Math.abs(fold.point - fold.actual) / fold.actual)), 1e-4);
     close(summary.baselineMedianError, medianOf(folds.map(fold => Math.abs(fold.baseline - fold.actual) / fold.actual)), 1e-4);
+    const average = values => values.reduce((a, b) => a + b, 0) / values.length;
+    close(summary.meanMiss, average(folds.map(fold => Math.abs(fold.point - fold.actual))), 0.006, 'the average miss, in money');
+    close(summary.baselineMeanMiss, average(folds.map(fold => Math.abs(fold.baseline - fold.actual))), 0.006);
   }
+  // The verdict is about the first forecast the page shows: here the month in progress.
+  const { verdict, currentMonth } = f.backtest;
+  eq(verdict, { about: 'currentMonth', n: currentMonth.n, inside: currentMonth.inside, meanMiss: currentMonth.meanMiss, holds: true });
+  const whole = forecastOf(household(9, 20)).backtest;
+  eq([whole.verdict.about, whole.verdict.n, whole.verdict.inside], ['months', whole.monthsAhead[0].n, whole.monthsAhead[0].inside]);
+});
+
+test('backtest: the verdict says when the ranges have not held, and nothing while there is too little to say', () => {
+  // Ten quiet months teach narrow ranges; then every month is far from the one before.
+  const wild = handLedger([400, 410, 395, 405, 400, 402, 398, 404, 401, 399, 1500, 60, 1700, 40, 1900, 50, 1600, 70], { start: [2025, 1] });
+  const { verdict, monthsAhead } = forecastOf(wild).backtest;
+  eq([verdict.about, verdict.n, verdict.inside], ['months', 15, monthsAhead[0].inside]);
+  eq(verdict.holds, false, `${verdict.inside} of 15 inside an 80% range happens by chance less than one time in twenty`);
+  // Where the line is: with 15 forecasts at 80%, 8 inside is too few (a 1.8% chance) and 9 is not (6.1%).
+  const chance = (hits, n, level) => {
+    let total = 0, ways = 1;
+    for (let k = 0; k <= hits; k++) { total += ways * level ** k * (1 - level) ** (n - k); ways = (ways * (n - k)) / (k + 1); }
+    return total;
+  };
+  ok(chance(8, 15, 0.8) < FORECAST.UNLIKELY && chance(9, 15, 0.8) > FORECAST.UNLIKELY, `${chance(8, 15, 0.8)} and ${chance(9, 15, 0.8)}`);
+  ok(verdict.inside <= 8, `${verdict.inside} of 15 inside`);
+  for (const seed of [3, 9, 21, 42]) {
+    const { verdict: v } = forecastOf(household(seed, 20, { shape: 'lumpy' })).backtest;
+    eq(v.holds, chance(v.inside, v.n, 0.8) >= FORECAST.UNLIKELY, `seed ${seed}: ${v.inside} of ${v.n}`);
+  }
+  // Fewer than five replayed forecasts: no verdict either way.
+  const short = forecastOf(handLedger(SIX)).backtest.verdict;
+  eq([short.n, short.holds], [3, null]);
+  eq(forecastOf(handLedger(SIX.slice(0, 2))).backtest.verdict, { about: null, n: 0, inside: 0, meanMiss: null, holds: null });
+  // A steady household holds.
+  eq(forecastOf(household(42, 20)).backtest.verdict.holds, true);
 });
 
 // ---------- 4. out of sample ----------
@@ -721,7 +879,7 @@ test('card: the method is said in two sentences with this ledger’s numbers, an
   const none = methodText(forecastOf(handLedger(SIX, { rent: UNSTEADY })), money);
   ok(none.startsWith('No charge repeats steadily enough to be carried forward on its own, so a month is forecast as the median of the last 6 complete months (€1575.00).'), none);
   const several = forecastOf(until(household(42, 22), '2025-12-31'));
-  eq(several.basis.regular.map(r => r.merchant), ['rent landlord', 'basic fit gym', 'netflix', 'spotify stockholm'], 'largest first');
+  eq(several.basis.bills.map(r => r.merchant), ['rent landlord', 'basic fit gym', 'netflix', 'spotify stockholm'], 'largest first');
   ok(methodText(several, money).startsWith('4 regular charges (') && methodText(several, money).includes(') are carried forward at their latest amount'));
   eq([likelyOdds(0.8), likelyOdds(0.5), likelyOdds(0.95), likelyOdds(0.77)], ['8 times in 10', '5 times in 10', '19 times in 20', '77% of the time']);
   eq([percentText(0.0614), percentText(0.0996), percentText(0.234), percentText(0)], ['6.1%', '10%', '23%', '0.0%']);

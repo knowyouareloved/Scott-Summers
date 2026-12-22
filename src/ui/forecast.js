@@ -52,8 +52,8 @@ function heldText(summary, level, cut = '') {
 export function aheadTrace(forecast, k, fmt) {
   const month = forecast.months[k], { basis, backtest } = forecast;
   const lines = [];
-  if (basis.regular.length) {
-    lines.push('regular charges, each at its latest amount', ...chargeLines(basis.regular, fmt), `  = ${fmt(basis.regularTotal)}`);
+  if (basis.bills.length) {
+    lines.push('regular charges, each at its latest amount', ...chargeLines(basis.bills, fmt), `  = ${fmt(month.bills)}`);
     lines.push(`+ median of everything else in each of ${monthsList(basis.months)}`, `  = ${fmt(basis.everyday)}`);
   } else {
     lines.push(`median spending of ${monthsList(basis.months)}`, `  = ${fmt(basis.everyday)}`);
@@ -72,15 +72,15 @@ export function aheadTrace(forecast, k, fmt) {
 /** The month in progress: spent so far + regular charges still due + the median rest of a month. */
 export function currentTrace(forecast, fmt) {
   const { currentMonth: month, basis, backtest } = forecast;
-  const { day, regularDue, everydayRest } = basis.currentMonth;
-  const due = basis.regular.filter(c => c.state === 'due'), missed = basis.regular.filter(c => c.state === 'missed');
+  const { day } = basis.currentMonth, { billsDue: regularDue, everydayRest } = month;
+  const due = basis.bills.filter(c => c.state === 'due'), missed = basis.bills.filter(c => c.state === 'missed');
   const lines = [`spent so far, up to ${forecast.asOf} (the rows below): ${fmt(month.spentSoFar)}`];
   lines.push(`+ regular charges still due this month: ${fmt(regularDue)}`,
     ...chargeLines(due, fmt, c => `, usually by the ${ordinal(c.usualDay)}`));
   if (missed.length) {
     lines.push(`  not counted, more than three days late: ${missed.map(c => merchantName(c.merchant)).join(', ')}`);
   }
-  const without = basis.regular.length ? ', regular charges left out' : '';
+  const without = basis.bills.length ? ', regular charges left out' : '';
   lines.push(`+ median spent after the ${ordinal(day)} in each of ${monthsList(basis.months)}${without}: ${fmt(everydayRest)}`);
   return {
     label: `${monthYear(month.month)}, forecast for the whole month`,
@@ -135,7 +135,7 @@ export function evidenceText(forecast) {
 
 /** The method in the page's words, with this ledger's own numbers in it. */
 export function methodText(forecast, fmt) {
-  const { regular, regularTotal, everyday, months } = forecast.basis;
+  const { bills: regular, everyday, months } = forecast.basis, regularTotal = forecast.months[0].bills;
   const window = `the last ${months.length} complete months`;
   const tail = 'The band is how far the same recipe missed when it was replayed on this ledger’s own past.';
   if (!regular.length) {
