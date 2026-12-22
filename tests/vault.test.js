@@ -129,6 +129,26 @@ test('header: an empty passphrase and an absurd iteration count are refused befo
   let threw = false;
   try { await createHeader(PASS, { iterations: MAX_ITERATIONS + 1 }); } catch (error) { threw = error instanceof TypeError; }
   ok(threw, 'too many iterations were accepted');
+  // the ends of what is accepted: one round is a count, none is not, and neither is half a round
+  for (const iterations of [0, -1, 1.5, NaN, '1000']) {
+    threw = false;
+    try { await createHeader(PASS, { iterations }); } catch (error) { threw = error instanceof TypeError; }
+    ok(threw, `${iterations} iterations were accepted`);
+  }
+  const { header } = await createHeader(PASS, { iterations: 1 });
+  eq((await readHeader(header)).iterations, 1);
+});
+
+test('record: an id is a whole number that fits its six bytes, and nothing else is sealed', async () => {
+  const { key } = await createHeader(PASS, FAST);
+  const largest = 2 ** 48 - 1;
+  const sealed = await sealRecord(key, largest, utf8('x'));
+  eq(await openRecord(key, largest, sealed), utf8('x'));
+  for (const id of [2 ** 48, 2 ** 48 + 1, -1, 1.5, NaN, '7']) {
+    let threw = false;
+    try { await sealRecord(key, id, utf8('x')); } catch (error) { threw = error instanceof TypeError; }
+    ok(threw, `record id ${id} was accepted`);
+  }
 });
 
 test('header: a changed passphrase wraps the same data key under a new salt', async () => {

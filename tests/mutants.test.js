@@ -354,6 +354,12 @@ test('the delimiter of a header: a pipe wherever it stands when there is no comm
   eq(read('Date\tDescription|Memo\tAmount\n2026-01-05\tA|B\t-5').dict, ['A|B']);
 });
 
+test('header names are trimmed, on the receipt and for finding the columns', () => {
+  const r = read(' Date , Description ,\tAmount \n2026-01-05,A,-5');
+  eq([r.format.headers, rows(r)], [['Date', 'Description', 'Amount'], [['2026-01-05', 'A', -500]]]);
+  throws(() => read(' Date , Foo \n1,2'), /The headers in t\.csv are: "Date", "Foo"\.$/);
+});
+
 test('a header whose quote never closes is still one row of names, and the refusal lists them', () => {
   throws(() => read('Date,"Descr,Amount\n2026-01-05,A,-5'), /Could not find an amount column.*The headers in t\.csv are: "Date", "Descr,Amount"\.$/);
 });
@@ -388,6 +394,42 @@ test('a forecast that is refused is empty all the way down', () => {
   eq([forecast.status, forecast.months, forecast.currentMonth, forecast.backtest.monthsAhead, forecast.backtest.folds, forecast.backtest.currentMonth],
     ['insufficient', [], null, [], [], null]);
   eq(forecast.backtest.verdict, { about: null, n: 0, inside: 0, meanMiss: null, holds: null });
+});
+
+test('the replay of a forecast counts a month with no spending as a miss in money, and leaves it out of the error in percent', () => {
+  const lines = [];
+  for (let m = 1; m <= 10; m++) {
+    const mm = String(m).padStart(2, '0');
+    lines.push(`2025-${mm}-01,SALARY ACME,2000`);
+    if (m !== 4) lines.push(`2025-${mm}-03,RENT FLAT,-700`, `2025-${mm}-10,LIDL,-${100 + m * 7}.50`, `2025-${mm}-20,CAFE,-${20 + m}.00`);
+  }
+  const { state } = engineWith(['year.csv', HEAD + lines.join('\n')]);
+  const { backtest } = state.results.forecast;
+  const first = backtest.folds.filter(fold => fold.lead === 1), score = backtest.monthsAhead[0];
+  eq(first.filter(fold => fold.actual === 0).map(fold => fold.month), ['2025-04'], 'April is replayed, and nothing was spent in it;');
+  eq(score.n, first.length);
+  const mean = values => values.reduce((a, b) => a + b, 0) / values.length;
+  const median = values => { const v = [...values].sort((a, b) => a - b), mid = v.length >> 1; return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2; };
+  eq(score.meanMiss, Math.round(mean(first.map(fold => Math.abs(fold.point - fold.actual))) * 100) / 100, 'every month, April included;');
+  const percent = first.filter(fold => fold.actual > 0).map(fold => Math.abs(fold.point - fold.actual) / fold.actual);
+  eq(score.medianError, Math.round(median(percent) * 1e4) / 1e4, 'a share of nothing is not a number: April is left out;');
+});
+
+test('short dates: one that can only be year first decides the file, and a zero year is the year 2000', () => {
+  // "13/12/31" has no thirteenth month and no day 31 in a year-last reading that is a month: year first
+  const r = read(`${HEAD}13/12/31,A,-1\n05/00/11,B,-2`);
+  eq([rows(r), refused(r)], [[['2013-12-31', 'A', -100]], ['3:impossible_date']]);
+  const zero = read(`${HEAD}00/06/12,A,-1`);
+  eq([rows(zero), zero.format.dateOrder, zero.format.dateOrderDecided, zero.format.notes], [[['2000-06-12', 'A', -100]], 'ymd', true, []]);
+  const last = read(`${HEAD}01/01/31,A,-1`);
+  eq([rows(last), last.format.dateOrderDecided], [[['2001-01-31', 'A', -100]], true]);
+});
+
+test('an amount whose separators make no number is refused where it is read, with the cell in the message', () => {
+  const r = read(`${HEAD}2026-01-05,A,"1,,2"\n2026-01-06,B,"1.2.3,4.5"\n2026-01-07,C,-5.00`);
+  eq(r.quarantined.map(q => [q.reason, q.detail]), [['bad_amount', '"1,,2" is not a number'], ['bad_amount', '"1.2.3,4.5" is not a number']]);
+  // it does not vote on the file's decimal mark either
+  eq([r.format.decimal, r.format.decimalDecided], ['.', true]);
 });
 
 test('learning counts only what it changed: a merchant the word list files the same way is not "learned"', () => {
