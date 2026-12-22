@@ -1,7 +1,7 @@
 // Mutation testing on a seeded sample: how many small deliberate bugs do the unit tests notice?
 //
 //   npm run mutate -- [--seed=20261221] [--n=500] [--budget=60] [--out=.mutation] [--floor=0]
-//                     [--fresh] [--retest] [--report]
+//                     [--fresh] [--retest] [--browser] [--report]
 //
 // What it does. StrykerJS's instrumenter lists its standard mutants (a flipped comparison, a
 // condition forced true, an emptied string, a removed block, ...) for every file of src/engine
@@ -17,8 +17,12 @@
 // The score is detected / (detected + survived), with a 95% Wilson interval: it is a
 // measurement on a sample, so compare intervals, not decimals.
 //
-// Only the Node unit suites are run. Code that only a browser reaches (IndexedDB in
-// src/vault/store.js) can therefore only survive here; docs/DESIGN.md lists those.
+// The suites run under Node, where there is no IndexedDB: the half of src/vault/store.js that
+// talks to it is reached only when the same suites run in a browser (tests/index.html, which
+// tests/browser.mjs opens in CI). With --browser a mutant of that file that survives under
+// Node is given that run too, in the headless Chrome tests/chrome.mjs finds, and counts as
+// killed if a test fails there; the report says how many were. Without the flag, or without a
+// Chrome, those mutants simply survive.
 //
 //   --budget=M   stop starting new mutants after M minutes. The sample is shuffled, so a run
 //                cut short is still a random sample; the report says how many ran.
@@ -27,6 +31,7 @@
 //                file records a hash of the mutated sources; if they changed, the run refuses
 //                to mix results (use --fresh, which starts the file again).
 //   --retest     run again only the mutants recorded as survived (after adding tests).
+//   --browser    also run a surviving mutant of a browser-only file in Chrome (see above).
 //   --report     print the report of what DIR holds and run nothing.
 //   --floor=P    exit 1 if the score is under P percent.
 import path from 'node:path';
@@ -42,6 +47,8 @@ const TARGET_DIRS = ['src/engine', 'src/vault'];
 // No file goes unsampled: at least this many mutants each, 5 in a full sample of 500 and 1 in
 // the small sample a pull request runs.
 const minPerFile = size => Math.max(1, Math.min(5, Math.round(size / 100)));
+/** Files with code that no Node suite can reach. */
+const BROWSER_FILES = new Set(['src/vault/store.js']);
 /** Mutators whose replacement is an expression and must keep its place in the precedence. */
 const WRAPPED = new Set(['ArithmeticOperator', 'LogicalOperator', 'EqualityOperator', 'BooleanLiteral',
   'UnaryOperator', 'ConditionalExpression']);
@@ -125,7 +132,9 @@ function report({ head, rows }) {
   const all = Object.values(head.population).reduce((a, b) => a + b, 0);
   const score = counted.length ? line('**all**', all, counted) : 0;
   console.log(lines.join('\n'));
+  const inChrome = rows.filter(row => row.status === 'killed' && row.by.startsWith('in Chrome only')).length;
   console.log(`\nseed ${head.seed}, sources ${head.tree}: ${counted.length} of ${head.sampled} sampled mutants run`
+    + (inChrome ? `, ${inChrome} of the killed only by the suites run inside Chrome` : '')
     + `, ${rows.length - counted.length} invalid and not counted`
     + `, weighted by file ${weight ? percent(weighted / weight) : 'n/a'}`
     + `, machine time ${(rows.reduce((sum, row) => sum + row.ms, 0) / 60_000).toFixed(1)} min`);
@@ -174,6 +183,40 @@ function run(work, args, timeout) {
   return { status, ms: Date.now() - began, by: by.slice(0, 200), stdout: child.stdout ?? '' };
 }
 
+/** The unit suites inside a headless Chrome, served from the work copy: exit 0 if all pass. */
+const BROWSER_RUN = `
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { PREFIX, startServer, findChrome, launch, connect, openPage } from './tests/chrome.mjs';
+const bin = await findChrome();
+if (!bin) { console.log('NO BROWSER'); process.exit(3); }
+const server = await startServer();
+const origin = 'http://127.0.0.1:' + server.address().port;
+const profile = await mkdtemp(path.join(tmpdir(), 'spendscape-mutate-chrome-'));
+let code = 1, chrome;
+try {
+  const launched = await launch(bin, profile);
+  chrome = launched.chrome;
+  const cdp = await connect(launched.wsUrl);
+  const page = await openPage(cdp, origin + PREFIX + 'tests/index.html', origin);
+  const title = await page.waitFor('/^[\\u2713\\u2717]/.test(document.title) && document.title', 'the tests in the browser', 120000);
+  const report = await page.evaluate("document.getElementById('out').textContent");
+  const failed = report.split('\\n').find(line => line.startsWith('\\u2717'));
+  if (failed) console.log(failed.slice(0, 300));
+  code = title.startsWith('\\u2713') ? 0 : 1;
+  cdp.close();
+} catch (error) {
+  console.log('\\u2717 ' + error.message.split('\\n')[0]);
+} finally {
+  chrome?.kill();
+  server.close();
+  server.closeAllConnections?.();
+  await rm(profile, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
+}
+process.exit(code);
+`;
+
 /** The suite most likely to notice a change to this file: its namesake. */
 const namesake = file => (file.startsWith('src/vault/') ? 'vault' : path.basename(file, '.js'));
 
@@ -182,6 +225,13 @@ function runMutants(todo, head) {
   try {
     fs.cpSync(ROOT, work, { recursive: true, filter: from => !/(^|[\\/])(\.git|node_modules|\.mutation|\.fuzz)$/.test(from) });
     fs.writeFileSync(path.join(work, 'fast-run.mjs'), FAST_RUN);
+    fs.writeFileSync(path.join(work, 'browser-run.mjs'), BROWSER_RUN);
+    let chromeWorks = flag('browser');
+    if (chromeWorks) {
+      // the unmutated copy must pass there too, or nothing a browser says can be believed
+      const clean = run(work, ['browser-run.mjs'], 300_000);
+      if (clean.status !== 'survived') { console.log(`--browser: not used (${clean.stdout.trim().split('\n').at(-1) || 'the unmutated copy fails in Chrome'})`); chromeWorks = false; }
+    }
     const clean = run(work, ['fast-run.mjs'], 300_000);
     if (clean.status !== 'survived') throw new Error(`the unmutated copy fails its tests: ${clean.by}`);
     const times = clean.stdout.split('\n').find(line => line.startsWith('TIMES '))?.slice(6) ?? '{}';
@@ -212,6 +262,11 @@ function runMutants(todo, head) {
           result = official.status === 'survived'
             ? { ...result, ms: result.ms + official.ms }
             : { ...official, by: `official order only: ${official.by}` };
+        }
+        if (result.status === 'survived' && chromeWorks && BROWSER_FILES.has(mutant.file)) {
+          const inChrome = run(work, ['browser-run.mjs'], 300_000);
+          if (inChrome.status !== 'survived') result = { status: 'killed', ms: result.ms + inChrome.ms, by: `in Chrome only: ${inChrome.by}` };
+          else result.ms += inChrome.ms;
         }
       }
       fs.writeFileSync(file, source);

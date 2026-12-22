@@ -16,7 +16,7 @@ import {
 } from '../src/vault/container.js';
 import { memoryStore, idbStore, snapshotStore } from '../src/vault/store.js';
 import { createVault, writeSnapshot, openSnapshot, compareLedger, ledgerFacts, CHUNK_BYTES } from '../src/vault/vault.js';
-import { explain, restoredNotice } from '../src/vault/words.js';
+import { explain, restoredNotice, byteSize, passphraseProblem } from '../src/vault/words.js';
 
 const FAST = { iterations: 1000 };
 const PASS = 'correct horse battery staple';
@@ -705,6 +705,103 @@ if (globalThis.indexedDB) {
 }
 
 // ---------- wording ----------
+
+// ---- what a mutation run found unguarded (tools/mutate.mjs) ----
+
+/** The message of the VaultError a promise rejects with, or '' if it does not. */
+async function messageOf(promise) {
+  try { await promise; return ''; } catch (error) { return error instanceof VaultError ? error.message : `not a VaultError: ${error}`; }
+}
+
+test('snapshot: the manifest must be the first record of the file, and each kind of damage is named', async () => {
+  const files = [SMALL[0], { name: 'april.csv', text: SMALL[0].text.replaceAll('-03-', '-04-') }];
+  const bytes = await bytesOf(await writeSnapshot(PASS, stateOf(files), FAST));
+  // header, count, then one index entry of 6 + 4 bytes per record, then the records in that order
+  const view = new DataView(bytes.buffer), count = view.getUint32(HEADER_BYTES);
+  const entries = Array.from({ length: count }, (_, k) => {
+    const at = SNAPSHOT_INDEX_OFFSET + INDEX_ENTRY_BYTES * k;
+    return { entry: bytes.slice(at, at + INDEX_ENTRY_BYTES), length: view.getUint32(at + 6) };
+  });
+  let offset = SNAPSHOT_INDEX_OFFSET + INDEX_ENTRY_BYTES * count;
+  for (const record of entries) { record.bytes = bytes.slice(offset, offset + record.length); offset += record.length; }
+  eq(offset, bytes.length);
+  const file = order => new Blob([bytes.subarray(0, SNAPSHOT_INDEX_OFFSET), ...order.map(r => r.entry), ...order.map(r => r.bytes)]);
+  const [manifest, first, second] = entries;
+  eq(await messageOf(readSnapshot(file([manifest, first, second]))), '', 'put together again as it was;');
+  // every record is intact and named in the index; only the manifest is not where a reader starts
+  ok(/its first record is not the manifest/.test(await messageOf(readSnapshot(file([first, manifest, second])))));
+  eq(await codeOf(openSnapshot(file([first, manifest, second]), PASS)), 'damaged');
+  // the sentences a developer reads in the console tell the kinds of damage apart
+  ok(/it is cut short/.test(await messageOf(readSnapshot(new Blob([bytes.subarray(0, bytes.length - 1)])))));
+  ok(/it has bytes after its last record/.test(await messageOf(readSnapshot(new Blob([bytes, Uint8Array.of(0)])))));
+  ok(/it is shorter than its index says/.test(await messageOf(readSnapshot(new Blob([bytes.subarray(0, SNAPSHOT_INDEX_OFFSET + 5)])))));
+  // a file that ends where its index ends has an index and no record: cut short, not a short index
+  ok(/it is cut short/.test(await messageOf(readSnapshot(new Blob([bytes.subarray(0, SNAPSHOT_INDEX_OFFSET + INDEX_ENTRY_BYTES * count)])))));
+  ok(/its index is not valid/.test(await messageOf(readSnapshot(file([manifest, first, first])))));
+});
+
+test('vault: a manifest that names record 0 as a file\'s content is damaged, not opened', async () => {
+  // Record 0 is the manifest itself. A manifest that lists it among a file's records would have
+  // that file decrypt the manifest as its content.
+  const store = memoryStore(), { header, key } = await createHeader(PASS, FAST);
+  const manifest = content => ({
+    format: 1, savedAt: '2026-12-22T00:00:00.000Z', settings: {},
+    ledger: { rows: 0, checksum: '', totals: { rowsRead: 0, loaded: 0, duplicates: 0, quarantined: 0 } },
+    contents: [content], imports: [{ name: 'a.csv', content: 0 }],
+  });
+  const id = newRecordId();
+  await store.put(id, await sealRecord(key, id, utf8('x')));
+  const seal = value => sealRecord(key, MANIFEST_ID, utf8(JSON.stringify(value)));
+  const tag = await store.commit({ expect: null, header, manifest: await seal(manifest({ digest: 'd', bytes: 1, records: [id] })) });
+  eq(await codeOf(createVault(store, FAST).unlock(PASS)), 'resolved', 'the same manifest with a record of its own;');
+  await store.commit({ expect: tag, manifest: await seal(manifest({ digest: 'd', bytes: 1, records: [MANIFEST_ID] })) });
+  ok(/the manifest is not complete/.test(await messageOf(createVault(store, FAST).unlock(PASS))));
+});
+
+test('memory store: removing a record that is not there is not an error, and a manifest counts against the limit', async () => {
+  const store = memoryStore({ limit: 100 });
+  const tag = await store.commit({ expect: null, header: new Uint8Array(HEADER_BYTES), manifest: new Uint8Array(40) });
+  await store.put(7, new Uint8Array(50));
+  const next = await store.commit({ expect: tag, remove: [7, 12345] });
+  eq(await store.ids(), [MANIFEST_ID]);
+  // 40 bytes held, all of them the manifest that is replaced: 100 fit, 101 do not
+  const after = await store.commit({ expect: next, manifest: new Uint8Array(100) });
+  eq(await codeOf(store.commit({ expect: after, manifest: new Uint8Array(101) })), 'full');
+  eq((await store.get(MANIFEST_ID)).length, 100, 'the refused manifest replaced nothing;');
+  // what a commit removes is room for the manifest it writes
+  await store.commit({ expect: after, manifest: new Uint8Array(40) });
+  await store.put(8, new Uint8Array(60));
+  eq(await codeOf(store.commit({ expect: (await store.meta()).tag, manifest: new Uint8Array(41) })), 'full');
+  eq(await codeOf(store.commit({ expect: (await store.meta()).tag, manifest: new Uint8Array(100), remove: [8] })), 'resolved');
+});
+
+test('vault: every refusal comes with words of its own', async () => {
+  const store = memoryStore(), vault = createVault(store, FAST);
+  const messages = [
+    await messageOf(vault.unlock(PASS)),                               // nothing saved
+    await messageOf(vault.save(stateOf(SMALL))),                       // locked
+    await messageOf((async () => vault.contents())()),
+    await messageOf(openSnapshot(new Blob([utf8('Date,Description,Amount\n')]), PASS)),
+  ];
+  await vault.create(PASS, stateOf(SMALL));
+  messages.push(await messageOf(createVault(store, FAST).create(PASS, stateOf(SMALL))));   // exists
+  messages.push(await messageOf(createVault(store, FAST).unlock('not the passphrase')));
+  eq(messages.map(message => /^not a VaultError/.test(message)), Array(6).fill(false));
+  for (const message of messages) ok(message.length >= 15 && /\.$/.test(message), JSON.stringify(message));
+  eq(new Set(messages).size, 5, 'locked twice, the others each their own;');
+  eq(messages[0], 'Nothing is saved here.');
+});
+
+test('words: sizes read as people write them, and a failed check names what was checked', () => {
+  eq([0, 999, 1000, 1049, 9949, 10_000, 54_321, 999_949].map(byteSize), ['0 B', '999 B', '1.0 kB', '1.0 kB', '9.9 kB', '10 kB', '54 kB', '1000 kB']);
+  eq([999_950, 1_250_000, 9_949_999, 10_000_000, 48_000_000].map(byteSize), ['1.0 MB', '1.3 MB', '9.9 MB', '10 MB', '48 MB']);
+  const unproven = new VaultError('unproven', '');
+  ok(/^The saved copy was opened again as a check .* so it was not kept\./.test(explain(unproven, 'vault')), explain(unproven, 'vault'));
+  ok(/^The snapshot was opened again as a check .* so it was not written\./.test(explain(unproven, 'snapshot')), explain(unproven, 'snapshot'));
+  eq(passphraseProblem('123456789', '123456789').slice(0, 27), 'Use at least 10 characters.');
+  eq(passphraseProblem('1234567890', '1234567890'), '');
+  eq(passphraseProblem('1234567890', '1234567891'), 'The two passphrases are not the same.');
+});
 
 test('words: every failure has its own plain sentence, and none shows an error object', () => {
   const codes = ['wrong-passphrase', 'damaged', 'newer', 'not-a-snapshot', 'unavailable', 'conflict', 'gone', 'exists', 'full', 'locked', 'unreadable', 'unproven'];
