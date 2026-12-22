@@ -19,6 +19,56 @@ jobs:
           node-version: 22
       - run: npm test
 
+  # The JSDoc types of the source, checked by tsc --noEmit --checkJs. Nothing is compiled.
+  # What is relaxed and why: docs/DESIGN.md, "How correctness is checked".
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  # 2,000 generated cases against the rules that must hold for any input: one ledger in
+  # every import order, bytes in five encodings, the vault's round trip, the forecast and
+  # learning never throwing. A failure leaves its smallest reproducing input as an artifact.
+  fuzz:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run fuzz
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-repros
+          path: .fuzz/
+          include-hidden-files: true
+
+  # A fixed sample of about 50 small deliberate bugs, each planted in a copy of the engine or
+  # the vault: the unit tests must notice at least 75% of them. The same sample for the same
+  # sources, so it does not flicker. The full sample of 500 is in deep.yml.
+  mutation:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run mutate -- --n=40 --budget=8 --floor=75
+
   # v1 and the engine on the same 100k generated rows: answers must match to the cent,
   # counters must balance, and the engine must be clearly faster. A ratio, never milliseconds.
   bench:
@@ -46,3 +96,18 @@ jobs:
         with:
           node-version: 22
       - run: npm run test:browser
+
+  # axe-core over every state of the page, at a phone's and a laptop's size, light and dark:
+  # no violation, and the contrast axe cannot decide measured from the rendered pixels.
+  accessibility:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:a11y

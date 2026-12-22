@@ -6,7 +6,7 @@
 // What it does. StrykerJS's instrumenter lists its standard mutants (a flipped comparison, a
 // condition forced true, an emptied string, a removed block, ...) for every file of src/engine
 // and src/vault. A sample is drawn from that list, per file in proportion to the file's number
-// of mutants (at least MIN_PER_FILE each), with a seeded generator, so the same tree and seed
+// of mutants (and at least 5 each in a sample of 500), with a seeded generator, so the same tree and seed
 // always give the same sample. Each sampled mutant is written into a private copy of the repo
 // as a plain source edit, and every suite of tests/suites.js runs against it in one Node
 // process that stops at the first failing test. A mutant is
@@ -39,7 +39,9 @@ import { arg, flag, rng, wilson, percent } from './lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TARGET_DIRS = ['src/engine', 'src/vault'];
-const MIN_PER_FILE = 5;
+// No file goes unsampled: at least this many mutants each, 5 in a full sample of 500 and 1 in
+// the small sample a pull request runs.
+const minPerFile = size => Math.max(1, Math.min(5, Math.round(size / 100)));
 /** Mutators whose replacement is an expression and must keep its place in the precedence. */
 const WRAPPED = new Set(['ArithmeticOperator', 'LogicalOperator', 'EqualityOperator', 'BooleanLiteral',
   'UnaryOperator', 'ConditionalExpression']);
@@ -70,13 +72,13 @@ async function listMutants() {
   return all;
 }
 
-/** Per file in proportion to its mutants, at least MIN_PER_FILE, then shuffled. */
+/** Per file in proportion to its mutants, at least minPerFile(size), then shuffled. */
 function drawSample(all) {
   const random = rng(seed);
   const population = [...all.values()].reduce((sum, list) => sum + list.length, 0);
   const sample = [];
   for (const list of all.values()) {
-    const take = Math.min(list.length, Math.max(MIN_PER_FILE, Math.round(size * list.length / population)));
+    const take = Math.min(list.length, Math.max(minPerFile(size), Math.round(size * list.length / population)));
     const pool = [...list];
     for (let i = 0; i < take; i++) {
       const j = i + Math.floor(random() * (pool.length - i));
