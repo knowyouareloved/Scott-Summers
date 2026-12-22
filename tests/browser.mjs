@@ -341,13 +341,22 @@ async function checkDemo(cdp, origin, query, mode, truth) {
         && card.columns.join() === [...replayed.map(() => 'replay'), 'ahead', 'ahead', 'ahead'].join() && card.misses === replayed.filter(fold => !fold.inside).length
         && card.evidence >= 1 && card.headline.includes(fc.asOf) && card.stops === 1,
       `${JSON.stringify(card)} · expected ${wantTiles.join(', ')}`);
+    // What each number is made of is on the card: bills + everything else, and a quarterly bill by name.
+    const wantParts = [];
+    for (const m of fc.months) wantParts.push(`${await page.evaluate(money(m.bills, m.bills >= 1000 ? 0 : 2))} bills|${await page.evaluate(money(m.everyday, m.everyday >= 1000 ? 0 : 2))} everything else`);
+    const quarterly = fc.basis.bills.filter(bill => bill.cadence === 'quarterly' && bill.due.includes(fc.months[0].month));
+    check(`${label}: each forecast says what it is made of ("${card.parts[0]}"), and no warning is shown while the bands hold`,
+      card.parts.length === 3 && card.parts.every((text, k) => wantParts[k].split('|').every(part => text.includes(part)))
+        && quarterly.length === 1 && card.parts[0].includes('Movistar Plus Quarterly, quarterly') && !card.parts[1].includes('quarterly')
+        && fc.backtest.verdict.holds === true && card.warning === null && fc.months[0].bills > fc.months[1].bills,
+      `${JSON.stringify(card.parts)} · expected ${wantParts.join(', ')}`);
     await page.evaluate(`document.querySelector('#forecast .fc-tile .trace-btn').click()`);
     await page.waitFor(TRACE_OPEN, `${label}: the trace of a forecast`);
     const fcTrace = await page.evaluate(TRACE_READ);
     const fcHeadline = await page.evaluate(`document.querySelector('.trace-value').textContent`);
     check(`${label}: a forecast opens what it is made of and the rows of the ${fc.basis.months.length} months it was computed from (${fcTrace.scan})`,
       fcTrace.title === 'Forecast for October 2026' && fcHeadline === await page.evaluate(money(fc.months[0].point, 2))
-        && fcTrace.code.includes('regular charges, each at its latest amount') && fcTrace.code.includes(await page.evaluate(money(fc.basis.everyday, 2)))
+        && fcTrace.code.includes('bills due in October 2026, each at its latest amount') && fcTrace.code.includes('Movistar Plus Quarterly') && fcTrace.code.includes(await page.evaluate(money(fc.basis.everyday, 2)))
         && fcTrace.check.startsWith('A forecast is not a sum of rows.') && fcTrace.rows > 0,
       `${fcHeadline} · ${fcTrace.code} · ${fcTrace.check}`);
     await page.evaluate(TRACE_CLOSE);
@@ -430,6 +439,8 @@ const FORECAST_STATE = `(() => {
   return {
     tiles: [...box.querySelectorAll('.fc-tile')].map(t => [t.querySelector('.fc-tile-label').textContent, t.querySelector('.fc-tile-value').textContent]),
     note: box.querySelector('.fc-tile-note')?.textContent ?? '',
+    parts: [...box.querySelectorAll('.fc-tile-parts')].map(n => n.textContent),
+    warning: box.querySelector('.fc-warning') && { text: box.querySelector('.fc-warning').textContent, role: box.querySelector('.fc-warning').getAttribute('role'), first: box.querySelector('.fc').firstElementChild.className },
     columns: cols.map(c => c.className.match(/is-(replay|now|ahead)/)[1]),
     shown: cols.filter(c => getComputedStyle(c).display !== 'none').length, columnWidth: Math.floor(cols[0].getBoundingClientRect().width),
     letters: getComputedStyle(box.querySelector('.fc-x-letter')).display !== 'none',
@@ -616,7 +627,7 @@ async function checkHeatmap(cdp, origin) {
   }
 }
 
-/** The forecast on a phone: a month in progress, the keyboard, and a ledger too short to forecast. */
+/** The forecast on a phone: a month in progress, the keyboard, bands that have not held, and a ledger too short to forecast. */
 async function checkForecast(cdp, origin) {
   const label = 'forecast';
   const { createEngine } = await import('../src/engine/engine.js');
@@ -632,10 +643,12 @@ async function checkForecast(cdp, origin) {
     await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#forecast .fc-tile').length === 4`, `${label}: four tiles`);
     const card = await page.evaluate(FORECAST_STATE);
     const spent = await page.evaluate(money(fc.currentMonth.spentSoFar, 2));
-    const replayed = fc.backtest.folds.filter(fold => fold.lead === 1).length;
-    check(`${label}: a ledger that stops on ${fc.asOf} shows the month in progress first (${card.tiles[0].join(' ')}, ${card.note})`,
+    // Beside a month in progress the chart replays months in progress: earlier months as they stood on the same day.
+    const replayed = Math.min(12, fc.backtest.currentMonth.folds.length);
+    check(`${label}: a ledger that stops on ${fc.asOf} shows the month in progress first (${card.tiles[0].join(' ')}, ${card.note}, ${card.parts[0]})`,
       fc.currentMonth.month === '2026-09' && card.tiles[0][0] === 'September 2026 in progress' && card.tiles[0][1] === await page.evaluate(money(fc.currentMonth.point, 0))
-        && card.note.startsWith(spent) && card.columns.join() === [...new Array(replayed).fill('replay'), 'now', 'ahead', 'ahead', 'ahead'].join() && card.soFar === 1,
+        && card.note.startsWith(spent) && card.parts[0].startsWith('+ ') && card.parts[0].endsWith(`${await page.evaluate(money(fc.currentMonth.everydayRest, fc.currentMonth.everydayRest >= 1000 ? 0 : 2))} everything else`)
+        && replayed >= 5 && card.columns.join() === [...new Array(replayed).fill('replay'), 'now', 'ahead', 'ahead', 'ahead'].join() && card.soFar === 1,
       JSON.stringify(card));
     check(`${label}: at 390px nothing runs off the screen, and all ${card.columns.length} columns are drawn at ${card.columnWidth}px each, one letter per month`,
       card.pageOverflow <= 0 && card.cardOverflow <= 0 && card.shown === card.columns.length && card.columnWidth >= 14 && card.letters, JSON.stringify(card));
@@ -664,6 +677,26 @@ async function checkForecast(cdp, origin) {
     check(`${label}: the chart is keyboard reachable (End moved to "${focused.label.slice(0, 40)}…", Enter opened "${keyTrace.title}")`,
       focused.role === 'button' && focused.label.startsWith('December 2026 · forecast') && keyTrace.title === 'Forecast for December 2026', JSON.stringify(focused));
     await page.evaluate(TRACE_CLOSE);
+
+    // A ledger whose past does not explain it: ten quiet months, then every month far from the
+    // one before. The replay shows the bands failing, and the card says so before anything else.
+    const wild = ['Date,Description,Amount'];
+    [400, 410, 395, 405, 400, 402, 398, 404, 401, 399, 1500, 60, 1700, 40, 1900, 50, 1600, 70].forEach((amount, k) => {
+      const month = `${2025 + Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`;
+      wild.push(`${month}-01,RENT LANDLORD,-1000`, `${month}-10,MERCADONA,-${amount / 2}`, `${month}-28,MERCADONA,-${amount / 2}`);
+    });
+    const wildForecast = createEngine().ingest([{ name: 'wild.csv', text: wild.join('\n') }]).results.forecast;
+    await page.evaluate(`document.querySelector('#resetBtn').click()`);
+    await page.waitFor(`!document.querySelector('#landing').hidden`, `${label}: the landing page`);
+    await page.evaluate(chooseFiles([['wild.csv', wild.join('\n')]]));
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#forecast .fc-tile').length === 3`, `${label}: the ledger whose bands fail`);
+    const failing = await page.evaluate(FORECAST_STATE);
+    const { verdict } = wildForecast.backtest;
+    check(`${label}: when the replay shows the bands failing (${verdict.inside} of ${verdict.n} inside) the card warns first, in words: "${failing.warning?.text.slice(0, 60)}…"`,
+      verdict.holds === false && failing.warning?.role === 'note' && failing.warning.first === 'fc-warning'
+        && failing.warning.text.startsWith('⚠ Not holding. The likely bands have not held on this ledger')
+        && failing.warning.text.includes(`of ${verdict.n} replayed forecasts, ${verdict.inside} landed inside`)
+        && failing.pageOverflow <= 0 && failing.cardOverflow <= 0, JSON.stringify(failing.warning));
 
     // Three months of history: no forecast is drawn, and the card says why.
     await page.evaluate(`document.querySelector('#resetBtn').click()`);

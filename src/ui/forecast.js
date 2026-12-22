@@ -1,7 +1,8 @@
 // The Forecast card: the engine's forecast (src/engine/forecast.js) as tiles, one chart and
-// three sentences. The chart puts the evidence next to the claim: left of the dashed line,
-// what the method would have said about each past month (band) and what was spent (dot);
-// right of it, what it says now.
+// a few sentences. Each tile says what its number is made of (bills + everything else). The
+// chart puts the evidence next to the claim: left of the dashed line, what the page would have
+// said about each past month (band) and what was spent (dot); right of it, what it says now.
+// When the replay shows the bands failing, the card says so above everything else.
 //
 // forecastView() is pure: it turns the engine's result into everything the card prints,
 // including the trace spec behind each number, so the wording is tested in Node
@@ -11,7 +12,8 @@ import { plural, merchantName } from './helpers.js';
 import { monthYear } from './traces.js';
 
 const REPLAY_COLUMNS = 12;   // replayed months drawn, newest last: sixteen columns still fit a 360px phone
-const LISTED_CHARGES = 10;   // regular charges a trace names before "and N more"
+const LISTED_CHARGES = 10;   // bills a trace names before "and N more"
+const FEW_CHECKS = 6;        // fewer replayed months than this, and the card says the band is mostly assumption
 
 const ordinal = n => {
   const suffixes = ['th', 'st', 'nd', 'rd'], v = n % 100;
@@ -32,14 +34,17 @@ export function axisTop(value) {
 
 const monthsList = months => (months.length > 2 ? `${months[0]} to ${months.at(-1)}` : months.join(' and '));
 
-/** The regular charges, one per line, for a trace's "computed as". */
+/** Bills, one per line, for a trace's "computed as". */
 function chargeLines(charges, fmt, detail = () => '') {
   const lines = charges.slice(0, LISTED_CHARGES).map(c => `    ${merchantName(c.merchant)}: ${fmt(c.amount)}${detail(c)}`);
   if (charges.length > LISTED_CHARGES) lines.push(`    and ${charges.length - LISTED_CHARGES} more`);
   return lines;
 }
 
-const bandText = (m, fmt) => `${fmt(m.lo, 'rounded')} to ${fmt(m.hi, 'rounded')}`;
+const bandText = (m, fmt) => `${fmt(m.lo, 'rounded')} and ${fmt(m.hi, 'rounded')}`;
+const cadenceNote = c => (c.cadence === 'monthly' ? '' : `, ${c.cadence}`);
+/** A bill that stopped coming, as the line that says it is no longer counted. */
+const stoppedLine = stopped => `  no longer counted, they stopped coming: ${stopped.map(c => `${merchantName(c.merchant)} (last in ${c.lastCharged})`).join(', ')}`;
 
 /** How often the band held in the replay, as the end of a trace's note. `cut` says where the months were cut, if they were. */
 function heldText(summary, level, cut = '') {
@@ -48,15 +53,17 @@ function heldText(summary, level, cut = '') {
   return `The band is the ${share} one: replayed on ${summary.n} earlier ${plural(summary.n, 'month')}${cut}, the total landed inside it ${summary.inside} ${plural(summary.inside, 'time')}.`;
 }
 
-/** A month that has not started: regular charges + the median of the rest. */
+/** A month that has not started: the bills due in it + the median of everything else. */
 export function aheadTrace(forecast, k, fmt) {
   const month = forecast.months[k], { basis, backtest } = forecast;
+  const due = basis.bills.filter(c => c.due.includes(month.month));
   const lines = [];
-  if (basis.bills.length) {
-    lines.push('regular charges, each at its latest amount', ...chargeLines(basis.bills.filter(c => c.due.includes(month.month)), fmt), `  = ${fmt(month.bills)}`);
-    lines.push(`+ median of everything else in each of ${monthsList(basis.months)}`, `  = ${fmt(basis.everyday)}`);
+  if (basis.bills.length || basis.stopped.length) {
+    lines.push(`bills due in ${monthYear(month.month)}, each at its latest amount`, ...chargeLines(due, fmt, cadenceNote), `  = ${fmt(month.bills)}`);
+    if (basis.stopped.length) lines.push(stoppedLine(basis.stopped));
+    lines.push(`+ median of everything else in each of ${monthsList(basis.months)}`, `  = ${fmt(month.everyday)}`);
   } else {
-    lines.push(`median spending of ${monthsList(basis.months)}`, `  = ${fmt(basis.everyday)}`);
+    lines.push(`median spending of ${monthsList(basis.months)}`, `  = ${fmt(month.everyday)}`);
   }
   const summary = backtest.monthsAhead.find(s => s.lead === backtest.firstLead + k);
   return {
@@ -69,36 +76,44 @@ export function aheadTrace(forecast, k, fmt) {
   };
 }
 
-/** The month in progress: spent so far + regular charges still due + the median rest of a month. */
+/** The month in progress: spent so far + bills still due + the median rest of a month. */
 export function currentTrace(forecast, fmt) {
   const { currentMonth: month, basis, backtest } = forecast;
-  const { day } = basis.currentMonth, { billsDue: regularDue, everydayRest } = month;
+  const { day } = basis.currentMonth;
   const due = basis.bills.filter(c => c.state === 'due'), missed = basis.bills.filter(c => c.state === 'missed');
   const lines = [`spent so far, up to ${forecast.asOf} (the rows below): ${fmt(month.spentSoFar)}`];
-  lines.push(`+ regular charges still due this month: ${fmt(regularDue)}`,
-    ...chargeLines(due, fmt, c => `, usually by the ${ordinal(c.usualDay)}`));
+  lines.push(`+ bills still due this month: ${fmt(month.billsDue)}`,
+    ...chargeLines(due, fmt, c => `, usually by the ${ordinal(c.usualDay)}${cadenceNote(c)}`));
   if (missed.length) {
     lines.push(`  not counted, more than three days late: ${missed.map(c => merchantName(c.merchant)).join(', ')}`);
   }
-  const without = basis.bills.length ? ', regular charges left out' : '';
-  lines.push(`+ median spent after the ${ordinal(day)} in each of ${monthsList(basis.months)}${without}: ${fmt(everydayRest)}`);
+  if (basis.stopped.length) lines.push(stoppedLine(basis.stopped));
+  const without = basis.bills.length || basis.stopped.length ? ', bills left out' : '';
+  lines.push(`+ median spent after the ${ordinal(day)} in each of ${monthsList(basis.months)}${without}: ${fmt(month.everydayRest)}`);
   return {
     label: `${monthYear(month.month)}, forecast for the whole month`,
     value: month.point,
     computedAs: lines.join('\n'),
     query: { month: month.month, sign: 'out' },
-    note: `Only the first line is a sum of rows; the rest is an estimate. Likely between ${bandText(month, fmt)}. `
-      + heldText(backtest.currentMonth, forecast.level, ` cut at the ${ordinal(day)}`),
+    note: `Only the first line is a sum of rows; the rest is an estimate. Likely between ${bandText(month, fmt)}: what is spent already is `
+      + `certain, so the band is only about what is still to come. ${heldText(backtest.currentMonth, forecast.level, ' as they stood on the same day')}`,
   };
 }
 
-/** A replayed month: the value is what was really spent, and the rows reproduce it. */
+/**
+ * A replayed month: the value is what was really spent, and the rows reproduce it. The fold
+ * is a month forecast from the end of an earlier one (`madeAfter`) or, for the replay of a
+ * month in progress, from its own `day` with what was spent by then.
+ */
 export function replayTrace(fold, fmt) {
+  const made = fold.madeAfter
+    ? `the forecast made after ${fold.madeAfter}, from the months up to then`
+    : `the forecast made on the ${ordinal(fold.day)}, the day of the last row by then, with ${fmt(fold.spentSoFar)} spent`;
   return {
     label: `${monthYear(fold.month)}, spent`,
     value: fold.actual,
     computedAs: `sum(-amount) where amount < 0 and month = ${fold.month}\n`
-      + `the forecast made after ${fold.madeAfter}, from the months up to then: ${fmt(fold.point)}, likely ${fmt(fold.lo)} to ${fmt(fold.hi)}\n`
+      + `${made}: ${fmt(fold.point)}, likely ${fmt(fold.lo)} to ${fmt(fold.hi)}\n`
       + `what was spent is ${fold.inside ? 'inside' : 'outside'} that band`,
     query: { month: fold.month, sign: 'out' },
   };
@@ -106,64 +121,98 @@ export function replayTrace(fold, fmt) {
 
 // ---------- the sentences under the chart ----------
 
-/** What the replay found, as sentences. Says so when it is too short to judge by. */
-export function evidenceText(forecast) {
-  const { backtest, horizon } = forecast;
+/** 0.8 → "8 times in 10"; 0.95 → "19 times in 20"; anything else as a percentage. */
+export function likelyOdds(level) {
+  for (const of of [10, 20]) {
+    const times = level * of;
+    if (Math.abs(times - Math.round(times)) < 1e-9 && times >= 1 && times < of) return `${Math.round(times)} times in ${of}`;
+  }
+  // A level that rounds to 0% or 100% is printed with the digits that tell it from them.
+  const share = level < 0.0995 || level > 0.9995 ? `${+(level * 100).toPrecision(6)}%` : percentText(level);
+  return `${share} of the time`;
+}
+/** The same as a target for a count: "8 in 10". */
+const aimText = level => likelyOdds(level).replace(' times in ', ' in ').replace(' of the time', '');
+
+/** "9 of 11 landed inside the likely band (aim: 8 in 10), and the forecast missed by €142 on average". */
+function verdictText(summary, level, fmt, baseline = '') {
+  const miss = summary.meanMiss == null ? '' : `, and the forecast missed by ${fmt(summary.meanMiss, 'rounded')} on average${baseline}`;
+  return `${summary.inside} of ${summary.n} landed inside the likely band (aim: ${aimText(level)})${miss}`;
+}
+
+/** What the replay found, as sentences in money. Says so when it is too short to judge by. */
+export function evidenceText(forecast, fmt = String) {
+  const { backtest, horizon, level } = forecast;
   const next = backtest.monthsAhead.find(s => s.lead === 1);
   const far = backtest.monthsAhead.find(s => s.lead === backtest.firstLead + horizon - 1);
   const out = [];
-  const within = s => (s.medianError == null ? '' : `, and half the forecasts were off by less than ${percentText(s.medianError)}`);
   const now = backtest.currentMonth;
   if (now?.n) {
-    out.push(`This month's total, replayed from the ${ordinal(now.day)} of ${now.n} earlier ${plural(now.n, 'month')}: `
-      + `${now.inside} of ${now.n} landed inside the likely band${within(now)}.`);
+    out.push(`This month's total, replayed from the same day of ${now.n} earlier ${plural(now.n, 'month')}: ${verdictText(now, level, fmt)}.`);
   }
   if (next?.n) {
-    const naive = next.baselineMedianError == null ? '' : ` (repeating the month before: ${percentText(next.baselineMedianError)})`;
-    out.push(`One month ahead, replayed on ${next.n} earlier ${plural(next.n, 'month')}: ${next.inside} of ${next.n} `
-      + `${plural(next.n, 'total')} landed inside the likely band${within(next)}${naive}.`);
+    const naive = next.baselineMeanMiss == null ? '' : ` (repeating the month before: ${fmt(next.baselineMeanMiss, 'rounded')})`;
+    out.push(`One month ahead, replayed on ${next.n} earlier ${plural(next.n, 'month')}: ${verdictText(next, level, fmt, naive)}.`);
   }
   if (far?.n && far.lead > 1) {
     out.push(`The furthest month, ${monthYear(forecast.months.at(-1).month)}, is ${far.lead} months past the last complete one: `
       + `replayed at that distance, ${far.inside} of ${far.n} inside.`);
   }
-  if ((next?.n ?? 0) < 6) {
-    out.push('That is few months to judge by: until there are more, the band leans on a starting assumption of about ±20% a month.');
+  if (backtest.verdict.n < FEW_CHECKS) {
+    out.push('That is few months to judge by: until there are more, the band leans on a starting assumption of about ±20% of a month.');
   }
   return out;
 }
 
-/** The method in the page's words, with this ledger's own numbers in it. */
-export function methodText(forecast, fmt) {
-  const { bills: regular, everyday, months } = forecast.basis, regularTotal = forecast.months[0].bills;
-  const window = `the last ${months.length} complete months`;
-  const tail = 'The band is how far the same recipe missed when it was replayed on this ledger’s own past.';
-  if (!regular.length) {
-    return `No charge repeats steadily enough to be carried forward on its own, so a month is forecast as the median of ${window} (${fmt(everyday, 'rounded')}). ${tail}`;
-  }
-  const one = regular.length === 1;
-  return `${regular.length} regular ${one ? 'charge' : 'charges'} (${fmt(regularTotal, 'rounded')} a month) `
-    + `${one ? 'is' : 'are'} carried forward at ${one ? 'its' : 'their'} latest amount, and everything else at its median over ${window} `
-    + `(${fmt(everyday, 'rounded')}). ${tail}`;
+/**
+ * The sentence the card puts above everything else when the replay shows the bands failing
+ * (backtest.verdict.holds === false), or '' when they hold or cannot be judged yet.
+ */
+export function warningText(forecast) {
+  const { verdict } = forecast.backtest, { level } = forecast;
+  if (verdict.holds !== false) return '';
+  const expected = Math.round(verdict.n * level);
+  const what = verdict.about === 'currentMonth' ? 'forecasts of a month in progress' : 'forecasts';
+  return `The likely bands have not held on this ledger: of ${verdict.n} replayed ${what}, ${verdict.inside} landed inside, `
+    + `where about ${expected} should have. Spending here changes more than its past explains, so read the bands below as too narrow.`;
 }
 
-/** 0.8 → "8 times in 10"; 0.95 → "19 times in 20"; anything else as a percentage. */
-export function likelyOdds(level) {
-  for (const of of [10, 20]) {
-    const times = level * of;
-    if (Math.abs(times - Math.round(times)) < 1e-9) return `${Math.round(times)} times in ${of}`;
+/** The method in the page's words, with this ledger's own numbers in it. */
+export function methodText(forecast, fmt) {
+  const { bills, everyday, months } = forecast.basis;
+  const window = `the last ${months.length} complete months`;
+  const tail = 'The band is how far the same recipe missed when it was replayed on this ledger’s own past.';
+  if (!bills.length) {
+    return `No charge repeats steadily enough to count as a bill, so a month is forecast as the median of ${window} (${fmt(everyday, 'rounded')}). ${tail}`;
   }
-  return `${Math.round(level * 100)}% of the time`;
+  const monthly = bills.filter(c => c.cadence === 'monthly');
+  const others = bills.length - monthly.length;
+  const total = monthly.reduce((sum, c) => sum + Math.round(c.amount * 100), 0) / 100;
+  const counted = [
+    monthly.length && `${monthly.length} monthly ${plural(monthly.length, 'bill')} (${fmt(total, 'rounded')} a month)`,
+    others && `${others} quarterly or yearly ${plural(others, 'bill')}`,
+  ].filter(Boolean).join(' and ');
+  const one = bills.length === 1;
+  return `${counted} ${one ? 'is' : 'are'} added in the months ${one ? 'it falls' : 'they fall'} due, at ${one ? 'its' : 'their'} latest amount, `
+    + `and everything else at its median over ${window} (${fmt(everyday, 'rounded')}). ${tail}`;
 }
 
 // ---------- the view ----------
+
+/** "€1,090 bills (with Movistar, quarterly) + €425 everything else": what a later month's forecast is made of. */
+function partsText(month, basis, estimate) {
+  if (!basis.bills.length) return '';
+  const extra = basis.bills.filter(c => c.cadence !== 'monthly' && c.due.includes(month.month))
+    .map(c => `${merchantName(c.merchant)}, ${c.cadence}`);
+  return `${estimate(month.bills)} bills${extra.length ? ` (with ${extra.join('; ')})` : ''} + ${estimate(month.everyday)} everything else`;
+}
 
 /**
  * Everything the card prints, from the engine's forecast.
  *   fmt(amount, style)   money as the page prints it ('exact' by default, 'rounded', 'whole')
  *   shortLabel(month)    "Oct" for the chart's axis
  * → { ok: false, reason } or
- *   { ok: true, headline, tiles: [{ label, tag, value, band, note, trace }],
+ *   { ok: true, headline, warning, tiles: [{ label, tag, value, band, note, parts, trace }],
  *     chart: { ticks: [{ at, text }], columns: [{ kind, month, short, letter, lo, hi, point,
  *              actual, soFar, miss, firstForecast, tip, trace }], label },
  *     evidence: [sentence], method }
@@ -173,24 +222,31 @@ export function forecastView(forecast, { fmt = String, shortLabel = month => mon
   if (forecast?.status !== 'ok') {
     return { ok: false, reason: forecast?.reason ?? 'There is no forecast for this ledger.' };
   }
-  const { currentMonth, months, backtest, level } = forecast;
+  const { currentMonth, months, backtest, basis, level } = forecast;
   const estimate = amount => fmt(amount, 'rounded');
   const likely = m => `likely ${estimate(m.lo)} to ${estimate(m.hi)}`;
 
   const tiles = [];
   if (currentMonth) {
+    const due = currentMonth.billsDue ? `${estimate(currentMonth.billsDue)} bills still due + ` : '';
     tiles.push({
       label: monthYear(currentMonth.month), tag: 'in progress', value: estimate(currentMonth.point), band: likely(currentMonth),
-      note: `${fmt(currentMonth.spentSoFar)} spent by the ${ordinal(forecast.basis.currentMonth.day)}`,
+      note: `${fmt(currentMonth.spentSoFar)} spent by the ${ordinal(basis.currentMonth.day)}`,
+      parts: `+ ${due}${estimate(currentMonth.everydayRest)} everything else`,
       trace: currentTrace(forecast, fmt),
     });
   }
   months.forEach((m, k) => {
-    tiles.push({ label: monthYear(m.month), tag: '', value: estimate(m.point), band: likely(m), note: '', trace: aheadTrace(forecast, k, fmt) });
+    tiles.push({
+      label: monthYear(m.month), tag: '', value: estimate(m.point), band: likely(m), note: '', parts: partsText(m, basis, estimate),
+      trace: aheadTrace(forecast, k, fmt),
+    });
   });
 
-  // The chart: one-month-ahead replays, then the forecast, on one scale that starts at zero.
-  const replayed = backtest.folds.filter(fold => fold.lead === 1).slice(-REPLAY_COLUMNS);
+  // The chart: the replay of the first forecast shown (a month in progress as it stood on the
+  // same day of earlier months, otherwise one month ahead), then the forecast, on one scale
+  // that starts at zero.
+  const replayed = (currentMonth ? backtest.currentMonth.folds : backtest.folds.filter(fold => fold.lead === 1)).slice(-REPLAY_COLUMNS);
   const ahead = [...(currentMonth ? [currentMonth] : []), ...months];
   const top = axisTop(Math.max(...replayed.map(f => Math.max(f.hi, f.actual)), ...ahead.map(m => m.hi)));
   const at = amount => Math.round((Math.min(amount, top) / top) * 1000) / 10;
@@ -200,7 +256,8 @@ export function forecastView(forecast, { fmt = String, shortLabel = month => mon
   });
   const columns = replayed.map(fold => ({
     ...column('replay', fold), actual: at(fold.actual), miss: !fold.inside,
-    tip: `${monthYear(fold.month)} · forecast ${estimate(fold.point)}, ${likely(fold)} · spent ${fmt(fold.actual)}, ${fold.inside ? 'inside' : 'outside'} the band`,
+    tip: `${monthYear(fold.month)} · ${fold.madeAfter ? '' : `on the ${ordinal(fold.day)}: `}forecast ${estimate(fold.point)}, ${likely(fold)} · `
+      + `spent ${fmt(fold.actual)}, ${fold.inside ? 'inside' : 'outside'} the band`,
     trace: replayTrace(fold, fmt),
   }));
   tiles.forEach((tile, k) => {
@@ -212,16 +269,20 @@ export function forecastView(forecast, { fmt = String, shortLabel = month => mon
     });
   });
   const ticks = [0, top / 2, top].map(amount => ({ at: at(amount), text: fmt(amount, 'whole') }));
+  const replayOf = currentMonth ? 'as they stood on the same day' : 'one month ahead';
 
   return {
     ok: true,
     headline: `as of ${forecast.asOf} · “likely” means ${likelyOdds(level)}`,
+    warning: warningText(forecast),
     tiles,
     chart: {
       ticks, columns,
-      label: `Forecast chart: ${replayed.length} replayed ${plural(replayed.length, 'month')}, then ${ahead.length} forecast ${plural(ahead.length, 'month')}`,
+      label: `Forecast chart: ${replayed.length} past ${plural(replayed.length, 'month')} replayed ${replayOf}, then ${ahead.length} forecast ${plural(ahead.length, 'month')}`,
+      legend: currentMonth ? 'left of the dashed line: earlier months as the page would have shown them on the same day'
+        : 'left of the dashed line: the method replayed on past months',
     },
-    evidence: evidenceText(forecast),
+    evidence: evidenceText(forecast, fmt),
     method: methodText(forecast, fmt),
   };
 }
@@ -273,7 +334,8 @@ export function forecastCard(view, { traceButton }) {
     h('div', 'fc-tile-label', tile.label, tile.tag && ' ', tile.tag && h('span', 'badge', tile.tag)),
     h('div', 'fc-tile-value', traceButton(tile.value, `Forecast for ${tile.label}`, () => tile.trace)),
     h('div', 'fc-tile-band', tile.band),
-    tile.note && h('div', 'fc-tile-note', tile.note))));
+    tile.note && h('div', 'fc-tile-note', tile.note),
+    tile.parts && h('div', 'fc-tile-parts', tile.parts))));
 
   const axis = h('div', 'fc-axis');
   axis.setAttribute('aria-hidden', 'true');
@@ -302,9 +364,12 @@ export function forecastCard(view, { traceButton }) {
     legendItem('is-actual', 'what was spent'),
     view.chart.columns.some(col => col.miss) && legendItem('is-miss', 'spent outside the band'),
     view.chart.columns.some(col => col.soFar != null) && legendItem('is-sofar', 'spent so far'),
-    h('span', 'fc-key', 'left of the dashed line: the method replayed on past months'));
+    h('span', 'fc-key', view.chart.legend));
 
   const evidence = h('ul', 'fc-evidence', ...view.evidence.map(sentence => h('li', '', sentence)));
-  const node = h('div', 'fc', tiles, chart, legend, evidence, h('p', 'fc-method', view.method));
+  // Not colour alone: the warning starts with a word and a sign, and is a note for a screen reader.
+  const warning = view.warning ? h('p', 'fc-warning', h('strong', '', '⚠ Not holding. '), view.warning) : null;
+  if (warning) warning.setAttribute('role', 'note');
+  const node = h('div', 'fc', warning, tiles, chart, legend, evidence, h('p', 'fc-method', view.method));
   return { node, marks };
 }
