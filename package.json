@@ -1,6 +1,6 @@
 {
   "name": "spendscape",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Privacy-first personal finance dashboard that runs entirely in the browser.",
   "type": "module",
   "private": true,

@@ -200,6 +200,44 @@ difference is the documented `constructor` exception), or on the page
 (40 checks in each of the twelve browser, width and theme combinations, with script-bearing
 file names, headers and descriptions shown as text).
 
+## Forecast round
+
+The forecast was built twice, separately, and both entries were read blind by two reviewers
+who had written neither: about 25 edge ledgers each (boundaries, leap February, one-cent and
+1e11 amounts, refunds, holes, income only, sparse), a look-ahead probe (all spending after a
+date multiplied by seven: 0 of 316 replayed forecasts made before it changed), nine planted
+bugs per entry run against the whole suite, and the page in two widths and both themes. The
+first entry was merged; what the reviewers found in it, and what they named as better in the
+second, was done on top (`docs/DESIGN.md`, section 11, has the measurements).
+
+| Finding | Status |
+|---|---|
+| The replay of a month in progress cut every earlier month at the calendar day, while a real forecast stands on the day of the last row: on a ledger with four rows a month, 8 of 9 replayed months were not what the page would have shown, though the docs claimed equality | Fixed. One function makes the forecast and every replayed one, and each replayed month stands on its last row; tested on a ledger without a row every day |
+| The same claim failed on ledgers longer than two years: a replayed range was built from the misses inside the replay window only (found while fixing the one above, not by the reviewers) | Fixed. The forecasts of the 24 months before the window are made as well; tested on a five-year ledger |
+| The range of a month in progress scaled with what was already spent: 50,000 spent on the 10th stretched it by thousands above | Fixed. The range is built on what is still to come |
+| Five months without spending gave a range of 58 to 29,092 around 1,624 | Fixed. A miss is measured on square roots, where an empty month is a number; a month whose window was mostly empty gets no replayed forecast, as the page showed none |
+| `horizon` above 12 and `level` outside 0.5 to 0.99 were silently replaced by 3 and 0.8 | Fixed. 1 to 24 and anything between 0 and 1 are honoured; anything else is refused with a reason that names the option |
+| With nothing left to vary, the range of a month in progress collapsed to a single number late in the month | Fixed by the same change: the starting assumption is in units of a typical month, not of what is left |
+| Quarterly and yearly bills were not scheduled; a bill that stopped stayed in the medians | Done, carried over from the second entry, with a stricter rule: three charges, or two a year apart within 10% |
+| The second entry's rule made a bill of two similar purchases a month apart (560 and 570 at a furniture shop became 570 every month, in a narrow range) | Not carried over; a test pins it |
+| The card gave the replay in percent, hid what a forecast is made of in the trace, and said nothing when the ranges had failed; its chart replayed one-month-ahead forecasts beside a month in progress | Done: bills + everything else on each tile, the verdict in money with its aim, a warning in words, and the chart replays what its first number is |
+| The trace note read "Likely between X to Y" | Fixed |
+| The row query was reworked to take a list of months, a larger change to shared code than the second entry's `from`/`to` | Left. The trace needs months that are not neighbours when a month between them was never exported |
+| The first entry's one-off trials ("tried and dropped") cannot be reproduced from the repository | Left, and said so where they are quoted |
+| A bill paid on the 31st and again on the 1st is counted as stopped, then as no bill, for three months | Left, documented under Known limits |
+| The 50% range holds 61% of the time for everyday households (it was 58% before the bills were scheduled) | Left, documented: the page shows the 80% range, which holds 85% and 80% |
+
+Planted bugs: the first entry's suite caught 9 of 9 for each reviewer. After the changes above
+twenty were planted in the new engine, the reviewers' kinds and one for each new rule (a
+quarterly bill due every month, a stopped bill kept, two charges enough, a grace of ten days,
+a verdict that never fails, the range on the whole total, and so on), and the whole suite was
+run on each. Eighteen were caught at once. Two were not: a yearly bill believed at 25%
+instead of 10% changed nothing, because the rule was written twice and the other copy still
+held; and misses older than the 24 months the range is said to rest on could be let in
+unnoticed. The rule now lives in one place and a test pins the 24 months, for whole months
+and for a month in progress; all twenty are caught. That run was done by hand and is not in
+the repository.
+
 ## What held up
 
 Order and grouping independence after the ingest fix was attacked with 150 seeded sets of 3

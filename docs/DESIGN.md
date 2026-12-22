@@ -2,8 +2,8 @@
 
 Why Spendscape's engine looks the way it does. Each section is a question, what I chose,
 what I rejected, and the evidence. Numbers marked *(BENCH.md)* are produced by
-`npm run bench`, the tables in section 11 by `npm run bench:forecast`; the rest are one-off
-measurements made while designing.
+`npm run bench`, the study tables in section 11 by `npm run bench:forecast`; the rest are
+one-off measurements made while designing, and say so where they cannot be reproduced.
 
 ## 1. Why keep the old code at all?
 
@@ -367,44 +367,7 @@ import. One run each in the other engines, same files: Firefox 155 turned the va
 2.1 s and unlocked in 5.7 s at 100,000 rows a file, 16.9 s and 11.3 s at 1,000,000 (its
 engine replay alone is 8.1 s there); WebKit 26.6 took 3.7 s and 4.1 s, and 10.9 s and 8.9 s.
 
-### Known limits of the vault and the snapshot
-
-- **No recovery, no hint, no reset.** Stated before the user commits; repeated here.
-- **Sizes are visible** (above), and so is the fact that a vault exists.
-- **Changing the passphrase does not change the data key.** It locks the same key under the
-  new passphrase. Someone who copied the stored bytes before the change and knows the old
-  passphrase can open that copy, and has the key to anything saved later. After a passphrase
-  that may have leaked, the answer is "Turn off and erase" and then "Keep on this device"
-  again, which makes a new key.
-- **The passphrase is an ordinary string while it is typed.** The fields are emptied and
-  removed when the dialog closes, but JavaScript cannot wipe a string from memory.
-- **Erase asks the browser to delete.** The object store is cleared and the database deleted,
-  and the test finds no database, no key and no item afterwards. When the bytes are physically
-  overwritten on the disk is up to the browser and the drive. What was ever written was
-  ciphertext.
-- **A restore can differ from what was saved, and then says so.** The engine reads two-digit
-  years against the current year, so a file with such dates can be read differently in a
-  later year; a newer version of Spendscape may read a file differently on purpose. The page
-  shows the ledger as it reads now, with an error line giving both checksums. The files
-  themselves are intact in that case (they decrypted and authenticated). The saved checksum
-  is replaced at the next save.
-- **Only the first save and every export are proven by a replay.** A file added while the
-  vault is on is read for the vault a moment after the engine read it and is not replayed
-  again until the next unlock, which does compare.
-- **A file that failed to import is not kept**, so a ledger restored from a mixed import
-  shows no receipt row for it.
-- **After a restore the tab holds the decrypted files in memory** (as `Blob`s, which the
-  engine's replay log also references), where a fresh import holds handles to files on disk.
-  A browser may move large blobs to a temporary file of its own.
-- **Opening a snapshot replaces the open ledger**, and what the vault keeps if it is
-  unlocked; it is not merged in. "New file" with the vault unlocked deletes the kept files,
-  after asking.
-- **One vault per browser profile and site.** No sync between devices; the snapshot file is
-  how a ledger moves.
-- **Password managers** may offer to remember the passphrase, because the fields say what
-  they are (`new-password`, `current-password`). That stores it in the password manager,
-  which is the user's decision to make.
-- **Not run on a phone or in Safari itself**, like the rest of the page (below).
+The vault's limits are listed with all the others, under [Known limits](#known-limits).
 
 ## 10. What I decided not to build
 
@@ -415,6 +378,8 @@ engine replay alone is 8.1 s there); WebKit 26.6 took 3.7 s and 4.1 s, and 10.9 
   which charges were flagged, so it could not pass the oracle.
 - **Budgets, an ML categoriser.** Neither is about the ledger. A forecast was on this list
   until it could come with its own evidence (section 11).
+- **Storing anything derived.** The vault (section 9) keeps the imported files and the
+  settings; every number on the page, the forecast included, is computed again from them.
 
 ## 11. How is spending forecast, and why so simply?
 
@@ -423,27 +388,73 @@ months will cost, each as a range that should hold 8 times in 10, and next to it
 method did when it was replayed on this ledger's own past. A forecast without that replay
 would be decoration, so a ledger too short to be replayed gets a sentence instead of a chart.
 
-**The method** (`src/engine/forecast.js`). A regular charge is a merchant that charged exactly
-once in each of the last three complete months, for amounts within 25% of each other: rent, a
-phone contract, a subscription. A month ahead is forecast as the regular charges at their
-latest amount plus the median, over the last six complete months, of everything else. The
-month in progress is what is spent so far, plus the regular charges that have not arrived
-yet, plus the median of what those six months spent after the same day of the month. The
-forecast is flat: all three months ahead get the same number.
+**The method** (`src/engine/forecast.js`) asks one question of every month: how much is still
+to come after day d? The answer has two parts.
 
-**The range.** The method is replayed month by month over up to two years of the ledger; each
-replayed forecast leaves an error, log(actual ÷ forecast). The range is
-forecast × exp(∓ t·s), with the spread s measured separately below and above the forecast,
-because a month overshoots (a laptop, a holiday) further than it undershoots. A short ledger
-has few errors, so s starts from a prior of 0.2 (about ±20% a month) that counts as three
-errors and is outvoted as real ones arrive, and t is the Student-t quantile for 3 + n degrees
-of freedom, which is wider when n is small. For the month in progress the prior is multiplied
-by the square root of the share of the month still open: variance grows with what is left to
-spend, and the part already spent is known.
+- *Bills.* A merchant whose last three charges are each one month after the one before, or
+  each three months after the one before, with the largest at most 25% above the smallest;
+  or whose last two charges are twelve months apart and within 10% of each other, with no
+  other charge from that merchant in between, nor in the year before unless it too came
+  twelve months earlier. Only the last 24 months count. A bill is added in the
+  months its schedule says, at its latest amount. Two charges a month apart are never a bill:
+  two trips to the same furniture shop look exactly like that. A yearly bill has to be
+  believed after two charges or it would need three years of history, so its two charges
+  must agree more closely. A bill that did not come in a month it was due has stopped: it is
+  in no forecast, and its old charges are taken out of the medians below.
+- *Everything else.* The median, over the last six complete months, of what each spent after
+  its day d with the bills left out.
+
+A later month is the question with d = 0. The month in progress is what is spent so far plus
+the answer for today, where a bill due this month counts as still to come until it has been
+charged or is more than three days later than it has been.
+
+**The range** is built only on what is still to come; what is spent already is known to the
+cent and is no part of it. Every replayed forecast leaves a miss,
+(√actual − √expected) ÷ √(a typical month), and the range is
+
+    spent so far + (√expected ∓ t·s·√typical)²
+
+with the spread s of the misses measured separately below and above the forecast, because a
+month overshoots (a laptop, a holiday) further than it undershoots. Square roots, because
+money still to be spent cannot go below zero, because a month with nothing in it is then a
+number like any other (a logarithm has no answer for it), and because on that scale a miss on
+the 3rd and a miss on the 25th are of one size: what is left of a month varies roughly with
+how much of it is left. Dividing by a typical month (everything else plus the monthly bills)
+makes a miss mean the same for a household that spends 800 a month and one that spends 8,000.
+A short ledger has few misses, so s starts from a prior of 0.1 (about ±20% of a month) that
+counts as three misses and is outvoted as real ones arrive, and t is the Student-t quantile
+for 3 + n degrees of freedom, which is wider when n is small.
+
+**One function for the forecast and for its replay.** `forecastAt()` makes the forecast of
+"the ledger as it ended there": with the months before, the bills that could be known then,
+the misses measured by then, and "today" on the day of the last row there was. It is called
+once for today and once for every replayed month, so the replay has no method of its own that
+could drift from the real one. Three things follow; the first two have tests that failed on
+the code before, the third was the first version's own early mistake and has had its test
+since:
+
+- On a ledger without a row every day, a replayed month in progress stands on the day of its
+  last row, as the real page would have, not on the calendar day
+  (`backtest: on a ledger without a row every day…`).
+- A replayed range rests on the 24 forecasts before it, also when the ledger is longer than
+  the replay. The engine therefore makes the forecasts of up to 48 months back, shows and
+  scores the last 24, and reads the rows of 73 months at most: 48 back to the oldest of
+  those forecasts and 24 more for its bills, with its six months of medians inside them
+  (`backtest: on a ledger longer than the replay reaches…`).
+- A two-months-ahead miss is not known until a month after the next forecast goes out, so it
+  may not shape that forecast's range (the first version of the replay got this wrong).
+
+What "equal" means exactly: a replayed forecast made after month M for a month k months later
+is what the page shows for that month on any day on which M is its newest complete month. Two
+exceptions are stated in the tests. The method can produce a number from three complete
+months, and the replay scores it, but the page shows no forecast until there are four, so
+that at least one month has been checked. And a replayed month whose window was mostly empty
+has no forecast at all, as the page would have had none.
 
 **Why this and not something cleverer.** I measured before choosing. `npm run bench:forecast`
 simulates 1,800 households of nine kinds, cuts each ledger at a random day, and scores every
-rule on the months that were held back *(the three tables below are its output, seed 11)*:
+rule on the months that were held back *(the tables in this section that are not marked
+otherwise are its output, seed 11)*:
 
 | rule | all households | (median error) | the six everyday kinds | big shift, strong trend, strong season |
 |---|---:|---:|---:|---:|
@@ -452,24 +463,61 @@ rule on the months that were held back *(the three tables below are its output, 
 | median of the last 3 months | 15.6% | 10.2% | 14.7% | 17.2% |
 | median of the last 12 months | 17.5% | 10.6% | 13.0% | 24.8% |
 | median of the last 6 months | 15.9% | 10.2% | 13.5% | 19.8% |
-| **shipped: regular charges + median of the rest, 6 months** | **15.1%** | **9.8%** | **13.5%** | **17.8%** |
+| **shipped: bills on their schedule + median of everything else, 6 months** | **14.6%** | **8.7%** | **12.9%** | **17.4%** |
 
 (Total error ÷ total spending over 5,400 forecasts of the next three months.) The mean is
 dragged by one-offs and the last month repeats them. A longer window is better while life
 stays the same (12 months: 13.0%) and much worse when it does not (24.8%); six months is the
-middle, and four of the six have to agree before the forecast moves. Splitting out the regular
-charges costs nothing on everyday households and helps where rent changes, because a new rent
-is used from the month it is first paid. It helps most in the first week of a month, when the
-question is whether the rent has arrived yet:
+middle, and four of the six have to agree before the forecast moves. Taking the bills out
+helps most in the first days of a month, when the question is whether the rent has arrived:
 
-| the ledger stops on | forecasts | spent so far + median rest of the month | **shipped: + regular charges still due** |
+| the ledger stops on | forecasts | spent so far + median rest of the month | **shipped: + bills still due** |
 |---|---:|---:|---:|
-| day 1 to 3 | 133 | 13.4% | **11.2%** |
-| day 4 to 7 | 191 | 12.2% | **11.3%** |
-| day 8 to 15 | 365 | 9.9% | **10.1%** |
+| day 1 to 3 | 133 | 13.4% | **10.8%** |
+| day 4 to 7 | 191 | 12.2% | **10.3%** |
+| day 8 to 15 | 365 | 9.9% | **9.6%** |
 | day 16 on | 631 | 4.8% | **4.9%** |
 
-Rejected, each after a one-off trial on the same kind of simulation:
+**What each change was worth.** The forecast was built twice, by two people, and this is the
+first entry with the second one's better ideas carried into it one at a time. The same study
+was run before and after each step, on the code of that step (rows one, three and four are
+commits of this repository; row two and the three "without" rows were measured on working
+copies and cannot be reproduced from a commit):
+
+| step | next three months: error ÷ spending | (median error) | month in progress, by day: 1–3 / 4–7 / 8–15 / 16 on | 80% range held, next months: everyday / hard | month in progress: everyday / hard |
+|---|---:|---:|---:|---:|---:|
+| the first entry: regular charges + median, ranges as forecast × exp(∓t·s) | 15.1% | 9.8% | 11.2 / 11.3 / 10.1 / 4.9% | 83.5 / 79.4% | 82.5 / 81.1% |
+| one function for forecast and replay, replay cut at the last row *(measured, not a commit)* | 15.1% | 9.8% | 11.2 / 11.3 / 10.1 / 4.9% | 83.4 / 79.4% | 84.7 / 82.2% |
+| + the range on what is still to come, on square roots | 15.1% | 9.8% | 11.2 / 11.3 / 10.1 / 4.9% | 83.8 / 79.5% | 82.0 / 79.7% |
+| + bills on a schedule: quarterly, yearly, stopped ones dropped (**shipped**) | 14.6% | 8.7% | 10.8 / 10.3 / 9.6 / 4.9% | 84.8 / 79.7% | 82.9 / 80.4% |
+| shipped, without yearly bills | 15.0% | 9.3% | 11.1 / 11.0 / 9.8 / 4.9% | 83.6 / 79.4% | 82.4 / 80.0% |
+| shipped, without quarterly bills | 14.8% | 9.2% | 10.9 / 10.6 / 9.9 / 4.9% | 84.8 / 79.9% | 82.7 / 79.5% |
+| shipped, without dropping stopped bills | 14.6% | 8.8% | 10.8 / 10.3 / 9.6 / 4.9% | 84.9 / 80.0% | 82.5 / 80.8% |
+
+With about 3,600 and 1,800 forecasts behind the two "next months" figures and about 880 and
+440 behind the two "month in progress" ones, a difference under one point (two for the month
+in progress) is noise. Read that way: the restructuring and the new range changed no point
+forecast and no coverage beyond noise, and were made for correctness (the three tests above,
+and the two below). Scheduling yearly and quarterly bills is the one change that made the
+forecast better. Dropping stopped bills made no measurable difference here, where the
+subscriptions that stop cost 3 to 60 a month; it is kept because a bill that is gone has no
+business in a median of what is to come. Two honest caveats. The simulator's yearly and
+quarterly bills come on a fixed day at a fixed price, which is the easy case for the rule.
+And one thing did get worse: with better points the ranges asked for at 50% became too wide
+(61% inside for everyday households, from 58%), see the last table.
+
+The two fixes the range change was made for cannot show in a study of ordinary households,
+so they are tests. A ledger cut on the 10th with 50,000 spent that day used to get a range
+that reached 16,000 above what was spent, where 1,300 was right; now the range around what
+is still to come is the same to the cent with and without the purchase
+(`forecast: the range of a month in progress…`). A year in which
+five months hold a salary and nothing else used to be forecast as 2,032 with a range up to
+36,379, because an empty month was a miss by a factor of twenty; now the range ends below
+twice the forecast and reaches down towards nothing, which has happened five times
+(`forecast: months without spending…`).
+
+Rejected, each after a one-off trial on the same kind of simulation (made on the first entry,
+before the changes above; not reproducible from the repository):
 
 - **Letting each ledger pick its own window** (3, 6 or 12 months, whichever its replay liked
   best). 15.2% against 15.8% for a fixed six: half a point, for a second mechanism and a
@@ -479,56 +527,71 @@ Rejected, each after a one-off trial on the same kind of simulation:
   chance one time in ten.
 - **A trend or a season term.** Not built. A ledger holds one or two Decembers, and they are
   also where the one-offs are; a seasonal factor from two months is a guess the range would
-  then be asked to hide. The cost of leaving it out is in the last column above.
+  then be asked to hide. The cost of leaving it out is in the last column of the first table.
 - **One spread for both sides of the range.** It missed 3% of the time below and 12% above:
   too wide where nothing happens and no wider where it matters. Two spreads, at the same
-  width: 5% and 10%, and a better interval score (85 against 87, lower is better).
-- **Reading the range straight off the sorted errors** once there are nine or more. Better
-  balanced (8% below, 9% above, on ledgers of a year or more), but a fifth wider, with a
-  worse interval score (84 against 79), and still no answer below nine errors, so it would
-  have been a second mechanism beside the first.
-- **Scaling the prior by the share of the month still open** instead of its square root. The
-  month-in-progress ranges of ledgers with three to five months then held 70% of the time,
-  not 80%.
-
-**The replay is the page's evidence, so it has to be what would really have been shown.** A
-forecast for a past month is computed from the months before it, and its range from the
-errors that had been measured by then. My first version got the second half wrong: a
-two-months-ahead error is not known until a month after the next forecast goes out, and I
-let it shape that forecast's range. The test that caught it cuts the ledger off at each past
-month end, makes a real forecast there, and requires the replay to equal it to the cent
-(`backtest: every replayed month equals a forecast made on the ledger cut off there`).
-One exception is stated in that test: the method can produce a number from three complete
-months, and the replay scores it, but the page shows no forecast until there are four, so
-that at least one month has been checked. The card also prints what "next month will cost
-what last month did" would have scored on the same months, including when that rule wins.
+  width: 5% and 10%.
+- **Reading the range straight off the sorted misses** once there are nine or more. Better
+  balanced, but a fifth wider, and still no answer below nine misses, so it would have been
+  a second mechanism beside the first.
+- **Two charges as enough for a monthly bill** (the second entry's rule, so that a new rent
+  counts a month sooner). Two purchases at one shop a month apart, 560 and 570, then became a
+  bill of 570 in every month ahead, inside a narrow range. Three charges cost one month of
+  waiting after a move; the new rent is in the median meanwhile.
+- **The second entry's range**, a weighted mean and a Student-t interval over the spread of
+  the last twelve months themselves. Simpler to state, but it gives a zero-width range to a
+  ledger whose months are identical and has no way to say how the forecast has done.
 
 **Does the range mean what it says?** On months that were held back:
 
 | level asked for | households | next months: inside | below / above | month in progress: inside | below / above |
 |---|---:|---:|---:|---:|---:|
-| 50% | the six everyday kinds | 57.8% | 20.2% / 22.0% | 53.5% | 28.9% / 17.6% |
-| 50% | big shift, strong trend, strong season | 52.2% | 22.9% / 24.9% | 52.3% | 27.2% / 20.5% |
-| 80% | the six everyday kinds | 83.5% | 6.4% / 10.2% | 82.5% | 10.4% / 7.0% |
-| 80% | big shift, strong trend, strong season | 79.4% | 8.5% / 12.1% | 81.1% | 10.2% / 8.7% |
-| 95% | the six everyday kinds | 94.6% | 1.1% / 4.4% | 94.7% | 3.0% / 2.3% |
-| 95% | big shift, strong trend, strong season | 91.2% | 3.8% / 5.1% | 95.1% | 3.1% / 1.8% |
+| 50% | the six everyday kinds | 61.4% | 17.9% / 20.7% | 54.3% | 26.8% / 18.9% |
+| 50% | big shift, strong trend, strong season | 55.1% | 20.9% / 24.0% | 51.4% | 27.6% / 20.9% |
+| 80% | the six everyday kinds | 84.8% | 5.1% / 10.2% | 82.9% | 10.4% / 6.7% |
+| 80% | big shift, strong trend, strong season | 79.7% | 7.9% / 12.4% | 80.4% | 10.9% / 8.7% |
+| 95% | the six everyday kinds | 94.3% | 1.0% / 4.8% | 94.1% | 3.2% / 2.6% |
+| 95% | big shift, strong trend, strong season | 91.4% | 3.3% / 5.3% | 94.2% | 3.1% / 2.7% |
 
-With 4 or 5 complete months the 80% range of the next months held 88.4% of the time, with 6
-to 11 months 83.8%, with 12 or more 81.5%: a short ledger gets a wider range, as it should.
-The two constants (0.2 and 3) were chosen on this simulator. The unit tests hold them to
-account on a different one (150 households) and on 60 of the sample statements of
-`src/sample.js`: the 80% range must hold between 72% and 95% of the time there, and the 50%
-and 95% ranges must be near their levels too (`tests/forecast.test.js`, "out of sample").
-None of that is a real bank statement; see the limits.
+At 80%, the level the page uses, the range holds a little more often than it claims for
+everyday households and as often as it claims for the hard ones. It is too wide at 50% and a
+little too narrow at 95%: real misses have heavier tails than the bell curve the t quantile
+assumes, so the middle is over-covered and the far end under-covered. With 4 or 5 complete
+months the 80% range of the next months held 86.9% of the time, with 6 to 11 months 83.3%,
+with 12 or more 82.9% (month in progress: 80.4%, 84.6%, 81.6%). The prior's weight (3) was
+chosen on this simulator by the first entry, and its size is that entry's 0.2 on the
+logarithmic scale carried over as 0.1 on square roots; it was not tuned again. The unit tests
+hold both to account on a different simulator (150 households) and on 60 of the sample
+statements of `src/sample.js`: the 80% range must hold between 72% and 95% of the time there,
+and the 50% and 95% ranges must be near their levels too (`tests/forecast.test.js`, "out of
+sample"). None of that is a real bank statement; see the limits.
 
-**Cost.** It runs on every import, in the worker, so it reads only what the replay can reach:
-the rows of the last 30 complete months, however long the ledger is, summed once per month and
-merchant. Measured warm in Node 22 on a shared two-core machine (three sittings, each the
-median of 7 runs): 2 to 4 ms at 100,000 rows and 5 to 13 ms at a million, both spread over ten
-years, against 7 to 24 ms and 48 to 57 ms for the recurring-charge detector on the same
-batches. The first call in a fresh process costs about 20 ms at 100,000 rows, before the
-loops are compiled.
+**The verdict on the card.** The replay of the first forecast shown is summed up in money:
+how many landed inside, what the aim is (8 in 10), and the average miss beside that of "next
+month will cost what last month did", including when that rule wins. When five or more
+forecasts were replayed and so few landed inside that a range which really held 80% of the
+time would do that badly less than one time in twenty, the card says in words, above the
+tiles, that the bands have not held and should be read as too narrow. The test is cautious
+on purpose: in the study it fired for 22 of the 1,627 ledgers long enough to be judged, and
+for 1 of the 180 whose spending had halved or doubled, because the replayed ranges widen as
+the misses come in. It tells of a past the ranges failed on, not of a change that has just
+happened.
+
+**Options.** `horizon` is honoured from 1 to 24 months and `level` anywhere between 0 and 1.
+A value outside that is not replaced by a default: the result is `insufficient` with a reason
+that names the option, so that nobody is handed an 80% range who asked for another. The
+function never throws.
+
+**Cost.** It runs on every import, in the worker, so it reads only what the replay can reach
+(the rows of the last 73 months at most, however long the ledger is), keeps a running total
+per day of each month, and collects the charges of the few merchants that are ever a bill.
+A miss is a fact about the past and is worked out once. Measured warm in Node 22 on a shared
+two-core machine (three sittings of 7 runs each): about 1 ms at 100,000 rows, 4 to 5 ms at a
+million rows over ten years with 500 merchants, 2 to 3 ms at 300,000 rows with 60,000
+merchants; under load the million-row case took 10 to 20 ms. The first call in a fresh
+process costs about 10 ms at 100,000 rows, before the loops are compiled. That is two to
+four times what the first entry cost, the price of making 48 months of forecasts instead of
+24 and of bills with a schedule.
 
 ## Known limits
 
@@ -639,38 +702,90 @@ Privacy, and how it is enforced:
   `src/engine/ingest.js` and the reader modules it imports on the main thread as well; the
   engine still runs in the worker.
 
+The vault and the snapshot (section 9):
+
+- **No recovery, no hint, no reset.** Stated before the user commits; repeated here.
+- **Sizes are visible** (section 9), and so is the fact that a vault exists.
+- **Changing the passphrase does not change the data key.** It locks the same key under the
+  new passphrase. Someone who copied the stored bytes before the change and knows the old
+  passphrase can open that copy, and has the key to anything saved later. After a passphrase
+  that may have leaked, the answer is "Turn off and erase" and then "Keep on this device"
+  again, which makes a new key.
+- **The passphrase is an ordinary string while it is typed.** The fields are emptied and
+  removed when the dialog closes, but JavaScript cannot wipe a string from memory.
+- **Erase asks the browser to delete.** The object store is cleared and the database deleted,
+  and the test finds no database, no key and no item afterwards. When the bytes are physically
+  overwritten on the disk is up to the browser and the drive. What was ever written was
+  ciphertext.
+- **A restore can differ from what was saved, and then says so.** The engine reads two-digit
+  years against the current year, so a file with such dates can be read differently in a
+  later year; a newer version of Spendscape may read a file differently on purpose. The page
+  shows the ledger as it reads now, with an error line giving both checksums. The files
+  themselves are intact in that case (they decrypted and authenticated). The saved checksum
+  is replaced at the next save.
+- **Only the first save and every export are proven by a replay.** A file added while the
+  vault is on is read for the vault a moment after the engine read it and is not replayed
+  again until the next unlock, which does compare.
+- **A file that failed to import is not kept**, so a ledger restored from a mixed import
+  shows no receipt row for it.
+- **After a restore the tab holds the decrypted files in memory** (as `Blob`s, which the
+  engine's replay log also references), where a fresh import holds handles to files on disk.
+  A browser may move large blobs to a temporary file of its own.
+- **Opening a snapshot replaces the open ledger**, and what the vault keeps if it is
+  unlocked; it is not merged in. "New file" with the vault unlocked deletes the kept files,
+  after asking.
+- **One vault per browser profile and site.** No sync between devices; the snapshot file is
+  how a ledger moves.
+- **Password managers** may offer to remember the passphrase, because the fields say what
+  they are (`new-password`, `current-password`). That stores it in the password manager,
+  which is the user's decision to make.
+- **Not run on a phone or in Safari itself**, like the rest of the page (under "The page").
+
 The forecast:
 
-- It is flat: no trend and no season. A December is forecast like any other month, and a
-  household whose spending grows a few percent every month is forecast low (section 11, last
-  column of the first table). The range widens after such months; it does not see them coming.
-- Yearly and quarterly bills are not scheduled. An annual insurance arrives as a surprise
-  above the forecast, and afterwards counts as one of the errors the range is built from.
-- A regular charge is found by calendar month. One that is paid on the 31st and then on the
-  1st has a month with none and a month with two, stops being regular until it has again
-  arrived once in each of three months in a row, and is forecast with everything else by its
-  median meanwhile.
-- A regular charge that is more than three days later than it has been in the last three
-  months is not expected any more in the month in progress. If it does arrive, the month
-  ends above its forecast by that charge.
+- No trend and no season. A December is forecast like any other month, and a household whose
+  spending grows a few percent every month is forecast low (section 11, last column of the
+  first table). The range widens after such months; it does not see them coming.
+- A bill is found by calendar month and by merchant name. One that is paid on the 31st and
+  then on the 1st has a month with none and a month with two: it counts as stopped, then as
+  no bill at all, until it has again come three times in a row a month apart, and is forecast
+  with everything else by its median meanwhile. A bill whose price moves by more than 25%
+  between three charges (an electricity bill in winter) is not a bill either, and one whose
+  merchant text changes from month to month is not recognised as one merchant.
+- A new monthly or quarterly bill counts from its third charge, so a new rent is in the
+  median, not on the schedule, for its first two months. A yearly bill counts from its second
+  charge, and only if the two are twelve calendar months apart and within 10%: an insurance
+  that rose by 15% arrives as a surprise above the forecast. Two purchases at one merchant a
+  year apart at nearly the same price, with nothing in between, are taken for a yearly bill.
+- A bill that is more than three days later than it has been is not expected any more in the
+  month in progress. If it does arrive, the month ends above its forecast by that charge.
 - A month with no rows is treated as not exported, not as a month of zero spending. A month
   counts as complete when the ledger has rows in its first three days (or in the month
   before) and in its last three (or in the month after); a hole inside a month between two
   exports cannot be seen and makes that month look cheap.
 - "Today" is the ledger's last row. An export made on the 20th whose last row is from the
   17th is forecast as of the 17th.
+- The replay is what the page would have shown from the rows this ledger has now. Rows that
+  a later export added to an old month were not on the page then.
 - The range assumes the months ahead resemble the months replayed. After a change of life
   (a move, a new job) it is too narrow until four of the last six months have seen the
   change: on simulated households whose spending halves or doubles for good, the 80% range
-  held about 6 times in 10.
-- With 4 or 5 complete months the range is mostly the starting assumption of ±20% a month,
-  which comes from simulated households and not from real statements. The card says so
-  while fewer than six months have been replayed.
-- The level is honoured best at 80%: asked for 50%, the range held 52 to 58% of the time.
-  `horizon` can be raised to 12, but the starting assumption does not widen with distance.
+  of the next months held 66% of the time. The card's warning does not catch this: it speaks
+  of a past the ranges failed on, and fired for 1 of those 180 households.
+- With 4 or 5 complete months the range is mostly the starting assumption of about ±20% of a
+  month, which comes from simulated households and not from real statements. The card says
+  so while fewer than six forecasts have been replayed.
+- The level is honoured best at 80%. Asked for 50%, the range held 51 to 61% of the time;
+  asked for 95%, 91 to 94%. `horizon` can be raised to 24, but the starting assumption does
+  not widen with distance, and a forecast a year ahead has few replays of that distance, or
+  none, behind its range.
+- Every number of the study comes from households simulated by the people who wrote the
+  method. No real bank statement has been forecast and scored.
 - Refunds count as income (as everywhere on the page), so a month with a large refund is not
   forecast lower. Category corrections do not change the forecast: it reads merchants and
   amounts, not categories.
+- The forecast is worked out again on every import and on every unlock; it is never stored,
+  in the vault, in a snapshot or anywhere else.
 
 The page:
 
