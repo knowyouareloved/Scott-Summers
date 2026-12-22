@@ -22,7 +22,7 @@
     </a>
     <div class="topbar-actions" hidden id="dashActions">
       <label class="select" title="Changes the currency symbol only. Amounts are relabelled, not converted."><span>Currency</span>
-        <select id="currency">
+        <select id="currency" aria-label="Currency">
           <option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option><option>JPY</option>
         </select>
       </label>
@@ -61,6 +61,8 @@
     </section>
 
     <section id="dashboard" class="dashboard" hidden>
+      <!-- the landing page has its own h1; this is the dashboard's, for whoever moves by headings -->
+      <h1 class="sr-only">Your spending</h1>
       <p class="error notice" id="notice" role="alert" hidden></p>
       <div id="period"></div>
       <div id="keep"></div>

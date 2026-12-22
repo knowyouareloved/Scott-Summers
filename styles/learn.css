@@ -6,7 +6,9 @@
 /* the badge of the other tables, as a button: dotted underline = there is something behind it */
 .learned-btn {
   all: unset; cursor: pointer; font-size: 11px; line-height: 1.5; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
-  color: var(--accent-text); background: color-mix(in srgb, var(--accent) 10%, transparent);
+  /* --accent-hover, not --accent-text: on this tint the link colour reaches 4.47:1 and this one 5.4:1
+     (4.9:1 on the hover tint); in the dark theme 6.6:1 and 5.7:1 */
+  color: var(--accent-hover); background: color-mix(in srgb, var(--accent) 10%, transparent);
   text-decoration: underline dotted 1px; text-underline-offset: 3px;
 }
 .learned-btn:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }

@@ -3,7 +3,7 @@
 // Esc for free. The rows arrive page by page through the fetchRows callback, so this
 // module never holds more rows than it shows.
 
-import { h } from './dom.js';
+import { h, closeMark } from './dom.js';
 import { plural, descriptionText } from './helpers.js';
 
 const PAGE = 50;
@@ -81,9 +81,8 @@ let trigger = null;    // element to hand focus back to
 function build() {
   const dialog = h('dialog', 'trace-sheet');
   dialog.setAttribute('aria-labelledby', 'trace-title');
-  const close = h('button', 'trace-close', '✕');
+  const close = h('button', 'trace-close', ...closeMark('Close trace'));
   close.type = 'button';
-  close.setAttribute('aria-label', 'Close trace');
   const title = h('h2', 'trace-title');
   title.id = 'trace-title';
   const parts = {

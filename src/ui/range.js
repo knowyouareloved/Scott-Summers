@@ -220,7 +220,9 @@ export function rangeChart(options) {
 
     const li = htmlEl('li', 'range-month');
     li.style.top = `${(ridge.baseline / height) * 100}%`;
+    // "Sep" is what is shown and where the name begins; the month's facts follow, unseen.
     const b = htmlEl('button', 'range-label', rangeLabel(ridge.month, { shortLabelFor, count: n }));
+    b.append(htmlEl('span', 'sr-only', `: ${facts.text}. Show this month's rows.`));
     b.type = 'button';
     // One tab stop for the whole list (the newest month, at the front); arrow keys move it.
     b.tabIndex = i === n - 1 ? 0 : -1;
@@ -228,7 +230,6 @@ export function rangeChart(options) {
     else li.classList.add('is-printed');
     b.dataset.month = ridge.month;
     b.dataset.tip = facts.text;
-    b.setAttribute('aria-label', `${facts.text}. Show this month's rows.`);
     b.addEventListener('focus', () => setActive(i));
     b.addEventListener('blur', () => setActive(null));
     b.addEventListener('pointerenter', () => setActive(i));

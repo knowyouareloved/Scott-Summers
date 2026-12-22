@@ -514,13 +514,14 @@ async function checkForecast(cdp, origin) {
     await page.evaluate(`document.querySelector('#forecast .fc-chart [tabindex="0"]').focus()`);
     await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 });
     await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35 });
-    const focused = await page.evaluate(`({ label: document.activeElement.getAttribute('aria-label') ?? '', role: document.activeElement.getAttribute('role') })`);
+    // the column's name: the month it shows, then the rest in words that are not shown
+    const focused = await page.evaluate(`({ label: document.activeElement.querySelector('.sr-only')?.textContent ?? '', shown: document.activeElement.querySelector('.fc-x-short')?.textContent ?? '', role: document.activeElement.getAttribute('role') })`);
     await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
     await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     await page.waitFor(TRACE_OPEN, `${label}: the trace sheet from the keyboard`);
     const keyTrace = await page.evaluate(TRACE_READ);
     check(`${label}: the chart is keyboard reachable (End moved to "${focused.label.slice(0, 40)}…", Enter opened "${keyTrace.title}")`,
-      focused.role === 'button' && focused.label.startsWith('December 2026 · forecast') && keyTrace.title === 'Forecast for December 2026', JSON.stringify(focused));
+      focused.role === 'button' && focused.shown === 'Dec' && focused.label.startsWith('December 2026 · forecast') && keyTrace.title === 'Forecast for December 2026', JSON.stringify(focused));
     await page.evaluate(TRACE_CLOSE);
 
     // A ledger whose past does not explain it: ten quiet months, then every month far from the

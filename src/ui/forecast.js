@@ -340,7 +340,11 @@ function chartColumn(col, index) {
     actual.style.bottom = percent(col.actual);
     li.append(actual);
   }
-  li.append(h('span', 'fc-x', h('span', 'fc-x-short', col.short), h('span', 'fc-x-letter', col.letter)));
+  // One of the two is shown: the month's short name, or on a phone its first letter. The
+  // letter is a tick, not a label (three months begin with J), and is kept out of the name.
+  const letter = h('span', 'fc-x-letter', col.letter);
+  letter.setAttribute('aria-hidden', 'true');
+  li.append(h('span', 'fc-x', h('span', 'fc-x-short', col.short), letter));
   return li;
 }
 

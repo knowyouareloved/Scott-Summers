@@ -9,6 +9,21 @@ export function h(tag, className, ...children) {
   return node;
 }
 
+/**
+ * Words for a screen reader that are not shown. The pattern used wherever a control shows
+ * less than it means: the visible text stays the start of the control's name (so someone who
+ * speaks to their computer can say what they see), and this adds the rest. An aria-label would
+ * replace the visible text instead.
+ */
+export const unseen = text => h('span', 'sr-only', text);
+
+/** A close button's content: the cross for the eye, the word for the name. */
+export function closeMark(word) {
+  const cross = h('span', '', '✕');
+  cross.setAttribute('aria-hidden', 'true');
+  return [cross, unseen(word)];
+}
+
 /** Hand `text` to the browser as a file download. Built in the tab: nothing is requested. */
 export function download(fileName, text, type = 'text/csv') {
   const a = document.createElement('a');

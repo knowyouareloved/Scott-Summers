@@ -17,7 +17,7 @@ import { rangeChart } from './ui/range.js';
 import { forecastView, forecastCard } from './ui/forecast.js';
 import { installTooltip } from './ui/tooltip.js';
 import { installVault } from './ui/vault.js';
-import { h, download } from './ui/dom.js';
+import { h, download, unseen, closeMark } from './ui/dom.js';
 import { formatMoney as fmtMoney, setCurrency, validCurrency } from './ui/money.js';
 import {
   ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
@@ -127,9 +127,8 @@ let readingTimer = 0;
 function setMessage(node, msg, after) {
   node.hidden = !msg;
   if (!msg) return node.replaceChildren();
-  const close = h('button', 'msg-close', '✕');
+  const close = h('button', 'msg-close', ...closeMark('Dismiss this message'));
   close.type = 'button';
-  close.setAttribute('aria-label', 'Dismiss this message');
   close.title = 'Dismiss';
   close.addEventListener('click', () => { setMessage(node, ''); after?.(); });
   node.replaceChildren(h('span', 'msg-text', msg), ' ', close);
@@ -874,7 +873,11 @@ function traceMarks(root, marks, spec, move) {
     mark.classList.add('trace-mark');
     mark.setAttribute('role', 'button');
     mark.setAttribute('tabindex', i ? '-1' : '0');
-    mark.setAttribute('aria-label', `${mark.dataset.tip}. Show the rows behind this number.`);
+    // A mark that shows text (a month under a forecast column) keeps it as the start of its
+    // name and adds the rest unseen; a mark that is only a shape is named outright.
+    const name = `${mark.dataset.tip}. Show the rows behind this number.`;
+    if (mark instanceof HTMLElement && mark.textContent.trim() !== '') mark.append(unseen(name));
+    else mark.setAttribute('aria-label', name);
     mark.addEventListener('click', () => trace(spec(mark), mark));
     mark.addEventListener('keydown', e => {
       const action = actionFor(i, mark, e.key);

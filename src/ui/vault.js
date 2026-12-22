@@ -20,7 +20,7 @@
 //   unlocked   the vault mirrors this tab: every import, correction, currency change and
 //              turn of the learning switch is saved. The data key is a non-extractable CryptoKey in memory.
 //   stale      another tab saved after this one read the vault. This tab stops saving.
-import { h, download } from './dom.js';
+import { h, download, closeMark } from './dom.js';
 import { VaultError } from '../vault/container.js';
 import { idbStore } from '../vault/store.js';
 import { createVault, writeSnapshot, openSnapshot, compareLedger, ledgerFacts } from '../vault/vault.js';
@@ -40,7 +40,7 @@ const localDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2
 const clock = time => time.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 
 function button(label, className, onClick) {
-  const b = h('button', className, label);
+  const b = h('button', className, ...[label].flat());
   b.type = 'button';
   if (onClick) b.addEventListener('click', () => onClick(b));
   return b;
@@ -205,8 +205,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       const { form, focus } = formOf({ ...spec, onCancel: () => dialog.close(), onDone: finish });
       const title = h('h2', 'vault-title', spec.title);
       title.id = 'vault-title';
-      const close = button('✕', 'vault-close', () => { if (!working) dialog.close(); });
-      close.setAttribute('aria-label', 'Close');
+      const close = button(closeMark('Close'), 'vault-close', () => { if (!working) dialog.close(); });
       dialog.replaceChildren(h('div', 'vault-panel', h('header', 'vault-head', title, close), form));
       settle = resolve;
       opener = from ?? document.activeElement;
@@ -222,8 +221,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     settle = null;
     const title = h('h2', 'vault-title', titleText);
     title.id = 'vault-title';
-    const close = button('✕', 'vault-close', () => dialog.close());
-    close.setAttribute('aria-label', 'Close');
+    const close = button(closeMark('Close'), 'vault-close', () => dialog.close());
     const list = h('ul', 'vault-choices', ...choices.filter(Boolean).map(([label, description, action, options]) => {
       const b = button(label, `btn ${options?.danger ? 'danger-ghost' : 'ghost'}`, () => { const back = opener; dialog.close(); action(back); });
       b.disabled = Boolean(options?.disabled);
