@@ -9,7 +9,8 @@
 //
 // Records (container.js says how each is encrypted):
 //   record 0, the manifest, JSON:
-//     { format, savedAt, ledger: { rows, checksum, totals }, settings: { currency, overrides },
+//     { format, savedAt, ledger: { rows, checksum, totals },
+//       settings: { currency, overrides, learning },          learning absent (older saves): on
 //       contents: [{ digest, bytes, records: [id, …] }],     one per distinct file content
 //       imports:  [{ name, content }] }                      the files in import order
 //   every other record: one chunk (at most CHUNK_BYTES) of one content's bytes.
@@ -93,7 +94,7 @@ export function ledgerFacts(run) {
  * createVault(store, { iterations, chunkBytes }) → the vault kept in `store`.
  *
  * A `state` is what the page wants saved:
- *   { ledger, settings: { currency, overrides }, imports: [{ name, blob }] }
+ *   { ledger, settings: { currency, overrides, learning }, imports: [{ name, blob }] }
  * `blob` is the file as the engine was given it (a File, or any Blob). save(state) makes the
  * store hold exactly that: it reads and encrypts only contents it does not hold yet.
  */

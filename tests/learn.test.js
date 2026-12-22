@@ -10,7 +10,8 @@ import { learnedTrace } from '../src/ui/traces.js';
 import { generateWorld, correctionsOf } from '../bench/learn-gen.mjs';
 import { generateDemoFiles } from '../src/demo.js';
 import { memoryStore } from '../src/vault/store.js';
-import { createVault, ledgerFacts, compareLedger } from '../src/vault/vault.js';
+import { createVault, writeSnapshot, openSnapshot, ledgerFacts, compareLedger } from '../src/vault/vault.js';
+import { storedLearning } from '../src/ui/helpers.js';
 import { mulberry32 } from '../bench/gen.mjs';
 
 const csv = rows => ['Date,Description,Amount', ...rows.map(([description, amount = -10, date = '2026-01-15']) => `${date},"${description}",${amount.toFixed(2)}`)].join('\n');
@@ -327,10 +328,10 @@ test('vault: a ledger with corrections and learning restores to the same ledger 
   ok(run.learning.rows > 0);
   const store = memoryStore(), options = { iterations: 1000 };
   await createVault(store, options).create('correct horse battery', {
-    ledger: ledgerFacts(run), settings: { currency: 'EUR', overrides }, imports: files.map(f => ({ name: f.name, blob: new Blob([f.text]) })),
+    ledger: ledgerFacts(run), settings: { currency: 'EUR', overrides, learning: true }, imports: files.map(f => ({ name: f.name, blob: new Blob([f.text]) })),
   });
   const saved = await createVault(store, options).unlock('correct horse battery');
-  eq(Object.keys(saved.settings), ['currency', 'overrides']);
+  eq(Object.keys(saved.settings), ['currency', 'overrides', 'learning']);
   eq(saved.settings.overrides, overrides, 'only what the user corrected is in it');
   const restored = createEngine(), inputs = [];
   for (const import_ of saved.imports) inputs.push({ name: import_.name, text: await (await import_.file()).text() });
@@ -339,6 +340,78 @@ test('vault: a ledger with corrections and learning restores to the same ledger 
   ok(compareLedger(saved.ledger, again.run).matches);
   eq(filed(restored), filed(engine));
   eq(again.run.learning, run.learning);
+});
+
+/** A person's files with enough months for a forecast: the demo's year and their own rows. */
+function household(seed) {
+  const { rows, corrections } = person(seed);
+  // The demo ends on the last day of September; a few of the person's merchants in October give
+  // the forecast a month in progress as well.
+  const october = rows.slice(0, 12).map(([text], k) => [text, -(5 + k), `2026-10-${String(1 + k).padStart(2, '0')}`]);
+  return { files: [...generateDemoFiles(), file('person.csv', rows), file('october.csv', october)], overrides: Object.fromEntries(corrections) };
+}
+
+test('the switch is a saved setting: a vault and a snapshot give it back, the replay is the saved ledger either way, and a save without it means on', async () => {
+  eq([true, false, undefined, null, 'off', '"off"', 'on', 0, {}].map(storedLearning), [true, false, true, true, false, true, true, true, true]);
+  const { files, overrides } = household(4), options = { iterations: 1000 }, pass = 'correct horse battery';
+  const checksums = new Set(), categories = {};
+  for (const learning of [true, false, undefined]) {
+    const engine = createEngine();
+    engine.setOverrides(overrides);
+    if (learning === false) engine.setLearning(false);
+    const { run, results } = engine.ingest(files);
+    eq([run.learning.on, run.learning.rows > 0], [learning !== false, learning !== false]);
+    const settings = learning === undefined ? { currency: 'EUR', overrides } : { currency: 'EUR', overrides, learning };
+    const state = { ledger: ledgerFacts(run), settings, imports: files.map(f => ({ name: f.name, blob: new Blob([f.text]) })) };
+    const store = memoryStore();
+    await createVault(store, options).create(pass, state);
+    const fromVault = await createVault(store, options).unlock(pass);
+    const fromFile = await openSnapshot(await writeSnapshot(pass, state, options), pass);
+    for (const saved of [fromVault, fromFile]) {
+      eq(saved.settings.learning, learning);
+      // What the page does with a restore: settings first, then the files in their saved order.
+      const restored = createEngine(), inputs = [];
+      for (const import_ of saved.imports) inputs.push({ name: import_.name, text: await (await import_.file()).text() });
+      restored.setOverrides(saved.settings.overrides);
+      restored.setLearning(storedLearning(saved.settings.learning));
+      const again = restored.ingest(inputs);
+      ok(compareLedger(saved.ledger, again.run).matches, `learning ${learning}: the replay is the saved ledger`);
+      eq(again.run.learning, run.learning);
+      eq(filed(restored), filed(engine));
+      eq(again.results.forecast, results.forecast);
+    }
+    checksums.add(run.ledger.checksum);
+    categories[learning] = JSON.stringify(filed(engine));
+  }
+  eq(checksums.size, 1, 'the checksum is of the rows, not of their categories');
+  ok(categories.true !== categories.false && categories.true === categories.undefined);
+});
+
+test('the forecast reads merchants and amounts, never categories: corrections and learning, on or off, change none of its numbers', () => {
+  const { files, overrides } = household(7);
+  const plain = createEngine(), plainState = plain.ingest(files), forecast = plainState.results.forecast;
+  eq([forecast.status, forecast.months.length], ['ok', 3]);
+  ok(forecast.backtest.folds.length > 0 && forecast.currentMonth !== null, 'a forecast with a replay and a month in progress');
+
+  const engine = createEngine();
+  const check = (state, what) => {
+    eq(state.results.forecast, forecast, what);
+    eq(state.run.ledger.checksum, plainState.run.ledger.checksum, what);
+  };
+  check(engine.ingest(files), 'no corrections');
+  const corrected = engine.setOverrides(overrides);
+  ok(corrected.run.learning.rows > 0 && JSON.stringify(corrected.results.byCategory) !== JSON.stringify(plainState.results.byCategory), 'the categories did change');
+  check(corrected, 'corrections, learning on');
+  const off = engine.setLearning(false);
+  ok(off.run.learning.rows === 0 && JSON.stringify(off.results.byCategory) !== JSON.stringify(corrected.results.byCategory));
+  check(off, 'corrections, learning off');
+  const [merchant] = Object.keys(overrides);
+  check(engine.setOverride(merchant, null), 'one correction taken back');
+  check(engine.setLearning(true), 'learning on again');
+  // And in the other order: corrections known before the files arrive.
+  const before = createEngine();
+  before.setOverrides(overrides);
+  check(before.ingest(files), 'corrections first, then the files');
 });
 
 // ---------- the benchmark's claim, small ----------

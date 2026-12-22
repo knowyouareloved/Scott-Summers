@@ -947,18 +947,21 @@ async function checkVault(cdp, origin, truth) {
     await page.waitFor(`document.querySelector('#txTable select').value === ${JSON.stringify(o.to)} && [...document.querySelector('#txTable select').options].some(opt => opt.value === '')`, `${label}: the corrected category`);
     await page.evaluate(setCurrency('USD'));
     await page.waitFor(`/\\$/.test(document.querySelector('#kpis .kpi-value').textContent)`, `${label}: the dollar sign`);
+    // The learning switch is a setting like the other two: off is the one position that is stored.
+    await page.evaluate(`document.querySelector('#learning').click()`);
+    await page.waitFor(`localStorage.getItem('spendscape.learning') === '"off"' && /^Off:/.test(document.querySelector('#learnStatus').textContent)`, `${label}: learning switched off`);
     // The forecast is worked out from the ledger and never saved: its words and its numbers, as the
     // page prints them, are looked for in storage with everything else.
     const forecastShown = await page.evaluate(FORECAST_SHOWN);
     const forecastFigures = forecastShown.match(/\$[\d,.]+\d/g) ?? [];
-    const needles = await demoNeedles([o.merchant, 'spendscape.overrides', 'overrides', 'checksum', 'savedAt', PASSPHRASE, NEW_PASSPHRASE,
+    const needles = await demoNeedles([o.merchant, 'spendscape.overrides', 'overrides', 'spendscape.learning', 'learning', 'checksum', 'savedAt', PASSPHRASE, NEW_PASSPHRASE,
       'forecast', 'backtest', 'everyday', ...new Set(forecastFigures)]);
 
     // Off: what is stored is what was stored before there was a vault, and the search below can see it.
     const off = await page.evaluate(STORAGE);
-    check(`${label}: off by default. Storage holds the corrections and the currency in localStorage and nothing else ("${await page.evaluate(KEEP)}")`,
-      off.databases.length === 0 && off.usage === 0 && Object.keys(off.local).sort().join() === 'spendscape.currency,spendscape.overrides' && JSON.parse(off.local['spendscape.overrides'])[o.merchant] === o.to
-        && off.local['spendscape.currency'] === '"USD"' && Object.keys(off.session).length === 0 && off.cookie === '' && await page.evaluate(keepIs('off')), JSON.stringify(off));
+    check(`${label}: off by default. Storage holds the corrections, the currency and the learning switch (because it is off) in localStorage and nothing else ("${await page.evaluate(KEEP)}")`,
+      off.databases.length === 0 && off.usage === 0 && Object.keys(off.local).sort().join() === 'spendscape.currency,spendscape.learning,spendscape.overrides' && JSON.parse(off.local['spendscape.overrides'])[o.merchant] === o.to
+        && off.local['spendscape.currency'] === '"USD"' && off.local['spendscape.learning'] === '"off"' && Object.keys(off.session).length === 0 && off.cookie === '' && await page.evaluate(keepIs('off')), JSON.stringify(off));
     check(`${label}: the search for readable data finds the corrected merchant while it is in localStorage (so it can fail)`,
       readableIn(storedBytes(off), needles).includes(o.merchant));
 
@@ -1011,24 +1014,24 @@ async function checkVault(cdp, origin, truth) {
     // The next visit: locked, nothing shown, a wrong passphrase is an ordinary thing.
     await page.send('Page.navigate', { url: `${origin}${PREFIX}` });
     await page.waitFor(`!!document.querySelector('#vaultLanding .vault-card') && !document.querySelector('#landing').hidden`, `${label}: the unlock card`);
-    const locked = await page.evaluate(`({ dashboard: !document.querySelector('#dashboard').hidden, currency: document.querySelector('#currency').value, card: document.querySelector('#vaultLanding .vault-card').textContent, local: Object.keys(localStorage).length, forecast: ${FORECAST_NODES} })`);
+    const locked = await page.evaluate(`({ dashboard: !document.querySelector('#dashboard').hidden, currency: document.querySelector('#currency').value, learning: document.querySelector('#learning').checked, card: document.querySelector('#vaultLanding .vault-card').textContent, local: Object.keys(localStorage).length, forecast: ${FORECAST_NODES} })`);
     await page.evaluate(submitForm('#vaultLanding', { passphrase: 'not the passphrase' }));
     await page.waitFor(`(() => { const m = document.querySelector('#vaultLanding .vault-msg'); return m && !m.hidden; })()`, `${label}: the answer to a wrong passphrase`);
     const wrong = await page.evaluate(`({ message: document.querySelector('#vaultLanding .vault-msg').textContent, dashboard: !document.querySelector('#dashboard').hidden, card: !!document.querySelector('#vaultLanding .vault-card'),
       enabled: !document.querySelector('#vaultLanding input[name=passphrase]').disabled })`);
     check(`${label}: on the next visit the page shows nothing and asks for the passphrase; a wrong one is answered kindly ("${wrong.message}")`,
-      !locked.dashboard && locked.currency === 'EUR' && locked.local === 0 && locked.forecast === 0 && /A ledger is kept on this device/.test(locked.card)
+      !locked.dashboard && locked.currency === 'EUR' && locked.learning && locked.local === 0 && locked.forecast === 0 && /A ledger is kept on this device/.test(locked.card)
         && /^That passphrase does not open the ledger kept on this device\. Nothing was changed\./.test(wrong.message) && !/Error|undefined|\bat\b .*\(/.test(wrong.message)
         && !wrong.dashboard && wrong.card && wrong.enabled && page.errors.length === 0, JSON.stringify({ locked, wrong, errors: page.errors }));
 
     // The right passphrase: files replayed, settings back, checksum compared and shown.
     await page.evaluate(submitForm('#vaultLanding', { passphrase: PASSPHRASE }));
     await page.waitFor(`${DASHBOARD_READY} && ${keepIs('good')}`, `${label}: the restored dashboard`);
-    const restored = await page.evaluate(`({ identity: ${IDENTITY}, notice: ${NOTICE}, currency: document.querySelector('#currency').value, first: document.querySelector('#txTable select').value,
+    const restored = await page.evaluate(`({ identity: ${IDENTITY}, notice: ${NOTICE}, currency: document.querySelector('#currency').value, learning: document.querySelector('#learning').checked, learnStatus: document.querySelector('#learnStatus').textContent, first: document.querySelector('#txTable select').value,
       other: [...document.querySelectorAll('#txTable select')].find(s => s.getAttribute('aria-label') === ${JSON.stringify(second.label)})?.value, spending: document.querySelector('#kpis .kpi-value').textContent, files: [...document.querySelectorAll('#period .run-file-name')].map(n => n.textContent), local: Object.keys(localStorage).length })`);
     const want = truth.expected;
-    check(`${label}: unlocking restores the ledger (${restored.identity.rowsRead} read = ${restored.identity.loaded} loaded + ${restored.identity.duplicates} duplicates + ${restored.identity.quarantined} quarantined), the currency and both corrections`,
-      ['rowsRead', 'loaded', 'duplicates', 'quarantined'].every(k => restored.identity[k] === want[k]) && restored.currency === 'USD' && restored.first === o.to && restored.other === second.category
+    check(`${label}: unlocking restores the ledger (${restored.identity.rowsRead} read = ${restored.identity.loaded} loaded + ${restored.identity.duplicates} duplicates + ${restored.identity.quarantined} quarantined), the currency, both corrections and the learning switch as it was left (off)`,
+      ['rowsRead', 'loaded', 'duplicates', 'quarantined'].every(k => restored.identity[k] === want[k]) && restored.currency === 'USD' && !restored.learning && /^Off:/.test(restored.learnStatus) && restored.first === o.to && restored.other === second.category
         && /\$/.test(restored.spending) && restored.files.length === 3 && restored.local === 0, JSON.stringify(restored));
     check(`${label}: the page says the restored ledger is the saved one, with the checksum the engine gives in Node (${truth.checksum})`,
       restored.notice.tone === 'info' && restored.notice.text.startsWith(`Restored 3 files. ✓ 379 rows, checksum ${truth.checksum}: identical to what was saved`), restored.notice.text);
@@ -1093,7 +1096,7 @@ async function checkVault(cdp, origin, truth) {
     const verdict = compareLedger(opened.ledger, createEngine().ingest(texts).run);
     check(`${label}: "Export snapshot" downloads ${file.name} (${snapshot.length.toLocaleString()} bytes), which Node opens and replays to the same checksum`,
       /^spendscape-\d{4}-\d\d-\d\d\.spendscape$/.test(file.name) && snapshot.subarray(0, 8).equals(Buffer.from([0x89, 0x53, 0x50, 0x4e, 0x44, 0x0d, 0x0a, 0x1a]))
-        && verdict.matches && verdict.now.checksum === truth.checksum && opened.settings.currency === 'USD' && opened.settings.overrides[o.merchant] === o.to
+        && verdict.matches && verdict.now.checksum === truth.checksum && opened.settings.currency === 'USD' && opened.settings.overrides[o.merchant] === o.to && opened.settings.learning === false
         && /Snapshot written .* and checked: opened again, it gives 379 rows/.test(exportNotice.text), JSON.stringify({ name: file.name, verdict, notice: exportNotice.text }));
     const inFile = readableIn(snapshot, needles);
     check(`${label}: nothing of the demo is readable in the snapshot file`, inFile.length === 0, inFile.slice(0, 10).join(' | '));
@@ -1108,7 +1111,7 @@ async function checkVault(cdp, origin, truth) {
     await page.waitFor(`${DIALOG_CLOSED} && ${keepIs('off')}`, `${label}: the vault to be erased`);
     const erased = await page.evaluate(STORAGE);
     const stillOpen = await page.evaluate(`({ identity: ${IDENTITY}, dashboard: !document.querySelector('#dashboard').hidden })`);
-    check(`${label}: "Turn off and erase" says it cannot be undone and leaves nothing: no database, no localStorage, no cookie (the ledger stays open in the tab)`,
+    check(`${label}: "Turn off and erase" says it cannot be undone and leaves nothing: no database, no localStorage (the learning switch went with the rest), no cookie (the ledger stays open in the tab)`,
       /cannot be undone/.test(question) && erased.databases.length === 0 && Object.keys(erased.local).length === 0 && Object.keys(erased.session).length === 0 && erased.cookie === ''
         && stillOpen.dashboard && stillOpen.identity.loaded === want.loaded, JSON.stringify({ erased, stillOpen }));
 
@@ -1150,20 +1153,20 @@ async function checkSnapshot(cdp, origin, truth, snapshot) {
     const wrong = await page.evaluate(DIALOG_MESSAGE);
     await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE }));
     await page.waitFor(`${DASHBOARD_READY} && ${DIALOG_CLOSED} && (${NOTICE}).text !== ''`, `${label}: the restored dashboard`);
-    const opened = await page.evaluate(`({ identity: ${IDENTITY}, notice: ${NOTICE}, currency: document.querySelector('#currency').value, first: document.querySelector('#txTable select').value, keep: ${KEEP},
+    const opened = await page.evaluate(`({ identity: ${IDENTITY}, notice: ${NOTICE}, currency: document.querySelector('#currency').value, learning: document.querySelector('#learning').checked, first: document.querySelector('#txTable select').value, keep: ${KEEP},
       forecast: [...document.querySelectorAll('#forecast .fc-tile-value')].map(n => n.textContent) })`);
     const wantForecast = [];
     for (const m of truth.forecast.months) wantForecast.push(await page.evaluate(money(m.point, m.point >= 1000 ? 0 : 2)));
     const stored = await page.evaluate(STORAGE);
-    check(`${label}: a snapshot opens on a device without a vault after a wrong passphrase was refused ("${wrong.slice(0, 48)}…"): same receipt, currency and correction`,
+    check(`${label}: a snapshot opens on a device without a vault after a wrong passphrase was refused ("${wrong.slice(0, 48)}…"): same receipt, currency, correction and learning switch (off)`,
       /^That passphrase does not open this snapshot\./.test(wrong) && opened.identity.loaded === truth.expected.loaded && opened.identity.rowsRead === truth.expected.rowsRead
-        && opened.currency === 'USD' && opened.first === o.to && opened.keep.startsWith('is-off:'), JSON.stringify(opened));
+        && opened.currency === 'USD' && !opened.learning && opened.first === o.to && opened.keep.startsWith('is-off:'), JSON.stringify(opened));
     check(`${label}: the page says the opened ledger is the saved one ("${opened.notice.text.slice(0, 70)}…")`,
       opened.notice.tone === 'info' && opened.notice.text.startsWith(`Opened the snapshot: 3 files. ✓ 379 rows, checksum ${truth.checksum}: identical to what was saved`), opened.notice.text);
     check(`${label}: the snapshot holds no forecast; the page makes the engine's own from the opened files (${opened.forecast.join(', ')})`,
       opened.forecast.length === 3 && opened.forecast.every((text, k) => text === wantForecast[k].replace('€', '$')) && /^\$\d/.test(opened.forecast[0]), `${opened.forecast} · expected ${wantForecast} in dollars`);
-    check(`${label}: with the vault off, opening a snapshot stores what a session stores (corrections and currency in localStorage) and no database`,
-      stored.databases.length === 0 && Object.keys(stored.local).sort().join() === 'spendscape.currency,spendscape.overrides' && JSON.parse(stored.local['spendscape.overrides'])[o.merchant] === o.to, JSON.stringify(stored));
+    check(`${label}: with the vault off, opening a snapshot stores what a session stores (corrections, currency and the switched-off learning in localStorage) and no database`,
+      stored.databases.length === 0 && Object.keys(stored.local).sort().join() === 'spendscape.currency,spendscape.learning,spendscape.overrides' && stored.local['spendscape.learning'] === '"off"' && JSON.parse(stored.local['spendscape.overrides'])[o.merchant] === o.to, JSON.stringify(stored));
 
     // Files that cannot be opened: each has its own sentence, and the open ledger is not touched.
     const damaged = Buffer.from(snapshot);
@@ -1536,8 +1539,25 @@ async function checkLearning(cdp, origin, mode) {
     await page.waitFor(`${DASHBOARD_READY} && ${keepIs('good')} && ${marks(2)}`, `${label}: the restored dashboard`);
     const restored = await page.evaluate(state), notice = await page.evaluate(NOTICE);
     check(`${label}: a restore from the vault verifies and learns the same again`,
-      learned(restored) === both && JSON.stringify(restored.rows) === JSON.stringify(again.rows) && /identical to what was saved/.test(notice.text) && Object.keys(restored.local).length === 0,
+      learned(restored) === both && restored.on && JSON.stringify(restored.rows) === JSON.stringify(again.rows) && /identical to what was saved/.test(notice.text) && Object.keys(restored.local).length === 0,
       JSON.stringify({ restored, notice }));
+
+    // With a vault the switch is saved inside it: nothing about it is written beside the vault,
+    // and the next unlock puts it back as it was left, with the ledger still verified.
+    const kept = await page.evaluate(STORAGE);
+    await page.evaluate(`document.querySelector('#learning').click()`);
+    await page.waitFor(marks(0), `${label}: learning off with the vault on`);
+    const savedOff = await waitForSave(page, kept, `${label}: the switch to be saved`);
+    await page.send('Page.navigate', { url });
+    await page.waitFor(`!!document.querySelector('#vaultLanding .vault-card') && !document.querySelector('#landing').hidden`, `${label}: the unlock card again`);
+    const lockedSwitch = await page.evaluate(`document.querySelector('#learning').checked`);
+    await page.evaluate(submitForm('#vaultLanding', { passphrase: PASSPHRASE }));
+    await page.waitFor(`${DASHBOARD_READY} && ${keepIs('good')} && document.querySelectorAll('#txTable select').length === 7`, `${label}: the dashboard restored with learning off`);
+    const restoredOff = await page.evaluate(state), noticeOff = await page.evaluate(NOTICE);
+    check(`${label}: switched off with the vault on, the switch is saved in the vault and nowhere else, and the unlock restores it: same rows, same checksum, "identical", categories as with learning off`,
+      Object.keys(savedOff.local).length === 0 && lockedSwitch === true && !restoredOff.on && learned(restoredOff) === '' && JSON.stringify(restoredOff.rows) === JSON.stringify(off.rows)
+        && restoredOff.checksum === again.checksum && /identical to what was saved/.test(noticeOff.text) && Object.keys(restoredOff.local).length === 0,
+      JSON.stringify({ local: savedOff.local, lockedSwitch, restoredOff, noticeOff }));
     checkClean(label, page);
   } catch (err) {
     check(`${label}: ${err.message}`, false);

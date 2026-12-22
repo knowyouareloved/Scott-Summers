@@ -13,11 +13,12 @@
 // (imported, cleared, keeps, takes, mayStartOver), and lends it what it needs through `host`.
 //
 // Modes:
-//   off        nothing is kept. Corrections and currency live in localStorage, as before.
+//   off        nothing is kept. Corrections, currency and the learning switch (while it is
+//              off) live in localStorage, as before.
 //   locked     a vault exists and this tab has not opened it. The tab works, saves nothing,
 //              and writes nothing to localStorage either.
-//   unlocked   the vault mirrors this tab: every import, correction and currency change is
-//              saved. The data key is a non-extractable CryptoKey in memory.
+//   unlocked   the vault mirrors this tab: every import, correction, currency change and
+//              turn of the learning switch is saved. The data key is a non-extractable CryptoKey in memory.
 //   stale      another tab saved after this one read the vault. This tab stops saving.
 import { h, download } from './dom.js';
 import { VaultError } from '../vault/container.js';
@@ -26,7 +27,7 @@ import { createVault, writeSnapshot, openSnapshot, compareLedger, ledgerFacts } 
 import { explain, restoredNotice, passphraseProblem, savedTime, byteSize, MIN_PASSPHRASE } from '../vault/words.js';
 
 /** What the vault takes over from localStorage while it is on. */
-export const PLAIN_SETTINGS = ['spendscape.overrides', 'spendscape.currency'];
+export const PLAIN_SETTINGS = ['spendscape.overrides', 'spendscape.currency', 'spendscape.learning'];
 export const SNAPSHOT_SUFFIX = '.spendscape';
 
 const NO_LEDGER = Object.freeze({ rows: 0, checksum: '', totals: { rowsRead: 0, loaded: 0, duplicates: 0, quarantined: 0 } });
@@ -52,8 +53,9 @@ function button(label, className, onClick) {
  *   landing   element on the landing page for the unlock card or the status line
  *   links     element on the landing page for "Open a snapshot"
  *   host      what the page lends:
- *     settings()                 → { currency, overrides } as they are now
- *     restore({ files, overrides, currency }) → Promise<run | null>: replace the open ledger
+ *     settings()                 → { currency, overrides, learning } as they are now
+ *     restore({ files, overrides, currency, learning }) → Promise<run | null>: replace the
+ *                                open ledger
  *     hasLedger()                is a ledger open?
  *     notify(text, tone)         the dashboard's notice line ('info' or 'error')
  *     scratchEngine()            a second, empty engine client with ingest() and close()
@@ -360,7 +362,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     const done = await ask({
       title: 'Keep this ledger on this device',
       lead: [
-        'Your files, category corrections and currency are saved in this browser, encrypted with a passphrase you choose. Nothing is sent anywhere, and nothing readable is stored.',
+        'Your files, category corrections, currency and learning switch are saved in this browser, encrypted with a passphrase you choose. Nothing is sent anywhere, and nothing readable is stored.',
         h('p', 'vault-lead vault-warning', NO_RECOVERY),
       ],
       fields: [
@@ -431,7 +433,8 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     restoring = true;
     let run = null;
     try {
-      run = await host.restore({ files, overrides: saved.settings?.overrides, currency: saved.settings?.currency });
+      const { overrides, currency, learning } = saved.settings ?? {};
+      run = await host.restore({ files, overrides, currency, learning });
     } finally {
       restoring = false;
     }
@@ -495,7 +498,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     const done = await ask({
       title: 'Erase what is kept on this device',
       lead: [
-        'This deletes the saved files, corrections and currency from this browser. It cannot be undone, and a snapshot file is the only other copy.',
+        'This deletes the saved files, corrections, currency and learning switch from this browser. It cannot be undone, and a snapshot file is the only other copy.',
         open ? 'The ledger open in this tab stays until you close the tab or start a new file.' : '',
       ].filter(Boolean),
       submit: 'Erase from this device',
@@ -521,7 +524,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       ? 'The browser has agreed not to clear it on its own.'
       : 'The browser may clear it when the device is short of space, or after weeks without a visit: a snapshot file is the copy that stays.';
     menu('Kept on this device', [
-      h('p', 'vault-lead', `${files}, your category corrections and the currency, encrypted with your passphrase.${saved}`),
+      h('p', 'vault-lead', `${files}, your category corrections, the currency and the learning switch, encrypted with your passphrase.${saved}`),
       h('p', 'vault-lead', eviction),
     ], [
       ['Lock now', 'Forget the key in this tab and close the ledger. The passphrase opens it again.', lockNow],
@@ -534,7 +537,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
 
   function snapshotMenu(from) {
     menu('Snapshot file', [
-      h('p', 'vault-lead', 'A snapshot is one encrypted file holding the imported files, your category corrections and the currency. It opens in Spendscape on this device or another, with the passphrase you give it.'),
+      h('p', 'vault-lead', 'A snapshot is one encrypted file holding the imported files, your category corrections, the currency and the learning switch. It opens in Spendscape on this device or another, with the passphrase you give it.'),
     ], [
       ['Export snapshot', 'Write this ledger to a .spendscape file.', exportFlow, { disabled: !imports.length }],
       ['Open snapshot', host.hasLedger() ? 'Replace the ledger open in this tab with a snapshot file.' : 'Open a .spendscape file.', chooseSnapshot],
@@ -546,7 +549,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       title: 'Export a snapshot',
       what: 'snapshot',
       lead: [
-        `${count(imports.length)} ${plural(imports.length, 'file')} (${byteSize(keptBytes())}), your category corrections and the currency go into one encrypted file. Before it is handed to you it is opened again and replayed, to prove it gives this ledger.`,
+        `${count(imports.length)} ${plural(imports.length, 'file')} (${byteSize(keptBytes())}), your category corrections, the currency and the learning switch go into one encrypted file. Before it is handed to you it is opened again and replayed, to prove it gives this ledger.`,
         h('p', 'vault-lead vault-warning', NO_RECOVERY),
       ],
       fields: [
@@ -705,7 +708,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       if (mode !== 'unlocked' || !imports.length) return true;
       const sure = await ask({
         title: 'Start a new file',
-        lead: [`The vault keeps what this tab shows, so this also deletes the ${count(imports.length)} kept ${plural(imports.length, 'file')} from this device. Your category corrections and the currency stay. Export a snapshot first if you want a copy.`],
+        lead: [`The vault keeps what this tab shows, so this also deletes the ${count(imports.length)} kept ${plural(imports.length, 'file')} from this device. Your category corrections, the currency and the learning switch stay. Export a snapshot first if you want a copy.`],
         submit: 'Delete the kept files and start again',
         danger: true,
         run: async () => true,

@@ -22,7 +22,7 @@ import { h, download } from './ui/dom.js';
 import { formatMoney as fmtMoney, setCurrency, validCurrency } from './ui/money.js';
 import {
   ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
-  withQuarantine, storedOverrides, withOverride, descriptionText, merchantName, shortMonth, insightText,
+  withQuarantine, storedOverrides, storedLearning, withOverride, descriptionText, merchantName, shortMonth, insightText,
   figureSizeClass,
 } from './ui/helpers.js';
 import {
@@ -67,11 +67,12 @@ const store = {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ }
   },
   remove(key) {
+    if (vault.keeps(key)) return;   // it was never written here, and the vault saves the change
     try { localStorage.removeItem(key); } catch { /* private mode */ }
   },
 };
-// Learning is on unless this item says otherwise. It is a switch of this browser, not part of
-// the ledger, so it is not in the vault, and while learning is on there is no item at all.
+// Learning is on unless this item says otherwise: while it is on there is no item at all. Like
+// the corrections and the currency it goes into the vault instead while one is kept.
 const LEARNING = 'spendscape.learning';
 
 // ---------- State ----------
@@ -318,10 +319,10 @@ function startOver() {
 
 /**
  * Replace the open ledger with a saved one (the vault or a snapshot file, src/ui/vault.js):
- * its corrections and its currency first, then its files in one import, in their saved order.
- * Resolves with the run of that import, or null when nothing was loaded.
+ * its corrections, its currency and its learning switch first, then its files in one import,
+ * in their saved order. Resolves with the run of that import, or null when nothing was loaded.
  */
-async function restore({ files, overrides, currency }) {
+async function restore({ files, overrides, currency, learning }) {
   startOver();
   state.overrides = storedOverrides(overrides, CATEGORY_NAMES);
   $('#currency').value = validCurrency(currency, offeredCurrencies);
@@ -329,8 +330,11 @@ async function restore({ files, overrides, currency }) {
   // Remembered like any other change: in the vault while one is kept, otherwise in localStorage.
   store.set('spendscape.currency', $('#currency').value);
   store.set('spendscape.overrides', state.overrides);
+  $('#learning').checked = storedLearning(learning);
+  rememberLearning($('#learning').checked);
   client.setCurrency($('#currency').value).catch(() => {});
   client.setOverrides(state.overrides).catch(() => {});
+  client.setLearning($('#learning').checked).catch(() => {});
   await load(files);
   return state.run;
 }
@@ -354,9 +358,14 @@ function changeCategory(merchant, category) {
     .catch(err => showNotice(`Could not change the category: ${err.message}`));
 }
 
+/** On is the default and leaves no item behind; off is one word. */
+function rememberLearning(on) {
+  if (on) store.remove(LEARNING); else store.set(LEARNING, 'off');
+}
+
 /** Let similar merchants follow the corrections, or not; remembered on this device. */
 function changeLearning(on) {
-  if (on) store.remove(LEARNING); else store.set(LEARNING, 'off');
+  rememberLearning(on);
   apply(client.setLearning(on))
     .catch(err => showNotice(`Could not change that setting: ${err.message}`));
 }
@@ -958,14 +967,14 @@ setCurrency($('#currency').value);
 // so it is told both before the first file arrives.
 client.setCurrency($('#currency').value).catch(() => {});
 client.setOverrides(state.overrides).catch(() => {});
-$('#learning').checked = store.get(LEARNING, 'on') !== 'off';
+$('#learning').checked = storedLearning(store.get(LEARNING));
 if (!$('#learning').checked) client.setLearning(false).catch(() => {});
 
 // Keeping the ledger between visits is opt-in and encrypted; the module owns its own controls.
 const vault = installVault({
   line: $('#keep'), landing: $('#vaultLanding'), links: $('#vaultLinks'),
   host: {
-    settings: () => ({ currency: $('#currency').value, overrides: state.overrides }),
+    settings: () => ({ currency: $('#currency').value, overrides: state.overrides, learning: $('#learning').checked }),
     restore,
     hasLedger: () => state.run !== null,
     notify: showNotice,

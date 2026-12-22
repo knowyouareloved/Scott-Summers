@@ -52,6 +52,13 @@ export function storedOverrides(value, categories) {
   return Object.fromEntries(Object.entries(value).filter(([, category]) => categories.includes(category)));
 }
 
+/**
+ * The learning switch as it was stored: on unless what was stored says off. localStorage holds
+ * the word "off", the vault's manifest `learning: false`; a vault saved before the switch went
+ * into it says nothing, and anything else that storage may hold means the default, on.
+ */
+export const storedLearning = value => value !== false && value !== 'off';
+
 /** The corrections with one merchant set to `category`, or back to automatic when it is null. */
 export function withOverride(overrides, merchant, category) {
   const next = { ...overrides };
