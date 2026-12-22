@@ -2,7 +2,8 @@
 
 Why Spendscape's engine looks the way it does. Each section is a question, what I chose,
 what I rejected, and the evidence. Numbers marked *(BENCH.md)* are produced by
-`npm run bench`, the study tables in section 11 by `npm run bench:forecast`; the rest are
+`npm run bench`, the tables in section 10 by `npm run bench:learn`, the study tables in
+section 11 by `npm run bench:forecast`; the rest are
 one-off measurements made while designing, and say so where they cannot be reproduced.
 
 ## 1. Why keep the old code at all?
@@ -369,17 +370,158 @@ engine replay alone is 8.1 s there); WebKit 26.6 took 3.7 s and 4.1 s, and 10.9 
 
 The vault's limits are listed with all the others, under [Known limits](#known-limits).
 
-## 10. What I decided not to build
+## 10. Learning categories from corrections
 
-- **A SQL console.** A blank prompt is a poor first screen, and a parser plus its error
-  states is the largest bug surface on the list. The page shows the query behind each
-  number instead (click any total).
-- **Approximate quantile sketches.** Using a sketch for the anomaly baselines changed
-  which charges were flagged, so it could not pass the oracle.
-- **Budgets, an ML categoriser.** Neither is about the ledger. A forecast was on this list
-  until it could come with its own evidence (section 11).
-- **Storing anything derived.** The vault (section 9) keeps the imported files and the
-  settings; every number on the page, the forecast included, is computed again from them.
+The word list knows about a hundred brands and words. A correction used to change one merchant
+and nothing else, so someone with nine CONSUM branches in their statement corrected nine
+merchants. Now a merchant is filed like the corrected merchants whose names it resembles
+(`src/engine/learn.js`), if the resemblance is strong enough. It runs in the tab, on the
+corrections alone, and it is on by default, because in the benchmark below it helps at every
+number of corrections tried and the gain is clear of the intervals.
+
+**What it does not do is most of the story.** Nearly all of the gain is one thing: the other
+branches of a brand that was already corrected. It learns next to nothing about trades (that a
+`PELUQUERIA` is a hairdresser) from the number of corrections a person makes, and at 100
+corrections about 47% of the merchants in the benchmark are still filed wrongly.
+
+### How it works
+
+1. **Words.** A description is cut into words; card boilerplate, processors' prefixes (`SQ *`,
+   `PAYPAL *`), months, numbers, articles and 41 large Spanish and British towns are dropped.
+   Unlike the merchant key, the text after an asterisk is kept.
+2. **Weights.** A word weighs by how rare it is among the ledger's distinct texts (inverse
+   document frequency). This uses every description, corrected or not, and is how the engine
+   finds out that `ltd` or the user's own suburb says little.
+3. **Likeness.** The squared cosine between the weighted words of a description and those of a
+   correction: 1 when they say the same, 0 when they share no word, never counted above 0.99.
+4. **Score.** Reasons for one category add up as independent chances do, `1 - (1 - a)(1 - b)`.
+   As odds, the best category is set against all the others plus one part for "none of
+   these". Below 0.66 the guess is dropped and the word list's category stays.
+
+Rules around it: an explicit correction always wins; only money going out is refiled; a learned
+`Income` is dropped, as the word list's is for money out; a guess may replace a word-list
+category as well as `Other`, because the list matches parts of words (`WATERSTONES` is
+Utilities for its "water", and anything in `ZARAGOZA` is Shopping for its "zara"). With no corrections,
+or with the switch off, every category is exactly the first version's, and tests hold it to that.
+
+Everything is worked out again from the set of corrections and the set of descriptions, and
+corrections are gone through in the order of their keys. So the same files and corrections give
+the same categories whatever the order, with wrong corrections made, changed and taken back on the way
+(a property test does that). Categories were never part of the ledger's checksum and are not
+now. The vault stores the corrections, as before, and nothing that was learned: a restored
+ledger learns the same again (tested in Node and in the browser).
+
+### Every guess says where it comes from
+
+A learned row is marked in the table. The mark opens the trace sheet, which shows the words
+that matched, the corrections they matched with how alike each is, the corrections that spoke
+against it, and what the word list would have said. The score is made of exactly the
+likenesses listed, and a test recomputes it from them. "Keep" or another category in the same
+sheet makes it an explicit correction, which is new training data.
+
+### Measured
+
+`npm run bench:learn`. There is no public set of bank descriptions with true categories that I
+could use, so the people are invented (`bench/learn-gen.mjs`): 400 merchants each, in English and
+Spanish, written with store numbers, towns, card suffixes, processor prefixes, dates and
+cut-off lines. 35% are names the word list was written for, 20% branches of chains it does not know,
+25% independent shops named after their trade, 20% names that say nothing. **Those shares are my
+assumptions.** The simulated user corrects the k busiest merchants that are filed wrongly, and
+one correction in fifty is a slip. Scoring is on merchants never corrected, one vote each. The
+intervals are 95%, from resampling the 60 people.
+
+| corrections | word list alone | with learning | difference, points | changed by learning | changes that are right |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 38.1% | 38.6% | +0.5 (0.4 to 0.7) | 0.5% (0.4 to 0.7) | 99.6% (98.6 to 100.0) |
+| 10 | 38.5% | 39.5% | +1.0 (0.8 to 1.3) | 1.0% (0.8 to 1.3) | 99.8% (99.3 to 100.0) |
+| 25 | 40.0% | 42.2% | +2.2 (1.9 to 2.5) | 2.3% (2.0 to 2.5) | 97.8% (94.8 to 99.8) |
+| 50 | 42.4% | 45.9% | +3.6 (3.2 to 3.9) | 3.7% (3.3 to 4.0) | 97.0% (94.9 to 98.7) |
+| 100 | 47.3% | 52.9% | +5.6 (5.2 to 5.9) | 5.8% (5.5 to 6.2) | 96.6% (95.0 to 98.0) |
+
+(The word list's own share rises with k because the corrected merchants, which it had wrong,
+leave the held-out set.) By kind of name:
+
+| corrections | names | share of held-out | word list alone | with learning | changed | right |
+|---:|---|---:|---:|---:|---:|---:|
+| 50 | known to the list | 36% | 98.1% | 98.2% | 0.1% | 75.0% |
+| 50 | chain | 17% | 11.3% | 31.4% | 20.5% | 97.8% |
+| 50 | trade | 26% | 11.2% | 11.7% | 0.5% | 92.4% |
+| 50 | says nothing | 20% | 8.2% | 8.2% | 0.1% | 20.0% |
+| 100 | known to the list | 41% | 98.3% | 98.3% | 0.2% | 30.9% |
+| 100 | chain | 16% | 13.4% | 46.5% | 33.6% | 98.7% |
+| 100 | trade | 24% | 13.7% | 14.9% | 1.3% | 93.2% |
+| 100 | says nothing | 19% | 9.7% | 9.7% | 0.4% | 24.4% |
+
+Where it does touch a name the list knows, or one that says nothing, it is often wrong; the
+overall figure is good because it rarely does. By category, at 50 corrections, two are below
+the target, on few cases: 76% right for Housing (19 changes in all 60 worlds, interval 45 to 100)
+and 79% for Subscriptions (19 changes, 46 to 100). The script prints the whole table.
+
+If the assumptions are wrong (50 corrections):
+
+| world | word list alone | with learning | difference, points | changes that are right |
+|---|---:|---:|---:|---:|
+| as above | 42.4% | 45.9% | +3.6 (3.2 to 3.9) | 97.0% (94.9 to 98.7) |
+| 10% names that say nothing | 46.9% | 51.2% | +4.3 (3.9 to 4.7) | 98.4% (97.2 to 99.3) |
+| 40% names that say nothing | 33.7% | 35.9% | +2.3 (2.0 to 2.6) | 97.1% (95.6 to 98.5) |
+| no slips | 42.4% | 46.1% | +3.7 (3.3 to 4.0) | 99.1% (98.4 to 99.6) |
+| 1 correction in 10 a slip | 42.4% | 45.7% | +3.4 (3.0 to 3.7) | 93.8% (91.2 to 96.0) |
+| 150 merchants instead of 400 | 52.9% | 56.1% | +3.2 (2.7 to 3.6) | 98.6% (96.2 to 100.0) |
+
+A slip is copied to the other branches of its merchant, so a careless user gets more than one
+wrong change in twenty.
+
+### The threshold
+
+The target was fewer than one wrong change in twenty. The generator's brands, trades and towns
+are split into two halves, 'dev' and 'test', which share a few everyday words (`SHOP`, `CAR`,
+`HOTEL`), the first names and the filler of shop names, and no brand, trade or town. The rule, fixed for every method alike: the lowest threshold at which at least 96% of
+the changes are right on 60 dev worlds over all k, and at least 95% at each k from 10 up. It
+gives 0.66 (`npm run bench:learn -- --calibrate`). The tables above use the other half. The
+score is not a probability, and the page does not print it as one.
+
+| threshold (dev worlds) | k = 10 | k = 25 | k = 50 | k = 100 |
+|---:|---:|---:|---:|---:|
+| 0.40 | 92.3% right (1.3% changed) | 90.5% (3.1%) | 85.0% (5.5%) | 80.2% (9.2%) |
+| 0.50 | 94.7% (1.2%) | 95.3% (2.7%) | 92.5% (4.3%) | 89.3% (7.0%) |
+| **0.66** | 95.7% (1.0%) | 97.2% (2.2%) | 96.5% (3.6%) | 95.8% (5.2%) |
+| 0.80 | 95.3% (0.8%) | 96.7% (1.7%) | 97.1% (2.7%) | 96.8% (4.1%) |
+
+### What else was measured
+
+Points gained over the word list on the test worlds, and in brackets the share of changes that
+are right. Each method has its own threshold by the same rule (`bench/learn-rivals.mjs`).
+
+| method | threshold | k = 5 | k = 10 | k = 25 | k = 50 | k = 100 |
+|---|---:|---:|---:|---:|---:|---:|
+| multinomial naive Bayes, with a "none of these" class | 0.88 | +0.0 (100%) | +0.0 (100%) | +0.0 (100%) | +0.1 (100%) | +0.1 (100%) |
+| softmax regression on words and 4- and 5-letter pieces | 0.66 | +0.3 (100%) | +0.7 (99%) | +1.6 (97%) | +2.9 (97%) | +5.0 (98%) |
+| nearest corrections, plain cosine | 0.89 | +0.4 (100%) | +0.8 (100%) | +1.7 (98%) | +2.8 (98%) | +4.7 (97%) |
+| **nearest corrections, squared cosine** | 0.66 | +0.5 (100%) | +1.0 (100%) | +2.2 (98%) | +3.6 (97%) | +5.6 (97%) |
+
+- The first version was the softmax regression. The benchmark showed a plain nearest-corrections
+  baseline doing as well with no fitting at all, and squaring the cosine, tried on the dev worlds,
+  put it ahead. So the test worlds had been looked at once, for the softmax, before the final
+  method was chosen on the dev worlds.
+- **Weak labels**, the word list's own categories as extra examples, passed at no threshold
+  when they counted like corrections. Letting them only speak against a guess changed little on the
+  dev worlds (between -0.1 and +0.3 points), and would have made a guess depend on something other
+  than the user's corrections. Left out.
+- **Pieces of words**, so that `PELUQUEROS` could meet `PELUQUERIA`, changed nothing for the
+  shipped method on the dev worlds; marking the first and last word made it worse. Left out.
+
+### Cost
+
+At 1,000,000 rows (225,771 distinct descriptions, two shared cores) the first correction reads
+every description once, about 0.35 s, and so does each import once there are corrections. After that a
+correction, retraining included, takes 9 to 13 ms in the categorise stage, against 3 ms with learning
+off; recomputing the totals afterwards costs what it did. It keeps 1 MB for that ledger.
+Retraining goes over the distinct texts and never over the rows.
+
+### What it cannot learn
+
+Most things: trades from a few examples, synonyms, anything but words. The list is under
+[Known limits](#known-limits), with the other limits of the page.
 
 ## 11. How is spending forecast, and why so simply?
 
@@ -593,6 +735,19 @@ process costs about 10 ms at 100,000 rows, before the loops are compiled. That i
 four times what the first entry cost, the price of making 48 months of forecasts instead of
 24 and of bills with a schedule.
 
+## 12. What I decided not to build
+
+- **A SQL console.** A blank prompt is a poor first screen, and a parser plus its error
+  states is the largest bug surface on the list. The page shows the query behind each
+  number instead (click any total).
+- **Approximate quantile sketches.** Using a sketch for the anomaly baselines changed
+  which charges were flagged, so it could not pass the oracle.
+- **Budgets.** They are not about the ledger. A forecast and a categoriser that learns were
+  on this list until each could come with its own evidence (sections 10 and 11).
+- **Storing anything derived.** The vault (section 9) keeps the imported files and the
+  settings; every number on the page, the forecast and every learned category included, is
+  computed again from them.
+
 ## Known limits
 
 Reading files:
@@ -693,7 +848,8 @@ Privacy, and how it is enforced:
   holds (every IndexedDB database, object store, key and value, `localStorage`,
   `sessionStorage`, cookies) and searches it, as UTF-8 and as UTF-16, for every cell of the
   demo files of five characters or more, the file names and a corrected merchant. With the
-  vault off it must hold the category corrections and the display currency and nothing else,
+  vault off it must hold the category corrections and the display currency (and the learning
+  switch, only while that is off: section 10) and nothing else,
   zero bytes of other storage. With the vault on, `localStorage` must be empty and nothing may
   be readable. After "Turn off and erase" nothing may be left at all. The search is shown to
   work first: it has to find the corrected merchant while that is still in `localStorage`.
@@ -786,6 +942,31 @@ The forecast:
   amounts, not categories.
 - The forecast is worked out again on every import and on every unlock; it is never stored,
   in the vault, in a snapshot or anywhere else.
+
+Learning from corrections (section 10):
+
+- **Trades, from few examples.** `PELUQUERIA ANA` and `PELUQUERIA LOPEZ` share one word of two,
+  and so do `PELUQUERIA ANA` and `MODAS ANA`. One correction cannot tell which word mattered, so it
+  takes four to seven that agree, depending on how common the word is, before it is enough alone.
+- **One correction is enough only where the rest of the name is a listed town.** `GOIKO MADRID`
+  files `GOIKO VIGO`; it does not file `GOIKO LEWES`, because `LEWES` could be part of a name. It
+  takes a few corrections of the same brand to get past that.
+- **Names that say nothing**, synonyms, and other languages' words for the same trade. `BAKERY`
+  teaches nothing about `PANADERIA`, nor `OPTICA` about `OPTICAS`.
+- **Words, not amounts or dates.** That a charge is monthly, or exactly 9.99, is not used.
+- **Languages written without spaces** are compared as whole runs of characters.
+- Correcting one row still corrects its merchant key, and the first version's key gives every
+  `PAYPAL *` merchant whose name is one word the same key, `paypal`. Such a correction applies to
+  all of them, as it did before; it teaches little to others, because its words are shared out.
+- A guess can change when files are added: words become rarer or more common, and a merchant
+  close to the threshold can cross it. It depends on the set of files, never on their order.
+- "Export all" writes a learned category like any other, without the mark.
+- The switch is a preference of the browser, stored in `localStorage` only while learning is
+  off (`spendscape.learning`: `"off"`). It is not in the vault or in a snapshot, so a snapshot
+  opened where the switch stands differently shows the same rows and checksum under different
+  categories, and "Turn off and erase" leaves the item. It says nothing about the ledger.
+- The benchmark is made of invented names. How much it helps on a real statement depends on how
+  many of its merchants are chains the list does not know, and I have not measured that.
 
 The page:
 

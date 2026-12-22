@@ -15,8 +15,8 @@
 //
 // Every brand, trade word and town belongs to one of two halves, 'dev' or 'test'. The
 // threshold in src/engine/learn.js was chosen on 'dev' worlds; the published table uses
-// 'test' worlds, whose vocabulary the choice never saw. First names, surnames and the filler
-// of shop names are shared: they mean nothing in either half.
+// 'test' worlds, whose brands, trades and towns the choice never saw. First names, surnames and the
+// filler of shop names are shared: they mean nothing in either half.
 //
 // No Node APIs in here: the tests import it in the browser too.
 import { mulberry32 } from './gen.mjs';

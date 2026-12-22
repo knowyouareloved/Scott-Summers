@@ -18,10 +18,10 @@ import orders.
 **Live demo:** https://hiroyukisen.com/spendscape/?demo
 
 **Privacy.** No backend: files are read in the tab and never leave it. By default nothing
-outlives the tab except your category corrections and display currency. If you turn on *Keep
-on this device*, the files you imported and those two settings are stored in the browser
-encrypted with a passphrase only you have, and nothing readable is stored at all. None of
-that is a promise: CI loads the demo in headless Chrome and fails on any request to another
+outlives the tab except your category corrections and display currency (and the word `off`, if
+you switch learning off). If you turn on *Keep on this device*, the files you imported and
+those two settings are stored in the browser encrypted with a passphrase only you have, and
+nothing readable about your money is stored at all. None of that is a promise: CI loads the demo in headless Chrome and fails on any request to another
 origin, from the page or a worker; it then dumps everything the site has stored and fails if
 it holds more than those two settings with the vault off, if any cell of the demo files can
 be read in it with the vault on, or if anything is left after erase.
@@ -49,6 +49,8 @@ be read in it with the vault on, or if anything is left after erase.
   made of (bills + everything else), beside a replay on the ledger's earlier months: what the
   page would have said then, and what was spent. If the replay shows the ranges failing, the
   card says so. A click on a forecast shows its parts and the rows behind them.
+- **Learns from your corrections**, on the device: correct one branch of a shop and the others
+  follow, marked as learned, with the reasons one click away (below).
 - **Answers "every month by every day" without reading a row**: the ridge chart is drawn
   from one small rollup per month.
 - **Keeps the ledger between visits, if you ask it to**, encrypted on the device or as one
@@ -88,7 +90,7 @@ The analysis itself is deliberately simple and robust:
 
 - **Merchants.** `"CARD PAYMENT NETFLIX.COM 4829*** 12/03"` and `"NETFLIX.COM 5521"` become
   one merchant key by stripping card boilerplate, masked numbers, dates and domains. Keyword
-  rules assign a category; a correction is remembered per merchant.
+  rules assign a category; a correction is remembered per merchant and can teach similar ones.
 - **Recurring charges.** For a merchant with 3+ charges: the median gap must match a cadence
   (weekly 7±2 days, monthly 30.4±5, quarterly 91±10, yearly 365±15), the amount must be stable
   (coefficient of variation ≤ 20%) and at least 60% of gaps on schedule. It notices price
@@ -108,6 +110,28 @@ The analysis itself is deliberately simple and robust:
   buckets so one huge day does not wash out the year.
 
 Why it is built this way, and what I decided not to build: [docs/DESIGN.md](docs/DESIGN.md).
+
+## Learning from corrections
+
+A merchant the word list files wrongly is compared with the merchants you have corrected: words
+weighted by how rare they are in your ledger, nearest corrections, and a threshold under which
+nothing happens. A learned category is marked, says which corrections and which words led to it,
+and is corrected in one action; a switch turns all of it off. Nothing learned is stored. With no
+corrections, every category is what the word list says.
+
+On invented statements with vocabulary the threshold was not tuned on, scored on merchants
+nobody corrected (`npm run bench:learn`, 60 people, 95% intervals):
+
+| corrections | word list alone | with learning | changes that are right |
+|---:|---:|---:|---:|
+| 10 | 38.5% | 39.5% (+0.8 to +1.3 points) | 99.8% |
+| 50 | 42.4% | 45.9% (+3.2 to +3.9) | 97.0% |
+| 100 | 47.3% | 52.9% (+5.2 to +5.9) | 96.6% |
+
+It is a modest gain and nearly all of it is other branches of a shop already corrected; it
+does not learn what a trade is from a handful of examples. The assumptions behind those worlds,
+three methods that did worse and the limits are in
+[docs/DESIGN.md](docs/DESIGN.md#10-learning-categories-from-corrections).
 
 ## Keeping a ledger
 
@@ -191,6 +215,7 @@ npm run test:xbrowser    # without Playwright it says so and tests nothing
 npm run bench            # rewrites BENCH.md; use -- --full to keep the 1M-row section
 npm run bench:vault      # what sealing and opening a vault costs; -- --full adds 1M rows
 npm run bench:forecast   # the forecast study: prints the tables quoted in docs/DESIGN.md
+npm run bench:learn      # does learning help; -- --calibrate shows how its threshold was chosen
 ```
 
 ## Supported files
@@ -216,7 +241,7 @@ What is not read correctly yet is listed under
 ## Project structure
 
 ```
-index.html, styles.css, styles/         UI shell and styles (v2.css, vault.css, forecast.css)
+index.html, styles.css, styles/         UI shell and styles (v2.css, vault.css, forecast.css, learn.css)
 src/app.js           page state, rendering, trace triggers
 src/client.js        promise RPC to the engine: worker first, in-process fallback
 src/worker.js        thin shell around engine.handle
@@ -234,6 +259,7 @@ src/engine/
   calendar.js        day numbers ↔ calendar dates
   ledger.js          multiset de-dup merge, canonical order, checksum, lineage
   batch.js           dictionary categorisation, overrides, toRows
+  learn.js           categories learned from the corrections, and why
   kernels.js         aggregates, monthly footers, row queries
   detect.js          recurring charges, anomalies, insights on columns
   forecast.js        the month in progress and the months ahead as ranges, and their replay
@@ -245,15 +271,18 @@ src/vault/
   vault.js           what is saved (files, settings, checksum) and the replay comparison
   words.js           every sentence the page says about it
 src/ui/              run strip + receipt, trace sheet and trace wording, the range, the
-                     forecast card, tooltip, money formatting, CSV and message helpers, and
-                     vault.js: the status line, the unlock card and the vault's dialog
+                     forecast card, tooltip, money formatting, CSV and message helpers,
+                     learned.js: the reasons for a learned category, and vault.js: the
+                     status line, the unlock card and the vault's dialog
 src/demo.js          the three dirty demo files and what they must add up to
 src/csv.js, categorize.js, analyze.js, sample.js
                      the first version: category rules and formatting the engine reuses,
                      and the parser and analysis the engine is tested against
 bench/               scale generator, benchmark checked against the first version, CI gate,
-                     what the vault costs (vault.mjs) and the forecast study (forecast.mjs)
-tests/               13 suites (tests/suites.js), the browser test (tests/browser.mjs) and the
+                     what the vault costs (vault.mjs), the forecast study (forecast.mjs), and
+                     whether learning helps (learn.mjs, its invented people and the methods it
+                     was compared with)
+tests/               14 suites (tests/suites.js), the browser test (tests/browser.mjs) and the
                      optional Firefox and WebKit run (tests/xbrowser.mjs)
 docs/DESIGN.md       decisions and rejected alternatives
 docs/REVIEW.md       what was thrown at the engine, what broke, what was done about it
@@ -261,10 +290,11 @@ docs/REVIEW.md       what was thrown at the engine, what broke, what was done ab
 
 ## Not built (on purpose, for now)
 
-Budgets and an on-device categoriser are still ideas. The forecast is deliberately plain: it
+Budgets are still an idea. The forecast is deliberately plain: it
 does not model trends or seasons, it has been scored on simulated households only and never
 on a real statement, and its ranges are honest at the 80% they are shown at and less so at
-other levels ([its limits](docs/DESIGN.md#known-limits)). Syncing a kept ledger between
+other levels ([its limits](docs/DESIGN.md#known-limits)). Learning has been scored on invented
+statements only, too. Syncing a kept ledger between
 devices is not planned: the snapshot file is how one moves, and nothing of yours has to pass
 through a server for that.
 
