@@ -464,6 +464,37 @@ async function checkVault(browser, origin, truth, dir) {
   }
 }
 
+/** One correction on the page: the other branches follow, the sheet says why, the switch undoes it. */
+async function checkLearning(browser, origin) {
+  const label = 'learning';
+  const s = await openPage(browser, origin, `${origin}${PREFIX}`);
+  const { page, rec } = s;
+  const text = 'Date,Description,Amount\n2026-03-09,CONSUM 4521 VALENCIA,-21.50\n2026-03-08,SQ *CONSUM MADRID,-8.25\n2026-03-05,TALLER RUIZ,-90.00\n';
+  const row = description => page.locator('#txTable tr', { hasText: description });
+  try {
+    await page.locator('#fileInput').setInputFiles({ name: 'march.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
+    await dashboardReady(page);
+    await row('CONSUM 4521').locator('select').selectOption('Groceries');
+    await row('SQ *CONSUM').locator('.learned-btn').click();
+    await traceOpen(page);
+    const reason = await page.locator('.trace-sheet .why-shared').first().textContent();
+    const marked = await page.locator('.trace-sheet .why mark').allTextContents();
+    await page.keyboard.press('Escape');
+    await traceClosed(page);
+    const followed = await row('SQ *CONSUM').locator('select').inputValue(), others = await page.locator('#txTable .learned-btn').count();
+    await page.locator('#learning').uncheck();
+    await page.waitForFunction(() => !document.querySelector('#txTable .learned-btn'));
+    const off = await row('SQ *CONSUM').locator('select').inputValue();
+    check(`${label}: the other branch follows a correction (${followed}: ${reason}), and with the switch off it does not (${off})`,
+      followed === 'Groceries' && others === 1 && off === 'Other' && marked.join() === 'CONSUM' && /^shares the word “consum”/.test(reason), JSON.stringify({ followed, others, off, marked, reason }));
+    checkClean(label, rec);
+  } catch (err) {
+    check(`${label}: ${err.message.split('\n')[0]}`, false, err.stack);
+  } finally {
+    await s.close();
+  }
+}
+
 async function checkUnitTests(browser, origin) {
   const label = 'tests/index.html';
   const s = await openPage(browser, origin, `${origin}${PREFIX}tests/index.html`);
@@ -511,6 +542,7 @@ try {
       await checkInProcess(browser, origin, truth, { label: 'worker 404', query: 'demo', route404: '**/src/worker.js', allow: [/worker\.js/i, /404/, /MIME type/i] });
       await checkUpload(browser, origin, dir);
       await checkVault(browser, origin, truth, dir);
+      await checkLearning(browser, origin);
       await checkUnitTests(browser, origin);
     } finally {
       await browser.close();
