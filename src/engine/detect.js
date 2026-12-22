@@ -48,6 +48,47 @@ const medianSorted = (s, len) => {
 };
 
 /**
+ * Put the value that sorting v[lo .. hi] would leave at index k there, with nothing larger
+ * before it and nothing smaller after it (quickselect, median-of-three pivot). Linear on
+ * average where a sort is n log n, and it is the same number a sort would give: an order
+ * statistic does not depend on how it was found.
+ */
+export function selectInPlace(v, lo, hi, k, rounds = 2 * Math.ceil(Math.log2(hi - lo + 2)) + 8) {
+  // Amounts arranged to defeat the pivot would make this quadratic, and a file can hold
+  // anything. A range that has not shrunk to nothing after `rounds` rounds is sorted instead.
+  while (hi > lo) {
+    if (rounds-- === 0) { v.subarray(lo, hi + 1).sort(); return; }
+    const mid = (lo + hi) >>> 1;
+    // order v[lo] <= v[mid] <= v[hi]; the middle one is the pivot
+    if (v[mid] < v[lo]) { const t = v[mid]; v[mid] = v[lo]; v[lo] = t; }
+    if (v[hi] < v[lo]) { const t = v[hi]; v[hi] = v[lo]; v[lo] = t; }
+    if (v[hi] < v[mid]) { const t = v[hi]; v[hi] = v[mid]; v[mid] = t; }
+    const pivot = v[mid];
+    let i = lo, j = hi;
+    while (i <= j) {
+      while (v[i] < pivot) i++;
+      while (v[j] > pivot) j--;
+      if (i <= j) { const t = v[i]; v[i] = v[j]; v[j] = t; i++; j--; }
+    }
+    // now v[lo..j] <= pivot <= v[i..hi], and everything between j and i equals the pivot
+    if (k <= j) hi = j; else if (k >= i) lo = i; else return;
+  }
+}
+
+/**
+ * The median of v[0 .. len), as medianSorted gives it for the sorted values: the middle one,
+ * or the mean of the two middle ones. Reorders v. The values must not include NaN.
+ */
+export function medianOf(v, len) {
+  const mid = len >> 1;
+  selectInPlace(v, 0, len - 1, mid);
+  if (len % 2) return v[mid];
+  let below = v[0];                                  // the largest of the lower half
+  for (let j = 1; j < mid; j++) if (v[j] > below) below = v[j];
+  return (below + v[mid]) / 2;
+}
+
+/**
  * Recurring charges: same merchant, regular interval, stable amount. Same output as v1's
  * detectRecurring(toRows(batch), opts); each entry also carries `ids`, the row indices of
  * the charges behind it (ascending).
@@ -139,14 +180,13 @@ function baselines(g, cents, minSamples) {
       amounts[j] = -cents[g.rows[lo + j]] / 100;
       sum += amounts[j];
     }
-    const sorted = amounts.subarray(0, len).sort();
-    const m = medianSorted(sorted, len);
-    const dev = deviations.subarray(0, len);
-    for (let j = 0; j < len; j++) dev[j] = Math.abs(sorted[j] - m);
-    dev.sort();
+    // Two medians per group. They are selected, not sorted for: sorting the amounts of every
+    // merchant and category was most of the time a category correction took.
+    const m = medianOf(amounts, len);
+    for (let j = 0; j < len; j++) deviations[j] = Math.abs(amounts[j] - m);
     med[k] = m;
     // MAD is 0 when most charges are identical (rent); fall back like v1 does.
-    mad[k] = medianSorted(dev, len) || (sum / len) * 0.1 || 1;
+    mad[k] = medianOf(deviations, len) || (sum / len) * 0.1 || 1;
   }
   return { med, mad };
 }
