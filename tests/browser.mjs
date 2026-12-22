@@ -530,6 +530,34 @@ async function checkEdgeCases(cdp, origin) {
   }
 }
 
+/** Bytes that are not UTF-8: the file a Spanish bank writes in Windows-1252, read by the worker or by the page. */
+async function checkEncodings(cdp, origin, mode) {
+  const label = `encodings (${mode})`;
+  const page = await openPage(cdp, `${origin}${PREFIX}${mode === 'in-process' ? '?engine=sync' : ''}`, origin);
+  // "Descripción", "CAFÉ" and "€" as single bytes (F3, C9, 80), which is not valid UTF-8.
+  const text = 'Fecha;Descripción;Importe\r\n05/01/2026;CAFÉ MADRID;-4,50 €\r\n16/01/2026;NÓMINA ACME;1.234,56 €\r\n';
+  const bytes = Uint8Array.from(text, ch => (ch === '€' ? 0x80 : ch.charCodeAt(0)));
+  try {
+    await page.waitFor(APP_READY, `${label}: the page's script`);
+    await page.evaluate(chooseSnapshot('banco.csv', bytes, '#fileInput'));
+    await page.waitFor(`!document.querySelector('#dashboard').hidden && document.querySelectorAll('#txTable tr').length > 1`, `${label}: the dashboard`);
+    const state = await page.evaluate(PAGE_STATE);
+    const seen = await page.evaluate(`({
+      table: document.querySelector('#txTable').textContent, receipt: document.querySelector('#period').textContent,
+      quarantined: document.querySelector('#period .run-identity [data-k="quarantined"]')?.textContent ?? '',
+    })`);
+    check(`${label}: a Windows-1252 export loads both rows with its accents and its euro amounts (${state.loaded} loaded, ${seen.quarantined} set aside)`,
+      int(state.loaded) === 2 && int(seen.quarantined) === 0 && seen.table.includes('CAFÉ MADRID') && seen.table.includes('NÓMINA ACME') && !seen.table.includes('\ufffd'),
+      JSON.stringify({ state, seen: seen.table.slice(0, 300) }));
+    check(`${label}: the receipt says the file was read as Windows-1252`, /read as Windows-1252/.test(seen.receipt), seen.receipt.slice(0, 600));
+    checkClean(label, page);
+  } catch (err) {
+    check(`${label}: ${err.message}`, false);
+  } finally {
+    await page.close();
+  }
+}
+
 /** An import that changes how an earlier file is read, and the same file imported twice. */
 async function checkReimports(cdp, origin) {
   const label = 're-imports';
@@ -1620,6 +1648,8 @@ try {
   await checkDemo(cdp, origin, 'demo', 'worker', truth);
   await checkDemo(cdp, origin, 'demo&engine=sync', 'in-process', truth);
   await checkEdgeCases(cdp, origin);
+  await checkEncodings(cdp, origin, 'worker');
+  await checkEncodings(cdp, origin, 'in-process');
   await checkReimports(cdp, origin);
   await checkHeatmap(cdp, origin);
   await checkForecast(cdp, origin);

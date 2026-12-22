@@ -367,7 +367,11 @@ export {};
  */
 
 /** @typedef {{ run: Run, results: Results }} EngineState */
-/** @typedef {{ name: string, text: string }} FileInput */
+/**
+ * One file as the engine takes it. `decoded` says how its bytes became `text` (decode.js); it
+ * is absent when the caller had text to begin with.
+ * @typedef {{ name: string, text: string, decoded?: { encoding: string, marked: boolean, malformed: number } }} FileInput
+ */
 
 /**
  * Where the category of one row comes from (engine.explain).

@@ -100,7 +100,7 @@ export function createFileParser(name, hints) {
  * two-digit years.
  * @param {string} name
  * @param {string} text
- * @param {import('./types.js').Hints} [options]
+ * @param {import('./types.js').Hints & { encodingNote?: string }} [options]
  * @returns {import('./types.js').ParsedFile}
  */
 export function scanFile(name, text, options) {

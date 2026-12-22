@@ -41,6 +41,7 @@
 // is shown under the default (day/month/year, "1,234" = 1234, amounts as written) with a
 // note on its receipt, and its numbers change if a later file proves the other reading.
 import { scanFile } from './ingest.js';
+import { encodingNote } from './decode.js';
 import { emptyLedger, mergeFile, repeatFile, textHash } from './ledger.js';
 import {
   buildBatch, applyOverride, applyOverrides, cleanOverrides, overrideTarget, columnBytes, countLearned, toRows,
@@ -332,7 +333,7 @@ export function createEngine(options) {
       if (typeof text !== 'string') throw new Error('The file could not be read as text.');
       const id = contentId(name, text);
       if (!known.has(id)) {
-        const scan = scanFile(name, text, scanOptions);
+        const scan = scanFile(name, text, { ...scanOptions, encodingNote: encodingNote(input.decoded) });
         const { evidence, needs } = scan;
         known.set(id, { name, key: headerKey(scan.headers), evidence, needs, scan, reading: null, result: null });
       }

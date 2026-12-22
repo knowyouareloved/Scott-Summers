@@ -1,15 +1,15 @@
 // Worker shell. The engine does all the work; this file only moves messages, so the same
 // engine can run in-process (src/client.js) when a worker is not available.
 import { createEngine } from './engine/engine.js';
+import { readInput } from './engine/decode.js';
 
 const engine = createEngine();
 
-// Files arrive as File handles and are read here, off the main thread.
-const readFile = async f => (typeof f.text === 'function' ? { name: f.name, text: await f.text() } : f);
+// Files arrive as File handles and are read and decoded here, off the main thread.
 
 async function answer(msg) {
   try {
-    if (msg.op === 'ingest') msg = { ...msg, args: [await Promise.all(msg.args[0].map(readFile))] };
+    if (msg.op === 'ingest') msg = { ...msg, args: [await Promise.all(msg.args[0].map(readInput))] };
     self.postMessage(engine.handle(msg));
   } catch (err) {
     self.postMessage({ id: msg.id, ok: false, error: err?.message ?? String(err) });

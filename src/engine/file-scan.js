@@ -45,7 +45,7 @@ const doubled = column => {
 export class FileScan {
   /**
    * @param {string} name
-   * @param {{ currentYear?: number }} [options]
+   * @param {{ currentYear?: number, encodingNote?: string }} [options]
    */
   constructor(name, options) {
     this.name = name;
@@ -172,6 +172,8 @@ export class FileScan {
     this.cardAssumedWhy = '';    // ... or makes it likely, when nothing shows it
     this.cardCandidate = false;  // may be read as a card statement on another file's word
     this.yearPlaceIsPlain = false;
+    // how the file's bytes were read, when that was not plain UTF-8 (decode.js)
+    if (options?.encodingNote) this.addNote(options.encodingNote);
   }
 
   /** The cells of the line just scanned as the header row. If they do not name a date, a

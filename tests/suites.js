@@ -15,4 +15,5 @@ export const SUITES = [
   'vault.test.js',
   'learn.test.js',
   'mutants.test.js',
+  'decode.test.js',
 ];

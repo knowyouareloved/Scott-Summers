@@ -15,7 +15,8 @@ const CLOSED = 'The engine client was closed.';
 // The page's first client gets the worker that index.html started early (src/engine-worker.js).
 const defaultWorker = takeWorker;
 const defaultEngine = async () => (await import('./engine/engine.js')).createEngine();
-const readFile = async f => (typeof f.text === 'function' ? { name: f.name, text: await f.text() } : f);
+// Only the in-process engine reads files on this thread, so their decoder is loaded with it.
+const readFile = async f => (await import('./engine/decode.js')).readInput(f);
 
 /**
  * createClient({ forceSync }) → { ingest, setOverrides, setOverride, setLearning, setCurrency, rows, explain, quarantine, reset, close, mode }
