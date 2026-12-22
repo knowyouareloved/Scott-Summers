@@ -370,6 +370,13 @@ engine replay alone is 8.1 s there); WebKit 26.6 took 3.7 s and 4.1 s, and 10.9 
 
 - **No recovery, no hint, no reset.** Stated before the user commits; repeated here.
 - **Sizes are visible** (above), and so is the fact that a vault exists.
+- **Changing the passphrase does not change the data key.** It locks the same key under the
+  new passphrase. Someone who copied the stored bytes before the change and knows the old
+  passphrase can open that copy, and has the key to anything saved later. After a passphrase
+  that may have leaked, the answer is "Turn off and erase" and then "Keep on this device"
+  again, which makes a new key.
+- **The passphrase is an ordinary string while it is typed.** The fields are emptied and
+  removed when the dialog closes, but JavaScript cannot wipe a string from memory.
 - **Erase asks the browser to delete.** The object store is cleared and the database deleted,
   and the test finds no database, no key and no item afterwards. When the bytes are physically
   overwritten on the disk is up to the browser and the drive. What was ever written was
