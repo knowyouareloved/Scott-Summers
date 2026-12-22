@@ -236,11 +236,49 @@ test('forecast: months run over the year end, and horizon and level are honoured
     ok(wide.months[k].lo < f.months[k].lo && wide.months[k].hi > f.months[k].hi, 'a higher level is a wider range');
   }
   ok(wide.currentMonth.hi > f.currentMonth.hi && wide.currentMonth.lo <= f.currentMonth.lo);
-  // Junk options fall back to the defaults instead of throwing.
-  for (const opts of [null, 7, 'x', { horizon: 0 }, { horizon: 2.5 }, { horizon: 99 }, { level: 0 }, { level: 1 }, { level: NaN }, { level: '0.9' }]) {
-    const g = forecastOf(until(rows, '2026-11-12'), opts);
-    eq([g.horizon, g.level, g.months.length], [3, 0.8, 3], JSON.stringify(opts));
+});
+
+test('forecast: any horizon up to the maximum and any level between 0 and 1 are honoured, the rest refused in words', () => {
+  const batch = batchOf(until(household(3, 16, { start: [2025, 9] }), '2026-11-12'));
+  const usual = forecastSpend(batch);
+  eq([usual.horizon, usual.level, usual.months.length], [3, 0.8, 3], 'the defaults');
+  for (const opts of [undefined, null, {}, { horizon: undefined, level: undefined }, 7, 'x']) eq(forecastSpend(batch, opts), usual, `no options: ${JSON.stringify(opts)}`);
+
+  for (const horizon of [1, 12, 13, FORECAST.MAX_HORIZON]) {
+    const f = forecastSpend(batch, { horizon });
+    eq([f.status, f.horizon, f.months.length], ['ok', horizon, horizon], `horizon ${horizon}`);
+    eq(f.months.slice(0, 3), usual.months.slice(0, Math.min(3, horizon)), 'the nearer months do not depend on how far one asks');
+    ok(f.months.every(m => m.lo <= m.point && m.point <= m.hi && Number.isFinite(m.hi)));
   }
+  eq(forecastSpend(batch, { horizon: 13 }).months.at(-1).month, '2027-12');
+
+  // A narrower level is a narrower range around the same point, down to almost nothing and up to almost everything.
+  const levels = [1e-9, 0.01, 0.3, 0.5, 0.8, 0.99, 0.999999];
+  const byLevel = levels.map(level => forecastSpend(batch, { level }));
+  byLevel.forEach((f, k) => {
+    eq([f.status, f.level, f.months[0].point, f.currentMonth.point], ['ok', levels[k], usual.months[0].point, usual.currentMonth.point], `level ${levels[k]}`);
+    for (const m of [...f.months, f.currentMonth]) ok(m.lo >= 0 && m.lo <= m.point && m.point <= m.hi && Number.isFinite(m.hi), `level ${levels[k]}: ordered and finite`);
+    if (!k) return;
+    const narrower = byLevel[k - 1];
+    ok(f.months[0].lo < narrower.months[0].lo && f.months[0].hi > narrower.months[0].hi, `${levels[k]} is wider than ${levels[k - 1]}`);
+    ok(f.currentMonth.lo <= narrower.currentMonth.lo && f.currentMonth.hi > narrower.currentMonth.hi);
+  });
+  ok(byLevel[0].months[0].hi - byLevel[0].months[0].lo < 0.02, 'a level of almost nothing is the point');
+  eq(forecastSpend(batch, { level: 0.3 }).months[0].lo > usual.months[0].lo, true, 'a 30% range is not the 80% one');
+
+  // What cannot be honoured is refused like a ledger that is too short: no numbers, and the reason names the option.
+  const refusals = [
+    [{ horizon: 0 }, /horizon/], [{ horizon: -1 }, /horizon/], [{ horizon: 2.5 }, /horizon/], [{ horizon: FORECAST.MAX_HORIZON + 1 }, /horizon.*1 to 24.*25/],
+    [{ horizon: '3' }, /horizon/], [{ horizon: NaN }, /horizon/], [{ horizon: Infinity }, /horizon/],
+    [{ level: 0 }, /level/], [{ level: 1 }, /level.*between 0 and 1.*1/], [{ level: -0.2 }, /level/], [{ level: 80 }, /level/], [{ level: NaN }, /level/], [{ level: '0.9' }, /level/],
+    [{ horizon: 99, level: 7 }, /horizon/],
+  ];
+  for (const [opts, pattern] of refusals) {
+    const f = forecastSpend(batch, opts);
+    eq([f.status, f.asOf, f.currentMonth, f.months], ['insufficient', '2026-11-12', null, []], JSON.stringify(opts));
+    ok(pattern.test(f.reason), `${JSON.stringify(opts)}: "${f.reason}"`);
+  }
+  eq(forecastSpend(buildBatch(emptyLedger()), { horizon: 99 }).status, 'insufficient', 'an empty ledger with a bad option: still no throw');
 });
 
 test('forecast: every range is ordered, never negative, and never below what is already spent', () => {
@@ -359,7 +397,7 @@ test('forecast: 400 random ledgers (any century, any size of amount, holes, inco
       const date = new Date(start + Math.floor(where * span) * 86_400_000).toISOString().slice(0, 10);
       rows.push({ date, description: rand() < 0.05 ? '' : `SHOP ${Math.floor(rand() * merchants)}`, amount });
     }
-    const opts = [undefined, { horizon: 1 + Math.floor(rand() * 12), level: 0.5 + rand() * 0.49 }, { horizon: -1, level: 5 }][seed % 3];
+    const opts = [undefined, { horizon: 1 + Math.floor(rand() * FORECAST.MAX_HORIZON), level: 0.001 + rand() * 0.998 }, { horizon: 1 + Math.floor(rand() * 3) }, { horizon: -1, level: 5 }][seed % 4];
     const f = forecastOf(rows, opts);
     if (f.status !== 'ok') {
       ok(f.reason.length > 20 && f.months.length === 0 && f.currentMonth === null, `seed ${seed}`);
@@ -373,7 +411,7 @@ test('forecast: 400 random ledgers (any century, any size of amount, holes, inco
     ok(!f.currentMonth || f.currentMonth.lo >= f.currentMonth.spentSoFar, `seed ${seed}`);
     ok(forecastView(f, { fmt: String }).chart.columns.every(c => c.lo >= 0 && c.hi <= 100), `seed ${seed}: the chart stays inside its plot`);
   }
-  ok(forecasts > 150, `${forecasts} of the 400 were long enough to forecast`);
+  ok(forecasts > 130, `${forecasts} of the 400 were long enough to forecast`);
 });
 
 test('forecast: Student-t quantiles match the printed tables', () => {

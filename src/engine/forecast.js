@@ -40,9 +40,10 @@ export const FORECAST = Object.freeze({
   REPLAY_MONTHS: 24,      // how far back the replay goes: older errors say little about now
   PRIOR_SCALE: 0.2,       // the error expected before any is measured: about ±20% a month
   PRIOR_WEIGHT: 3,        // how many measured errors the prior counts for
+  MAX_HORIZON: 24,        // months ahead that can be asked for: the replay reaches no further back
 });
 
-const { WINDOW, REGULAR_MONTHS, REGULAR_SPREAD, GRACE_DAYS, MIN_MONTHS, MAX_LAG, REPLAY_MONTHS, PRIOR_SCALE, PRIOR_WEIGHT } = FORECAST;
+const { WINDOW, REGULAR_MONTHS, REGULAR_SPREAD, GRACE_DAYS, MIN_MONTHS, MAX_LAG, REPLAY_MONTHS, PRIOR_SCALE, PRIOR_WEIGHT, MAX_HORIZON } = FORECAST;
 
 // ---------- small numerics ----------
 
@@ -84,7 +85,8 @@ export function tQuantile(p, dof) {
     theta += step;
     if (!(step > 1e-13)) break;
   }
-  t = Math.sqrt(dof) * Math.tan(theta);
+  // A level a hair below 1 asks for θ a hair below a right angle, where the tangent has no end.
+  t = Math.sqrt(dof) * Math.tan(Math.min(theta, Math.PI / 2 - 1e-6));
   if (quantiles.size < 4096) quantiles.set(key, t);
   return t;
 }
@@ -322,7 +324,11 @@ const insufficient = (asOf, reason, completeMonths = 0) => ({
 
 /**
  * @param batch  the engine's batch (buildBatch in batch.js)
- * @param opts   { horizon = 3 (1 to 12), level = 0.8 (0.5 to 0.99) }; anything else is the default
+ * @param opts   { horizon = 3, level = 0.8 }. horizon: a whole number of months from 1 to
+ *               FORECAST.MAX_HORIZON; level: a number above 0 and below 1. A value that is
+ *               neither is not replaced by a default: the forecast is refused (status
+ *               'insufficient') and `reason` names the option, so that nobody is handed an 80%
+ *               range who asked for another. An option left out or undefined is its default.
  * @returns {
  *   status: 'ok' | 'insufficient',
  *   reason?: string,                    plain words, when insufficient
@@ -358,13 +364,18 @@ const insufficient = (asOf, reason, completeMonths = 0) => ({
  * month lo ≥ spentSoFar.
  */
 export function forecastSpend(batch, opts) {
-  const horizon = Number.isInteger(opts?.horizon) && opts.horizon >= 1 && opts.horizon <= 12 ? opts.horizon : 3;
-  const level = typeof opts?.level === 'number' && opts.level >= 0.5 && opts.level <= 0.99 ? opts.level : 0.8;
+  const horizon = opts?.horizon ?? 3, level = opts?.level ?? 0.8;
   const n = batch?.n ?? 0;
   if (!n) return insufficient(null, 'There are no transactions to forecast from.');
 
   const lastDayNumber = batch.day[n - 1];
   const asOf = isoDay(lastDayNumber);
+  if (!Number.isInteger(horizon) || horizon < 1 || horizon > MAX_HORIZON) {
+    return insufficient(asOf, `No forecast: the horizon must be a whole number of months from 1 to ${MAX_HORIZON}, and ${String(horizon)} was asked for.`);
+  }
+  if (typeof level !== 'number' || !(level > 0 && level < 1)) {
+    return insufficient(asOf, `No forecast: the level of the range must be a number between 0 and 1 (0.8 is 8 times in 10), and ${String(level)} was asked for.`);
+  }
   const [year, month, dayOfMonth] = civilFromDay(lastDayNumber);
   const inProgress = dayOfMonth < daysInMonth(year, month) - 2;
   const cutDay = inProgress ? dayOfMonth : 31;
