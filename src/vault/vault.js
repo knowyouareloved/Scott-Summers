@@ -38,6 +38,7 @@ export const CHUNK_BYTES = 1024 * 1024;
  * as one task of 200 to 280 ms. A message to ourselves is a task of its own and is not
  * slowed down the way nested zero-delay timers are.
  */
+/** @returns {Promise<void>} */
 function pause() {
   if (typeof MessageChannel !== 'function') return new Promise(resolve => setTimeout(resolve, 0));
   return new Promise(resolve => {
@@ -53,7 +54,11 @@ const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padSt
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isCount = value => Number.isInteger(value) && value >= 0;
 
-/** The manifest a decrypted record 0 holds, or a 'damaged' error if it is not one. */
+/**
+ * The manifest a decrypted record 0 holds, or a 'damaged' error if it is not one.
+ * @param {Uint8Array} bytes
+ * @returns {import('./types.js').Manifest}
+ */
 function parseManifest(bytes) {
   let manifest;
   try { manifest = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); } catch { throw damaged('the manifest cannot be read'); }
@@ -77,6 +82,8 @@ const recordIds = manifest => manifest.contents.flatMap(content => content.recor
  * `ledger`, `run` the engine's run after the replay. Equal means the same row count, the same
  * content checksum and the same receipt totals (read = loaded + duplicates + quarantined),
  * which also covers the rows the checksum does not: duplicates and quarantined rows.
+ * @param {import('./types.js').SavedLedger | null | undefined} saved
+ * @param {import('../engine/types.js').Run} run
  */
 export function compareLedger(saved, run) {
   const now = ledgerFacts(run);
@@ -84,7 +91,11 @@ export function compareLedger(saved, run) {
   return { matches: saved?.rows === now.rows && saved?.checksum === now.checksum && sameTotals, saved, now };
 }
 
-/** What a manifest records about a ledger, from an engine run. */
+/**
+ * What a manifest records about a ledger, from an engine run.
+ * @param {import('../engine/types.js').Run} run
+ * @returns {import('./types.js').SavedLedger}
+ */
 export function ledgerFacts(run) {
   const { rowsRead, loaded, duplicates, quarantined } = run.totals;
   return { rows: run.ledger.rows, checksum: run.ledger.checksum, totals: { rowsRead, loaded, duplicates, quarantined } };
@@ -97,24 +108,37 @@ export function ledgerFacts(run) {
  *   { ledger, settings: { currency, overrides, learning }, imports: [{ name, blob }] }
  * `blob` is the file as the engine was given it (a File, or any Blob). save(state) makes the
  * store hold exactly that: it reads and encrypts only contents it does not hold yet.
+ * @param {import('./types.js').Store} store
+ * @param {{ iterations?: number, chunkBytes?: number }} [options]
  */
 export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK_BYTES } = {}) {
+  /** @type {CryptoKey | null} */
   let key = null;        // the data key while unlocked: a non-extractable CryptoKey, in memory only
+  /** @type {string | null} */
   let tag = null;        // the store's tag at our last read or commit
-  let manifest = null;
+  /** @type {import('./types.js').Manifest | null} */
+  let manifest = null;   // set whenever `key` is
   const digests = new WeakMap();   // Blob → the digest of its content, so a file is read once
-  let running = null, wanted = null;
+  /** @type {Promise<void> | null} */
+  let running = null;
+  /** @type {import('./types.js').VaultState | null} */
+  let wanted = null;
 
   const forget = () => { key = null; tag = null; manifest = null; wanted = null; };
 
-  async function sealManifest(next) {
-    return sealRecord(key, MANIFEST_ID, new TextEncoder().encode(JSON.stringify(next)));
+  /** @param {CryptoKey} under  @param {import('./types.js').Manifest} next */
+  async function sealManifest(under, next) {
+    return sealRecord(under, MANIFEST_ID, new TextEncoder().encode(JSON.stringify(next)));
   }
 
   /**
    * Read a blob chunk by chunk, handing each chunk to `each`, and name the content by the
    * SHA-256 of its chunks' SHA-256 digests. Nothing larger than a chunk is ever held or
    * handed to WebCrypto: one digest call over a 48 MB file stalled the page for 130 to 190 ms.
+   */
+  /**
+   * @param {{ name: string, blob: Blob }} file
+   * @param {((chunk: import('./types.js').Bytes) => Promise<void>) | null} [each]
    */
   async function readChunks({ name, blob }, each = null) {
     const digests = [];
@@ -134,28 +158,37 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
     return hex(await globalThis.crypto.subtle.digest('SHA-256', all));
   }
 
-  /** Make the store hold `state`. Only the caller's queue (save) may run this. */
+  /**
+   * Make the store hold `state`. Only the caller's queue (save) may run this.
+   * @param {import('./types.js').VaultState} state
+   */
   async function sync(state) {
-    if (!key) throw locked();
-    const held = new Map(manifest.contents.map(content => [content.digest, content]));
+    if (!key || !manifest) throw locked();
+    // The key this save started under. lock() or erase() while it runs must end it as
+    // 'locked', not as a file that "can no longer be read" or a commit against a forgotten tag.
+    const using = key, before = manifest;
+    const stillOpen = () => { if (key !== using) throw locked(); };
+    const held = new Map(before.contents.map(content => [content.digest, content]));
     const contents = [], indexOf = new Map(), imports = [], written = [];
     const known = digest => held.has(digest) || indexOf.has(digest);
     try {
       for (const import_ of state.imports) {
         const { blob } = import_;
-        let digest = digests.get(blob), records = null;
+        let digest = digests.get(blob);
+        /** @type {number[]} */
+        const records = [];
         if (digest === undefined || !known(digest)) {
           // Only a content of the same size can be this one again. If there is one, the blob is
           // read once to compare digests before anything is written for it.
           const sameSize = [...held.values(), ...contents].some(content => content.bytes === blob.size);
           if (sameSize) digest = await readChunks(import_);
           if (!sameSize || !known(digest)) {
-            records = [];
             digest = await readChunks(import_, async chunk => {
+              stillOpen();
               const id = newRecordId();
               written.push(id);
               records.push(id);
-              await store.put(id, await sealRecord(key, id, chunk));
+              await store.put(id, await sealRecord(using, id, chunk));
             });
           }
           digests.set(blob, digest);
@@ -171,8 +204,10 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
         ledger: state.ledger, settings: state.settings, contents, imports,
       };
       const keep = new Set(recordIds(next));
-      const remove = recordIds(manifest).filter(id => !keep.has(id));
-      tag = await store.commit({ expect: tag, manifest: await sealManifest(next), remove });
+      const remove = recordIds(before).filter(id => !keep.has(id));
+      const sealed = await sealManifest(using, next);
+      stillOpen();
+      tag = await store.commit({ expect: tag, manifest: sealed, remove });
       manifest = next;
     } catch (error) {
       // Nothing was committed: the store still holds the last save. Take back what this one wrote.
@@ -190,21 +225,29 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
     }
   }
 
+  /**
+   * @param {import('./types.js').VaultState} state
+   * @returns {Promise<void>}
+   */
   function save(state) {
     if (!key) return Promise.reject(locked());
     wanted = state;
     return (running ??= drain().finally(() => { running = null; }));
   }
 
-  /** What an unlocked vault or an opened snapshot hands back. */
+  /**
+   * What an unlocked vault or an opened snapshot hands back.
+   * @returns {import('./types.js').Restored}
+   */
   function saved() {
     const blobs = new Map();   // content index → Promise<Blob>, so a content is decrypted once
-    const blobOf = index => {
-      if (!blobs.has(index)) blobs.set(index, decrypt(manifest.contents[index]));
-      return blobs.get(index);
-    };
-    const using = key;
-    async function decrypt(content) {
+    // What is handed back belongs to the vault as it is now: its key and its manifest. A later
+    // save, lock or erase replaces the vault's own, and file() must not then read a content
+    // index against a newer manifest, or find none at all.
+    const using = key, held = manifest;
+    if (!using || !held) throw locked();
+    /** @param {import('./types.js').Manifest['contents'][number]} content */
+    const decrypt = async content => {
       // The blob grows by one chunk at a time, with the page given a turn after each: building
       // it from all chunks at once copies the whole file on the calling thread (50 to 80 ms at 48 MB).
       let blob = new Blob([]), bytes = 0;
@@ -216,18 +259,22 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
       }
       if (bytes !== content.bytes) throw damaged('a file is not the size it was saved with');
       return blob;
-    }
+    };
+    const blobOf = index => {
+      if (!blobs.has(index)) blobs.set(index, decrypt(held.contents[index]));
+      return blobs.get(index);
+    };
     return {
-      savedAt: manifest.savedAt,
-      ledger: manifest.ledger,
-      settings: manifest.settings,
+      savedAt: held.savedAt,
+      ledger: held.ledger,
+      settings: held.settings,
       /** The files in the order they were imported; file() decrypts one. */
-      imports: manifest.imports.map(({ name, content }) => ({
+      imports: held.imports.map(({ name, content }) => ({
         name,
-        bytes: manifest.contents[content].bytes,
+        bytes: held.contents[content].bytes,
         async file() {
           const file = new File([await blobOf(content)], name, { type: 'text/csv' });
-          digests.set(file, manifest.contents[content].digest);
+          digests.set(file, held.contents[content].digest);
           return file;
         },
       })),
@@ -246,7 +293,7 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
       key = made.key;
       manifest = { format: MANIFEST_FORMAT, savedAt: new Date().toISOString(), ledger: null, settings: {}, contents: [], imports: [] };
       try {
-        tag = await store.commit({ expect: null, header: made.header, manifest: await sealManifest(manifest) });
+        tag = await store.commit({ expect: null, header: made.header, manifest: await sealManifest(made.key, manifest) });
         await save(state);
       } catch (error) {
         // A vault that could not take its first save is not left behind half-made.
@@ -316,7 +363,7 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
 
     /** The store's bytes as the parts of a snapshot file. Needs the vault unlocked (for the order). */
     async snapshot() {
-      if (!key) throw locked();
+      if (!key || !manifest) throw locked();
       return snapshotOf(store, recordIds(manifest));
     },
   };

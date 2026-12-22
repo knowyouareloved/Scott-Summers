@@ -472,6 +472,40 @@ test('vault: lock forgets the key; the store still opens with the passphrase', a
   ok(await vault.unlock(PASS));
 });
 
+test('vault: a file handed back stays the file it was, whatever the vault does afterwards', async () => {
+  // What unlock() and contents() return names its files by their place in the manifest of that
+  // moment. A later save puts another manifest in the vault, and lock() takes it away.
+  const a = { name: 'a.csv', text: 'Date,Description,Amount\n2026-01-05,ALPHA,-1.00\n' };
+  const b = { name: 'b.csv', text: 'Date,Description,Amount\n2026-01-06,BRAVO,-2.00\n' };
+  const store = memoryStore(), vault = createVault(store, FAST);
+  await vault.create(PASS, stateOf([a, b]));
+  const first = vault.contents();
+  await vault.save(stateOf([b, a]));                       // the same two files, the other way round
+  eq(await (await first.imports[0].file()).text(), a.text, 'after a save that reorders the contents;');
+  eq(await (await first.imports[1].file()).text(), b.text);
+  const second = vault.contents();
+  vault.lock();
+  eq(await (await second.imports[0].file()).text(), b.text, 'after lock, from what was handed out before it;');
+  eq(await codeOf((async () => vault.contents())()), 'locked');
+});
+
+test('vault: locking while a save runs ends that save as locked, and the store keeps the save before it', async () => {
+  const small = { name: 'a.csv', text: 'Date,Description,Amount\n2026-01-05,ALPHA,-1.00\n' };
+  const large = { name: 'c.csv', text: `Date,Description,Amount\n${'2026-01-06,CHARLIE,-2.00\n'.repeat(400)}` };
+  const store = memoryStore(), vault = createVault(store, { ...FAST, chunkBytes: 64 });
+  await vault.create(PASS, stateOf([small]));
+  const held = (await store.ids()).length;
+  let puts = 0, lockAt = 3;
+  const put = store.put;
+  store.put = (...args) => { if (++puts === lockAt) vault.lock(); return put(...args); };
+  // not "c.csv can no longer be read", which is what a failure inside the read used to be called
+  eq(await codeOf(vault.save(stateOf([small, large]))), 'locked');
+  ok(puts >= lockAt && puts < 20, `the save stopped soon after the lock (${puts} records written)`);
+  eq((await store.ids()).length, held, 'what the interrupted save wrote is taken back;');
+  const saved = await createVault(store, FAST).unlock(PASS);
+  eq(saved.imports.map(i => i.name), ['a.csv']);
+});
+
 test('vault: changing the passphrase rewrites the header and no record', async () => {
   const { store, vault, state } = await demoVault();
   const recordsBefore = await Promise.all((await store.ids()).map(async id => `${id}:${await store.get(id)}`));

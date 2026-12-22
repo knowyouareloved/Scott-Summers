@@ -35,14 +35,19 @@ function checkTag(expect, found) {
  * A store in memory: the reference implementation the tests run against, and the place a
  * snapshot is assembled before it becomes a file. `limit` (bytes) makes it refuse writes the
  * way a full disk does.
+ * @param {{ limit?: number }} [options]
+ * @returns {import('./types.js').Store}
  */
 export function memoryStore({ limit = Infinity } = {}) {
-  let header = null, tag;
+  /** @type {import('./types.js').Bytes | null} */
+  let header = null;
+  /** @type {string | undefined} */
+  let tag;
   const records = new Map();
   const used = () => [...records.values()].reduce((sum, bytes) => sum + bytes.length, 0);
   const full = () => new VaultError('full', 'There is no room left to save this.');
   return {
-    async meta() { return header ? { header, tag } : null; },
+    async meta() { return header ? { header, tag: /** @type {string} */ (tag) } : null; },   // a header is never stored without a tag
     async ids() { return [...records.keys()]; },
     async get(id) { return records.get(id); },
     async put(id, bytes) {
@@ -66,6 +71,8 @@ export function memoryStore({ limit = Infinity } = {}) {
 /**
  * The bytes of a store as a snapshot file: `new Blob(await snapshotOf(store, order))`.
  * `order` lists the data record ids in the order the manifest names them.
+ * @param {import('./types.js').Store} store
+ * @param {number[]} order
  */
 export async function snapshotOf(store, order) {
   const meta = await store.meta();
@@ -75,7 +82,11 @@ export async function snapshotOf(store, order) {
   return snapshotParts(meta.header, records);
 }
 
-/** A snapshot file as a read-only store. Its records are read from the file when asked for. */
+/**
+ * A snapshot file as a read-only store. Its records are read from the file when asked for.
+ * @param {Blob} blob
+ * @returns {Promise<import('./types.js').Store>}
+ */
 export async function snapshotStore(blob) {
   const { header, ids, record } = await readSnapshot(blob);
   const readOnly = async () => { throw new TypeError('A snapshot file is read-only.'); };
@@ -110,6 +121,8 @@ function storageError(error) {
  * The vault in IndexedDB: one database, one object store, keys 'header', 'tag' and the
  * record ids. A connection is opened per operation and closed after it, so another tab is
  * never kept waiting on this one.
+ * @param {{ name?: string, indexedDB?: IDBFactory }} [options]
+ * @returns {import('./types.js').Store}
  */
 export function idbStore({ name = VAULT_DB, indexedDB = globalThis.indexedDB } = {}) {
   /**
@@ -197,12 +210,12 @@ export function idbStore({ name = VAULT_DB, indexedDB = globalThis.indexedDB } =
     async erase() {
       await transact('readwrite', false, records => { records.clear(); }, () => {});
       if (!indexedDB) return;
-      await new Promise((resolve, reject) => {
+      await /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
         const request = indexedDB.deleteDatabase(name);
         request.onsuccess = () => resolve();
         request.onerror = () => reject(storageError(request.error));
         request.onblocked = () => {};   // every connection closes on versionchange; success follows
-      });
+      }));
     },
   };
 }

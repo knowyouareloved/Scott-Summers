@@ -56,6 +56,8 @@ export function savedTime(iso, locale) {
 /**
  * What to say after a restore, from compareLedger's verdict. { tone, text }: 'info' when the
  * rebuilt ledger is the saved one, 'error' and both sets of facts when it is not.
+ * @param {ReturnType<typeof import('./vault.js').compareLedger>} verdict
+ * @param {{ files?: number, savedAt?: string, locale?: string }} [options]
  */
 export function restoredNotice(verdict, { files, savedAt, locale } = {}) {
   const from = `${count(files)} ${plural(files, 'file')}`;

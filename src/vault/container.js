@@ -86,6 +86,10 @@ function subtle() {
   return api;
 }
 
+/**
+ * @param {number} n
+ * @returns {import('./types.js').Bytes}
+ */
 export function randomBytes(n) {
   return globalThis.crypto.getRandomValues(new Uint8Array(n));
 }
@@ -99,7 +103,9 @@ export function newRecordId() {
   }
 }
 
+/** @param {Uint8Array} bytes */
 const view = bytes => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+/** @param {import('./types.js').Bytes} bytes  @param {readonly number[]} place  [offset, size] in HEADER_LAYOUT */
 const field = (bytes, [offset, size]) => bytes.subarray(offset, offset + size);
 
 function writeId(bytes, offset, id) {
@@ -129,6 +135,9 @@ function sameBytes(a, b) {
  * The key a passphrase gives with a salt and an iteration count. The passphrase is
  * normalised (NFKC) first, so "é" typed as one key on one keyboard and as "e" plus an accent
  * on another is the same passphrase.
+ * @param {string} passphrase
+ * @param {import('./types.js').Bytes} salt
+ * @param {number} iterations
  */
 async function passphraseKey(passphrase, salt, iterations) {
   if (typeof passphrase !== 'string' || passphrase === '') throw new TypeError('A passphrase is needed.');
@@ -147,7 +156,13 @@ const wrapParams = header => ({
   additionalData: header.subarray(0, AUTHENTICATED_HEADER_BYTES),
 });
 
-/** A header that wraps `dataKey` (which must be extractable) under a passphrase. */
+/**
+ * A header that wraps `dataKey` (which must be extractable) under a passphrase.
+ * @param {CryptoKey} dataKey
+ * @param {string} passphrase
+ * @param {number} iterations
+ * @returns {Promise<import('./types.js').Bytes>}
+ */
 async function headerFor(dataKey, passphrase, iterations) {
   if (!Number.isInteger(iterations) || iterations < 1 || iterations > MAX_ITERATIONS) {
     throw new TypeError(`Not an iteration count: ${iterations}`);
@@ -174,6 +189,8 @@ async function headerFor(dataKey, passphrase, iterations) {
  * bytes are something else entirely, 'newer' for a format version this code does not know
  * (checked before anything else in the header is believed: a later format may lay it out
  * differently), and 'damaged' when the header does not match its own digest.
+ * @param {import('./types.js').Bytes} bytes
+ * @returns {Promise<import('./types.js').HeaderFacts>}
  */
 export async function readHeader(bytes) {
   if (!(bytes instanceof Uint8Array)) throw damaged('the header is missing');
@@ -205,8 +222,12 @@ export async function readHeader(bytes) {
 /**
  * A new random data key and the header that wraps it under `passphrase`.
  * Returns { header, key }; `key` is the non-extractable data key, ready for sealRecord.
+ * @param {string} passphrase
+ * @param {{ iterations?: number }} [options]
+ * @returns {Promise<{ header: import('./types.js').Bytes, key: CryptoKey }>}
  */
 export async function createHeader(passphrase, { iterations = ITERATIONS } = {}) {
+  /** @type {KeyUsage[]} */
   const usages = ['encrypt', 'decrypt'];
   // Extractable for the length of this function only: WebCrypto can wrap no other kind.
   const fresh = await subtle().generateKey({ name: 'AES-GCM', length: 256 }, true, usages);
@@ -214,6 +235,12 @@ export async function createHeader(passphrase, { iterations = ITERATIONS } = {})
   return { header, key: await unwrap(header, passphrase, false) };
 }
 
+/**
+ * @param {import('./types.js').Bytes} header
+ * @param {string} passphrase
+ * @param {boolean} extractable
+ * @returns {Promise<CryptoKey>}
+ */
 async function unwrap(header, passphrase, extractable) {
   const { iterations, salt } = await readHeader(header);
   const wrapping = await passphraseKey(passphrase, salt, iterations);
@@ -234,12 +261,23 @@ export const openHeader = (header, passphrase) => unwrap(header, passphrase, fal
 /**
  * The same data key under another passphrase: a new header with a new salt. `current` must
  * open the old header (throws 'wrong-passphrase'). No record changes.
+ * @param {import('./types.js').Bytes} header
+ * @param {string} current
+ * @param {string} next
+ * @param {{ iterations?: number }} [options]
+ * @returns {Promise<import('./types.js').Bytes>}
  */
 export async function rewrapHeader(header, current, next, { iterations = ITERATIONS } = {}) {
   return headerFor(await unwrap(header, current, true), next, iterations);
 }
 
-/** Encrypt one record: nonce ‖ ciphertext ‖ tag, bound to its id. A fresh nonce every time. */
+/**
+ * Encrypt one record: nonce ‖ ciphertext ‖ tag, bound to its id. A fresh nonce every time.
+ * @param {CryptoKey} key
+ * @param {number} id
+ * @param {import('./types.js').Bytes} plaintext
+ * @returns {Promise<import('./types.js').Bytes>}
+ */
 export async function sealRecord(key, id, plaintext) {
   const nonce = randomBytes(NONCE_BYTES);
   const params = { name: 'AES-GCM', iv: nonce, additionalData: idBytes(id) };
@@ -250,7 +288,13 @@ export async function sealRecord(key, id, plaintext) {
   return record;
 }
 
-/** Decrypt one record. Anything but the bytes sealRecord wrote for this id is 'damaged'. */
+/**
+ * Decrypt one record. Anything but the bytes sealRecord wrote for this id is 'damaged'.
+ * @param {CryptoKey} key
+ * @param {number} id
+ * @param {import('./types.js').Bytes | undefined} record
+ * @returns {Promise<import('./types.js').Bytes>}
+ */
 export async function openRecord(key, id, record) {
   if (!(record instanceof Uint8Array) || record.length < NONCE_BYTES + TAG_BYTES) throw damaged('a record is missing or cut short');
   const params = { name: 'AES-GCM', iv: record.subarray(0, NONCE_BYTES), additionalData: idBytes(id) };
@@ -264,6 +308,9 @@ export async function openRecord(key, id, record) {
 /**
  * The parts of a snapshot file, for `new Blob(parts)`: the header, the index and the records
  * as they are (already encrypted). `records` is [{ id, bytes }], manifest first.
+ * @param {import('./types.js').Bytes} header
+ * @param {{ id: number, bytes: import('./types.js').Bytes }[]} records
+ * @returns {import('./types.js').Bytes[]}
  */
 export function snapshotParts(header, records) {
   if (records[0]?.id !== MANIFEST_ID) throw new TypeError('The manifest must be the first record.');
@@ -283,6 +330,8 @@ const bytesOf = async (blob, from, to) => new Uint8Array(await blob.slice(from, 
  * { header, ids, record(id) }: `record` reads one record's bytes from the file when asked.
  * The structure is checked to the byte: a file that is cut short, has bytes left over, or
  * whose index does not add up is 'damaged'.
+ * @param {Blob} blob
+ * @returns {Promise<import('./types.js').SnapshotIndex>}
  */
 export async function readSnapshot(blob) {
   const head = await bytesOf(blob, 0, SNAPSHOT_INDEX_OFFSET);
