@@ -169,7 +169,8 @@ to a `.spendscape` file that opens in Spendscape on any device.
 | Browser test | 141 checks in headless Chrome over the DevTools protocol, no install, `npm run test:browser` |
 | Firefox and WebKit | 43 checks per engine and the unit tests inside each (390 there: the storage tests also run against real IndexedDB), with Playwright when it is installed (optional, not in CI), `npm run test:xbrowser` |
 | Forecast study | 1,800 simulated households cut at a random day and scored on the months held back: the method against five simpler rules, and how often its ranges hold, `npm run bench:forecast` ([results](docs/DESIGN.md#11-how-is-spending-forecast-and-why-so-simply)) |
-| Benchmark gate in CI | the first version and the engine on the same 100,000 generated rows: answers equal to the cent, row and reason counts equal to the generator's, engine at least 2× faster |
+| Benchmark gate in CI | the first version and the engine on the same 100,000 generated rows: answers equal to the cent, row and reason counts equal to the generator's, engine at least 2× faster; and after the same file again and 70 category corrections, the engine's results equal those of a new engine given everything from nothing |
+| Where the time goes | five things a person does, profiled at 100,000 and 1,000,000 rows and in the browser, before and after tuning, with what was tried and left alone ([docs/DESIGN.md](docs/DESIGN.md#12-where-does-the-time-go), [numbers](BENCH.md#measured-outside-this-script)) |
 | What is stored | everything the site stores is dumped and searched for every cell of the demo files: off, on and after erase (in the browser test above) |
 | Review log | fuzzing, a browser QA pass and hand-run mutation testing; what broke and what was done about it is in [docs/REVIEW.md](docs/REVIEW.md) |
 
@@ -246,6 +247,8 @@ index.html, styles.css, styles/         UI shell and styles (v2.css, vault.css, 
 src/app.js           page state, rendering, trace triggers
 src/client.js        promise RPC to the engine: worker first, in-process fallback
 src/worker.js        thin shell around engine.handle
+src/prestart.js, engine-worker.js
+                     start that worker while the page's own modules are still loading
 src/engine/
   ingest.js          the reader's public face: scan a file, resolve it, the reason sentences
   csv-scanner.js     text in chunks → lines → records of cells (quotes, line ends)
@@ -282,7 +285,8 @@ src/csv.js, categorize.js, analyze.js, sample.js
 bench/               scale generator, benchmark checked against the first version, CI gate,
                      what the vault costs (vault.mjs), the forecast study (forecast.mjs), and
                      whether learning helps (learn.mjs, its invented people and the methods it
-                     was compared with)
+                     was compared with); measured.md is the dated record of what the
+                     benchmark cannot measure itself (the page, the earlier versions)
 tests/               14 suites (tests/suites.js), the browser test (tests/browser.mjs) and the
                      optional Firefox and WebKit run (tests/xbrowser.mjs)
 docs/DESIGN.md       decisions and rejected alternatives

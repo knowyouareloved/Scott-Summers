@@ -515,10 +515,11 @@ are right. Each method has its own threshold by the same rule (`bench/learn-riva
 ### Cost
 
 At 1,000,000 rows (225,771 distinct descriptions, two shared cores) the first correction reads
-every description once, about 0.35 s, and so does each import once there are corrections. After that a
-correction, retraining included, takes 9 to 13 ms in the categorise stage, against 3 ms with learning
-off; recomputing the totals afterwards costs what it did. It keeps 1 MB for that ledger.
-Retraining goes over the distinct texts and never over the rows.
+every description once, about 0.3 s, and so does each import that brings new rows once there are
+corrections. After that a correction, retraining included, takes about 7 ms in the categorise stage,
+against 3 ms with learning off (`npm run bench:learn` prints both). It keeps 1 MB for that ledger.
+Retraining goes over the distinct texts and never over the rows. What a whole correction costs,
+with the totals recomputed, is in section 12.
 
 ### What it cannot learn
 
@@ -726,7 +727,8 @@ A value outside that is not replaced by a default: the result is `insufficient` 
 that names the option, so that nobody is handed an 80% range who asked for another. The
 function never throws.
 
-**Cost.** It runs on every import, in the worker, so it reads only what the replay can reach
+**Cost.** It runs on every import that changes the ledger, in the worker (a category
+correction keeps the forecast it has: section 12), so it reads only what the replay can reach
 (the rows of the last 73 months at most, however long the ledger is), keeps a running total
 per day of each month, and collects the charges of the few merchants that are ever a bill.
 A miss is a fact about the past and is worked out once. Measured warm in Node 22 on a shared
@@ -737,7 +739,99 @@ process costs about 10 ms at 100,000 rows, before the loops are compiled. That i
 four times what the first entry cost, the price of making 48 months of forecasts instead of
 24 and of bills with a schedule.
 
-## 12. What I decided not to build
+## 12. Where does the time go?
+
+Version 3 added three features to an engine that had been tuned for one job. Before changing
+anything for speed I profiled five things a person does (`node --cpu-prof` on the engine at
+100,000 and 1,000,000 generated rows; a request waterfall and a main-thread profile in
+Chromium for the page), fixed what the profiles showed, largest first, and stopped when the
+next fix would have bought under about 5%. The before and after figures, with the method and
+the spread, are in [BENCH.md](../BENCH.md#measured-outside-this-script); every answer is
+unchanged (the first version's oracle tests, the checksum and the forecast study are as they
+were). The machine has two cores and was shared, so a single timing means little: versions
+were run in turn, several rounds, and medians are quoted.
+
+**First import.** At 1,000,000 rows (2.2 s) the time is spread thin:
+
+| share of the import | stage |
+|---:|---|
+| 53% | parse: finding lines and cells, reading dates and amounts, building the description dictionary |
+| 20% | dedupe: sorting the file's dictionary and its rows into canonical order, the two-pointer merge, the checksum |
+| 16% | categorise: the merchant key and the word list, once per distinct description |
+| 10% | aggregate: every sum, recurring charges, unusual charges and the forecast (the forecast: under 2%) |
+
+Garbage collection is about 9%, spread over the stages. The largest single line is the
+dictionary lookup of each row's description, about 15% of the import, and the copy that
+detaches a new description from the file's text is another 8%. I measured a plain object and
+a hash table of my own over the character codes in place of the `Map`: 518 and 507 ms against
+515 ms for a million rows, so that is what touching 225,771 scattered strings costs and it
+stays. Sorting the file's dictionary with the built-in string order instead of a
+comparator, then mapping codes back, was 199 against 195 ms: no gain, not adopted. The
+merchant key is the first version's function and is not mine to change. What did help the
+import was in the last stage: see the correction below. Net: 2,414 to 2,192 ms at 1,000,000
+rows and 250 to 233 ms at 100,000, which is also where version 2 stood (2,294 and 242).
+
+**The same file again** cost half a first import (1,172 ms at 1,000,000 rows): the file was
+recognised by its content and not parsed, but then merged row by row to find that every row
+was a duplicate, and the batch and every result were built again from a ledger that had not
+changed. Now a content that was merged before, and still reads as it did, only adds its
+receipt; and whenever an import leaves no new row and no new description (that case, or an
+export that lies wholly inside the ledger) the batch, what was learned, the forecast and every
+other result stand. 77 ms, which is hashing 47.8 MB of text to recognise it. The test compares
+the short way with one long call that takes no shortcut: receipts, rows with their lineage,
+quarantine and results are equal.
+
+**One category correction** (learning on, 50 corrections standing) took 251 ms at 1,000,000
+rows, and 62% of that went into the baselines that unusual charges are measured against,
+nearly all of it in two sorts per merchant and per category, for a median and a median
+deviation. A median does not need a sort.
+The baselines now select it (quickselect, falling back to a sort if the pivots go badly, so a
+file built to defeat the pivot costs a sort and no more), which gives the same number. After
+that, more than half of what remained was work no category can change: the headline sums, the daily
+totals, the monthly footers, the forecast, which charges recur (a category only labels them)
+and each merchant's own baseline. Those are kept with the batch's rows and used again; a new
+import starts from nothing. 251 to 64 ms at 1,000,000 rows, 28 to 9 ms at 100,000. Most of
+what is left (60%) is still the unusual charges: grouping the rows by category, the
+categories' baselines, and the pass that compares every charge with its baseline.
+
+**Unlocking a vault** at 1,000,000 rows is 2.8 s, and 2.5 s of it is the engine importing the
+decrypted file with the corrections in place; the key takes 80 ms and decrypting and decoding
+47.8 MB about 200 ms. There is one pass, not two: the second engine that replays a copy runs
+when a vault is first made and when a snapshot is exported, to prove the stored bytes before
+anyone relies on them, and that proof is the point of it. The unlock got faster only by what
+the import got faster (3,183 to 2,833 ms).
+
+**First paint of `?demo`.** With no network delay the numbers are on screen about 370 ms after
+navigation. One load before the changes, traced request by request (530 ms that time, on a
+busy machine): 40 ms for the HTML and the stylesheets; 130 ms for the page's 34 modules (five
+levels of imports, each discovered only when the level above has arrived); 130 ms for the
+worker to load the engine's 21 modules a second time; 45 ms for the engine's first import,
+cold; 115 ms to draw the dashboard and fetch the first table rows; 30 ms to the second frame.
+Of 700 ms profiled on the main thread, 294 were idle (waiting for modules and for the worker),
+221 were the browser's own work (parsing, compiling, style, layout, paint) and 185 the page's
+script, 50 of them drawing. So the page mostly waits. Two things were changed:
+
+- The worker was created when the last page module had arrived, and the page then sat idle
+  while it loaded. `src/prestart.js`, a two-line module ahead of `src/app.js`, starts it at
+  once, and the client takes it together with anything it said in the meantime
+  (`src/engine-worker.js`). With no network delay this is inside the noise of this machine
+  (438 to 375 ms as the median of seven rounds, together with the next item); through an
+  HTTP/2 server that answers 40 ms late, the numbers are on screen at 630 ms instead of 824.
+- The charts asked for a month's name a few hundred times and built a new formatter each
+  time: 24 of the 50 ms spent drawing. One formatter per locale now.
+
+Not adopted: a `modulepreload` list (first paint later with no delay, and no gain on top of
+the early worker with one); and nothing was done about the modules the worker fetches again,
+because a server that lets them be cached, as GitHub Pages does, serves them from the cache
+(50 requests instead of 64).
+
+**What got slower than version 2, and stays so.** The page downloads 50 files and 204 kB
+gzipped where version 2's downloaded 36 and 139 kB. With corrections in place an import also
+learns from them: about 8% on the import, and setting 50 corrections at once costs 60 ms at
+100,000 rows where version 2 took 27. Without corrections nothing is learned and nothing is
+paid.
+
+## 13. What I decided not to build
 
 - **A SQL console.** A blank prompt is a poor first screen, and a parser plus its error
   states is the largest bug surface on the list. The page shows the query behind each
@@ -943,8 +1037,9 @@ The forecast:
 - Refunds count as income (as everywhere on the page), so a month with a large refund is not
   forecast lower. Category corrections do not change the forecast: it reads merchants and
   amounts, not categories.
-- The forecast is worked out again on every import and on every unlock; it is never stored,
-  in the vault, in a snapshot or anywhere else.
+- The forecast is worked out again on every import that changes the ledger and on every
+  unlock; it is never stored, in the vault, in a snapshot or anywhere else. (While the rows
+  stand, the engine keeps it in memory with the other answers that read no category.)
 
 Learning from corrections (section 10):
 
