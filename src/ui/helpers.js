@@ -18,10 +18,22 @@ export const DECIMAL_TEXT = { ',': 'decimal comma', '.': 'decimal point' };
 export const descriptionText = description => (String(description ?? '').trim() ? description : '(no description)');
 export const merchantName = key => merchantLabel(key) || '(no merchant name)';
 
-/** The month as the axis prints it. Intl's own abbreviation: three letters of "juin" and "juillet" are both "jui". */
-export function shortMonth(month, locale) {
-  return new Date(`${month}-01T00:00:00Z`).toLocaleString(locale, { month: 'short', timeZone: 'UTC' });
+// One formatter per style and locale. toLocaleString() builds a new one on every call, and the
+// charts ask for a month's name a few hundred times per drawing: in a profile of the demo's
+// first drawing that was half of the time spent in the charts.
+const monthFormats = new Map();
+function monthText(month, style, locale) {
+  const key = `${style} ${locale ?? ''}`;
+  let format = monthFormats.get(key);
+  if (!format) monthFormats.set(key, format = new Intl.DateTimeFormat(locale, { month: style, timeZone: 'UTC' }));
+  return format.format(new Date(`${month}-01T00:00:00Z`));
 }
+
+/** The month as the axis prints it. Intl's own abbreviation: three letters of "juin" and "juillet" are both "jui". */
+export const shortMonth = (month, locale) => monthText(month, 'short', locale);
+
+/** The month's full name: what the first version's monthName() gives, without a new formatter per call. */
+export const longMonth = (month, locale) => monthText(month, 'long', locale);
 
 /**
  * The engine words its insights like the first version does, plural included ("1 active

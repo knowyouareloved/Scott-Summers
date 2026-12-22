@@ -9,8 +9,9 @@ import { barLabels, barsWidth, fitFontSize, heatmapGeometry } from '../src/chart
 import {
   guardFormula, csvCell, ledgerCSV, receiptsOfCall, failedNotice, emptyImportMessage, hasRows, withQuarantine,
   rereadNotice, readingText, addedNothingNotice, storedOverrides, withOverride, descriptionText, merchantName,
-  shortMonth, insightText, figureSizeClass,
+  shortMonth, longMonth, insightText, figureSizeClass,
 } from '../src/ui/helpers.js';
+import { monthName } from '../src/analyze.js';
 import { formatMoney, setCurrency, validCurrency } from '../src/ui/money.js';
 import { REASONS } from '../src/engine/ingest.js';
 import { CATEGORY_NAMES } from '../src/categorize.js';
@@ -650,6 +651,19 @@ test('months: the short name is the locale\'s own abbreviation, so French June a
     eq(new Set(year.map(m => shortMonth(m, locale))).size, 12, `${locale}: twelve different labels;`);
   }
   ok(shortMonth('2026-03').length > 0, 'the reader\'s own locale by default');
+});
+
+test('months: the kept formatters print what a new formatter per call printed, in every month and several locales', () => {
+  const months = [...monthsFrom(2026, 1, 12), '2024-02', '1999-12', '2199-01'];
+  for (const month of months) {
+    eq(longMonth(month), monthName(month), `${month}, the reader's locale, against the first version`);
+    for (const locale of [undefined, 'en-US', 'es', 'fr', 'de', 'ja', 'ar']) {
+      const at = new Date(`${month}-01T00:00:00Z`);
+      eq(longMonth(month, locale), at.toLocaleString(locale, { month: 'long', timeZone: 'UTC' }), `${month} long ${locale}`);
+      eq(shortMonth(month, locale), at.toLocaleString(locale, { month: 'short', timeZone: 'UTC' }), `${month} short ${locale}`);
+    }
+  }
+  eq([longMonth('2026-09', 'en-US'), longMonth('2026-09', 'es'), shortMonth('2026-09', 'en-US')], ['September', 'septiembre', 'Sep']);
 });
 
 test('bars: a longer month abbreviation gets the room it needs', () => {

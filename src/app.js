@@ -7,7 +7,6 @@
 // Wording and arithmetic live in pure modules under src/ui/ (helpers.js, traces.js), where
 // they are unit-tested; this file wires them to elements.
 import { CATEGORIES, CATEGORY_NAMES } from './categorize.js';
-import { monthName } from './analyze.js';
 import { stackedBars, donut, calendarHeatmap, barList, barsWidth } from './charts.js';
 import { generateDemoFiles } from './demo.js';
 import { createClient } from './client.js';
@@ -22,7 +21,7 @@ import { h, download } from './ui/dom.js';
 import { formatMoney as fmtMoney, setCurrency, validCurrency } from './ui/money.js';
 import {
   ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
-  withQuarantine, storedOverrides, storedLearning, withOverride, descriptionText, merchantName, shortMonth, insightText,
+  withQuarantine, storedOverrides, storedLearning, withOverride, descriptionText, merchantName, shortMonth, longMonth, insightText,
   figureSizeClass,
 } from './ui/helpers.js';
 import {
@@ -471,7 +470,7 @@ function renderBars() {
   barsDrawnFor = barsWidth($('#monthlyChart').clientWidth);
   const bars = stackedBars({
     ...monthly, colors: COLORS, width: barsDrawnFor,
-    fmt: fmtMoney, fmtTick: amount => fmtMoney(amount, 'whole'), labelFor: monthName, shortLabelFor: shortMonth,
+    fmt: fmtMoney, fmtTick: amount => fmtMoney(amount, 'whole'), labelFor: longMonth, shortLabelFor: shortMonth,
   });
   $('#monthlyChart').replaceChildren(bars);
   renderLegend(Object.keys(monthly.series));
@@ -507,7 +506,7 @@ function renderRun() {
 function renderRange(footers) {
   const byMonth = new Map(footers.map(f => [f.month, f]));
   $('#range').replaceChildren(rangeChart({
-    footers, fmt: fmtMoney, labelFor: monthName, shortLabelFor: shortMonth,
+    footers, fmt: fmtMoney, labelFor: longMonth, shortLabelFor: shortMonth,
     onSelect: (month, label) => trace(monthTrace(month, byMonth.get(month)), label),
   }));
 }
