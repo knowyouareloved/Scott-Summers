@@ -278,6 +278,24 @@ def build() -> dict[str, Any]:
     case("a month forty times the usual", "a miss is held to three typical months on the square-root scale",
          "windfall", (2024, 2, 20), calls=({"horizon": 2},))
 
+    # What the Upstream card hands to the forecast: one company's rows, every other row still in the calendar at
+    # amount zero. Three "companies": a shop visited every month, one in two or three of the last six, one that stopped.
+    masked = Sim(119)
+    for k in range(16):
+        masked.income(k, 27, 2000)
+        masked.everyday(k, 0, SHOPS[:5], 0.5)                       # rows with amount zero: they only keep the months complete
+        masked.add(k, 8, "CONVENIENCE", 20 + 3 * (k % 4))
+        masked.add(k, 21, "CONVENIENCE", 12 + k % 5)
+        if k % 2 == 0 or k == 13:
+            masked.add(k, 14, "DRUGSTORE", 30 + 7 * (k % 3))
+        if k < 9:
+            masked.add(k, 3, "BOOKSHOP", 18)
+    ledgers["one company"] = masked.ledger()
+    for name in ("CONVENIENCE", "DRUGSTORE", "BOOKSHOP"):
+        other: Callable[[int, str], bool] = lambda day, merchant, name=name: merchant not in (name, "PAYROLL") and merchant not in SHOPS
+        case(f"one company's rows: {name.lower()}", "most rows are zero; spending at one name only, every month, some months, or stopped",
+             "one company", (2024, 5, 18), drop=other)
+
     return {"format": FORMAT, "generator": "tokyo-comps lab/spendscape_ref/oracle.py",
             "ledgers": {key: {"merchants": list(ledger.merchants), "day": list(ledger.day), "cents": list(ledger.cents),
                               "merchant": list(ledger.merchant)} for key, ledger in ledgers.items()},

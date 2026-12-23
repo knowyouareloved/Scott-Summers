@@ -14,7 +14,7 @@ from lab.spendscape_ref import forecast as fc
 from lab.spendscape_ref import fuzz, oracle
 
 # The same string is pinned in Spendscape's tests/forecast-oracle.test.js (ORACLE_SHA256).
-ORACLE_SHA256 = "df98703c25e9e85426902a60d933b4263f8e2e8496fc9769c85a7f3e58b9b2ca"
+ORACLE_SHA256 = "4a8594dd236c877f61e8c267d13d9720dc286752dbe5c99c32d2a85b8e87ff15"
 
 
 def hand_ledger(everyday, rent=lambda k: 1000, start=(2026, 1), until=None):
