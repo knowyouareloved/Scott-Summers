@@ -6,6 +6,7 @@ import { TOKYO_EXPECTED, generateTokyoFiles, tokyoOverrides, tokyoRows } from '.
 import { formatMoney, setCurrency, setWholeYen } from '../src/ui/money.js';
 import { createEngine } from '../src/engine/engine.js';
 import { CATEGORY_NAMES, merchantKey } from '../src/categorize.js';
+import { syntheticSnapshot } from './snapshot-fixture.js';
 import { storedCompanies } from '../src/ui/helpers.js';
 
 const q = (lo, hi) => ({ q05: lo * 0.9, q10: lo, q25: lo * 1.05, q50: (lo + hi) / 2, q75: hi * 0.95, q90: hi, q95: hi * 1.1 });
@@ -47,17 +48,29 @@ test('upstream: the answer names the share, and the part that is not accounted f
 
 test('upstream: every sum opens the rows it is a sum of', () => {
   const v = view(), [stores] = v.sectors[0].companies;
-  eq(v.lead.trace.query, { merchants: ['made up rail', 'made up shop', 'other branch'], sign: 'out' });
-  eq([stores.trace.value, stores.trace.query.merchants], [300, ['made up shop', 'other branch']]);
-  eq(stores.merchants.map(m => [m.trace.value, m.trace.query.merchants]), [[200, ['made up shop']], [100, ['other branch']]]);
-  ok(v.maybe[0].trace.query.merchants[0] === 'atm');
+  eq([v.lead.trace.value, v.lead.trace.query], [400, { company: '*', sign: 'out' }]);
+  eq([stores.trace.value, stores.trace.query], [300, { company: '0001', sign: 'out' }]);
+  eq(stores.merchants.map(m => [m.trace.value, m.trace.query]), [[200, { company: '0001', merchants: ['made up shop'], sign: 'out' }], [100, { company: '0001', merchants: ['other branch'], sign: 'out' }]]);
+  eq(v.maybe[0].trace.query, { asked: '0001', merchants: ['atm'], sign: 'out' });
+});
+
+test('upstream: two companies under one merchant key: every sum still opens exactly its own rows', () => {
+  const snapshot = syntheticSnapshot(), engine = createEngine(), east = snapshot.companies.find(c => c.code === '9020');
+  snapshot.companies.push({ ...east, code: '9021', name_en: 'West Japan Railway', name_ja: '西日本旅客鉄道' });
+  engine.setSnapshot(snapshot);
+  const { results } = engine.ingest([{ name: 'a.csv', text: ['Date,Description,Amount', '2026-01-02,JR東日本 えきねっと,-100', '2026-01-03,JR西日本 e5489,-30',
+    '2026-01-04,JR謎 その他,-7', '2026-01-05,イオン銀行 ATM手数料,-5', '2026-01-05,別の銀行 ATM手数料,-9'].join('\n') }]);
+  const v = upstreamView(results.upstream, { today: TODAY, companies: snapshot.companies });
+  const traces = [v.lead.trace, ...v.maybe.map(m => m.trace), ...v.sectors.flatMap(s => s.companies).flatMap(c => [c.trace, ...c.merchants.map(m => m.trace)])];
+  eq(traces.map(t => t.value), [130, 5, 100, 100, 30, 30]);
+  eq(traces.map(t => -engine.rows(t.query, {}).sum), traces.map(t => t.value));
 });
 
 test('upstream: a name that is not certain is a question, outside every sum, in the words of the statement', () => {
   const v = view();
   eq([v.maybe[0].name, v.maybe[0].company, v.maybe[0].why], ['架空銀行 ATM', 'Made-up Stores', 'The name has “架空” in it, but: a bank line, not a purchase.']);
   eq(v.lead.trace.value, 400);
-  ok(!v.lead.trace.query.merchants.includes('atm'));
+  ok(!v.lead.trace.computedAs.includes('架空銀行'), v.lead.trace.computedAs);
 });
 
 test('upstream: a match says why, and a correction says that it is yours and can be undone', () => {
@@ -109,14 +122,14 @@ test('upstream: your own range is for companies you pay every month, and stands 
     basis: { months: ['2026-10', '2026-11'], everyday: 50, bills: [], stopped: [], currentMonth: null },
     backtest: { firstLead: 1, monthsAhead: [{ lead: 1, n, inside }], verdict: { about: 'months', n, inside, holds } },
   });
-  const own = (activeOfLast6, ...record) => ownForecast({ forecast: forecast(...record), activeOfLast6, merchants: [merchant('made up shop', 1, 1, 'SHOP')] }, 'Made-up Stores', String);
+  const own = (activeOfLast6, ...record) => ownForecast({ forecast: forecast(...record), code: '0001', activeOfLast6 }, 'Made-up Stores', String);
   eq([own(6, 7, 6).range, own(5, 7, 6).range, own(6, 10, 3, false).range], [['40', '60'], null, null]);
   ok(own(5, 7, 6).note.startsWith('You paid there in 5 of the last six complete months.'), own(5, 7, 6).note);
   ok(own(6, 7, 1).note.includes('Replayed on 7 earlier months of these payments, the range held 1 time.'), own(6, 7, 1).note);
   ok(own(6, 0, 0).note.includes('No earlier month could be replayed'));
-  eq(own(6, 7, 6).trace.query.merchants, ['made up shop']);
+  eq(own(6, 7, 6).trace.query.company, '0001');
   eq(own(6, 7, 6).trace.label, 'Made-up Stores: forecast for December 2026');
-  eq(ownForecast({ forecast: none, activeOfLast6: 0, merchants: [] }, 'S', String), { text: 'Too irregular to forecast', range: null, note: 'Fewer than four months.', trace: null });
+  eq(ownForecast({ forecast: none, activeOfLast6: 0 }, 'S', String), { text: 'Too irregular to forecast', range: null, note: 'Fewer than four months.', trace: null });
 });
 
 test('upstream: made-up figures, an unreadable file and a ledger without a listed company all say so', () => {

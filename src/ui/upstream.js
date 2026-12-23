@@ -124,11 +124,20 @@ function merchantLines(merchants, fmt) {
   return lines;
 }
 
-function spentTrace(label, value, merchants, fmt) {
+/**
+ * A sum of the card and the rows it is a sum of. The rows are asked for by company and not by merchant
+ * alone: the merchant key "jr" stands for JR East's lines and for JR West's.
+ * @param {string} label
+ * @param {number} value
+ * @param {any[]} merchants
+ * @param {{ company: string, merchants?: string[] } | { asked: string, merchants: string[] }} rows
+ * @param {(amount: number) => string} fmt
+ */
+function spentTrace(label, value, merchants, rows, fmt) {
   return {
     label, value,
-    computedAs: ['sum(-amount) where amount < 0 and the merchant is one of', ...merchantLines(merchants, fmt)].join('\n'),
-    query: { merchants: merchants.map(m => m.merchant), sign: 'out' },
+    computedAs: ['sum(-amount) where amount < 0 and the statement names one of', ...merchantLines(merchants, fmt)].join('\n'),
+    query: { ...rows, sign: 'out' },
   };
 }
 
@@ -136,7 +145,7 @@ function spentTrace(label, value, merchants, fmt) {
  * Your next month at one company: the Forecast card's method on these payments alone.
  * → { text, range, note, trace } or, when they come too irregularly, { text, range: null, note }
  */
-export function ownForecast({ forecast, activeOfLast6, merchants }, name, fmt) {
+export function ownForecast({ code, forecast, activeOfLast6 }, name, fmt) {
   const irregular = note => ({ text: 'Too irregular to forecast', range: null, note, trace: null });
   if (forecast?.status !== 'ok') return irregular(forecast?.reason ?? 'There are too few months with payments here.');
   // The record of this very forecast: with a month in progress, "next month" is two months past the last complete one.
@@ -148,7 +157,7 @@ export function ownForecast({ forecast, activeOfLast6, merchants }, name, fmt) {
   return {
     text: `${monthYear(next.month)}, likely`, range: [fmt(next.lo, 'whole'), fmt(next.hi, 'whole')],
     note: `“Likely” means ${likelyOdds(forecast.level)}. ${n ? `Replayed on ${n} earlier ${plural(n, 'month')} of these payments, the range held ${inside} ${plural(inside, 'time')}.` : 'No earlier month could be replayed yet to test this range.'}`,
-    trace: { ...trace, label: `${name}: ${trace.label.replace(/^F/, 'f')}`, query: { ...trace.query, merchants: merchants.map(m => m.merchant) } },
+    trace: { ...trace, label: `${name}: ${trace.label.replace(/^F/, 'f')}`, query: { ...trace.query, company: code } },
   };
 }
 
@@ -178,7 +187,7 @@ export function upstreamView(upstream, { fmt = String, corrections = {}, compani
   const corrected = Object.entries(corrections).map(([merchant, { code, name }]) => ({ merchant, name, says: code === null ? 'is none of these companies' : `is ${nameOf(code)}` }));
   const maybe = upstream.maybe.map(m => ({
     merchant: m.merchant, code: m.code, name: shown(m), company: m.info.name_en, why: `The name has “${m.alias}” in it, but: ${m.why}.`,
-    spent: fmt(m.spent, 'tick'), trace: spentTrace(shown(m), m.spent, [m], fmt),
+    spent: fmt(m.spent, 'tick'), trace: spentTrace(shown(m), m.spent, [m], { asked: m.code, merchants: [m.merchant] }, fmt),
   }));
   const choices = known.map(c => ({ code: c.code, name: c.name_en, local: c.name_ja })).sort((a, b) => (a.name < b.name ? -1 : 1));
   const about = { corrected, maybe, choices, asOf: snapshot.as_of, synthetic: snapshot.synthetic === true };
@@ -198,16 +207,16 @@ export function upstreamView(upstream, { fmt = String, corrections = {}, compani
     sector.companies.push({
       code: c.code, name: c.info.name_en, local: c.info.name_ja,
       spent: fmt(c.spent, 'tick'), count: `${c.count} ${plural(c.count, 'payment')}`,
-      trace: spentTrace(c.info.name_en, c.spent, c.merchants, fmt),
+      trace: spentTrace(c.info.name_en, c.spent, c.merchants, { company: c.code }, fmt),
       own: ownForecast(c, c.info.name_en, fmt),
       facts: companyFacts(c.info, snapshot, today),
-      merchants: c.merchants.map(m => ({ merchant: m.merchant, name: shown(m), spent: fmt(m.spent, 'tick'), count: m.count, reason: reasonText(m), trace: spentTrace(shown(m), m.spent, [m], fmt) })),
+      merchants: c.merchants.map(m => ({ merchant: m.merchant, name: shown(m), spent: fmt(m.spent, 'tick'), count: m.count, reason: reasonText(m), trace: spentTrace(shown(m), m.spent, [m], { company: c.code, merchants: [m.merchant] }, fmt) })),
     });
   }
   const bySize = [...sectors.values()].sort((a, b) => b.spent - a.spent);
   return {
     ok: true, ...about,
-    lead: { value: fmt(matched, 'tick'), text: `of ${fmt(total, 'tick')} went to ${companies.length} listed ${plural(companies.length, 'company', 'companies')}, ${percentText(part)} of your spending.`, trace: spentTrace('Spending at listed companies', matched, merchants, fmt) },
+    lead: { value: fmt(matched, 'tick'), text: `of ${fmt(total, 'tick')} went to ${companies.length} listed ${plural(companies.length, 'company', 'companies')}, ${percentText(part)} of your spending.`, trace: spentTrace('Spending at listed companies', matched, merchants, { company: '*' }, fmt) },
     rest: `The other ${percentText(1 - part)} went to people, public bodies, companies listed elsewhere or not at all, and names this page does not recognise.`,
     bar: [...bySize.map((s, k) => ({ name: s.name, share: total > 0 ? s.spent / total : 0, step: k })), { name: 'Everything else', share: 1 - part, step: null }],
     sectors: bySize.map((s, k) => ({ ...s, step: k, spent: fmt(s.spent, 'tick') })),
