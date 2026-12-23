@@ -279,7 +279,7 @@ function partsText(month, basis, parts) {
  * @param {import('../engine/types.js').ForecastResult} forecast
  * @param {{ fmt?: (amount: number, style?: string) => string, shortLabel?: (month: string) => string }} [options]
  */
-export function forecastView(forecast, { fmt = String, shortLabel = month => month } = {}) {
+export function forecastView(forecast, { fmt: money = String, shortLabel = month => month } = {}) {
   if (forecast?.status !== 'ok') {
     return { ok: false, reason: forecast?.reason ?? 'There is no forecast for this ledger.' };
   }
@@ -288,7 +288,8 @@ export function forecastView(forecast, { fmt = String, shortLabel = month => mon
   // Cents would claim a precision an estimate does not have; but where a month comes to less than
   // ten, "€0, likely €0 to €1" would say nothing.
   const small = Math.max(...ahead.map(m => m.point)) < 10;
-  const estimate = amount => fmt(amount, small ? 'exact' : 'whole');
+  const fmt = (amount, style) => money(amount, small && style === 'whole' ? 'exact' : style);
+  const estimate = amount => fmt(amount, 'whole');
   /** The parts of one month, as printed. */
   const partsOf = (point, bills, everyday, spent = 0) => (small ? [bills, everyday] : wholeParts(point, bills, spent)).map(estimate);
   const likely = m => `likely ${estimate(m.lo)} to ${estimate(m.hi)}`;
