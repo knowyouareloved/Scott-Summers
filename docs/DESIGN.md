@@ -117,7 +117,9 @@ the four, splitting it was slower in a one-off trial because the columns have to
 and GitHub Pages cannot send the COOP/COEP headers that SharedArrayBuffer needs. The worker
 is a ~25-line shell around `engine.handle`; if it cannot start, the client runs the same
 engine in-process and replays what it has seen (`?engine=sync` forces that path, and the
-browser test runs both).
+browser test runs both). A replay reads the files again, and one may have been deleted or changed
+since, so its rows, checksum and rows read are compared with the last ledger that was answered;
+if they differ the page says so and answers nothing from the smaller ledger.
 
 ## 8. Why monthly footers, and why no "pruning" claim?
 
@@ -941,6 +943,16 @@ Two bugs came out of writing it, both fixed and both among the 13. Trying real e
 hand, before the byte cases existed, showed that a Windows-1252 file was read as broken UTF-8
 (Known limits has what remains). The padded-cell cases then found that a date with a no-break
 space at its end was refused, while the same space round an amount was not.
+
+**Shortcuts against no shortcuts.** The engine skips and reuses work (section 12), and the
+danger of that is an old answer. `tests/patrol-engine.test.js` plays random sessions of imports
+(new, known, overlapping, contradicting, broken and empty files), corrections, the learning
+switch, the currency, resets and restores, and after every step compares everything the engine
+can be asked with a new engine given the same files and settings, and its results with the first
+version's functions. Every test run plays 60 sessions of 24 steps; 3,600 more were played by hand
+and no answer was old. Of 15 bugs planted in the shortcuts it finds 10; the other 5 I read as
+changing no answer. It also runs sessions through the page's client with the worker dying
+at a random moment.
 
 **Types, without a rewrite.** The data shapes are written down once as JSDoc types
 (`src/engine/types.js`, `src/vault/types.js`: file result, ledger, receipt, batch, results,
