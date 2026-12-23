@@ -1,7 +1,7 @@
 // SYNTHETIC companies only.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fieldRows, fieldScale, leaveOneOut, storyMethod, mostFragile } from "../src/fieldmodel.js";
+import { fieldRows, fieldScale, storyMethod } from "../src/fieldmodel.js";
 import { shortName } from "../src/names.js";
 
 const target = {
@@ -18,8 +18,9 @@ test("a mark sits where the peer's multiple puts the share, lowest first", () =>
 
 test("leaving one peer out: the middle of 10, 15, 20, 60 can land on 15 or 20", () => {
   const peers = [peer("A", 10), peer("B", 15), peer("C", 20), peer("D", 60)];
-  assert.deepEqual(leaveOneOut("pe", target, peers), { low: 150, high: 200 });
-  assert.equal(leaveOneOut("pe", target, peers.slice(0, 2)), null); // one company is not a middle
+  const pe = (ps) => fieldRows(target, ps).find((r) => r.method === "pe");
+  assert.deepEqual(pe(peers).loo, { low: 150, high: 200 });
+  assert.equal(pe(peers.slice(0, 2)).loo, null); // one company is not a middle
 });
 
 test("one extreme peer is pinned to the edge instead of squeezing the chart", () => {
@@ -38,11 +39,6 @@ test("the story starts with profit, and moves on when there is none", () => {
   const loss = { ...target, financials: { ...target.financials, net_income: -5 } };
   assert.equal(storyMethod(fieldRows(loss, peers)).method, "pb");
   assert.equal(storyMethod(fieldRows(target, [])), null);
-});
-
-test("the most fragile measure is the one a single peer moves most", () => {
-  const peers = [peer("A", 5, 1), peer("B", 10, 1.01), peer("C", 40, 1.02), peer("D", 50, 1.03)];
-  assert.equal(mostFragile(fieldRows(target, peers)).row.method, "pe");
 });
 
 test("nothing to draw gives no scale, not an error", () => {

@@ -40,7 +40,7 @@ function example(ctx, rows) {
   else lines.push(line(L(`ex_metric_${m}`), ctx.num(code, m === "ev_ebitda" ? "ebitda" : "revenue")));
   lines.push(line(L(`ex_times_${m}`), ["× ", ctx.stat(m, row.stats.median.toFixed(row.stats.median < 1 ? 2 : 1))]));
   if (m === "ev_ebitda" || m === "ev_sales") {
-    const net = (valueOf(target, "total_debt") ?? 0) + (valueOf(target, "non_controlling_interests") ?? 0) - (valueOf(target, "cash") ?? 0);
+    const net = target.market.enterprise_value - target.market.market_cap;
     lines.push(line(L("ex_bridge"), `${net < 0 ? "+" : "−"} ${ctx.yen(Math.abs(net))}`));
     lines.push(line(L("ex_shares"), ["÷ ", ctx.num(code, "shares_now")]));
   }

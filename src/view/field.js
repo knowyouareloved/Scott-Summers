@@ -3,7 +3,9 @@
 // translates like any other text. The marks are hidden from screen readers;
 // the table underneath says the same thing.
 import { isNum } from "../valuation.js";
-import { fieldScale, mostFragile } from "../fieldmodel.js";
+import { fieldScale } from "../fieldmodel.js";
+import { fragilityText } from "../fragility.js";
+import { evSelect, usefulViews } from "./evswitch.js";
 import { h } from "./dom.js";
 
 const at = (scale, v) => `${scale.at(v).toFixed(3)}%`;
@@ -44,6 +46,7 @@ function roster(ctx) {
     }),
     h("label", { class: "adder" }, h("span", null, L("add_peer")),
       h("select", { "data-k": "adder", on: { change: (e) => e.target.value && ctx.actions.toggle(e.target.value) } }, h("option", { value: "" }, L("add_peer_none")), others)),
+    evSelect(ctx),
     changed && h("button", { type: "button", class: "plain", "data-k": "reset", on: { click: () => ctx.actions.resetPeers() } }, L("reset_peers")),
     h("p", { class: "hint" }, L("peers_hint")));
 }
@@ -151,10 +154,17 @@ function legend(ctx) {
     item("k-dot", "lg_dot"), item("k-bar", "lg_bar"), item("k-mid", "lg_mid"), item("k-loo", "lg_loo"), item("k-today", "lg_today"), item("k-neg", "lg_neg"));
 }
 
+// How much rests on the choice of peers, one measure at a time. The answer comes
+// from trying every possible peer set (src/fragility.js), not from a feeling.
+const CARE = { autos: "care_autos", trading: "care_trading" };
 function fragility(ctx, rows) {
-  const { L } = ctx, worst = mostFragile(rows);
-  return h("div", { class: "fragile" }, h("h3", null, L("fr_title")),
-    h("p", null, worst ? L("fr_text", { method: L(worst.row.method), low: ctx.price(worst.row.loo.low), high: ctx.price(worst.row.loo.high), n: worst.row.stats.n }) : L("fr_none")));
+  const { L } = ctx, care = CARE[ctx.state.sector];
+  const usable = rows.filter((r) => r.fragile);
+  return h("div", { class: "fragile" },
+    h("h3", null, L("fr_title")),
+    usable.length > 0 && h("dl", null, usable.map((r) => h("div", null, h("dt", null, L(r.method)), h("dd", null, fragilityText(r.fragile, ctx.lang, ctx.short))))),
+    care && ctx.state.ev !== "industrial" && h("p", { class: "care" }, L(care), " ",
+      usefulViews(ctx).includes("industrial") && h("button", { type: "button", class: "n", "data-k": "care-ev", on: { click: () => ctx.actions.ev("industrial") } }, L("care_do"))));
 }
 
 function asTable(ctx, rows) {

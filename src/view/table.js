@@ -62,11 +62,11 @@ function missing(ctx, code, col) {
   const c = ctx.company(code), { L } = ctx;
   const metric = { ev_sales: "revenue", ev_ebitda: "ebitda", pe: "net_income", pb: "total_equity" }[col.key];
   const loss = metric && (valueOf(c, metric) ?? 1) <= 0;
-  const why = nmFlagReason(c.flags, col.key, ctx.lang) || (loss ? L("nm_loss", { name: ctx.short(code) }) : L("nm_default"));
+  const why = (c.reasons?.[col.key] && L(`why_${c.reasons[col.key]}`)) || nmFlagReason(c.flags, col.key, ctx.lang) || (loss ? L("nm_loss", { name: ctx.short(code) }) : L("nm_default"));
   return h("button", { type: "button", class: "n nm", "data-k": `n-${code}-${col.key}`, "aria-haspopup": "dialog", on: { click: () => ctx.actions.trace({ kind: "missing", code, key: col.key, why }) } }, L("nm"));
 }
 
-const rowsFor = (ctx, codes) => compsRows(codes.filter((c) => c === ctx.code || ctx.state.peers.includes(c)), ctx.state.comps.companies, ctx.code);
+const rowsFor = (ctx, codes) => compsRows(codes.filter((c) => c === ctx.code || ctx.state.peers.includes(c)), Object.fromEntries(codes.map((c) => [c, ctx.company(c)])), ctx.code);
 
 function download(ctx, codes) {
   // the byte-order mark makes Excel read the Japanese names as UTF-8

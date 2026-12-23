@@ -3,6 +3,7 @@
 // closes it, focus stays inside, and comes back to the number afterwards.
 import { METRIC_FOR, isNum, impliedPrice, stats } from "../valuation.js";
 import { trace, valueOf, unitOf } from "../trace.js";
+import { evSteps } from "../evview.js";
 import { h } from "./dom.js";
 
 const cache = new Map();
@@ -15,8 +16,9 @@ async function loadFacts(code) {
 
 export function openTrace(ctx, spec) {
   const dialog = document.getElementById("trace");
+  dialog.dataset.spec = JSON.stringify(spec);
   const show = (facts) => {
-    const { title, value, body } = spec.kind === "company" ? companyTrace(ctx, spec, facts) : spec.kind === "stat" ? statTrace(ctx, spec) : spec.kind === "implied" ? impliedTrace(ctx, spec) : missingTrace(ctx, spec);
+    const { title, value, body } = spec.kind === "company" ? companyTrace(ctx, spec, facts) : spec.kind === "stat" ? statTrace(ctx, spec) : spec.kind === "implied" ? impliedTrace(ctx, spec) : spec.kind === "step" ? stepTrace(ctx, spec, facts) : missingTrace(ctx, spec);
     dialog.replaceChildren(
       h("div", { class: "tr-top" }, h("h2", { id: "trace-h" }, title), h("button", { type: "button", class: "plain", autofocus: true, on: { click: () => dialog.close() } }, ctx.L("t_close"))),
       h("p", { class: "tr-value" }, value), body);
@@ -25,8 +27,7 @@ export function openTrace(ctx, spec) {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   // the raw facts are a separate small file per company, fetched only when asked for
-  if (spec.kind === "company" && ctx.state.comps.schema_version >= 2) loadFacts(spec.code).then((facts) => facts && dialog.open && dialog.dataset.spec === JSON.stringify(spec) && show(facts));
-  dialog.dataset.spec = JSON.stringify(spec);
+  if (["company", "step"].includes(spec.kind) && ctx.state.comps.schema_version >= 2) loadFacts(spec.code).then((facts) => facts && dialog.open && dialog.dataset.spec === JSON.stringify(spec) && show(facts));
 }
 
 const heading = (ctx, key, code) => ctx.L("t_of", { what: ctx.L(`k_${key}`), name: ctx.name(code) });
@@ -43,6 +44,12 @@ const raw = (ctx, v, unit) => {
 function companyTrace(ctx, { code, key }, facts) {
   const c = ctx.company(code), node = trace(c, key, facts);
   return { title: heading(ctx, key, code), value: ctx.format(node.value, node.unit), body: h("div", null, node.parts ? sum(ctx, node) : source(ctx, node), node.parts && filing(ctx, c)) };
+}
+
+/** One line of an adjusted bridge: find it inside the EV it is part of. */
+function stepTrace(ctx, { code, method: key }, facts) {
+  const c = ctx.company(code), node = trace(c, "enterprise_value", facts).parts.find((p) => p.key === key);
+  return { title: heading(ctx, key, code), value: ctx.format(node.value, "yen"), body: h("div", null, h("p", { class: "tr-raw-one" }, raw(ctx, node.value, "yen")), source(ctx, node), filing(ctx, c)) };
 }
 
 /** The formula as a column of figures with the total ruled off underneath. */
@@ -106,7 +113,9 @@ function impliedTrace(ctx, { method }) {
   return { title: `${L("k_implied", { method: L(method) })} (${ctx.name(code)})`, value: ctx.price(price), body: h("div", null,
     h("div", { class: "tr-sum" },
       own("", metric), line("×", L("k_stat", { method: L(method) }), raw(ctx, st.median, "x")),
-      ev && [own("−", "total_debt"), own("−", "non_controlling_interests"), own("+", "cash")],
+      // undo the bridge, whichever EV view is on
+      ev && evSteps(ctx.state.comps.companies[code], ctx.state.ev, ctx.extra(code)).items.filter((i) => i.key !== "market_cap")
+        .map((i) => line(i.sign > 0 ? "−" : "+", `k_${i.key}`, ctx.step(code, i, raw(ctx, i.value, "yen")))),
       own("÷", "shares_now"),
       h("div", { class: "tr-line tr-total" }, h("span", { class: "op" }, "="), h("span", { class: "tr-name" }, L("ex_total")), h("span", { class: "tr-raw" }, raw(ctx, price, "price")))),
     node) };

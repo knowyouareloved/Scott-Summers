@@ -3,6 +3,7 @@
 import { fieldRows } from "./src/fieldmodel.js";
 import { t } from "./src/i18n.js";
 import { parseHash, buildHash } from "./src/url.js";
+import { VIEWS } from "./src/evview.js";
 import { h, remember, slideFrom } from "./src/view/dom.js";
 import { makeContext } from "./src/view/context.js";
 import { opening } from "./src/view/opening.js";
@@ -28,8 +29,8 @@ const store = {
 const homeLang = store.get("tc-lang") || ((navigator.language || "").startsWith("ja") ? "ja" : "en");
 
 const state = {
-  lang: homeLang, code: null, sector: null, peers: [], defaults: [], sort: { ...SORT }, ev: "standard", group: "multiples",
-  universe: null, comps: null, quality: null, index: {}, problem: null,
+  lang: homeLang, code: null, sector: null, peers: [], defaults: [], sort: { ...SORT }, ev: "simple", group: "multiples",
+  universe: null, comps: null, quality: null, extra: null, index: {}, problem: null,
 };
 
 // ---------- loading ----------
@@ -55,11 +56,13 @@ async function boot() {
   readHash(true);
   render();
   addEventListener("hashchange", () => { if (readHash()) { render(); if (scrollY > 400) $("#h1").scrollIntoView(); } });
-  // committed only once the checks have run on this data, so it may not be there
-  if (state.comps.schema_version >= 2) {
-    state.quality = await json("data/quality.json", true);
-    if (state.quality) render();
-  }
+  // Two smaller files that add to the page: what the EV views need, and what the
+  // automatic checks said. Everything above works without them.
+  [state.extra, state.quality] = await Promise.all([
+    json("data/research/bridge.json", true),
+    state.comps.schema_version >= 2 ? json("data/quality.json", true) : null,
+  ]);
+  if (state.extra || state.quality) render();
 }
 
 const known = (code) => !!state.comps?.companies?.[code]?.financials && !!state.index[code];
@@ -77,6 +80,7 @@ function readHash(first = false) {
   open(want.code);
   if (want.peers) state.peers = want.peers.filter((c) => known(c) && c !== want.code);
   if (want.sort && SORT_KEYS.includes(want.sort.key)) state.sort = want.sort;
+  if (VIEWS.includes(want.ev)) state.ev = want.ev;
   if (want.lang) state.lang = want.lang;
   return true;
 }
@@ -88,7 +92,7 @@ function open(code) {
   state.peers = [...state.defaults];
 }
 
-const currentHash = () => buildHash({ code: state.code, peers: state.peers, sort: state.sort, lang: state.lang }, { peers: state.defaults, sort: SORT, lang: homeLang });
+const currentHash = () => buildHash({ code: state.code, peers: state.peers, sort: state.sort, ev: state.ev, lang: state.lang }, { peers: state.defaults, sort: SORT, ev: "simple", lang: homeLang });
 
 // ---------- what a click can do ----------
 const resizers = new Set();
@@ -99,6 +103,7 @@ const actions = {
     commit();
   },
   resetPeers() { state.peers = [...state.defaults]; commit(); $('[data-k="adder"]')?.focus(); },
+  ev(id) { state.ev = id; commit(); },
   sort(key) { state.sort = { key, dir: state.sort.key === key ? -state.sort.dir : -1 }; commit(false); },
   group(id) { state.group = id; commit(false); },
   trace(spec) { openTrace(ctx, spec); },

@@ -4,6 +4,7 @@ import { t, formatDate } from "../i18n.js";
 import { isNum, formatYenBig, formatPrice } from "../valuation.js";
 import { longName, shortName } from "../names.js";
 import { valueOf, unitOf } from "../trace.js";
+import { inView } from "../evview.js";
 import { h } from "./dom.js";
 
 /** 9.38 -> "9.4x" / "9.4倍"; under 1 a second decimal matters (0.19x). */
@@ -16,13 +17,19 @@ export const formatShare = (v, digits = 1) => (isNum(v) ? `${v < 0 ? "−" : ""}
 
 export function makeContext(state, actions) {
   const lang = state.lang;
-  const company = (code) => state.comps?.companies?.[code] || null;
+  const seen = new Map();
+  const extra = (code) => state.extra?.companies?.[code] || null;
+  // every company as the chosen EV view sees it, so no section can mix two views
+  const company = (code) => {
+    if (!seen.has(code)) seen.set(code, inView(state.comps?.companies?.[code] || null, state.ev, extra(code)));
+    return seen.get(code);
+  };
   const entry = (code) => ({ ...(state.index[code] || {}), ...(company(code)?.name_en ? { name_en: company(code).name_en, name_ja: company(code).name_ja } : {}) });
   const everyName = Object.keys(state.index).map((c) => longName(entry(c), c, lang));
   const L = (key, vars) => t(lang, key, vars);
 
   const ctx = {
-    lang, L, state, actions, company,
+    lang, L, state, actions, company, extra,
     target: company(state.code), code: state.code,
     peerCodes: state.peers, peers: state.peers.map(company).filter(Boolean),
     name: (code) => longName(entry(code), code, lang),
@@ -52,6 +59,12 @@ export function makeContext(state, actions) {
         type: "button", class: "n", "data-k": `n-${code}-${key}`, "aria-haspopup": "dialog",
         on: { click: () => actions.trace({ kind: "company", code, key }) },
       }, shown);
+    },
+    /** One line of the bridge. The parts only some views have carry their own source. */
+    step(code, item, text) {
+      const c = company(code);
+      if (item.key === "market_cap" || item.key === "enterprise_value" || !c.recipes) return ctx.num(code, item.key, text);
+      return traceButton(actions, { kind: "step", code, method: item.key }, text);
     },
     /** The same for a statistic over the peers, or a price implied by one. */
     stat(method, text) { return traceButton(actions, { kind: "stat", method }, text); },

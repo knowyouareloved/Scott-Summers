@@ -74,6 +74,18 @@ export function formulaOf(company, key) {
  */
 export function trace(company, key, facts = null, depth = 0) {
   const node = { key, value: valueOf(company, key), unit: unitOf(key) };
+  // a company shown in another EV view (src/evview.js) brings the parts with it
+  const recipe = company?.recipes?.[key];
+  if (recipe) {
+    node.formula = recipe.map((r, i) => [i === 0 && r.op !== "−" ? "" : r.op, r.key]);
+    node.parts = recipe.map((r) => {
+      if (r.key === "market_cap") return trace(company, "market_cap", facts, depth + 1);
+      const own = r.as || (isNum(company.original.financials[r.key]) && !r.read ? r.key : null);
+      if (own) return { ...trace(company.original, own, facts, depth + 1), key: r.key };
+      return { key: r.key, value: r.value, unit: "yen", source: fromFiling(company.original, r.read ? [["", r.read]] : splitProvenance(company.original.provenance?.[r.key]), factsOf(facts, r.key)) };
+    });
+    return node;
+  }
   const formula = depth < 6 ? formulaOf(company, key) : null;
   if (formula) {
     node.formula = formula;
@@ -84,14 +96,18 @@ export function trace(company, key, facts = null, depth = 0) {
     node.source = { kind: "price", provider: company?.market?.provider || null, date: company?.market?.price_date || null };
     return node;
   }
-  node.source = {
+  node.source = fromFiling(company, splitProvenance(company?.provenance?.[key]), factsOf(facts, key));
+  return node;
+}
+
+function fromFiling(company, parts, facts) {
+  return {
     kind: "filing",
     doc_id: company?.doc_id || null, filing_date: company?.filing_date || null,
     fiscal_year_end: company?.fiscal_year_end || null, accounting: company?.accounting || null,
-    elements: splitProvenance(company?.provenance?.[key]).map(([op, element]) => ({ op, element: company?.provenance?.[element] || element, name: element })),
-    facts: factsOf(facts, key),
+    elements: parts.map(([op, element]) => ({ op, element: company?.provenance?.[element] || element })),
+    facts,
   };
-  return node;
 }
 
 /** The raw facts recorded for a number: always a list, possibly empty. */

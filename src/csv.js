@@ -14,17 +14,21 @@ export function toDelimited(rows, sep = ",") {
   return rows.map((r) => r.map((v) => csvField(v, sep)).join(sep)).join("\r\n");
 }
 
-/** Raw numbers (yen, not billions), one company a line, with the filing each line came from. */
+/**
+ * Raw numbers (yen, not billions), one company a line, with the filing each line
+ * came from. EV and its multiples follow the view on screen, named in `ev_view`;
+ * the figures from the report are always the reported ones.
+ */
 export function compsRows(codes, companies, target) {
   const F = ["revenue", "operating_income", "d_and_a", "ebitda", "net_income", "total_equity", "cash", "total_debt", "non_controlling_interests", "shares_outstanding"];
   const M = ["price", "price_date", "market_cap", "enterprise_value"];
   const X = ["ev_sales", "ev_ebitda", "pe", "pb"];
-  const head = ["code", "name_en", "name_ja", "role", "accounting", "fiscal_year_end", "filing_date", "doc_id", ...M, ...F, ...X];
+  const head = ["code", "name_en", "name_ja", "role", "accounting", "fiscal_year_end", "filing_date", "doc_id", "ev_view", ...M, ...F, ...X];
   return [head, ...codes.filter((c) => companies[c]).map((code) => {
-    const c = companies[code];
+    const c = companies[code], reported = (c.original || c).financials;
     return [
-      code, c.name_en, c.name_ja, code === target ? "selected" : "peer", c.accounting, c.fiscal_year_end, c.filing_date, c.doc_id,
-      ...M.map((k) => c.market?.[k]), ...F.map((k) => c.financials?.[k]), ...X.map((k) => c.multiples?.[k]),
+      code, c.name_en, c.name_ja, code === target ? "selected" : "peer", c.accounting, c.fiscal_year_end, c.filing_date, c.doc_id, c.view || "simple",
+      ...M.map((k) => c.market?.[k]), ...F.map((k) => reported?.[k]), ...X.map((k) => c.multiples?.[k]),
     ];
   })];
 }
