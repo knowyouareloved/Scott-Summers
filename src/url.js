@@ -9,7 +9,7 @@ import { parseCode } from "./codes.js";
 
 const WORD = /^[a-z0-9_]{1,40}$/;
 
-/** "#7203&peers=7267,7269" -> {code, peers, ev, sort, lang}; anything unusable is left out. */
+/** "#7203&peers=7267,7269" -> {code, peers, ev, sort, assume, lang}; anything unusable is left out. */
 export function parseHash(hash) {
   let raw;
   try { raw = decodeURIComponent(String(hash ?? "").replace(/^#/, "")); } catch { return {}; }
@@ -26,6 +26,10 @@ export function parseHash(hash) {
     if (key === "sort" && WORD.test(value.replace(/^-/, ""))) {
       out.sort = { key: value.replace(/^-/, ""), dir: value.startsWith("-") ? -1 : 1 };
     }
+    if (key === "assume") {
+      const n = value.split(",").map(Number); // whole percentages: required return, growth, share of the gap kept
+      if (n.length === 3 && n.every(Number.isFinite)) out.assume = { r: n[0] / 100, g: n[1] / 100, phi: n[2] / 100 };
+    }
     if (key === "lang" && (value === "en" || value === "ja")) out.lang = value;
   }
   return out;
@@ -41,6 +45,7 @@ export function buildHash(view, defaults = {}) {
   if (view.sort && !(view.sort.key === defaults.sort?.key && view.sort.dir === defaults.sort?.dir)) {
     parts.push(`sort=${view.sort.dir < 0 ? "-" : ""}${view.sort.key}`);
   }
+  if (view.assume) parts.push(`assume=${["r", "g", "phi"].map((k) => +(view.assume[k] * 100).toFixed(2)).join(",")}`);
   if (view.lang && view.lang !== defaults.lang) parts.push(`lang=${view.lang}`);
   return `#${parts.join("&")}`;
 }

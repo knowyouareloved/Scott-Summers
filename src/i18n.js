@@ -84,6 +84,16 @@ export const STRINGS = {
     ev_miss: "Typical miss", ev_near: "Within 25% of the real price", ev_times: "{x} times too high or too low", ev_count: "{a} of {n}",
     ev_note: "“Typical” is the middle company: half are closer than this, half are further off. A company whose debt swallows the whole result counts as a miss.",
 
+    // what the price assumes
+    ou_title: "What the price takes for granted",
+    ou_sub: "A share price rests on profit that hasn't been made yet. Instead of guessing that profit, start from the price and ask what has to be true for it to add up. Move the sliders: the answer depends on them more than on anything else.",
+    ou_r: "Return shareholders require, a year", ou_g: "Growth of net assets, a year", ou_phi: "Share of the gap still left a year later",
+    ou_reset: "Back to the starting assumptions", ou_now: "last year {v}", ou_long: "long run {v}", ou_peer: "middle peer {v}", ou_range: "{lo} to {hi} under other assumptions",
+    ou_x: "years from now", ou_chart: "Return on equity, from last year to the level the price needs",
+    fc_title: "A forecast, with its uncertainty", fc_measure: "Forecast of", fc_year: "Fiscal year",
+    fc_bands: "The dark band holds half of the outcomes the model expects, the light band 80%. Only the first year ahead has been tested, so the later ones are drawn fainter.",
+    fc_none: "Still to come: forecasts of sales, margins and ROE, with their uncertainty. They need five years of figures per company, which the next data refresh brings, and they will be shown next to a test of how they would have done in the past.",
+
     // table
     tb_title: "The comps table",
     tb_sub: "{name} is on top and never counts in the statistics. Untick a peer to leave it out.",
@@ -118,7 +128,7 @@ export const STRINGS = {
     lim_title: "What it can't tell you",
     limits: [
       "It says where a company trades against others. It doesn't say what the company is worth, or what its price will do.",
-      "Last year's figures only. The market prices the years ahead, and this page has no forecasts.",
+      "The multiples use last year's figures only, while the market prices the years ahead.",
       "Fiscal years end in different months, and companies report under different standards.",
       "Banks and insurers are left out on purpose. Their debt is what they work with, so EV doesn't describe them.",
       "The peer groups were picked by hand. A different group gives a different answer, which is why you can change it.",
@@ -226,6 +236,16 @@ export const STRINGS = {
     ev_miss: "典型的なずれ", ev_near: "実際の株価の±25%以内", ev_times: "実際の{x}倍、または{x}分の1", ev_count: "{n}社中{a}社",
     ev_note: "「典型的」は真ん中の会社のことで、半分はこれより近く、半分はこれより外れています。負債が大きく株式の値段が残らない会社も、外れとして数えています。",
 
+    // what the price assumes
+    ou_title: "この株価は何を前提にしているか",
+    ou_sub: "株価は、まだ出ていない利益を織り込んでいます。その利益を当てようとする代わりに、株価から出発して、何が成り立てばつじつまが合うかを逆算します。つまみを動かしてみてください。答えは何よりもこの前提に左右されます。",
+    ou_r: "株主が求める年間の収益率", ou_g: "純資産の年間成長率", ou_phi: "長期水準との差が1年後に残る割合",
+    ou_reset: "最初の前提に戻す", ou_now: "直近 {v}", ou_long: "長期 {v}", ou_peer: "比較会社の真ん中 {v}", ou_range: "前提を変えると{lo}〜{hi}",
+    ou_x: "年後", ou_chart: "直近の期から、株価に見合う水準までのROE",
+    fc_title: "幅つきの予測", fc_measure: "予測する項目", fc_year: "年度",
+    fc_bands: "濃い帯にはモデルが想定する結果の半分が、薄い帯には80%が入ります。検証できているのは1年先だけなので、その先は薄く描いています。",
+    fc_none: "今後の予定：売上高、利益率、ROEの幅つきの予測。会社ごとに5年分の数字が必要で、次回のデータ更新で入ります。過去にどれだけ当たったかの検証と一緒に掲載します。",
+
     tb_title: "比較表",
     tb_sub: "一番上が{name}で、統計には入りません。チェックを外した比較会社は統計から除かれます。",
     grp: "表示する列", grp_multiples: "倍率", grp_size: "規模", grp_profit: "利益", grp_filing: "報告書",
@@ -257,7 +277,7 @@ export const STRINGS = {
     lim_title: "この表ではわからないこと",
     limits: [
       "他社と比べてどの水準で取引されているかを示すもので、会社の本当の価値や今後の株価を示すものではありません。",
-      "直近の決算期の実績だけを使います。市場は将来を見て値段を付けますが、このページに予想値はありません。",
+      "倍率には直近の決算期の実績だけを使います。一方、市場は将来を見て値段を付けます。",
       "決算期末の月も会計基準も会社によって異なります。",
       "銀行と保険会社は意図して外しています。負債そのものが事業の材料なので、EVでは表せません。",
       "比較会社は手作業で選んでいます。相手を変えれば答えも変わるので、自由に入れ替えられるようにしました。",

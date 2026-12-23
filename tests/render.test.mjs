@@ -24,8 +24,8 @@ const { makeContext } = await import("../src/view/context.js");
 const { fieldRows } = await import("../src/fieldmodel.js");
 const { hasNumbers } = await import("../src/trace.js");
 const { VIEWS } = await import("../src/evview.js");
-const views = await Promise.all(["opening", "field", "bridge", "scatter", "table", "evidence", "trust", "method"].map((f) => import(`../src/view/${f}.js`)));
-const [{ opening }, { field }, { bridge }, { scatter }, { table }, { evidence }, { trust }, { method, footer }] = views;
+const views = await Promise.all(["opening", "field", "bridge", "scatter", "table", "outlook", "evidence", "trust", "method"].map((f) => import(`../src/view/${f}.js`)));
+const [{ opening }, { field }, { bridge }, { scatter }, { table }, { outlook }, { evidence }, { trust }, { method, footer }] = views;
 
 const json = (f) => { try { return JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8")); } catch { return null; } };
 const universe = json("universe.json"), full = json("comps.json");
@@ -41,7 +41,7 @@ function contextFor(comps, code, over = {}) {
 function draw(comps, code, over) {
   const ctx = contextFor(comps, code, over);
   const rows = fieldRows(ctx.target, ctx.peers);
-  return [opening(ctx, rows), field(ctx, rows), bridge(ctx), scatter(ctx), table(ctx), evidence(ctx), trust(ctx), method(ctx), ...footer(ctx)].filter(Boolean);
+  return [opening(ctx, rows), field(ctx, rows), bridge(ctx), scatter(ctx), table(ctx), outlook(ctx), evidence(ctx), trust(ctx), method(ctx), ...footer(ctx)].filter(Boolean);
 }
 
 function check(parts, what) {
@@ -67,6 +67,17 @@ test("every number's source panel opens", async () => {
     const specs = [...keys.map((key) => ({ kind: "company", code, key })), ...["pe", "ev_ebitda"].flatMap((method) => [{ kind: "stat", method }, { kind: "implied", method }]),
       { kind: "missing", code, key: "pe", why: "because" }, ...(ctx.target.recipes?.enterprise_value || []).filter((r) => r.key !== "market_cap").map((r) => ({ kind: "step", code, method: r.key }))];
     for (const spec of specs) { openTrace(ctx, spec); check([dialog], `${JSON.stringify(spec)} ${lang} ${ev}`); }
+  }
+});
+
+test("a forecast file, when there is one, draws with its test result beside it", () => {
+  const year = (y, v, w = 0) => ({ year: `${y}-03-31`, ...(w ? { p5: v - 2 * w, p10: v - 1.5 * w, p25: v - w, p50: v, p75: v + w, p90: v + 1.5 * w, p95: v + 2 * w } : { value: v }) });
+  const roe = { history: [2022, 2023, 2024, 2025, 2026].map((y) => year(y, 0.1)), fan: [2027, 2028, 2029].map((y, i) => year(y, 0.09, 0.02 * (i + 1))) };
+  const SYNTHETIC = { schema: 1, companies: { 7203: { roe } }, variables: { roe: { evaluation: { companies: 24, forecasts: 48, forecast_years: 2, methods: { fade: { skill: 0.1, verdict: "better", coverage: { 80: 0.79 } } } } } } };
+  for (const lang of ["en", "ja"]) {
+    const parts = draw(full, "7203", { lang, forecast: SYNTHETIC, measure: "roe" });
+    check(parts, `forecast ${lang}`);
+    assert.match(parts.map((p) => p.textContent).join(" "), /79%/);
   }
 });
 

@@ -207,6 +207,20 @@ main > section:not(.pitch):not(.open) { padding-top: 76px; }
 .s-this { background: var(--today); box-shadow: 0 0 0 2px #12251e; } .s-peer { background: var(--green); } .s-other { border: 2px solid var(--muted); }
 .split-text .legend { flex-direction: column; margin-top: 18px; }
 
+/* what the price takes for granted */
+.sliders { display: grid; gap: 14px; margin-top: 22px; }
+.slider span { display: flex; justify-content: space-between; gap: 16px; } .slider output { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slider input { display: block; width: 100%; height: 32px; margin: 0; accent-color: var(--green); cursor: pointer; }
+.fade { min-height: 300px; } .fade svg { display: block; max-width: 100%; }
+.fade text { font: 14px var(--font); fill: var(--muted); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; } .fade .strong { fill: var(--ink); font-weight: 650; font-size: 16px; }
+.fade .g { stroke: var(--rule); } .fade .axis { stroke: var(--muted); } .fade .path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.fade .path.dots { stroke-dasharray: 1 6; }
+.fade .peer-line { stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 6 4; } .fade .span { stroke: var(--green); stroke-width: 9; opacity: .4; }
+.fade .start { fill: var(--today); stroke: #12251e; stroke-width: 2.5; } .fade .end { fill: var(--ink); }
+.fade .band80 { fill: var(--green); opacity: .22; } .fade .band50 { fill: var(--green); opacity: .38; }
+.fade .untested .band80 { opacity: .1; } .fade .untested .band50 { opacity: .18; }
+.says { margin-top: 16px; } .forecast { margin-top: 34px; } .forecast p { margin-top: 10px; }
+
 /* tables */
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 6px 40px; margin-bottom: 14px; }
 .tools { display: flex; gap: 22px; }

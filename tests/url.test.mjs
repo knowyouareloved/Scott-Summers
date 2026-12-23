@@ -18,6 +18,14 @@ test("a full view survives a round trip", () => {
   assert.deepEqual(parseHash(hash.replace(/,/g, "%2C")), view); // chat apps escape commas
 });
 
+test("the assumptions behind the reverse reading can be shared", () => {
+  const hash = buildHash({ code: "7203", assume: { r: 0.075, g: -0.01, phi: 0.6 } });
+  assert.equal(hash, "#7203&assume=7.5,-1,60");
+  assert.deepEqual(parseHash(hash).assume, { r: 0.075, g: -0.01, phi: 0.6 });
+  assert.equal(parseHash("#7203&assume=8,1").assume, undefined);
+  assert.equal(parseHash("#7203&assume=8,x,1").assume, undefined);
+});
+
 test("the default view is just the code, whatever order the peers are in", () => {
   assert.equal(buildHash({ code: "7203", ...DEFAULTS, peers: ["7269", "7267"] }, DEFAULTS), "#7203");
 });

@@ -93,7 +93,7 @@ only place that creates elements, and data goes in as text.
 - Pure modules, tested without a browser: `src/fieldmodel.js` (what the football field
   draws), `src/trace.js` (where a number comes from), `src/evview.js` (one EV view for the
   company and all its peers at once), `src/url.js`, `src/csv.js`, `src/names.js`.
-- The address holds the view: `#7203&peers=7267,7269&ev=industrial&sort=-pb&lang=ja`. Only
+- The address holds the view: `#7203&peers=7267,7269&ev=industrial&sort=-pb&assume=8,1,60&lang=ja`. Only
   what differs from the default is written, and a plain `#7203` always works.
 - Football field: per method, one mark per peer at the price its multiple gives, a bar from
   the 25th to the 75th percentile, a tick at the median, a bracket for where the median goes
@@ -103,6 +103,9 @@ only place that creates elements, and data goes in as text.
 - Colours have fixed meanings: yellow is the chosen company, a red double rule is a total.
 - Every field of contract v2 is optional. `tests/render.test.mjs` draws every company in
   both languages and all EV views, and also a `comps.json` without any of the new fields.
+- "What the price takes for granted" (`src/view/outlook.js`) reads P/B backwards with
+  `src/forecast.js`. When `data/forecast.json` exists, a fan chart appears under it with its
+  backtest beside it. A forecast is never turned into a price.
 - `data/static.html` is the page without JavaScript. Run `node tools/static.mjs` after every
   rebuild of `data/comps.json`; a test fails when it is out of date.
 - `share.png` is the link preview, drawn by `tools/share.html` with the site's own chart.

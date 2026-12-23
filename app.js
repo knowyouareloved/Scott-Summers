@@ -12,6 +12,8 @@ import { field, placeLabels } from "./src/view/field.js";
 import { bridge } from "./src/view/bridge.js";
 import { scatter } from "./src/view/scatter.js";
 import { table, SORT_KEYS } from "./src/view/table.js";
+import { outlook } from "./src/view/outlook.js";
+import { LIMITS } from "./src/forecast.js";
 import { evidence } from "./src/view/evidence.js";
 import { trust } from "./src/view/trust.js";
 import { method, footer } from "./src/view/method.js";
@@ -32,7 +34,7 @@ const homeLang = store.get("tc-lang") || ((navigator.language || "").startsWith(
 
 const state = {
   lang: homeLang, code: null, sector: null, peers: [], defaults: [], sort: { ...SORT }, ev: "simple", group: "multiples",
-  universe: null, comps: null, quality: null, likeness: null, extra: null, index: {}, problem: null,
+  universe: null, comps: null, quality: null, likeness: null, forecast: null, assume: null, measure: "roe", extra: null, index: {}, problem: null,
 };
 
 // ---------- loading ----------
@@ -59,9 +61,10 @@ async function boot() {
   render();
   addEventListener("hashchange", () => { if (readHash()) { render(); if (scrollY > 400) $("#h1").scrollIntoView(); } });
   // Smaller files that add to the page: what the EV views need, what the automatic
-  // checks said, how alike the peers are. Everything above works without them.
-  const more = state.comps.schema_version >= 2 ? ["research/bridge", "quality", "peers"] : [];
-  [state.extra, state.quality, state.likeness] = await Promise.all(more.map((f) => json(`data/${f}.json`, true)));
+  // checks said, how alike the peers are, and the forecasts once there is enough
+  // history to test them (until then that file doesn't exist). All optional.
+  const more = state.comps.schema_version >= 2 ? ["research/bridge", "quality", "peers", "forecast"] : [];
+  [state.extra, state.quality, state.likeness, state.forecast] = await Promise.all(more.map((f) => json(`data/${f}.json`, true)));
   if (state.extra || state.quality || state.likeness) render();
 }
 
@@ -81,6 +84,7 @@ function readHash(first = false) {
   if (want.peers) state.peers = want.peers.filter((c) => known(c) && c !== want.code);
   if (want.sort && SORT_KEYS.includes(want.sort.key)) state.sort = want.sort;
   if (VIEWS.includes(want.ev)) state.ev = want.ev;
+  if (want.assume) state.assume = Object.fromEntries(Object.entries(LIMITS).map(([k, l]) => [k, Math.min(l.max, Math.max(l.min, want.assume[k]))]));
   if (want.lang) state.lang = want.lang;
   return true;
 }
@@ -92,7 +96,7 @@ function open(code) {
   state.peers = [...state.defaults];
 }
 
-const currentHash = () => buildHash({ code: state.code, peers: state.peers, sort: state.sort, ev: state.ev, lang: state.lang }, { peers: state.defaults, sort: SORT, ev: "simple", lang: homeLang });
+const currentHash = () => buildHash({ code: state.code, peers: state.peers, sort: state.sort, ev: state.ev, assume: state.assume, lang: state.lang }, { peers: state.defaults, sort: SORT, ev: "simple", lang: homeLang });
 
 // ---------- what a click can do ----------
 const resizers = new Set();
@@ -104,6 +108,9 @@ const actions = {
   },
   resetPeers() { state.peers = [...state.defaults]; commit(); $('[data-k="adder"]')?.focus(); },
   ev(id) { state.ev = id; commit(); },
+  // the sliders redraw their own section, so only the address changes here
+  assume(values) { state.assume = values; history.replaceState(null, "", currentHash()); },
+  measure(id) { state.measure = id; commit(false); },
   sort(key) { state.sort = { key, dir: state.sort.key === key ? -state.sort.dir : -1 }; commit(false); },
   group(id) { state.group = id; commit(false); },
   trace(spec) { openTrace(ctx, spec); },
@@ -136,7 +143,7 @@ function render() {
   resizers.clear();
   ctx = makeContext(state, actions);
   const rows = fieldRows(ctx.target, ctx.peers);
-  app.replaceChildren(opening(ctx, rows), field(ctx, rows), bridge(ctx), scatter(ctx), table(ctx), evidence(ctx), trust(ctx), method(ctx));
+  app.replaceChildren(opening(ctx, rows), field(ctx, rows), bridge(ctx), scatter(ctx), outlook(ctx), table(ctx), evidence(ctx), trust(ctx), method(ctx));
   opened.forEach((isOpen, k) => { const d = app.querySelector(`details[data-k="${CSS.escape(k)}"]`); if (d) d.open = isOpen; });
   // the same number can be on the page twice, once inside a closed table
   if (focus) [...app.querySelectorAll(`[data-k="${CSS.escape(focus)}"]`)].find((el) => el.checkVisibility?.() ?? true)?.focus({ preventScroll: true });
