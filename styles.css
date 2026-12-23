@@ -186,7 +186,7 @@ h1 em { font-style: normal; color: var(--accent); }
 .table .nowrap { white-space: nowrap; }
 @media (min-width: 721px) { #recurring tr > :nth-child(6) { padding-left: 28px; } }   /* a date beside a right-aligned figure */
 .table .pos { color: var(--good); }
-.table select { padding: 3px 24px 3px 6px; font-size: 13px; }
+.table select { padding: 3px 24px 3px 6px; font-size: 13px; width: 9.4em; }   /* one width, also when "Automatic (undo)" is in the list */
 .table .desc { max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .pill i { width: 8px; height: 8px; border-radius: 50%; }
@@ -214,7 +214,7 @@ h1 em { font-style: normal; color: var(--accent); }
   .filters { width: 100%; }
   .filters input { flex: 1 1 0; min-width: 0; }
   .filters select { flex: none; }
-  .topbar-actions .btn { padding: 6px 10px; font-size: 14px; }
+  .topbar-actions .btn { font-size: 14px; }
   .barlist li { grid-template-columns: 124px 1fr auto; }
   .table .desc { max-width: 160px; }
   /* Transactions stack: description and amount on one line, date and category under them,
@@ -283,26 +283,22 @@ html.dropping .dropzone { border-color: var(--accent); background: color-mix(in 
 .table tr.trace-mark:hover td { background: var(--surface-2); }
 .table tr.trace-mark:focus-visible { outline-offset: -2px; }
 
-@media (max-width: 720px) {
-  /* Four controls must still fit the row three used to fill: the topbar may not grow. */
-  .topbar-actions { gap: 6px; }
-  .topbar-actions .btn { padding: 6px 9px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
-/* Narrow screen with the dashboard open: the name gives way so brand mark and four controls share one row. */
+/* Narrow screen with the dashboard open: the name gives way so that the brand mark and four
+   controls share one row, also on a touch screen, where the select's text is 16px. */
 @media (max-width: 720px) {
   .topbar:has(.topbar-actions:not([hidden])) { flex-wrap: nowrap; gap: 8px; }
   .topbar:has(.topbar-actions:not([hidden])) .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .topbar-actions { flex-wrap: nowrap; min-width: 0; }
-  .topbar-actions .btn { white-space: nowrap; padding: 6px 8px; }
+  .topbar-actions { flex-wrap: nowrap; min-width: 0; gap: 5px; }
+  .topbar-actions .btn { white-space: nowrap; padding: 6px 7px; }
+  .topbar-actions select { padding: 6px 20px 6px 8px; background-position: right 10px center, right 5px center; }
 }
-/* 380px and under (a 360px phone, a 320px one): the three buttons say "Add", "Export", "New"
+/* 388px and under (a 384, 375 or 360px phone): the three buttons say "Add", "Export", "New"
    (their data-short), or the row would be wider than the screen. */
-@media (max-width: 380px) {
+@media (max-width: 388px) {
   .topbar-actions .btn[data-short] .btn-text { display: none; }
   .topbar-actions .btn[data-short]::after { content: attr(data-short); }
 }

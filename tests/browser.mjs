@@ -1365,7 +1365,7 @@ async function checkLearning(cdp, origin, mode) {
     const corrected = await page.evaluate(state), focus = await page.evaluate(`document.activeElement?.closest('tr')?.querySelector('.desc')?.textContent ?? document.activeElement?.tagName`);
     check(`${label}: a guess is corrected in one action, and the two corrections that now disagree teach nothing to the third branch ("${corrected.status}")`,
       corrected.rows.find(([d]) => d === 'SQ *CONSUM MADRID')[1] === 'Dining' && corrected.rows.find(([d]) => d === 'CONSUM 7702 LEON')[1] === 'Other'
-        && focus === 'SQ *CONSUM MADRID' && /No name is close enough to your 2 corrections yet/.test(corrected.status), JSON.stringify({ corrected, focus }));
+        && focus === 'SQ *CONSUM MADRID' && /^No other merchant follows your 2 corrections yet\.$/.test(corrected.status), JSON.stringify({ corrected, focus }));
     await page.evaluate(choose('SQ *CONSUM MADRID', ''));
     await page.waitFor(marks(2), `${label}: the learned rows again`);
 

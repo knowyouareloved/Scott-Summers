@@ -39,7 +39,7 @@ const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
 const isSnapshotName = name => String(name ?? '').toLowerCase().endsWith(SNAPSHOT_SUFFIX);
 /** 2026-12-21, by the reader's own calendar (toISOString would give the UTC day). */
 const localDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const clock = time => time.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+const clock = time => time.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
 function button(label, className, onClick) {
   const b = h('button', className, ...[label].flat());

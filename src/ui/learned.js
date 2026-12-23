@@ -12,7 +12,7 @@ export function learningText({ on, corrections, merchants, rows }, fmtCount = n 
   if (!on) return 'Off: a correction changes that merchant only.';
   if (!corrections) return 'Nothing to learn from yet: when you correct a category, merchants with similar names follow.';
   const yours = corrections === 1 ? 'your correction' : `your ${fmtCount(corrections)} corrections`;
-  if (!merchants) return `No other name is close enough to ${yours} yet.`;
+  if (!merchants) return `No other merchant follows ${yours} yet.`;
   return `${fmtCount(merchants)} ${plural(merchants, 'merchant')} (${fmtCount(rows)} ${plural(rows, 'row')}) ${plural(merchants, 'follows', 'follow')} ${yours}, marked “learned”.`;
 }
 
