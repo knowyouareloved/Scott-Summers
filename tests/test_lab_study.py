@@ -118,3 +118,14 @@ def test_rounding_and_protocol_hashes(tmp_path):
 def test_publishing_synthetic_forecasts_is_refused(tmp_path):
     with pytest.raises(SystemExit, match="synthetic"):
         study.main(["--smoke", "--publish", "--out", str(tmp_path)])
+
+
+def test_only_the_two_registered_tests_may_say_better(results):
+    said = set()
+    for target, by_h in results["targets"].items():
+        for h, cell in by_h.items():
+            for name, verdict in cell["verdicts"].items():
+                if not (name == "pool" and h == "1" and target in ("G", "M")):
+                    said.add(verdict)
+    assert said <= {"ahead, uncorrected", "behind, uncorrected", "no clear difference", "too few years to judge"}
+    assert report.EXPLORATORY == {"better": "ahead, uncorrected", "worse": "behind, uncorrected"}

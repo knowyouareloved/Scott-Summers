@@ -1,6 +1,6 @@
 # Lab results (SYNTHETIC PANEL: made-up companies, not a finding)
 
-panel `c0679afbd946` · protocol `a44cd1b5a44b` · review `64dddc6e327b` · constants `317387aa381a` · fade not run
+panel `c0679afbd946` · protocol `a44cd1b5a44b` · review `169c257f0418` · constants `317387aa381a` · fade not run
 
 ## The two confirmatory tests (pool against all four simple rules, one year ahead)
 

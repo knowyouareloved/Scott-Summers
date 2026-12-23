@@ -19,6 +19,7 @@ from . import config, scores
 from .backtest import QCOLS, TARGETS
 
 CANDIDATES = ("pool", "qreg", "fade")
+EXPLORATORY = {"better": "ahead, uncorrected", "worse": "behind, uncorrected"}       # never "better": section 6
 LAYERED = (*config.BASELINES, *CANDIDATES, "simple")
 
 
@@ -133,8 +134,10 @@ def build(table: pd.DataFrame) -> dict[str, Any]:
                 if name == config.PRIMARY and step == "1" and target in confirmatory:
                     cell["verdicts"][name] = confirmatory[target]["verdict"]
                 elif all(against[b]["year_p"] is not None for b in config.BASELINES):
-                    cell["verdicts"][name] = _verdict(against, all(against[b]["year_p"] <= 1 - config.CONFIDENCE and against[b]["mean"] > 0
-                                                                    for b in config.BASELINES))
+                    # The same arithmetic, in other words: only the two registered tests may say "better" or "worse".
+                    said = _verdict(against, all(against[b]["year_p"] <= 1 - config.CONFIDENCE and against[b]["mean"] > 0
+                                                 for b in config.BASELINES))
+                    cell["verdicts"][name] = EXPLORATORY.get(said, said)
                 else:
                     cell["verdicts"][name] = "too few years to judge"
 
