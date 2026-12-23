@@ -158,6 +158,78 @@ scenario('a shown passphrase and the disk', async () => {
   }
 });
 
+/** Make every write to IndexedDB fail as on a full disk, until `window.__room = true`. */
+const fillDisk = page => page.evaluate(() => {
+  const { put } = IDBObjectStore.prototype;
+  window.__room = false;
+  IDBObjectStore.prototype.put = function (...args) {
+    if (!window.__room) throw new DOMException('no room', 'QuotaExceededError');
+    return put.apply(this, args);
+  };
+});
+
+scenario('lock from an address with a #', async ({ open }) => {
+  const page = await open();
+  await page.goto(`${home}#somewhere`);
+  await press(page, '#landing', 'Explore with sample data');
+  await ready(page);
+  await keep(page);
+  await press(page, '#keep', 'Lock');
+  await card(page).catch(() => {});
+  const after = await shown(page);
+  check('"Lock" closes the ledger also when the address ends in a #', after.card && !after.dashboard, after);
+});
+
+scenario('lock with a change that is not saved', async ({ open }) => {
+  const page = await open();
+  await openDemo(page);
+  await keep(page);
+  await fillDisk(page);
+  await setCurrency(page, 'GBP');
+  await tone(page, 'bad');
+  await press(page, '#keep', 'Lock');
+  await page.waitForSelector(`${SHEET}[open]`, { timeout: 3000 }).catch(() => {});
+  const asked = await shown(page);
+  check(`"Lock" with an unsaved change asks first ("${asked.question}")`, asked.question === 'Lock without saving?' && asked.dashboard, asked);
+  await press(page, SHEET, 'Cancel');
+  const stayed = await shown(page);
+  check('"Cancel" leaves the ledger open and says it is not saved', stayed.dashboard && stayed.currency === 'GBP' && /^Not saved\./.test(stayed.status), stayed);
+  const question = page.waitForEvent('dialog', { timeout: 3000 }).then(async dialog => { const type = dialog.type(); await dialog.dismiss(); return type; }, () => 'none');
+  await page.close({ runBeforeUnload: true });
+  check('closing the tab on an unsaved change is asked about too', await question === 'beforeunload' && !page.isClosed());
+  await page.evaluate(() => { window.__room = true; });
+  await press(page, '#keep', 'Try again');
+  await tone(page, 'good');
+  await press(page, '#keep', 'Lock');
+  await unlock(page);
+  check('once it could be saved, "Lock" does not ask, and the change is there after unlocking', (await shown(page)).currency === 'GBP');
+  await fillDisk(page);
+  await setCurrency(page, 'JPY');
+  await tone(page, 'bad');
+  await press(page, '#keep', 'Lock');
+  await submit(page);
+  await unlock(page);
+  check('"Lock and lose the change" locks, and the ledger kept before it opens', (await shown(page)).currency === 'GBP');
+});
+
+scenario('lock while the save it waits for finds the vault erased', async ({ open }) => {
+  const page = await open();
+  await openDemo(page);
+  await keep(page);
+  // Erased from outside, without a message to the tab; then a change and "Lock" at once.
+  await page.evaluate(() => new Promise(resolve => { indexedDB.deleteDatabase('spendscape-vault').onsuccess = resolve; }));
+  await page.evaluate(() => {
+    const currency = document.querySelector('#currency');
+    currency.value = 'GBP';
+    currency.dispatchEvent(new Event('change', { bubbles: true }));
+    [...document.querySelectorAll('#keep button')].find(b => b.textContent === 'Lock').click();
+  });
+  await tone(page, 'off').catch(() => {});
+  await sleep(300);
+  const after = await shown(page);
+  check('"Lock" does not throw away the only copy of a ledger that was erased meanwhile', after.dashboard && /no longer on this device/.test(after.notice), after);
+});
+
 // ---------- main ----------
 
 for (engine of ENGINES) {

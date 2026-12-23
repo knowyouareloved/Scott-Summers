@@ -78,6 +78,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   let verified = null;         // did the last restore give the saved ledger? null: none yet
   let persisted = null;        // has the browser agreed not to evict the storage?
   let restoring = false;       // host.restore is running on our behalf
+  let leaving = false;         // "Lock" is loading the page afresh
   let landingNote = null;      // { text, tone } shown on the landing page
   let saveInFlight = Promise.resolve();   // settles when the save in flight, if any, has ended
 
@@ -479,13 +480,27 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   /**
    * Lock: forget the key, then load the page afresh. A reload is the one way to be sure that
    * nothing of the ledger stays in this tab: not in the page, not in the engine's worker.
-   * The address loses "?demo", which would open the sample over the lock.
+   * The address loses "?demo", which would open the sample over the lock, and anything after a
+   * "#": going to the same address with one is a jump inside the page, and the ledger would stay.
    */
-  async function lockNow() {
+  async function lockNow(from) {
     await saveInFlight;
+    // The save that was waited for can have found that another tab changed or erased the vault.
+    // This tab may then hold the only copy of its last change, and the notice has just said so.
+    if (mode !== 'unlocked') return;
+    if (problem && !await ask({
+      title: 'Lock without saving?',
+      lead: [`The latest change is not saved. ${problem}`,
+        `Locking closes this ledger. What was kept before opens again${lastSaved ? ` (saved ${savedTime(lastSaved.toISOString())})` : ''}; the change since then is lost.`],
+      submit: 'Lock and lose the change',
+      danger: true,
+      run: async () => true,
+    }, from)) return;
+    leaving = true;
     vault.lock();
     const url = new URL(location.href);
     url.searchParams.delete('demo');
+    url.hash = '';
     location.replace(url);
   }
 
@@ -652,7 +667,8 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   channel?.addEventListener('message', look);
   const announce = () => channel?.postMessage('changed');
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); });
-  addEventListener('beforeunload', e => { if (saving) e.preventDefault(); });
+  // Ask before the tab closes on a change that is not saved, or on a vault being made.
+  addEventListener('beforeunload', e => { if (!leaving && (saving || problem || (working && mode === 'off'))) e.preventDefault(); });
 
   // ---------- start ----------
 
