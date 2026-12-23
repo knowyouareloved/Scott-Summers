@@ -1,6 +1,6 @@
 {
  "schema": "tokyo-comps/panel@1",
- "parser": 1,
+ "parser": 2,
  "synthetic": false,
  "generated_at": "2026-12-23T12:15:16Z",
  "source": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan (PDL 1.0), annual reports. Processed by pipeline/panel.py.",

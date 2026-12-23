@@ -1,6 +1,6 @@
 {
  "schema": "tokyo-comps/panel@1",
- "parser": 1,
+ "parser": 2,
  "synthetic": true,
  "generated_at": "2026-12-01T00:00:00Z",
  "source": "SYNTHETIC: invented companies and numbers in the layout of the real files. Not data.",
@@ -16,11 +16,11 @@
    "rows": 44
   },
   "facts.csv": {
-   "sha256": "01688f5081ccebb9e8a6e4e0854f17776f2b3cb27c3ed7fa8f478cd8224a8ccf",
+   "sha256": "87c64ebf345b16caa43c7e11110fd2f82a710e3cfb11678a7d8b58bbb35c6a4f",
    "rows": 28133
   },
   "panel.csv": {
-   "sha256": "41ff6a7c2b4f89f1d896432e65b537855d74e3340b889decf8325c2687be418d",
+   "sha256": "1ae1aa02c96d130c1e8853a086761d30fb4192103da15288b3698d9e86b64809",
    "rows": 7912
   },
   "prices.csv": {

@@ -55,7 +55,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 OUT = DATA / "history"
 SCHEMA = "tokyo-comps/panel@1"
-PARSER = 1  # raise when the same filings would give different rows
+PARSER = 2  # raise when the same filings would give different rows
 
 FACT_COLUMNS = ["code", "fiscal_year_end", "metric", "value", "unit", "scope", "standard", "doc_id",
                 "doc_type", "filed_on", "doc_fiscal_year_end", "rel_year", "source", "primary",
@@ -204,10 +204,57 @@ def _statement_rows(idx: ps.FactIndex, cfg: dict[str, Any], code: str, doc_stand
             got[metric] = _row(metric, amount.value, k, standard_of_element(first.element, doc_standard),
                                "statement", amount.describe(), first.context, flags)
         out += got.values()
-        margin = _margin(got.get("operating_income"), got.get("revenue"))
-        if margin:
-            out.append(margin)
     return out, suffix
+
+
+REVENUE_LIKE = re.compile(r"Revenue|Sales")
+NOT_REVENUE = re.compile(r"Cost|Expense|Proceeds|Payments|Gain|Loss|Segment|Customers|Summary|KeyFinancialData|"
+                         r"Receivable|Promotion|Tax|Shares|Investment")
+
+
+def _reconcile_revenue(rows: list[tuple[str, Row]], facts: list[ps.Fact], doc_standard: str) -> None:
+    """Make the statement's sales the company's own total, then add the margin.
+
+    The mappings of elements.yaml were written for the newest filing of 24
+    companies. On ten years of 136 they sometimes find a part of the sales
+    (Sony before 2026: goods without financial services) or nothing (an
+    element named Revenue2IFRS; a telecom statement with two revenue lines).
+    The five-year table states the total the company itself uses. So where
+    the statement's sales are missing or differ from the table's for the same
+    year and standard, the statement line with exactly the table's amount is
+    taken instead, if there is one. The margin is operating income over
+    those sales; if no statement line gives the total, over the table's
+    sales of the same filing, and the row says so."""
+    table = {(scope, r["rel_year"], r["standard"]): r for scope, r in rows
+             if r["source"] == "summary" and r["metric"] == "revenue"}
+    stated = {(scope, r["rel_year"], r["standard"], r["metric"]): r for scope, r in rows if r["source"] == "statement"}
+    for (scope, k, std, metric), profit in sorted(stated.items()):
+        if metric != "operating_income":
+            continue
+        total, sales = table.get((scope, k, std)), stated.get((scope, k, std, "revenue"))
+        if total is not None and (sales is None or differs(sales["value"], total["value"])):
+            context = profit["context"]
+            same = [f for f in facts if f.context == context and (v := f.number()) is not None
+                    and not differs(v, total["value"]) and REVENUE_LIKE.search(f.local) and not NOT_REVENUE.search(f.local)
+                    and standard_of_element(f.element, doc_standard) == std]
+            same.sort(key=lambda f: (not f.element.split(":", 1)[0].endswith("_cor"), len(f.local), f.element))
+            if same:
+                found = _row("revenue", float(same[0].number() or 0.0), k, std, "statement", same[0].element, context,
+                             ["revenue_matched_to_table"])
+                if sales is not None:
+                    rows.remove((scope, sales))
+                rows.append((scope, found))
+                sales = found
+        if sales is not None and (total is None or not differs(sales["value"], total["value"])):
+            margin = _margin(profit, sales)
+        else:
+            margin = _margin(profit, total)
+            if margin:
+                margin["source"] = "statement"
+                margin["element"] = "operating_income / revenue (five-year table)"
+                margin["flags"] = sorted({*margin["flags"], "margin_on_table_revenue"})
+        if margin:
+            rows.append((scope, margin))
 
 
 def _margin(profit: Row | None, sales: Row | None) -> Row | None:
@@ -237,6 +284,7 @@ def filing_rows(code: str, facts: list[ps.Fact], meta: dict[str, Any], cfg: dict
     if not any(r["metric"] == "revenue" for r in group):
         # a company without subsidiaries has only its own table
         rows += [("nonconsolidated", r) for r in _summary_rows(_scoped(facts, MEMBER), meta, MEMBER)]
+    _reconcile_revenue(rows, facts, doc_standard)
     # the margin of the five-year table, where a company prints operating income there
     by_key = {(scope, r["rel_year"], r["standard"], r["metric"]): r for scope, r in rows if r["source"] == "summary"}
     for (scope, k, std, metric), r in list(by_key.items()):
@@ -337,16 +385,26 @@ def spread_period_lengths(rows: list[Row]) -> None:
             r["flags"] = sorted({*r["flags"], "irregular_period"})
 
 
+# The first year under a new revenue standard, by the date it had to be applied from.
+# IFRS 15 (years starting on or after 1 January 2018) is marked for information only:
+# on the real panel it doubled the reported revenue of two trading houses (principal
+# or agent) and left most companies where they were. Whether such a pair is scored is
+# the research protocol's decision, not this file's; nothing here drops it.
+REVENUE_RULES = {"JGAAP": ("asbj29_first_year", hi.REVENUE_STANDARD), "IFRS": ("ifrs15_first_year", "2018-01-01")}
+
+
 def mark_revenue_standard(rows: list[Row]) -> None:
     """ASBJ Statement No. 29: the first Japanese GAAP year that starts on or
-    after 1 April 2021 is not comparable with the year before (see history.py)."""
+    after 1 April 2021 is not comparable with the year before (see history.py).
+    IFRS 15: see REVENUE_RULES."""
     for r in rows:
-        if r["standard"] != "JGAAP" or r["metric"] not in ("revenue", "operating_margin"):
+        if r["metric"] not in ("revenue", "operating_margin") or r["standard"] not in REVENUE_RULES:
             continue
+        flag, since = REVENUE_RULES[r["standard"]]
         start = (dt.date.fromisoformat(hi.years_back(r["fiscal_year_end"], 1)) + dt.timedelta(days=1)).isoformat()
         before = hi.years_back(start, 1)
-        if before < hi.REVENUE_STANDARD <= start:
-            r["flags"] = sorted({*r["flags"], "asbj29_first_year"})
+        if before < since <= start:
+            r["flags"] = sorted({*r["flags"], flag})
 
 
 def build_facts(filings: Iterable[tuple[str, list[ps.Fact], dict[str, Any]]], cfg: dict[str, Any] | None = None,

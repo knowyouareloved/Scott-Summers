@@ -94,13 +94,38 @@ def test_one_row_per_year_and_metric_speaks_for_the_filing():
     assert pick(rows, metric="operating_income", rel_year=0, primary=1)[0]["source"] == "statement"
 
 
-def test_statement_and_table_that_disagree_are_flagged_not_merged():
-    facts = filing(JGAAP + [("jppfs_cor:OperatingRevenue1", "CurrentYearDuration", "200")])  # a wider "sales"
+def test_statement_sales_that_are_only_a_part_give_way_to_the_line_with_the_tables_total():
+    # the mapping prefers OperatingRevenue1 (200); the company's own five-year table says 146, and NetSales has it
+    facts = filing(JGAAP + [("jppfs_cor:OperatingRevenue1", "CurrentYearDuration", "200")])
+    rows = rows_of((facts, meta()))
+    sales, = pick(rows, metric="revenue", fiscal_year_end="2026-03-31", source="statement")
+    assert (sales["value"], sales["element"], sales["flags"]) == (146 * M, "jppfs_cor:NetSales", ["revenue_matched_to_table"])
+    margin, = pick(rows, metric="operating_margin", rel_year=0)
+    assert margin["value"] == pytest.approx(0.1) and margin["element"] == "operating_income / revenue"
+    assert not any("statement_summary_differ" in r["flags"] for r in rows)
+
+
+def test_statement_and_table_that_cannot_be_reconciled_are_flagged_and_the_margin_says_what_it_is_over():
+    facts = filing(table("NetSales", [100, 110, 121, 133, 146]) + [
+        ("jppfs_cor:OperatingRevenue1", "CurrentYearDuration", "200"),        # no line has the table's 146
+        ("jppfs_cor:OperatingIncome", "CurrentYearDuration", "14.6"),
+        ("jppfs_cor:OperatingIncome", "Prior1YearDuration", "13.3")])          # and last year has no sales line at all
     rows = rows_of((facts, meta()))
     both = pick(rows, metric="revenue", fiscal_year_end="2026-03-31")
     assert sorted(r["value"] for r in both) == [146 * M, 200 * M]
     assert all("statement_summary_differ" in r["flags"] for r in both)
-    assert not any("statement_summary_differ" in r["flags"] for r in pick(rows, metric="revenue", rel_year=1))
+    for year in (0, 1):
+        margin, = pick(rows, metric="operating_margin", rel_year=year)
+        assert margin["value"] == pytest.approx(0.1)
+        assert margin["element"] == "operating_income / revenue (five-year table)"
+        assert "margin_on_table_revenue" in margin["flags"] and margin["source"] == "statement"
+
+
+def test_first_year_under_ifrs_15_is_marked_for_information():
+    rows = rows_of((filing(table("RevenueIFRS", [100, 100, 210, 220, 230]), end="2021-03-31", standard="IFRS"),
+                    meta(end="2021-03-31", filed="2021-06-20")))
+    assert [r["fiscal_year_end"] for r in pick(rows, metric="revenue") if "ifrs15_first_year" in r["flags"]] == ["2019-03-31"]
+    assert pick(pn.build_panel(rows), metric="revenue", fiscal_year_end="2019-03-31")[0]["break_before"] == []
 
 
 def test_units_are_scaled_and_said_so():

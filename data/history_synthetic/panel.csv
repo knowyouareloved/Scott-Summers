@@ -86,9 +86,9 @@ code,fiscal_year_end,metric,value,unit,scope,standard,doc_id,filed_on,source,ele
 0101,2019-02-28,net_income,5137000000,JPY,consolidated,IFRS,SYN00007,2023-05-29,summary,jpcrp_cor:ProfitLossAttributableToOwnersOfParentIFRSSummaryOfBusinessResults,Prior4YearDuration,5,5137000000,2019-05-20,0,0,,
 0101,2019-02-28,op_cash_flow,11891000000,JPY,consolidated,IFRS,SYN00007,2023-05-29,summary,jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults,Prior4YearDuration,5,11891000000,2019-05-20,0,0,,
 0101,2019-02-28,operating_income,8728000000,JPY,consolidated,IFRS,SYN00004,2020-05-22,statement,jpigp_cor:OperatingProfitLossIFRS,Prior1YearDuration,2,8728000000,2019-05-20,0,0,,
-0101,2019-02-28,operating_margin,0.09235392461854273,ratio,consolidated,IFRS,SYN00004,2020-05-22,statement,operating_income / revenue,Prior1YearDuration,2,0.09235392461854273,2019-05-20,0,0,,
+0101,2019-02-28,operating_margin,0.09235392461854273,ratio,consolidated,IFRS,SYN00004,2020-05-22,statement,operating_income / revenue,Prior1YearDuration,2,0.09235392461854273,2019-05-20,0,0,,ifrs15_first_year
 0101,2019-02-28,pretax_income,8708000000,JPY,consolidated,IFRS,SYN00007,2023-05-29,summary,jpcrp_cor:ProfitLossBeforeTaxIFRSSummaryOfBusinessResults,Prior4YearDuration,5,8708000000,2019-05-20,0,0,,
-0101,2019-02-28,revenue,94506000000,JPY,consolidated,IFRS,SYN00007,2023-05-29,summary,jpcrp_cor:RevenueIFRSSummaryOfBusinessResults,Prior4YearDuration,5,94506000000,2019-05-20,0,0,,
+0101,2019-02-28,revenue,94506000000,JPY,consolidated,IFRS,SYN00007,2023-05-29,summary,jpcrp_cor:RevenueIFRSSummaryOfBusinessResults,Prior4YearDuration,5,94506000000,2019-05-20,0,0,,ifrs15_first_year
 0101,2019-02-28,roe,0.074,ratio,consolidated,IFRS,SYN00007,2023-05-29,summary,jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults,Prior4YearDuration,5,0.074,2019-05-20,0,1,standard_change,
 0101,2019-02-28,total_assets,152220000000,JPY,consolidated,IFRS,SYN00007,2023-05-29,summary,jpcrp_cor:TotalAssetsIFRSSummaryOfBusinessResults,Prior4YearInstant,5,152220000000,2019-05-20,0,0,,
 0101,2020-02-29,bps,269.7,JPY_per_share,consolidated,IFRS,SYN00008,2024-05-30,summary,jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults,Prior4YearInstant,5,269.7,2020-05-22,0,0,,
@@ -3167,9 +3167,9 @@ code,fiscal_year_end,metric,value,unit,scope,standard,doc_id,filed_on,source,ele
 0401,2019-03-31,net_income,6600000000,JPY,consolidated,IFRS,SYN00169,2023-06-27,summary,jpcrp_cor:ProfitLossAttributableToOwnersOfParentIFRSSummaryOfBusinessResults,Prior4YearDuration,5,6600000000,2019-06-24,0,0,,
 0401,2019-03-31,op_cash_flow,11490000000,JPY,consolidated,IFRS,SYN00169,2023-06-27,summary,jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults,Prior4YearDuration,5,11490000000,2019-06-24,0,0,,
 0401,2019-03-31,operating_income,10301000000,JPY,consolidated,IFRS,SYN00166,2020-06-18,statement,jpigp_cor:OperatingProfitLossIFRS,Prior1YearDuration,2,10301000000,2019-06-24,0,0,,
-0401,2019-03-31,operating_margin,0.22489793244983952,ratio,consolidated,IFRS,SYN00166,2020-06-18,statement,operating_income / revenue,Prior1YearDuration,2,0.22489793244983952,2019-06-24,0,0,,
+0401,2019-03-31,operating_margin,0.22489793244983952,ratio,consolidated,IFRS,SYN00166,2020-06-18,statement,operating_income / revenue,Prior1YearDuration,2,0.22489793244983952,2019-06-24,0,0,,ifrs15_first_year
 0401,2019-03-31,pretax_income,9575000000,JPY,consolidated,IFRS,SYN00169,2023-06-27,summary,jpcrp_cor:ProfitLossBeforeTaxIFRSSummaryOfBusinessResults,Prior4YearDuration,5,9575000000,2019-06-24,0,0,,
-0401,2019-03-31,revenue,45803000000,JPY,consolidated,IFRS,SYN00169,2023-06-27,summary,jpcrp_cor:RevenueIFRSSummaryOfBusinessResults,Prior4YearDuration,5,45803000000,2019-06-24,0,0,,
+0401,2019-03-31,revenue,45803000000,JPY,consolidated,IFRS,SYN00169,2023-06-27,summary,jpcrp_cor:RevenueIFRSSummaryOfBusinessResults,Prior4YearDuration,5,45803000000,2019-06-24,0,0,,ifrs15_first_year
 0401,2019-03-31,roe,0.291,ratio,consolidated,IFRS,SYN00169,2023-06-27,summary,jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults,Prior4YearDuration,5,0.291,2019-06-24,0,0,,
 0401,2019-03-31,total_assets,40750000000,JPY,consolidated,IFRS,SYN00169,2023-06-27,summary,jpcrp_cor:TotalAssetsIFRSSummaryOfBusinessResults,Prior4YearInstant,5,40750000000,2019-06-24,0,0,,
 0401,2020-03-31,bps,196.71,JPY_per_share,consolidated,IFRS,SYN00170,2024-06-19,summary,jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults,Prior4YearInstant,5,196.71,2020-06-18,0,0,,
@@ -3717,7 +3717,7 @@ code,fiscal_year_end,metric,value,unit,scope,standard,doc_id,filed_on,source,ele
 0404,2019-03-31,net_income,204591000000,JPY,consolidated,IFRS,SYN00199,2023-06-28,summary,jpcrp_cor:ProfitLossAttributableToOwnersOfParentIFRSSummaryOfBusinessResults,Prior4YearDuration,5,204591000000,2019-06-27,0,0,,
 0404,2019-03-31,op_cash_flow,431886000000,JPY,consolidated,IFRS,SYN00199,2023-06-28,summary,jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults,Prior4YearDuration,5,431886000000,2019-06-27,0,0,,
 0404,2019-03-31,pretax_income,304455000000,JPY,consolidated,IFRS,SYN00199,2023-06-28,summary,jpcrp_cor:ProfitLossBeforeTaxIFRSSummaryOfBusinessResults,Prior4YearDuration,5,304455000000,2019-06-27,0,0,,
-0404,2019-03-31,revenue,3191035000000,JPY,consolidated,IFRS,SYN00199,2023-06-28,summary,jpcrp_cor:RevenueIFRSSummaryOfBusinessResults,Prior4YearDuration,5,3191035000000,2019-06-27,0,0,,
+0404,2019-03-31,revenue,3191035000000,JPY,consolidated,IFRS,SYN00199,2023-06-28,summary,jpcrp_cor:RevenueIFRSSummaryOfBusinessResults,Prior4YearDuration,5,3191035000000,2019-06-27,0,0,,ifrs15_first_year
 0404,2019-03-31,roe,0.121,ratio,consolidated,IFRS,SYN00199,2023-06-28,summary,jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults,Prior4YearDuration,5,0.121,2019-06-27,0,0,,
 0404,2019-03-31,total_assets,5525540000000,JPY,consolidated,IFRS,SYN00199,2023-06-28,summary,jpcrp_cor:TotalAssetsIFRSSummaryOfBusinessResults,Prior4YearInstant,5,5525540000000,2019-06-27,0,0,,
 0404,2020-03-31,bps,3830,JPY_per_share,consolidated,IFRS,SYN00200,2024-06-17,summary,jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults,Prior4YearInstant,5,3830,2020-06-22,0,0,,
@@ -6193,9 +6193,9 @@ code,fiscal_year_end,metric,value,unit,scope,standard,doc_id,filed_on,source,ele
 0702,2019-03-31,net_income,26001000000,JPY,consolidated,IFRS,SYN00331,2023-06-21,summary,jpcrp_cor:ProfitLossAttributableToOwnersOfParentIFRSSummaryOfBusinessResults,Prior4YearDuration,5,26001000000,2019-07-01,0,0,,
 0702,2019-03-31,op_cash_flow,57748000000,JPY,consolidated,IFRS,SYN00331,2023-06-21,summary,jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults,Prior4YearDuration,5,57748000000,2019-07-01,0,0,,
 0702,2019-03-31,operating_income,45087000000,JPY,consolidated,IFRS,SYN00328,2020-06-17,statement,jpigp_cor:OperatingProfitLossIFRS,Prior1YearDuration,2,45087000000,2019-07-01,0,0,,
-0702,2019-03-31,operating_margin,0.11467354397637705,ratio,consolidated,IFRS,SYN00328,2020-06-17,statement,operating_income / revenue,Prior1YearDuration,2,0.11467354397637705,2019-07-01,0,0,,
+0702,2019-03-31,operating_margin,0.11467354397637705,ratio,consolidated,IFRS,SYN00328,2020-06-17,statement,operating_income / revenue,Prior1YearDuration,2,0.11467354397637705,2019-07-01,0,0,,ifrs15_first_year
 0702,2019-03-31,pretax_income,41420000000,JPY,consolidated,IFRS,SYN00331,2023-06-21,summary,jpcrp_cor:ProfitLossBeforeTaxIFRSSummaryOfBusinessResults,Prior4YearDuration,5,41420000000,2019-07-01,0,0,,
-0702,2019-03-31,revenue,393177000000,JPY,consolidated,IFRS,SYN00331,2023-06-21,summary,jpcrp_cor:RevenueIFRSSummaryOfBusinessResults,Prior4YearDuration,5,393177000000,2019-07-01,0,0,,
+0702,2019-03-31,revenue,393177000000,JPY,consolidated,IFRS,SYN00331,2023-06-21,summary,jpcrp_cor:RevenueIFRSSummaryOfBusinessResults,Prior4YearDuration,5,393177000000,2019-07-01,0,0,,ifrs15_first_year
 0702,2019-03-31,roe,0.132,ratio,consolidated,IFRS,SYN00331,2023-06-21,summary,jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults,Prior4YearDuration,5,0.132,2019-07-01,0,0,,
 0702,2019-03-31,total_assets,529697000000,JPY,consolidated,IFRS,SYN00331,2023-06-21,summary,jpcrp_cor:TotalAssetsIFRSSummaryOfBusinessResults,Prior4YearInstant,5,529697000000,2019-07-01,0,0,,
 0702,2020-03-31,bps,981.94,JPY_per_share,consolidated,IFRS,SYN00332,2024-07-01,summary,jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults,Prior4YearInstant,5,981.94,2020-06-17,0,0,,
@@ -7091,9 +7091,9 @@ code,fiscal_year_end,metric,value,unit,scope,standard,doc_id,filed_on,source,ele
 0801,2018-12-31,net_income,8163000000,JPY,consolidated,IFRS,SYN00378,2023-03-23,summary,jpcrp_cor:ProfitLossAttributableToOwnersOfParentIFRSSummaryOfBusinessResults,Prior4YearDuration,5,8163000000,2019-03-20,0,0,,
 0801,2018-12-31,op_cash_flow,17179000000,JPY,consolidated,IFRS,SYN00378,2023-03-23,summary,jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults,Prior4YearDuration,5,17179000000,2019-03-20,0,0,,
 0801,2018-12-31,operating_income,14103000000,JPY,consolidated,IFRS,SYN00375,2020-03-23,statement,jpigp_cor:OperatingProfitLossIFRS,Prior1YearDuration,2,14103000000,2019-03-20,0,0,,
-0801,2018-12-31,operating_margin,0.14082439638128333,ratio,consolidated,IFRS,SYN00375,2020-03-23,statement,operating_income / revenue,Prior1YearDuration,2,0.14082439638128333,2019-03-20,0,0,,
+0801,2018-12-31,operating_margin,0.14082439638128333,ratio,consolidated,IFRS,SYN00375,2020-03-23,statement,operating_income / revenue,Prior1YearDuration,2,0.14082439638128333,2019-03-20,0,0,,ifrs15_first_year
 0801,2018-12-31,pretax_income,12711000000,JPY,consolidated,IFRS,SYN00378,2023-03-23,summary,jpcrp_cor:ProfitLossBeforeTaxIFRSSummaryOfBusinessResults,Prior4YearDuration,5,12711000000,2019-03-20,0,0,,
-0801,2018-12-31,revenue,100146000000,JPY,consolidated,IFRS,SYN00378,2023-03-23,summary,jpcrp_cor:RevenueIFRSSummaryOfBusinessResults,Prior4YearDuration,5,100146000000,2019-03-20,0,0,,
+0801,2018-12-31,revenue,100146000000,JPY,consolidated,IFRS,SYN00378,2023-03-23,summary,jpcrp_cor:RevenueIFRSSummaryOfBusinessResults,Prior4YearDuration,5,100146000000,2019-03-20,0,0,,ifrs15_first_year
 0801,2018-12-31,roe,0.224,ratio,consolidated,IFRS,SYN00378,2023-03-23,summary,jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults,Prior4YearDuration,5,0.224,2019-03-20,0,1,standard_change,
 0801,2018-12-31,total_assets,98098000000,JPY,consolidated,IFRS,SYN00378,2023-03-23,summary,jpcrp_cor:TotalAssetsIFRSSummaryOfBusinessResults,Prior4YearInstant,5,98098000000,2019-03-20,0,0,,
 0801,2019-12-31,bps,18.29,JPY_per_share,consolidated,IFRS,SYN00379,2024-03-22,summary,jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults,Prior4YearInstant,5,18.29,2020-03-23,0,0,,
@@ -7451,7 +7451,7 @@ code,fiscal_year_end,metric,value,unit,scope,standard,doc_id,filed_on,source,ele
 0803,2018-12-31,net_income,25611000000,JPY,consolidated,IFRS,SYN00398,2023-03-27,summary,jpcrp_cor:ProfitLossAttributableToOwnersOfParentIFRSSummaryOfBusinessResults,Prior4YearDuration,5,25611000000,2019-03-26,0,0,,
 0803,2018-12-31,op_cash_flow,68472000000,JPY,consolidated,IFRS,SYN00398,2023-03-27,summary,jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults,Prior4YearDuration,5,68472000000,2019-03-26,0,0,,
 0803,2018-12-31,pretax_income,44098000000,JPY,consolidated,IFRS,SYN00398,2023-03-27,summary,jpcrp_cor:ProfitLossBeforeTaxIFRSSummaryOfBusinessResults,Prior4YearDuration,5,44098000000,2019-03-26,0,0,,
-0803,2018-12-31,revenue,636145000000,JPY,consolidated,IFRS,SYN00398,2023-03-27,summary,jpcrp_cor:RevenueIFRSSummaryOfBusinessResults,Prior4YearDuration,5,636145000000,2019-03-26,0,0,,
+0803,2018-12-31,revenue,636145000000,JPY,consolidated,IFRS,SYN00398,2023-03-27,summary,jpcrp_cor:RevenueIFRSSummaryOfBusinessResults,Prior4YearDuration,5,636145000000,2019-03-26,0,0,,ifrs15_first_year
 0803,2018-12-31,roe,0.098,ratio,consolidated,IFRS,SYN00398,2023-03-27,summary,jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults,Prior4YearDuration,5,0.098,2019-03-26,0,0,,
 0803,2018-12-31,total_assets,660157000000,JPY,consolidated,IFRS,SYN00398,2023-03-27,summary,jpcrp_cor:TotalAssetsIFRSSummaryOfBusinessResults,Prior4YearInstant,5,660157000000,2019-03-26,0,0,,
 0803,2019-12-31,bps,510.06,JPY_per_share,consolidated,IFRS,SYN00399,2024-03-25,summary,jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults,Prior4YearInstant,5,510.06,2020-03-30,0,0,,
