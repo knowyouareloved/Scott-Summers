@@ -844,6 +844,147 @@ paid.
   settings; every number on the page, the forecast and every learned category included, is
   computed again from them.
 
+## 14. How correctness is checked
+
+The tests say what the code should do. This section is about how I know the tests would
+notice if it stopped doing it, and what else is run against the code besides them. The scores
+and counts come from commands in the repository: the long ones are also a workflow that is
+started by hand (`.github/workflows/deep.yml`), the short ones run on every pull request. The
+experiments with bugs planted by hand were done once, and are told as such.
+
+**Mutation testing: do the tests notice a bug?** `npm run mutate` takes StrykerJS's standard
+mutants (a flipped comparison, a condition forced true, an emptied string, a removed block)
+for every file of `src/engine` and `src/vault`, draws a seeded sample in proportion to each
+file's size, plants each mutant in a copy of the repository and runs the unit suites against
+it. A mutant no test notices has survived.
+
+| | sources | mutants | sampled | detected | score | 95% interval |
+|---|---|---:|---:|---:|---:|---|
+| version 2, as measured before this work | `src/engine` | 5,203 | 501 | 422 | 84.2% | 80.8–87.2% |
+| version 3, first run, before any test was written for it | `src/engine`, `src/vault` | 7,668 | 505 | 414 | 82.0% | 78.4–85.1% |
+| version 3 now, the sample its survivors were read from | `src/engine`, `src/vault` | 8,093 | 504 | 455 | 90.3% | 87.4–92.6% |
+| version 3 now, **mutants nobody had looked at** | `src/engine`, `src/vault` | 8,093 | 133 | 120 | **90.2%** | 84.0–94.2% |
+
+**The last row is the one to believe.** The third is not an unbiased score: tests were written
+for survivors of that very sample, which raises it by construction. The last is another seed,
+fixed before the run, with the 13 mutants it shared with the third row left out (with them:
+133 of 146). It was given 20 minutes and no test was written from its survivors. It agrees
+with the third row, so the gain is not only an effect of tuning; but it is a small sample and
+its interval still overlaps that of version 2.
+
+The first three rows use seed 20261221, the last seed 7. A changed tree has other mutants, so
+compare intervals, not decimals; they are Wilson intervals. The two last rows were run with
+`--browser`: the half of `src/vault/store.js` that talks to IndexedDB cannot be reached under
+Node, so a mutant there that survives gets the same suites inside Chrome, which is where CI
+runs them too. That accounts for 5 detections in the third row (without them 89.3%) and 1 in
+the last. The second row was run without it.
+
+How the tests got there: each survivor in the engine was run against the original on one to
+two thousand generated inputs, and those that changed an answer were pinned
+(`tests/mutants.test.js`, `tests/vault.test.js`): 31 of version 2's 79, among them `"LIDL "`
+and `"LIDL"` no longer one description, `15.00)` loaded as an amount and December refused in
+a compact date, and then those of version 3. The engine was right in all of them and
+unguarded.
+
+49 mutants of the third row's sample survived. Reading them one by one showed that the
+generated inputs had missed some: five more do change an answer (a tick under "Debit" read as
+money in, for one). Those five have tests now, planted and seen to fail, and are still counted
+as survivors above because the sample was not run again. The other 44, by my reading:
+
+| | | |
+|---:|---|---|
+| 30 | same answer | a shortcut or an early exit removed, a loop one step past the end of a typed array, a filter that `billFrom()` repeats more strictly, an initial value replaced before anything reads it |
+| 3 | cannot be reached by an import | what a row of exactly 0.00 would be filed as: such rows are quarantined |
+| 5 | accepted, storage | the database's name, and the wording and paths of errors IndexedDB raises only when it is broken; `tests/browser.mjs` covers the name and a full disk against a real browser |
+| 6 | accepted, small | which of two equal amounts is listed first, a verdict exactly on its threshold, notes in rare layouts of the debit and credit columns, the zero padding of a digest |
+
+`npm run mutate -- --report` lists the survivors of a run. "Same answer" is a judgement from
+reading, not a proof.
+
+**Fuzzing: rules that must hold for any input.** `npm run fuzz` generates seeded cases and
+checks each against rules, not against expected output: one file balances (read = loaded +
+duplicates + quarantined), changes nothing when it is imported again, and reads a clean row
+added at its end whatever stands before it; two files, and three files that lend each other
+their date order and decimal mark, give one checksum and one dashboard in every import order,
+in one call or several; a statement and its twin with white space round every cell are one
+ledger; a file's bytes in UTF-8, UTF-16 and Windows-1252 are read back as the text that was
+written, and damaged bytes never throw; a fuzzed ledger sealed in the vault, written as a
+snapshot and opened again gives every file back byte for byte and replays to the ledger that
+was saved, and one flipped bit anywhere is refused as a `VaultError`; after random
+corrections, turns of the learning switch and repeated imports the engine equals a new
+engine given everything from the start, nothing throws, and every forecast has
+0 ≤ low ≤ point ≤ high.
+
+| run | cases | rows read | rules broken | hangs |
+|---|---:|---:|---:|---:|
+| every pull request (`npm run fuzz`) | 2,000 | 30,550 | 0 | 0 |
+| long, seed 20261221 (`-- --long`) | 20,000 | 1,872,130 | 0 | 0 |
+| seed 7 (`-- --seed=7 --n=5000`) | 5,000 | 80,696 | 0 | 0 |
+
+A fuzzer that finds nothing may be blind, so it was tried on bugs planted in a copy one at a
+time, 400 cases each. The first version of the generators missed 6 of 13. They were extended
+because of that (padded cells, a clean last row, shops with branches), and one planted edit
+that changed nothing was replaced, so what follows shows what the fuzz can see now and is not
+a blind test of it: 13 of 15 are found. The two missed are a record that fails to decrypt read
+as empty (the size check behind it still refuses the file, so nothing wrong comes out) and a
+wrong pivot year for two-digit years (the engine stays consistent with itself, and only a test
+that knows the right year can object). A failure is cut down to the
+smallest input that still breaks the same rule and written to `.fuzz/repros/` with the
+command that runs it again.
+
+Two bugs came out of writing it, both fixed and both among the 13. Trying real encodings by
+hand, before the byte cases existed, showed that a Windows-1252 file was read as broken UTF-8
+(Known limits has what remains). The padded-cell cases then found that a date with a no-break
+space at its end was refused, while the same space round an amount was not.
+
+**Types, without a rewrite.** The data shapes are written down once as JSDoc types
+(`src/engine/types.js`, `src/vault/types.js`: file result, ledger, receipt, batch, results,
+footers, forecast result, run receipt, the store and the manifest) and
+`npm run typecheck` runs `tsc --noEmit --checkJs` over the source as it is. Nothing is
+compiled and those two files are never loaded. It is two passes:
+
+| pass | covers | relaxed | why |
+|---|---|---|---|
+| `tsconfig.json` | `src/engine`, `src/vault`, the worker | `noImplicitAny`, `useUnknownInCatchVariables` | the public surface is annotated, not every inner parameter (553 reports in this pass, 1,197 in the other); a caught value is used as an `Error` |
+| `tsconfig.page.json` | all of `src/` | the same, and `strictNullChecks` | the page reads elements that `index.html` always has; most of the 110 reports it would add ask for a guard that can never fire |
+
+Both end with 0 errors. There is no `@ts-ignore`, `@ts-expect-error` or `@ts-nocheck`, and
+three explicit `any`: `later()` in `src/engine/text.js`, for the fields of a file scan that
+are set by the header row before anything reads them (each use says what guarantees the
+order), and two values that arrive from outside and are checked at run time, the message
+handed to `engine.handle` and the file handed to `readInput`. The first version's files are
+frozen and cannot be annotated; the 12 reports the compiler makes about them (8 about one
+variable that starts as `null`, 4 in the charts) are counted and not failed on.
+
+Writing the types down found four mistakes, all fixed, the first three with a test: a file the vault
+handed back returned another file's content after a later save had reordered the manifest
+(and threw after `lock()`); locking during a save reported the file being saved as
+unreadable; `push()` after `finish()` on a file parser threw a `TypeError`; and
+`ledgerFromTransactions` built a receipt without three fields every other receipt has.
+
+**Accessibility.** `npm run test:a11y` runs axe-core 4.14 against the real page at 390×844
+and 1280×800, light and dark, in ten states each: landing, the demo dashboard, a trace
+sheet, the vault's dialog (form, refused form, choices), a kept ledger, the locked landing
+page, learned categories and the sheet that explains one.
+
+| | audits | elements in violation | left undecided by axe |
+|---|---:|---:|---:|
+| before | 40 | 114 | 72 |
+| now | 40 | 0 | 0 |
+
+Before: the currency select had no name on a phone, the dashboard had no `h1`, the run
+strip's summary, the range's month labels and the forecast's columns had an `aria-label`
+that replaced their visible text with other words, and the "learned" mark was 4.47:1. axe
+cannot decide colour contrast where a background is a gradient or lies under another
+element, which is most of the dashboard: 736 elements over the 40 audits. Those
+are measured, not waved through: each is photographed with its text and with the text made
+transparent, the computed text colour is laid over every pixel that was under it, and the
+lowest ratio must reach AA. The lowest on the page is 4.78:1. To see that the
+measurement can fail, the muted text colour was made lighter in a copy: 36 of the 120 checks
+failed, 20 by axe's own rule and 16 by the pixel measurement. What this does not cover: nobody
+has listened to the page with a screen reader, and keyboard order is checked by
+`tests/browser.mjs` for the charts only.
+
 ## Known limits
 
 Reading files:
@@ -853,6 +994,13 @@ Reading files:
   plain German and French exports are also in the tests. Up to nine lines of title text above
   the header are skipped and the receipt says so. Other languages and files with no header
   row are refused with the headers that were found.
+- A file's bytes are read as UTF-8, as UTF-16 (by its byte order mark, or without one when
+  every second byte is zero) or, when they are not valid UTF-8, as Windows-1252
+  (`src/engine/decode.js`). Windows-1252 is a guess that is right for Western European banks:
+  a Central European, Greek or Cyrillic single-byte export shows wrong letters in its
+  descriptions (its dates and amounts still load), and a header in such letters is not found.
+  The receipt says when the encoding was guessed. A Windows-1252 file whose only non-ASCII
+  bytes happen to form valid UTF-8 (`Ã©` written on purpose) is read as UTF-8.
 - Which column is which is decided from the header row alone, so a constant `Description`
   beside a varying `Memo` stays the description, and a file whose `Merchant Name` is filled on
   card rows only shows the merchant name on those rows and the `Transaction Details` text on

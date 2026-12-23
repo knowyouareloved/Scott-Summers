@@ -34,7 +34,7 @@ jobs:
       - run: npm run typecheck
 
   # 2,000 generated cases against the rules that must hold for any input: one ledger in
-  # every import order, bytes in five encodings, the vault's round trip, the forecast and
+  # every import order, bytes in UTF-8, UTF-16 and Windows-1252, the vault's round trip, the forecast and
   # learning never throwing. A failure leaves its smallest reproducing input as an artifact.
   fuzz:
     needs: test
@@ -53,7 +53,7 @@ jobs:
           path: .fuzz/
           include-hidden-files: true
 
-  # A fixed sample of about 50 small deliberate bugs, each planted in a copy of the engine or
+  # A fixed sample of about 40 small deliberate bugs, each planted in a copy of the engine or
   # the vault: the unit tests must notice at least 75% of them. The same sample for the same
   # sources, so it does not flicker. The full sample of 500 is in deep.yml.
   mutation:
