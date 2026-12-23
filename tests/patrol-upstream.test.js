@@ -229,3 +229,16 @@ test('patrol: markup and prototype keys in a company file are text and plain key
   inherited.companies[0].sector = 'toString';
   ok(!readSnapshot(inherited).ok);
 });
+
+test('patrol: a company file that is missing or refused is not reported as "No listed company found"', () => {
+  // nothing was looked for, so nothing was "not found"
+  const { engine, results } = engineWith(TOKYO, '{"schema":"upstream-snapshot@2"}');
+  const refused = upstreamView(results.upstream, { today: '2026-12-23' });
+  eq([refused.ok, refused.title], [false, 'The company figures are not available.']);
+  ok(/another version/.test(refused.reason), refused.reason);
+  const missing = upstreamView(engine.setSnapshot(null).results.upstream, { today: '2026-12-23' });
+  eq([missing.title, missing.reason], ['The company figures are not available.', 'No company file has been loaded.']);
+  // a file that was read and a ledger that names none of its companies: that is "not found"
+  const none = upstreamView(engineWith([['2026-01-02', '家賃 コーポ高円寺203', -78000]]).results.upstream, { today: '2026-12-23' });
+  eq([none.ok, none.title], [false, 'No listed company found.']);
+});

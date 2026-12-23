@@ -222,14 +222,14 @@ export const reasonText = m => (m.by === 'you' ? 'You said so.' : `The name has 
  *   demo          the Tokyo demo is open: corrections last as long as it does
  *   companies     every company of the snapshot, for "it is another one"
  *   today         ISO date, for figures that have expired
- * → { ok: false, reason, corrected } or { ok: true, lead, rest, bar, sectors, maybe, corrected, asOf, synthetic, choices }
+ * → { ok: false, title, reason, corrected } or { ok: true, lead, rest, bar, sectors, maybe, corrected, asOf, synthetic, choices }
  * @param {any} upstream
  * @param {{ fmt?: (amount: number, style?: string) => string, corrections?: Record<string, { code: string | null, name: string }>, companies?: { code: string, name_en: string, name_ja: string }[], demo?: boolean, today?: string }} [options]
  */
 export function upstreamView(upstream, { fmt = String, corrections = {}, companies: known = [], demo = false, today = '' } = {}) {
   const snapshot = upstream?.snapshot;
   if (!upstream || upstream.status === 'unavailable' || !snapshot) {
-    return { ok: false, reason: upstream?.reason ?? 'The file with the company figures could not be read.', corrected: [], maybe: [], choices: [], beyond: null, remembered: '', asOf: null, synthetic: false };
+    return { ok: false, title: 'The company figures are not available.', reason: upstream?.reason ?? 'The file with the company figures could not be read.', corrected: [], maybe: [], choices: [], beyond: null, remembered: '', asOf: null, synthetic: false };
   }
   const names = new Map(known.map(c => [c.code, c]));
   const nameOf = code => names.get(code)?.name_en ?? code;
@@ -246,7 +246,7 @@ export function upstreamView(upstream, { fmt = String, corrections = {}, compani
   } : null;
   const about = { beyond, remembered: demo ? 'Kept while this demo is open.' : 'Remembered with your category corrections.', corrected, maybe, choices, asOf: snapshot.as_of, synthetic: snapshot.synthetic === true };
   if (!upstream.companies.length) {
-    return { ok: false, reason: 'No name in this ledger is one of the companies on the Tokyo Stock Exchange that this page knows.', ...about };
+    return { ok: false, title: 'No listed company found.', reason: 'No name in this ledger is one of the companies on the Tokyo Stock Exchange that this page knows.', ...about };
   }
 
   const { total, matched, companies } = upstream;
@@ -369,7 +369,7 @@ export function upstreamCard(view, { traceButton, onCorrect }) {
   const beyond = view.beyond && h('p', 'up-rest muted', 'Of that, ', traceButton(view.beyond.value, 'Known names without company figures', () => view.beyond.trace),
     ` went to names this page knows but has no company figures for: ${view.beyond.names}.`);
   if (view.synthetic) node.append(h('p', 'up-flag', h('strong', '', 'Test data. '), 'The company figures below are made up.'));
-  if (!view.ok) node.append(h('p', 'up-none', h('strong', '', 'No listed company found. '), view.reason), ...(beyond ? [beyond] : []));
+  if (!view.ok) node.append(h('p', 'up-none', h('strong', '', `${view.title} `), view.reason), ...(beyond ? [beyond] : []));
   else {
     node.append(h('p', 'up-lead', traceButton(view.lead.value, 'Spending at listed companies', () => view.lead.trace), ` ${view.lead.text}`), h('p', 'up-rest muted', view.rest), ...(beyond ? [beyond] : []));
     const bar = h('div', 'up-bar', ...view.bar.map(part => {
