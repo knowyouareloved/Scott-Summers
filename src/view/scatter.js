@@ -35,13 +35,13 @@ export function scatter(ctx) {
 }
 
 /**
- * The stretch of an axis worth drawing: everything within 1.5 times the middle
+ * The stretch of an axis worth drawing: everything within twice the middle
  * 80% of it. One company at 40 times its net assets would otherwise squash all
  * the others into a line at the bottom. It is pinned to the edge instead, with
  * its number written out.
  */
 export function reach(values) {
-  const lo = percentile(values, 0.1), hi = percentile(values, 0.9), slack = 1.5 * (hi - lo);
+  const lo = percentile(values, 0.1), hi = percentile(values, 0.9), slack = 2 * (hi - lo);
   const inside = values.filter((v) => v >= lo - slack && v <= hi + slack);
   return [Math.min(...inside), Math.max(...inside)];
 }

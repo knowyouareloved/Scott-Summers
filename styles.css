@@ -91,7 +91,8 @@ html:not([data-js]) .top-tools { display: none; }
 .verdict + .note { margin-top: 10px; }
 
 /* the pitch */
-.pitch { --muted: var(--chalk-2); --l: 236px; --r: 176px; background: var(--pitch); color: var(--chalk); padding-block: 56px 60px; }
+/* a name that found no room is invisible but still there: don't let it widen a phone's page */
+.pitch { overflow-x: clip; --muted: var(--chalk-2); --l: 236px; --r: 176px; background: var(--pitch); color: var(--chalk); padding-block: 56px 60px; }
 .pitch :focus-visible { outline-color: var(--today); }
 .pitch-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px 72px; align-items: start; }
 .pitch-head p { max-width: 68ch; }
