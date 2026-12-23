@@ -138,7 +138,8 @@ function render() {
   const rows = fieldRows(ctx.target, ctx.peers);
   app.replaceChildren(opening(ctx, rows), field(ctx, rows), bridge(ctx), scatter(ctx), table(ctx), evidence(ctx), trust(ctx), method(ctx));
   opened.forEach((isOpen, k) => { const d = app.querySelector(`details[data-k="${CSS.escape(k)}"]`); if (d) d.open = isOpen; });
-  if (focus) app.querySelector(`[data-k="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
+  // the same number can be on the page twice, once inside a closed table
+  if (focus) [...app.querySelectorAll(`[data-k="${CSS.escape(focus)}"]`)].find((el) => el.checkVisibility?.() ?? true)?.focus({ preventScroll: true });
   slideFrom(app, before);
   words();
   document.title = `${ctx.name(state.code)} (${state.code}) | tokyo comps`;

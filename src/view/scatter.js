@@ -62,22 +62,25 @@ function plot(ctx, points, W) {
   const dots = drawn.map((p) => ({ ...p, x: X(p.roe * 100), y: Y(p.pb), r: p.role === "this" ? 8 : 6 }));
   for (const d of dots) taken.push([d.x - d.r, d.y - d.r, d.x + d.r, d.y + d.r]);
   for (const d of dots) {
-    svg.append(s("a", { class: `dot ${d.role}`, href: `#${d.code}`, "data-k": `dot-${d.code}` },
+    svg.append(s("g", { class: `dot ${d.role}`, on: { click: () => d.role !== "this" && ctx.actions.open(d.code) } },
       s("title", null, `${ctx.name(d.code)}: ROE ${ctx.pct(d.roe)}, ${L("pb")} ${ctx.x(d.pb)}`),
       s("circle", { class: "hit", cx: d.x, cy: d.y, r: 13 }), s("circle", { cx: d.x, cy: d.y, r: d.r })));
   }
   // names: this company, its peers, then anyone far from the crowd, where they fit
   const wants = dots.filter((d) => d.role !== "other").reverse().concat(dots.filter((d) => d.role === "other").sort((a, b) => b.pb - a.pb));
+  // a peer always gets its name, even if that means printing over a stranger's dot
+  const strangers = new Set(taken.slice(-dots.length).filter((_, i) => dots[i].role === "other"));
   for (const d of wants) {
     const name = ctx.short(d.code), w = textWidth(name, d.role === "this" ? 14 : 12.5);
     const spots = [[d.x + d.r + 4, d.y + 4, "start"], [d.x - d.r - 4, d.y + 4, "end"], [d.x, d.y - d.r - 5, "middle"], [d.x, d.y + d.r + 14, "middle"]];
-    for (const [x, y, anchor] of spots) {
+    const passes = d.role === "other" ? [taken] : [taken, null];
+    placing: for (const only of passes) for (const [x, y, anchor] of spots) {
       const left = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2, box = [left, y - 11, left + w, y + 3];
       if (box[0] < m.l || box[2] > W || box[1] < 0 || box[3] > H - m.b + 2) continue;
-      if (taken.some((t) => box[0] < t[2] + 2 && box[2] > t[0] - 2 && box[1] < t[3] && box[3] > t[1])) continue;
+      if ((only || taken.filter((t) => !strangers.has(t))).some((t) => box[0] < t[2] + 2 && box[2] > t[0] - 2 && box[1] < t[3] && box[3] > t[1])) continue;
       taken.push(box);
       svg.append(s("text", { class: `name ${d.role}`, x, y, "text-anchor": anchor }, name));
-      break;
+      break placing;
     }
   }
   return svg;
@@ -92,6 +95,6 @@ function twin(ctx, points) {
     h("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": L("sc_title") }, h("table", null,
       h("thead", null, h("tr", null, h("th", { scope: "col" }, L("col_company")), h("th", { scope: "col" }, L("roe")), h("th", { scope: "col" }, L("pb")), h("th", { scope: "col" }, L("pe")))),
       h("tbody", null, [...points].sort((a, b) => b.roe - a.roe).map((p) => h("tr", { class: p.role === "this" ? "this" : null },
-        h("th", { scope: "row" }, ctx.name(p.code)),
+        h("th", { scope: "row" }, p.role === "this" ? ctx.name(p.code) : h("a", { href: `#${p.code}` }, ctx.name(p.code))),
         h("td", null, ctx.num(p.code, "roe")), h("td", null, ctx.num(p.code, "pb")), h("td", null, ctx.num(p.code, "pe"))))))));
 }

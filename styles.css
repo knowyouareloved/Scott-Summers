@@ -96,13 +96,14 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex: none; accen
 .pitch-head p { max-width: 68ch; }
 .roster { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; margin: 26px 0 8px; }
 .roster legend { float: left; font-weight: 650; margin-right: 6px; padding-block: 10px; }
+.adder span { white-space: nowrap; }
 .player, .adder { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
 .player:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .pitch input[type="checkbox"] { accent-color: var(--chalk); }
 .pitch select { background: var(--pitch); border-color: var(--chalk-2); min-height: 40px; padding: 5px 8px; max-width: 300px; }
 .pitch option, .pitch optgroup { background: var(--panel); color: var(--ink); }
 :root[data-theme="light"] .pitch option { color: #12251e; }
-.roster-more { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; }
+.roster-more { flex-basis: 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; }
 .roster .hint { flex-basis: 100%; }
 
 .grid { position: relative; padding: 34px 0 34px; margin-top: 10px; }
@@ -198,9 +199,9 @@ main > section:not(.pitch):not(.open) { padding-top: 76px; }
 .dot.peer circle:not(.hit) { fill: var(--green); stroke: var(--paper); }
 .dot.this circle:not(.hit) { fill: var(--today); stroke: #12251e; stroke-width: 2.5; }
 :root[data-theme="dark"] .dot.this circle:not(.hit) { stroke: var(--paper); }
-.dot:hover circle:not(.hit), .dot:focus-visible circle:not(.hit) { stroke: var(--ink); stroke-width: 3; }
-.dot:focus-visible { outline: none; } .dot:focus-visible .hit { stroke: var(--ink); stroke-width: 2; }
-.scatter .name { font-size: 12.5px; } .scatter .name.peer { fill: var(--ink); } .scatter .name.this { fill: var(--ink); font-weight: 650; font-size: 14px; }
+.dot:not(.this) { cursor: pointer; }
+.dot:hover circle:not(.hit) { stroke: var(--ink); stroke-width: 3; }
+.scatter .name { font-size: 12.5px; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; } .scatter .name.peer { fill: var(--ink); } .scatter .name.this { fill: var(--ink); font-weight: 650; font-size: 14px; }
 .s-this { background: var(--today); box-shadow: 0 0 0 2px #12251e; } .s-peer { background: var(--green); } .s-other { border: 2px solid var(--muted); }
 .split-text .legend { flex-direction: column; margin-top: 18px; }
 
@@ -209,7 +210,7 @@ main > section:not(.pitch):not(.open) { padding-top: 76px; }
 .tools { display: flex; gap: 22px; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 15.5px; line-height: 1.3; font-variant-numeric: tabular-nums; }
-th, td { padding: 10px 0 10px 14px; text-align: right; border-bottom: 1px solid var(--rule); font-weight: 400; }
+th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--rule); font-weight: 400; }
 th:first-child, td:first-child { text-align: left; padding-left: 0; }
 thead th { border-bottom: 2px solid var(--ink); font-weight: 600; vertical-align: bottom; }
 thead button { background: none; border: 0; padding: 6px 0; font-weight: 600; cursor: pointer; text-align: right; white-space: nowrap; }
@@ -222,7 +223,7 @@ label.who { cursor: pointer; }
 .tse { color: var(--muted); font-size: 14px; }
 tr.this > * { background: var(--today); color: var(--on-today); }
 tr.this .tse, tr.this .nm { color: var(--on-today); }
-.comps tr.this > :first-child { padding-left: 10px; } .comps tr.this > :last-child { padding-right: 10px; }
+.comps tr.this > :first-child { padding-left: 10px; }
 tr.out > * { color: var(--muted); } tr.out .co { text-decoration: line-through; }
 .comps tbody + tbody tr > * { border-color: transparent; padding-block: 5px; color: var(--muted); }
 .comps tbody + tbody tr.first > * { padding-top: 16px; border-top: 2px solid var(--ink); }
@@ -235,8 +236,8 @@ tr.out > * { color: var(--muted); } tr.out .co { text-decoration: line-through; 
 .seg-o input:checked + span { color: var(--ink); border-color: var(--ink); font-weight: 600; }
 .seg-o input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-.misses table { font-size: 17px; } .misses td:first-of-type { min-width: 9em; }
-.misses td { white-space: normal; }
+.misses table { font-size: 17px; } 
+.misses td, .misses th { white-space: normal; }
 .split-main + .note, .misses + .note { margin-top: 12px; }
 
 /* age */
@@ -310,16 +311,16 @@ code { font: inherit; overflow-wrap: anywhere; }
   .alike ul { grid-template-columns: minmax(0, 1fr); }
   .fragile dl { grid-template-columns: minmax(0, 1fr); }
   .pitch { --l: 0px; --r: 0px; padding-block: 40px 44px; }
-  .roster { gap: 0 18px; }
+  .roster { gap: 0 18px; } .pitch-head { gap: 6px; }
   .row { grid-template-columns: minmax(0, 1fr) auto; min-height: 0; padding-top: 14px; align-items: stretch; }
-  .adder { flex-basis: 100%; } .pitch select { flex: 1; max-width: none; }
+  .adder { flex-basis: 100%; min-width: 0; } .pitch select { flex: 1; min-width: 0; max-width: none; }
   .row-p { grid-column: 1 / -1; grid-row: 2; height: 84px; }
   .row-l, .row-v { padding: 0; background: var(--pitch); z-index: 1; } .row-v { text-align: right; }
   .row-l b, .row-v b { font-size: 18px; } .row-l span, .row-v span { font-size: 13px; }
   .row.skipped { grid-template-columns: minmax(0, 1fr); padding-bottom: 14px; } .row-why { margin: 6px 0 0; }
   main > section:not(.pitch):not(.open) { padding-top: 56px; }
   .fall { grid-template-columns: minmax(0, 1fr); gap: 4px; } .fall dd { gap: 12px; grid-template-columns: minmax(0, 1fr) 6.2em; } .fall-v { font-size: 18px; }
-  table { font-size: 14.5px; } th, td { padding-left: 8px; } .comps .tse { display: none; }
+  table { font-size: 14.5px; } th, td { padding-inline: 5px; } .comps .tse { display: none; }
   .comps thead button { white-space: normal; }
   .age summary { grid-template-columns: minmax(0, 1fr) auto; } .age-bar { grid-column: 1 / -1; grid-row: 2; } .age-more { grid-template-columns: minmax(0, 1fr); } .age-more > div, .age-more > ul { grid-column: 1; }
   .foot a { display: block; padding: 6px 0; } .foot a + a { margin-left: 0; }

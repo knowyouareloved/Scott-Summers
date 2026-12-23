@@ -128,6 +128,7 @@ export function placeLabels(grid) {
       let left = Math.min(Math.max(mid - w / 2, box.left), box.right - w);
       // step aside rather than let the yellow line run through a name
       if (line && left < line.right + 4 && left + w > line.left - 4) left = mid <= line.left + 2 ? line.left - 5 - w : line.right + 5;
+      if (left < box.left - 1 || left + w > box.right + 1) continue;
       if (taken.some(([a, b]) => left < b + 8 && left + w > a - 8)) continue;
       taken.push([left, left + w]);
       m.firstChild.style.setProperty("--shift", `${left - (mid - w / 2)}px`);

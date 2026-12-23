@@ -51,6 +51,10 @@ export const FLAG_TEXT = {
     from_summary: "{what} taken from the filing's five-year summary table.",
     rejected: "A table in the notes didn't match the balance sheet, so it wasn't used.",
     extras: "Some extra figures used only for the adjusted views (such as goodwill or one-off items) aren't in the data yet.",
+    not_fetched: "Added recently: its annual report is read at the next data refresh.",
+    price_stale: "The price feed failed at the last refresh, so this is the last price we had. Check its date.",
+    splits_unknown: "The backup price source doesn't report stock splits; splits known earlier are applied.",
+    differs: "{what} doesn't match a second figure in the same filing: treat with care.",
     via_pattern: "{what} mapped from a company-specific XBRL element.",
   },
   ja: {
@@ -101,6 +105,10 @@ export const FLAG_TEXT = {
     from_summary: "{what}は「主要な経営指標等の推移」から取得しました。",
     rejected: "注記の表が貸借対照表と一致しなかったため、使っていません。",
     extras: "調整後の数え方だけに使う追加項目（のれんや一時的な損益など）の一部は、まだデータにありません。",
+    not_fetched: "最近追加した企業です。有価証券報告書は次回のデータ更新時に読み込みます。",
+    price_stale: "前回の更新時に株価を取得できなかったため、直近に取得した株価を表示しています。日付をご確認ください。",
+    splits_unknown: "予備の株価データには株式分割の情報がないため、これまでに確認した分割のみ反映しています。",
+    differs: "{what}が同じ書類の別の数値と一致しません。注意してください。",
     via_pattern: "{what}は企業独自のXBRL要素から取得。",
   },
 };
@@ -121,11 +129,11 @@ const NOTE = new Set([
   "revenue_missing", "goodwill_amortization_added", "goodwill_amortization_not_added", "operating_leases_excluded",
   "leases_not_found", "debt_unmapped_line", "debt_incomplete", "debt_possible_double_count", "discontinued_operations_present",
   "class_shares_present", "facts_conflict", "parent_only_accounts", "shares_missing", "net_income_missing",
-  "total_equity_missing", "cash_missing", "operating_income_derived",
+  "total_equity_missing", "cash_missing", "operating_income_derived", "price_stale", "not_fetched",
 ]);
 
 // Families of flags that share one sentence: suffix -> text key.
-const FAMILY = [["_summed", "summed"], ["_from_summary", "from_summary"], ["_rejected", "rejected"], ["_not_tagged", "extras"], ["_not_in_committed_facts", "extras"]];
+const FAMILY = [["_differs_from_summary", "differs"], ["_differs_from_segment_note", "differs"], ["_summed", "summed"], ["_from_summary", "from_summary"], ["_rejected", "rejected"], ["_not_tagged", "extras"], ["_not_in_committed_facts", "extras"]];
 
 function patternWhat(flag) {
   // e.g. revenue_via_pattern, debt_short_term_borrowings_via_pattern
@@ -156,7 +164,8 @@ export function describeFlags(flags, lang = "en") {
       // one sentence however many figures it is about
       const [end, key] = FAMILY.find(([e]) => f.endsWith(e)), base = f.slice(0, -end.length);
       const line = T[key].replace("{what}", W[base] || base);
-      if (!tech.includes(line)) tech.push(line);
+      const to = key === "differs" ? notes : tech;
+      if (!to.includes(line)) to.push(line);
     } else if (T[f]) {
       (NOTE.has(f) ? notes : tech).push(T[f]);
     } else {
