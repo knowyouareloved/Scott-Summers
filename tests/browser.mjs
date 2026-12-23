@@ -1337,7 +1337,7 @@ async function checkLearning(cdp, origin, mode) {
     await page.waitFor(marks(2), `${label}: the learned rows`);
     const after = await page.evaluate(state);
     check(`${label}: one correction files the other branches, marked as learned; money in and unlike names stay (${learned(after)})`,
-      learned(after) === both && after.status === '2 merchants (2 rows) filed from your 1 correction, marked “learned”.'
+      learned(after) === both && after.status === '2 merchants (2 rows) follow your correction, marked “learned”.'
         && after.rows.filter(([, , mark]) => !mark).map(([, category]) => category).join() === 'Groceries,Income,Other,Groceries,Income'
         && after.checksum === before.checksum && after.checksum !== '', JSON.stringify(after));
     check(`${label}: only the correction itself is stored`,

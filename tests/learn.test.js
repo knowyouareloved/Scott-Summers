@@ -296,9 +296,9 @@ test('markWords: the words are marked where they stand and the description is no
 
 test('words of the page: the line beside the switch, the shared words, the sheet', () => {
   const line = learning => learningText(learning, String);
-  eq(line({ on: true, corrections: 0, merchants: 0, rows: 0 }), 'Nothing to learn from yet: correct a category and names like it can follow.');
-  eq(line({ on: true, corrections: 1, merchants: 0, rows: 0 }), 'No name is close enough to your 1 correction yet.');
-  eq(line({ on: true, corrections: 12, merchants: 1, rows: 3 }), '1 merchant (3 rows) filed from your 12 corrections, marked “learned”.');
+  eq(line({ on: true, corrections: 0, merchants: 0, rows: 0 }), 'Nothing to learn from yet: when you correct a category, merchants with similar names follow.');
+  eq(line({ on: true, corrections: 1, merchants: 0, rows: 0 }), 'No other name is close enough to your correction yet.');
+  eq(line({ on: true, corrections: 12, merchants: 1, rows: 3 }), '1 merchant (3 rows) follows your 12 corrections, marked “learned”.');
   eq(line({ on: false, corrections: 12, merchants: 0, rows: 0 }), 'Off: a correction changes that merchant only.');
   eq([['a'], ['a', 'b'], ['a', 'b', 'c']].map(sharedWords), ['the word “a”', 'the words “a” and “b”', 'the words “a”, “b” and “c”']);
   eq([0.99, 0.5049, 0.29, 0.0001].map(alikeText), ['99% alike', '50% alike', '29% alike', '1% alike']);

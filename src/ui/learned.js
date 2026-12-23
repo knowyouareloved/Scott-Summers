@@ -10,10 +10,10 @@ const LISTED = 5;
 /** The line beside the switch, from run.learning. */
 export function learningText({ on, corrections, merchants, rows }, fmtCount = n => Number(n).toLocaleString()) {
   if (!on) return 'Off: a correction changes that merchant only.';
-  if (!corrections) return 'Nothing to learn from yet: correct a category and names like it can follow.';
-  const from = `your ${fmtCount(corrections)} ${plural(corrections, 'correction')}`;
-  if (!merchants) return `No name is close enough to ${from} yet.`;
-  return `${fmtCount(merchants)} ${plural(merchants, 'merchant')} (${fmtCount(rows)} ${plural(rows, 'row')}) filed from ${from}, marked “learned”.`;
+  if (!corrections) return 'Nothing to learn from yet: when you correct a category, merchants with similar names follow.';
+  const yours = corrections === 1 ? 'your correction' : `your ${fmtCount(corrections)} corrections`;
+  if (!merchants) return `No other name is close enough to ${yours} yet.`;
+  return `${fmtCount(merchants)} ${plural(merchants, 'merchant')} (${fmtCount(rows)} ${plural(rows, 'row')}) ${plural(merchants, 'follows', 'follow')} ${yours}, marked “learned”.`;
 }
 
 /** "the word “consum”", "the words “leroy” and “merlin”". */
@@ -54,17 +54,17 @@ export function explanation(why, { categories, swatch, onChoose }) {
   keep.addEventListener('click', () => onChoose(row.category));
   const select = h('select');
   select.append(new Option('Another category…', ''), ...categories.filter(c => c !== row.category).map(c => new Option(c, c)));
-  select.setAttribute('aria-label', `File ${merchantName(row.merchant)} under another category`);
+  select.setAttribute('aria-label', `Another category for ${merchantName(row.merchant)}`);
   select.addEventListener('change', () => { if (select.value) onChoose(select.value); });
 
   return h('section', 'why',
     h('h3', 'trace-h', `Why ${row.category}`),
     text,
-    h('p', 'why-lead', `You have not corrected this merchant. Its name is like ${agree.length === 1 ? 'one' : agree.length.toLocaleString()} you filed under ${row.category}:`),
+    h('p', 'why-lead', `You have not corrected this merchant. Its name is like ${agree.length === 1 ? 'one' : agree.length.toLocaleString()} you corrected to ${row.category}:`),
     correctionList(agree, swatch),
     differ.length > 0 && h('p', 'why-lead', `${differ.length === 1 ? 'One correction points' : `${differ.length.toLocaleString()} corrections point`} elsewhere and counted against it:`),
     differ.length > 0 && correctionList(differ, swatch),
     h('p', 'why-lead', `Without learning it would be ${withoutLearning}.`),
     h('div', 'why-actions', keep, select),
-    h('p', 'why-shared', 'Either choice becomes your correction for this merchant, and is learned from in turn.'));
+    h('p', 'why-shared', 'Either choice becomes your correction for this merchant, and similar merchants can follow it.'));
 }

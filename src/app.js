@@ -735,7 +735,7 @@ function learnedButton(t) {
   const b = h('button', 'learned-btn', 'learned');
   b.type = 'button';
   b.dataset.id = t.id;
-  b.title = 'Filed like merchants you corrected. Show why.';
+  b.title = 'This category follows your corrections of similar merchants. Show why.';
   b.setAttribute('aria-label', `${t.category} was learned from your corrections, for ${descriptionText(t.description)}. Show why.`);
   b.addEventListener('click', () => showLearned(t.id, b));
   return b;
