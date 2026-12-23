@@ -45,6 +45,12 @@ export const FORMAT_VERSION = 1;
 export const ITERATIONS = 600_000;
 /** A header asking for more than this is refused instead of being worked on for minutes. */
 export const MAX_ITERATIONS = 10_000_000;
+/**
+ * A snapshot whose index claims more records than this is refused before its index is read:
+ * the file is read before any passphrase is asked for, and an index of four million entries
+ * held the page for eight seconds. At 1 MiB a record this is 100 GB.
+ */
+export const MAX_RECORDS = 100_000;
 export const HEADER_BYTES = 124;
 export const NONCE_BYTES = 12;
 export const TAG_BYTES = 16;
@@ -341,6 +347,7 @@ export async function readSnapshot(blob) {
   const count = view(head).getUint32(HEADER_BYTES);
   const indexEnd = SNAPSHOT_INDEX_OFFSET + INDEX_ENTRY_BYTES * count;
   if (count < 1 || indexEnd > blob.size) throw damaged('it is shorter than its index says');
+  if (count > MAX_RECORDS) throw damaged('its index names more records than any ledger has');
   const index = await bytesOf(blob, SNAPSHOT_INDEX_OFFSET, indexEnd);
   const places = new Map();
   let offset = indexEnd;

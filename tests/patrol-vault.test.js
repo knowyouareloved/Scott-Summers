@@ -4,7 +4,7 @@
 //
 // Like that suite it runs against the in-memory store, with few key derivation rounds.
 import { test, eq, ok } from './harness.js';
-import { VaultError } from '../src/vault/container.js';
+import { VaultError, HEADER_BYTES, INDEX_ENTRY_BYTES, MAX_RECORDS, createHeader, readSnapshot } from '../src/vault/container.js';
 import { memoryStore, idbStore } from '../src/vault/store.js';
 import { createVault } from '../src/vault/vault.js';
 
@@ -276,4 +276,19 @@ test('a kept ledger whose first save never finished opens, empty, with the setti
   store.put = put;
   const found = await reopen(store);
   eq(found, { id: undefined, names: [], settings: { currency: 'EUR', overrides: { netflix: 'Travel' }, learning: true } });
+});
+
+// ---------- crafted files ----------
+
+test('a snapshot that claims more records than any ledger has is refused before its index is read', async () => {
+  const { header } = await createHeader(PASS, FAST);
+  const count = MAX_RECORDS + 1;
+  const index = new Uint8Array(4 + INDEX_ENTRY_BYTES * count);
+  new DataView(index.buffer).setUint32(0, count);
+  const blob = new Blob([header, index]);
+  const reads = [];
+  const { slice } = blob;
+  blob.slice = (from, to) => { reads.push(to - from); return slice.call(blob, from, to); };
+  eq(await codeOf(readSnapshot(blob)), 'damaged');
+  eq(reads, [HEADER_BYTES + 4], 'only the header and the count were read');
 });
