@@ -112,7 +112,7 @@ test('upstream: a company forecast stands beside its record, or it is not shown 
   const short = { ...SNAPSHOT, record: { all: { revenue: record(100, 71) } } };
   eq(companyFacts(STORES, short, TODAY).notes.at(-1), 'Fewer held than aimed at, so take this range as somewhat too narrow.');
   short.record.shops = { revenue: record(24, 20) };
-  eq(companyFacts(STORES, short, TODAY).notes.at(-1), 'Over all the companies tested it was sales 71 of 100, fewer than aimed at, so take this range as somewhat too narrow.');
+  eq(companyFacts(STORES, short, TODAY).notes.at(-1), 'Over all the companies tested it was sales 71 of 100 (71.0%). By a rule set before the test that count decides, because one sector is too few to tell a sound range from a lucky run: so take this range as somewhat too narrow.');
   eq(one.none, ['No forecast of operating profit and operating margin: too few comparable years in its reports.'], 'a shared reason is said once');
   // 90 of 150 held where 8 in 10 should have
   ok(facts({ operating_income: ranged(1, 2) }).none.some(t => t.includes('did not hold often enough')));

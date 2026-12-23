@@ -94,7 +94,7 @@ function companyFigure([key, name, print], info, snapshot, today) {
     next: {
       range: [print(step.q.q10), print(step.q.q90)], year: step.fy_end,
       record: `${name.toLowerCase()} ${record.inside} of ${record.n}`, basis: `${record.who}${over}`, low: LEVEL - record.held > LOW + 1e-9,
-      overall: record.own ? `${name.toLowerCase()} ${record.judge.inside} of ${record.judge.n}` : '',
+      overall: record.own ? `${name.toLowerCase()} ${record.judge.inside} of ${record.judge.n} (${(record.held * 100).toFixed(1)}%)` : '',
     },
   };
 }
@@ -105,7 +105,11 @@ const listText = names => (names.length < 3 ? names.join(' and ') : `${names.sli
 function lowText(figures) {
   if (!figures.length) return [];
   const overall = figures.map(f => f.next.overall).filter(Boolean);
-  return [`${overall.length ? `Over all the companies tested it was ${listText(overall)}, fewer` : 'Fewer held'} than aimed at, so take ${figures.length > 1 ? 'these ranges' : 'this range'} as somewhat too narrow.`];
+  const take = `so take ${figures.length > 1 ? 'these ranges' : 'this range'} as somewhat too narrow.`;
+  // A sector's own count may look fine, or far worse, beside the warning: say which count decides, and why.
+  return [overall.length
+    ? `Over all the companies tested it was ${listText(overall)}. By a rule set before the test that count decides, because one sector is too few to tell a sound range from a lucky run: ${take}`
+    : `Fewer held than aimed at, ${take}`];
 }
 
 /** Everything the opened line says about the company. */
