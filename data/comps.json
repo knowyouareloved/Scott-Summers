@@ -674,8 +674,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -723,8 +722,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -772,8 +770,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -1328,8 +1325,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -1377,8 +1373,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -1931,8 +1926,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -1980,8 +1974,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -2029,8 +2022,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -2392,8 +2384,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -2441,8 +2432,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -2999,8 +2989,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3048,8 +3037,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3097,8 +3085,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3146,8 +3133,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3195,8 +3181,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3244,8 +3229,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3293,8 +3277,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3342,8 +3325,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3391,8 +3373,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3440,8 +3421,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3489,8 +3469,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3538,8 +3517,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3587,8 +3565,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3636,8 +3613,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3685,8 +3661,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3734,8 +3709,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3783,8 +3757,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3832,8 +3805,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3881,8 +3853,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3930,8 +3901,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -3979,8 +3949,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -4028,8 +3997,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -4077,8 +4045,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",
@@ -4126,8 +4093,7 @@
     "pb": null
    },
    "flags": [
-    "filing_not_found",
-    "price_missing"
+    "not_fetched"
    ],
    "provenance": {},
    "status": "not_fetched",

@@ -172,9 +172,8 @@ committed facts hold one year only.
 - One year, one price date, 24 large companies chosen by hand. Nothing here generalises to the Tokyo market.
 - Associates, pensions and finance arms are at book value. Toyota's listed holdings are worth something else today.
 - Pension deficits are before tax, and pension surpluses are not in the committed facts.
-- NTT, SoftBank Corp. and AEON own banks, and KDDI takes deposits too. We don't count deposits as debt, but the
-  cash behind them reduces EV,
-  so their EV is probably too low by an amount we can't measure.
+- NTT, SoftBank Corp. and AEON own banks, and KDDI takes deposits too. We don't count deposits as debt, but the cash
+  behind them reduces EV, so their EV is probably too low by an amount we can't measure.
 - The trading houses and Hitachi report no operating income, so they have no EV/EBITDA here.
 
 ## What changed on the site
