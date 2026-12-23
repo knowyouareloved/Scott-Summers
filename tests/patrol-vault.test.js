@@ -213,23 +213,23 @@ test('one tab: a save asked for in the instant another one ends is saved, not on
 
 /** `store`, except that its call number `at` (from 0) goes wrong as `how` says. */
 function failingAt(store, at, how) {
-  let calls = 0;
+  let calls = 0, stop;
+  const stopped = new Promise(resolve => { stop = () => { resolve('interrupted'); return new Promise(() => {}); }; });
   const failing = {};
   for (const op of OPS) {
     failing[op] = async (...args) => {
       const mine = calls++;
       if (how === 'full' && mine === at && (op === 'put' || op === 'commit')) throw new VaultError('full', 'no room');
-      if (how === 'closed before' && mine >= at) return new Promise(() => {});   // the tab is gone: nothing answers
+      if (how === 'closed before' && mine >= at) return stop();   // the tab is gone: nothing answers
       const answer = await store[op](...args);
-      if (how === 'closed after' && mine >= at) return new Promise(() => {});
+      if (how === 'closed after' && mine >= at) return stop();
       return answer;
     };
   }
-  return { failing, reached: () => calls > at };
+  return { failing, stopped, reached: () => calls > at };
 }
 
 test('a tab closed, or a disk full, at any step of create, save, passphrase change and erase leaves the old ledger or the new one', async () => {
-  const settled = work => Promise.race([codeOf(work), new Promise(resolve => { setTimeout(resolve, 25, 'interrupted'); })]);
   const old = stateOf('old', ['march.csv', 'may.csv']), fresh = stateOf('new', ['march.csv', 'april.csv', 'june.csv']);
   let cases = 0;
   for (const how of ['closed before', 'closed after', 'full']) {
@@ -242,14 +242,14 @@ test('a tab closed, or a disk full, at any step of create, save, passphrase chan
           await createVault(store, FAST).create(PASS, old);
           await vault.unlock(PASS);
         }
-        const { failing, reached } = failingAt(store, at, how);
+        const { failing, stopped, reached } = failingAt(store, at, how);
         live = failing;
-        const code = await settled({
+        const code = await Promise.race([stopped, codeOf({
           create: () => vault.create(PASS, fresh),
           save: () => vault.save(fresh),
           change: () => vault.changePassphrase(PASS, 'another passphrase'),
           erase: () => vault.erase(),
-        }[what]());
+        }[what]())]);
         const where = `${what}, ${how} at call ${at} (${code})`;
         if (await store.meta()) {
           const found = await reopen(store).catch(error => (error.code === 'wrong-passphrase' ? reopen(store, 'another passphrase') : Promise.reject(new Error(`${where}: ${error.message}`))));
