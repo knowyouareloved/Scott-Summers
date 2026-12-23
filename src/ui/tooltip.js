@@ -31,13 +31,19 @@ export function installTooltip(tip) {
 
   // Moving focus with the keyboard can scroll the page under a mouse that is lying still, and
   // Firefox and Safari then report the pointer as entering whatever is under it now. That is
-  // not the user pointing at something: a pointer event that is not on a mark leaves a
-  // keyboard tooltip alone. Pointing at a mark still takes the tooltip over.
+  // not the user pointing at something: an event from where the pointer already was leaves a
+  // keyboard tooltip alone, and so does one that is not on a mark. Moving onto a mark takes
+  // the tooltip over.
+  let pointerX = NaN, pointerY = NaN;
   document.addEventListener('pointerover', e => {
+    const still = e.clientX === pointerX && e.clientY === pointerY;
+    pointerX = e.clientX; pointerY = e.clientY;
+    if (still && anchored()) return;
     const target = /** @type {Element} */ (e.target).closest?.('[data-tip]');
     if (target) { anchor = null; show(target); } else if (!anchored()) tip.hidden = true;
   });
   document.addEventListener('pointermove', e => {
+    pointerX = e.clientX; pointerY = e.clientY;
     if (!tip.hidden && !anchored()) place(e.clientX, e.clientY);
   });
   document.addEventListener('pointerleave', () => { if (!anchored()) tip.hidden = true; });
