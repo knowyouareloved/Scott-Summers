@@ -6,6 +6,7 @@ import { TOKYO_EXPECTED, generateTokyoFiles, tokyoOverrides, tokyoRows } from '.
 import { formatMoney, setCurrency, setWholeYen } from '../src/ui/money.js';
 import { createEngine } from '../src/engine/engine.js';
 import { CATEGORY_NAMES, merchantKey } from '../src/categorize.js';
+import { ALIASES } from '../src/engine/company-aliases.js';
 import { syntheticSnapshot } from './snapshot-fixture.js';
 import { storedCompanies } from '../src/ui/helpers.js';
 
@@ -81,6 +82,24 @@ test('upstream: a name that is not certain is a question, outside every sum, in 
   eq([v.maybe[0].name, v.maybe[0].company, v.maybe[0].why], ['架空銀行 ATM', 'Made-up Stores', 'The name has “架空” in it, but: a bank line, not a purchase.']);
   eq(v.lead.trace.value, 400);
   ok(!v.lead.trace.computedAs.includes('架空銀行'), v.lead.trace.computedAs);
+});
+
+test('upstream: the reason of a question is one sentence, with one colon and one full stop', () => {
+  const engine = createEngine();
+  engine.setSnapshot({ ...SNAPSHOT, companies: [company('9020', 'JR East', 'rail'), company('6752', 'Panasonic', 'shops'), company('8267', 'Aeon', 'shops')] });
+  const { results } = engine.ingest([{ name: 'a.csv', text: ['Date,Description,Amount', '2026-01-02,モバイルSUICA チャージ,-3000', '2026-01-03,パナソニック,-500',
+    '2026-01-04,イオン銀行 ATM,-110', '2026-01-05,AEON 振込,-90'].join('\n') }]);
+  const whys = upstreamView(results.upstream, { today: TODAY }).maybe.map(m => m.why);
+  eq(whys, [
+    'The name has “モバイルSUICA” in it, but: money put on a card, and what it is spent on is not seen here.',
+    'The name has “パナソニック” in it, but: the maker, or a shop that sells its goods.',
+    'The name has “イオン” in it, but: a bank, card or insurance line, not a purchase.',
+    'The name has “AEON” in it, but: money sent to an account, not a purchase.',
+  ]);
+  // every reason the name table can give
+  for (const names of Object.values(ALIASES)) {
+    for (const [, why] of names.maybe ?? []) ok(/^[^:?!.]+$/.test(why), `"${why}" would break the sentence "…in it, but: ${why}."`);
+  }
 });
 
 test('upstream: a match says why, and a correction says that it is yours and can be undone', () => {

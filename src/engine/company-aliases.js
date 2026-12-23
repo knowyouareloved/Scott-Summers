@@ -75,13 +75,13 @@ export const ALIASES = {
   9020: {
     sure: ['JR東日本', 'JR EAST', 'えきねっと', 'NEWDAYS', 'ニューデイズ'],
     // A top-up is paid to the railway and spent in shops as much as on trains: asked, not counted.
-    maybe: [['SUICA', 'money put on a card: what it is spent on is not seen here'],
-      ['モバイルSUICA', 'money put on a card: what it is spent on is not seen here'],
-      ['MOBILE SUICA', 'money put on a card: what it is spent on is not seen here']],
+    maybe: [['SUICA', 'money put on a card, and what it is spent on is not seen here'],
+      ['モバイルSUICA', 'money put on a card, and what it is spent on is not seen here'],
+      ['MOBILE SUICA', 'money put on a card, and what it is spent on is not seen here']],
     place: ['ルミネ', 'LUMINE', 'アトレ', 'ATRE', 'エキュート'],
   },
   9022: { sure: ['JR東海', 'JR CENTRAL', 'EX予約', 'スマートEX', 'エクスプレス予約'] },
-  9021: { sure: ['JR西日本', 'JR WEST'], maybe: [['ICOCA', 'money put on a card: what it is spent on is not seen here']] },
+  9021: { sure: ['JR西日本', 'JR WEST'], maybe: [['ICOCA', 'money put on a card, and what it is spent on is not seen here']] },
   9142: { sure: ['JR九州', 'JR KYUSHU'] },
   9005: { sure: ['東急電鉄', '東急ストア', '東急百貨店', '東急バス'], maybe: [['東急', 'several companies carry the name'], ['東急ハンズ', 'the shops were sold in 2022 and are called Hands now']] },
   9042: { sure: ['阪急電鉄', '阪神電気鉄道', '阪急百貨店', '阪神百貨店'], maybe: [['阪急', 'several companies carry the name'], ['阪神', 'several companies carry the name']] },
@@ -126,7 +126,7 @@ export const ALIASES = {
   9603: { sure: ['エイチ・アイ・エス'], maybe: [['HIS', 'a name of three letters']] },
   // makers with shops or services of their own
   6758: { sure: ['ソニーストア', 'SONY STORE', 'PLAYSTATION', 'プレイステーション'], maybe: [['ソニー', 'the name is also on a bank and an insurer that left the group'], ['SONY', 'the name is also on a bank and an insurer that left the group']] },
-  6752: { sure: ['パナソニックストア'], maybe: [['パナソニック', 'the maker, or a shop that sells it?']] },
+  6752: { sure: ['パナソニックストア'], maybe: [['パナソニック', 'the maker, or a shop that sells its goods']] },
 };
 
 /**
