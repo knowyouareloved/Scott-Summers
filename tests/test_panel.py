@@ -105,6 +105,21 @@ def test_statement_sales_that_are_only_a_part_give_way_to_the_line_with_the_tabl
     assert not any("statement_summary_differ" in r["flags"] for r in rows)
 
 
+def test_a_franchise_chain_states_its_sales_as_gross_operating_revenue_not_as_goods_sold_or_chain_sales():
+    # the shape of a convenience-store chain's report: goods sold by its own shops are a part, the
+    # sales of every shop of the chain are not its revenue at all, 営業総収入 is
+    facts = filing(table("GrossOperatingRevenue", [500, 520, 560, 583, 631])
+                   + table("jpcrp030000-asr_E00000-000:WholeChainStoreSalesSummaryOfBusinessResults", [1900, 1950, 2000, 2050, 2158])
+                   + [("jppfs_cor:NetSales", "CurrentYearDuration", "254"), ("jppfs_cor:GrossOperatingRevenue", "CurrentYearDuration", "631"),
+                      ("jppfs_cor:OperatingIncome", "CurrentYearDuration", "73.8")])
+    rows = rows_of((facts, meta()))
+    assert [r["value"] for r in pick(rows, metric="revenue", source="summary")] == [x * M for x in (500, 520, 560, 583, 631)]
+    assert {r["scope"] for r in rows} == {"consolidated"}
+    sales, = pick(rows, metric="revenue", source="statement")
+    assert (sales["value"], sales["element"]) == (631 * M, "jppfs_cor:GrossOperatingRevenue")
+    assert pick(rows, metric="operating_margin")[0]["value"] == pytest.approx(73.8 / 631)
+
+
 def test_statement_and_table_that_cannot_be_reconciled_are_flagged_and_the_margin_says_what_it_is_over():
     facts = filing(table("NetSales", [100, 110, 121, 133, 146]) + [
         ("jppfs_cor:OperatingRevenue1", "CurrentYearDuration", "200"),        # no line has the table's 146

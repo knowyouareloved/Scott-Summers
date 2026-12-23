@@ -392,20 +392,34 @@ def vintage(r: Row) -> tuple[str, str, str, str]:
 
 
 def align_year_ends(rows: list[Row]) -> None:
-    """A prior column's year end is counted back from the filing's own, which
-    is wrong after a company moved its year end. Where another filing of the
-    company states a year end within half a year of the counted one, that
-    stated date is the year."""
-    stated: dict[str, set[str]] = {}
+    """A prior column's year end is counted back from the filing's own, twelve
+    months a column, which is wrong after a company moved its year end (a
+    six-month year puts every older column half a year off). The company's
+    filings state their own year ends, and those form a chain: the column k
+    back is the k-th link before the filing's, as far as the chain goes
+    without a hole, and twelve months a step from there."""
+    stated: dict[str, list[str]] = {}
     for r in rows:
-        stated.setdefault(r["code"], set()).add(r["doc_fiscal_year_end"])
+        stated.setdefault(r["code"], [])
+        if r["doc_fiscal_year_end"] not in stated[r["code"]]:
+            stated[r["code"]].append(r["doc_fiscal_year_end"])
+    for chain in stated.values():
+        chain.sort()
+    cache: dict[tuple[str, str, int], str] = {}
     for r in rows:
-        if r["rel_year"] == 0 or r["fiscal_year_end"] in stated[r["code"]]:
+        k = r["rel_year"]
+        if k == 0:
             continue
-        counted = dt.date.fromisoformat(r["fiscal_year_end"])
-        near = [e for e in stated[r["code"]] if abs((dt.date.fromisoformat(e) - counted).days) < 184]
-        if near:
-            r["fiscal_year_end"] = min(near, key=lambda e: abs((dt.date.fromisoformat(e) - counted).days))
+        key = (r["code"], r["doc_fiscal_year_end"], k)
+        if key not in cache:
+            end = r["doc_fiscal_year_end"]
+            for _ in range(k):
+                earlier = [e for e in stated[r["code"]] if e < end
+                           and (dt.date.fromisoformat(end) - dt.date.fromisoformat(e)).days <= 550]
+                end = earlier[-1] if earlier else hi.years_back(end, 1)
+            cache[key] = end
+        if cache[key] != r["fiscal_year_end"]:
+            r["fiscal_year_end"] = cache[key]
             r["flags"] = sorted({*r["flags"], "fye_aligned"})
 
 
