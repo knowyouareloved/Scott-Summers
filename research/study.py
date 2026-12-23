@@ -50,7 +50,8 @@ def item(c: dict, name: str):
 
 def simple_ev(c: dict) -> float:
     f = c["financials"]
-    return c["market"]["market_cap"] + f["total_debt"] + (f["non_controlling_interests"] or 0) - f["cash"]
+    return (c["market"]["market_cap"] + f["total_debt"] + (f["non_controlling_interests"] or 0)
+            + (item(c, "preferred_equity") or 0) - f["cash"])
 
 
 def view(c: dict, name: str) -> dict:
@@ -61,15 +62,15 @@ def view(c: dict, name: str) -> dict:
     if out_fin:
         debt = fin["industrial_debt"] if fin.get("industrial_debt") is not None else f["total_debt"] - fin["debt"]
         cash = fin["industrial_cash"] if fin.get("industrial_cash") is not None else f["cash"]
-        ev = (c["market"]["market_cap"] + debt + (f["non_controlling_interests"] or 0) - cash - (fin.get("equity") or 0))
+        ev = (c["market"]["market_cap"] + debt + (f["non_controlling_interests"] or 0)
+              + (item(c, "preferred_equity") or 0) - cash - (fin.get("equity") or 0))
         revenue = revenue - fin["revenue"]
         if ebitda is not None and None not in (fin.get("operating_income"), fin.get("d_and_a")):
             ebitda = ebitda - fin["operating_income"] - fin["d_and_a"] - (fin.get("goodwill_amortization") or 0)
         else:
             ebitda = None
     if name != "simple":
-        ev += (item(c, "preferred_equity") or 0) if "preferred_equity" in ADJUSTED_ITEMS else 0
-        ev -= (item(c, "equity_method_investments") or 0) - ((fin.get("equity_method_investments") or 0) if out_fin else 0)
+        ev -= (item(c, "equity_method_investments") or 0) - ((fin.get("equity_method_investments") or 0) if out_fin and fin.get("equity") is not None else 0)
         pension = fin.get("industrial_pension") if out_fin else None
         pension = item(c, "pension_liability") if pension is None else pension
         ev += (pension or 0) - ((item(c, "pension_asset") or 0) if pension is not None else 0)
@@ -80,9 +81,6 @@ def view(c: dict, name: str) -> dict:
 
     return {"ev": ev, "revenue": revenue, "ebitda": ebitda, "applies": name != "industrial" or out_fin,
             "ev_sales": over(revenue), "ev_ebitda": over(ebitda, 0.01 * revenue)}
-
-
-ADJUSTED_ITEMS = ("equity_method_investments", "pension_liability", "short_term_investments")
 
 
 def comparable_income(c: dict) -> float | None:

@@ -6,7 +6,7 @@
 // stakes are worth. So EV/EBITDA must take them out of EV; P/E must not, because
 // net income already includes their profit.
 //
-//   simple      market cap + debt + minorities - cash            (the headline)
+//   simple      market cap + debt + minorities + preferred - cash  (the headline)
 //   adjusted    simple - associates + pension deficit - short-term investments
 //   industrial  adjusted, with the finance arm taken out of BOTH sides
 //
@@ -39,6 +39,7 @@ export function bridgeInputs(company, extra) {
   return {
     associates: pick("equity_method_investments"),
     associatesIncome: pick("equity_method_income"),
+    preferred: pick("preferred_equity"),
     pension: pick("pension_liability"),
     pensionAsset: pick("pension_asset"),
     shortTermInvestments: pick("short_term_investments"),
@@ -73,6 +74,9 @@ export function evBridge(company, view = "simple", extra = null) {
   const add = (id, amount) => { if (amount) out.steps.push({ id, amount }); };
   add("market_cap", mcap);
   const nci = isNum(f.non_controlling_interests) ? f.non_controlling_interests : 0;
+  // Class shares that pay a fixed dividend and are bought back at par: a claim
+  // ahead of ordinary shareholders, so it sits in EV next to the debt.
+  const preferred = x.preferred ?? 0;
   const fin = x.finance;
   const industrial = view === "industrial" && !!fin && (isNum(fin.industrial_debt) || isNum(fin.debt));
   if (view === "industrial" && !industrial) out.applies = false;
@@ -82,6 +86,7 @@ export function evBridge(company, view = "simple", extra = null) {
     // would also drop the loans the two sides make to each other.
     add("industrial_debt", num(fin.industrial_debt, f.total_debt - (fin.debt || 0)));
     add("nci", nci);
+    add("preferred", preferred);
     if (!isNum(fin.industrial_cash)) out.incomplete.push("finance_cash");
     add("industrial_cash", -num(fin.industrial_cash, f.cash));
     // Shareholders own the finance arm too, so its equity comes out, at book.
@@ -91,12 +96,14 @@ export function evBridge(company, view = "simple", extra = null) {
   } else {
     add("debt", f.total_debt);
     add("nci", nci);
+    add("preferred", preferred);
     add("cash", -f.cash);
   }
 
   if (view !== "simple") {
-    const finPart = (k) => (industrial && isNum(fin[k]) ? fin[k] : 0);
-    if (isNum(x.associates)) add("associates", -(x.associates - finPart("equity_method_investments")));
+    // The finance arm's own associates left with its equity: don't take them twice.
+    const gone = industrial && isNum(fin.equity) ? fin.equity_method_investments ?? 0 : 0;
+    if (isNum(x.associates)) add("associates", -(x.associates - gone));
     else out.missing.push("associates");
     const pension = industrial ? num(fin.industrial_pension, x.pension) : x.pension;
     if (isNum(pension)) add("pension", pension - (x.pensionAsset || 0));

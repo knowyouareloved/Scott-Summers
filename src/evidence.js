@@ -145,8 +145,8 @@ export function whichMultipleText(result, lang = "en", label = (m) => m) {
       : `In this sample ${label(result.best)} prices companies with smaller errors than the other multiples.`;
   }
   return lang === "ja"
-    ? `${companies}社・${sectors}業種だけでは、どの倍率が最も株価をよく説明するかは判断できません。誤差の差は偶然の範囲内です。`
-    : `With ${companies} companies in ${sectors} sectors we cannot tell which multiple prices them best: the differences are within what chance would produce.`;
+    ? `${companies}社・${sectors}業種だけでは、どの倍率が最も株価をよく説明するかは判断できません。誤差の差は偶然による可能性があります。`
+    : `With ${companies} companies in ${sectors} sectors we cannot tell which multiple prices them best: the differences could be chance.`;
 }
 
 // ---------- fundamentals ----------
