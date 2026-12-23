@@ -1,0 +1,789 @@
+{
+ "what": "SYNTHETIC panels with known truth, same size as the real one. Written by research/forecast/simulate.py.",
+ "seed": 20261223,
+ "companies": 58,
+ "sectors": 8,
+ "years": 5,
+ "calibration": {
+  "panels": 500,
+  "bins": 10,
+  "chi_square_99_percent_limit": 21.67,
+  "phi": {
+   "counts": [
+    57,
+    53,
+    39,
+    52,
+    57,
+    48,
+    56,
+    52,
+    44,
+    42
+   ],
+   "chi_square": 7.52
+  },
+  "centre": {
+   "counts": [
+    60,
+    44,
+    51,
+    40,
+    55,
+    57,
+    43,
+    44,
+    46,
+    60
+   ],
+   "chi_square": 10.24
+  },
+  "tau": {
+   "counts": [
+    49,
+    54,
+    54,
+    49,
+    40,
+    48,
+    47,
+    59,
+    50,
+    50
+   ],
+   "chi_square": 4.56
+  },
+  "omega": {
+   "counts": [
+    54,
+    50,
+    47,
+    55,
+    45,
+    54,
+    34,
+    62,
+    49,
+    50
+   ],
+   "chi_square": 9.84
+  },
+  "kappa": {
+   "counts": [
+    65,
+    43,
+    51,
+    46,
+    54,
+    51,
+    37,
+    56,
+    50,
+    47
+   ],
+   "chi_square": 10.44
+  },
+  "scale": {
+   "counts": [
+    53,
+    53,
+    47,
+    51,
+    49,
+    61,
+    49,
+    42,
+    47,
+    48
+   ],
+   "chi_square": 4.56
+  },
+  "psi": {
+   "counts": [
+    41,
+    66,
+    32,
+    49,
+    45,
+    52,
+    55,
+    54,
+    53,
+    53
+   ],
+   "chi_square": 15.0
+  }
+ },
+ "recovery": [
+  {
+   "true_phi": 0.0,
+   "years": 5,
+   "panels": 200,
+   "phi": {
+    "true": 0.0,
+    "mean_estimate": 0.0146,
+    "typical_error": 0.0946,
+    "range90_width": 0.3321,
+    "range90_holds_truth": 0.93
+   },
+   "tau": {
+    "true": 0.04,
+    "mean_estimate": 0.0405,
+    "typical_error": 0.0049,
+    "range90_width": 0.0166,
+    "range90_holds_truth": 0.89
+   },
+   "omega": {
+    "true": 0.02,
+    "mean_estimate": 0.0189,
+    "typical_error": 0.0073,
+    "range90_width": 0.03,
+    "range90_holds_truth": 0.935
+   },
+   "kappa": {
+    "true": 0.015,
+    "mean_estimate": 0.0163,
+    "typical_error": 0.0055,
+    "range90_width": 0.0201,
+    "range90_holds_truth": 0.92
+   },
+   "scale": {
+    "true": 0.03,
+    "mean_estimate": 0.0305,
+    "typical_error": 0.0026,
+    "range90_width": 0.0087,
+    "range90_holds_truth": 0.9
+   },
+   "pooled_regression": {
+    "mean_estimate": 0.5142,
+    "typical_error": 0.5222
+   },
+   "own_average_regression": {
+    "mean_estimate": -0.251,
+    "typical_error": 0.2663
+   },
+   "forecast_coverage": {
+    "1_ahead": {
+     "50": 0.5092,
+     "80": 0.8114,
+     "95": 0.9559
+    },
+    "2_ahead": {
+     "50": 0.5166,
+     "80": 0.8085,
+     "95": 0.9563
+    },
+    "3_ahead": {
+     "50": 0.5141,
+     "80": 0.8157,
+     "95": 0.9549
+    },
+    "80_in_one_panel_p5_p95": [
+     0.6552,
+     0.9138
+    ]
+   }
+  },
+  {
+   "true_phi": 0.3,
+   "years": 5,
+   "panels": 200,
+   "phi": {
+    "true": 0.3,
+    "mean_estimate": 0.3222,
+    "typical_error": 0.1128,
+    "range90_width": 0.3705,
+    "range90_holds_truth": 0.91
+   },
+   "tau": {
+    "true": 0.04,
+    "mean_estimate": 0.0397,
+    "typical_error": 0.0055,
+    "range90_width": 0.0201,
+    "range90_holds_truth": 0.905
+   },
+   "omega": {
+    "true": 0.02,
+    "mean_estimate": 0.0193,
+    "typical_error": 0.0077,
+    "range90_width": 0.0308,
+    "range90_holds_truth": 0.955
+   },
+   "kappa": {
+    "true": 0.015,
+    "mean_estimate": 0.0165,
+    "typical_error": 0.0051,
+    "range90_width": 0.0199,
+    "range90_holds_truth": 0.92
+   },
+   "scale": {
+    "true": 0.03,
+    "mean_estimate": 0.0307,
+    "typical_error": 0.0028,
+    "range90_width": 0.0087,
+    "range90_holds_truth": 0.87
+   },
+   "pooled_regression": {
+    "mean_estimate": 0.6469,
+    "typical_error": 0.3554
+   },
+   "own_average_regression": {
+    "mean_estimate": -0.0445,
+    "typical_error": 0.3584
+   },
+   "forecast_coverage": {
+    "1_ahead": {
+     "50": 0.5091,
+     "80": 0.8027,
+     "95": 0.9496
+    },
+    "2_ahead": {
+     "50": 0.5111,
+     "80": 0.8104,
+     "95": 0.9536
+    },
+    "3_ahead": {
+     "50": 0.5121,
+     "80": 0.8096,
+     "95": 0.9544
+    },
+    "80_in_one_panel_p5_p95": [
+     0.6716,
+     0.8966
+    ]
+   }
+  },
+  {
+   "true_phi": 0.6,
+   "years": 5,
+   "panels": 200,
+   "phi": {
+    "true": 0.6,
+    "mean_estimate": 0.6047,
+    "typical_error": 0.0962,
+    "range90_width": 0.3446,
+    "range90_holds_truth": 0.935
+   },
+   "tau": {
+    "true": 0.04,
+    "mean_estimate": 0.0369,
+    "typical_error": 0.0091,
+    "range90_width": 0.0328,
+    "range90_holds_truth": 0.915
+   },
+   "omega": {
+    "true": 0.02,
+    "mean_estimate": 0.0198,
+    "typical_error": 0.0074,
+    "range90_width": 0.0327,
+    "range90_holds_truth": 0.97
+   },
+   "kappa": {
+    "true": 0.015,
+    "mean_estimate": 0.0159,
+    "typical_error": 0.0054,
+    "range90_width": 0.0194,
+    "range90_holds_truth": 0.9
+   },
+   "scale": {
+    "true": 0.03,
+    "mean_estimate": 0.0305,
+    "typical_error": 0.0027,
+    "range90_width": 0.0084,
+    "range90_holds_truth": 0.885
+   },
+   "pooled_regression": {
+    "mean_estimate": 0.7619,
+    "typical_error": 0.1723
+   },
+   "own_average_regression": {
+    "mean_estimate": 0.1508,
+    "typical_error": 0.46
+   },
+   "forecast_coverage": {
+    "1_ahead": {
+     "50": 0.5223,
+     "80": 0.8116,
+     "95": 0.9552
+    },
+    "2_ahead": {
+     "50": 0.5217,
+     "80": 0.8132,
+     "95": 0.9555
+    },
+    "3_ahead": {
+     "50": 0.5151,
+     "80": 0.8172,
+     "95": 0.9537
+    },
+    "80_in_one_panel_p5_p95": [
+     0.6888,
+     0.9138
+    ]
+   }
+  },
+  {
+   "true_phi": 0.8,
+   "years": 5,
+   "panels": 200,
+   "phi": {
+    "true": 0.8,
+    "mean_estimate": 0.7584,
+    "typical_error": 0.0859,
+    "range90_width": 0.2861,
+    "range90_holds_truth": 0.945
+   },
+   "tau": {
+    "true": 0.04,
+    "mean_estimate": 0.0384,
+    "typical_error": 0.011,
+    "range90_width": 0.0477,
+    "range90_holds_truth": 0.945
+   },
+   "omega": {
+    "true": 0.02,
+    "mean_estimate": 0.0196,
+    "typical_error": 0.0079,
+    "range90_width": 0.0352,
+    "range90_holds_truth": 0.965
+   },
+   "kappa": {
+    "true": 0.015,
+    "mean_estimate": 0.0157,
+    "typical_error": 0.0052,
+    "range90_width": 0.0191,
+    "range90_holds_truth": 0.92
+   },
+   "scale": {
+    "true": 0.03,
+    "mean_estimate": 0.0301,
+    "typical_error": 0.0027,
+    "range90_width": 0.0083,
+    "range90_holds_truth": 0.865
+   },
+   "pooled_regression": {
+    "mean_estimate": 0.8443,
+    "typical_error": 0.0628
+   },
+   "own_average_regression": {
+    "mean_estimate": 0.2661,
+    "typical_error": 0.5449
+   },
+   "forecast_coverage": {
+    "1_ahead": {
+     "50": 0.4944,
+     "80": 0.805,
+     "95": 0.9537
+    },
+    "2_ahead": {
+     "50": 0.4917,
+     "80": 0.7898,
+     "95": 0.9435
+    },
+    "3_ahead": {
+     "50": 0.4902,
+     "80": 0.7872,
+     "95": 0.9443
+    },
+    "80_in_one_panel_p5_p95": [
+     0.6888,
+     0.9138
+    ]
+   }
+  },
+  {
+   "true_phi": 0.95,
+   "years": 5,
+   "panels": 200,
+   "phi": {
+    "true": 0.95,
+    "mean_estimate": 0.9026,
+    "typical_error": 0.0652,
+    "range90_width": 0.1841,
+    "range90_holds_truth": 0.935
+   },
+   "tau": {
+    "true": 0.04,
+    "mean_estimate": 0.0575,
+    "typical_error": 0.0242,
+    "range90_width": 0.0909,
+    "range90_holds_truth": 0.965
+   },
+   "omega": {
+    "true": 0.02,
+    "mean_estimate": 0.0224,
+    "typical_error": 0.0074,
+    "range90_width": 0.0456,
+    "range90_holds_truth": 0.99
+   },
+   "kappa": {
+    "true": 0.015,
+    "mean_estimate": 0.0161,
+    "typical_error": 0.0052,
+    "range90_width": 0.0192,
+    "range90_holds_truth": 0.92
+   },
+   "scale": {
+    "true": 0.03,
+    "mean_estimate": 0.0297,
+    "typical_error": 0.0026,
+    "range90_width": 0.0078,
+    "range90_holds_truth": 0.87
+   },
+   "pooled_regression": {
+    "mean_estimate": 0.9473,
+    "typical_error": 0.0278
+   },
+   "own_average_regression": {
+    "mean_estimate": 0.357,
+    "typical_error": 0.6043
+   },
+   "forecast_coverage": {
+    "1_ahead": {
+     "50": 0.5111,
+     "80": 0.8153,
+     "95": 0.9543
+    },
+    "2_ahead": {
+     "50": 0.5034,
+     "80": 0.7986,
+     "95": 0.9492
+    },
+    "3_ahead": {
+     "50": 0.4951,
+     "80": 0.796,
+     "95": 0.948
+    },
+    "80_in_one_panel_p5_p95": [
+     0.6724,
+     0.931
+    ]
+   }
+  },
+  {
+   "true_phi": 0.6,
+   "years": 3,
+   "panels": 200,
+   "phi": {
+    "true": 0.6,
+    "mean_estimate": 0.5321,
+    "typical_error": 0.1777,
+    "range90_width": 0.5821,
+    "range90_holds_truth": 0.965
+   },
+   "tau": {
+    "true": 0.04,
+    "mean_estimate": 0.0379,
+    "typical_error": 0.0094,
+    "range90_width": 0.0409,
+    "range90_holds_truth": 0.94
+   },
+   "omega": {
+    "true": 0.02,
+    "mean_estimate": 0.0186,
+    "typical_error": 0.0075,
+    "range90_width": 0.0327,
+    "range90_holds_truth": 0.975
+   },
+   "kappa": {
+    "true": 0.015,
+    "mean_estimate": 0.0149,
+    "typical_error": 0.0061,
+    "range90_width": 0.0242,
+    "range90_holds_truth": 0.975
+   },
+   "scale": {
+    "true": 0.03,
+    "mean_estimate": 0.0306,
+    "typical_error": 0.0036,
+    "range90_width": 0.0123,
+    "range90_holds_truth": 0.885
+   },
+   "pooled_regression": {
+    "mean_estimate": 0.7644,
+    "typical_error": 0.1822
+   },
+   "own_average_regression": {
+    "mean_estimate": -0.21,
+    "typical_error": 0.8355
+   },
+   "forecast_coverage": {
+    "1_ahead": {
+     "50": 0.5049,
+     "80": 0.8093,
+     "95": 0.9513
+    },
+    "2_ahead": {
+     "50": 0.4903,
+     "80": 0.7891,
+     "95": 0.943
+    },
+    "3_ahead": {
+     "50": 0.4898,
+     "80": 0.7891,
+     "95": 0.9417
+    },
+    "80_in_one_panel_p5_p95": [
+     0.6716,
+     0.9138
+    ]
+   }
+  }
+ ],
+ "backtest": [
+  {
+   "case": "roe",
+   "true_phi": 1.0,
+   "panels": 200,
+   "forecast_years": 2,
+   "fade": {
+    "true_skill": -0.0234,
+    "one_backtest_p5_p95": [
+     -0.0715,
+     0.018
+    ],
+    "company_clustered_95_range_holds_true_skill": 0.84,
+    "range_excludes_zero": 0.255,
+    "verdict_better": 0.005,
+    "verdict_worse": 0.215,
+    "verdict_no_clear_difference": 0.78
+   },
+   "sector_mean": {
+    "true_skill": -1.1141,
+    "one_backtest_p5_p95": [
+     -1.5499,
+     -0.7658
+    ],
+    "company_clustered_95_range_holds_true_skill": 0.91,
+    "range_excludes_zero": 1.0,
+    "verdict_better": 0.0,
+    "verdict_worse": 1.0,
+    "verdict_no_clear_difference": 0.0
+   }
+  },
+  {
+   "case": "roe",
+   "true_phi": 0.9,
+   "panels": 200,
+   "forecast_years": 2,
+   "fade": {
+    "true_skill": 0.0121,
+    "one_backtest_p5_p95": [
+     -0.0533,
+     0.0588
+    ],
+    "company_clustered_95_range_holds_true_skill": 0.785,
+    "range_excludes_zero": 0.24,
+    "verdict_better": 0.17,
+    "verdict_worse": 0.04,
+    "verdict_no_clear_difference": 0.79
+   },
+   "sector_mean": {
+    "true_skill": -1.0754,
+    "one_backtest_p5_p95": [
+     -1.5264,
+     -0.7008
+    ],
+    "company_clustered_95_range_holds_true_skill": 0.915,
+    "range_excludes_zero": 1.0,
+    "verdict_better": 0.0,
+    "verdict_worse": 1.0,
+    "verdict_no_clear_difference": 0.0
+   }
+  },
+  {
+   "case": "roe",
+   "true_phi": 0.6,
+   "panels": 200,
+   "forecast_years": 2,
+   "fade": {
+    "true_skill": 0.0519,
+    "one_backtest_p5_p95": [
+     -0.0198,
+     0.1159
+    ],
+    "company_clustered_95_range_holds_true_skill": 0.815,
+    "range_excludes_zero": 0.46,
+    "verdict_better": 0.405,
+    "verdict_worse": 0.015,
+    "verdict_no_clear_difference": 0.58
+   },
+   "sector_mean": {
+    "true_skill": -0.3679,
+    "one_backtest_p5_p95": [
+     -0.6279,
+     -0.1054
+    ],
+    "company_clustered_95_range_holds_true_skill": 0.905,
+    "range_excludes_zero": 0.905,
+    "verdict_better": 0.0,
+    "verdict_worse": 0.905,
+    "verdict_no_clear_difference": 0.095
+   }
+  },
+  {
+   "case": "roe",
+   "true_phi": 0.3,
+   "panels": 200,
+   "forecast_years": 2,
+   "fade": {
+    "true_skill": 0.1113,
+    "one_backtest_p5_p95": [
+     0.0168,
+     0.1924
+    ],
+    "company_clustered_95_range_holds_true_skill": 0.8,
+    "range_excludes_zero": 0.725,
+    "verdict_better": 0.66,
+    "verdict_worse": 0.0,
+    "verdict_no_clear_difference": 0.34
+   },
+   "sector_mean": {
+    "true_skill": -0.15,
+    "one_backtest_p5_p95": [
+     -0.3463,
+     0.021
+    ],
+    "company_clustered_95_range_holds_true_skill": 0.895,
+    "range_excludes_zero": 0.41,
+    "verdict_better": 0.0,
+    "verdict_worse": 0.4,
+    "verdict_no_clear_difference": 0.6
+   }
+  },
+  {
+   "case": "sales_growth",
+   "true_phi": 0.2,
+   "panels": 200,
+   "forecast_years": 2,
+   "fade": {
+    "true_skill": 0.0845,
+    "one_backtest_p5_p95": [
+     -0.1503,
+     0.2616
+    ],
+    "company_clustered_95_range_holds_true_skill": 0.54,
+    "range_excludes_zero": 0.56,
+    "verdict_better": 0.415,
+    "verdict_worse": 0.035,
+    "verdict_no_clear_difference": 0.55
+   },
+   "sector_mean": {
+    "true_skill": 0.0697,
+    "one_backtest_p5_p95": [
+     -0.158,
+     0.2313
+    ],
+    "company_clustered_95_range_holds_true_skill": 0.47,
+    "range_excludes_zero": 0.6,
+    "verdict_better": 0.4,
+    "verdict_worse": 0.065,
+    "verdict_no_clear_difference": 0.535
+   }
+  },
+  {
+   "case": "roe, 10 years",
+   "true_phi": 0.6,
+   "panels": 50,
+   "forecast_years": 7,
+   "fade": {
+    "true_skill": 0.0706,
+    "one_backtest_p5_p95": [
+     0.0432,
+     0.1051
+    ],
+    "company_clustered_95_range_holds_true_skill": 0.82,
+    "range_excludes_zero": 0.96,
+    "verdict_better": 0.3,
+    "verdict_worse": 0.0,
+    "verdict_no_clear_difference": 0.7
+   },
+   "sector_mean": {
+    "true_skill": -0.3547,
+    "one_backtest_p5_p95": [
+     -0.4921,
+     -0.2274
+    ],
+    "company_clustered_95_range_holds_true_skill": 0.94,
+    "range_excludes_zero": 1.0,
+    "verdict_better": 0.0,
+    "verdict_worse": 0.82,
+    "verdict_no_clear_difference": 0.18
+   }
+  }
+ ],
+ "misfit": [
+  {
+   "broken_assumption": "none",
+   "true_phi": 0.6,
+   "mean_estimate": 0.6063,
+   "range90_holds_truth": 0.905,
+   "forecast_coverage": {
+    "50": 0.5141,
+    "80": 0.8131,
+    "95": 0.9565
+   },
+   "panels": 200
+  },
+  {
+   "broken_assumption": "first year twice as spread out as normal",
+   "true_phi": 0.6,
+   "mean_estimate": 0.6081,
+   "range90_holds_truth": 0.905,
+   "forecast_coverage": {
+    "50": 0.522,
+    "80": 0.8189,
+    "95": 0.9587
+   },
+   "panels": 200
+  },
+  {
+   "broken_assumption": "first year half as spread out as normal",
+   "true_phi": 0.6,
+   "mean_estimate": 0.575,
+   "range90_holds_truth": 0.925,
+   "forecast_coverage": {
+    "50": 0.5123,
+    "80": 0.8076,
+    "95": 0.9534
+   },
+   "panels": 200
+  },
+  {
+   "broken_assumption": "fat tails per year instead of per company",
+   "true_phi": 0.6,
+   "mean_estimate": 0.6044,
+   "range90_holds_truth": 0.94,
+   "forecast_coverage": {
+    "50": 0.547,
+    "80": 0.8167,
+    "95": 0.9359
+   },
+   "panels": 200
+  },
+  {
+   "broken_assumption": "every company has its own phi (sd 0.2)",
+   "true_phi": 0.6,
+   "mean_estimate": 0.6488,
+   "range90_holds_truth": 0.86,
+   "forecast_coverage": {
+    "50": 0.5088,
+    "80": 0.8054,
+    "95": 0.952
+   },
+   "panels": 200
+  },
+  {
+   "broken_assumption": "forecast year brings a crisis (common shock of -4 points)",
+   "true_phi": 0.6,
+   "mean_estimate": 0.5998,
+   "range90_holds_truth": 0.945,
+   "forecast_coverage": {
+    "50": 0.3004,
+    "80": 0.6066,
+    "95": 0.8689
+   },
+   "panels": 200
+  }
+ ]
+}

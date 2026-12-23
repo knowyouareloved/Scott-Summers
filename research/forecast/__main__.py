@@ -4,7 +4,7 @@
     python -m research.forecast --force    # recompute even if nothing changed
 
 Reads data/history.json (pipeline/history.py) and the sectors in
-data/universe.json. No network, no key, numpy only, about two minutes. Same
+data/universe.json. No network, no key, numpy only, two to three minutes. Same
 input and same numpy, same bytes. When neither the history nor the method
 changed the old file is left alone, so a monthly run without new annual reports
 doesn't touch it.
@@ -131,6 +131,12 @@ def build(history: dict[str, Any], sector_of: dict[str, str], *, seed: int = SEE
         "variables": {}, "companies": {}}
     for variable in VARIABLES:
         panel = make_panel(history, sector_of, variable)
+        # the history can be long enough overall and still lack one measure
+        usable = int(((~np.isnan(panel.x)).sum(axis=1) >= MIN_YEARS - (variable in GROWTH)).sum())
+        if usable < MIN_COMPANIES:
+            out["variables"][variable] = {"left_out": f"{usable} companies have enough years (needed: {MIN_COMPANIES})"}
+            print(f"{variable:14s} left out: {out['variables'][variable]['left_out']}", flush=True)
+            continue
         parameters, companies = estimate(panel, seed, **fit_kw)
         if parameters["worst_rhat"] > max_rhat:
             out["variables"][variable] = {"left_out": "the sampler did not settle", "worst_rhat": parameters["worst_rhat"]}
