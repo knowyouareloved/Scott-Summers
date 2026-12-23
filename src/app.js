@@ -222,6 +222,9 @@ async function apply(promise) {
   state.results = next.results;
   html.dataset.engine = client.mode;
   showNotice('');   // a notice describes the action before this one; this one worked
+  // A sheet opened while this was on its way holds a figure of the old ledger and asked for its
+  // rows from the new one: they do not match, and nothing is wrong.
+  closeTrace();
   render();
   return next;
 }
@@ -775,9 +778,11 @@ function learnedButton(t) {
 }
 
 async function showLearned(id, opener) {
+  const drawn = seq.drawn, era = seq.epoch;
   let why;
   try { why = await client.explain(id); } catch (err) { return showNotice(`Could not explain that category: ${err.message}`); }
-  if (why?.by !== 'learned') return;   // corrected in the meantime
+  // An import in the meantime has given the id to another row, a correction another category.
+  if (drawn !== seq.drawn || era !== seq.epoch || why?.by !== 'learned') return;
   const extra = explanation(why, {
     categories: CATEGORY_NAMES, swatch,
     onChoose(category) {

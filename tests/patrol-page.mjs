@@ -75,6 +75,14 @@ export async function checkPage(cdp, origin, { check, checkClean }) {
     check(`${label}: an export that an import overtakes holds each of the ${loaded} rows once`,
       loaded === 14_000 && lines.length === loaded && new Set(lines).size === loaded, `${lines.length} rows, ${new Set(lines).size} different`);
 
+    // A figure opened while an import is on its way: its rows would be those of the new ledger.
+    await page.evaluate(choose([['c.csv', csv(manyRows(2000).map(row => row.replace('2026-', '2024-')))]]));
+    await page.evaluate(`document.querySelector('#kpis .kpi:nth-child(2) .trace-btn').click()`);
+    await page.waitFor(`(${LOADED}) === 16000`, `${label}: the third file`);
+    await page.evaluate(`new Promise(done => setTimeout(done, 400))`);
+    const sheet = await page.evaluate(`document.querySelector('dialog.trace-sheet[open] .trace-check')?.textContent ?? 'closed'`);
+    check(`${label}: a trace opened during an import does not set the old figure against the new rows`, sheet === 'closed', sheet);
+
     // "New file" in the middle of an export: no file, rather than the first pages of one.
     await page.evaluate(`document.querySelector('#exportBtn').click()`);
     await page.evaluate(`new Promise(done => setTimeout(done, 200))`);
