@@ -17,7 +17,7 @@ Comps are the first thing an analyst builds on a deal, and for Japanese companie
 3. **How much rests on the peers.** It tries every possible peer set and says in words whether the answer holds. Tick companies on and off, or add one from another sector.
 4. **From market cap to EV**, step by step, with a switch for how EV is counted. Toyota is at 12.5x EBITDA with everything in, and at 6.5x without its finance arm and its stakes in other companies.
 5. **P/B against ROE** for every company.
-6. **What the price takes for granted.** Three sliders read the share price backwards: which long-run return on equity would it need? Range forecasts of sales, margins and ROE follow once five years of history are in.
+6. **What the price takes for granted.** Three sliders read the share price backwards: which long-run return on equity would it need? Forecasts of sales, margins and ROE, as ranges, wait for the next refresh: it brings the five years of history they need.
 7. **The comps table**, which sorts, exports to CSV and fits a phone.
 8. **How far off the method usually is**, and how old and how solid the numbers are.
 

@@ -283,8 +283,8 @@ companies.<code>.filings[]  {doc_id, filing_date, period_end, elements{standard:
 ```
 
 ## data/forecast.json (written by `python -m research.forecast`; optional)
-Does not exist until 20 companies have four or more years of history; the site
-treats a 404 as normal. Method and limits: docs/FORECASTS.md. Fractions, not percent.
+Holds no companies until 20 of them have four or more years of history; the site
+treats a missing file the same way. A measure without enough data is `left_out`. Method and limits: docs/FORECASTS.md. Fractions, not percent.
 ```
 variables.<roe|net_margin|sales_growth|equity_growth>
   parameters {phi, tau, omega, kappa, scale, psi: {p5 ... p95}, half_life_years, worst_rhat, sensitivity}
