@@ -293,6 +293,10 @@ html.dropping .dropzone { border-color: var(--accent); background: color-mix(in 
 /* Narrow screen with the dashboard open: the name gives way so that the brand mark and four
    controls share one row, also on a touch screen, where the select's text is 16px. */
 @media (max-width: 720px) {
+  /* The status of the vault stands right above the totals: on a phone its two actions are links,
+     so that the first bold thing under the receipt is a total. */
+  .dashboard .keep .btn.ghost { padding: 5px 0; background: none; border-color: transparent; color: var(--accent-text); font-weight: 500; }
+  .dashboard .keep-actions { gap: 0 18px; }
   .topbar:has(.topbar-actions:not([hidden])) { flex-wrap: nowrap; gap: 8px; }
   .topbar:has(.topbar-actions:not([hidden])) .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .topbar-actions { flex-wrap: nowrap; min-width: 0; gap: 5px; }
