@@ -420,8 +420,308 @@ reported in Part II with the numbers scored per target; B4 shows the conclusions
 
 # Part II. Results
 
-*None yet. This part is written after the first run on real data and reports it whatever it shows.*
+*Written on 23 December 2026 after the first and only run of the registered study on real data
+(`lab/out/real`, commit d11fc23: panel 738af94a…, Part I a44cd1b5…, Parts I-A and I-B 169c257f…, constants
+317387aa…). Every number below was recomputed from the fold table by scripts that share no code with the lab
+(`lab/analysis/check.py`, `extra.py`, `household_check.py`) before it was written here; 305 of 306 compared numbers
+equal the lab's own `results.json`, and the one that differs is a bootstrap bound in an exploratory cell (see
+"Checks").*
+
+## Abstract
+
+We asked whether a model can forecast next year's revenue growth and operating margin of 136 companies listed in
+Tokyo better than four rules that need no model, using only what had been filed by the day of each forecast, over
+1,332 annual reports filed from 2017 to 2026. **It cannot be shown to.** A partially pooled fade model (`pool`)
+scored 0.8% *worse* than "no change" on revenue growth (95% interval over fiscal years: 8.5% worse to 6.2%
+better) and 3.0% better on operating margin (6.7% worse to 12.5% better); both registered verdicts are "no clear
+difference", as expected in advance. Three things were not expected. "No change" was the best of the simple rules
+for growth, not the sector mean. The distribution-free ranges that were meant to be the safe part held too
+rarely: built to hold 8 times in 10, they held about 7 times in 10 (69% to 72% one year ahead), and 35% to 48%
+in the pandemic year. And the rule that picks the best simple rule so far did worse than always saying "no
+change". The page therefore shows a simple rule, shows a range only where its record stayed inside the
+registered band, and says that no model earned its place. On simulated household ledgers nothing beat
+Spendscape's shipped forecast, and its range is honest on one company's rows only where there was a payment in
+all of the last six months.
+
+## 1. Data
+
+| | |
+|---|---|
+| Companies | 136 in 17 sectors: the 58 of the comps page and 78 consumer-facing companies, every code confirmed against EDINET's own filer names |
+| Annual reports | 1,332 (each a forecast origin), plus amendments: 1,612 filings, 109,627 facts, 394 distinct filing days, filed 2017 to 2026 |
+| Depth | revenue for 14 fiscal years for 115 companies (5 to 15 overall); operating margin for 9 to 15 years for 123; none for 7 (six trading houses and FamilyMart present no operating income) |
+| Left the list inside the window | Lawson and FamilyMart, kept until their last report |
+
+What became of the 1,332 origins, one year ahead:
+
+| | Growth G(1) | Margin M(1) | Profit P(1) |
+|---|---:|---:|---:|
+| No forecast: fewer than 3 usable years | 10 | 247 | 250 |
+| No forecast: the year just reported has no usable margin or statement revenue | | 6 | 41 |
+| Forecast made | 1,322 | 1,079 | 1,041 |
+| Outcome not there (mostly the year not yet reported; also the two companies that left) | 140 | 131 | 130 |
+| Outcome not comparable (section 2 of Part I) | 85 | 2 | 2 |
+| Range layer had fewer than 20 past errors | 144 | 113 | 99 |
+| In a first cohort with fewer than 20 forecasts (A8) | 11 | 11 | 11 |
+| **Scored** | **942** | **822** | **799** |
+| Companies / cohorts scored | 136 / 8 (FY2018–25) | 127 / 7 (FY2019–25) | 126 / 7 |
+
+Two years ahead: 591 (6 cohorts), 591 (5) and 570 (5). Of the scored G(1) forecasts 32 cross a company's first
+IFRS 15 year (B1) and 8 touch a column marked as a suspect period (B2).
+
+## 2. Methods
+
+As registered in Part I with the clarifications of Part I-A and the additions of Part I-B. Three implementation
+choices that Part I does not spell out: a margin forecast needs the margin of the year just reported
+(`no_base_year` otherwise); the profit ratio P would take the model only if both growth and margin had been KEPT;
+and exploratory comparisons carry the words "ahead/behind, uncorrected" in the lab's tables, never "better". The
+sampled model of the earlier study (`fade`) was fitted at every one of the 394 filing days, as A9 requires.
+
+Units: CRPS is in log points for growth (0.079 = 7.9 points) and in margin points for margin (0.033 = 3.3
+points). "Skill" is the share of the CRPS of "no change" that a method saves.
+
+## 3. Results: the two confirmatory tests
+
+### Revenue growth, one year ahead
+
+**G(1)**: 942 scored forecasts, 136 companies, 8 cohorts (FY2018 to FY2025)
+
+| `pool` against | Mean CRPS saved | As a share | 95% interval over years | p | 95% interval over companies | Cohorts ahead | Smallest edge the year test finds 8 times in 10 |
+|---|---:|---:|---|---:|---|---:|---:|
+| `rw` | -0.0006 | -0.8% | -0.0067 to +0.0049 | 0.72 | -0.0027 to +0.0017 | 4 of 8 | 0.0080 |
+| `last` | +0.0266 | +25.1% | +0.0061 to +0.0524 | 0.02 | +0.0203 to +0.0335 | 7 of 8 | 0.0319 |
+| `own` | +0.0029 | +3.6% | -0.0005 to +0.0057 | 0.09 | +0.0011 to +0.0049 | 7 of 8 | 0.0043 |
+| `sector` | +0.0017 | +2.1% | -0.0007 to +0.0035 | 0.15 | +0.0011 to +0.0023 | 7 of 8 | 0.0028 |
+
+**Verdict: no clear difference.** `pool` is on the wrong side of "no change", so the rule cannot pass at any
+level. What the test could have seen: against "no change" an edge of 0.0080, a tenth of that rule's error; against
+the sector mean 0.0028, about 3.5%. B4 showed that the full rule would call a true edge of that size "better"
+about once in fifty studies, so this verdict says little about small edges. The intervals say more: whatever
+`pool` adds over "no change" for growth lies between −8.5% and +6.2% of its error.
+
+Read the company column beside the year column: against the sector mean the company interval is entirely above
+zero and the year interval is not. This is the case Part I was written for. Resampling companies alone would
+have announced that the model beats the sector mean.
+
+### Operating margin, one year ahead
+
+**M(1)**: 822 scored forecasts, 127 companies, 7 cohorts (FY2019 to FY2025)
+
+| `pool` against | Mean CRPS saved | As a share | 95% interval over years | p | 95% interval over companies | Cohorts ahead | Smallest edge the year test finds 8 times in 10 |
+|---|---:|---:|---|---:|---|---:|---:|
+| `rw` | +0.0010 | +3.0% | -0.0022 to +0.0041 | 0.49 | -0.0005 to +0.0025 | 3 of 7 | 0.0043 |
+| `last` | +0.0168 | +34.4% | -0.0055 to +0.0376 | 0.12 | +0.0117 to +0.0230 | 7 of 7 | 0.0295 |
+| `own` | +0.0052 | +14.1% | +0.0004 to +0.0103 | 0.04 | +0.0027 to +0.0080 | 6 of 7 | 0.0068 |
+| `sector` | +0.0035 | +9.9% | -0.0020 to +0.0088 | 0.18 | +0.0016 to +0.0054 | 6 of 7 | 0.0074 |
+
+**Verdict: no clear difference** (largest of the four p-values 0.49). The estimate, 3% better than "no change",
+is where it was expected (0 to 5%); the interval over years runs from 6.7% worse to 12.5% better, and the model was
+ahead in only 3 of 7 years. The smallest edge this test finds 8 times in 10 is 13% of the error of "no change".
+Nobody should read this as "the model is 3% better"; nor as "it does not work".
+
+### All entries (exploratory except `pool` above)
+
+| | G(1) skill | 80% held | M(1) skill | 80% held | G(2) skill | 80% held | M(2) skill | 80% held |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `rw` no change | 0 | 69% | 0 | 73% | 0 | 71% | 0 | 71% |
+| `last` | −34.5% | 69% | −47.8% | 73% | −74.6% | 62% | −107.7% | 69% |
+| `own` | −4.5% | 70% | −12.8% | 72% | −10.2% | 67% | +17.9% | 73% |
+| `sector` | −2.9% | 68% | −7.6% | 73% | −7.0% | 66% | −17.6% | 71% |
+| `simple` (nested choice; **ships**) | −3.9% | 69% | −5.1% | 72% | 0.0% | 71% | −3.2% | 66% |
+| `pool` | −0.8% | 71% | +3.0% | 72% | −5.0% | 67% | +10.7% | 70% |
+| `fade` (v2's model) | −3.8% | 69% | +2.8% | 72% | −12.8% | 63% | +7.2% | 71% |
+| `qreg` | −1.1% | 67% | +1.1% | 73% | −3.6% | 70% | +0.9% | 71% |
+| `pool+sector` | −3.0% | 73% | +1.3% | 71% | −11.0% | 63% | +5.7% | 65% |
+| `pool+adapt` | −5.5% | 72% | +3.1% | 74% | −9.1% | 66% | +10.9% | 71% |
+| `pool+native` (its own Student-t range) | +3.1% | 84% | +5.6% | 89% | +3.1% | 77% | +20.9% | 88% |
+| `qreg+native` | +2.5% | 69% | +3.7% | 72% | −0.4% | 61% | +6.4% | 68% |
+
+Operating profit over sales, P(1), 799 forecasts: `pool` +3.4%, `fade` +3.6%, `qreg` +4.1%, `simple` −5.3%; 80%
+ranges held 70% to 74%. P(2), 570 forecasts: `own` +12.4%, `pool` +8.7%, `simple` −3.8%; ranges held 61% to 68%.
+
+## 4. Results: the ranges (H2)
+
+**H2 is refuted for growth and survives by a hair for margin.** The shared range layer was built to hold 80%
+of outcomes. For the rule that ships it held:
+
+| Target | 80% range held | Registered band 70–90% | On the page |
+|---|---:|---|---|
+| G(1) | 68.8% (648 of 942) | **outside** | middle estimate, measured coverage, no range |
+| M(1) | 71.7% (589 of 822) | inside | range, with the sentence that it has run narrow |
+| P(1) | 70.5% (563 of 799) | inside | range, same sentence |
+| G(2) | 70.6% (417 of 591) | inside | range, same sentence |
+| M(2) | 66.2% (391 of 591) | **outside** | no range |
+| P(2) | 60.9% (347 of 570) | **outside** | no range |
+
+The band was applied by the letter. I would not call 70.5% or 70.6% a pass with room: three "inside" figures sit
+within two points of the edge, and that G(2) shows a range while G(1) does not is an accident of where 70% falls,
+not a finding. Every range on the page should be read as somewhat too narrow, and the page says so.
+
+By cohort, G(1), `simple`: 77%, 60%, **35%** (FY2020), 63%, 47%, 75%, 93%, 93%. M(1): 75%, **48%** (FY2020), 55%,
+77%, 75%, 83%, 89%. The misses are on both sides (growth: 169 below, 125 above). This is what Part I predicted
+of a layer that assumes this year's errors look like past years': the pandemic year broke it, the two years after
+were still wide of it, and the calm years since over-cover. Averaged over eight years that comes to 69%, not 80%.
+A guarantee that holds "on average over exchangeable errors" is not a guarantee about years.
+
+**The exploratory surprise.** `pool` with its own Student-t range (`pool+native`) held 84% for G(1), 89% for
+M(1), 77% for G(2) and 88% for M(2), and had the lowest CRPS of every entry in all four. Against `pool` with the
+shared layer it saved 3.8% (G1), 2.6% (M1), 7.7% (G2) and 11.4% (M2) of CRPS; the company intervals are above
+zero for three of the four, the year intervals include zero for all four. H3 said native ranges would do no
+better; by its registered criterion (both intervals) H3 stands, but the direction is against it in every target.
+A range that carries the model's own uncertainty about a company seems to cope with a shock better than a
+distribution-free one built from other years. **This is a finding to test, not a method to ship**: it was one of
+twelve entries looked at, in the years it would be praised for. Section 9 says how to test it.
+
+## 5. Results: what else was expected, and what happened
+
+| | Expected (Part I, section 7) | Happened |
+|---|---|---|
+| H1-G | `pool` clearly ahead of `last` and `rw`, narrowly ahead of `own`, not shown better than `sector`; verdict "no clear difference" | Verdict as expected. **Wrong about `rw`**: "no change" was the best simple rule for growth and `pool` was 0.8% behind it. Ahead of `last` (+25%, both intervals above zero), `own` (+3.6%) and `sector` (+2.1%), the last two not on the year interval |
+| H1-M | Skill 0 to 5% against `rw`, year interval including zero | +3.0%, interval −6.7% to +12.5%. As expected |
+| H2 | 80% ranges hold 70–90% on average; single cohorts from under 50% to over 90% | Cohorts as expected (35% to 93%). The average was lower than expected: outside the band for G(1) |
+| H3 | `fade`, `qreg` no better than `pool`; native ranges no better than the shared layer | `fade` and `qreg`: as expected (`fade` 3.1% behind `pool` on G(1), level on M(1)). Native ranges: see section 4 |
+| H4 | Two years ahead, skill against `rw` larger in size for growth, smaller for margin | Growth: as expected (`pool` −0.8% → −5.0%). **Margin: the opposite** (`pool` +3.0% → +10.7%, `own` −12.8% → +17.9%): margins do drift back over two years. Five cohorts; exploratory |
+| H5 | FY2020 carries a large share of the loss; no verdict flips without it | 28% of all G(1) loss and 30% of M(1) loss from one cohort of eight (seven). Without it: `pool` −2.6% (G) and +4.0% (M), both verdicts unchanged |
+
+**The nested chooser did not earn its place either.** `simple` picks, on each filing day, the baseline with the
+best record so far. It chose "no change" for 668 of 942 growth forecasts and `own` or `sector` for the rest, and
+those switches cost it: 3.9% worse than always "no change" for G(1) (ahead in 1 of 8 cohorts; company interval
+below zero, year interval −11.7% to +3.4%), 5.1% worse for M(1) (1 of 7). It chases last year's winner. It ships
+because Part I says so and because changing the stopping rule after seeing which rule won would be exactly the
+hindsight the rule exists to prevent; the cost is small and is printed in the record. My recommendation to the
+owner for the next registered run is below.
+
+**Robustness** (`pool`, one year ahead; skill against `rw`, with the year interval):
+
+| Reading | G(1) | M(1) |
+|---|---|---|
+| As registered | −0.8% (−8.5 to +6.2) | +3.0% (−6.7 to +12.5) |
+| Year t as known at the origin | −0.6% (−8.4 to +6.3) | |
+| Against today's latest figures | −0.7% (−8.5 to +6.2) | +3.0% (−6.8 to +12.4) |
+| Largest 1% of outcomes left out | −0.7% (−9.0 to +6.7) | +4.4% (−5.7 to +14.0) |
+| With the 2021 Japanese-GAAP pairs (1,023 forecasts) | −2.2% (−9.2 to +5.1) | |
+| Without pairs across a first IFRS 15 year (910 forecasts; B1) | −0.9% (−8.6 to +6.3) | |
+| Without cohort FY2020 | −2.6% (−12.5 to +6.5) | +4.0% (−10.8 to +18.4) |
+
+No reading changes a verdict. Restatements matter little here (the pipeline found most companies restate no
+revenue cell in ten reports), so the "as known then" discipline changed the numbers in the third decimal. It was
+still the right design: that it would not matter could not be known before.
+
+## 6. Households (simulated ledgers only)
+
+Everything in this section is **simulation**: Spendscape's own household simulator, 1,800 households per run,
+development on seed 11 and one confirmation run on seed 4177, fixed before it was run. No real bank statement
+exists in either repository.
+
+**HQ1: nothing replaces the shipped forecast.** On the six everyday household kinds (1,200 simulated households)
+the shipped method misses next month's total by 13.6% of a typical month and its 80% range held 85.1%. Relative
+gain of each candidate, with a paired bootstrap interval over households (confirmation run):
+
+| Candidate | Gain over shipped | 95% interval | Bar: +5%, interval above zero, no kind more than 2% worse |
+|---|---:|---|---|
+| Sum of category forecasts | −1.0% | −3.0 to +1.2 | fails |
+| The same, reconciled (MinT, shrunk) | +0.7% | −0.6 to +2.1 | fails |
+| TSB for merchants that are not bills | −5.0% | −8.9 to −1.5 | fails (worse) |
+| "Same as last month" | −46.5% | −57.5 to −37.6 | fails (far worse) |
+
+As expected. Because no candidate cleared the first condition, conditions 3 and 4 (ranges, the second simulator)
+were not examined. `forecast.js` is unchanged.
+
+**HQ2: the shipped range on one company's rows.** Every merchant with six or more charges stood in for a
+company (12,792 simulated merchant series from 600 households; intervals resample whole households):
+
+| Months with a payment, of the last six | Series | 80% range held | Interval | |
+|---|---:|---:|---|---|
+| 6 | 5,444 | 86.6% | 85.6 to 87.5 | **passes; the card shows a range** |
+| 4 or 5 | 4,346 | 71.7% | 70.2 to 73.2 | inside the band by the letter; 715 below, 515 above; **the card shows none** (B3) |
+| 2 or 3 | 1,263 | 62.1% | 59.2 to 64.7 | fails; in 39% of them the next month was zero |
+| 0 or 1 | | | | the engine makes no forecast |
+
+In every group the shipped rule missed by less than "same as last month"; TSB was level with it. The simulator's
+merchants are tidier than real ones, so real sparse series are likely to do worse than this, not better.
+
+## 7. The "not claimed" items
+
+Neither was tested, as Part I said. No real ledgers exist here, so nothing is claimed about a link between a
+company's figures and anyone's spending. No price history was collected (A11), so the share-price check was not
+run; section 11 of Part I shows it could not have meant anything at this size. Both pages say that neither was
+tested and that neither is claimed.
+
+## 8. What we do not know
+
+- **Whether any of the models has a small real edge.** The intervals allow `pool` to be 12% better than "no
+  change" for margins, or 7% worse. Seven or eight years cannot say more, and section 8 of Part I and B4 said so
+  before the data did.
+- **Whether the years are independent.** The year interval assumes it. If shared shocks carry over (the two
+  years after the pandemic look as if they do), it is somewhat too narrow (B5). Every interval here is at best
+  as wide as stated.
+- **Anything about companies that did not survive.** The universe was chosen in 2026. Two companies that left
+  the list are in the panel; companies that failed are not. Survivors recover by construction, which flatters
+  every mean-reverting method, and the models still did not win. The ranges' lower side is too short for "a
+  listed company" in general.
+- **Anything outside large, consumer-facing and blue-chip companies**, or outside 2017 to 2026, a window with
+  one pandemic and its aftermath in it. In the calm cohorts (FY2024, FY2025) the ranges held 93%.
+- **Sectors are today's labels**, and 17 sectors over 136 companies leave some with a handful of members.
+- **Short years before listing.** The filing dates only its current and previous period; three company-years
+  are marked as suspect and 8 scored growth forecasts touch one. A short year older than the oldest held report
+  cannot be seen at all.
+- **Data errors that no check caught.** The parser was corrected against real filings before anything was
+  scored (a revenue tag at Sony, at Toyota Tsusho, at Lawson; year ends after a moved year end at four
+  companies). Those were found by reading reported values, not forecast errors. There may be others.
+- **Whether a merchant is the company the card says.** The matcher was measured only on lines its own author
+  wrote from memory of how statements look: of 103 written after the rules were frozen, 58 were counted for the
+  right company, 6 missed, 2 counted wrongly. No real statement was available. Expect worse on a real one.
+- **Households.** All of section 6 is simulation by the project that wrote the method.
+- **Share prices and personal spending.** Section 7.
+
+## 9. What should happen next (for the owner)
+
+1. **A real out-of-sample test exists and costs nothing: the FY2026 cohort**, most of which reports in June 2027.
+   Register now, in a dated commit, two predictions and check them then: (a) `pool+native` 80% ranges hold
+   between 70% and 90% of FY2026 outcomes for growth and for margin, and (b) they score a lower CRPS than `rw`
+   with the shared layer. If both hold, the native range has earned a registered confirmatory test of its own.
+2. **Make "no change" the fixed simple rule** in that same registration, replacing the nested chooser, and
+   report the chooser beside it for one more year. This is a change of protocol and belongs in a new Part I, not
+   in a quiet edit.
+3. **Keep the panel growing.** Each June adds a cohort and EDINET drops its oldest year; the archive in this
+   repository keeps what EDINET will no longer serve. Years are the only thing that buys power (B4).
+4. **A real bank statement**, given by its owner for the purpose, would replace every "simulated" in section 6 and
+   the matcher's measurement in section 8.
+
+## Checks
+
+- `python lab/analysis/check.py lab/out/real/folds.csv.gz --results lab/out/real/results.json --facts data/history/facts.csv`:
+  the ranges of 40,817 forecasts rebuilt from the table's own earlier errors (largest difference 1e-7, the file's
+  rounding); 6,884 nested choices rebuilt, 0 differ; 1,097 of 1,097 growth outcomes equal what pandas reads from
+  the first report's five-year table; 305 of 306 numbers equal `results.json`. The one that differs is the upper
+  company-bootstrap bound of `pool` against `last` for M(2): 0.0739 here, 0.0705 in the lab. Over 20 random streams
+  my bound ran from 0.0710 to 0.0735: a heavy-tailed difference resampled 2,000 times, in an exploratory cell that
+  no verdict uses. The check exits with an error for it; that is the check working, not a fault in the study.
+- `python lab/analysis/extra.py lab/out/real/folds.csv.gz`: the exploratory comparisons, coverage by cohort and
+  the counts of sections 3 to 5. `python lab/analysis/household_check.py lab/out/household/confirm-rows.json.gz`:
+  section 6.
+- The lab's verdict was tried on made-up panels with a known answer: where a fade truly beats every simple rule
+  (12 scored cohorts) it said "better" in 6 of 6; where margins are a near random walk, in 0 of 6.
 
 ## Deviations from the protocol
 
-*None yet.*
+Part I is as registered. What was done differently, or in addition:
+
+1. **A1 to A16** (Part I-A): clarifications from two reviews, agreed before the real panel existed.
+2. **B1**: a robustness row without pairs across a first IFRS 15 year, added after the pipeline saw the
+   doubling in two filings and before any score. The confirmatory analysis scores those pairs, as registered.
+3. **B2**: a count of forecasts touching a suspect period; scoring unchanged.
+4. **B3**: the card shows a range for 6 of 6 months only, although 4 or 5 passed the registered band by the
+   letter. Stricter than registered.
+5. **A11**: the share-price check was not run; no price history was collected.
+6. **HQ1**: conditions 3 and 4 were not examined, because no candidate passed condition 1.
+7. **The parser changed after real filings were first read** (versions 2 and 3), to fix tags and dates that were
+   wrong on real files. This happened before the first score and the parser was frozen for the run; it is listed
+   because "before the real panel is read" in section 3 of Part I was written about the lab's constants, and the
+   pipeline did read real values to be corrected.
+8. **The page adds a sentence** ("somewhat too narrow") to a shown range whose record is under 75%. Not in Part
+   I; it makes no range appear that the registered rule hides.
+9. **Section 8 of Part I overstated the power** of the full rule (it judged one baseline at a time). B4 corrects
+   it. The rule itself was not changed.
+
+Nothing else. The study was run once.
