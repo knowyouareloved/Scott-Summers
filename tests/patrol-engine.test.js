@@ -431,3 +431,15 @@ test('two shops whose names differ only beyond ASCII stay two, whatever the enco
     ok(/looks like another encoding/.test(run.files[0].format.notes[0]), String(run.files[0].format.notes));
   }
 });
+
+test('one file saved in two encodings under one name: each receipt says how its own bytes were read', async () => {
+  const text = 'Date,Description,Amount\n2026-01-20,CAF\xc9,-5\n2026-13-20,X,-5\n';
+  const versions = { western: Uint8Array.from(text, c => c.charCodeAt(0)), utf8: new TextEncoder().encode(text) };
+  for (const order of [['western', 'utf8'], ['utf8', 'western'], ['western', 'utf8', 'western']]) {
+    const engine = newEngine();
+    for (const version of order) await importBytes(engine, 'a.csv', versions[version]);
+    const { run } = engine.state();
+    eq(run.files.map(file => file.format.notes.some(note => /read as Windows-1252/.test(note))), order.map(version => version === 'western'), order.join());
+    eq([run.ledger.rows, run.quarantine.total], [1, 1], 'one row, and one row set aside, listed once');
+  }
+});

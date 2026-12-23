@@ -233,7 +233,8 @@ export function createEngine(options) {
   // { name, size, error } for a file that could not be read, otherwise { name, size, id }.
   let entries;
   // One parsed file per distinct content, by contentId, shared by every import of it:
-  // { name, key, evidence, needs, scan, reading, result }. `scan` (the ParsedFile) is kept
+  // { name, source, key, evidence, needs, scan, reading, result }. `source` is the content alone,
+  // which is what a quarantined row is known by. `scan` (the ParsedFile) is kept
   // only while the file leaves a question open; `reading` is the readingKey its current
   // `result` was read under.
   let contents;
@@ -331,11 +332,13 @@ export function createEngine(options) {
     const text = input?.text;
     try {
       if (typeof text !== 'string') throw new Error(input?.unreadable ?? 'The file could not be read as text.');
-      const id = contentId(name, text);
+      // How the bytes were read is on the receipt, so a file saved again in another encoding
+      // under the same name is parsed again, though its text is the same.
+      const note = encodingNote(input.decoded), source = contentId(name, text), id = note ? `${source}\u0000${note}` : source;
       if (!known.has(id)) {
-        const scan = scanFile(name, text, { ...scanOptions, encodingNote: encodingNote(input.decoded) });
+        const scan = scanFile(name, text, { ...scanOptions, encodingNote: note });
         const { evidence, needs } = scan;
-        known.set(id, { name, key: headerKey(scan.headers), evidence, needs, scan, reading: null, result: null });
+        known.set(id, { name, source, key: headerKey(scan.headers), evidence, needs, scan, reading: null, result: null });
       }
       return { name, size: text.length, id };
     } catch (error) {
@@ -416,7 +419,7 @@ export function createEngine(options) {
         // add a receipt: the same file chosen again costs no merge.
         const { ledger: after, receipt } = !rebuilt && contents.has(e.id)
           ? repeatFile(next, resultOf(e))
-          : mergeFile(next, resultOf(e), e.id);
+          : mergeFile(next, resultOf(e), parsed.known.get(e.id).source);
         next = after;
         receipts.push(deepFreeze(receipt));
       }
