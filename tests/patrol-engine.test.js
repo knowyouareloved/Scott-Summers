@@ -1,0 +1,261 @@
+// The engine told things step by step against an engine that starts from nothing.
+//
+// The engine takes shortcuts: an import that adds nothing skips merging, categorising and
+// aggregating, a correction reuses every answer it cannot change, a file's reading is kept
+// until another file changes it. A shortcut that is wrong shows an old answer. So this suite
+// plays long random sessions (imports of files that are new, known, overlapping, that
+// contradict each other's date order, empty or broken; corrections and corrections taken back;
+// the learning switch, the currency, reset, a restore) and after every step asks a new engine,
+// given only the files and settings that stand at that point, for the same answers. Results,
+// receipts, quarantine, rows, explanations and forecast must be equal to the letter. A mistake
+// that both engines make would pass that, so the results are also held against the first
+// version's functions, run over the rows the engine lists.
+//
+// A session that fails is cut down to the fewest steps that still fail and printed as data;
+// play(steps) runs it again. More of it: PATROL_SESSIONS=2000 PATROL_SEED=7 npm test -- patrol-engine
+import { test, ok } from './harness.js';
+import { createEngine } from '../src/engine/engine.js';
+import { buildBatch } from '../src/engine/batch.js';
+import { ledgerFromTransactions } from '../src/engine/ledger.js';
+import { forecastSpend } from '../src/engine/forecast.js';
+import { summarize, monthlyByCategory, byCategory, topMerchants, dailySpend, detectRecurring, detectAnomalies } from '../src/analyze.js';
+import { CATEGORY_NAMES } from '../src/categorize.js';
+
+const env = globalThis.process?.env ?? {};
+const SESSIONS = Number(env.PATROL_SESSIONS ?? 60), STEPS = 24, SEED = Number(env.PATROL_SEED ?? 20261223);
+const newEngine = () => createEngine({ currentYear: 2026 });
+
+/** A small seeded generator (mulberry32) with the few draws the sessions need. */
+function random(seed) {
+  let s = seed >>> 0;
+  const next = () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const int = n => Math.floor(next() * n);
+  return { next, int, pick: list => list[int(list.length)], chance: p => next() < p };
+}
+
+// ---------- the files a session can import ----------
+
+const SHOPS = ['CONSUM MADRID', 'CONSUM GIJON', 'CONSUM VIGO', 'GOIKO MADRID', 'GOIKO VIGO', 'BAR PEPE', 'NETFLIX.COM 4829***',
+  'PELUQUERIA ANA', 'PELUQUERIA LOPEZ', 'SQ *TALLER ROJO', 'PAYPAL *OSLO', 'MERCADONA 12', 'constructor', 'toString', '2024', '',
+  'WATERSTONES LEEDS', 'NOMINA ACME', 'REFUND AMAZON', 'Café Ñandú'];
+const two = n => String(n).padStart(2, '0');
+const DATES = {
+  ymd: (y, m, d) => `${y}-${two(m)}-${two(d)}`,
+  dmy: (y, m, d) => `${two(d)}/${two(m)}/${y}`,
+  mdy: (y, m, d) => `${two(m)}/${two(d)}/${y}`,
+  dmy2: (y, m, d) => `${two(d)}/${two(m)}/${two(y % 100)}`,
+  ymd2: (y, m, d) => `${two(y % 100)}/${two(m)}/${two(d)}`,
+};
+const dot = cents => (cents / 100).toFixed(2);
+const comma = cents => dot(cents).replace('.', ',');
+const whole = cents => `${cents < 0 ? '-' : ''}${1 + Math.abs(cents) % 9},${String(Math.abs(cents) % 1000).padStart(3, '0')}`;   // "1,234": either mark
+const LAYOUTS = [
+  { head: 'Date,Description,Amount', sep: ',', money: c => [dot(c)] },
+  { head: 'Fecha;Concepto;Importe', sep: ';', money: c => [comma(c)] },
+  { head: 'Date;Description;Amount', sep: ';', money: c => [whole(c)] },
+  { head: 'Date;Description;Debit;Credit', sep: ';', money: c => (c < 0 ? [dot(-c), ''] : ['', dot(c)]) },
+  { head: 'Date;Description;Type;Amount', sep: ';', money: c => [c < 0 ? 'DEBIT' : 'CREDIT', dot(Math.abs(c))] },
+  { head: 'Date;Description;Type;Amount', sep: ';', money: c => [c < 0 ? 'DEBIT' : 'CREDIT', dot(c)] },
+  { head: 'Date;Description;Amount;Status', sep: ';', money: c => [dot(-c), c % 7 ? 'posted' : 'declined'] },
+  { head: 'Date,Description,Amount,Currency', sep: ',', money: c => [dot(-c), 'EUR'] },
+];
+const DAMAGE = ['31/02/2026;x;1', '2026-03-01,"open,-5', 'x', ';;', '2026-13-01,NO MONTH,-3.00', '01/01/2026,ZERO,0.00', '', '"a', '2026-02-02,"two\nlines",-4.10'];
+
+/** The files of one session: rows of one invented account, cut and written in several ways. */
+function makeFiles(r) {
+  const rows = [];
+  const months = 2 + r.int(12);
+  for (let m = 0; m < months; m++) {
+    const year = 2025 + Math.floor(m / 12), month = 1 + m % 12;
+    rows.push([year, month, 3, 'NETFLIX.COM 4829***', -1299], [year, month, 28, 'NOMINA ACME', 265000]);
+    for (let k = r.int(9); k > 0; k--) rows.push([year, month, 1 + r.int(r.chance(0.5) ? 12 : 28), r.pick(SHOPS), (r.chance(0.1) ? 1 : -1) * (100 + r.int(9000))]);
+    if (r.chance(0.2)) rows.push([year, month, 9, 'BAR PEPE', -250000]);
+  }
+  const files = [];
+  for (let k = 3 + r.int(6); k > 0; k--) {
+    const layout = r.pick(LAYOUTS), date = DATES[r.pick(Object.keys(DATES))];
+    const from = r.int(rows.length), slice = r.chance(0.3) ? rows : rows.slice(from, from + 1 + r.int(25));
+    const kept = r.chance(0.4) ? slice.filter(row => row[2] <= 12) : slice;
+    const lines = kept.map(([y, m, d, text, cents]) => [date(y, m, d), text, ...layout.money(cents)].join(layout.sep));
+    if (r.chance(0.3)) lines.splice(r.int(lines.length + 1), 0, r.pick(DAMAGE));
+    if (r.chance(0.2) && lines.length) lines.push(lines[0]);
+    files.push({ name: r.pick(['a.csv', 'b.csv', 'c.csv', 'd.csv']), text: [layout.head, ...lines].join(r.pick(['\n', '\r\n'])) });
+  }
+  if (files.length > 2) files.push({ name: 'renamed.csv', text: files[0].text }, { ...files[1], text: `${files[1].text}\n` });
+  files.push({ name: 'empty.csv', text: '' }, { name: 'header.csv', text: 'Date,Description,Amount\n' }, { name: 'notes.txt', text: 'hello\nworld' }, { name: 'gone.csv' });
+  return files;
+}
+
+/** One step a person, or the page for them, may take. Every step is plain data. */
+function makeStep(r, files) {
+  const file = () => r.pick(files);
+  const draw = r.next();
+  if (draw < 0.40) return ['ingest', Array.from({ length: r.pick([1, 1, 1, 2, 3]) }, file)];
+  if (draw < 0.62) return ['correct', r.int(1000), r.pick([...CATEGORY_NAMES, 'Dining', 'Groceries', 'Health', 'Groceries', 'Nonsense'])];
+  if (draw < 0.72) return ['lift', r.int(1000)];
+  if (draw < 0.77) return ['setOverrides', Object.fromEntries(Array.from({ length: r.int(4) }, () => [r.pick(['consum madrid', 'goiko madrid', 'bar pepe', 'constructor', 'oslo', 'not here', 'proto']), r.pick([...CATEGORY_NAMES, 'Nonsense'])]))];
+  if (draw < 0.86) return ['setLearning', r.chance(0.5)];
+  if (draw < 0.92) return ['setCurrency', r.pick(['EUR', 'jpy', 'USD', 'nope'])];
+  if (draw < 0.95) return ['reset'];
+  return ['restore'];
+}
+
+// ---------- one session ----------
+
+// What the run says about how it was made, not about what it holds.
+const HOW = new Set(['op', 'stages', 'totalMs', 'reread']);
+const said = value => JSON.stringify(value, (key, v) => (typeof v === 'number' && !Number.isFinite(v) ? `not finite: ${v}` : v === undefined ? '(undefined)' : v));
+
+/** Everything an engine can be asked, by name. */
+function answersOf(engine) {
+  const { run, results } = engine.state();
+  const all = engine.rows({}, { limit: 1e9, order: 'asc' });
+  const answers = Object.fromEntries(Object.entries(results).map(([key, value]) => [`results.${key}`, said(value)]));
+  for (const [key, value] of Object.entries(run)) if (!HOW.has(key)) answers[`run.${key}`] = said(value);
+  answers.rows = said(all);
+  answers.quarantine = said(engine.quarantine(0, 1e9));
+  answers.explain = said(all.rows.map(row => engine.explain(row.id)));
+  answers.queries = said([
+    engine.rows({ category: 'Dining', sign: 'out' }, { limit: 5 }), engine.rows({ search: 'consum' }), engine.rows({ merchant: 'bar pepe', month: '2025-02' }),
+    engine.rows({ months: results.forecast?.basis?.months ?? results.monthly.months.slice(-2) }, { limit: 3, order: 'asc' }),
+  ]);
+  return answers;
+}
+
+/** Equal, but for the last bits in which a sum of floats differs from a sum of cents. */
+function alike(a, b) {
+  if (typeof a === 'number' && typeof b === 'number') return Object.is(a, b) || Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return a === b;
+  const keys = Object.keys(a).filter(key => a[key] !== undefined);
+  return keys.length === Object.keys(b).filter(key => b[key] !== undefined).length && keys.every(key => alike(a[key], b[key]));
+}
+
+/** The same results from the first version, which keeps nothing between calls: { name: [ours, theirs] }. */
+function firstVersion(engine) {
+  const { results } = engine.state();
+  // It keeps groups in plain objects, where a merchant called "constructor" is already taken
+  // (a known divergence, see kernels.test.js): those get a mark in front, removed again below.
+  const rows = engine.rows({}, { limit: 1e9, order: 'asc' }).rows.map(row => (row.merchant in {} ? { ...row, merchant: `~${row.merchant}` } : row));
+  const unmarked = value => JSON.parse(JSON.stringify(value).replaceAll('"~', '"'));
+  const without = (list, ...keys) => list.map(entry => Object.fromEntries(Object.entries(entry).filter(([key]) => !keys.includes(key))));
+  const batch = buildBatch(ledgerFromTransactions(rows));
+  return rows.length ? {
+    summary: [results.summary, summarize(rows)],
+    monthly: [results.monthly, monthlyByCategory(rows)],
+    byCategory: [new Map(results.byCategory), new Map(byCategory(rows))].map(map => [...map].sort()),
+    daily: [results.daily, dailySpend(rows)],
+    topMerchants: [results.topMerchants.map(m => m.total), topMerchants(rows).map(m => m.total)],
+    recurring: [without(results.recurring, 'ids'), unmarked(detectRecurring(rows))],
+    anomalies: [results.anomalies, without(unmarked(detectAnomalies(rows)), 'learned')],
+    forecast: [results.forecast, forecastSpend(batch)],
+  } : { summary: [results.summary.count, 0], daily: [results.daily, {}], recurring: [results.recurring, []] };
+}
+
+/**
+ * Play steps on one engine; after each, compare it with a new one. Returns null, or
+ * { at, step, what, got, expected } for the first difference.
+ */
+function play(steps) {
+  const engine = newEngine();
+  let imports = [], overrides = {}, learning = true, currency = 'EUR';
+  const own = { ...CATEGORY_NAMES.map(name => [name, true]).reduce((o, [k, v]) => ({ ...o, [k]: v }), {}) };
+  const fromNothing = () => {
+    const other = newEngine();
+    other.setLearning(learning);
+    other.setOverrides(overrides);
+    other.setCurrency(currency);
+    if (imports.length) other.ingest(imports);
+    return other;
+  };
+  let handedOut = null;                                // the last state, and what it said when it was given
+  for (const [at, [op, ...args]] of steps.entries()) {
+    const step = steps[at];
+    let error = null, state = null;
+    const merchantAt = pick => {
+      const { rows } = engine.state().run.ledger;
+      return rows ? engine.rows({}, { offset: pick % rows, limit: 1 }).rows[0].merchant : 'consum madrid';
+    };
+    try {
+      if (op === 'ingest') { state = engine.ingest(args[0]); imports = imports.concat(args[0]); }
+      else if (op === 'correct') {
+        const merchant = merchantAt(args[0]);
+        state = engine.setOverride(merchant, args[1]);
+        overrides = { ...overrides, [merchant]: args[1] };
+      } else if (op === 'lift') {
+        const merchant = merchantAt(args[0]);
+        state = engine.setOverride(merchant, null);
+        overrides = Object.fromEntries(Object.entries(overrides).filter(([key]) => key !== merchant));
+      } else if (op === 'setOverrides') {
+        state = engine.setOverrides(args[0]);
+        overrides = Object.fromEntries(Object.entries(args[0]).filter(([, category]) => own[category]));
+      } else if (op === 'setLearning') { state = engine.setLearning(args[0]); learning = args[0]; }
+      else if (op === 'setCurrency') { state = engine.setCurrency(args[0]); currency = args[0].toUpperCase(); }
+      else if (op === 'reset') { state = engine.reset(); imports = []; }
+      else if (op === 'restore') {                     // what unlocking a vault does (src/app.js)
+        engine.reset(); engine.setCurrency(currency); engine.setOverrides(overrides); engine.setLearning(learning);
+        if (imports.length) state = engine.ingest(imports);
+      }
+    } catch (e) { error = e; }
+    const refusal = /could not be read as text|Could not find|is empty|Unknown category|3-letter currency/;
+    if (error && !refusal.test(error.message)) return { at, step, what: 'threw', got: error.stack, expected: 'no exception' };
+    if (handedOut && said(handedOut.state) !== handedOut.text) return { at, step, what: 'a state handed out earlier was changed', got: '', expected: '' };
+    if (state) handedOut = { state, text: said(state) };
+    const got = answersOf(engine), expected = answersOf(fromNothing());
+    for (const what of Object.keys(expected)) if (got[what] !== expected[what]) return { at, step, what, got: got[what], expected: expected[what] };
+    for (const [what, [ours, theirs]] of Object.entries(firstVersion(engine))) if (!alike(ours, theirs)) return { at, step, what: `${what} against the first version`, got: said(ours), expected: said(theirs) };
+  }
+  return null;
+}
+
+/** The fewest steps, and files, that still fail in the same place. */
+function shrink(steps, what) {
+  const fails = list => play(list)?.what === what;
+  let best = steps.slice(0, play(steps).at + 1);
+  for (let again = true; again;) {
+    again = false;
+    for (let k = best.length - 1; k >= 0; k--) {
+      const without = best.filter((_, j) => j !== k);
+      if (fails(without)) { best = without; again = true; }
+    }
+    for (const [k, [op, files]] of best.entries()) {
+      if (op !== 'ingest') continue;
+      const tries = files.length > 1 ? files.map((_, j) => files.filter((__, i) => i !== j)) : [];
+      files.forEach((file, j) => {
+        const lines = (file.text ?? '').split('\n');
+        for (let l = lines.length - 1; l > 0; l--) tries.push(files.map((f, i) => (i === j ? { ...f, text: lines.filter((_, x) => x !== l).join('\n') } : f)));
+      });
+      const smaller = tries.map(list => best.map((step, j) => (j === k ? ['ingest', list] : step))).find(fails);
+      if (smaller) { best = smaller; again = true; break; }
+    }
+  }
+  return best;
+}
+
+function differenceText(failure, steps) {
+  const { got, expected } = failure;
+  let at = 0;
+  while (at < got.length && got[at] === expected[at]) at++;
+  const near = text => text.slice(Math.max(0, at - 80), at + 160);
+  return `${failure.what} after ${steps.length} steps\n  steps ${JSON.stringify(steps)}\n  got      …${near(got)}\n  expected …${near(expected)}`;
+}
+
+test(`${SESSIONS} random sessions of ${STEPS} steps: after every step the engine answers like one that starts from nothing`, () => {
+  let steps = 0, rows = 0;
+  for (let s = 0; s < SESSIONS; s++) {
+    const r = random(SEED + s), files = makeFiles(r);
+    const session = Array.from({ length: STEPS }, () => makeStep(r, files));
+    const failure = play(session);
+    if (failure) {
+      const least = shrink(session, failure.what);
+      throw new Error(`session ${s} of seed ${SEED}: ${differenceText(play(least), least)}`);
+    }
+    steps += session.length; rows += files.length;
+  }
+  ok(steps === SESSIONS * STEPS && rows > 0);
+});

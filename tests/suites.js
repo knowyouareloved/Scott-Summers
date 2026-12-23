@@ -16,4 +16,5 @@ export const SUITES = [
   'learn.test.js',
   'mutants.test.js',
   'decode.test.js',
+  'patrol-engine.test.js',
 ];
