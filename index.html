@@ -22,7 +22,9 @@
     </a>
     <div class="topbar-actions" hidden id="dashActions">
       <label class="select" title="Changes the currency symbol only. Amounts are relabelled, not converted."><span>Currency</span>
-        <select id="currency" aria-label="Currency">
+        <!-- autocomplete="off", here and on every control of the dashboard: a browser writes what a form
+             control holds to its session file on disk, to restore the tab, and that is not encrypted -->
+        <select id="currency" aria-label="Currency" autocomplete="off">
           <option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option><option>JPY</option>
         </select>
       </label>
@@ -120,12 +122,12 @@
         <header>
           <h2>Transactions</h2>
           <div class="filters">
-            <input type="search" id="search" placeholder="Search descriptions…" aria-label="Search transaction descriptions">
-            <select id="catFilter" aria-label="Filter by category"><option value="">All categories</option></select>
+            <input type="search" id="search" autocomplete="off" placeholder="Search descriptions…" aria-label="Search transaction descriptions">
+            <select id="catFilter" aria-label="Filter by category" autocomplete="off"><option value="">All categories</option></select>
           </div>
         </header>
         <p class="muted small">Change a category and it is remembered for that merchant. “Automatic (undo)” in the same list takes the correction back.</p>
-        <p class="learn-line small"><label class="learn-switch"><input type="checkbox" id="learning" checked> Learn from my corrections</label> <span class="muted" id="learnStatus" role="status"></span></p>
+        <p class="learn-line small"><label class="learn-switch"><input type="checkbox" id="learning" autocomplete="off" checked> Learn from my corrections</label> <span class="muted" id="learnStatus" role="status"></span></p>
         <div class="table-wrap"><table class="table" id="txTable"></table></div>
         <button class="btn ghost" id="moreBtn" hidden>Show more</button>
       </article>

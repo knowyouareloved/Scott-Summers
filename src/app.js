@@ -734,6 +734,7 @@ const moreTransactions = () => { if (!state.tableBusy) fetchTable(state.table.ro
 
 function categorySelect(t) {
   const select = h('select');
+  select.autocomplete = 'off';   // see index.html: nothing of a row goes into the browser's session file
   select.setAttribute('aria-label', `Category for ${descriptionText(t.description)}`);
   select.dataset.id = t.id;
   select.append(...CATEGORY_NAMES.map(c => new Option(c, c)));

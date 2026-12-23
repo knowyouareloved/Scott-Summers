@@ -51,6 +51,7 @@ export function explanation(why, { categories, swatch, onChoose }) {
 
   const keep = button(`Keep ${row.category}`, 'btn ghost small', () => onChoose(row.category));
   const select = h('select');
+  select.autocomplete = 'off';   // as in index.html
   select.append(new Option('Another category…', ''), ...categories.filter(c => c !== row.category).map(c => new Option(c, c)));
   select.setAttribute('aria-label', `Another category for ${merchantName(row.merchant)}`);
   select.addEventListener('change', () => { if (select.value) onChoose(select.value); });

@@ -89,5 +89,8 @@ export async function checkPage(cdp, origin, { check, checkClean }) {
     const focus = await page.evaluate(`({ tag: document.activeElement.tagName, inTable: !!document.activeElement.closest('#txTable') })`);
     check(`${label}: a corrected row that leaves the filter hands the focus to the row in its place, not to that row's category`,
       focus.tag === 'TR' && focus.inTable, JSON.stringify(focus));
+    // Browsers write the content of form controls to the profile, to restore a tab that was closed.
+    const kept = await page.evaluate(`[...document.querySelectorAll('#dashActions select, #dashboard input[type=search], #dashboard select')].filter(c => c.autocomplete !== 'off').length`);
+    check(`${label}: no search text and no category is left for the browser to write to its session file`, kept === 0, `${kept} controls`);
   });
 }
