@@ -1,0 +1,189 @@
+{
+ "planted": 724,
+ "caught": 627,
+ "material": 477,
+ "material_caught": 442,
+ "by_type": {
+  "debt_line": {
+   "en": "One borrowing or lease line is not mapped",
+   "ja": "有利子負債の1行が未対応",
+   "planted": 95,
+   "caught": 95,
+   "material": 41,
+   "material_caught": 41
+  },
+  "lease_twice": {
+   "en": "Lease liabilities counted twice",
+   "ja": "リース負債の二重計上",
+   "planted": 11,
+   "caught": 3,
+   "material": 2,
+   "material_caught": 1
+  },
+  "revenue_part": {
+   "en": "A partial sales line used as revenue",
+   "ja": "売上高の一部の行を使用",
+   "planted": 11,
+   "caught": 11,
+   "material": 10,
+   "material_caught": 10
+  },
+  "parent_only": {
+   "en": "Parent-company figure instead of the group's",
+   "ja": "連結ではなく単体の数値を使用",
+   "planted": 82,
+   "caught": 82,
+   "material": 74,
+   "material_caught": 74
+  },
+  "segment": {
+   "en": "One segment's figure instead of the group's",
+   "ja": "連結ではなく1セグメントの数値を使用",
+   "planted": 30,
+   "caught": 29,
+   "material": 25,
+   "material_caught": 25
+  },
+  "last_year": {
+   "en": "Last year's column (made up: 7% lower)",
+   "ja": "前期の列を使用（仮定：7%減）",
+   "planted": 162,
+   "caught": 99,
+   "material": 82,
+   "material_caught": 57
+  },
+  "unit": {
+   "en": "Thousands read as yen (made up)",
+   "ja": "千円単位を円と誤読（仮定）",
+   "planted": 162,
+   "caught": 155,
+   "material": 147,
+   "material_caught": 145
+  },
+  "sign": {
+   "en": "Profit and loss mixed up",
+   "ja": "損益の符号の取り違え",
+   "planted": 42,
+   "caught": 39,
+   "material": 42,
+   "material_caught": 39
+  },
+  "equity_with_nci": {
+   "en": "Equity including minority shareholders",
+   "ja": "非支配株主持分を含む純資産を使用",
+   "planted": 24,
+   "caught": 23,
+   "material": 7,
+   "material_caught": 7
+  },
+  "nci_zero": {
+   "en": "Minority interests missed",
+   "ja": "非支配株主持分の欠落",
+   "planted": 24,
+   "caught": 23,
+   "material": 5,
+   "material_caught": 5
+  },
+  "ni_with_nci": {
+   "en": "Net income including minority shareholders",
+   "ja": "非支配株主分を含む純利益を使用",
+   "planted": 24,
+   "caught": 20,
+   "material": 10,
+   "material_caught": 8
+  },
+  "da_sga": {
+   "en": "Depreciation in overheads only",
+   "ja": "販管費の減価償却費のみを使用",
+   "planted": 10,
+   "caught": 10,
+   "material": 5,
+   "material_caught": 5
+  },
+  "da_goodwill": {
+   "en": "Goodwill amortisation not added back",
+   "ja": "のれん償却額の足し戻し漏れ",
+   "planted": 2,
+   "caught": 2,
+   "material": 1,
+   "material_caught": 1
+  },
+  "treasury": {
+   "en": "Treasury shares not deducted",
+   "ja": "自己株式の控除漏れ",
+   "planted": 24,
+   "caught": 17,
+   "material": 9,
+   "material_caught": 9
+  },
+  "cash_deposits": {
+   "en": "Bank deposits instead of cash and equivalents",
+   "ja": "現金同等物ではなく現預金を使用",
+   "planted": 6,
+   "caught": 6,
+   "material": 2,
+   "material_caught": 2
+  },
+  "gross_profit": {
+   "en": "Gross profit instead of operating income",
+   "ja": "営業利益ではなく売上総利益を使用",
+   "planted": 13,
+   "caught": 13,
+   "material": 13,
+   "material_caught": 13
+  },
+  "split": {
+   "en": "Share split after year end missed",
+   "ja": "期末後の株式分割の反映漏れ",
+   "planted": 2,
+   "caught": 0,
+   "material": 2,
+   "material_caught": 0
+  }
+ },
+ "missed_material": [
+  "7203 Toyota Motor: net_income of last year (pe)",
+  "7203 Toyota Motor: operating_income sign flipped (ev_ebitda)",
+  "7267 Honda Motor: total_debt of last year (ev_sales, ev_ebitda)",
+  "7267 Honda Motor: total_debt in thousands (ev_sales, ev_ebitda)",
+  "7201 Nissan Motor: total_debt of last year (ev_sales, ev_ebitda)",
+  "7269 Suzuki Motor: operating_income of last year (ev_ebitda)",
+  "7269 Suzuki Motor: net_income of last year (pe)",
+  "7270 Subaru: net_income of last year (pe)",
+  "7261 Mazda Motor: net_income of last year (pe)",
+  "7261 Mazda Motor: total_debt of last year (ev_sales, ev_ebitda)",
+  "8058 Mitsubishi Corporation: net_income of last year (pe)",
+  "8058 Mitsubishi Corporation: profit includes minorities (pe)",
+  "8031 Mitsui & Co.: net_income of last year (pe)",
+  "8001 ITOCHU: leases added again (ev_sales)",
+  "8001 ITOCHU: net_income of last year (pe)",
+  "8053 Sumitomo Corporation: net_income of last year (pe)",
+  "8053 Sumitomo Corporation: profit includes minorities (pe)",
+  "8053 Sumitomo Corporation: split missed (ev_sales, pe, pb)",
+  "8002 Marubeni: net_income of last year (pe)",
+  "6758 Sony Group: net_income sign flipped (pe)",
+  "6501 Hitachi: net_income of last year (pe)",
+  "6752 Panasonic Holdings: net_income of last year (pe)",
+  "6503 Mitsubishi Electric: net_income of last year (pe)",
+  "6702 Fujitsu: net_income of last year (pe)",
+  "9432 NTT: net_income of last year (pe)",
+  "9433 KDDI: net_income of last year (pe)",
+  "9433 KDDI: operating_income sign flipped (ev_ebitda)",
+  "9434 SoftBank Corp.: net_income of last year (pe)",
+  "3382 Seven & i Holdings: net_income of last year (pe)",
+  "8267 AEON: operating_income in thousands (ev_ebitda)",
+  "7532 Pan Pacific International: operating_income of last year (ev_ebitda)",
+  "7532 Pan Pacific International: net_income of last year (pe)",
+  "3099 Isetan Mitsukoshi Holdings: operating_income of last year (ev_ebitda)",
+  "3099 Isetan Mitsukoshi Holdings: net_income of last year (pe)",
+  "3099 Isetan Mitsukoshi Holdings: split missed (ev_sales, ev_ebitda, pe, pb)"
+ ],
+ "how_en": "`python -m pipeline.checks_experiment` plants one mistake at a time in the real, hand-verified numbers and asks whether any check gets worse. The wrong figures are mostly real ones from the same filing (the parent company's revenue, one segment's depreciation); two kinds are made up and say so.",
+ "how_ja": "実際の数値に誤りを1つずつ混入させ、チェックが反応するかを測定しています。誤りの多くは同じ有価証券報告書に実在する別の数値（単体の売上高、1セグメントの減価償却費など）で、2種類だけは仮定の値です。",
+ "false_alarms": {
+  "alarms": 5,
+  "false": 0,
+  "en": "On the real data the checks raise 5 alarms. Each was read against the filing: 5 point at something a reader should know, 0 are false.",
+  "ja": "実データでは5件の警告が出ます。原典と照合した結果、5件は読者が知るべき内容、0件は誤検知でした。"
+ }
+}

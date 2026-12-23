@@ -1,0 +1,55 @@
+{
+ "about": "What a person found when reading each warning against the filing. A note counts only for the doc_id it was written for. kind: explained (the number is right, here is why the two differ), definition (right, but on a basis the reader should know), false_alarm.",
+ "companies": {
+  "7267": {
+   "doc_id": "S100YDD9",
+   "checks": {
+    "cash_summary": {
+     "kind": "explained",
+     "en": "The filing's cash note reconciles it: 5,066,828m on the balance sheet plus 51,649m inside assets held for sale is the 5,118,477m of the summary table. We use the balance-sheet figure.",
+     "ja": "会社の注記で説明できます。貸借対照表の5,066,828百万円に、売却目的で保有する資産に含まれる51,649百万円を加えると、指標表の5,118,477百万円になります。当サイトは貸借対照表の数値を使います。"
+    }
+   }
+  },
+  "7201": {
+   "doc_id": "S100YH2B",
+   "checks": {
+    "shares_bps": {
+     "kind": "explained",
+     "en": "Renault, which owns Nissan shares, is itself an equity-method affiliate of Nissan. Per-share figures leave out Nissan's own indirect share of that stake. The legal share count we use is the right one for market value.",
+     "ja": "日産株を保有するルノーは、日産の持分法適用会社でもあります。1株当たりの数値では、この持ち合いのうち日産に帰属する分が除かれます。時価総額には、当サイトが使う発行済株式数（自己株式を除く）が適切です。"
+    }
+   }
+  },
+  "7269": {
+   "doc_id": "S100YFG2",
+   "checks": {
+    "da_note": {
+     "kind": "definition",
+     "en": "The cash-flow statement says 277,781m, the segment note 257,285m, and the facts we hold do not say what the 20bn between them is. We use the cash-flow figure, as for the other companies. With the lower one EV/EBITDA would be 5.4x, not 5.2x.",
+     "ja": "キャッシュ・フロー計算書は277,781百万円、セグメント注記は257,285百万円で、差額約205億円の内訳は手元のデータからは分かりません。他社と同じくキャッシュ・フロー計算書の数値を使っています。低い方を使うとEV/EBITDAは5.2倍ではなく5.4倍になります。"
+    }
+   }
+  },
+  "6758": {
+   "doc_id": "S100YE2C",
+   "checks": {
+    "discontinued": {
+     "kind": "definition",
+     "en": "The loss of 326,865m includes the spin-off of the financial services business. The filing puts profit from continuing operations at about 1,030.9bn, so P/E on the remaining business would be about 24x.",
+     "ja": "純損失326,865百万円には金融事業の分離（パーシャル・スピンオフ）の影響が含まれます。有価証券報告書によれば継続事業からの当期純利益は約1兆309億円で、これを使うとPERは約24倍です。"
+    }
+   }
+  },
+  "6702": {
+   "doc_id": "S100YM3K",
+   "checks": {
+    "discontinued": {
+     "kind": "definition",
+     "en": "Group profit of 454.6bn (before minorities) includes 146.3bn from businesses that were sold. On continuing profit of 308.2bn the P/E would be about 22x, not 15x.",
+     "ja": "当期利益4,546億円（非支配持分を含む）のうち1,463億円は売却した事業によるものです。継続事業の利益3,082億円で計算すると、PERは約15倍ではなく約22倍です。"
+    }
+   }
+  }
+ }
+}

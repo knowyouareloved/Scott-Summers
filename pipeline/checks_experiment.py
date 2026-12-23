@@ -51,6 +51,7 @@ def recompute(rec: dict) -> dict:
                    if f.get("operating_income") is not None and f.get("d_and_a") is not None else None)
     mc = m["price"] * f["shares_outstanding"] * (m.get("split_adjustment") or 1)
     ev = mc + f["total_debt"] + (f["non_controlling_interests"] or 0) - f["cash"]
+    ev += (rec.get("bridge") or {}).get("preferred_equity") or 0
     m["market_cap"], m["enterprise_value"] = mc, ev
     rec["multiples"] = {k: (n / f[d] if f.get(d) and f[d] > 0 else None) for k, n, d in
                         [("ev_sales", ev, "revenue"), ("ev_ebitda", ev, "ebitda"),
@@ -80,6 +81,10 @@ def mistakes(rec: dict, facts: list) -> Iterator[tuple[str, str, dict]]:
         if v and len(prov) > 1:
             yield "debt_line", f"{name} left out", plant(
                 "total_debt", fin["total_debt"] - v, " + ".join(x for x in prov if x != p))
+    note_leases = (rec.get("bridge") or {}).get("lease_liabilities") or 0
+    if note_leases and any("TextBlock [" in p and "リース" in p for p in prov):
+        yield "debt_line", "leases printed only in a note left out", plant(
+            "total_debt", fin["total_debt"] - note_leases, " + ".join(p for p in prov if "TextBlock [" not in p))
     leases = sum(f.cur[n][1] for n in parts(rec["provenance"].get("total_debt"))
                  if n in f.cur and re.match(r"Lease", n))
     if leases:
@@ -158,6 +163,10 @@ def mistakes(rec: dict, facts: list) -> Iterator[tuple[str, str, dict]]:
         yield "split", "split missed", recompute(r)
 
 
+# Last year's figure is printed right next to this year's, so a check that looks
+# for the number in the text would pass on a REAL last-year mistake. The planted
+# value is made up and not printed: counting those checks would flatter us.
+NOT_EVIDENCE = {"last_year": {"operating_income_text", "net_income_text", "debt_schedule"}}
 RANK = {"skip": 0, "pass": 0, "warn": 1, "error": 2}
 
 
@@ -174,7 +183,8 @@ def measure(comps: dict, data=DATA) -> dict:
         before = {c.id: RANK[c.status] for c in check_company(rec, facts, as_of)}
         for kind, what, bad in mistakes(rec, facts):
             after = check_company(bad, facts, as_of)
-            caught = any(RANK[c.status] > before.get(c.id, 0) for c in after)
+            ignore = NOT_EVIDENCE.get(kind, set())
+            caught = any(RANK[c.status] > before.get(c.id, 0) for c in after if c.id not in ignore)
             moved = []
             for k, old in rec["multiples"].items():
                 new = bad["multiples"][k]
@@ -198,6 +208,11 @@ HOW = ("`python -m pipeline.checks_experiment` plants one mistake at a time in t
        "実在する別の数値（単体の売上高、1セグメントの減価償却費など）で、2種類だけは仮定の値です。")
 
 
+# The same 724 mistakes against the first version of the checks (23 December 2026),
+# before the misses were read and six checks were added for them.
+FIRST_VERSION = {"planted": 724, "caught": 554, "material": 477, "material_caught": 380}
+
+
 def main() -> None:
     comps = json.loads((DATA / "comps.json").read_text(encoding="utf-8"))
     m = measure(comps)
@@ -206,6 +221,7 @@ def main() -> None:
     false = sum(n["kind"] == "false_alarm" for n in alarms)
     real = len(alarms) - false
     m["how_en"], m["how_ja"] = HOW
+    m["first_version"] = FIRST_VERSION
     m["false_alarms"] = {
         "alarms": len(alarms), "false": false,
         "en": f"On the real data the checks raise {len(alarms)} alarms. Each was read against the filing: "

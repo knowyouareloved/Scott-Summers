@@ -32,6 +32,8 @@ def markdown(q: dict, comps: dict, universe: dict) -> str:
             ev = ", ".join(f"`{e.split(':', 1)[-1]}`" for e in x["evidence"][:3] if e)
             out.append(f"- **{x['status']}** {q['definitions'][x['id']]['en']}: {x['en']}"
                        + (f" Evidence: {ev}." if ev else ""))
+            if x.get("note"):
+                out.append(f"  - Read against the filing ({x['note']['kind'].replace('_', ' ')}): {x['note']['en']}")
         out.append("")
     if not found:
         out += ["None.", ""]
@@ -53,6 +55,14 @@ def markdown(q: dict, comps: dict, universe: dict) -> str:
                 "|---|---|---|---|---|"]
         out += [f"| {t['en']} | {t['planted']} | {t['caught']} | {t['material']} | {t['material_caught']} |"
                 for t in m["by_type"].values()]
+        v = m.get("first_version")
+        if v:
+            out += ["", f"Read this as an upper bound. The first version of the checks caught {v['material_caught']} of "
+                    f"{v['material']} mistakes that mattered ({v['material_caught'] / v['material']:.0%}); six checks were "
+                    "then added for the ones it missed, and the table above is measured on the same mistakes. A kind of "
+                    "mistake nobody thought of is in neither number. The largest blind spot is last year's column: "
+                    "last year's income is a perfectly consistent number. The parser avoids it by reading only facts "
+                    "tagged as the current year."]
         out += ["", m["false_alarms"]["en"]]
         if m.get("missed_material"):
             out += ["", "Material mistakes that got past every check:", ""]
