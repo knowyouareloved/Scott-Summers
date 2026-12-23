@@ -49,12 +49,12 @@ export function describeFormat(format) {
  */
 function balanceOf(counts, fmtCount) {
   const accounted = counts.loaded + counts.duplicates + counts.quarantined;
-  const sides = `${fmtCount(counts.loaded)} loaded + ${fmtCount(counts.duplicates)} duplicates`
+  const sides = `${fmtCount(counts.loaded)} loaded + ${fmtCount(counts.duplicates)} ${plural(counts.duplicates, 'duplicate')}`
     + ` + ${fmtCount(counts.quarantined)} quarantined`;
   return {
     ok: counts.rowsRead === accounted,
     diff: counts.rowsRead - accounted,         // > 0: rows read but not accounted for
-    text: `${fmtCount(counts.rowsRead)} rows read = ${sides}`,
+    text: `${fmtCount(counts.rowsRead)} ${plural(counts.rowsRead, 'row')} read = ${sides}`,
   };
 }
 
@@ -233,7 +233,7 @@ function identityLine(m, fmtCount) {
     verdict = h('span', 'run-verdict is-bad', `✗ does not balance: ${fmtCount(off)} ${plural(off, 'row')} ${how}`);
   }
   return h('p', `run-identity${m.balance.ok ? '' : ' is-unbalanced'}`,
-    term('rowsRead', 'rows read'), op('='),
+    term('rowsRead', `${plural(t.rowsRead, 'row')} read`), op('='),
     term('loaded', 'loaded'), op('+'),
     term('duplicates', plural(t.duplicates, 'duplicate'), t.duplicates > 0), op('+'),
     term('quarantined', 'quarantined', t.quarantined > 0),
@@ -425,7 +425,7 @@ export function renderStrip(run, { fmtCount = countText, mode, onShowQuarantine 
   const duplicates = `${fmtCount(t.duplicates)} ${plural(t.duplicates, 'duplicate')}`;
   const fileCount = m.files.length;
   const compact = h('span', 'run-compact',
-    h('span', '', h('b', '', fmtCount(t.loaded)), ` rows from ${fmtCount(fileCount)} ${plural(fileCount, 'file')}`), ' · ',
+    h('span', '', h('b', '', fmtCount(t.loaded)), ` ${plural(t.loaded, 'row')} from ${fmtCount(fileCount)} ${plural(fileCount, 'file')}`), ' · ',
     h('span', t.duplicates > 0 ? 'run-warn' : '', duplicates), ' · ',
     h('span', t.quarantined > 0 ? 'run-warn' : '', `${fmtCount(t.quarantined)} quarantined`));
   const tail = h('span', 'run-tail', h('b', 'run-ms', m.msText), h('span', 'run-where', m.where));
