@@ -28,11 +28,12 @@ from . import prices as px
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 
-FIN_KEYS = ["revenue", "operating_income", "d_and_a", "ebitda", "net_income", "total_equity",
-            "cash", "total_debt", "non_controlling_interests", "shares_outstanding"]
+FIN_KEYS = ps.FIN_KEYS
+CORE_KEYS = ["revenue", "net_income", "total_equity", "cash", "total_debt", "shares_outstanding"]
+SCHEMA_VERSION = 2
 
 
-def ratio(num, den):
+def ratio(num: float | None, den: float | None) -> float | None:
     if num is None or den is None or den <= 0:
         return None
     return num / den
@@ -52,10 +53,11 @@ def split_factor(quote: dict | None, since: str | None) -> float:
     return f
 
 
-def compute_market(fin: dict, quote: dict | None, fy_end: str | None = None) -> tuple[dict, dict, list]:
+def compute_market(fin: dict, quote: dict | None, fy_end: str | None = None,
+                   preferred: float | None = None) -> tuple[dict, dict, list]:
     flags: list[str] = []
-    m = {"price": None, "price_date": None, "high_52w": None, "low_52w": None,
-         "market_cap": None, "enterprise_value": None}
+    m: dict[str, Any] = {"price": None, "price_date": None, "high_52w": None, "low_52w": None,
+                         "market_cap": None, "enterprise_value": None}
     if quote:
         for k in ("price", "price_date", "high_52w", "low_52w"):
             m[k] = quote.get(k)
@@ -72,7 +74,8 @@ def compute_market(fin: dict, quote: dict | None, fy_end: str | None = None) -> 
         m["market_cap"] = m["price"] * sh
     if m["market_cap"] is not None and fin.get("total_debt") is not None and fin.get("cash") is not None:
         m["enterprise_value"] = (m["market_cap"] + fin["total_debt"]
-                                 + (fin.get("non_controlling_interests") or 0) - fin["cash"])
+                                 + (fin.get("non_controlling_interests") or 0)
+                                 + (preferred or 0) - fin["cash"])
     elif m["market_cap"] is not None:
         flags.append("ev_missing")
     ev, mc = m["enterprise_value"], m["market_cap"]
@@ -105,6 +108,8 @@ def build_company(code: str, meta: dict, sector: str, filing: fs.Filing | None,
         "financials": {k: None for k in FIN_KEYS},
         "market": {}, "multiples": {"ev_sales": None, "ev_ebitda": None, "pe": None, "pb": None},
         "flags": [], "provenance": {},
+        "status": "not_fetched",
+        "bridge": None, "captive_finance": None, "one_offs": None, "per_share": None, "prior_year": None,
     }
     if filing:
         src = filing.meta
@@ -113,28 +118,35 @@ def build_company(code: str, meta: dict, sector: str, filing: fs.Filing | None,
         if src.get("doc_type") == ed.ANNUAL_REPORT_AMENDED:
             rec["flags"].append("amendment_used")
         try:
-            parsed = ps.parse_facts(filing.facts, cfg)
+            parsed = ps.parse_facts(filing.facts, cfg, code, filing.complete)
             rec["accounting"] = parsed.accounting
             rec["fiscal_year_end"] = parsed.fiscal_year_end or rec["fiscal_year_end"]
             rec["financials"] = parsed.financials
             rec["provenance"] = parsed.provenance
             rec["flags"] += parsed.flags
+            for k in ("bridge", "captive_finance", "one_offs", "per_share", "prior_year"):
+                rec[k] = getattr(parsed, k)
+            rec["sources"] = parsed.sources
         except Exception as e:  # keep going; the company shows as incomplete
             rec["flags"].append("parse_failed")
             print(f"  ! {code}: {type(e).__name__}: {e}", file=sys.stderr)
     else:
         rec["flags"].append("filing_not_found")
-    rec["market"], rec["multiples"], mflags = compute_market(rec["financials"], quote,
-                                                             rec.get("fiscal_year_end"))
+    rec["market"], rec["multiples"], mflags = compute_market(
+        rec["financials"], quote, rec.get("fiscal_year_end"), (rec["bridge"] or {}).get("preferred_equity"))
     rec["flags"] += mflags
     fin = rec["financials"]
     if fin.get("revenue") and fin["revenue"] > 1e12 and not fin.get("total_debt"):
         rec["flags"].append("debt_zero_for_large_company")
+    if filing:
+        complete = rec["market"]["price"] is not None and all(fin[k] is not None for k in CORE_KEYS)
+        rec["status"] = "ok" if complete else "partial"
     return rec
 
 
 def assemble(universe: dict, store: fs.FactStore, quotes: dict, cfg: dict) -> dict:
-    """comps.json as a function of the committed files, nothing else."""
+    """comps.json as a function of the committed files, nothing else. Each
+    record still carries its `sources`; `render` moves them to a file of their own."""
     companies = {}
     for sector, sec in universe["sectors"].items():
         for code, meta in sec["companies"].items():
@@ -147,11 +159,12 @@ def assemble(universe: dict, store: fs.FactStore, quotes: dict, cfg: dict) -> di
         "source_note": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan. "
                        f"Prices: {', '.join(providers)}",
         "currency": "JPY",
+        "schema_version": SCHEMA_VERSION,
         "companies": companies,
     }
 
 
-def fmt(v):
+def fmt(v: float | None) -> str:
     if v is None:
         return "—"
     if abs(v) >= 1e12:
@@ -176,6 +189,37 @@ def report(companies: dict) -> str:
         if c["flags"]:
             lines.append(f"   flags: {', '.join(c['flags'])}")
     return "\n".join(lines)
+
+
+def render(comps: dict) -> dict[str, str]:
+    """The files a build publishes, by path under data/. The site loads
+    comps.json at once and a company's provenance only when somebody asks."""
+    companies, files = {}, {}
+    for code, rec in comps["companies"].items():
+        rec = dict(rec)
+        sources = rec.pop("sources", None)
+        companies[code] = rec
+        if sources:
+            files[f"provenance/{code}.json"] = _dumps({
+                "code": code, "doc_id": rec["doc_id"], "filing_date": rec["filing_date"], "sources": sources})
+    files["comps.json"] = _dumps({**comps, "companies": companies})
+    return files
+
+
+def _dumps(obj: Any) -> str:
+    return json.dumps(obj, ensure_ascii=False, indent=1) + "\n"
+
+
+def stale_files(files: dict[str, str]) -> list[Path]:
+    """Provenance of companies that are no longer built."""
+    return [p for p in (DATA / "provenance").glob("*.json") if f"provenance/{p.name}" not in files]
+
+
+def differences(files: dict[str, str]) -> list[str]:
+    """Which committed files a rebuild would change."""
+    out = [name for name, text in files.items()
+           if not (DATA / name).exists() or (DATA / name).read_text(encoding="utf-8") != text]
+    return sorted(out + [f"provenance/{p.name} (left over)" for p in stale_files(files)])
 
 
 def codes_of(universe: dict) -> list[str]:
@@ -239,17 +283,20 @@ def main(argv: list[str] | None = None) -> int:
         quotes = {"generated_at": now, "quotes": px.fetch_all(codes)}
 
     out = assemble(universe, store, quotes, cfg)
-    text = json.dumps(out, ensure_ascii=False, indent=1) + "\n"
+    files = render(out)
     if args.check:
-        same = (DATA / "comps.json").read_text(encoding="utf-8") == text
-        print("data/comps.json matches a rebuild from the committed facts" if same else
-              "data/comps.json differs from a rebuild: run `python -m pipeline.build --from-facts`")
-        return 0 if same else 1
+        changed = differences(files)
+        print("data/comps.json and data/provenance match a rebuild from the committed facts" if not changed else
+              f"a rebuild changes {', '.join(changed)}: run `python -m pipeline.build --from-facts`")
+        return 1 if changed else 0
     if not args.from_facts:
         store.save()
         fs.write_json(DATA / "filings.json", state, indent=2, sort_keys=True)
         fs.write_json(DATA / "quotes.json", quotes)
-    fs.write_atomic(DATA / "comps.json", text)
+    for path in stale_files(files):
+        path.unlink()
+    for name, text in files.items():  # comps.json is the last one, so it never points at missing files
+        fs.write_atomic(DATA / name, text)
     companies = out["companies"]
     found = sum(1 for c in companies.values() if c["multiples"]["ev_ebitda"] is not None)
     print(f"wrote data/comps.json: {len(companies)} companies, {found} with EV/EBITDA")

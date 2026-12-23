@@ -11,9 +11,9 @@ can read:
     python -m pipeline.build --from-facts    # no key, no network
 
 The facts files are plain text on purpose: a restatement or a new filing shows
-up as a readable diff. A filing has thousands of facts we never use (text
+up as a readable diff. A filing has thousands of facts we never use (most text
 notes, one row per shareholding), so `keep()` drops those and keeps every
-number of this year and last year.
+number of this year and last year, plus the few notes we do read.
 
 The first real run (December 2026) predates this module. It saved a keyword
 filtered dump instead (data/debug/<code>.tsv, current year only), which misses
@@ -31,9 +31,10 @@ import json
 import os
 import re
 import tempfile
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from .parse import Fact
 
@@ -49,6 +50,17 @@ KEEP_CONTEXTS = re.compile(r"^(CurrentYear|Prior1Year|FilingDate)(Duration|Insta
 # One row per shareholder, per officer, or per stock held: never used.
 DROP_MEMBERS = re.compile(r"_(Row\d+|No\d+MajorShareholders)Member")
 DROP_ELEMENTS = re.compile(r"TextBlock$|(ReportingCompany|LargestHoldingCompany)$|DirectorsAndOtherOfficers")
+# Row 1 of the treasury-share table is the company itself, which we do need.
+OWN_SHARES = re.compile(r"^(TotalNumberOfShares|NumberOfSharesHeldInOwnName).*TreasurySharesEtc$")
+# The notes and commentary that something in this repo reads: debt and leases
+# (pipeline/notes.py), the capital history (class shares), and the segment and
+# management commentary the research scripts quote.
+NOTES = re.compile(
+    r"^Notes(Other.*Financial|Leases|InterestBearing|BondsAndBorrowings|Borrowings|SegmentInformation|"
+    r"DiscontinuedOperations|EarningsPerShare).*TextBlock$|"
+    r"^AnnexedConsolidatedDetailedScheduleOf(Borrowings|CorporateBonds)TextBlock$|"
+    r"^ChangesInNumberOfIssuedSharesStatedCapitalEtcTextBlock$|"
+    r"^ManagementAnalysisOfFinancialPositionOperatingResultsAndCashFlowsTextBlock$")
 
 
 @dataclass
@@ -91,6 +103,10 @@ def keep(f: Fact) -> bool:
     """Is this fact worth committing? Numbers (and the "－" that says a line is
     empty) for this year and last year, plus the short DEI facts that say which
     accounting standard and year end the filing uses."""
+    if NOTES.match(f.local):
+        return f.context.startswith(("CurrentYear", "FilingDate")) and bool(f.raw.strip())
+    if f.context == "CurrentYearInstant_Row1Member" and OWN_SHARES.match(f.local):
+        return True
     if not KEEP_CONTEXTS.match(f.context) or DROP_MEMBERS.search(f.context) or DROP_ELEMENTS.search(f.local):
         return False
     if f.element.startswith("jpdei_cor:"):

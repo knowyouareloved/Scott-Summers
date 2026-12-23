@@ -57,8 +57,8 @@ def recover_rows(code: str, rec: dict[str, Any], facts: list[ps.Fact]) -> list[t
         if abs(net_assets - other_route) > 2_000_000:
             raise SystemExit(f"{code}: net assets {net_assets} from comps.json, {other_route} from the balance sheet")
         rows.append((code, "jppfs_cor:NetAssets", "CurrentYearInstant", "円", str(int(net_assets)),
-                     "comps.json total_equity + dump non-controlling interests + dump subscription rights"
-                     " = dump liabilities and net assets - dump liabilities"))
+                     ("comps.json total_equity + dump non-controlling interests + dump subscription rights"
+                      " = dump liabilities and net assets - dump liabilities")))
     return rows
 
 

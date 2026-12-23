@@ -1,0 +1,214 @@
+{
+ "code": "7203",
+ "doc_id": "S100Y8NY",
+ "filing_date": "2026-06-10",
+ "sources": {
+  "financials.revenue": [
+   {
+    "element": "jpcrp030000-asr_E02144-000:SalesRevenuesIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 50684952000000.0
+   }
+  ],
+  "financials.operating_income": [
+   {
+    "element": "jpigp_cor:OperatingProfitLossIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 3766216000000.0,
+    "label": "営業利益（△損失）（IFRS）"
+   }
+  ],
+  "financials.d_and_a": [
+   {
+    "element": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 2392519000000.0,
+    "label": "減価償却費及び償却費、営業活動によるキャッシュ・フロー（IFRS）"
+   }
+  ],
+  "financials.ebitda": [
+   {
+    "element": "jpigp_cor:OperatingProfitLossIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 3766216000000.0,
+    "label": "営業利益（△損失）（IFRS）"
+   },
+   {
+    "element": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 2392519000000.0,
+    "label": "減価償却費及び償却費、営業活動によるキャッシュ・フロー（IFRS）"
+   }
+  ],
+  "financials.net_income": [
+   {
+    "element": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 3848098000000.0,
+    "label": "comps.json financials.net_income"
+   }
+  ],
+  "financials.total_equity": [
+   {
+    "element": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 39918854000000.0,
+    "label": "親会社の所有者に帰属する持分（IFRS）"
+   }
+  ],
+  "financials.cash": [
+   {
+    "element": "jpigp_cor:CashAndCashEquivalentsIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 12659622000000.0,
+    "label": "現金及び現金同等物（IFRS）"
+   }
+  ],
+  "financials.total_debt": [
+   {
+    "element": "jpigp_cor:InterestBearingLiabilitiesCLIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 17581104000000.0,
+    "label": "有利子負債、流動負債（IFRS）"
+   },
+   {
+    "element": "jpigp_cor:InterestBearingLiabilitiesNCLIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 25624365000000.0,
+    "label": "有利子負債、非流動負債（IFRS）"
+   }
+  ],
+  "financials.non_controlling_interests": [
+   {
+    "element": "jpigp_cor:NonControllingInterestsIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 1101214000000.0,
+    "label": "非支配持分（IFRS）"
+   }
+  ],
+  "financials.shares_outstanding": [
+   {
+    "element": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "context": "FilingDateInstant_OrdinaryShareMember",
+    "sign": 1,
+    "value": 15794987460.0,
+    "label": "事業年度末現在発行数（株）、発行済株式、株式の総数等"
+   },
+   {
+    "element": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "context": "CurrentYearInstant_Row1Member",
+    "sign": -1,
+    "value": 2761055400.0,
+    "label": "所有株式数の合計（株）、自己株式等"
+   }
+  ],
+  "bridge.equity_method_investments": [
+   {
+    "element": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 5342548000000.0,
+    "label": "持分法で会計処理されている投資（IFRS）"
+   }
+  ],
+  "bridge.equity_method_income": [
+   {
+    "element": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 552742000000.0,
+    "label": "持分法による投資損益（△は損失）（IFRS）"
+   }
+  ],
+  "bridge.pension_liability": [
+   {
+    "element": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 1022483000000.0,
+    "label": "退職給付に係る負債、非流動負債（IFRS）"
+   }
+  ],
+  "shares_issued": [
+   {
+    "element": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "context": "FilingDateInstant_OrdinaryShareMember",
+    "sign": 1,
+    "value": 15794987460.0,
+    "label": "事業年度末現在発行数（株）、発行済株式、株式の総数等"
+   }
+  ],
+  "treasury_shares": [
+   {
+    "element": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "context": "CurrentYearInstant_Row1Member",
+    "sign": 1,
+    "value": 2761055400.0,
+    "label": "所有株式数の合計（株）、自己株式等"
+   }
+  ],
+  "captive_finance.revenue": [
+   {
+    "element": "jpcrp030000-asr_E02144-000:SalesRevenuesIFRS",
+    "context": "CurrentYearDuration_jpcrp030000-asr_E02144-000FinancialServicesReportableSegmentMember",
+    "sign": 1,
+    "value": 4857115000000.0
+   }
+  ],
+  "captive_finance.revenue_external": [
+   {
+    "element": "jpcrp030000-asr_E02144-000:OperatingRevenueFromExternalCustomersIFRS",
+    "context": "CurrentYearDuration_jpcrp030000-asr_E02144-000FinancialServicesReportableSegmentMember",
+    "sign": 1,
+    "value": 4819003000000.0
+   }
+  ],
+  "captive_finance.operating_income": [
+   {
+    "element": "jpigp_cor:OperatingProfitLossIFRS",
+    "context": "CurrentYearDuration_jpcrp030000-asr_E02144-000FinancialServicesReportableSegmentMember",
+    "sign": 1,
+    "value": 851722000000.0,
+    "label": "営業利益（△損失）（IFRS）"
+   }
+  ],
+  "captive_finance.d_and_a": [
+   {
+    "element": "jpigp_cor:DepreciationAndAmortizationOperatingExpensesIFRS",
+    "context": "CurrentYearDuration_jpcrp030000-asr_E02144-000FinancialServicesReportableSegmentMember",
+    "sign": 1,
+    "value": 920432000000.0,
+    "label": "減価償却費及び償却費、営業費用（IFRS）"
+   }
+  ],
+  "captive_finance.equity_method_investments": [
+   {
+    "element": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "context": "CurrentYearInstant_jpcrp030000-asr_E02144-000FinancialServicesReportableSegmentMember",
+    "sign": 1,
+    "value": 124393000000.0,
+    "label": "持分法で会計処理されている投資（IFRS）"
+   }
+  ],
+  "captive_finance.capex": [
+   {
+    "element": "jpigp_cor:CapitalExpendituresIFRS",
+    "context": "CurrentYearDuration_jpcrp030000-asr_E02144-000FinancialServicesReportableSegmentMember",
+    "sign": 1,
+    "value": 3511937000000.0,
+    "label": "資本的支出（IFRS）"
+   }
+  ]
+ }
+}
