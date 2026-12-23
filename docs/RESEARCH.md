@@ -353,6 +353,70 @@ handled by the actual lag.
 
 ---
 
+# Part I-B. Additions made before any real score (23 December 2026, 16:10 London)
+
+Written after the pipeline had inspected the shapes of real filings (counts, tags, units; no forecast had been
+scored and `lab/out/real` did not exist) and after the planner's review of Parts I and I-A. Nothing in Part I or
+I-A is changed; these are additions, and each is repeated under "Deviations" in Part II.
+
+**B1. IFRS 15, a second change of definition.** The pipeline found that two trading houses' reported revenue
+roughly doubled in the first fiscal year under IFRS 15 (years starting on or after 1 January 2018), with no
+restated prior year: the IFRS twin of the 2021 Japanese-GAAP rule that Part I excludes by date. It was found by
+looking at filings, not at scores, but it was found after registration, so **the confirmatory analysis stays as
+registered and scores those pairs.** One robustness row is added: the same analysis without every IFRS growth pair
+that crosses a company's first year starting on or after 1 January 2018 (flag `ifrs15_first_year`). If the two
+readings give different verdicts, both are printed and neither is headline.
+
+**B2. Short years before a company was listed.** The filing dates only its current and previous period, so a
+part-year in an older column of a newly listed company's five-year table cannot be recognised from the file. The
+pipeline marks columns that look like one (`suspect_period`). Scoring is unchanged; Part II reports how many
+scored forecasts touch such a column.
+
+**B3. The card's rule for one company's rows (HQ2).** The simulated study has run: with a payment in 6 of the last
+6 months the 80% range held 86.6% of the time; with 4 or 5, 71.7%, inside the registered 70–90% band by less than
+two points, lopsided (the month with nothing is what it misses), and from merchant series that are not
+independent of one another within a household. By the letter of section 10 the 4-or-5 group passes. **The card
+shows a range for 6 of 6 only.** That is stricter than registered and is listed as a deviation in the cautious
+direction; the 4-or-5 figure is reported, not hidden.
+
+**B4. Power of the full rule** (`python lab/analysis/power_full.py --reps 300`, output `power_full.out`). Section 8
+judged one baseline at a time. "Better" needs all four, both intervals, and Holm over two targets; the panel is
+now up to 136 companies, not 58; and years may not be independent. Simulated with a simple pooled fade standing in
+for `pool`, 7 scored cohorts:
+
+| World (assumed, as in section 8) | Companies | True edge over the hardest baseline | "Better" against that baseline alone | "Better" by the full rule at 5% | at 2.5% (Holm's first step) |
+|---|---:|---:|---:|---:|---:|
+| Growth, persistence 0.2 | 115 | 3% (`sector`) | 14% | 2% | 1% |
+| Growth, persistence 0.2 | 136 | 2% (`sector`) | 15% | 3% | 1% |
+| Growth, no persistence | 136 | 0% (`sector`) | 4% | 0% | 0% |
+| Margin, persistence 0.8 | 115 | 1% (`rw`) | 60% | 30% | 13% |
+| Margin, persistence 0.8 | 136 | 2% (`rw`) | 65% | 25% | 13% |
+| Margin, persistence 0.8, 58 companies | 58 | 2% (`rw`) | 41% | 20% | 9% |
+| Margin, random walk | 136 | 0% (`rw`) | 0% | 0% | 0% |
+
+- **The full rule is far weaker than section 8 suggested.** For growth, where the sector mean is nearly as good as
+  anything, a real edge of 2 to 3% would be called "better" about once in fifty studies. For margins with a slow
+  fade, once in four to eight. I registered the expectation that nothing would be KEPT; this says that for growth
+  the rule could hardly have said otherwise. **The rule is not loosened**: a method that cannot be told from the
+  sector mean should not be called better than it. But a "no clear difference" for growth is close to
+  uninformative about small edges, and Part II must say so beside the verdict and lean on the intervals and the
+  smallest detectable edge, not on the verdict.
+- **More companies hardly help** (58 to 136: 20% to 25%), as v2 found. Years do: with 9 cohorts the margin row
+  reaches 41%.
+- **False "better"** where there is no edge: 0 to 1% in every world tried.
+
+**B5. Years that are not independent.** With the shared shock of one year carrying into the next (correlation
+0.5), the year interval held the true edge over the hardest baseline 84 to 91% of the time for growth, against 93
+to 96% with independent years; for margins it stayed at 96%. False "better" stayed at 0 to 1%, and the full rule
+called a real edge "better" somewhat more often (growth 5 to 7%, margin 0.8: 16 to 17%). So the year interval is
+honest only if years are roughly independent, and somewhat too narrow if they are not. Seven cohorts cannot
+estimate that correlation. It is stated as a limit; the rule is unchanged.
+
+**B6. Size of the universe.** Section 8's table assumes 58 companies and 7 cohorts. The real panel's size is
+reported in Part II with the numbers scored per target; B4 shows the conclusions of section 8 do not depend on it.
+
+---
+
 # Part II. Results
 
 *None yet. This part is written after the first run on real data and reports it whatever it shows.*
