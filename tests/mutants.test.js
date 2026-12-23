@@ -449,6 +449,24 @@ test('empty cells after the last header name are not columns, and an amount that
   eq([rows(tiny).map(row => row[2]), refused(tiny)], [[1, 500], ['2:zero_amount', '3:zero_amount']]);
 });
 
+test('ingest: an input that is not a file gets a receipt that says so, beside the files that load', () => {
+  const engine = createEngine({ currentYear: 2026 });
+  const { run } = engine.ingest([null, { name: 'a.csv', text: `${HEAD}2026-01-05,A,-5` }, { text: `${HEAD}2026-01-06,B,-5` }, { name: 'n.csv' }]);
+  eq(run.files.map(file => [file.name, file.loaded, file.error ?? null]),
+    [['untitled', 0, 'The file could not be read as text.'], ['a.csv', 1, null], ['untitled', 1, null], ['n.csv', 0, 'The file could not be read as text.']]);
+  // the time on the receipt is a duration, not a clock reading
+  ok(run.totalMs >= 0 && run.totalMs < 60_000, `totalMs ${run.totalMs}`);
+  eq(engine.rows({ sign: null }).total, 2, 'a null sign is no filter;');
+  eq(engine.rows({ category: null, search: null, month: null, date: null }).total, 2);
+});
+
+test('the first insight at the line between saving and overspending', () => {
+  const first = text => engineWith(['a.csv', HEAD + text]).state.results.insights[0];
+  eq(first('2026-01-05,SALARY,100\n2026-01-06,LIDL,-100'), { tone: 'neutral', text: 'You kept 0% of your income.' });
+  eq(first('2026-01-05,SALARY,100\n2026-01-06,LIDL,-101'), { tone: 'bad', text: 'You kept -1% of your income (spending exceeded income).' });
+  eq(first('2026-01-05,SALARY,100\n2026-01-06,LIDL,-80').tone, 'good');
+});
+
 test('learning counts only what it changed: a merchant the word list files the same way is not "learned"', () => {
   const engine = createEngine({ currentYear: 2026 });
   engine.ingest([{ name: 'a.csv', text: `${HEAD}2026-01-05,MERCADONA MADRID,-5\n2026-01-06,MERCADONA VALENCIA,-6\n2026-01-07,ZAPFEL MADRID,-7\n2026-01-08,ZAPFEL LEEDS,-7` }]);

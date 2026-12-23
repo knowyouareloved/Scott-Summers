@@ -48,6 +48,21 @@ test('decode: ASCII and UTF-8 are read as they are; a byte order mark is not par
   eq(decodeBytes(new Uint8Array(0)), { text: '', encoding: 'utf-8', marked: false, malformed: 0 });
 });
 
+test('decode: a mark is its exact bytes at the very start, and nothing that only begins like one', () => {
+  const text = bytes => { const read = decodeBytes(Uint8Array.from(bytes)); return [read.text, read.encoding, read.marked]; };
+  eq(text([0xef, 0xbb, 0x41]), ['ï»A', 'windows-1252', false]);
+  eq(text([0xef, 0xbb]), ['ï»', 'windows-1252', false]);
+  eq(text([0x41, 0xfe, 0x42, 0x43]), ['AþBC', 'windows-1252', false]);
+  eq(text([0xff]), ['ÿ', 'windows-1252', false]);
+  eq(text([0xfe]), ['þ', 'windows-1252', false]);
+  eq(text([0xff, 0x41, 0x42, 0x43]), ['ÿABC', 'windows-1252', false]);
+  eq(text([0xfe, 0xff]), ['', 'utf-16be', true]);
+  eq(text([0xff, 0xfe]), ['', 'utf-16le', true]);
+  eq(text([0xef, 0xbb, 0xbf]), ['', 'utf-8', true]);
+  // a mark in the middle of a UTF-8 file is a character of the text
+  eq(decodeBytes(utf8('a\ufeffb')).text, 'a\ufeffb');
+});
+
 test('decode: bytes that are not UTF-8 are Windows-1252, where "é" is E9 and "€" is 80', () => {
   const read = decodeBytes(cp1252(SPANISH));
   eq([read.text, read.encoding, read.marked], [SPANISH, 'windows-1252', false]);
