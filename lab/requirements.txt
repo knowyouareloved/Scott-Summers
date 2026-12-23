@@ -1,0 +1,4 @@
+# What the lab computes with, at fixed versions: its results are compared to the last digit.
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.5
