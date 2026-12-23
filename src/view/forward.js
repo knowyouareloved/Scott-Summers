@@ -2,7 +2,7 @@
 // what today's price is a multiple of then. The answer comes first, its record right after it,
 // then three small plots, then the multiples. src/forward.js decides what may be shown at all.
 import { isNum, niceTicks } from "../valuation.js";
-import { FORWARD, TARGETS, MEASURES, forwardView, pastOf, forwardMultiple, peerForward, forwardPrices, timesInTen } from "../forward.js";
+import { FORWARD, TARGETS, MEASURES, SLACK, forwardView, pastOf, forwardMultiple, peerForward, forwardPrices, timesInTen } from "../forward.js";
 import { valueOf } from "../trace.js";
 import { h, s } from "./dom.js";
 import "../words-forward.js";
@@ -14,7 +14,13 @@ export const methodName = (ctx, id) => { const m = ctx.state.forward?.methods?.[
 /** A number that opens where it comes from (src/view/forwardtrace.js). */
 const opens = (ctx, spec, text, k) => h("button", { type: "button", class: "n", "data-k": k, "aria-haspopup": "dialog", on: { click: () => ctx.actions.trace(spec) } }, text);
 /** Why there is no forecast. A reason this page has no words for gets the general one. */
-const why = (ctx, reason, target, record) => { const key = `fw_no_${reason}`, text = ctx.L(key, { name: ctx.short(ctx.code), n: record?.n, inside: record?.inside, mid: record && show(ctx, target, record.mid) }); return text === key ? ctx.L("fw_no_not_covered", { name: ctx.short(ctx.code) }) : text; };
+const why = (ctx, reason, target, record) => {
+  const key = `fw_no_${reason}`, level = ctx.state.forward?.level ?? 0.8;
+  const text = ctx.L(key, { name: ctx.short(ctx.code), n: record?.n, inside: record?.inside, mid: record && show(ctx, target, record.mid), share: record && held(record), aim: timesInTen(level), floor: `${Math.round((level - SLACK) * 100)}%` });
+  return text === key ? ctx.L("fw_no_not_covered", { name: ctx.short(ctx.code) }) : text;
+};
+/** A count as a share, to one decimal as the paper prints it: 563 of 799 is 70.5%. */
+const held = ({ inside, n }) => `${((inside / n) * 100).toFixed(1)}%`;
 /** Between two sentences: a space in English, nothing in Japanese. */
 const gap = (ctx) => (ctx.lang === "ja" ? "" : " ");
 /** Two ends of a range, each kept whole; the line may only break between them. */
@@ -29,7 +35,7 @@ export function forward(ctx) {
   const head = (...rest) => h("div", { class: "split-text" }, h("h2", { id: "fw-h" }, L("fw_title")), rest);
   const more = h("p", null, h("a", { href: RESEARCH }, L("fw_link")));
   const section = (...kids) => h("section", { class: "wrap forward", "aria-labelledby": "fw-h" }, kids);
-  if (!view.ok) return section(h("div", { class: "split" }, head(h("p", null, L("fw_sub"))), h("div", { class: "split-main fw-none" }, h("p", { class: "fw-say" }, L("fw_none")), h("p", null, why(ctx, view.reason, "revenue", view.targets?.revenue.record)), more)));
+  if (!view.ok) return section(h("div", { class: "split" }, head(h("p", null, L("fw_sub"))), h("div", { class: "split-main fw-none" }, h("p", { class: "fw-say" }, L(view.targets?.revenue.record ? "fw_none_range" : "fw_none")), h("p", null, why(ctx, view.reason, "revenue", view.targets?.revenue.record)), more)));
   return section(
     (view.synthetic || view.stale) && h("p", { class: "fw-flag", role: "note" }, L(view.synthetic ? "fw_synthetic" : "fw_stale", { date: ctx.date(view.base) })),
     h("div", { class: "split" }, head(h("p", null, L("fw_sub"))), h("div", { class: "split-main" }, answer(ctx, view), record(ctx, view))),
@@ -62,7 +68,9 @@ export function recordText(ctx, target, r, view) {
   const { L } = ctx, off = (v) => (target === "operating_margin" ? L("fw_points", { v: (v * 100).toFixed(1) }) : L("fw_of_sales", { v: ctx.pct(v) }));
   const who = L(r.own ? "fw_who_sector" : "fw_who_all");
   return [
-    L("fw_rec_held", { inside: r.inside, n: r.n, who, aim: timesInTen(view.level) }) + (r.own && r.overall.n > r.n ? gap(ctx) + L("fw_rec_all", { inside: r.overall.inside, n: r.overall.n }) : "") + (r.low ? gap(ctx) + L("fw_rec_low") : ""),
+    L("fw_rec_held", { inside: r.inside, n: r.n, who, aim: timesInTen(view.level) }) + (r.own && r.overall.n > r.n ? gap(ctx) + L("fw_rec_all", { inside: r.overall.inside, n: r.overall.n, share: held(r.overall) }) : "")
+      // a sector's own count may look fine, or far worse: the reader is told which count decides, and why
+      + (r.low ? gap(ctx) + L(r.own && r.overall.n > r.n ? "fw_rec_rule" : "fw_rec_low") : ""),
     isNum(r.miss) && isNum(r.baselineMiss) && `${L("fw_rec_miss", { miss: off(r.miss), base: off(r.baselineMiss) })}${gap(ctx)}${L(view.targets[target].kept ? "fw_rec_better" : "fw_rec_worse")}`,
     isNum(r.years) && L("fw_rec_years", { years: r.years }),
   ].filter(Boolean);
@@ -144,7 +152,7 @@ function multiples(ctx, view) {
   const mid = (st) => (st.n >= 2 ? ctx.x(st.median) : "—");
   const cells = ({ method, own, peers }) => (own.ok
     ? [own.now ? ctx.x(own.now) : L("nm"), opens(ctx, { kind: "forward", method }, own.hi ? span(ctx, ctx.x(own.lo), ctx.x(own.hi)) : L("fw_from", { x: ctx.x(own.lo) }), `fw-${method}`), mid(peers.now), h("span", null, mid(peers.next), peers.next.n >= 2 && h("small", null, L("fw_of_n", { n: peers.next.n })))].map((v) => h("td", null, v))
-    : h("td", { colspan: "4", class: "why" }, own.record ? L("fw_no_part") : why(ctx, own.reason, FORWARD[method])));
+    : h("td", { colspan: "4", class: "why" }, h("span", null, own.record ? L("fw_no_part") : why(ctx, own.reason, FORWARD[method]))));
   return h("div", { class: "fw-mult" }, h("h3", null, L("fw_mult_title")), h("p", null, L("fw_mult_sub")),
     h("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": L("fw_mult_title") }, h("table", null,
       h("thead", null, h("tr", null, ["th_measure", "fw_th_now", "fw_th_next", "fw_th_peer_now", "fw_th_peer_next"].map((k) => h("th", { scope: "col" }, L(k))))),
