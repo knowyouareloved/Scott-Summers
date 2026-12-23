@@ -13,7 +13,8 @@ can read:
 The facts files are plain text on purpose: a restatement or a new filing shows
 up as a readable diff. A filing has thousands of facts we never use (most text
 notes, one row per shareholding), so `keep()` drops those and keeps every
-number of this year and last year, plus the few notes we do read.
+number of this year and last year, the five-year summary table, and the few
+notes we do read.
 
 The first real run (December 2026) predates this module. It saved a keyword
 filtered dump instead (data/debug/<code>.tsv, current year only), which misses
@@ -52,15 +53,17 @@ DROP_MEMBERS = re.compile(r"_(Row\d+|No\d+MajorShareholders)Member")
 DROP_ELEMENTS = re.compile(r"TextBlock$|(ReportingCompany|LargestHoldingCompany)$|DirectorsAndOtherOfficers")
 # Row 1 of the treasury-share table is the company itself, which we do need.
 OWN_SHARES = re.compile(r"^(TotalNumberOfShares|NumberOfSharesHeldInOwnName).*TreasurySharesEtc$")
+# The five-year summary table (経営指標等): the only history a single filing holds.
+SUMMARY = re.compile(r"(SummaryOfBusinessResults|KeyFinancialData)$")  # the second is Toyota and Sony
+SUMMARY_CONTEXTS = re.compile(r"^Prior[1-4]Year(Duration|Instant)(_NonConsolidatedMember)?$")
 # The notes and commentary that something in this repo reads: debt and leases
-# (pipeline/notes.py), the capital history (class shares), and the segment and
-# management commentary the research scripts quote.
+# (pipeline/notes.py and checks.py), the capital history (class shares), and the
+# management commentary that the research scripts take the finance arm from.
 NOTES = re.compile(
-    r"^Notes(Other.*Financial|Leases|InterestBearing|BondsAndBorrowings|Borrowings|SegmentInformation|"
-    r"DiscontinuedOperations|EarningsPerShare).*TextBlock$|"
-    r"^AnnexedConsolidatedDetailedScheduleOf(Borrowings|CorporateBonds)TextBlock$|"
-    r"^ChangesInNumberOfIssuedSharesStatedCapitalEtcTextBlock$|"
-    r"^ManagementAnalysisOfFinancialPositionOperatingResultsAndCashFlowsTextBlock$")
+    r"^(Notes\w*(Borrow|Bonds|Debt|InterestBearing|Lease|Other\w*Financial(Liab|Assets)|FinancialAndOtherTrade|"
+    r"CashAndCashEquivalents|CashFlowInfo|DiscontinuedOperations|EarningsPerShare)|"
+    r"\w*DetailedScheduleOf(Borrowings|CorporateBonds)|ChangesInNumberOfIssuedShares|"
+    r"ManagementAnalysisOfFinancialPosition)\w*TextBlock$")
 
 
 @dataclass
@@ -105,6 +108,8 @@ def keep(f: Fact) -> bool:
     accounting standard and year end the filing uses."""
     if NOTES.match(f.local):
         return f.context.startswith(("CurrentYear", "FilingDate")) and bool(f.raw.strip())
+    if SUMMARY.search(f.local) and SUMMARY_CONTEXTS.match(f.context):
+        return f.number() is not None or f.is_dash
     if f.context == "CurrentYearInstant_Row1Member" and OWN_SHARES.match(f.local):
         return True
     if not KEEP_CONTEXTS.match(f.context) or DROP_MEMBERS.search(f.context) or DROP_ELEMENTS.search(f.local):
