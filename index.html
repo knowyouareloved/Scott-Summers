@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="styles/vault.css">
   <link rel="stylesheet" href="styles/forecast.css">
   <link rel="stylesheet" href="styles/learn.css">
+  <link rel="stylesheet" href="styles/upstream.css">
 </head>
 <body>
   <header class="topbar">
@@ -53,12 +54,17 @@
       <p class="message" id="error" role="alert" hidden></p>
       <div class="landing-run" id="landingRun" hidden></div>
       <div class="or"><span>or</span></div>
-      <button class="btn primary" id="sampleBtn">Explore with sample data</button>
+      <div class="demos">
+        <button class="btn primary" id="sampleBtn">Explore with sample data</button>
+        <button class="btn ghost" id="tokyoBtn">A year in Tokyo, in yen</button>
+      </div>
+      <p class="muted small">Both are made up. The Tokyo one names real shops, to show which listed companies money goes to.</p>
       <p class="vault-links" id="vaultLinks" hidden></p>
       <ul class="features">
         <li><strong>Categories that learn</strong><span>A word list knows 100+ common merchants. Correct one and similar merchants follow, marked, with the reason.</span></li>
         <li><strong>Subscriptions and unusual charges</strong><span>Finds what repeats weekly, monthly, quarterly or yearly, price rises, and charges far above your usual.</span></li>
         <li><strong>A forecast with its record</strong><span>What the coming months will cost, as ranges, beside how the same method did on your earlier months.</span></li>
+        <li><strong>Upstream</strong><span>Which companies on the Tokyo Stock Exchange your money went to, what they earned, and a range for their next year.</span></li>
         <li><strong>Kept only if you ask</strong><span>Close the tab and the ledger is gone. Or keep it on this device, encrypted with a passphrase only you have.</span></li>
       </ul>
     </section>
@@ -102,6 +108,12 @@
           <div id="merchants"></div>
         </article>
       </div>
+
+      <article class="card" id="upstreamCard" hidden>
+        <header><h2>Upstream</h2><span class="muted" id="upstreamAsOf"></span></header>
+        <p class="up-flag" id="tokyoNote" hidden><strong>A made-up person.</strong> The payments are invented. The shops and the companies behind them are real.</p>
+        <div id="upstream" tabindex="-1"></div>
+      </article>
 
       <article class="card">
         <header><h2>Recurring charges</h2><span class="muted" id="recurringTotal"></span></header>

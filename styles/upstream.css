@@ -1,0 +1,71 @@
+/* The Upstream card (src/ui/upstream.js). The five steps of the bar are one hue, darkest for the most
+   money: they tell sectors apart and say nothing about them. */
+
+.demos { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+#tokyoNote { margin-bottom: 12px; }
+#upstream:focus { outline: none; }
+.up h3 { font-size: 14px; margin: 0; }
+.up h4 { font-size: 13px; margin: 0 0 6px; }
+:where(.up) :where(p) { margin: 0; }
+.up ul { list-style: none; margin: 0; padding: 0; }
+.up > * + * { margin-top: 14px; }
+.up > .up-rest { margin-top: 4px; }
+.up-flag { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); border-left: 3px solid var(--warn, var(--muted)); font-size: 14px; }
+.up-lead { font-size: 15px; }
+.up-lead .trace-btn { font-size: 22px; font-weight: 700; margin-right: 2px; }
+.up-whole { white-space: nowrap; }
+
+.up-bar { display: flex; gap: 2px; height: 14px; }
+.up-bar span { flex: 1 1 0; min-width: 3px; border-radius: 3px; }
+.is-0 { --step: 100%; } .is-1 { --step: 78%; } .is-2 { --step: 58%; } .is-3 { --step: 42%; } .is-4 { --step: 28%; }
+.up-bar span, .up-swatch { background: color-mix(in srgb, var(--accent) var(--step, 0%), var(--surface)); }
+.up-bar .is-rest { background: none; box-shadow: inset 0 0 0 1px var(--muted); }
+.up-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; }
+
+.up-ask { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; }
+.up-ask li, .up-yours li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 0; }
+.up-ask li + li, .up-yours li + li { border-top: 1px solid var(--border); }
+.up-ask li:last-child, .up-yours li:last-child { padding-bottom: 0; }
+.up-question { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.up-answers { display: flex; gap: 8px; }
+.up-answers .btn { min-width: 58px; }
+
+.up-company { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(7em, auto) auto; gap: 2px 18px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.up-name { grid-column: 1; min-width: 0; overflow-wrap: anywhere; }
+.up-local { color: var(--muted); font-size: 13px; }
+.up-meta { grid-column: 2; font-size: 13px; }
+.up-money { grid-column: 3; grid-row: 1; text-align: right; font-weight: 600; white-space: nowrap; }
+.up-toggle { all: unset; grid-column: 4; grid-row: 1; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 28px; font-size: 13px; color: var(--accent-text); border-radius: 6px; }
+.up-toggle:hover .up-toggle-text { text-decoration: underline; }
+.up-toggle[aria-expanded="true"] .chevron { transform: rotate(-135deg); }
+
+.up-more { grid-column: 1 / -1; display: grid; gap: 16px; margin: 8px 0 6px; padding: 14px; border-radius: 10px; background: var(--surface-2); font-size: 14px; }
+.up-more[hidden] { display: none; }
+.up-more section { min-width: 0; }
+.up-more p + p, .up-scroll + p { margin-top: 6px; }
+.up-why li { display: grid; grid-template-columns: minmax(0, 1fr) auto 220px; gap: 2px 14px; align-items: center; padding: 7px 0; }
+.up-why li + li { border-top: 1px solid var(--border); }
+.up-merchant { font-weight: 600; overflow-wrap: anywhere; }
+.up-reason { grid-column: 1; grid-row: 2; font-size: 13px; overflow-wrap: anywhere; }
+.up-spent { grid-row: 1 / span 2; grid-column: 2; text-align: right; }
+.up-why select { grid-row: 1 / span 2; grid-column: 3; width: 100%; min-width: 0; font-size: 13px; }
+.up-figures { border-collapse: collapse; width: 100%; }
+.up-figures th, .up-figures td { padding: 5px 12px 5px 0; text-align: left; font-weight: 400; vertical-align: baseline; }
+.up-figures td { font-weight: 600; }
+.up-figures thead th { color: var(--muted); font-size: 13px; }
+.up-figures tbody tr { border-top: 1px solid var(--border); }
+.up-advice { border-top: 1px solid var(--border); padding-top: 12px; }
+.up-sector:last-of-type .up-company:last-child { border-bottom: 0; }
+
+@media (max-width: 720px) {
+  .up-company { grid-template-columns: minmax(0, 1fr) auto; }
+  .up-money { grid-column: 2; }
+  .up-meta { grid-column: 1; grid-row: 2; }
+  .up-toggle { grid-column: 2; grid-row: 2; justify-self: end; min-height: 40px; }
+  .up-more { padding: 12px; margin-inline: 0; }
+  .up-why li { grid-template-columns: minmax(0, 1fr) auto; }
+  .up-spent { grid-row: 1; }
+  .up-reason { grid-column: 1 / -1; }
+  .up-why select { grid-row: auto; grid-column: 1 / -1; margin-top: 4px; }
+}

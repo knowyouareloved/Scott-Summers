@@ -15,6 +15,16 @@ export function validCurrency(code, offered, fallback = DEFAULT_CURRENCY) {
   return typeof code === 'string' && offered.includes(code) ? code : fallback;
 }
 
+let wholeYen = false;
+
+/**
+ * Yen has no smaller unit. In a ledger whose monthly sums are all whole, whole amounts in yen are
+ * printed without ".00"; an amount that does have decimals keeps them, whatever this says.
+ */
+export function setWholeYen(on) {
+  wholeYen = on;
+}
+
 /** The currency every later formatMoney() call prints in. The caller validates the code. */
 export function setCurrency(code) {
   currency = code;
@@ -27,8 +37,9 @@ const formatters = new Map();
 function formatter(code, digits, notation = 'standard') {
   const key = `${code}/${digits}/${notation}`;
   if (!formatters.has(key)) {
+    // "¥" everywhere: outside America and Japan the plain symbol is "JP¥", and a yen ledger is full of it.
     /** @type {Intl.NumberFormatOptions} */
-    const options = { style: 'currency', currency: code, notation, minimumFractionDigits: digits, maximumFractionDigits: digits };
+    const options = { style: 'currency', currency: code, notation, currencyDisplay: code === 'JPY' ? 'narrowSymbol' : 'symbol', minimumFractionDigits: digits, maximumFractionDigits: digits };
     formatters.set(key, new Intl.NumberFormat(undefined, options));
   }
   return formatters.get(key);
@@ -39,6 +50,7 @@ function formatter(code, digits, notation = 'standard') {
  *   'exact'    two decimals, always: a transaction, a sum of transactions, anything a trace can
  *              reproduce. Also in yen: the selector relabels amounts and does not convert them,
  *              so the cents of the file are still there, and one column never mixes ¥2 and ¥12.47.
+ *              A ledger in whole yen is the exception: setWholeYen().
  *   'rounded'  an average or an estimate: no cents from 1,000 up.
  *   'whole'    an estimate that would claim too much with cents: a forecast.
  *   'tick'     a value on an axis: without cents when it has none. A scale up to €10 has ticks at
@@ -52,7 +64,7 @@ function formatter(code, digits, notation = 'standard') {
 export function formatMoney(amount, style = 'exact', code = currency) {
   const value = Number(amount) + 0;   // -0 would print as "-€0.00"
   if (style === 'compact') return formatter(code, 2, 'compact').format(value);
-  const without = style === 'whole' || (style === 'tick' && Number.isInteger(value)) || (style === 'rounded' && Math.abs(value) >= 1000);
+  const without = style === 'whole' || ((style === 'tick' || (wholeYen && code === 'JPY')) && Number.isInteger(value)) || (style === 'rounded' && Math.abs(value) >= 1000);
   const digits = without ? 0 : 2;
   return formatter(code, digits).format(value);
 }

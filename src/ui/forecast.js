@@ -84,7 +84,7 @@ function heldText(summary, level, cut = '') {
  * @param {number} k
  * @param {(amount: number, style?: string) => string} fmt
  */
-function aheadTrace(forecast, k, fmt) {
+export function aheadTrace(forecast, k, fmt) {
   const month = forecast.months[k], { basis, backtest } = forecast;
   const due = basis.bills.filter(c => c.due.includes(month.month));
   const lines = [];

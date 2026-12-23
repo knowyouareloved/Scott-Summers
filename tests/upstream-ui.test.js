@@ -1,0 +1,156 @@
+// The Upstream card's words (src/ui/upstream.js) and the Tokyo demo (src/demo-tokyo.js), without a DOM.
+// The snapshot here is SYNTHETIC: the companies and all their figures are made up.
+import { test, eq, ok } from './harness.js';
+import { ADVICE_LINE, companyFacts, companyYen, ownForecast, reasonText, shownUntil, upstreamView } from '../src/ui/upstream.js';
+import { TOKYO_EXPECTED, generateTokyoFiles, tokyoOverrides, tokyoRows } from '../src/demo-tokyo.js';
+import { formatMoney, setCurrency, setWholeYen } from '../src/ui/money.js';
+import { createEngine } from '../src/engine/engine.js';
+import { CATEGORY_NAMES, merchantKey } from '../src/categorize.js';
+
+const q = (lo, hi) => ({ q05: lo * 0.9, q10: lo, q25: lo * 1.05, q50: (lo + hi) / 2, q75: hi * 0.95, q90: hi, q95: hi * 1.1 });
+const ranged = (lo, hi) => ({ status: 'ok', method: 'm', horizons: [{ h: 2, fy_end: '2028-02-29', q: q(lo, hi) }, { h: 1, fy_end: '2027-02-28', q: q(lo, hi) }] });
+const company = (code, name_en, sector, forecast = {}) => ({
+  code, name_en, name_ja: '架空', sector, fy_end: '2026-02-28', filed: '2026-05-25', doc_id: 'S100TEST', standard: 'JGAAP',
+  facts: { revenue: 10_700e9, operating_income: 270e9, operating_margin: 0.0252 },
+  forecast: { revenue: ranged(10_200e9, 11_900e9), operating_margin: { status: 'none', reason: 'short_history' }, operating_income: { status: 'none', reason: 'short_history' }, ...forecast },
+});
+const record = (n, inside, years = 5) => ({ 1: { n, inside, years }, 2: { n, inside, years } });
+const SNAPSHOT = {
+  schema: 'upstream-snapshot@1', synthetic: true, as_of: '2026-06-26', sectors: { shops: { en: 'Retail', ja: '小売' }, rail: { en: 'Railways', ja: '鉄道' } },
+  record: { all: { revenue: record(160, 131), operating_margin: record(150, 120), operating_income: record(150, 90) }, shops: { revenue: record(24, 20) }, rail: { revenue: record(12, 12) } },
+  companies: [company('0001', 'Made-up Stores', 'shops'), company('0002', 'Made-up Rail', 'rail')],
+};
+const [STORES, RAIL] = SNAPSHOT.companies;
+const none = { status: 'insufficient', reason: 'Fewer than four months.', asOf: null, currentMonth: null, months: [], backtest: null };
+const merchant = (name, spent, count, alias) => ({ merchant: name, spent, count, by: 'name', alias, rule: null });
+const found = (over = {}) => ({
+  status: 'ok', snapshot: SNAPSHOT, total: 1000, matched: 400,
+  companies: [
+    { code: '0002', info: RAIL, spent: 100, count: 1, merchants: [merchant('made up rail', 100, 1, 'RAIL')], forecast: none },
+    { code: '0001', info: STORES, spent: 300, count: 3, merchants: [merchant('made up shop', 200, 2, 'SHOP'), merchant('other branch', 100, 1, 'SHOP')], forecast: none },
+  ],
+  maybe: [{ merchant: 'atm', example: '架空銀行 ATM', spent: 5, count: 1, code: '0001', info: STORES, alias: '架空', why: 'It is the bank, not the shops.' }],
+  ...over,
+});
+const TODAY = '2026-12-23';
+const view = (over, options) => upstreamView(found(over), { today: TODAY, ...options });
+
+test('upstream: the answer names the share, and the part that is not accounted for', () => {
+  const v = view();
+  eq(v.lead.value, '400');
+  eq(v.lead.text, 'of 1000 went to 2 listed companies, 40% of your spending.');
+  ok(v.rest.startsWith('The other 60% went to'), v.rest);
+  eq(v.bar.map(b => b.share), [0.3, 0.1, 0.6]);
+  eq(v.sectors.map(s => [s.name, s.spent, s.companies.length]), [['Retail', '300', 1], ['Railways', '100', 1]], 'largest sector first');
+});
+
+test('upstream: every sum opens the rows it is a sum of', () => {
+  const v = view(), [stores] = v.sectors[0].companies;
+  eq(v.lead.trace.query, { merchants: ['made up rail', 'made up shop', 'other branch'], sign: 'out' });
+  eq([stores.trace.value, stores.trace.query.merchants], [300, ['made up shop', 'other branch']]);
+  eq(stores.merchants.map(m => [m.trace.value, m.trace.query.merchants]), [[200, ['made up shop']], [100, ['other branch']]]);
+  ok(v.maybe[0].trace.query.merchants[0] === 'atm');
+});
+
+test('upstream: a name that is not certain is a question, outside every sum, in the words of the statement', () => {
+  const v = view();
+  eq([v.maybe[0].name, v.maybe[0].company, v.maybe[0].why], ['架空銀行 ATM', 'Made-up Stores', 'It is the bank, not the shops.']);
+  eq(v.lead.trace.value, 400);
+  ok(!v.lead.trace.query.merchants.includes('atm'));
+});
+
+test('upstream: a match says why, and a correction says that it is yours and can be undone', () => {
+  eq(reasonText({ by: 'name', alias: 'SHOP', rule: null }), 'The name has “SHOP” in it.');
+  eq(reasonText({ by: 'you' }), 'You said so.');
+  const v = view({}, { corrections: { x: { code: null, name: 'X' }, y: { code: '0002', name: 'Y' } } });
+  eq(v.corrected.map(c => `${c.name} ${c.says}`), ['X is none of these companies', 'Y is Made-up Rail']);
+});
+
+test('upstream: a company figure has its year, its document and its filing date', () => {
+  const f = companyFacts(STORES, SNAPSHOT, TODAY);
+  eq(f.figures.map(x => x.last), ['¥10.7tn', '¥270bn', '2.5%']);
+  eq([f.year, f.nextYear, f.source], ['2026-02-28', '2027-02-28', 'Annual report S100TEST, filed 2026-05-25, JGAAP']);
+  eq(companyFacts({ ...STORES, facts: { revenue: 5e9, operating_income: null, operating_margin: null } }, SNAPSHOT, TODAY).figures.map(x => x.last), ['¥5bn', 'not reported', 'not reported']);
+  eq([-3.21e9, 999_600_000_000, 4.2e7].map(companyYen), ['−¥3.21bn', '¥1tn', '¥42m']);
+});
+
+test('upstream: a company forecast stands beside its record, or it is not shown and says why', () => {
+  const facts = (over, today = TODAY) => companyFacts(company('0001', 'S', 'shops', over), SNAPSHOT, today);
+  const one = facts();
+  eq(one.figures.map(f => f.next), [['¥10.2tn', '¥11.9tn'], null, null]);
+  eq(one.notes, ['How often such ranges held before, for this sector over 5 years: sales 20 of 24. The aim is 8 in 10.']);
+  eq(one.none, ['No forecast: too few comparable years in its reports.'], 'a shared reason is said once');
+  // 90 of 150 held where 8 in 10 should have
+  ok(facts({ operating_income: ranged(1, 2) }).none.some(t => t.includes('did not hold often enough')));
+  const bare = companyFacts(STORES, { ...SNAPSHOT, record: {} }, TODAY);
+  eq([bare.figures[0].next, bare.notes.length], [null, 0], 'no record, no range');
+  ok(bare.none[0].includes('no test'), bare.none[0]);
+  ok(companyFacts(RAIL, SNAPSHOT, TODAY).notes[0].includes('all the companies tested'), '12 past forecasts are too few for a sector to stand alone');
+});
+
+test('upstream: a company forecast expires when the report on its year is due', () => {
+  eq(['2027-02-28', '2027-03-31', '2026-12-31', '2027-08-31'].map(shownUntil), ['2027-05-31', '2027-06-30', '2027-03-31', '2027-11-30']);
+  const next = today => companyFacts(STORES, SNAPSHOT, today);
+  eq([next('2027-05-31').nextYear, next('2027-06-01').nextYear, next('2028-06-01').nextYear], ['2027-02-28', '2028-02-29', null]);
+  ok(next('2028-06-01').none.some(t => t.includes('newer annual report')));
+});
+
+test('upstream: your own range needs four replayed months and a record that held', () => {
+  const forecast = (n, inside) => ({
+    status: 'ok', reason: undefined, asOf: '2026-11-30', level: 0.8, horizon: 3, currentMonth: null,
+    months: [{ month: '2026-12', point: 50, lo: 40, hi: 60, bills: 0, everyday: 50 }],
+    basis: { months: ['2026-10', '2026-11'], everyday: 50, bills: [], stopped: [], currentMonth: null },
+    backtest: { firstLead: 1, monthsAhead: [{ lead: 1, n, inside }], verdict: { about: 'months', n, inside, holds: null } },
+  });
+  const own = (n, inside) => ownForecast(forecast(n, inside), 'Made-up Stores', [merchant('made up shop', 1, 1, 'SHOP')], String);
+  eq([own(3, 3).range, own(4, 4).range, own(10, 6).range, own(10, 7).range], [null, ['40', '60'], null, ['40', '60']]);
+  ok(own(10, 7).note.includes('Replayed on 10 earlier months of these payments, the range held 7 times.'));
+  eq(own(10, 7).trace.query.merchants, ['made up shop']);
+  eq(own(10, 7).trace.label, 'Made-up Stores: forecast for December 2026');
+  eq(ownForecast(none, 'S', [], String), { text: 'Too irregular to forecast', range: null, note: 'Fewer than four months.', trace: null });
+});
+
+test('upstream: made-up figures, an unreadable file and a ledger without a listed company all say so', () => {
+  ok(view().synthetic);
+  eq(upstreamView({ status: 'unavailable', reason: 'The file is of another version.' }).reason, 'The file is of another version.');
+  eq(upstreamView(undefined).ok, false);
+  const nothing = view({ status: 'none', companies: [], matched: 0, maybe: [] });
+  ok(!nothing.ok && nothing.reason.includes('No name in this ledger'));
+});
+
+test('upstream: no word of advice, and no arrow between a company and its customer', () => {
+  const words = JSON.stringify([view(), ADVICE_LINE]);
+  for (const word of [/undervalued/i, /overvalued/i, /\bbuy\b/i, /\bsell\b/i, /\bcheap/i, /price target/i, /invest/i, /recommend/i]) ok(!word.test(words), String(word));
+  ok(ADVICE_LINE.includes('not advice') && ADVICE_LINE.includes('says nothing about'));
+});
+
+// ---- the Tokyo demo ----
+
+test('tokyo demo: two overlapping files give the receipt the dates predict, in whole yen', () => {
+  const engine = createEngine();
+  const { run, results } = engine.ingest(generateTokyoFiles());
+  const { rowsRead, loaded, duplicates, quarantined } = TOKYO_EXPECTED;
+  eq(run.totals, { rowsRead, loaded, duplicates, quarantined });
+  eq([run.ledger.from, run.ledger.to], [TOKYO_EXPECTED.from, TOKYO_EXPECTED.to]);
+  ok(duplicates > 20 && loaded > 500, 'an overlap to show');
+  ok(tokyoRows().every(r => Number.isInteger(r.amount)));
+  eq(results.forecast.status, 'ok');
+  eq(tokyoRows(), tokyoRows(), 'the same on every visit');
+});
+
+test('tokyo demo: its corrections name real categories and rows that are in it', () => {
+  const map = tokyoOverrides(merchantKey), keys = new Set(tokyoRows().map(r => merchantKey(r.description)));
+  ok(Object.values(map).every(c => CATEGORY_NAMES.includes(c)));
+  eq(Object.keys(map).filter(k => !keys.has(k)), []);
+});
+
+test('money: whole yen without ".00" in a ledger of whole yen, and decimals kept where they are', () => {
+  try {
+    setCurrency('JPY');
+    ok(/1,?\.?234[.,]00/.test(formatMoney(1234)), 'as before when nothing is known of the ledger');
+    setWholeYen(true);
+    ok(!/[.,]00\b/.test(formatMoney(1234)), formatMoney(1234));
+    ok(/12[.,]47/.test(formatMoney(12.47)), 'an amount with decimals keeps them');
+    ok(/12[.,]00/.test(formatMoney(12, 'exact', 'EUR')), 'other currencies are left alone');
+  } finally { setCurrency('EUR'); setWholeYen(false); }
+});
