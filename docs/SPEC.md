@@ -255,3 +255,34 @@ fallbacks for an older `comps.json`. `companies[code]` holds:
 and `added` (the date, which is a key of the top-level `sources` saying where code and
 names were checked). A company without a downloaded report has `status: "not_fetched"`
 in `comps.json`; that is normal until the next refresh, not an error.
+
+## data/history.json (written by `python -m pipeline.history`)
+The five-year table (主要な経営指標等の推移) of every annual report seen so far.
+Rebuilt from `data/facts/`; filings already in the file stay, so a restated
+year is visible and the run grows by a year with every new report.
+```
+companies.<code>.series    one comparable run under today's accounting standard
+  standard, year_ends[], sales[], operating_income[], net_income[], equity[],
+  total_assets[], operating_cash_flow[], net_margin[], roe[], roe_source[],
+  eps[], bps[]             (per share on today's share count)
+  breaks {sales|net_income|equity|per_share: [year_end]}   no change may be computed into these years
+  notes [{kind: restated | other_standard | split | share_count_jump | missing_year
+                | not_twelve_months | revenue_standard_2021 | roe_mismatch, ...}]
+  opening_equity {year_end, low, high} | null   what the printed ROE implies for the year before
+companies.<code>.filings[]  {doc_id, filing_date, period_end, elements{standard: {metric: element}}, rows[]}
+```
+
+## data/forecast.json (written by `python -m research.forecast`; optional)
+Does not exist until 20 companies have four or more years of history; the site
+treats a 404 as normal. Method and limits: docs/FORECASTS.md. Fractions, not percent.
+```
+variables.<roe|net_margin|sales_growth|equity_growth>
+  parameters {phi, tau, omega, kappa, scale, psi: {p5 ... p95}, half_life_years, worst_rhat, sensitivity}
+  evaluation {forecasts, companies, forecast_years, methods.<method> {crps, mean_absolute_error, coverage{50,80,95},
+              pinball, skill, skill_range, skill_by_year, companies_better, verdict: better|worse|no_clear_difference}}
+  or {left_out, worst_rhat} when the sampler did not settle
+companies.<code>.<variable> {history: [{year, value}], fan: [{year, p5, p10, p25, p50, p75, p90, p95}] (3 years),
+                             long_run {p10, p50, p90}}
+```
+There is no share price or P/B in this file and none may be derived from it on
+the page. `src/forecast.js` only reads prices backwards (`requiredReturn`).
