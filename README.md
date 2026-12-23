@@ -7,6 +7,7 @@ get one ledger: every row is accounted for, every sum can show the rows it came 
 nothing leaves the tab. No backend, no build step, no runtime dependencies.
 
 **Live demo, with sample files: https://hiroyukisen.com/spendscape/?demo**
+· a year in Tokyo, in yen: https://hiroyukisen.com/spendscape/?demo=tokyo
 
 ![The dashboard with the demo files: the import summary, four totals, a chart of every month by day, spending by month and by category](docs/dashboard.png)
 
@@ -97,6 +98,28 @@ It is a modest gain, and nearly all of it is other branches of a shop already co
 statements are invented, and how much it helps on real ones has not been measured
 ([method, rivals and limits](docs/DESIGN.md#10-learning-categories-from-corrections)).
 
+## Upstream: the companies behind the shops
+
+A card shows which companies on the Tokyo Stock Exchange your money went to, and what their latest annual
+report says. Try it with the [Tokyo demo](https://hiroyukisen.com/spendscape/?demo=tokyo): one invented
+person's year at real shops.
+
+- **The figures** come from my other project, [Tokyo Comps](https://github.com/knowyouareloved/tokyo-comps),
+  which reads them from filings with Japan's financial regulator. They are a file in this repository, checked and
+  copied before publishing. The page asks no other site, and nobody learns where you shop.
+- **A shop is matched by name**, from a list written by hand, in Japanese and Latin script. A name that is not
+  certain becomes a question and is in no sum until you say yes. Each match shows the words it rests on, and you
+  can change it.
+- **How often is that right?** On 103 lines written after the rules were fixed, 58 were counted for the
+  right company, 6 were missed and 2 were counted wrongly; the others were rightly left out or asked about, but
+  for one needless question. The person who wrote the list wrote the lines too, and no real statement was
+  available, so expect worse on yours.
+- **Two forecasts that do not touch.** One is yours, at that company, from your rows. The other is the company's,
+  from its reports. Whether one says anything about the other was not tested, so the card claims nothing. It
+  shows no share prices and gives no advice.
+
+How it works and what was rejected: [docs/DESIGN.md](docs/DESIGN.md#15-upstream-from-a-merchant-to-the-company-behind-it).
+
 ## Keeping a ledger
 
 Off by default. *Keep on this device* stores the ledger in the browser under a passphrase;
@@ -125,6 +148,7 @@ Off by default. *Keep on this device* stores the ledger in the browser under a p
 | Fuzz | 2,000 generated cases on every pull request (import orders, encodings, the encrypted round trip): no rule broken, `npm run fuzz` |
 | Do the tests notice a bug? | Of small bugs planted at random, 120 of 133 were caught (90.2%, 95% interval 84.0 to 94.2), and after the reviews 64 of 75 (85.3%, 75.6 to 91.6). Version 2 had 84.2% (80.8 to 87.2): the intervals overlap, so this is no proof of progress. `npm run mutate`, [how it was drawn](docs/DESIGN.md#14-how-correctness-is-checked) |
 | Forecast and learning | 1,800 simulated households and 60 invented people, neither of them real statements, `npm run bench:forecast`, `npm run bench:learn` |
+| The forecast, written twice | A second version in Python, written from the design document, gives the same result field for field on 51 fixed calls and on 3,400 random ledgers ([in Tokyo Comps' lab](https://github.com/knowyouareloved/tokyo-comps/tree/main/lab)) |
 | Types | JSDoc checked by `tsc`, 0 errors in the code of versions 2 and 3, `npm run typecheck` |
 | What reviews found | [docs/REVIEW.md](docs/REVIEW.md) |
 
@@ -196,12 +220,21 @@ src/engine/                       bytes → rows → ledger → results; engine.
 src/vault/                        the encrypted container, its storage, and the check on every restore
 src/csv.js, categorize.js, analyze.js, charts.js
                                   the first version: the reference, and the parts still in use
+data/companies.json               company figures copied from Tokyo Comps, with a checksum beside it
 tests/, tools/, bench/            suites and browser tests; mutation, fuzz and types; benchmarks and studies
 docs/DESIGN.md                    decisions, rejected alternatives, formats, known limits
 docs/REVIEW.md                    what reviews found and what was done about it
 ```
 
 Every module starts with a comment that says what it does and why.
+
+## What the workflows may write
+
+| Workflow | Starts | Writes |
+|---|---|---|
+| CI | every push and pull request | nothing |
+| Deep checks | by hand | nothing; results are attached to the run |
+| Copy company figures | by hand | a new branch and a pull request with `data/companies.json`, never `main` |
 
 ## Not built
 
