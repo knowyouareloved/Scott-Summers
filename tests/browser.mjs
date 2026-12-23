@@ -26,6 +26,9 @@ try { playwright = require(process.env.PLAYWRIGHT || "playwright"); } catch { co
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png" };
 const json = async (f) => JSON.parse(await readFile(path.join(ROOT, "data", f), "utf8"));
 const made = [await json("universe.json"), await json("comps.json")], forecasts = syntheticForecasts(...made), failing = syntheticForecasts(...made, { failing: true });
+// a file that parses but is damaged: one year of Toyota's profit has lost its date
+const damaged = structuredClone(forecasts);
+delete damaged.companies["7203"].forecasts.operating_income.horizons[0].fy_end;
 let served = forecasts; // null: the file does not exist
 const server = http.createServer(async (req, res) => {
   const { pathname } = new URL(req.url, "http://x"), send = (code, body, type = "text/plain") => { res.writeHead(code, { "content-type": type }); res.end(body); };
@@ -142,6 +145,19 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
       await shoot(p, `${engine}-${width}-${name.replaceAll(" ", "-")}`);
       await p.close();
     }
+    served = forecasts;
+  }
+  // a damaged file: the figure it spoils says so, nothing throws, and the page still follows the reader
+  {
+    served = damaged;
+    const { page: p, errors } = await open(browser, { code: "7203" });
+    const text = await p.locator(".forward").innerText();
+    await p.evaluate(() => { location.hash = "#7267"; });
+    await p.waitForFunction(() => /Honda/.test(document.querySelector("#h1")?.textContent ?? ""), null, { timeout: 3000 }).catch(() => {});
+    await p.locator('#lang button[data-lang="ja"]').click();
+    const follows = await p.waitForFunction(() => document.documentElement.lang === "ja" && /来期/.test(document.querySelector(".forward")?.textContent ?? ""), null, { timeout: 3000 }).then(() => true, () => false);
+    check(`${engine}: a damaged forecast file: the spoiled figure says so, and the page still follows company and language`, /entry for .* is damaged/.test(text) && !/NaN|undefined|Invalid/.test(text) && follows && !errors.length, [text.slice(0, 300), `follows: ${follows}`, ...errors].join("\n    "));
+    await p.close();
     served = forecasts;
   }
   await browser.close();

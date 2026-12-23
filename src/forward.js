@@ -35,6 +35,11 @@ export const LOW = 0.05;
 const DUE_MONTHS = 3;
 const due = (fy) => { const [y, m] = fy.split("-").map(Number); return new Date(Date.UTC(y, m + DUE_MONTHS, 1)).toISOString().slice(0, 10); };
 
+/** A day that exists, written as the file writes it. */
+const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toISOString?.().slice(0, 10) === v;
+const day = (v) => { try { return isDay(v); } catch { return false; } };
+/** One forecast year as the page can read it: which year ahead, and the day that year ends. */
+const readable = (step) => !!step && typeof step === "object" && Number.isInteger(step.h) && step.h >= 1 && day(step.fy_end);
 const QUANTILES = ["q10", "q25", "q50", "q75", "q90"];
 const ascending = (f) => QUANTILES.every((q, i) => isNum(f[q]) && (i === 0 || f[q] >= f[QUANTILES[i - 1]]));
 
@@ -69,10 +74,13 @@ export function recordFor(file, sector, target, h = 1) {
 export function forecastFor(file, code, sector, target, today = "") {
   const f = file?.companies?.[code]?.forecasts?.[target];
   if (!f) return { ok: false, reason: "not_covered" };
-  if (f.status !== "ok") return { ok: false, reason: f.reason || "not_covered" };
+  if (typeof f !== "object") return { ok: false, reason: "damaged" };
+  if (f.status !== "ok") return { ok: false, reason: typeof f.reason === "string" && f.reason ? f.reason : "not_covered" };
+  // a file that parses but is damaged: nothing of this figure is shown, whatever else the entry holds
+  if (!Array.isArray(f.horizons) || f.horizons.filter(readable).length !== f.horizons.length) return { ok: false, reason: "damaged" };
   const steps = [];
   let why = "no_record", failed = null;
-  for (const step of [...(f.horizons || [])].sort((a, b) => a.h - b.h)) {
+  for (const step of [...f.horizons].sort((a, b) => a.h - b.h)) {
     const record = recordFor(file, sector, target, step.h);
     if (due(step.fy_end) <= today) { why = "stale"; continue; }
     if (!record || !ascending(step)) { why = "no_record"; break; }
@@ -93,13 +101,14 @@ export function forecastFor(file, code, sector, target, today = "") {
 export function forwardView(file, code, sector, filed, today) {
   if (!hasForward(file)) return { ok: false, reason: "no_file" };
   const company = file.companies[code];
-  if (!company) return { ok: false, reason: "not_covered" };
+  if (!company || typeof company !== "object") return { ok: false, reason: "not_covered" };
   const targets = Object.fromEntries(TARGETS.map((t) => [t, forecastFor(file, code, sector, t, today)]));
   const ok = TARGETS.some((t) => targets[t].ok);
   const reason = ok ? null : targets.revenue.reason;
   return {
     ok, reason, targets, synthetic: file.synthetic === true, stale: !!(filed && company.base_fy && company.base_fy < filed),
-    base: company.base_fy, asOf: company.as_of, doc: company.doc_id, history: company.history || [], level: file.level ?? 0.8,
+    // reported years that cannot be read are left out, not drawn as something else
+    base: company.base_fy, asOf: company.as_of, doc: company.doc_id, history: (Array.isArray(company.history) ? company.history : []).filter((y) => y && typeof y === "object" && day(y.fy_end)), level: isNum(file.level) ? file.level : 0.8,
     // what the opening sentence is about: profit when it can be had, otherwise sales
     lead: ["operating_income", "revenue", "operating_margin"].find((t) => targets[t].ok) ?? null,
   };

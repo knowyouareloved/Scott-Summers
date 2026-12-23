@@ -96,7 +96,7 @@ export const STRINGS = {
     // the year ahead: the rest of its words are in words-forward.js, loaded with the section
     fw_title: "What next year may bring",
     fw_sub: "Next year's sales and profit aren't in any report yet, so nobody can look them up. What can be given is a range, and how often ranges made the same way were right before. The second matters as much as the first.",
-    fw_open: "Show the forecasts", fw_wait: "Loading the forecasts.", fw_lost: "The forecasts didn't load. Check the connection and try again.",
+    fw_open: "Show the forecasts", fw_wait: "Loading the forecasts.", fw_lost: "The forecasts didn't load. Check the connection and try again.", fw_broken: "The forecasts can't be shown: the file they come in is damaged. The rest of this page doesn't use it.",
 
     // table
     tb_title: "The comps table",
@@ -252,7 +252,7 @@ export const STRINGS = {
 
     fw_title: "来期はどうなりそうか",
     fw_sub: "来期の売上高や利益は、まだどの報告書にも載っていません。示せるのは幅と、同じ方法で出した幅が過去にどれだけ当たったかです。後者は前者と同じくらい大切です。",
-    fw_open: "予測を表示", fw_wait: "予測を読み込んでいます。", fw_lost: "予測を読み込めませんでした。接続を確認して、もう一度お試しください。",
+    fw_open: "予測を表示", fw_wait: "予測を読み込んでいます。", fw_lost: "予測を読み込めませんでした。接続を確認して、もう一度お試しください。", fw_broken: "予測を表示できません。予測のファイルが壊れています。このページのほかの部分は、そのファイルを使っていません。",
 
     tb_title: "比較表",
     tb_sub: "一番上が{name}で、統計には入りません。チェックを外した比較会社は統計から除かれます。",
