@@ -170,16 +170,15 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
    */
   async function readChunks({ name, blob }, each = null) {
     const digests = [];
-    try {
-      for (let offset = 0; offset < blob.size; offset += chunkBytes) {
-        const chunk = new Uint8Array(await blob.slice(offset, offset + chunkBytes).arrayBuffer());
-        digests.push(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', chunk)));
-        if (each) await each(chunk);
-        await pause();
-      }
-    } catch (error) {
-      if (error instanceof VaultError) throw error;
-      throw new VaultError('unreadable', `${name} can no longer be read.`, { file: name });
+    for (let offset = 0; offset < blob.size; offset += chunkBytes) {
+      // Only a failure to read the file is the file's fault; storage and WebCrypto fail as themselves.
+      const chunk = await blob.slice(offset, offset + chunkBytes).arrayBuffer().then(
+        buffer => new Uint8Array(buffer),
+        () => { throw new VaultError('unreadable', `${name} can no longer be read.`, { file: name }); },
+      );
+      digests.push(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', chunk)));
+      if (each) await each(chunk);
+      await pause();
     }
     const all = new Uint8Array(32 * digests.length);
     digests.forEach((digest, k) => all.set(digest, 32 * k));

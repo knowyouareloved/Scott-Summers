@@ -324,3 +324,15 @@ test('a snapshot that claims more records than any ledger has is refused before 
   eq(await codeOf(readSnapshot(blob)), 'damaged');
   eq(reads, [HEADER_BYTES + 4], 'only the header and the count were read');
 });
+
+test('a store that fails while a file is saved is reported as itself, not as a file that cannot be read', async () => {
+  // "Import that file again" is no help when it is the browser's storage that refuses.
+  const store = memoryStore();
+  const vault = createVault(store, FAST);
+  await vault.create(PASS, stateOf('one', ['march.csv']));
+  store.put = async () => { throw new Error('the connection was closed'); };
+  eq(await codeOf(vault.save(stateOf('two', ['april.csv']))), 'Error: the connection was closed');
+  const unreadable = { size: 5, slice: () => ({ arrayBuffer: () => Promise.reject(new Error('NotReadableError')) }) };
+  const state = stateOf('three', ['may.csv']);
+  eq(await codeOf(vault.save({ ...state, imports: [{ name: 'may.csv', blob: unreadable }] })), 'unreadable');
+});

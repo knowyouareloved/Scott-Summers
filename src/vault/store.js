@@ -174,11 +174,13 @@ export function idbStore({ name = VAULT_DB, indexedDB = globalThis.indexedDB } =
     if (!db) return whenAbsent();
     try {
       return await new Promise((resolve, reject) => {
-        const tx = db.transaction(RECORDS, mode);
+        let tx;
+        try { tx = db.transaction(RECORDS, mode); } catch (error) { return reject(storageError(error)); }
         let value, failure = null;
         tx.oncomplete = () => resolve(value);
         tx.onabort = () => reject(storageError(failure ?? tx.error));
-        Promise.resolve(work(tx.objectStore(RECORDS))).then(
+        // Work may throw before its first await, as put() does when the connection has been closed.
+        (async () => work(tx.objectStore(RECORDS)))().then(
           result => { value = result; },
           error => { failure = error; try { tx.abort(); } catch { /* it already has */ } },
         );
