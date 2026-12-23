@@ -1,8 +1,8 @@
 // Optional cross-browser test: `npm run test:xbrowser` (Firefox and WebKit, through Playwright).
 //
-// tests/browser.mjs stays the install-free test (Chrome over the DevTools protocol) and is the
-// one CI runs. This one needs Playwright, which the project does not depend on, so it is not
-// in package.json and not in CI. To run it:
+// tests/browser.mjs stays the install-free test (Chrome over the DevTools protocol) and needs
+// nothing but a browser. This one needs Playwright, which the project does not depend on, so it is
+// not in package.json; CI installs it for the one job that uses it. To run it:
 //
 //   npm install --no-save playwright        # leaves package.json alone
 //   npx playwright install firefox webkit

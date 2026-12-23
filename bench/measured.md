@@ -66,7 +66,9 @@ headline figures and the first table rows are in the page. 7 rounds of 7 loads p
 
 Version 3 downloads 47% more than version 2 (the vault, the forecast card, learning). With
 `cache-control: max-age=600`, which is what GitHub Pages sends, the worker's shared modules
-come from the cache and the requests are 36, 48 and 50. The same three versions through an
+come from the cache and the requests are 36, 48 and 50. (Fixes made since have brought it to 52
+files and 647,262 / 228,277 bytes, 65% more than version 2; the times in this section were not
+taken again.) The same three versions through an
 HTTP/2 server that answers every request 40 ms late (3 rounds of 5 loads; the test certificate
 keeps Chromium from caching, so this is the worst case): 841 (804–888), 824 (761–903) and
 630 (549–698) ms.

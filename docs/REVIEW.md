@@ -15,6 +15,42 @@ code being written; "a patrol" or "a second opinion" below means one of those se
 row names one or says nothing else, by hand where the row says so. "Left" means the behaviour is still there and is written down, usually under
 "Known limits" in [DESIGN.md](DESIGN.md).
 
+The newest version comes first; the sections after it are about version 2, except the
+[forecast round](#forecast-round).
+
+## Version 3
+
+Version 3 (the forecast, learning, the encrypted vault, and tuning) was written by AI sessions
+(Claude) that Hiro directed. Each had one part and its own copy of the repository. The forecast was built
+twice and the better entry merged. Then came mutation testing and a fuzzer, three reviewers at the
+same time, for the engine, the page and the vault, and one last session that had seen none of it.
+
+The worst of what they found, all fixed and tested:
+
+| Finding | Where |
+|---|---|
+| A tab that unlocked while another was saving deleted the records being saved, which damaged the kept ledger for good | vault |
+| With "Show passphrase" ticked, Chrome wrote the passphrase to its profile in plain text; it did the same with the search text and the category of each row | vault, page |
+| "Lock" dropped a change that could not be saved, and an import that was still running, without a word | vault |
+| After the engine's worker died, answers could come from a ledger rebuilt without a file that had since been moved | engine |
+| 100,000 letters in one amount cell held the import for 14 seconds; a mistyped year (2199) froze the page for ten at every redraw, with a calendar mark for each day until then | engine, page |
+| An export that an import overtook mixed the rows of two ledgers | page |
+| A description could still become a spreadsheet formula in the exported CSV, behind a semicolon or a tab | page |
+| A recurring charge was called "100% sure"; it is now a regularity score that says what it measures | page |
+| With a wide system font the donut's total ran over its ring. No reviewer saw it: the accessibility test did, on a machine with other fonts | page |
+
+What nobody has verified:
+
+- **No real bank statement** has been used to score the forecast or learning. Both studies are on
+  invented data, written by the same project.
+- **No outside person** has reviewed the code or the encryption. The reviewers were sessions of the
+  same assistant that wrote it, and may share its blind spots.
+- **Safari itself, a real phone and a screen reader** have not been tried.
+- **An erase** removes the vault from the browser's storage, but in Chromium the encrypted bytes
+  were still found in the profile's files afterwards.
+- The interval of the mutation score still overlaps that of version 2, so "the tests got better" is
+  likely and not shown ([numbers](DESIGN.md#14-how-correctness-is-checked)).
+
 ## Engine
 
 | Finding | Status |

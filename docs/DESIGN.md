@@ -6,6 +6,23 @@ what I rejected, and the evidence. Numbers marked *(BENCH.md)* are produced by
 section 11 by `npm run bench:forecast`; the rest are
 one-off measurements made while designing, and say so where they cannot be reproduced.
 
+Contents:
+- [1. Why keep the old code at all?](#1-why-keep-the-old-code-at-all)
+- [2. Why columns and a dictionary?](#2-why-columns-and-a-dictionary)
+- [3. Why integer cents in a Float64Array?](#3-why-integer-cents-in-a-float64array)
+- [4. Why multiset de-dup with max-count semantics?](#4-why-multiset-de-dup-with-max-count-semantics)
+- [5. Why does every rejected row get a reason?](#5-why-does-every-rejected-row-get-a-reason)
+- [6. What if a file cannot say how to read itself?](#6-what-if-a-file-cannot-say-how-to-read-itself)
+- [7. Why one worker and not a pool?](#7-why-one-worker-and-not-a-pool)
+- [8. Why monthly footers, and why no "pruning" claim?](#8-why-monthly-footers-and-why-no-pruning-claim)
+- [9. Keeping the ledger between visits: the vault and the snapshot file](#9-keeping-the-ledger-between-visits-the-vault-and-the-snapshot-file)
+- [10. Learning categories from corrections](#10-learning-categories-from-corrections)
+- [11. How is spending forecast, and why so simply?](#11-how-is-spending-forecast-and-why-so-simply)
+- [12. Where does the time go?](#12-where-does-the-time-go)
+- [13. What I decided not to build](#13-what-i-decided-not-to-build)
+- [14. How correctness is checked](#14-how-correctness-is-checked)
+- [Known limits](#known-limits)
+
 ## 1. Why keep the old code at all?
 
 v1 was about 950 lines of JavaScript working on row objects on the main thread, and it was
@@ -853,8 +870,8 @@ the early worker with one); and nothing was done about the modules the worker fe
 because a server that lets them be cached, as GitHub Pages does, serves them from the cache
 (50 requests instead of 64).
 
-**What got slower than version 2, and stays so.** The page downloads 50 files and 204 kB
-gzipped where version 2's downloaded 36 and 139 kB. With corrections in place an import also
+**What got slower than version 2, and stays so.** The page downloads 52 files and 228 kB
+gzipped (50 and 204 when the times above were taken) where version 2's downloaded 36 and 139 kB. With corrections in place an import also
 learns from them: about 8% on the import, and setting 50 corrections at once costs 60 ms at
 100,000 rows where version 2 took 27. Without corrections nothing is learned and nothing is
 paid.
@@ -1242,8 +1259,9 @@ The forecast:
 Learning from corrections (section 10):
 
 - **Trades, from few examples.** `PELUQUERIA ANA` and `PELUQUERIA LOPEZ` share one word of two,
-  and so do `PELUQUERIA ANA` and `MODAS ANA`. One correction cannot tell which word mattered, so it
-  takes four to seven that agree, depending on how common the word is, before it is enough alone.
+  and so do `PELUQUERIA ANA` and `MODAS ANA`. One correction cannot tell which word mattered. It
+  takes at least four that agree, and more the commoner the word is in the ledger: nine where ten
+  hairdressers stand among 1,000 other names, and among 200 not even nine are enough.
 - **One correction is enough only where the rest of the name is a listed town.** `GOIKO MADRID`
   files `GOIKO VIGO`; it does not file `GOIKO LEWES`, because `LEWES` could be part of a name. It
   takes a few corrections of the same brand to get past that.
@@ -1290,7 +1308,8 @@ The page:
 - A long import shows "Reading N files…" and no progress bar.
 - Browsers: the page was run in Chromium 158.0.8127.107, Firefox 155.0 and WebKit 26.6 (Playwright
   1.63.0, Linux). WebKit there is Safari's engine, not Safari itself: Safari on macOS and iOS is
-  untested. CI runs Chrome only (`tests/browser.mjs`); `tests/xbrowser.mjs` covers Firefox and
-  WebKit by hand, because it needs Playwright and the project has no dependencies.
+  untested. The install-free test (`tests/browser.mjs`) runs in Chrome; `tests/xbrowser.mjs` and
+  `tests/patrol-vault.mjs` cover the other engines with Playwright, which CI installs for that one
+  job and the project does not depend on.
 - GitHub Pages publishes `main` whatever CI says: the tests gate the pull request, not the
   deploy.

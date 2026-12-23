@@ -83,7 +83,7 @@ jobs:
       - run: npm run bench:check
 
   # The real page in a real browser: worker path, in-process path, no console errors,
-  # no off-origin requests, and what is stored: only two settings with the vault off, nothing
+  # no off-origin requests, and what is stored: only the settings with the vault off, nothing
   # readable with it on, nothing after erase. Uses the Google Chrome that ships on the runner;
   # no npm install.
   browser:
@@ -96,6 +96,22 @@ jobs:
         with:
           node-version: 22
       - run: npm run test:browser
+
+  # The kept ledger under attack in Chromium, Firefox and WebKit, then the page itself in the last
+  # two. The only job with Playwright: it is installed here and is not in package.json.
+  engines:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:vault
+      - run: npm run test:xbrowser
 
   # axe-core over every state of the page, at a phone's and a laptop's size, light and dark:
   # no violation, and the contrast axe cannot decide measured from the rendered pixels.
