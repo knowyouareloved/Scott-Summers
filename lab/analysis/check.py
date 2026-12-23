@@ -11,6 +11,7 @@ Written by the reviewer of the study, not by its author, and sharing no code wit
   B. What are the scores?  CRPS, skill, coverage, the year interval and the company
      interval of every comparison, Holm over the two confirmatory tests, the verdict and
      the smallest edge the year test could have found.
+  D. Does the lab's own results.json say the same?  (--results)
   C. Is the truth what the filings say?  (needs facts.csv) Growth into each target year,
      recomputed with pandas from the first annual report's five-year table.
 
@@ -112,7 +113,7 @@ def audit(folds: pd.DataFrame) -> list[str]:
                 problems.append(f"{target}({h}) {method} {row.code} {row.origin}: n_errors {row.n_errors}, rebuilt {len(pool)}")
             gap = float(np.nanmax(np.abs(mine - stored))) if not np.isnan(stored).all() else float("inf")
             worst = max(worst, gap)
-            if gap > 1e-9:
+            if gap > 1e-6:                                     # the table is written to 10 significant digits
                 problems.append(f"{target}({h}) {method} {row.code} {row.origin}: range differs from the rebuilt one by {gap:.3g}")
     print(f"A. ranges rebuilt from earlier errors: {checked} forecasts, largest difference {worst:.2e}")
     # the nested choice among the simple rules
@@ -272,6 +273,50 @@ def markdown(result: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def against_lab(result: dict, path: str) -> list[str]:
+    """Compare this recomputation with the lab's own results.json. Bootstrap intervals use different random
+    draws, so they are compared loosely (a tenth of the interval's width); everything else to 1e-6."""
+    with open(path, encoding="utf-8") as handle:
+        lab = json.load(handle)
+    differ: list[str] = []
+    compared = 0
+    for key, block in result.items():
+        target, h = key[0], key[2]
+        theirs = lab["targets"][target][h]
+        if theirs["n"] != block["n"] or theirs["companies"] != block["companies"]:
+            differ.append(f"{key}: n {block['n']} / companies {block['companies']} here, {theirs['n']} / {theirs['companies']} in the lab")
+        for m, row in block["methods"].items():
+            other = theirs["methods"].get(m)
+            if other is None:
+                differ.append(f"{key} {m}: not in the lab's results")
+                continue
+            for mine, name in ((row["crps"], "crps"), (row["skill"], "skill")):
+                compared += 1
+                if name in other and abs(other[name] - mine) > 1e-6:
+                    differ.append(f"{key} {m} {name}: {mine:.8f} here, {other[name]:.8f} in the lab")
+        for b, a in block["pool_against"].items():
+            other = theirs["against"]["pool"][b]
+            pairs = [("mean", a["mean"], other["mean"], 1e-6)]
+            if "lo" in a and other.get("year_interval"):
+                pairs += [("year lo", a["lo"], other["year_interval"][0], 1e-6), ("year hi", a["hi"], other["year_interval"][1], 1e-6),
+                          ("year p", a["p"], other["year_p"], 1e-6), ("detectable", a["detectable"], other["detectable"], 1e-6)]
+            width = other["company_interval"][1] - other["company_interval"][0]
+            pairs += [("company lo", a["company_lo"], other["company_interval"][0], 0.1 * width),
+                      ("company hi", a["company_hi"], other["company_interval"][1], 0.1 * width)]
+            for name, mine, theirs_value, tolerance in pairs:
+                compared += 1
+                if abs(mine - theirs_value) > tolerance:
+                    differ.append(f"{key} pool vs {b} {name}: {mine:.8f} here, {theirs_value:.8f} in the lab")
+        if "confirmatory" in block:
+            compared += 1
+            if lab["confirmatory"][target]["verdict"] != block["confirmatory"]["verdict"]:
+                differ.append(f"{key} verdict: {block['confirmatory']['verdict']} here, {lab['confirmatory'][target]['verdict']} in the lab")
+    print(f"\nD. against the lab's results.json: {compared} numbers compared, {len(differ)} differ")
+    for line in differ[:20]:
+        print("   -", line)
+    return differ
+
+
 def truth_from_filings(folds: pd.DataFrame, facts_path: str) -> None:
     """Growth into the target year, from the first annual report's five-year table, with pandas alone."""
     facts = pd.read_csv(facts_path, dtype={"code": str, "doc_type": str}, keep_default_na=False)
@@ -292,7 +337,7 @@ def truth_from_filings(folds: pd.DataFrame, facts_path: str) -> None:
                     found = value
         if found is None:
             absent += 1
-        elif abs(found - row.truth) < 1e-9:
+        elif abs(found - row.truth) < 1e-6:
             agree += 1
         else:
             differ += 1
@@ -308,6 +353,7 @@ def main() -> int:
     ap.add_argument("folds")
     ap.add_argument("--facts")
     ap.add_argument("--json")
+    ap.add_argument("--results", help="the lab's results.json, to compare with")
     ap.add_argument("--markdown", help="write the tables of the paper here")
     ap.add_argument("--drop-cohort", type=int, action="append", default=[],
                     help="leave a target cohort out of the scores (the protocol's row without FY2020)")
@@ -328,6 +374,8 @@ def main() -> int:
     show(result)
     if args.facts:
         truth_from_filings(folds, args.facts)
+    if args.results and not args.drop_cohort:
+        problems += against_lab(result, args.results)
     if args.json:
         with open(args.json, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=1, sort_keys=True)
