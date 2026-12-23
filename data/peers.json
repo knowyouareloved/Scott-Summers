@@ -1,0 +1,1241 @@
+{
+ "schema": 1,
+ "comps_generated_at": "2026-12-05T23:58:45Z",
+ "measures": {
+  "revenue": {
+   "en": "Revenue (yen)",
+   "ja": "売上高（円）"
+  },
+  "ebitda_margin": {
+   "en": "EBITDA margin",
+   "ja": "EBITDAマージン"
+  },
+  "net_margin": {
+   "en": "Net margin",
+   "ja": "純利益率"
+  },
+  "roe": {
+   "en": "Return on year-end equity",
+   "ja": "ROE（期末自己資本）"
+  },
+  "growth": {
+   "en": "Revenue growth",
+   "ja": "売上高成長率"
+  },
+  "debt_to_equity": {
+   "en": "Debt / owners' equity",
+   "ja": "有利子負債÷自己資本"
+  }
+ },
+ "sectors": {
+  "autos": {
+   "n": 6,
+   "not_fetched": [
+    "7211",
+    "7202",
+    "7272"
+   ],
+   "metrics": {
+    "revenue": {
+     "n": 6,
+     "min": 4784965000000.0,
+     "median": 9150427500000.0,
+     "max": 50684952000000.0,
+     "min_code": "7270",
+     "max_code": "7203"
+    },
+    "ebitda_margin": {
+     "n": 6,
+     "min": 0.03510145639477432,
+     "median": 0.061097873305917816,
+     "max": 0.14312644576079933,
+     "min_code": "7261",
+     "max_code": "7269"
+    },
+    "net_margin": {
+     "n": 6,
+     "min": -0.04439540075656935,
+     "median": 0.013059417125990786,
+     "max": 0.07592190281644146,
+     "min_code": "7201",
+     "max_code": "7203"
+    },
+    "roe": {
+     "n": 6,
+     "min": -0.11108504076177839,
+     "median": 0.025542319983010653,
+     "max": 0.12988060908026208,
+     "min_code": "7201",
+     "max_code": "7269"
+    },
+    "debt_to_equity": {
+     "n": 6,
+     "min": 0.19798612217563832,
+     "median": 0.7641674288706903,
+     "max": 1.8587533478461364,
+     "min_code": "7270",
+     "max_code": "7201"
+    }
+   },
+   "year_end_months": {
+    "7203": 3,
+    "7267": 3,
+    "7201": 3,
+    "7269": 3,
+    "7270": 3,
+    "7261": 3
+   },
+   "accounting": {
+    "IFRS": [
+     "7203",
+     "7267",
+     "7269",
+     "7270"
+    ],
+    "JGAAP": [
+     "7201",
+     "7261"
+    ]
+   },
+   "notes": [
+    {
+     "id": "size",
+     "en": "Toyota Motor sells 11 times as much as Subaru.",
+     "ja": "トヨタ自動車の売上高はSUBARUの11倍です。"
+    },
+    {
+     "id": "margin",
+     "en": "EBITDA margins run from 4% (Mazda Motor) to 14% (Suzuki Motor).",
+     "ja": "EBITDAマージンは4%（マツダ）から14%（スズキ）まで開きがあります。"
+    },
+    {
+     "id": "debt",
+     "en": "Debt is 1.9 times equity at Nissan and 0.2 times at Subaru.",
+     "ja": "有利子負債は日産自動車で自己資本の1.9倍、SUBARUで0.2倍です。"
+    },
+    {
+     "id": "accounting",
+     "en": "Two or more accounting standards: IFRS for Toyota Motor, Honda, Suzuki Motor, Subaru; Japanese GAAP for Nissan, Mazda Motor.",
+     "ja": "会計基準が混在しています：IFRSはトヨタ自動車・ホンダ・スズキ・SUBARU、日本基準は日産自動車・マツダ。"
+    }
+   ]
+  },
+  "trading": {
+   "n": 5,
+   "not_fetched": [
+    "8015",
+    "2768"
+   ],
+   "metrics": {
+    "revenue": {
+     "n": 5,
+     "min": 7337259000000.0,
+     "median": 13995222000000.0,
+     "max": 18915995000000.0,
+     "min_code": "8053",
+     "max_code": "8058"
+    },
+    "net_margin": {
+     "n": 5,
+     "min": 0.04231656859710525,
+     "median": 0.06073518964032256,
+     "max": 0.0818199275778598,
+     "min_code": "8058",
+     "max_code": "8053"
+    },
+    "roe": {
+     "n": 5,
+     "min": 0.0847893987723407,
+     "median": 0.12463038981199294,
+     "max": 0.13661421014918743,
+     "min_code": "8058",
+     "max_code": "8001"
+    },
+    "debt_to_equity": {
+     "n": 5,
+     "min": 0.6087355762366917,
+     "median": 0.6893495909726609,
+     "max": 1.0168709240788971,
+     "min_code": "8002",
+     "max_code": "8053"
+    }
+   },
+   "year_end_months": {
+    "8058": 3,
+    "8031": 3,
+    "8001": 3,
+    "8053": 3,
+    "8002": 3
+   },
+   "accounting": {
+    "IFRS": [
+     "8058",
+     "8031",
+     "8001",
+     "8053",
+     "8002"
+    ]
+   },
+   "notes": []
+  },
+  "electronics": {
+   "n": 5,
+   "not_fetched": [
+    "6701",
+    "6504",
+    "6753"
+   ],
+   "metrics": {
+    "revenue": {
+     "n": 5,
+     "min": 3502971000000.0,
+     "median": 8048722000000.0,
+     "max": 12479620000000.0,
+     "min_code": "6702",
+     "max_code": "6758"
+    },
+    "ebitda_margin": {
+     "n": 4,
+     "min": 0.07960878758143218,
+     "median": 0.1247887630698846,
+     "max": 0.2105963162339879,
+     "min_code": "6752",
+     "max_code": "6758"
+    },
+    "net_margin": {
+     "n": 5,
+     "min": -0.026191903279106254,
+     "median": 0.06917311294276074,
+     "max": 0.128293382959779,
+     "min_code": "6758",
+     "max_code": "6702"
+    },
+    "roe": {
+     "n": 5,
+     "min": -0.04025921383774452,
+     "median": 0.0909308234614093,
+     "max": 0.2219391925093152,
+     "min_code": "6758",
+     "max_code": "6702"
+    },
+    "debt_to_equity": {
+     "n": 5,
+     "min": 0.06572819105987165,
+     "median": 0.15362063245837743,
+     "max": 0.30764024598984663,
+     "min_code": "6702",
+     "max_code": "6752"
+    }
+   },
+   "year_end_months": {
+    "6758": 3,
+    "6501": 3,
+    "6752": 3,
+    "6503": 3,
+    "6702": 3
+   },
+   "accounting": {
+    "IFRS": [
+     "6758",
+     "6501",
+     "6752",
+     "6503",
+     "6702"
+    ]
+   },
+   "notes": [
+    {
+     "id": "size",
+     "en": "Sony sells 4 times as much as Fujitsu.",
+     "ja": "ソニーGの売上高は富士通の4倍です。"
+    },
+    {
+     "id": "margin",
+     "en": "EBITDA margins run from 8% (Panasonic) to 21% (Sony).",
+     "ja": "EBITDAマージンは8%（パナソニックHD）から21%（ソニーG）まで開きがあります。"
+    }
+   ]
+  },
+  "telecom": {
+   "n": 3,
+   "not_fetched": [
+    "3774",
+    "9436"
+   ],
+   "metrics": {
+    "revenue": {
+     "n": 3,
+     "min": 6071915000000.0,
+     "median": 7038680000000.0,
+     "max": 14409121000000.0,
+     "min_code": "9433",
+     "max_code": "9432"
+    },
+    "ebitda_margin": {
+     "n": 3,
+     "min": 0.2427076571846402,
+     "median": 0.25968704359340106,
+     "max": 0.294371050978151,
+     "min_code": "9432",
+     "max_code": "9433"
+    },
+    "net_margin": {
+     "n": 3,
+     "min": 0.07197052478079682,
+     "median": 0.07824748390323186,
+     "max": 0.11645617568757138,
+     "min_code": "9432",
+     "max_code": "9433"
+    },
+    "roe": {
+     "n": 3,
+     "min": 0.10660692750942342,
+     "median": 0.13928471392457126,
+     "max": 0.20879015898878597,
+     "min_code": "9432",
+     "max_code": "9434"
+    },
+    "debt_to_equity": {
+     "n": 3,
+     "min": 1.0588198563723399,
+     "median": 1.73932933050551,
+     "max": 2.4582746841283027,
+     "min_code": "9433",
+     "max_code": "9434"
+    }
+   },
+   "year_end_months": {
+    "9432": 3,
+    "9433": 3,
+    "9434": 3
+   },
+   "accounting": {
+    "IFRS": [
+     "9432",
+     "9433",
+     "9434"
+    ]
+   },
+   "notes": [
+    {
+     "id": "margin",
+     "en": "EBITDA margins run from 24% (NTT) to 29% (KDDI).",
+     "ja": "EBITDAマージンは24%（NTT）から29%（KDDI）まで開きがあります。"
+    }
+   ]
+  },
+  "retail": {
+   "n": 5,
+   "not_fetched": [
+    "9843",
+    "7453",
+    "8233",
+    "3086"
+   ],
+   "metrics": {
+    "revenue": {
+     "n": 5,
+     "min": 545626000000.0,
+     "median": 3963389000000.0,
+     "max": 10715342000000.0,
+     "min_code": "3099",
+     "max_code": "8267"
+    },
+    "ebitda_margin": {
+     "n": 5,
+     "min": 0.060936739116679614,
+     "median": 0.0934219673981499,
+     "max": 0.24735876291729123,
+     "min_code": "8267",
+     "max_code": "9983"
+    },
+    "net_margin": {
+     "n": 5,
+     "min": 0.006782518000825358,
+     "median": 0.045020979364157596,
+     "max": 0.13946549467950575,
+     "min_code": "8267",
+     "max_code": "3099"
+    },
+    "roe": {
+     "n": 5,
+     "min": 0.059648463340287686,
+     "median": 0.12294707181552769,
+     "max": 0.1906309328833756,
+     "min_code": "8267",
+     "max_code": "9983"
+    },
+    "debt_to_equity": {
+     "n": 5,
+     "min": 0.1224995274124986,
+     "median": 0.5643630062491936,
+     "max": 3.6516133162401863,
+     "min_code": "3099",
+     "max_code": "8267"
+    }
+   },
+   "year_end_months": {
+    "9983": 8,
+    "3382": 2,
+    "8267": 2,
+    "7532": 6,
+    "3099": 3
+   },
+   "accounting": {
+    "IFRS": [
+     "9983"
+    ],
+    "JGAAP": [
+     "3382",
+     "8267",
+     "7532",
+     "3099"
+    ]
+   },
+   "notes": [
+    {
+     "id": "size",
+     "en": "AEON sells 20 times as much as Isetan Mitsukoshi.",
+     "ja": "イオンの売上高は三越伊勢丹の20倍です。"
+    },
+    {
+     "id": "margin",
+     "en": "EBITDA margins run from 6% (AEON) to 25% (Fast Retailing).",
+     "ja": "EBITDAマージンは6%（イオン）から25%（ファーストリテイリング）まで開きがあります。"
+    },
+    {
+     "id": "debt",
+     "en": "Debt is 3.7 times equity at AEON and 0.1 times at Isetan Mitsukoshi.",
+     "ja": "有利子負債はイオンで自己資本の3.7倍、三越伊勢丹で0.1倍です。"
+    },
+    {
+     "id": "year_end",
+     "en": "Fiscal years end in different months: Fast Retailing in August, Pan Pacific in June, Isetan Mitsukoshi in March; the others in February.",
+     "ja": "決算月が異なります：ファーストリテイリングは8月、PPIHは6月、三越伊勢丹は3月、その他は2月です。"
+    },
+    {
+     "id": "accounting",
+     "en": "Two or more accounting standards: IFRS for Fast Retailing; Japanese GAAP for Seven & i, AEON, Pan Pacific, Isetan Mitsukoshi.",
+     "ja": "会計基準が混在しています：IFRSはファーストリテイリング、日本基準はセブン＆アイ・イオン・PPIH・三越伊勢丹。"
+    }
+   ]
+  },
+  "chip_equipment": {
+   "n": 0,
+   "not_fetched": [
+    "8035",
+    "6857",
+    "6146",
+    "6920",
+    "7735",
+    "6525",
+    "7729"
+   ],
+   "metrics": {},
+   "year_end_months": {},
+   "accounting": {},
+   "notes": []
+  },
+  "pharma": {
+   "n": 0,
+   "not_fetched": [
+    "4502",
+    "4519",
+    "4568",
+    "4503",
+    "4578",
+    "4523",
+    "4507"
+   ],
+   "metrics": {},
+   "year_end_months": {},
+   "accounting": {},
+   "notes": []
+  },
+  "railways": {
+   "n": 0,
+   "not_fetched": [
+    "9020",
+    "9022",
+    "9021",
+    "9142",
+    "9005",
+    "9042"
+   ],
+   "metrics": {},
+   "year_end_months": {},
+   "accounting": {},
+   "notes": []
+  }
+ },
+ "companies": {
+  "7203": {
+   "revenue": 50684952000000.0,
+   "ebitda_margin": 0.1215,
+   "net_margin": 0.0759,
+   "roe": 0.0964,
+   "growth": null,
+   "debt_to_equity": 1.0823,
+   "closest": [
+    {
+     "code": "7269",
+     "distance": 0.212
+    },
+    {
+     "code": "7267",
+     "distance": 0.274
+    },
+    {
+     "code": "7270",
+     "distance": 0.332
+    },
+    {
+     "code": "7261",
+     "distance": 0.335
+    },
+    {
+     "code": "7201",
+     "distance": 0.396
+    }
+   ],
+   "months_from": {
+    "7267": 0,
+    "7201": 0,
+    "7269": 0,
+    "7270": 0,
+    "7261": 0
+   }
+  },
+  "7267": {
+   "revenue": 21796610000000.0,
+   "ebitda_margin": 0.0567,
+   "net_margin": -0.0194,
+   "roe": -0.0359,
+   "growth": null,
+   "debt_to_equity": 1.1683,
+   "closest": [
+    {
+     "code": "7201",
+     "distance": 0.122
+    },
+    {
+     "code": "7261",
+     "distance": 0.192
+    },
+    {
+     "code": "7270",
+     "distance": 0.245
+    },
+    {
+     "code": "7203",
+     "distance": 0.274
+    },
+    {
+     "code": "7269",
+     "distance": 0.398
+    }
+   ],
+   "months_from": {
+    "7203": 0,
+    "7201": 0,
+    "7269": 0,
+    "7270": 0,
+    "7261": 0
+   }
+  },
+  "7201": {
+   "revenue": 12007888000000.0,
+   "ebitda_margin": 0.0572,
+   "net_margin": -0.0444,
+   "roe": -0.1111,
+   "growth": null,
+   "debt_to_equity": 1.8588,
+   "closest": [
+    {
+     "code": "7267",
+     "distance": 0.122
+    },
+    {
+     "code": "7261",
+     "distance": 0.261
+    },
+    {
+     "code": "7270",
+     "distance": 0.313
+    },
+    {
+     "code": "7203",
+     "distance": 0.396
+    },
+    {
+     "code": "7269",
+     "distance": 0.467
+    }
+   ],
+   "months_from": {
+    "7203": 0,
+    "7267": 0,
+    "7269": 0,
+    "7270": 0,
+    "7261": 0
+   }
+  },
+  "7269": {
+   "revenue": 6292967000000.0,
+   "ebitda_margin": 0.1431,
+   "net_margin": 0.0698,
+   "roe": 0.1299,
+   "growth": null,
+   "debt_to_equity": 0.233,
+   "closest": [
+    {
+     "code": "7270",
+     "distance": 0.194
+    },
+    {
+     "code": "7203",
+     "distance": 0.212
+    },
+    {
+     "code": "7261",
+     "distance": 0.262
+    },
+    {
+     "code": "7267",
+     "distance": 0.398
+    },
+    {
+     "code": "7201",
+     "distance": 0.467
+    }
+   ],
+   "months_from": {
+    "7203": 0,
+    "7267": 0,
+    "7201": 0,
+    "7270": 0,
+    "7261": 0
+   }
+  },
+  "7270": {
+   "revenue": 4784965000000.0,
+   "ebitda_margin": 0.065,
+   "net_margin": 0.019,
+   "roe": 0.0327,
+   "growth": null,
+   "debt_to_equity": 0.198,
+   "closest": [
+    {
+     "code": "7261",
+     "distance": 0.086
+    },
+    {
+     "code": "7269",
+     "distance": 0.194
+    },
+    {
+     "code": "7267",
+     "distance": 0.245
+    },
+    {
+     "code": "7201",
+     "distance": 0.313
+    },
+    {
+     "code": "7203",
+     "distance": 0.332
+    }
+   ],
+   "months_from": {
+    "7203": 0,
+    "7267": 0,
+    "7201": 0,
+    "7269": 0,
+    "7261": 0
+   }
+  },
+  "7261": {
+   "revenue": 4918172000000.0,
+   "ebitda_margin": 0.0351,
+   "net_margin": 0.0071,
+   "roe": 0.0184,
+   "growth": null,
+   "debt_to_equity": 0.446,
+   "closest": [
+    {
+     "code": "7270",
+     "distance": 0.086
+    },
+    {
+     "code": "7267",
+     "distance": 0.192
+    },
+    {
+     "code": "7201",
+     "distance": 0.261
+    },
+    {
+     "code": "7269",
+     "distance": 0.262
+    },
+    {
+     "code": "7203",
+     "distance": 0.335
+    }
+   ],
+   "months_from": {
+    "7203": 0,
+    "7267": 0,
+    "7201": 0,
+    "7269": 0,
+    "7270": 0
+   }
+  },
+  "8058": {
+   "revenue": 18915995000000.0,
+   "ebitda_margin": null,
+   "net_margin": 0.0423,
+   "roe": 0.0848,
+   "growth": null,
+   "debt_to_equity": 0.6893,
+   "closest": [
+    {
+     "code": "8031",
+     "distance": 0.051
+    },
+    {
+     "code": "8001",
+     "distance": 0.08
+    },
+    {
+     "code": "8002",
+     "distance": 0.115
+    },
+    {
+     "code": "8053",
+     "distance": 0.164
+    }
+   ],
+   "months_from": {
+    "8031": 0,
+    "8001": 0,
+    "8053": 0,
+    "8002": 0
+   }
+  },
+  "8031": {
+   "revenue": 13995222000000.0,
+   "ebitda_margin": null,
+   "net_margin": 0.0596,
+   "roe": 0.0951,
+   "growth": null,
+   "debt_to_equity": 0.651,
+   "closest": [
+    {
+     "code": "8001",
+     "distance": 0.042
+    },
+    {
+     "code": "8058",
+     "distance": 0.051
+    },
+    {
+     "code": "8002",
+     "distance": 0.064
+    },
+    {
+     "code": "8053",
+     "distance": 0.12
+    }
+   ],
+   "months_from": {
+    "8058": 0,
+    "8001": 0,
+    "8053": 0,
+    "8002": 0
+   }
+  },
+  "8001": {
+   "revenue": 14823087000000.0,
+   "ebitda_margin": null,
+   "net_margin": 0.0607,
+   "roe": 0.1366,
+   "growth": null,
+   "debt_to_equity": 0.722,
+   "closest": [
+    {
+     "code": "8031",
+     "distance": 0.042
+    },
+    {
+     "code": "8002",
+     "distance": 0.059
+    },
+    {
+     "code": "8058",
+     "distance": 0.08
+    },
+    {
+     "code": "8053",
+     "distance": 0.094
+    }
+   ],
+   "months_from": {
+    "8058": 0,
+    "8031": 0,
+    "8053": 0,
+    "8002": 0
+   }
+  },
+  "8053": {
+   "revenue": 7337259000000.0,
+   "ebitda_margin": null,
+   "net_margin": 0.0818,
+   "roe": 0.1297,
+   "growth": null,
+   "debt_to_equity": 1.0169,
+   "closest": [
+    {
+     "code": "8002",
+     "distance": 0.064
+    },
+    {
+     "code": "8001",
+     "distance": 0.094
+    },
+    {
+     "code": "8031",
+     "distance": 0.12
+    },
+    {
+     "code": "8058",
+     "distance": 0.164
+    }
+   ],
+   "months_from": {
+    "8058": 0,
+    "8031": 0,
+    "8001": 0,
+    "8002": 0
+   }
+  },
+  "8002": {
+   "revenue": 8265841000000.0,
+   "ebitda_margin": null,
+   "net_margin": 0.0658,
+   "roe": 0.1246,
+   "growth": null,
+   "debt_to_equity": 0.6087,
+   "closest": [
+    {
+     "code": "8001",
+     "distance": 0.059
+    },
+    {
+     "code": "8031",
+     "distance": 0.064
+    },
+    {
+     "code": "8053",
+     "distance": 0.064
+    },
+    {
+     "code": "8058",
+     "distance": 0.115
+    }
+   ],
+   "months_from": {
+    "8058": 0,
+    "8031": 0,
+    "8001": 0,
+    "8053": 0
+   }
+  },
+  "6758": {
+   "revenue": 12479620000000.0,
+   "ebitda_margin": 0.2106,
+   "net_margin": -0.0262,
+   "roe": -0.0403,
+   "growth": null,
+   "debt_to_equity": 0.2056,
+   "closest": [
+    {
+     "code": "6752",
+     "distance": 0.241
+    },
+    {
+     "code": "6501",
+     "distance": 0.288
+    },
+    {
+     "code": "6503",
+     "distance": 0.337
+    },
+    {
+     "code": "6702",
+     "distance": 0.496
+    }
+   ],
+   "months_from": {
+    "6501": 0,
+    "6752": 0,
+    "6503": 0,
+    "6702": 0
+   }
+  },
+  "6501": {
+   "revenue": 10586781000000.0,
+   "ebitda_margin": null,
+   "net_margin": 0.0758,
+   "roe": 0.1222,
+   "growth": null,
+   "debt_to_equity": 0.1536,
+   "closest": [
+    {
+     "code": "6503",
+     "distance": 0.105
+    },
+    {
+     "code": "6752",
+     "distance": 0.194
+    },
+    {
+     "code": "6702",
+     "distance": 0.26
+    },
+    {
+     "code": "6758",
+     "distance": 0.288
+    }
+   ],
+   "months_from": {
+    "6758": 0,
+    "6752": 0,
+    "6503": 0,
+    "6702": 0
+   }
+  },
+  "6752": {
+   "revenue": 8048722000000.0,
+   "ebitda_margin": 0.0796,
+   "net_margin": 0.0235,
+   "roe": 0.0364,
+   "growth": null,
+   "debt_to_equity": 0.3076,
+   "closest": [
+    {
+     "code": "6503",
+     "distance": 0.188
+    },
+    {
+     "code": "6501",
+     "distance": 0.194
+    },
+    {
+     "code": "6758",
+     "distance": 0.241
+    },
+    {
+     "code": "6702",
+     "distance": 0.383
+    }
+   ],
+   "months_from": {
+    "6758": 0,
+    "6501": 0,
+    "6503": 0,
+    "6702": 0
+   }
+  },
+  "6503": {
+   "revenue": 5894747000000.0,
+   "ebitda_margin": 0.1131,
+   "net_margin": 0.0692,
+   "roe": 0.0909,
+   "growth": null,
+   "debt_to_equity": 0.081,
+   "closest": [
+    {
+     "code": "6501",
+     "distance": 0.105
+    },
+    {
+     "code": "6752",
+     "distance": 0.188
+    },
+    {
+     "code": "6702",
+     "distance": 0.194
+    },
+    {
+     "code": "6758",
+     "distance": 0.337
+    }
+   ],
+   "months_from": {
+    "6758": 0,
+    "6501": 0,
+    "6752": 0,
+    "6702": 0
+   }
+  },
+  "6702": {
+   "revenue": 3502971000000.0,
+   "ebitda_margin": 0.1364,
+   "net_margin": 0.1283,
+   "roe": 0.2219,
+   "growth": null,
+   "debt_to_equity": 0.0657,
+   "closest": [
+    {
+     "code": "6503",
+     "distance": 0.194
+    },
+    {
+     "code": "6501",
+     "distance": 0.26
+    },
+    {
+     "code": "6752",
+     "distance": 0.383
+    },
+    {
+     "code": "6758",
+     "distance": 0.496
+    }
+   ],
+   "months_from": {
+    "6758": 0,
+    "6501": 0,
+    "6752": 0,
+    "6503": 0
+   }
+  },
+  "9432": {
+   "revenue": 14409121000000.0,
+   "ebitda_margin": 0.2427,
+   "net_margin": 0.072,
+   "roe": 0.1066,
+   "growth": null,
+   "debt_to_equity": 1.7393,
+   "closest": [
+    {
+     "code": "9434",
+     "distance": 0.13
+    },
+    {
+     "code": "9433",
+     "distance": 0.171
+    }
+   ],
+   "months_from": {
+    "9433": 0,
+    "9434": 0
+   }
+  },
+  "9433": {
+   "revenue": 6071915000000.0,
+   "ebitda_margin": 0.2944,
+   "net_margin": 0.1165,
+   "roe": 0.1393,
+   "growth": null,
+   "debt_to_equity": 1.0588,
+   "closest": [
+    {
+     "code": "9434",
+     "distance": 0.159
+    },
+    {
+     "code": "9432",
+     "distance": 0.171
+    }
+   ],
+   "months_from": {
+    "9432": 0,
+    "9434": 0
+   }
+  },
+  "9434": {
+   "revenue": 7038680000000.0,
+   "ebitda_margin": 0.2597,
+   "net_margin": 0.0782,
+   "roe": 0.2088,
+   "growth": null,
+   "debt_to_equity": 2.4583,
+   "closest": [
+    {
+     "code": "9432",
+     "distance": 0.13
+    },
+    {
+     "code": "9433",
+     "distance": 0.159
+    }
+   ],
+   "months_from": {
+    "9432": 0,
+    "9433": 0
+   }
+  },
+  "9983": {
+   "revenue": 3963389000000.0,
+   "ebitda_margin": 0.2474,
+   "net_margin": 0.1369,
+   "roe": 0.1906,
+   "growth": null,
+   "debt_to_equity": 0.256,
+   "closest": [
+    {
+     "code": "3099",
+     "distance": 0.211
+    },
+    {
+     "code": "7532",
+     "distance": 0.3
+    },
+    {
+     "code": "3382",
+     "distance": 0.393
+    },
+    {
+     "code": "8267",
+     "distance": 0.54
+    }
+   ],
+   "months_from": {
+    "3382": 6,
+    "8267": 6,
+    "7532": 2,
+    "3099": 5
+   }
+  },
+  "3382": {
+   "revenue": 10430269000000.0,
+   "ebitda_margin": 0.0904,
+   "net_margin": 0.0281,
+   "roe": 0.0809,
+   "growth": null,
+   "debt_to_equity": 0.6282,
+   "closest": [
+    {
+     "code": "7532",
+     "distance": 0.135
+    },
+    {
+     "code": "8267",
+     "distance": 0.147
+    },
+    {
+     "code": "9983",
+     "distance": 0.393
+    },
+    {
+     "code": "3099",
+     "distance": 0.436
+    }
+   ],
+   "months_from": {
+    "9983": 6,
+    "8267": 0,
+    "7532": 4,
+    "3099": 1
+   }
+  },
+  "8267": {
+   "revenue": 10715342000000.0,
+   "ebitda_margin": 0.0609,
+   "net_margin": 0.0068,
+   "roe": 0.0596,
+   "growth": null,
+   "debt_to_equity": 3.6516,
+   "closest": [
+    {
+     "code": "3382",
+     "distance": 0.147
+    },
+    {
+     "code": "7532",
+     "distance": 0.283
+    },
+    {
+     "code": "9983",
+     "distance": 0.54
+    },
+    {
+     "code": "3099",
+     "distance": 0.583
+    }
+   ],
+   "months_from": {
+    "9983": 6,
+    "3382": 0,
+    "7532": 4,
+    "3099": 1
+   }
+  },
+  "7532": {
+   "revenue": 2445260000000.0,
+   "ebitda_margin": 0.0934,
+   "net_margin": 0.045,
+   "roe": 0.1561,
+   "growth": null,
+   "debt_to_equity": 0.5644,
+   "closest": [
+    {
+     "code": "3382",
+     "distance": 0.135
+    },
+    {
+     "code": "8267",
+     "distance": 0.283
+    },
+    {
+     "code": "9983",
+     "distance": 0.3
+    },
+    {
+     "code": "3099",
+     "distance": 0.341
+    }
+   ],
+   "months_from": {
+    "9983": 2,
+    "3382": 4,
+    "8267": 4,
+    "3099": 3
+   }
+  },
+  "3099": {
+   "revenue": 545626000000.0,
+   "ebitda_margin": 0.1914,
+   "net_margin": 0.1395,
+   "roe": 0.1229,
+   "growth": null,
+   "debt_to_equity": 0.1225,
+   "closest": [
+    {
+     "code": "9983",
+     "distance": 0.211
+    },
+    {
+     "code": "7532",
+     "distance": 0.341
+    },
+    {
+     "code": "3382",
+     "distance": 0.436
+    },
+    {
+     "code": "8267",
+     "distance": 0.583
+    }
+   ],
+   "months_from": {
+    "9983": 5,
+    "3382": 1,
+    "8267": 1,
+    "7532": 3
+   }
+  }
+ }
+}

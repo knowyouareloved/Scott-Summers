@@ -117,3 +117,23 @@ fallbacks for an older `comps.json`. `companies[code]` holds:
 
 `research/out/` holds frozen inputs and results for the test that compares JavaScript with Python. Rerun
 `python -m research.study --write` after changing a method, not after a data refresh.
+
+## Data quality files (written by the pipeline after every build)
+
+- `data/quality.json`, `data/QUALITY.md`: `python -m pipeline.checks`. Every number
+  of `comps.json` is compared with a second place in the same filing. Per company:
+  `verdict` (`ok`, `review`, `problem`, `not_fetched`) and `checks[]` with `id`,
+  `metric`, `status` (`pass`, `warn`, `error`, `skip`), `expected` (the second route),
+  `actual` (ours), `diff`, `evidence` (element IDs), and `en` / `ja` sentences ready to
+  show. A `note` {`kind`, `en`, `ja`} is a person's reading of that warning; it comes from
+  `data/quality_notes.json` and lapses when the company files a new report (`doc_id`).
+- `data/checks_measured.json`: `python -m pipeline.checks_experiment`, run by hand when
+  the checks change. Plants wrong mappings and counts how many the checks catch.
+- `data/peers.json`: `python -m pipeline.peers`. How alike the companies of a sector are:
+  range of size, margins, growth and debt, year-end months, accounting standards,
+  and for each company its peers ordered by closeness (0 = identical).
+
+`data/universe.json` may also carry, per company, `short_en` / `short_ja` (chart labels)
+and `added` (the date, which is a key of the top-level `sources` saying where code and
+names were checked). A company without a downloaded report has `status: "not_fetched"`
+in `comps.json`; that is normal until the next refresh, not an error.
