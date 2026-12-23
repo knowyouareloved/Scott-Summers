@@ -51,6 +51,7 @@ export class RecordScanner {
     this.cell = '';              // text of the cell being scanned
     this.inQuote = false;
     this.quoteAtCellStart = false;   // the open quote began its cell, so it may span lines
+    /** @type {{ text: string, terminator: string, no: number }[] | null} */
     this.pending = null;         // physical lines of a record whose quoted cell spans lines
   }
 
@@ -154,13 +155,13 @@ export class RecordScanner {
 
   /** The next physical line of a record whose quoted cell is still open. */
   feedContinuation(text, terminator, no) {
-    this.pending.push({ text, terminator, no });
+    const lines = /** @type {NonNullable<typeof this.pending>} */ (this.pending);
+    lines.push({ text, terminator, no });
     const scanned = this.scanLine(text, true);
     if (scanned === OPEN && this.quoteAtCellStart) { this.cell += terminator; return null; }
     if (scanned !== CLOSED || this.columnCount() !== this.width) {
       return this.failPending('the quoted text does not end where a column ends');
     }
-    const lines = this.pending;
     this.pending = null;
     let raw = lines[0].text;
     for (let k = 1; k < lines.length; k++) raw += lines[k - 1].terminator + lines[k].text;
@@ -171,7 +172,7 @@ export class RecordScanner {
   /** Give up on the open multi-line record: its first line is quarantined, the rest is
    *  returned to be read again as lines of their own. */
   failPending(detail) {
-    const lines = this.pending;
+    const lines = /** @type {NonNullable<typeof this.pending>} */ (this.pending);
     this.pending = null;
     this.resetScan();
     this.sink.broken(lines[0].no, lines[0].text, detail);

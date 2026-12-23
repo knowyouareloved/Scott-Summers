@@ -26,7 +26,11 @@ export function v1ObjectOrder(entries, keyOf = e => e) {
   return [...indexed, ...rest];
 }
 
-/** Headline numbers. Same shape as summarize(). */
+/**
+ * Headline numbers. Same shape as summarize().
+ * @param {import('./types.js').Batch} batch
+ * @returns {import('./types.js').Summary}
+ */
 export function kSummarize(batch) {
   const { n, cents, day } = batch;
   let income = 0, expenses = 0;                    // integer cents
@@ -52,6 +56,7 @@ export function kSummarize(batch) {
  * Spend per (month, category) in cents, plus the categories in the order their first
  * expense row appears (v1's object insertion order, which the charts' stacking follows).
  * Walks one month partition at a time, so no row ever needs its month computed.
+ * @param {import('./types.js').Batch} batch
  */
 function spendByMonthAndCategory(batch) {
   const { cents, cat, monthStart } = batch;
@@ -71,9 +76,14 @@ function spendByMonthAndCategory(batch) {
   return { cells, order, nm };
 }
 
-/** { months, series: { Category: [spend per month] } }, expenses only. Same shape as monthlyByCategory(). */
+/**
+ * { months, series: { Category: [spend per month] } }, expenses only. Same shape as monthlyByCategory().
+ * @param {import('./types.js').Batch} batch
+ * @returns {import('./types.js').Monthly}
+ */
 export function kMonthlyByCategory(batch) {
   const { cells, order, nm } = spendByMonthAndCategory(batch);
+  /** @type {Record<string, number[]>} */
   const series = {};
   for (const k of order) {
     const values = new Array(nm);
@@ -83,7 +93,11 @@ export function kMonthlyByCategory(batch) {
   return { months: [...batch.months], series };
 }
 
-/** [[category, spend], …] largest first. Same shape as byCategory(). */
+/**
+ * [[category, spend], …] largest first. Same shape as byCategory().
+ * @param {import('./types.js').Batch} batch
+ * @returns {[string, number][]}
+ */
 export function kByCategory(batch) {
   const { n, cents, cat } = batch;
   const totals = new Float64Array(NCAT);
@@ -99,7 +113,12 @@ export function kByCategory(batch) {
   return order.sort((a, b) => totals[b] - totals[a]).map(k => [CATEGORY_NAMES[k], totals[k] / 100]);
 }
 
-/** Top n merchants by spend: [{ merchant, category, total, count }]. Same shape as topMerchants(). */
+/**
+ * Top n merchants by spend: [{ merchant, category, total, count }]. Same shape as topMerchants().
+ * @param {import('./types.js').Batch} batch
+ * @param {number} [n]
+ * @returns {import('./types.js').TopMerchant[]}
+ */
 export function kTopMerchants(batch, n = 8) {
   const { cents, cat, merchant, merchants } = batch;
   const nm = merchants.length;
@@ -122,9 +141,14 @@ export function kTopMerchants(batch, n = 8) {
     }));
 }
 
-/** { 'YYYY-MM-DD': spend } for days with at least one expense, oldest first. Same shape as dailySpend(). */
+/**
+ * { 'YYYY-MM-DD': spend } for days with at least one expense, oldest first. Same shape as dailySpend().
+ * @param {import('./types.js').Batch} batch
+ * @returns {Record<string, number>}
+ */
 export function kDailySpend(batch) {
   const { n, cents, day } = batch;
+  /** @type {Record<string, number>} */
   const out = {};
   let i = 0;
   while (i < n) {                                  // the day column is sorted: one run per day
@@ -138,7 +162,11 @@ export function kDailySpend(batch) {
   return out;
 }
 
-/** Category names present in the batch, in CATEGORY_NAMES order (the table's filter list). */
+/**
+ * Category names present in the batch, in CATEGORY_NAMES order (the table's filter list).
+ * @param {import('./types.js').Batch} batch
+ * @returns {string[]}
+ */
 export function kUsedCategories(batch) {
   const { n, cat } = batch;
   const seen = new Uint8Array(NCAT);
@@ -150,6 +178,8 @@ export function kUsedCategories(batch) {
  * One rollup footer per month partition, built in a single pass over the columns.
  * A reader that only needs per-month or per-day-of-month spend (the Range) reads these
  * and touches zero rows. minCharge/maxCharge are 0 for a month with no spend.
+ * @param {import('./types.js').Batch} batch
+ * @returns {import('./types.js').Footer[]}
  */
 export function buildFooters(batch) {
   const { cents, day, months, monthStart } = batch;
@@ -193,29 +223,41 @@ export function lowerBound(day, n, target) {
   return lo;
 }
 
+/** A count from a caller: the whole number at or under it and at least 0, or the fallback
+ *  for anything that is not a finite number.
+ *  @param {unknown} value  @param {number} fallback */
+export const wholeOr = (value, fallback) => (
+  typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : fallback);
+
 // A fresh object each time: a caller may push into `rows`, and the in-process engine hands
 // results straight to the page.
+/** @returns {import('./types.js').RowsResult} */
 const empty = () => ({ total: 0, sum: 0, rowsScanned: 0, rows: [] });
 
 /**
  * Rows matching a query, one page at a time: { total, sum, rowsScanned, rows }.
- * query fields are AND-ed: { category, merchant, month, date, sign, search, ids }.
+ * query fields are AND-ed: { category, merchant, month, months, date, sign, search, ids }.
  *
  * rowsScanned is the number of rows whose columns were actually read:
  *  - month narrows the scan to that partition (monthStart), date to a binary-searched
- *    run of the sorted day column;
+ *    run of the sorted day column; months (a list of 'YYYY-MM') to those partitions, which
+ *    need not be neighbours (the forecast's trace asks for the months it was computed from);
  *  - category / merchant / search are resolved against their dictionaries first, so a
  *    value that does not exist answers with zero rows read;
  *  - ids reads only those rows.
  * order 'desc' is newest first (the transaction table's order), 'asc' is ledger order.
+ * @param {import('./types.js').Batch} batch
+ * @param {import('./types.js').RowQuery | null} [query]
+ * @param {import('./types.js').RowPage | null} [page]
+ * @returns {import('./types.js').RowsResult}
  */
 export function queryRows(batch, query = {}, page = {}) {
   const { n, cents, cat, merchant, desc, day } = batch;
   // A missing or junk page falls back to the defaults instead of silently returning no rows.
-  const offset = Number.isFinite(page?.offset) ? Math.max(0, Math.floor(page.offset)) : 0;
-  const limit = Number.isFinite(page?.limit) ? Math.max(0, Math.floor(page.limit)) : 50;
+  const offset = wholeOr(page?.offset, 0), limit = wholeOr(page?.limit, 50);
   const order = page?.order === 'asc' ? 'asc' : 'desc';
   const q = query ?? {};
+  /** @template T @param {T} v @returns {v is Exclude<T, undefined | null | ''>} */
   const has = v => v !== undefined && v !== null && v !== '';
   // Checked before anything can answer early, so a wrong sign fails on an empty ledger too.
   let sign = 0;
@@ -238,9 +280,19 @@ export function queryRows(batch, query = {}, page = {}) {
     hi = Math.min(hi, lowerBound(day, n, d + 1));
   }
   if (lo >= hi) return empty();
+  // The row ranges to read, oldest first: all of [lo, hi), or the listed months inside it.
+  let spans = [[lo, hi]];
+  if (Array.isArray(q.months)) {
+    const listed = [...new Set(q.months)].map(month => batch.months.indexOf(month)).filter(m => m !== -1).sort((a, b) => a - b);
+    spans = listed.map(m => [Math.max(lo, batch.monthStart[m]), Math.min(hi, batch.monthStart[m + 1])]).filter(([from, to]) => from < to);
+    if (!spans.length) return empty();
+  }
+  const inSpans = i => spans.some(([from, to]) => i >= from && i < to);
 
   // 2. Predicates on codes. Anything that names a value is looked up in its dictionary first.
-  let catCode = -1, merchantCode = -1, descMatch = null;
+  let catCode = -1, merchantCode = -1;
+  /** @type {Uint8Array | null} */
+  let descMatch = null;
   if (has(q.category)) {
     catCode = categoryCode(q.category);
     if (catCode === -1) return empty();
@@ -253,10 +305,10 @@ export function queryRows(batch, query = {}, page = {}) {
   const needle = has(q.search) ? String(q.search).trim().toLowerCase() : '';
   if (needle) {
     const { dict } = batch;
-    descMatch = new Uint8Array(dict.length);
+    const match = descMatch = new Uint8Array(dict.length);
     let hits = 0;
     for (let d = 0; d < dict.length; d++) {
-      if (dict[d].toLowerCase().includes(needle)) { descMatch[d] = 1; hits++; }
+      if (dict[d].toLowerCase().includes(needle)) { match[d] = 1; hits++; }
     }
     if (!hits) return empty();              // the dictionary alone answers "no such text"
   }
@@ -266,23 +318,27 @@ export function queryRows(batch, query = {}, page = {}) {
     (sign === 0 || (sign < 0 ? cents[i] < 0 : cents[i] > 0)) &&
     (descMatch === null || descMatch[desc[i]] === 1);
 
-  // 3. Candidates: an explicit id list, or the whole range.
-  let ids = null;
-  if (Array.isArray(q.ids) || ArrayBuffer.isView(q.ids)) {
-    ids = [...new Set(q.ids)].filter(i => Number.isInteger(i) && i >= lo && i < hi).sort((a, b) => a - b);
-  }
-  const count = ids ? ids.length : hi - lo;
+  // 3. Candidates: an explicit id list, or every row of the ranges.
   const to = offset + limit;
   const asc = order === 'asc';
   const pageIds = [];
-  let total = 0, sum = 0;
-  for (let k = 0; k < count; k++) {
-    const p = asc ? k : count - 1 - k;
-    const i = ids ? ids[p] : lo + p;
-    if (!matches(i)) continue;
+  let total = 0, sum = 0, scanned = 0;
+  const visit = i => {
+    scanned++;
+    if (!matches(i)) return;
     if (total >= offset && total < to) pageIds.push(i);
     total++;
     sum += cents[i];
+  };
+  if (Array.isArray(q.ids) || ArrayBuffer.isView(q.ids)) {
+    const ids = [...new Set(q.ids)].filter(i => Number.isInteger(i) && inSpans(i)).sort((a, b) => a - b);
+    for (let k = 0; k < ids.length; k++) visit(ids[asc ? k : ids.length - 1 - k]);
+  } else {
+    for (let s = 0; s < spans.length; s++) {
+      const [from, end] = spans[asc ? s : spans.length - 1 - s];
+      if (asc) for (let i = from; i < end; i++) visit(i);
+      else for (let i = end - 1; i >= from; i--) visit(i);
+    }
   }
-  return { total, sum: sum / 100, rowsScanned: count, rows: toRows(batch, pageIds) };
+  return { total, sum: sum / 100, rowsScanned: scanned, rows: toRows(batch, pageIds) };
 }

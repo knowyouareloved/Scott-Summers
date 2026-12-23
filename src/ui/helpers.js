@@ -1,44 +1,101 @@
 // Pure helpers behind the page (src/app.js): the text of the two CSV downloads and of the
 // import messages, what stored settings are worth, and small reshapings of the engine's `run`.
 // No DOM, so they run in Node and are tested in tests/ui.test.js.
-import { merchantLabel } from '../categorize.js';
+import { titleCase } from '../analyze.js';
 
 export const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
+
+/** 1234 → "1,234", in the reader's locale. The default of every `fmtCount` option on the page. */
+export const countText = n => Number(n).toLocaleString();
+
+/** 1 → "1st", 12 → "12th", 23 → "23rd". */
+export function ordinal(n) {
+  const suffixes = ['th', 'st', 'nd', 'rd'], v = n % 100;
+  return n + (suffixes[(v - 20) % 10] || suffixes[v] || suffixes[0]);
+}
 
 /** How a date order and a decimal mark are named wherever the page prints them. */
 export const DATE_ORDER_TEXT = { ymd: 'year-month-day', dmy: 'day/month/year', mdy: 'month/day/year' };
 export const DECIMAL_TEXT = { ',': 'decimal comma', '.': 'decimal point' };
 
+/** "2026-03-01" of a Date, on the reader's own calendar day. */
+const localDay = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+
 // ---------- names for things that have none ----------
+
+const DIRECTION_CONTROLS = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+// Hebrew, Arabic and their neighbours: such a name is isolated (U+2068 … U+2069), so that it
+// reads right to left and the sentence or the sum it stands in does not.
+const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
 
 /**
  * A bank row may have an empty description, and a description of digits only has an empty
  * merchant key. Both are loaded (the amount is real), so both need something to be called by.
  */
 export const descriptionText = description => (String(description ?? '').trim() ? description : '(no description)');
-export const merchantName = key => merchantLabel(key) || '(no merchant name)';
+export const merchantName = key => {
+  const name = merchantTitle(key);
+  if (!name) return '(no merchant name)';
+  return RIGHT_TO_LEFT.test(name) ? `\u2068${name}\u2069` : name;
+};
+
+/**
+ * A merchant key with its words capitalised: "perfumería ana" → "Perfumería Ana". The first
+ * version's titleCase() takes an accented letter for the end of a word ("PerfumeríA Ana").
+ * Characters that only steer the direction of text are dropped: a bank row may hold one that
+ * would turn round everything after the name, amounts included.
+ */
+export const merchantTitle = key => key.replace(DIRECTION_CONTROLS, '')
+  .replace(/(^|[^\p{L}\p{M}\p{N}_])(\p{L})/gu, (_, before, letter) => before + letter.toUpperCase());
+
+// One formatter per style and locale. toLocaleString() builds a new one on every call, and the
+// charts ask for a month's name a few hundred times per drawing: in a profile of the demo's
+// first drawing that was half of the time spent in the charts.
+// The calendar is named because a locale can bring its own: in Persian, "2026-03" would be
+// printed as Esfand, a month that ends in the middle of March.
+const monthFormats = new Map();
+function monthText(month, style, locale) {
+  const key = `${style} ${locale ?? ''}`;
+  let format = monthFormats.get(key);
+  if (!format) monthFormats.set(key, format = new Intl.DateTimeFormat(locale, { month: style, timeZone: 'UTC', calendar: 'gregory' }));
+  return format.format(new Date(`${month}-01T00:00:00Z`));
+}
 
 /** The month as the axis prints it. Intl's own abbreviation: three letters of "juin" and "juillet" are both "jui". */
-export function shortMonth(month, locale) {
-  return new Date(`${month}-01T00:00:00Z`).toLocaleString(locale, { month: 'short', timeZone: 'UTC' });
-}
+export const shortMonth = (month, locale) => monthText(month, 'short', locale);
 
 /**
- * The engine words its insights like the first version does, plural included ("1 active
- * recurring charges add up to"). The page fixes the one sentence that can be singular.
+ * How a chart of these months prints them: the short name, and with its year where two of them
+ * share a name ("Mar ’26" and "Mar ’27" of a ledger with a hole in it).
  */
-export function insightText(text) {
-  return text.replace(/^1 active recurring charges add up to /, '1 active recurring charge adds up to ');
+export function monthLabels(months, locale) {
+  const seen = new Set(), twice = new Set();
+  for (const month of months) (seen.has(month.slice(5)) ? twice : seen).add(month.slice(5));
+  return month => (twice.has(month.slice(5)) ? `${shortMonth(month, locale)} ’${month.slice(2, 4)}` : shortMonth(month, locale));
 }
 
+/** The month's full name: what the first version's monthName() gives, without a new formatter per call. */
+export const longMonth = (month, locale) => monthText(month, 'long', locale);
+
 /**
- * The class that sets a headline figure a size smaller when it is long: the KPI cards are a
- * fixed width (two to a row on a phone) and "€1,234,567.89" must still fit on one line.
+ * The engine words its insights like the first version does, to the letter. The page corrects
+ * what that gets wrong: "1 active recurring charges", "You kept -0%", and the merchants' names,
+ * which are said here as everywhere else on the page. `merchants` are the keys a sentence may
+ * name (see insightMerchants).
  */
-export function figureSizeClass(text) {
-  if (text.length >= 16) return 'is-longer';
-  return text.length >= 13 ? 'is-long' : '';
+export function insightText(text, merchants = []) {
+  for (const key of merchants) {
+    const before = titleCase(key), name = merchantName(key);
+    if (text.startsWith(`${before} has gone up by `)) return name + text.slice(before.length);
+    const at = ` at ${before} on `;
+    if (text.startsWith('Unusual: ') && text.includes(at)) return text.replace(at, () => ` at ${name} on `);
+  }
+  return text.replace(/^1 active recurring charges add up to /, '1 active recurring charge adds up to ')
+    .replace(/^You kept -0% /, 'You kept 0% ');
 }
+
+/** The merchants the engine's insights can name: the recurring charges, and the most unusual charge. */
+export const insightMerchants = ({ recurring, anomalies }) => [...recurring, ...anomalies.slice(0, 1)].map(entry => entry.merchant);
 
 // ---------- stored settings ----------
 
@@ -52,6 +109,13 @@ export function storedOverrides(value, categories) {
   return Object.fromEntries(Object.entries(value).filter(([, category]) => categories.includes(category)));
 }
 
+/**
+ * The learning switch as it was stored: on unless what was stored says off. localStorage holds
+ * the word "off", the vault's manifest `learning: false`; a vault saved before the switch went
+ * into it says nothing, and anything else that storage may hold means the default, on.
+ */
+export const storedLearning = value => value !== false && value !== 'off';
+
 /** The corrections with one merchant set to `category`, or back to automatic when it is null. */
 export function withOverride(overrides, merchant, category) {
   const next = { ...overrides };
@@ -61,20 +125,33 @@ export function withOverride(overrides, merchant, category) {
 
 // ---------- CSV downloads ----------
 
+// Where a spreadsheet may see the start of a cell, before a sign that makes it a formula (the
+// full-width signs count in Japanese editions of Excel):
+//   - the start of the text, also behind control characters, which spreadsheets drop;
+//   - after a semicolon, a tab or a line end inside the text. A Spanish or German Excel splits
+//     the lines of any .csv at semicolons, not at commas, and then the quotes round our cell do
+//     not stand where a cell begins and protect nothing.
+// The pattern takes every run of white space, semicolons and quotes whole, with the sign after
+// it if there is one, so that a long run is read once.
+const BEFORE_SIGN = /([\s\0-\x1f;"]+|^)([=+\-@\uff1d\uff0b\uff0d\uff20])?/g;
+
 /**
  * A spreadsheet runs a cell that starts with = + - or @ as a formula, and bank descriptions
- * are text somebody else wrote. A leading apostrophe makes the cell plain text again.
+ * are text somebody else wrote. An apostrophe in front makes the cell plain text again.
  * Only for text cells: a negative amount must stay a number.
  */
 export function guardFormula(value) {
-  const s = String(value ?? '');
-  return /^[=+\-@]/.test(s) ? `'${s}` : s;
+  return String(value ?? '').replace(BEFORE_SIGN, (found, run, sign, at) => {
+    const startsCell = /[;\t\r\n]/.test(run) || (at === 0 && /^(?:[\0-\x1f]|$)/.test(run));
+    return sign && startsCell ? `${run}'${sign}` : found;
+  });
 }
 
-/** One CSV cell, quoted only when it has to be. */
+/** One CSV cell, quoted only when it has to be: also round a semicolon or a tab, at which a
+ *  spreadsheet that is told to use every usual separator would split it. */
 export function csvCell(value) {
   const s = String(value ?? '');
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  return /[",;\t\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 /**
@@ -170,7 +247,7 @@ export function rereadNotice(before, after, n) {
  * On the landing page the same import gets a full message (emptyImportMessage); on an open
  * dashboard nothing visible changes, so this sentence is the only sign the file arrived.
  */
-export function addedNothingNotice(run, n, fmtCount = v => Number(v).toLocaleString()) {
+export function addedNothingNotice(run, n, fmtCount = countText) {
   const why = file => {
     const rows = `${fmtCount(file.rowsRead)} ${plural(file.rowsRead, 'row')}`;
     if (!file.rowsRead) return 'it has a header row but no transactions under it';
@@ -190,6 +267,18 @@ export function addedNothingNotice(run, n, fmtCount = v => Number(v).toLocaleStr
     .join(' ');
 }
 
+/**
+ * The ledger's "today" is its newest row: what has stopped, what is expected next and the forecast
+ * count from there, and one mistyped year moves them all. The engine reads no clock, so it is the
+ * page that says it. A day's grace, because the bank may be in a time zone where it is tomorrow.
+ */
+export function futureNotice(run, now = new Date()) {
+  const { to } = run.ledger;
+  const tomorrow = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  if (!to || to <= tomorrow) return '';
+  return `The newest row is dated ${to}, which is still to come. Recurring charges and the forecast count from that day; if the date is a mistake, correct the file and import it again.`;
+}
+
 /** True when the ledger holds at least one row, i.e. there is something a dashboard could show. */
 export const hasRows = run => run.ledger.rows > 0;
 
@@ -197,7 +286,7 @@ export const hasRows = run => run.ledger.rows > 0;
  * What the landing page says when an import ends with an empty ledger. It names the files,
  * says how many rows were read and why none of them could be loaded, and never invents a number.
  */
-export function emptyImportMessage(run, n, fmtCount = v => Number(v).toLocaleString()) {
+export function emptyImportMessage(run, n, fmtCount = countText) {
   const receipts = receiptsOfCall(run, n);
   const read = receipts.filter(f => !f.error);
   const names = read.map(f => f.name).join(', ');

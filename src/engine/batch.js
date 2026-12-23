@@ -5,8 +5,8 @@ import { CATEGORIES, CATEGORY_NAMES, merchantKey } from '../categorize.js';
 import { daysFromCivil, civilFromDay, isoDay, isoMonth } from './calendar.js';
 
 const CODE = new Map(CATEGORY_NAMES.map((name, i) => [name, i]));
-const INCOME = CODE.get('Income');
-const OTHER = CODE.get('Other');
+const INCOME = /** @type {number} */ (CODE.get('Income'));
+const OTHER = /** @type {number} */ (CODE.get('Other'));
 
 /** Category name → code into CATEGORY_NAMES, or -1 for anything that is not a category. */
 export const categoryCode = name => CODE.get(name) ?? -1;
@@ -17,6 +17,9 @@ const KEYWORD_RE = CATEGORY_NAMES.map(name => {
   const { keywords } = CATEGORIES[name];
   return keywords.length ? new RegExp(keywords.map(escapeRe).join('|')) : null;
 });
+
+/** In learnedOfDesc: this description's category does not come from learning. */
+export const NOT_LEARNED = 255;
 
 // ---- overrides ----
 
@@ -31,6 +34,8 @@ function overrideCode(overrides, merchant) {
 }
 
 /** The code an override to `category` sets: the category's code, or -1 for null or '', which
+ * @param {string | null | undefined} category
+ * @returns {number}
  *  lift the override. Throws for a name that is not a category. */
 export function overrideTarget(category) {
   if (category == null || category === '') return -1;
@@ -39,7 +44,11 @@ export function overrideTarget(category) {
   return code;
 }
 
-/** Keep only the entries of an override map the engine will honour. */
+/**
+ * Keep only the entries of an override map the engine will honour.
+ * @param {unknown} overrides
+ * @returns {import('./types.js').Overrides}
+ */
 export function cleanOverrides(overrides) {
   const out = {};
   if (!overrides || typeof overrides !== 'object') return out;
@@ -49,7 +58,12 @@ export function cleanOverrides(overrides) {
   return out;
 }
 
-/** Copy the rule or override codes of one description into the effective per-description columns. */
+/**
+ * Copy the rule or override codes of one description into the effective per-description columns.
+ * @param {import('./types.js').Batch} batch
+ * @param {number} d
+ * @param {number} code
+ */
 function setDescCodes(batch, d, code) {
   if (code === -1) {
     batch.catNegOfDesc[d] = batch.ruleNegOfDesc[d];
@@ -60,7 +74,11 @@ function setDescCodes(batch, d, code) {
   }
 }
 
-/** Fan the per-description codes out to the row column; `only` limits it to one merchant. */
+/**
+ * Fan the per-description codes out to the row column; `only` limits it to one merchant.
+ * @param {import('./types.js').Batch} batch
+ * @param {number} [only]
+ */
 function fanOut(batch, only = -1) {
   const { n, cents, desc, merchant, cat, catNegOfDesc, catPosOfDesc, catZeroOfDesc } = batch;
   for (let i = 0; i < n; i++) {
@@ -68,6 +86,25 @@ function fanOut(batch, only = -1) {
     const c = cents[i], d = desc[i];
     cat[i] = c < 0 ? catNegOfDesc[d] : c > 0 ? catPosOfDesc[d] : catZeroOfDesc[d];
   }
+}
+
+/** Did learning, and not the word list or a correction, give this description's money out its category? */
+const isLearned = (batch, d) => batch.learnedOfDesc[d] !== NOT_LEARNED;
+
+/**
+ * How much of the batch learning has filed: { merchants, rows }.
+ * @param {import('./types.js').Batch} batch
+ * @returns {{ merchants: number, rows: number }}
+ */
+export function countLearned(batch) {
+  const seen = new Uint8Array(batch.merchants.length);
+  let merchants = 0, rows = 0;
+  for (let i = 0; i < batch.n; i++) {
+    if (batch.cents[i] >= 0 || !isLearned(batch, batch.desc[i])) continue;
+    rows++;
+    if (!seen[batch.merchant[i]]) { seen[batch.merchant[i]] = 1; merchants++; }
+  }
+  return { merchants, rows };
 }
 
 // ---- build ----
@@ -80,6 +117,9 @@ const KEY_INPUT_MAX = 512;
  * Equals categorize()/merchantKey() from src/categorize.js row for row:
  *   override wins; else the first category whose keyword appears (Income only for money
  *   in); else Income for money in and Other for money out.
+ * @param {import('./types.js').Ledger} ledger
+ * @param {import('./types.js').Overrides} [overrides]
+ * @returns {import('./types.js').Batch}
  */
 export function buildBatch(ledger, overrides = {}) {
   const { n, day, cents, desc, dict, src, line } = ledger;
@@ -104,9 +144,9 @@ export function buildBatch(ledger, overrides = {}) {
     const text = ` ${description.toLowerCase()} `;
     let first = -1;                                   // first non-Income category that matches
     for (let k = 0; k < KEYWORD_RE.length; k++) {
-      if (k !== INCOME && KEYWORD_RE[k] && KEYWORD_RE[k].test(text)) { first = k; break; }
+      if (k !== INCOME && KEYWORD_RE[k]?.test(text)) { first = k; break; }
     }
-    const income = KEYWORD_RE[INCOME].test(text);     // Income is first in the list, so it wins when allowed
+    const income = KEYWORD_RE[INCOME]?.test(text) ?? false;     // Income is first in the list, so it wins when allowed
     ruleNegOfDesc[d] = first === -1 ? OTHER : first;
     rulePosOfDesc[d] = income || first === -1 ? INCOME : first;
     ruleZeroOfDesc[d] = income ? INCOME : first === -1 ? OTHER : first;
@@ -132,6 +172,7 @@ export function buildBatch(ledger, overrides = {}) {
     merchantOfDesc, merchants, merchantIndex,
     catPosOfDesc: new Uint8Array(nd), catNegOfDesc: new Uint8Array(nd), catZeroOfDesc: new Uint8Array(nd),
     ruleNegOfDesc, rulePosOfDesc, ruleZeroOfDesc,
+    learnedOfDesc: new Uint8Array(nd).fill(NOT_LEARNED),   // see applyOverrides
     cat: new Uint8Array(n),
     merchant: new Uint32Array(n),
     months,
@@ -150,6 +191,10 @@ export function buildBatch(ledger, overrides = {}) {
  * description is already a code, so this rewrites the matching per-description codes and
  * the rows that carry that merchant. A category that is null/'' lifts the override.
  * Returns the same batch.
+ * @param {import('./types.js').Batch} batch
+ * @param {string} merchant
+ * @param {string | null} category
+ * @returns {import('./types.js').Batch}
  */
 export function applyOverride(batch, merchant, category) {
   const code = overrideTarget(category);
@@ -163,12 +208,27 @@ export function applyOverride(batch, merchant, category) {
   return batch;
 }
 
-/** Replace the whole override map in place (same no-strings rule as applyOverride). */
-export function applyOverrides(batch, overrides) {
+/**
+ * Replace the whole override map in place (same no-strings rule as applyOverride), and with it
+ * what learning adds: `learnedOfDesc` (learn.js) holds a category code or NOT_LEARNED per
+ * description, or is null when nothing is learned. A learned category is for money out only,
+ * where the word list has to guess too; an override beats it.
+ * @param {import('./types.js').Batch} batch
+ * @param {import('./types.js').Overrides} overrides
+ * @param {Uint8Array | null} [learnedOfDesc]
+ * @returns {import('./types.js').Batch}
+ */
+export function applyOverrides(batch, overrides, learnedOfDesc = null) {
   const { merchantOfDesc, merchants } = batch;
   const codeOfMerchant = new Int16Array(merchants.length);
   for (let m = 0; m < merchants.length; m++) codeOfMerchant[m] = overrideCode(overrides, merchants[m]);
-  for (let d = 0; d < merchantOfDesc.length; d++) setDescCodes(batch, d, codeOfMerchant[merchantOfDesc[d]]);
+  if (learnedOfDesc) batch.learnedOfDesc.set(learnedOfDesc); else batch.learnedOfDesc.fill(NOT_LEARNED);
+  for (let d = 0; d < merchantOfDesc.length; d++) {
+    const code = codeOfMerchant[merchantOfDesc[d]];
+    setDescCodes(batch, d, code);
+    if (code !== -1) batch.learnedOfDesc[d] = NOT_LEARNED;
+    else if (isLearned(batch, d)) batch.catNegOfDesc[d] = batch.learnedOfDesc[d];
+  }
   fanOut(batch);
   return batch;
 }
@@ -177,8 +237,12 @@ export function applyOverrides(batch, overrides) {
 
 /**
  * v1-shaped row objects { date, description, amount, merchant, category } plus lineage
- * { id, file, line }. Without ids: every row, in ledger order. This is the only place
+ * { id, file, line }, and `learned: true` on the rows whose category was learned from the
+ * user's corrections (the key is absent on every other row). Without ids: every row, in ledger order. This is the only place
  * the engine materialises row objects, and it is meant for one page at a time.
+ * @param {import('./types.js').Batch} batch
+ * @param {ArrayLike<number>} [ids]
+ * @returns {import('./types.js').Row[]}
  */
 export function toRows(batch, ids) {
   const { day, cents, desc, dict, merchant, merchants, cat, src, line, fileNames } = batch;
@@ -198,11 +262,16 @@ export function toRows(batch, ids) {
       file: fileNames[src[i]] ?? '',
       line: line[i],
     };
+    if (cents[i] < 0 && isLearned(batch, desc[i])) rows[k].learned = true;
   }
   return rows;
 }
 
-/** Bytes held by the batch's typed-array columns (dictionary strings are not counted). */
+/**
+ * Bytes held by the batch's typed-array columns (dictionary strings are not counted).
+ * @param {import('./types.js').Batch} batch
+ * @returns {number}
+ */
 export function columnBytes(batch) {
   let bytes = 0;
   for (const value of Object.values(batch)) if (ArrayBuffer.isView(value)) bytes += value.byteLength;

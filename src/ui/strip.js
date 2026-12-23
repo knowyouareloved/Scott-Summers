@@ -5,11 +5,12 @@
 // stripModel() turns `run` into the exact labels, counts and flags the strip shows, so
 // the wording and the balance check are testable without a DOM; renderStrip() lays it out.
 
-import { h, download } from './dom.js';
-import { guardFormula, plural, DATE_ORDER_TEXT, DECIMAL_TEXT } from './helpers.js';
+import { h, button, downloadCSV, unseen, chevron } from './dom.js';
+import { guardFormula, plural, countText, DATE_ORDER_TEXT, DECIMAL_TEXT } from './helpers.js';
 // The sentences for the quarantine reason codes are the engine's own, so the receipt cannot
 // drift from what the parser means by a code.
 import { REASONS } from '../engine/ingest.js';
+import { byteSize } from '../vault/words.js';
 
 const DELIMITER_TEXT = { ',': 'comma', ';': 'semicolon', '\t': 'tab', '|': 'pipe' };
 const LAYOUT_TEXT = {
@@ -19,20 +20,12 @@ const LAYOUT_TEXT = {
 };
 const ENGINE_PLACE = { worker: 'in a worker', 'in-process': 'in-process' };
 
-const defaultCount = n => Number(n).toLocaleString();
-
 /** 0.4 ms · 7.3 ms · 41 ms · 1.24 s */
 export function fmtMs(ms) {
   if (ms >= 1000) return `${(ms / 1000).toFixed(2)} s`;
   if (ms >= 10) return `${Math.round(ms)} ms`;
   if (ms > 0 && ms < 0.05) return '<0.1 ms';
   return `${ms.toFixed(1)} ms`;
-}
-
-export function fmtBytes(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
 /**
@@ -56,12 +49,12 @@ export function describeFormat(format) {
  */
 function balanceOf(counts, fmtCount) {
   const accounted = counts.loaded + counts.duplicates + counts.quarantined;
-  const sides = `${fmtCount(counts.loaded)} loaded + ${fmtCount(counts.duplicates)} duplicates`
+  const sides = `${fmtCount(counts.loaded)} loaded + ${fmtCount(counts.duplicates)} ${plural(counts.duplicates, 'duplicate')}`
     + ` + ${fmtCount(counts.quarantined)} quarantined`;
   return {
     ok: counts.rowsRead === accounted,
     diff: counts.rowsRead - accounted,         // > 0: rows read but not accounted for
-    text: `${fmtCount(counts.rowsRead)} rows read = ${sides}`,
+    text: `${fmtCount(counts.rowsRead)} ${plural(counts.rowsRead, 'row')} read = ${sides}`,
   };
 }
 
@@ -166,15 +159,17 @@ function ledgerFacts(ledger, fmtCount) {
     ...(ledger.rows ? [{ label: 'Covers', value: `${ledger.from} → ${ledger.to}` }] : []),
     { label: 'Distinct descriptions', value: fmtCount(ledger.distinctDescriptions) },
     { label: 'Distinct merchants', value: fmtCount(ledger.distinctMerchants) },
-    { label: 'Column bytes', value: fmtBytes(ledger.columnBytes) },
+    { label: 'Column bytes', value: byteSize(ledger.columnBytes) },
   ];
 }
 
 /**
  * run → everything the strip prints: the labels, counts and flags, so the wording and the
  * balance check are testable without a DOM. `mode` is 'worker' or 'in-process'.
+ * @param {import('../engine/types.js').Run} run
+ * @param {{ fmtCount?: (n: number) => string, mode?: string }} [options]
  */
-export function stripModel(run, { fmtCount = defaultCount, mode } = {}) {
+export function stripModel(run, { fmtCount = countText, mode } = {}) {
   const files = run.files.map(file => fileModel(file, fmtCount));
   const balance = balanceOf(run.totals, fmtCount);
   const place = ['on this device', ENGINE_PLACE[mode]].filter(Boolean);
@@ -212,14 +207,6 @@ export function quarantineCSV(sample) {
 // (a currency change, a category correction).
 let keepOpen = false;
 
-/** A button that does not submit anything. */
-function button(className, text, onClick) {
-  const node = h('button', className, text);
-  node.type = 'button';
-  node.addEventListener('click', onClick);
-  return node;
-}
-
 /** "New file" starts over: the next ledger's receipt starts closed again. */
 export function resetStrip() {
   keepOpen = false;
@@ -246,7 +233,7 @@ function identityLine(m, fmtCount) {
     verdict = h('span', 'run-verdict is-bad', `✗ does not balance: ${fmtCount(off)} ${plural(off, 'row')} ${how}`);
   }
   return h('p', `run-identity${m.balance.ok ? '' : ' is-unbalanced'}`,
-    term('rowsRead', 'rows read'), op('='),
+    term('rowsRead', `${plural(t.rowsRead, 'row')} read`), op('='),
     term('loaded', 'loaded'), op('+'),
     term('duplicates', plural(t.duplicates, 'duplicate'), t.duplicates > 0), op('+'),
     term('quarantined', 'quarantined', t.quarantined > 0),
@@ -372,11 +359,11 @@ function quarantineBlock(m, run, fmtCount, onShowQuarantine) {
   if (partial) {
     actions.append(h('span', 'run-h-sub', `Showing the first ${fmtCount(q.shown)} of ${fmtCount(q.total)}.`));
   }
-  if (partial) actions.append(button('btn ghost run-btn', `Show all ${fmtCount(q.total)}`, onShowQuarantine));
+  if (partial) actions.append(button(`Show all ${fmtCount(q.total)}`, 'btn ghost small', onShowQuarantine));
   if (q.rows.length) {
-    const label = partial ? `Download these ${fmtCount(q.shown)} rows (CSV)` : 'Download rejected rows (CSV)';
-    const save = () => download('spendscape-quarantined-rows.csv', quarantineCSV(run.quarantine.sample));
-    actions.append(button('btn ghost run-btn', label, save));
+    const label = partial ? `Download these ${fmtCount(q.shown)} rows (CSV)` : 'Download quarantined rows (CSV)';
+    const save = () => downloadCSV('spendscape-quarantined-rows.csv', quarantineCSV(run.quarantine.sample));
+    actions.append(button(label, 'btn ghost small', save));
   }
   if (actions.childNodes.length) box.append(actions);
   return box;
@@ -412,8 +399,10 @@ function ledgerBlock(m) {
  *   fmtCount          integer → display string (default: toLocaleString)
  *   mode              'worker' | 'in-process', printed after "on this device"
  *   onShowQuarantine  called when the user asks for the quarantined rows beyond the sample
+ * @param {import('../engine/types.js').Run} run
+ * @param {{ fmtCount?: (n: number) => string, mode?: string, onShowQuarantine?: () => void }} [options]
  */
-export function renderStrip(run, { fmtCount = defaultCount, mode, onShowQuarantine } = {}) {
+export function renderStrip(run, { fmtCount = countText, mode, onShowQuarantine } = {}) {
   const m = stripModel(run, { fmtCount, mode });
   const root = h('section', 'run');
   root.setAttribute('aria-label', 'Import pipeline');
@@ -436,14 +425,13 @@ export function renderStrip(run, { fmtCount = defaultCount, mode, onShowQuaranti
   const duplicates = `${fmtCount(t.duplicates)} ${plural(t.duplicates, 'duplicate')}`;
   const fileCount = m.files.length;
   const compact = h('span', 'run-compact',
-    h('b', '', fmtCount(t.loaded)), ` rows from ${fmtCount(fileCount)} ${plural(fileCount, 'file')} · `,
+    h('span', '', h('b', '', fmtCount(t.loaded)), ` ${plural(t.loaded, 'row')} from ${fmtCount(fileCount)} ${plural(fileCount, 'file')}`), ' · ',
     h('span', t.duplicates > 0 ? 'run-warn' : '', duplicates), ' · ',
     h('span', t.quarantined > 0 ? 'run-warn' : '', `${fmtCount(t.quarantined)} quarantined`));
   const tail = h('span', 'run-tail', h('b', 'run-ms', m.msText), h('span', 'run-where', m.where));
-  const chevron = h('span', 'run-chevron');
-  chevron.setAttribute('aria-hidden', 'true');
-  const summary = h('summary', 'run-summary', stages, compact, tail, chevron);
-  summary.setAttribute('aria-label', `${m.summary} Import receipt`);
+  // The summary's name is what it shows (the stages, or on a phone the one sentence), then
+  // what it opens. The sentence with the balance is read before it, once, and is not a name.
+  const summary = h('summary', 'run-summary', stages, compact, tail, chevron(), unseen(' Import receipt'));
   if (!m.balance.ok) summary.append(h('span', 'run-alarm', 'counts do not balance'));
 
   const receipt = h('div', 'run-receipt',
@@ -455,6 +443,6 @@ export function renderStrip(run, { fmtCount = defaultCount, mode, onShowQuaranti
   const details = h('details', 'run-details', summary, receipt);
   details.open = keepOpen || !m.balance.ok;      // a receipt that does not balance is not hidden
   details.addEventListener('toggle', () => { keepOpen = details.open; });
-  root.append(details);
+  root.append(unseen(m.summary), details);
   return root;
 }

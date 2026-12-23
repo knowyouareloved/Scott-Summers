@@ -2,15 +2,16 @@
 // (src/ui/). They decide every word and number those surfaces print, so they are tested
 // without a DOM; the browser test covers the rendered result.
 import { test, eq, ok, close } from './harness.js';
-import { stripModel, timeShares, fmtMs, fmtBytes, describeFormat, quarantineCSV } from '../src/ui/strip.js';
+import { stripModel, timeShares, fmtMs, describeFormat, quarantineCSV } from '../src/ui/strip.js';
 import { traceSummary, moreLabel, rowSource, focusReturnTarget } from '../src/ui/trace.js';
 import { ridgePaths, smoothDaily, daysInMonth, ridgeFacts, rangeCaption, labelStep, rangeLabel, rangeMove } from '../src/ui/range.js';
 import { barLabels, barsWidth, fitFontSize, heatmapGeometry } from '../src/charts.js';
 import {
   guardFormula, csvCell, ledgerCSV, receiptsOfCall, failedNotice, emptyImportMessage, hasRows, withQuarantine,
   rereadNotice, readingText, addedNothingNotice, storedOverrides, withOverride, descriptionText, merchantName,
-  shortMonth, insightText, figureSizeClass,
+  shortMonth, longMonth, insightText,
 } from '../src/ui/helpers.js';
+import { monthName } from '../src/analyze.js';
 import { formatMoney, setCurrency, validCurrency } from '../src/ui/money.js';
 import { REASONS } from '../src/engine/ingest.js';
 import { CATEGORY_NAMES } from '../src/categorize.js';
@@ -19,6 +20,7 @@ import {
   recurringTrace, anomalyTrace, linearMove, calendarMove, stackMove,
 } from '../src/ui/traces.js';
 import { clampTipX } from '../src/ui/tooltip.js';
+import { sizeInCircle } from '../src/ui/fit.js';
 import { createEngine } from '../src/engine/engine.js';
 import { generateDemoFiles, DEMO_EXPECTED } from '../src/demo.js';
 
@@ -124,7 +126,6 @@ test('strip: an import that loaded nothing still has a receipt, with an empty le
 test('strip: small formatters', () => {
   eq([fmtMs(0), fmtMs(0.01), fmtMs(0.4), fmtMs(7.31), fmtMs(41.4), fmtMs(1240)],
     ['0.0 ms', '<0.1 ms', '0.4 ms', '7.3 ms', '41 ms', '1.24 s']);
-  eq([fmtBytes(512), fmtBytes(10650), fmtBytes(3 * 1024 * 1024)], ['512 B', '10.4 KB', '3.0 MB']);
   eq(describeFormat({ delimiter: ';', dateOrder: 'dmy', decimal: ',', layout: 'debit-credit' }),
     'semicolon · day/month/year · decimal comma · debit and credit columns');
   eq(describeFormat(null), '', 'a failed file has no format;');
@@ -488,10 +489,11 @@ test('traces: label, computed-as text and query for each kind of trigger', () =>
 });
 
 test('traces: a recurring charge and an unusual charge explain themselves in a note', () => {
-  const r = recurringTrace({ merchant: 'netflix', cadence: 'monthly', amount: 12.99, annualCost: 155.88, ids: [4, 9, 15] });
+  const r = recurringTrace({ merchant: 'netflix', cadence: 'monthly', amount: 12.99, annualCost: 155.88, ids: [4, 9, 15], confidence: 0.5 });
   eq([r.label, r.value, r.query], ['Netflix · monthly', 12.99, { ids: [4, 9, 15] }]);
   eq(r.computedAs, "latest of the 3 charges where merchant = 'netflix' and amount < 0");
-  eq(r.note, 'These 3 charges are the evidence for "monthly". The charge shown is the most recent one, not their sum; per year is that charge × 12.');
+  eq(r.note, 'These 3 charges are the evidence for "monthly". The charge shown is the most recent one, not their sum; per year is that charge × 12. '
+    + 'Its regularity 50/100 is a score, not a probability: the share of the gaps that fit "monthly", lowered when the amount varies and while there are fewer than six charges.');
   const a = anomalyTrace({ merchant: 'apple store', amount: -1299, id: 77, category: 'Shopping', typical: 45, multiple: 28.9, score: 31.2 }, money);
   eq([a.label, a.value, a.computedAs, a.query], ['Unusual charge · Apple Store', 1299, '-amount where id = 77', { ids: [77] }]);
   eq(a.note, 'Baseline: the median charge at this merchant when it has five or more (otherwise the median for Shopping) is €45.00. This one is 28.9× that, with a robust z-score (median / MAD) of 31.2.');
@@ -592,9 +594,22 @@ test('kpis: income minus spending is net saved for the three figures as displaye
   eq(digits(income.sub), String(Math.round(results.summary.income / results.summary.months)));
 });
 
-test('kpis: a figure of a million or more steps down a size to stay on one line', () => {
-  eq(['€31,946.13', '€999,999.99', '€1,234,567.89', '-€1,234,567.89', '€1,234,567,890.12'].map(figureSizeClass),
-    ['', '', 'is-long', 'is-long', 'is-longer']);
+test('figures: a total is as large as the hole of the donut lets it be, whatever the font', () => {
+  const corner = ({ width, ascent }, size) => Math.hypot((width * size) / 2, 4 + ascent * size);
+  eq(sizeInCircle({ width: 2.4, ascent: 0.95 }), 20, 'a short total keeps the full size;');
+  for (const width of [6, 7.2, 9, 12, 20]) {
+    for (const ascent of [0.75, 0.95, 1.2]) {
+      const box = { width, ascent }, size = sizeInCircle(box);
+      ok(corner(box, size) <= 55, `${width} × ${ascent}: ${size} stays inside`);
+      ok(size === 20 || corner(box, size + 0.2) > 55, `${width} × ${ascent}: ${size} is not smaller than it must be`);
+    }
+  }
+  eq(sizeInCircle({ width: 0, ascent: 0 }), 20, 'a text that could not be measured;');
+});
+
+test('money: the compact form is short and keeps two decimals', () => {
+  ok(/^\D*36[.,]22\D+$/.test(formatMoney(36217600, 'compact', 'EUR')), formatMoney(36217600, 'compact', 'EUR'));
+  eq(formatMoney(1234.5, 'exact', 'EUR').replace(/\D/g, ''), '123450', 'and leaves the exact form alone;');
 });
 
 // ---- stored settings ----
@@ -650,6 +665,19 @@ test('months: the short name is the locale\'s own abbreviation, so French June a
     eq(new Set(year.map(m => shortMonth(m, locale))).size, 12, `${locale}: twelve different labels;`);
   }
   ok(shortMonth('2026-03').length > 0, 'the reader\'s own locale by default');
+});
+
+test('months: the kept formatters print what a new formatter per call printed, in every month and several locales', () => {
+  const months = [...monthsFrom(2026, 1, 12), '2024-02', '1999-12', '2199-01'];
+  for (const month of months) {
+    eq(longMonth(month), monthName(month), `${month}, the reader's locale, against the first version`);
+    for (const locale of [undefined, 'en-US', 'es', 'fr', 'de', 'ja', 'ar']) {
+      const at = new Date(`${month}-01T00:00:00Z`);
+      eq(longMonth(month, locale), at.toLocaleString(locale, { month: 'long', timeZone: 'UTC' }), `${month} long ${locale}`);
+      eq(shortMonth(month, locale), at.toLocaleString(locale, { month: 'short', timeZone: 'UTC' }), `${month} short ${locale}`);
+    }
+  }
+  eq([longMonth('2026-09', 'en-US'), longMonth('2026-09', 'es'), shortMonth('2026-09', 'en-US')], ['September', 'septiembre', 'Sep']);
 });
 
 test('bars: a longer month abbreviation gets the room it needs', () => {

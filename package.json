@@ -1,17 +1,32 @@
 {
   "name": "spendscape",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Privacy-first personal finance dashboard that runs entirely in the browser.",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node tests/run.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:xbrowser": "node tests/xbrowser.mjs",
+    "test:vault": "node tests/patrol-vault.mjs",
+    "test:a11y": "node tests/a11y.mjs",
+    "typecheck": "node tools/typecheck.mjs",
+    "mutate": "node tools/mutate.mjs",
+    "fuzz": "node tools/fuzz.mjs",
     "bench": "node bench/run.mjs",
     "bench:check": "node bench/check.mjs",
+    "bench:vault": "node bench/vault.mjs",
+    "bench:forecast": "node bench/forecast.mjs",
+    "bench:learn": "node --expose-gc bench/learn.mjs",
     "start": "python3 -m http.server 8000"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@stryker-mutator/instrumenter": "10.2.0",
+    "axe-core": "4.14.1",
+    "typescript": "7.1.2"
+  }
 }

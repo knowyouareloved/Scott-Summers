@@ -12,6 +12,7 @@ export function clampTipX(x, width, viewport) {
 export function installTooltip(tip) {
   // The mark the tooltip is anchored to because the keyboard focused it; null while the
   // pointer owns the tooltip.
+  /** @type {Element | null} */
   let anchor = null;
   const anchored = () => anchor && anchor === document.activeElement && anchor.isConnected;
   const show = target => {
@@ -30,13 +31,19 @@ export function installTooltip(tip) {
 
   // Moving focus with the keyboard can scroll the page under a mouse that is lying still, and
   // Firefox and Safari then report the pointer as entering whatever is under it now. That is
-  // not the user pointing at something: a pointer event that is not on a mark leaves a
-  // keyboard tooltip alone. Pointing at a mark still takes the tooltip over.
+  // not the user pointing at something: an event from where the pointer already was leaves a
+  // keyboard tooltip alone, and so does one that is not on a mark. Moving onto a mark takes
+  // the tooltip over.
+  let pointerX = NaN, pointerY = NaN;
   document.addEventListener('pointerover', e => {
-    const target = e.target.closest?.('[data-tip]');
+    const still = e.clientX === pointerX && e.clientY === pointerY;
+    pointerX = e.clientX; pointerY = e.clientY;
+    if (still && anchored()) return;
+    const target = /** @type {Element} */ (e.target).closest?.('[data-tip]');
     if (target) { anchor = null; show(target); } else if (!anchored()) tip.hidden = true;
   });
   document.addEventListener('pointermove', e => {
+    pointerX = e.clientX; pointerY = e.clientY;
     if (!tip.hidden && !anchored()) place(e.clientX, e.clientY);
   });
   document.addEventListener('pointerleave', () => { if (!anchored()) tip.hidden = true; });
@@ -44,15 +51,16 @@ export function installTooltip(tip) {
   // Only for focus that came from the keyboard: a click focuses the mark too, and the pointer
   // handlers above already placed the tooltip there.
   document.addEventListener('focusin', e => {
-    const target = e.target.closest?.('[data-tip]');
-    if (!target || !e.target.matches(':focus-visible')) return;
-    anchor = e.target;
+    const focused = /** @type {Element} */ (e.target);
+    const target = focused.closest?.('[data-tip]');
+    if (!target || !focused.matches(':focus-visible')) return;
+    anchor = focused;
     show(target);
     placeAt(target);
   });
   document.addEventListener('focusout', e => {
     if (e.target === anchor) anchor = null;
-    if (e.target.closest?.('[data-tip]')) tip.hidden = true;
+    if (/** @type {Element} */ (e.target).closest?.('[data-tip]')) tip.hidden = true;
   });
   // The anchored mark moves when the page scrolls; the tooltip goes with it.
   const followAnchor = () => { if (!tip.hidden && anchored()) placeAt(anchor.closest('[data-tip]')); };

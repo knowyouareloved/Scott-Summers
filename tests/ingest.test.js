@@ -563,7 +563,7 @@ test('header mapping: the header alone ranks the money columns, and each row is 
   eq(money('Date,Description,Amount,Original Amount'), [[2, 3], -1, -1, 'amount']);
   const exact = parseFile('x.csv', 'Date,Description,Original Amount,Amount\n2026-01-05,HOTEL,-842.00,-42.10');
   eq([rowsOf(exact).map(t => t.amount), exact.format.notes],
-    [[-42.1], ['amounts were read from "Amount"; "Original Amount" holds other numbers on 1 rows']]);
+    [[-42.1], ['amounts were read from "Amount"; "Original Amount" holds other numbers on 1 row']]);
   // an "Amount" column of words, or an empty one, next to debit/credit columns that hold the numbers
   const dc = parseFile('dc.csv', 'Date,Description,Amount,Debit,Credit\n2026-01-05,COFFEE,n/a,4.50,\n2026-01-06,PAY,n/a,,1000');
   eq([dc.format.layout, rowsOf(dc).map(t => t.amount), dc.format.notes], ['debit-credit', [-4.5, 1000], []]);

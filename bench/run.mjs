@@ -9,7 +9,9 @@
 //      to the cent, on that input. A parity failure exits 1 and writes nothing.
 //   2. Each implementation runs in its own child process, so heaps do not mix and an
 //      out-of-memory crash is caught and reported as a result.
-//   3. BENCH.md is written by this script only. Nobody types numbers into it.
+//   3. BENCH.md is written by this script only. Nobody types numbers into it. What this
+//      script cannot measure (a browser, an older version of the project) is kept in
+//      bench/measured.md with its date and method, and copied to the end of BENCH.md unchanged.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -95,6 +97,22 @@ export function compare(opts, reps, { heapCapMB, keepFile = false } = {}) {
   }
 }
 
+/**
+ * What an open ledger is asked for after its first import (bench/child.mjs, afterFirstImport):
+ * one child process per size. The child checks every answer against an engine that starts
+ * from nothing before it prints a time; a failed check throws here.
+ */
+export function afterImport(opts, reps) {
+  const input = writeInput(opts);
+  try {
+    const child = runChild('after', input.file, reps);
+    if (!child.ok || child.answers.trim() !== 'checked') throw new Error(`AFTER-IMPORT FAILURE at ${opts.rows} rows: ${child.reason ?? 'the answers were not checked'}`);
+    return { params: input.params, ...child.timing };
+  } finally {
+    fs.rmSync(input.file, { force: true });
+  }
+}
+
 export function machine() {
   const cpus = os.cpus();
   return {
@@ -138,7 +156,30 @@ function sizeSection(r) {
   return out.join('\n');
 }
 
-function report({ results, sweep, counters, capped, full, started }) {
+function afterSection(after) {
+  const line = (label, pick) => [label, ...after.map(a => ms(pick(a)))];
+  const [a] = after;
+  return [
+    '## After the first import', '',
+    'What an open ledger is asked for, engine only (v1 has no counterpart: it starts again from the file every time). ' +
+    `One run of each per size except where a median is named; ${a.corrections - 20} merchants are corrected at once, then 20 more one at a time, with learning on and then off. ` +
+    'Before a time is printed, the engine that took these calls is compared with a new engine given the same files and corrections from nothing: results equal, ledger checksum equal.', '',
+    table(['(ms)', ...after.map(x => `${n0(x.rows)} rows`)], [
+      line('first import, first call in the process (not warm)', x => x.firstMs),
+      line('the same file again, median', x => x.sameFileAgainMs),
+      line(`${a.corrections - 20} corrections at once, learning on (reads every distinct description once)`, x => x.teach50Ms),
+      line('one more correction, learning on, median of 20', x => x.correctionMs),
+      line('one more correction, learning off, median of 20', x => x.correctionLearningOffMs),
+      line(`first import with the ${a.corrections} corrections known beforehand (what unlocking a vault replays)`, x => x.replayMs),
+      line('of every import: the forecast, median', x => x.forecastMs),
+    ]), '',
+    'The same file again is recognised by its content and adds a receipt; nothing is merged or computed again, so its cost is hashing the text. ' +
+    'A correction recomputes what a category can change (the per-category sums, the categories\' baselines for unusual charges, the insight sentences) and keeps the rest. ' +
+    `With learning on, ${after.map(x => `${n0(x.learned.merchants)} merchants (${n0(x.learned.rows)} rows) at ${n0(x.rows)} rows`).join(' and ')} were filed from the corrections.`, '',
+  ];
+}
+
+function report({ results, sweep, counters, capped, after, measured, full, started }) {
   const m = machine();
   const sizes = results.map(r => n0(r.engine.timing?.rows ?? r.input.params.rows)).join(', ');   // rows actually generated
   const out = [
@@ -188,6 +229,8 @@ function report({ results, sweep, counters, capped, full, started }) {
         ['engine', capped.engine.ok ? `finished in ${ms(capped.engine.timing.totalMs)} ms, peak RSS ${n0(capped.engine.timing.maxRssMB)} MB` : `**${capped.engine.reason}**`],
       ]), '');
   }
+  if (after?.length) out.push(...afterSection(after));
+  if (measured) out.push(measured.trim(), '');
   out.push('## Reproduce', '', '```bash', 'npm run bench              # 1k, 10k, 100k', 'npm run bench -- --full    # adds 1M rows and the memory-capped pass', 'npm run bench:check        # the CI gate: parity, counters and a ≥2× ratio at 100k', '```', '');
   return out.join('\n');
 }
@@ -249,8 +292,15 @@ async function main() {
       : `  v1 ${r.v1.reason}; engine ${ms(r.engine.timing.totalMs)} ms`);
   }
 
-  let sweep = null, counters = null, capped = null;
+  let sweep = null, counters = null, capped = null, after = null;
   if (!flag('quick')) {
+    after = [];
+    for (const rows of sizes.filter(size => size >= 100_000)) {
+      log(`… after the first import: ${n0(rows)} rows`);
+      after.push(afterImport({ rows, years, seed, refShare }, repsFor(rows)));
+      const a = after.at(-1);
+      log(`  checked · same file again ${ms(a.sameFileAgainMs)} ms · one correction ${ms(a.correctionMs)} ms (learning off ${ms(a.correctionLearningOffMs)}) · replay with corrections ${ms(a.replayMs)} ms`);
+    }
     const sweepRows = Math.min(100_000, Math.max(...sizes));
     sweep = [];
     for (const share of [0, 0.2, 0.8]) {
@@ -274,7 +324,9 @@ async function main() {
     log(`  v1: ${capped.v1.ok ? 'finished' : capped.v1.reason} · engine: ${capped.engine.ok ? 'finished' : capped.engine.reason}`);
   }
 
-  const text = report({ results, sweep, counters, capped, full, started });
+  const measuredFile = path.join(HERE, 'measured.md');
+  const measured = fs.existsSync(measuredFile) ? fs.readFileSync(measuredFile, 'utf8') : '';
+  const text = report({ results, sweep, counters, capped, after, measured, full, started });
   if (flag('no-write')) { log(''); log(text); return; }
   const target = path.resolve(HERE, '..', value('out', 'BENCH.md'));
   fs.writeFileSync(target, text);

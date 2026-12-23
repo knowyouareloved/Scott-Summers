@@ -8,7 +8,7 @@
 // only the grouping changes. Rows are grouped by merchant or category *code* with a
 // counting sort into typed arrays, and objects are built only for the few entries returned.
 import { CATEGORY_NAMES } from '../categorize.js';
-import { fmtMoney, titleCase, monthName, mean } from '../analyze.js';
+import { fmtMoney, titleCase, mean } from '../analyze.js';
 import { isoDay, civilFromDay, daysInMonth } from './calendar.js';
 import { v1ObjectOrder } from './kernels.js';
 
@@ -48,12 +48,80 @@ const medianSorted = (s, len) => {
 };
 
 /**
+ * Put the value that sorting v[lo .. hi] would leave at index k there, with nothing larger
+ * before it and nothing smaller after it (quickselect, median-of-three pivot). Linear on
+ * average where a sort is n log n, and it is the same number a sort would give: an order
+ * statistic does not depend on how it was found.
+ */
+export function selectInPlace(v, lo, hi, k, rounds = 2 * Math.ceil(Math.log2(hi - lo + 2)) + 8) {
+  // Amounts arranged to defeat the pivot would make this quadratic, and a file can hold
+  // anything. A range that has not shrunk to nothing after `rounds` rounds is sorted instead.
+  while (hi > lo) {
+    if (rounds-- === 0) { v.subarray(lo, hi + 1).sort(); return; }
+    const mid = (lo + hi) >>> 1;
+    // order v[lo] <= v[mid] <= v[hi]; the middle one is the pivot
+    if (v[mid] < v[lo]) { const t = v[mid]; v[mid] = v[lo]; v[lo] = t; }
+    if (v[hi] < v[lo]) { const t = v[hi]; v[hi] = v[lo]; v[lo] = t; }
+    if (v[hi] < v[mid]) { const t = v[hi]; v[hi] = v[mid]; v[mid] = t; }
+    const pivot = v[mid];
+    let i = lo, j = hi;
+    while (i <= j) {
+      while (v[i] < pivot) i++;
+      while (v[j] > pivot) j--;
+      if (i <= j) { const t = v[i]; v[i] = v[j]; v[j] = t; i++; j--; }
+    }
+    // now v[lo..j] <= pivot <= v[i..hi], and everything between j and i equals the pivot
+    if (k <= j) hi = j; else if (k >= i) lo = i; else return;
+  }
+}
+
+/**
+ * The median of v[0 .. len), as medianSorted gives it for the sorted values: the middle one,
+ * or the mean of the two middle ones. Reorders v. The values must not include NaN.
+ */
+export function medianOf(v, len) {
+  const mid = len >> 1;
+  selectInPlace(v, 0, len - 1, mid);
+  if (len % 2) return v[mid];
+  let below = v[0];                                  // the largest of the lower half
+  for (let j = 1; j < mid; j++) if (v[j] > below) below = v[j];
+  return (below + v[mid]) / 2;
+}
+
+/**
  * Recurring charges: same merchant, regular interval, stable amount. Same output as v1's
  * detectRecurring(toRows(batch), opts); each entry also carries `ids`, the row indices of
  * the charges behind it (ascending).
+ *
+ * Which charges recur is decided by merchants, days and amounts; a category only labels the
+ * result. `memo`, if given, is an object the caller keeps for as long as the batch's rows
+ * stand and the options are the same: the search is then done once, and a category change
+ * only reads the labels again.
+ * @param {import('./types.js').Batch} batch
+ * @param {{ minOccurrences?: number, maxAmountCv?: number }} [options]
+ * @param {DetectMemo} [memo]
+ * @returns {import('./types.js').Recurring[]}
  */
-export function kDetectRecurring(batch, { minOccurrences = 3, maxAmountCv = 0.2 } = {}) {
-  const { n, day, cents, merchant, cat, merchants } = batch;
+export function kDetectRecurring(batch, options, memo = {}) {
+  const { cat } = batch;
+  memo.recurring ??= findRecurring(batch, options);
+  // New objects and new `ids` every time: what is handed out never leads back into the memo.
+  return memo.recurring.map(({ last, merchant, ids, ...rest }) => (
+    { merchant, category: CATEGORY_NAMES[cat[last]], ...rest, ids: ids.slice() }
+  ));
+}
+
+/**
+ * What a caller may keep between calls for as long as the batch's rows stand.
+ * @typedef {{ recurring?: ReturnType<typeof findRecurring>, merchantBaselines?: ReturnType<typeof baselines> }} DetectMemo
+ */
+
+/** The recurring charges without their category: kDetectRecurring's entries, each with `last`
+ * @param {import('./types.js').Batch} batch
+ * @param {{ minOccurrences?: number, maxAmountCv?: number }} [options]
+ *  (the row of its latest charge) where the category will be read from. Sorted by annual cost. */
+function findRecurring(batch, { minOccurrences = 3, maxAmountCv = 0.2 } = {}) {
+  const { n, day, cents, merchant, merchants } = batch;
   const g = groupExpenses(merchant, cents, n, merchants.length);
   const scratch = new Int32Array(g.longest);   // one merchant's days, then its gaps
   const results = [];
@@ -104,8 +172,8 @@ export function kDetectRecurring(batch, { minOccurrences = 3, maxAmountCv = 0.2 
     const lastDay = day[last];
     const current = -cents[last] / 100, initial = -cents[first] / 100;
     results.push({
+      last,
       merchant: merchants[m],
-      category: CATEGORY_NAMES[cat[last]],
       cadence: cadence.name,
       amount: current,
       annualCost: Math.round(current * cadence.perYear * 100) / 100,
@@ -139,14 +207,13 @@ function baselines(g, cents, minSamples) {
       amounts[j] = -cents[g.rows[lo + j]] / 100;
       sum += amounts[j];
     }
-    const sorted = amounts.subarray(0, len).sort();
-    const m = medianSorted(sorted, len);
-    const dev = deviations.subarray(0, len);
-    for (let j = 0; j < len; j++) dev[j] = Math.abs(sorted[j] - m);
-    dev.sort();
+    // Two medians per group. They are selected, not sorted for: sorting the amounts of every
+    // merchant and category was most of the time a category correction took.
+    const m = medianOf(amounts, len);
+    for (let j = 0; j < len; j++) deviations[j] = Math.abs(amounts[j] - m);
     med[k] = m;
     // MAD is 0 when most charges are identical (rent); fall back like v1 does.
-    mad[k] = medianSorted(dev, len) || (sum / len) * 0.1 || 1;
+    mad[k] = medianOf(deviations, len) || (sum / len) * 0.1 || 1;
   }
   return { med, mad };
 }
@@ -156,10 +223,17 @@ function baselines(g, cents, minSamples) {
  * history when it has enough of it, otherwise the category's. Same output as v1's
  * detectAnomalies(toRows(batch), opts); each entry also carries the lineage rows() gives:
  * `id` (its row index) and the `file` and `line` the row was loaded from.
+ *
+ * A merchant's own baseline does not read a category. `memo` is as in kDetectRecurring: with
+ * it the merchants' baselines are worked out once and only the categories' again.
+ * @param {import('./types.js').Batch} batch
+ * @param {{ threshold?: number, minSamples?: number, minAmount?: number, minMultiple?: number }} [options]
+ * @param {DetectMemo} [memo]
+ * @returns {import('./types.js').Anomaly[]}
  */
-export function kDetectAnomalies(batch, { threshold = 3.5, minSamples = 5, minAmount = 20, minMultiple = 2.5 } = {}) {
+export function kDetectAnomalies(batch, { threshold = 3.5, minSamples = 5, minAmount = 20, minMultiple = 2.5 } = {}, memo = {}) {
   const { n, day, cents, desc, dict, merchant, cat, merchants, src, line, fileNames } = batch;
-  const byMerchant = baselines(groupExpenses(merchant, cents, n, merchants.length), cents, minSamples);
+  const byMerchant = memo.merchantBaselines ??= baselines(groupExpenses(merchant, cents, n, merchants.length), cents, minSamples);
   const byCat = baselines(groupExpenses(cat, cents, n, 256), cents, minSamples);
 
   const out = [];
@@ -213,6 +287,12 @@ function insightTotals({ n, day, cents }) {
   return { income, expenses: -spent, weekend };
 }
 
+/** '2026-03' → "March" in the reader's language, as v1's monthName() says it, but always the month
+ *  of this calendar: a Persian locale brings its own, and would call March's spending Esfand's.
+ *  @param {string} ym  @param {string} [locale] */
+export const gregorianMonth = (ym, locale) => new Date(`${ym}-01T00:00:00Z`)
+  .toLocaleString(locale, { month: 'long', timeZone: 'UTC', calendar: 'gregory' });
+
 /**
  * Plain-language observations for the insights panel. Same strings and tones as v1's
  * buildInsights(toRows(batch), { recurring, anomalies, monthly }) for the same inputs.
@@ -220,8 +300,13 @@ function insightTotals({ n, day, cents }) {
  * the cent rather than bit-equal to v1's float sums (see insightTotals).
  * Money is formatted in options.currency; without it, in the currency last given to
  * setCurrency() of src/analyze.js, which is one setting for the whole realm.
+ * @param {import('./types.js').Batch} batch
+ * @param {{ summary?: import('./types.js').Summary, recurring: import('./types.js').Recurring[], anomalies: import('./types.js').Anomaly[], monthly: import('./types.js').Monthly }} given
+ * @param {{ currency?: string }} [options]
+ * @returns {import('./types.js').Insight[]}
  */
 export function kBuildInsights(batch, { recurring, anomalies, monthly }, { currency } = {}) {
+  /** @type {import('./types.js').Insight[]} */
   const insights = [];
   const money = currency ? amount => fmtMoney(amount, { currency }) : fmtMoney;
   const { income, expenses, weekend } = insightTotals(batch);
@@ -252,6 +337,7 @@ export function kBuildInsights(batch, { recurring, anomalies, monthly }, { curre
   const { months, series } = monthly;
   if (months.length >= 3) {
     const lastIdx = months.length - 1;
+    /** @type {{ category: string, delta: number, prior: number } | null} */
     let biggest = null;
     for (const [category, values] of Object.entries(series)) {
       // Only compare categories you spend on most months, not one-off payments.
@@ -267,7 +353,7 @@ export function kBuildInsights(batch, { recurring, anomalies, monthly }, { curre
       const percent = Math.abs((biggest.delta / biggest.prior) * 100).toFixed(0);
       insights.push({
         tone: up ? 'bad' : 'good',
-        text: `${biggest.category} ${up ? 'rose' : 'fell'} ${percent}% in ${monthName(months[lastIdx])} `
+        text: `${biggest.category} ${up ? 'rose' : 'fell'} ${percent}% in ${gregorianMonth(months[lastIdx])} `
           + 'versus your average.',
       });
     }
@@ -295,6 +381,9 @@ export function kBuildInsights(batch, { recurring, anomalies, monthly }, { curre
  * "Housing fell 100%" because rent has not been charged yet. The last month counts as
  * complete when the ledger's last row falls in that month's final three days.
  * (v1 has no such guard; kBuildInsights still equals v1 for whatever `monthly` it is given.)
+ * @param {import('./types.js').Batch} batch
+ * @param {import('./types.js').Monthly} monthly
+ * @returns {import('./types.js').Monthly}
  */
 export function completeMonths(batch, monthly) {
   const { months, series } = monthly;

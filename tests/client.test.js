@@ -3,6 +3,7 @@
 // "fall back to the same engine in-process and replay what the worker had acknowledged".
 import { test, eq, ok } from './harness.js';
 import { createClient } from '../src/client.js';
+import { prestartWorker, takeWorker, missedEvents } from '../src/engine-worker.js';
 
 // A tiny engine with the real one's handle() envelope: it just remembers what it was told.
 function fakeEngine(log = []) {
@@ -148,4 +149,70 @@ test('a worker that cannot be constructed, or never starts, falls back', () => w
   const state = await client.ingest([{ name: 'a.csv', text: 'A' }]);  // answered after the watchdog fires
   eq(client.mode, 'in-process');
   eq(state.files, ['a.csv:A']);
+}));
+
+test('close() stops the worker, rejects what was waiting and refuses later calls', () => withWorkerGlobal(async () => {
+  const worker = fakeWorker();
+  let engines = 0;
+  const client = createClient({ createWorker: () => worker, loadEngine: async () => { engines++; return fakeEngine(); } });
+  await client.ingest([{ name: 'a.csv', text: 'A' }]);
+  worker.hold = true;
+  const waiting = client.rows().then(() => 'answered', error => error.message);
+  client.close();
+  eq(worker.terminated, true);
+  eq(await waiting, 'The engine client was closed.');
+  eq(await client.ingest([{ name: 'b.csv', text: 'B' }]).then(() => 'answered', error => error.message), 'The engine client was closed.');
+  worker.crash();   // a late error from the dead worker starts no in-process engine
+  await new Promise(resolve => setTimeout(resolve, 5));
+  eq(engines, 0);
+}));
+
+// ---- the worker started ahead of the client (src/engine-worker.js) ----
+const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+
+test('a worker started early is the first client\'s worker, and its "ready" from before the client existed still counts', () => withWorkerGlobal(async () => {
+  const worker = fakeWorker();
+  let started = 0;
+  prestartWorker(() => { started++; return worker; });
+  prestartWorker(() => { started++; return fakeWorker(); });     // one is waiting already: nothing happens
+  await tick();                                                  // it says "ready" to nobody
+  const client = createClient({ loadEngine: async () => { throw new Error('must not load in-process'); }, readyTimeout: 20 });
+  eq([started, client.mode], [1, 'worker']);
+  await new Promise(resolve => setTimeout(resolve, 60));          // well past the watchdog
+  eq([client.mode, client.fallbackReason, worker.terminated], ['worker', null, false], 'the early "ready" stopped the watchdog');
+  eq((await client.ingest([{ name: 'a.csv', text: 'A' }])).files, ['a.csv:A']);
+  eq(worker.posted.map(m => m.op), ['ingest']);
+  eq(missedEvents(worker), [], 'handed over once');
+  client.close();
+
+  // It is given out once: the next one asked for is another worker.
+  const second = fakeWorker({ ready: false });
+  prestartWorker(() => second);
+  ok(takeWorker() === second);
+  eq(missedEvents(second), []);
+}));
+
+test('a worker that failed before its client took it makes the client fall back at once, not after the watchdog', () => withWorkerGlobal(async () => {
+  const worker = fakeWorker({ ready: false });
+  prestartWorker(() => worker);
+  worker.crash('failed to load');                               // what a failed module load fires at the Worker object
+  const started = Date.now();
+  const client = createClient({ loadEngine: async () => fakeEngine(), readyTimeout: 5000 });
+  eq((await client.ingest([{ name: 'a.csv', text: 'A' }])).files, ['a.csv:A']);
+  eq([client.mode, worker.terminated], ['in-process', true]);
+  ok(/failed to load/.test(client.fallbackReason), client.fallbackReason);
+  ok(Date.now() - started < 2000, 'it did not wait for the watchdog');
+  client.close();
+}));
+
+test('starting early does nothing where a worker cannot be made; the client then says why itself', () => withWorkerGlobal(async () => {
+  prestartWorker(() => { throw new Error('SecurityError'); });
+  const client = createClient({ createWorker: () => { throw new Error('SecurityError'); }, loadEngine: async () => fakeEngine() });
+  eq(client.mode, 'in-process');
+  ok(/SecurityError/.test(client.fallbackReason));
+  // nothing was left waiting by the failed start
+  const next = fakeWorker({ ready: false });
+  prestartWorker(() => next);
+  ok(takeWorker() === next);
+  client.close();
 }));

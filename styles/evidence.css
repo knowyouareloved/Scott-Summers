@@ -1,13 +1,13 @@
-/* Spendscape v2 surfaces: run strip (.run-*), trace sheet (.trace-*), the Range (.range-*).
-   Link after styles.css. Only new classes and three new tokens; nothing existing is restyled. */
+/* Where the numbers come from: the run strip and its receipt (.run-*), the trace sheet (.trace-*)
+   and the ridge chart of every month (.range-*). Link after styles.css: the feature files after
+   this one use its tokens. */
 
 :root {
   --warn: #9a6700;   /* amber for "set aside, look at this": 4.9:1 on white */
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);   /* focus ring, used as a box-shadow */
   --good-ink: color-mix(in srgb, var(--good) 72%, var(--text));   /* --good is too light for small text */
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root { --warn: #e0b252; }
 }
 
@@ -20,7 +20,6 @@
   cursor: pointer; list-style: none; border-radius: 10px;
 }
 .run-summary::-webkit-details-marker { display: none; }
-.run-summary:focus-visible { outline: none; box-shadow: var(--focus); }
 .run-stages { display: flex; align-items: stretch; min-width: 0; }
 .run-stage { display: grid; gap: 1px; align-content: start; position: relative; white-space: nowrap; }
 /* hairline connector between stages */
@@ -33,18 +32,21 @@
 .run-note { font-size: 12px; color: var(--muted); }
 .run-note .run-warn { color: var(--warn); font-weight: 600; }
 .run-compact { display: none; font-size: 13px; color: var(--muted); }
+/* a count and its word stay on one line */
+.run-compact > span { white-space: nowrap; }
 .run-compact b { color: var(--text); font-size: 15px; }
 .run-compact .run-warn { color: var(--warn); font-weight: 600; }
 .run-tail { margin-left: auto; display: grid; gap: 1px; text-align: right; white-space: nowrap; }
 .run-ms { font-size: 15px; font-weight: 600; line-height: 1.35; }
 .run-where { font-size: 12px; color: var(--muted); }
-.run-chevron {
+/* the arrow of every <summary> on the page */
+.chevron {
   flex: none; width: 8px; height: 8px; margin: 0 4px 4px 0;
   border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
   transform: rotate(45deg); transition: transform .15s;
 }
-.run-summary:hover .run-chevron { border-color: var(--accent); }
-.run-details[open] .run-chevron { transform: rotate(-135deg); margin-bottom: -4px; }
+details[open] > summary .chevron { transform: rotate(-135deg); margin-bottom: -4px; }
+.run-summary:hover .chevron { border-color: var(--accent); }
 .run-alarm { font-size: 12px; font-weight: 600; color: var(--bad); }
 
 .run-receipt {
@@ -71,6 +73,7 @@
 .run-files .run-warn { font-weight: 600; }
 /* a very long file name is cut after two lines; its title attribute has all of it */
 .run-file-name { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+@media (min-width: 601px) { .run-files .run-file { min-width: 10em; } }
 .run-files tr.run-under { display: none; }   /* the detected format and format notes as a row of their own: narrow screens only */
 .run-files tbody tr.has-under:nth-last-child(2) > * { border-bottom: 0; }
 .run-files .run-fmt { color: var(--muted); font-size: 12.5px; padding-left: 20px; }
@@ -87,7 +90,6 @@
 /* the amber alone is 4.2:1 on its own tint in the light theme; mixed with the text colour it is 5.6:1 */
 .run-reason { font-size: 12px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; color: color-mix(in srgb, var(--warn) 78%, var(--text)); background: color-mix(in srgb, var(--warn) 12%, transparent); }
 .run-qscroll { max-height: 232px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
-.run-qscroll:focus-visible { outline: none; box-shadow: var(--focus); }
 .run-qtable { width: 100%; border-collapse: collapse; font-size: 13px; }
 .run-qtable th { position: sticky; top: 0; background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; text-align: left; padding: 6px 10px; white-space: nowrap; }
 .run-qtable td { padding: 6px 10px; border-top: 1px solid var(--border); vertical-align: baseline; }
@@ -95,8 +97,6 @@
 .run-q-raw { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
 .run-q-why { min-width: 12em; }
 .run-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
-.run-btn { padding: 6px 12px; font-size: 13px; }
-.run-btn:focus-visible { outline: none; box-shadow: var(--focus); }
 
 .run-ledger { padding-top: 14px; border-top: 1px solid var(--border); }
 .run-facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0; }
@@ -124,7 +124,7 @@
   .run-tail { margin-left: 0; display: block; text-align: left; font-size: 12px; color: var(--muted); }
   .run-ms { font-size: 12px; font-weight: 600; color: var(--text); }
   .run-ms::after { content: " · "; font-weight: 400; color: var(--muted); }
-  .run-chevron { margin-left: auto; margin-right: 4px; }
+  .run-summary .chevron { margin-left: auto; margin-right: 4px; }
   .run-receipt { padding: 14px 12px; }
   .run-verdict { margin-left: 0; flex-basis: 100%; }
 }
@@ -160,19 +160,14 @@
   border: 0; border-left: 1px solid var(--border); background: var(--surface); color: var(--text);
   box-shadow: -8px 0 32px rgba(20, 24, 40, .12); overflow: auto; overscroll-behavior: contain; font-size: 14px;
 }
-.trace-sheet::backdrop { background: rgba(15, 17, 22, .34); }
+dialog::backdrop { background: rgba(15, 17, 22, .34); }
 .trace-sheet[open] { animation: trace-in-right .18s ease-out; }
 @keyframes trace-in-right { from { transform: translateX(28px); opacity: 0; } }
 @keyframes trace-in-up { from { transform: translateY(28px); opacity: 0; } }
 .trace-panel { box-sizing: border-box; min-height: 100%; padding: 18px 22px 28px; }
 .trace-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .trace-eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.trace-close {
-  all: unset; box-sizing: border-box; cursor: pointer; width: 32px; height: 32px; margin-right: -8px;
-  display: grid; place-items: center; border-radius: 8px; color: var(--muted); font-size: 14px;
-}
-.trace-close:hover { background: var(--surface-2); color: var(--text); }
-.trace-close:focus-visible, .trace-more:focus-visible, .trace-retry:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.trace-head .close { margin-right: -8px; }
 .trace-title { margin: 0; font-size: 15px; font-weight: 500; color: var(--muted); overflow-wrap: anywhere; }
 .trace-value { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; overflow-wrap: anywhere; }
 .trace-h { margin: 20px 0 6px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -180,6 +175,7 @@
   margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--surface-2);
   font: 12.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
 }
+.trace-line { display: block; padding-left: 2ch; text-indent: -2ch; }
 .trace-scan { margin: 10px 0 0; font-weight: 600; }
 .trace-scan:empty, .trace-check:empty { display: none; }
 .trace-check { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
@@ -189,7 +185,6 @@
 .trace-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 14px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 /* a very long description is cut after three lines; its title attribute has all of it */
 .trace-desc { overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
-.trace-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .trace-amount { text-align: right; white-space: nowrap; font-weight: 600; }
 .trace-amount.is-in { color: var(--good-ink); }
 /* Date and category, then file:line, each on a line of its own across the row: a long file name
@@ -199,7 +194,6 @@
 .trace-status { margin: 10px 0 0; color: var(--muted); }
 .trace-status.is-error { color: var(--bad); }
 .trace-foot { display: flex; gap: 8px; margin-top: 14px; }
-.trace-more, .trace-retry { padding: 7px 12px; font-size: 13px; }
 .trace-more[disabled] { opacity: .6; cursor: progress; }
 
 @media (max-width: 860px) {
@@ -213,7 +207,7 @@
   .trace-value { font-size: 24px; }
 }
 
-/* ---------- The Range ---------- */
+/* ---------- The ridge chart: every month, day by day ---------- */
 
 .range { margin: 0; }
 .range-stage { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); column-gap: 8px; }
@@ -235,7 +229,6 @@
 .range-label:hover, .range-label.is-active, .range-label:focus-visible {
   opacity: 1; position: relative; z-index: 1; color: var(--text); background: var(--surface);
 }
-.range-label:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 .range-plot { grid-column: 2; grid-row: 1; position: relative; min-width: 0; }
 .range-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .range-ridge { cursor: pointer; }
@@ -255,16 +248,10 @@
 .range-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 6px; font-size: 12px; color: var(--muted); }
 .range-readout, .range-caption, .range-empty { margin: 0; }
 .range-readout.is-facts { color: var(--text); }
-.range-caption { margin-left: auto; white-space: nowrap; }
+.range-caption { white-space: nowrap; }
 .range-empty { padding: 24px 0; color: var(--muted); }
 
-/* touch: thumb-sized targets where the layout allows it */
-@media (hover: none) and (pointer: coarse) {
-  .trace-close { width: 40px; height: 40px; }
-  .run-btn, .trace-more, .trace-retry { min-height: 40px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .run-chevron, .range-fill, .range-line { transition: none; }
+  .chevron, .range-fill, .range-line { transition: none; }
   .trace-sheet[open] { animation: none; }
 }

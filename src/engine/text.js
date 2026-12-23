@@ -19,6 +19,16 @@ export const pad2 = value => String(value).padStart(2, '0');
 /** ['a', 'b'] → ['"a"', '"b"'], for naming headers in a message. */
 export const quoted = names => names.map(name => `"${name}"`);
 
+/**
+ * The starting value of a field that is filled in before anything reads it (and null until
+ * then), typed as what it will hold. The type checker cannot follow "header() runs before
+ * record()", so each use says in a comment what guarantees the order. This is the one place
+ * the engine tells the checker something it cannot verify.
+ * @template T
+ * @returns {T}
+ */
+export const later = () => /** @type {any} */ (null);
+
 /** A copy of a string that shares no memory with it. A slice of a long string keeps the
  *  whole string alive in V8, so anything cut from a file's text and kept is copied first. */
 export const detach = text => text.split('').join('');

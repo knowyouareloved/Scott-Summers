@@ -17,7 +17,7 @@
 // some exports mean minus five by it and some plus five.
 import {
   QUOTE, DOT, COMMA, MINUS, PLUS, SPACE, APOSTROPHE, OPEN_PAREN, CLOSE_PAREN, DIGIT_0,
-  OK, MISSING, BAD, isDigit, isSpace,
+  OK, MISSING, BAD, NBSP, isDigit, isSpace,
 } from './text.js';
 
 // Amount shape bits (Uint16 per cell): which separator came last, whether the cell is valid
@@ -46,6 +46,9 @@ const isMinus = c => c === MINUS
 // code, or, touching a symbol, a country prefix. Anything else is refused: "4.50 OUT" or
 // "4.50 DEB" may well be a sign, and a sign must not be dropped as decoration.
 const WORD_BY_NUMBER = /^(\p{L}*)(\p{Sc}?)(\p{L}*)$/u;
+// Longer than any such word. The pattern above tries every split of a run of letters, which on
+// a cell of a hundred thousand of them would take a quarter of a minute.
+const LONGEST_WORD = 16;
 const CURRENCY_CODES = new Set(('AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND'
   + ' BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNH CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB'
   + ' EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HRK HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY'
@@ -67,6 +70,9 @@ const SIGNS_AND_SPACES = /[\s\u00a0\u202f+\-\u2010-\u2015\u2212\ufe63\uff0d]+/;
  */
 export function readAmountCell(cell, shape) {
   shape.digits = 0; shape.meta = 0;
+  // white space beyond the kinds isSpace() knows (a figure space, an ideographic one) only at the ends
+  const outer = cell.charCodeAt(0) >= NBSP || cell.charCodeAt(cell.length - 1) >= NBSP;
+  if (outer) cell = cell.trim();
   let i = 0, end = cell.length;
   while (i < end && (cell.charCodeAt(i) <= SPACE || isSpace(cell.charCodeAt(i)))) i++;
   while (end > i && (cell.charCodeAt(end - 1) <= SPACE || isSpace(cell.charCodeAt(end - 1)))) end--;
@@ -185,6 +191,7 @@ export function readAmountCell(cell, shape) {
 /** What one word beside a number says: IS_CURRENCY, SAYS_DR, SAYS_CR, two of them ("\u00a3DR"),
  *  or 0 for a word that is neither. */
 function wordByNumber(word) {
+  if (word.length > LONGEST_WORD) return 0;
   const parts = WORD_BY_NUMBER.exec(word);
   if (!parts) return 0;
   const symbol = parts[2];

@@ -2,150 +2,176 @@
 
 **A small data engine in a browser tab, with a personal-finance dashboard on top.**
 
-Import overlapping bank exports in any order, as often as you like, and you get the same
-ledger: the same rows, in the same order, with the same checksum. Imports are idempotent and
-commutative, every row is accounted for, every sum can show the rows it came from, and
-nothing leaves the tab.
+Drop in the CSV files your bank gives you, overlapping, in any order, as often as you like. You
+get one ledger: every row is accounted for, every sum can show the rows it came from, and
+nothing leaves the tab. No backend, no build step, no runtime dependencies.
 
-```
-460 rows read  =  379 loaded  +  68 duplicates  +  13 quarantined
-```
+**Live demo, with sample files: https://hiroyukisen.com/spendscape/?demo**
 
-That line is the demo: three overlapping, deliberately messy exports of one account (three
-formats, 13 broken rows, three genuine same-day duplicates). It comes out the same in all six
-import orders.
+![The dashboard with the demo files: the import summary, four totals, a chart of every month by day, spending by month and by category](docs/dashboard.png)
 
-**Live demo:** https://hiroyukisen.com/spendscape/?demo
+## Two minutes with the demo
 
-**Privacy.** No backend: files are read in the tab and never leave it. CI loads the demo in
-headless Chrome and fails on any request to another origin, from the page or the worker, and
-on anything stored beyond your category corrections and display currency.
-([How that is enforced](docs/DESIGN.md#known-limits).)
+1. **Open the line at the top** (*Parse, Dedupe, Categorise, Aggregate*). The demo is three
+   overlapping exports of one account, in three formats, with broken rows left in:
+   `460 rows read = 379 loaded + 68 duplicates + 13 quarantined`. Each quarantined row is
+   there with its file, its line and the reason.
+2. **Click *Spending*, or any bar or slice.** A sheet shows how the number was computed and the
+   rows behind it, and adds them up again.
+3. **Look at the forecast.** Every month is a range, and under it stands what the same method
+   would have said about the past months, misses included.
+4. **Correct a category** in the table at the bottom. Every row of that merchant and every chart
+   follow, and the same list takes the correction back. (Learning needs merchants with similar
+   names, which the demo does not have: [three lines that show it](#learning-from-corrections).)
+5. **Then try your own file** (*New file*, or drop it on the page).
 
-## What it does
+## Privacy
 
-- **Imports several files into one ledger.** Overlapping exports are de-duplicated as a
-  multiset, so two identical coffees on one day survive and a re-import adds nothing.
-- **Sets broken rows aside with one of nine reasons** (impossible date, unreadable amount,
-  wrong column count, unterminated quote, a row marked declined or reverted, and four more)
-  instead of dropping them, and shows them: data quality is on the page, not in a log.
-- **Reads files consistently.** A file whose dates never pass the 12th cannot say whether it
-  is day-first or month-first, so it borrows the answer from the other files of the ledger.
-  The receipt says when a reading was assumed, and a notice names any earlier file that a
-  later import caused to be read again.
-- **Traces every sum.** Click a KPI, a bar, a donut slice or a recurring charge and a sheet
-  shows how it was computed and the rows behind it, each with its `file:line` (row-level
-  lineage). Amounts are printed to the cent, so the figures on screen add up.
-- **Categorises, finds subscriptions, flags unusual charges and writes plain-language
-  insights** (rules below).
-- **Answers "every month by every day" without reading a row**: the ridge chart is drawn
-  from one small rollup per month.
+Files are read in the tab and are never uploaded. When the tab closes, only your settings are
+left (category corrections, currency, and whether learning is off). If you choose *Keep on this
+device*, the files and settings are stored in the browser, encrypted with your passphrase, and
+nothing readable is stored at all. CI checks this in headless Chrome: it fails on any request to
+another origin, from the page or its worker, and it searches everything the site has stored for
+the content of the demo files.
+What that does not cover is written down too: [known limits](docs/DESIGN.md#known-limits), and
+[what the encryption protects against and what it does not](docs/DESIGN.md#9-keeping-the-ledger-between-visits-the-vault-and-the-snapshot-file).
 
 ## How the engine works
 
 ```
 files ─► ingest.js ─► ledger.js ─► batch.js ─► kernels.js + detect.js ─► page
-         parse into    multiset     categorise   aggregates, recurring,     run strip,
-         columns,      de-dup,      once per     anomalies, monthly         trace sheet,
-         quarantine    canonical    distinct     footers                    the range
-         bad rows      order        description
+         parse into    multiset     categorise   + forecast.js              run strip,
+         columns,      de-dup,      once per     aggregates, recurring,     trace sheet,
+         quarantine    canonical    distinct     anomalies, monthly         the ridges,
+         bad rows      order        description  footers, forecast          the forecast
                  └──────────── src/engine/engine.js, inside one Web Worker ─────────┘
 ```
 
-- **Columnar, dictionary-encoded ledger.** Dates are `Int32` day numbers, amounts are integer
-  cents in a `Float64Array`, and each description is stored once with a code per row.
-  Categorisation runs once per distinct description, not once per row, and a category
-  correction rewrites dictionary entries.
-- **Imports commute.** Row order is defined by content only and de-dup keeps
-  `max(k₁, k₂)` copies of a row seen k₁ and k₂ times, so `import(A, A) = import(A)`,
-  `import(A, B) = import(B, A)`, and overlapping slices rebuild the whole. A content
-  checksum makes that checkable.
-- **The first version is the reference.** The original row-by-row code is still in `src/`
+- **Columns and a dictionary.** Dates are `Int32` day numbers, amounts are integer cents in a
+  `Float64Array`, and each distinct description is stored once with a code per row. Categories
+  are worked out per distinct description, not per row.
+- **Imports commute.** Row order depends on content only, and a row seen k₁ and k₂ times in two
+  files is kept `max(k₁, k₂)` times. So importing a file twice adds nothing, two identical
+  coffees on one day survive, and every import order gives the same ledger and the same checksum.
+- **Bad rows are set aside, not dropped**, with one of nine reasons. A file whose dates never
+  pass the 12th cannot say whether it is day-first, so it borrows the answer from the other
+  files, and the receipt says when a reading was assumed.
+- **The first version is the reference.** Its row-by-row code is still in `src/`
   ([`csv.js`](src/csv.js), [`categorize.js`](src/categorize.js), [`analyze.js`](src/analyze.js)),
-  unchanged. The engine reuses its category rules and formatting helpers; its parser and its
-  analysis functions are run only by the tests and the benchmark, which require the engine to
-  equal them to the cent on the same rows. Where the engine deliberately disagrees (the old
-  parser loads `31/02/2026` and reads `12,500` as 12.50), a test named `divergence: …` shows
-  both answers.
-- **One worker, same engine as fallback.** If the worker cannot start, the page runs the
-  identical engine in-process (`?engine=sync` forces it).
+  unchanged. Tests and the benchmark require the engine to equal it to the cent on the same rows;
+  where the engine disagrees on purpose, a test named `divergence: …` shows both answers.
 
-The analysis itself is deliberately simple and robust:
+The analysis is deliberately simple. A charge is **recurring** when a merchant's payments come at a
+steady interval and a steady amount. It is **unusual** by the modified z-score (median and MAD, so
+one laptop cannot hide itself by moving the average). The **forecast** adds the bills that fall
+due to the median of everything else; its ranges come from how far it missed in the past, and
+should hold 8 times in 10. It knows no trend and no season.
 
-- **Merchants.** `"CARD PAYMENT NETFLIX.COM 4829*** 12/03"` and `"NETFLIX.COM 5521"` become
-  one merchant key by stripping card boilerplate, masked numbers, dates and domains. Keyword
-  rules assign a category; a correction is remembered per merchant.
-- **Recurring charges.** For a merchant with 3+ charges: the median gap must match a cadence
-  (weekly 7±2 days, monthly 30.4±5, quarterly 91±10, yearly 365±15), the amount must be stable
-  (coefficient of variation ≤ 20%) and at least 60% of gaps on schedule. It notices price
-  changes and charges that have stopped.
-- **Unusual charges.** The modified z-score, `0.6745 × (x − median) / MAD`, above 3.5. Median
-  and MAD are robust: a €1,299 laptop cannot inflate the baseline enough to hide itself. The
-  baseline is the merchant's own history when it has 5+ charges, otherwise the category's.
-- **Charts.** Hand-written SVG, no chart library; the calendar heatmap uses quantile colour
-  buckets so one huge day does not wash out the year.
+Why it is built this way, and what was rejected: [docs/DESIGN.md](docs/DESIGN.md).
 
-Why it is built this way, and what I decided not to build: [docs/DESIGN.md](docs/DESIGN.md).
+## Learning from corrections
+
+A merchant is compared with the ones you have corrected, by the words in its name, rare words
+counting more. If one is close enough it takes that category; otherwise nothing happens. One
+switch turns it off, and only your corrections are stored, never what was learned. To see it,
+save this as a `.csv`, import it, and file the first shop under Groceries: the second follows,
+marked *learned*, and the mark opens the reason.
+
+```csv
+Date,Description,Amount
+2026-03-09,CONSUM 4521 VALENCIA,-21.50
+2026-03-07,CONSUM 7702 LEON,-12.00
+2026-03-05,TALLER RUIZ,-90.00
+```
+
+On invented statements with vocabulary the threshold was not tuned on, scored on merchants
+nobody corrected (`npm run bench:learn`, 60 people, 95% intervals):
+
+| corrections | word list alone | with learning | changes that are right |
+|---:|---:|---:|---:|
+| 10 | 38.5% | 39.5% (+0.8 to +1.3 points) | 99.8% |
+| 50 | 42.4% | 45.9% (+3.2 to +3.9) | 97.0% |
+| 100 | 47.3% | 52.9% (+5.2 to +5.9) | 96.6% |
+
+It is a modest gain, and nearly all of it is other branches of a shop already corrected. The
+statements are invented, and how much it helps on real ones has not been measured
+([method, rivals and limits](docs/DESIGN.md#10-learning-categories-from-corrections)).
+
+## Keeping a ledger
+
+Off by default. *Keep on this device* stores the ledger in the browser under a passphrase;
+*Snapshot file* writes the same thing to one encrypted file that opens on any device.
+
+- **The files are saved, not the numbers.** Unlocking replays them through the engine and compares
+  row count, checksum and totals with what was saved. The page says that they are identical, or
+  shows both as an error. There is no stored ledger format to migrate.
+- **WebCrypto only**: AES-256-GCM under a random key, which the passphrase wraps
+  (PBKDF2-HMAC-SHA-256, 600,000 rounds). The format is documented byte by byte.
+- **There is no recovery** for a forgotten passphrase, and the page says so first.
+- **It protects stored bytes**, as on a lost laptop. It does not protect against malware, a weak
+  passphrase or someone at the unlocked tab, and after an erase the browser may leave the
+  encrypted bytes on the disk for a while.
 
 ## Evidence
 
 | | |
 |---|---|
-| Unit and property tests | 298 tests in 11 suites, zero dependencies, `npm test` |
-| Browser test | 64 checks in headless Chrome over the DevTools protocol, no install, `npm run test:browser` |
-| Firefox and WebKit | 31 checks per engine and the 298 unit tests inside each, with Playwright when it is installed (optional, not in CI), `npm run test:xbrowser` |
-| Benchmark gate in CI | the first version and the engine on the same 100,000 generated rows: answers equal to the cent, row and reason counts equal to the generator's, engine at least 2× faster |
-| Review log | fuzzing, a browser QA pass and hand-run mutation testing; what broke and what was done about it is in [docs/REVIEW.md](docs/REVIEW.md) |
+| Unit and property tests | 534 tests in 19 suites, `npm test`, nothing to install |
+| The real page in Chrome | 199 checks, `npm run test:browser` |
+| Firefox and WebKit | 46 checks in each, and the unit tests inside both, `npm run test:xbrowser` |
+| Attacks on the kept ledger | 81 checks over three engines: tabs closed in the middle of a save, two tabs at once, a full disk, the browser's profile searched for the passphrase, `npm run test:vault` |
+| Accessibility | axe-core on ten states of the page, two sizes, light and dark: 0 violations, and contrast measured from pixels where axe cannot decide, `npm run test:a11y` |
+| Against the first version | 100,000 generated rows: equal to the cent, the same rows and reasons counted, and at least 2× faster, `npm run bench:check` |
+| Fuzz | 2,000 generated cases on every pull request (import orders, encodings, the encrypted round trip): no rule broken, `npm run fuzz` |
+| Do the tests notice a bug? | Of small bugs planted at random, 120 of 133 were caught (90.2%, 95% interval 84.0 to 94.2), and after the reviews 64 of 75 (85.3%, 75.6 to 91.6). Version 2 had 84.2% (80.8 to 87.2): the intervals overlap, so this is no proof of progress. `npm run mutate`, [how it was drawn](docs/DESIGN.md#14-how-correctness-is-checked) |
+| Forecast and learning | 1,800 simulated households and 60 invented people, neither of them real statements, `npm run bench:forecast`, `npm run bench:learn` |
+| Types | JSDoc checked by `tsc`, 0 errors in the code of versions 2 and 3, `npm run typecheck` |
+| What reviews found | [docs/REVIEW.md](docs/REVIEW.md) |
 
 Stress test from [BENCH.md](BENCH.md) (generated by `npm run bench -- --full`; 2 cores, Node 22):
 
 | 1,000,000 rows | first version (row objects) | engine (columns) |
 |---|---:|---:|
-| total, median of 3 runs | 10,558 ms | 2,327 ms |
-| memory retained after the run | 299.4 MB | 69.5 MB |
-| heap capped at 768 MB | ran out of memory | finished in 2,297 ms |
+| total, median of 3 runs | 11,881 ms | 2,689 ms |
+| memory retained after the run | 299.4 MB | 70.3 MB |
+| heap capped at 768 MB | ran out of memory | finished in 2,328 ms |
 
 At the size of one person's bank history both versions are instant (BENCH.md has a 1,000-row
 table). A million rows is a stress test of the design, not a use case.
 
-## Tech
-
-- Vanilla JavaScript (ES modules), HTML and CSS. **Zero dependencies, zero build step.**
-- Engine code is DOM-free, so the same modules run in the worker, in the page and under Node.
-- Automatic light/dark theme, responsive down to a 360 px phone, keyboard access to every
-  chart value.
-- Deployed on GitHub Pages straight from `main`.
-
-**Browsers.** Tested in three engines with Playwright 1.63.0 on Linux: Chromium 158.0.8127.107,
-Firefox 155.0 and WebKit 26.6. The repeatable run (`tests/xbrowser.mjs`) is at 1280×800 in the
-light theme; phone width and the dark theme were checked by hand in all three. WebKit under Playwright
-on Linux is Safari's engine, not Safari itself: Safari on macOS and iOS has not been run. CI
-runs Chrome only; the Firefox and WebKit run is a manual step (below).
+Once a ledger is open, the same file chosen again costs 8 ms at 100,000 rows and one category
+correction 9 ms, where version 2 took 116 and 23 (medians of runs taken in turn; BENCH.md has
+the tables, and what version 3 does more slowly than version 2).
 
 ## Run it locally
 
 ```bash
 git clone https://github.com/knowyouareloved/spendscape.git
 cd spendscape
-python3 -m http.server 8000   # any static server works
-# open http://localhost:8000/?demo    (app, with the demo files)
-# open http://localhost:8000/tests/   (test suites in the browser)
+python3 -m http.server 8000   # any static server; then open http://localhost:8000/?demo
 
-npm test                 # Node 22+, no install needed
-npm run test:browser     # needs Chrome or Chromium on the machine
-
-# optional: the same page in Firefox and WebKit. Playwright is not a dependency of the project.
-npm install --no-save playwright && npx playwright install firefox webkit
-npm run test:xbrowser    # without Playwright it says so and tests nothing
-npm run bench            # rewrites BENCH.md; use -- --full to keep the 1M-row section
+npm test                      # Node 22+, nothing to install
+npm run test:browser          # needs Chrome or Chromium
 ```
+
+`typecheck`, `test:a11y` and `mutate` need `npm ci` (a type checker, axe-core and a mutant generator;
+the page ships none of them), and `test:xbrowser` and `test:vault` need Playwright, which is not a dependency:
+`npm install --no-save playwright && npx playwright install chromium firefox webkit`.
+`npm run bench` rewrites BENCH.md (`-- --full` keeps the 1,000,000-row part), and `npm run mutate`
+takes about an hour (`-- --n=40` for a quick one).
+
+**Browsers.** Tested on Linux in Chromium 158, Firefox 155 and WebKit 26.6 (Playwright 1.63.0).
+That WebKit is Safari's engine, not Safari: Safari on macOS and iOS has not been run, and neither
+has a real phone.
 
 ## Supported files
 
 A CSV (comma, semicolon, tab or pipe) with a header row that names a date, a description and
 an amount (or debit and credit) column in English or Spanish; the plain German and French
 exports are read too, and up to nine lines of title text above the header are skipped. Anything
-else is refused with the headers it found, not guessed at. Examples:
+else is refused with the headers it found, not guessed at. The file may be UTF-8, UTF-16,
+Windows-1252 (what many European banks still write) or Shift-JIS; the receipt says when the encoding was a
+guess. Examples:
 
 ```csv
 Date,Description,Amount
@@ -163,53 +189,31 @@ What is not read correctly yet is listed under
 ## Project structure
 
 ```
-index.html, styles.css, styles/v2.css   UI shell and styles
-src/app.js           page state, rendering, trace triggers
-src/client.js        promise RPC to the engine: worker first, in-process fallback
-src/worker.js        thin shell around engine.handle
-src/engine/
-  ingest.js          the reader's public face: scan a file, resolve it, the reason sentences
-  csv-scanner.js     text in chunks → lines → records of cells (quotes, line ends)
-  columns.js         header row → which column is the date, the description, the amount
-  date-cell.js       one date cell → its parts; parts + a date order → a day number
-  amount-cell.js     one amount cell → digits and sign; digits + a decimal mark → cents
-  file-scan.js       records → candidate rows in typed columns + quarantine with reasons
-  format-evidence.js what a file's own rows prove about its format, and what they leave open
-  sign-rule.js       how amounts are signed: as written, by a Type column, card statement
-  resolve.js         candidate rows + one reading → days, cents and receipt notes
-  text.js            character codes and small helpers the readers share
-  calendar.js        day numbers ↔ calendar dates
-  ledger.js          multiset de-dup merge, canonical order, checksum, lineage
-  batch.js           dictionary categorisation, overrides, toRows
-  kernels.js         aggregates, monthly footers, row queries
-  detect.js          recurring charges, anomalies, insights on columns
-  engine.js          one entry point: files in, run manifest + results out
-src/charts.js        SVG charts: stacked bars, donut, bar list, calendar heatmap
-src/ui/              run strip + receipt, trace sheet and trace wording, the range,
-                     tooltip, money formatting, CSV and message helpers
-src/demo.js          the three dirty demo files and what they must add up to
-src/csv.js, categorize.js, analyze.js, sample.js
-                     the first version: category rules and formatting the engine reuses,
-                     and the parser and analysis the engine is tested against
-bench/               scale generator, benchmark checked against the first version, CI gate
-tests/               11 suites (tests/suites.js), the browser test (tests/browser.mjs) and the
-                     optional Firefox and WebKit run (tests/xbrowser.mjs)
-docs/DESIGN.md       decisions and rejected alternatives
-docs/REVIEW.md       what was thrown at the engine, what broke, what was done about it
+index.html, styles.css, styles/   the page
+src/app.js, src/ui/               rendering, one module per card, sheet or dialog
+src/client.js, src/worker.js      the page's door to the engine: a worker, or the same engine in-process
+src/engine/                       bytes → rows → ledger → results; engine.js is the entry point
+src/vault/                        the encrypted container, its storage, and the check on every restore
+src/csv.js, categorize.js, analyze.js, charts.js
+                                  the first version: the reference, and the parts still in use
+tests/, tools/, bench/            suites and browser tests; mutation, fuzz and types; benchmarks and studies
+docs/DESIGN.md                    decisions, rejected alternatives, formats, known limits
+docs/REVIEW.md                    what reviews found and what was done about it
 ```
 
-## Not built (on purpose, for now)
+Every module starts with a comment that says what it does and why.
 
-Budgets, forecasting and an on-device categoriser are still ideas. A snapshot file you can
-export and re-import is the next thing I would add; storing the ledger in the browser is
-not planned (see the design notes).
+## Not built
+
+Budgets, syncing between devices (the snapshot file is how a ledger moves), and trends or seasons in
+the forecast. [Known limits](docs/DESIGN.md#known-limits) lists what is read wrongly or not at all.
 
 ## How this was built
 
-Most of the code in this version was written with an AI coding assistant (Claude); I set the
-direction. The review rounds in [docs/REVIEW.md](docs/REVIEW.md) were also run by Claude, in
-separate sessions that had not seen the code being written. The design decisions and their trade-offs are recorded in
-[docs/DESIGN.md](docs/DESIGN.md).
+Most of the code in this version was written by an AI coding assistant (Claude); I set the
+direction and decided what to build. The reviews were also AI sessions, started fresh so that none had seen
+the code being written. What they found, and what nobody has checked, is in
+[docs/REVIEW.md](docs/REVIEW.md#version-3).
 
 ## License
 

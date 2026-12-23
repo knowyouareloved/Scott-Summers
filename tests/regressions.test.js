@@ -474,7 +474,7 @@ test('slices of a yy/mm/dd export borrow the year place from the slice that prov
 test('of two amount columns the one in the account\'s currency is read, and the receipt names the other', () => {
   const billing = parseFile('b.csv', 'Date,Description,Transaction Amount,Transaction Currency,Billing Amount,Billing Currency\n'
     + '01/15/2026,OXXO REFORMA,-842.00,MXN,-42.10,USD\n01/16/2026,NETFLIX,-12.99,USD,-12.99,USD');
-  eq([centsOf(billing), billing.format.notes], [[-4210, -1299], ['amounts were read from "Billing Amount"; "Transaction Amount" holds other numbers on 1 rows']]);
+  eq([centsOf(billing), billing.format.notes], [[-4210, -1299], ['amounts were read from "Billing Amount"; "Transaction Amount" holds other numbers on 1 row']]);
   const original = parseFile('o.csv', 'Date,Description,Original Amount,Amount (USD)\n01/15/2026,OXXO REFORMA,-842.00,-42.10');
   eq(centsOf(original), [-4210]);
   // two columns that say the same get no note

@@ -1,0 +1,57 @@
+name: Deep checks
+
+# Started by hand (Actions → Deep checks → Run workflow): the measurements that take too long
+# for every pull request. Their numbers are the ones quoted in docs/DESIGN.md.
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Seed of the mutation sample and of the fuzz
+        default: '20261221'
+      mutants:
+        description: Size of the mutation sample
+        default: '500'
+      cases:
+        description: Number of fuzz cases
+        default: '20000'
+
+permissions:
+  contents: read
+
+jobs:
+  # About an hour: every sampled mutant runs the unit suites until one fails.
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run mutate -- --seed=${{ inputs.seed }} --n=${{ inputs.mutants }} --budget=120
+      - run: npm run --silent mutate -- --seed=${{ inputs.seed }} --n=${{ inputs.mutants }} --report >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-results
+          path: .mutation/
+          include-hidden-files: true
+
+  # The long fuzz, with the huge inputs at full size.
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run fuzz -- --long --seed=${{ inputs.seed }} --n=${{ inputs.cases }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-results
+          path: .fuzz/
+          include-hidden-files: true

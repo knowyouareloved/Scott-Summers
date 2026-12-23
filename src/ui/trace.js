@@ -3,12 +3,11 @@
 // Esc for free. The rows arrive page by page through the fetchRows callback, so this
 // module never holds more rows than it shows.
 
-import { h } from './dom.js';
-import { plural, descriptionText } from './helpers.js';
+import { h, button, closeButton } from './dom.js';
+import { plural, countText, descriptionText } from './helpers.js';
 
 const PAGE = 50;
 const cents = v => Math.round(v * 100);
-const defaultCount = n => Number(n).toLocaleString();
 
 /** `card-2026.csv:212`, the line a row was first read from. */
 export const rowSource = row => `${row.file}:${row.line}`;
@@ -22,8 +21,11 @@ export const rowSource = row => `${row.file}:${row.line}`;
  * sign (spending is shown positive, its rows are negative). When the caller passes a
  * `note` the value is not a plain sum, and the note is shown instead of a tick.
  * `fmtMoney` must print cents: the check compares to the cent.
+ * @param {import('../engine/types.js').RowsResult} result
+ * @param {number} value
+ * @param {{ fmtMoney?: (amount: number) => string, fmtCount?: (n: number) => string, note?: string, totalRows?: number }} [options]
  */
-export function traceSummary(result, value, { fmtMoney = String, fmtCount = defaultCount, note, totalRows } = {}) {
+export function traceSummary(result, value, { fmtMoney = String, fmtCount = countText, note, totalRows } = {}) {
   const { total, sum, rowsScanned } = result;
   const count = `${fmtCount(total)} ${plural(total, 'row')}`;
   // "scanned 94 of 1,198", or "scanned 94 rows" when the caller did not say how big the table is.
@@ -53,7 +55,7 @@ function checkOf({ total, sum, sumText, value, note, fmtMoney, fmtCount }) {
 }
 
 /** "Show 50 more · 50 of 240 shown", or '' when everything is on screen. */
-export function moreLabel(shown, total, page = PAGE, fmtCount = defaultCount) {
+export function moreLabel(shown, total, page = PAGE, fmtCount = countText) {
   if (shown >= total) return '';
   return `Show ${fmtCount(Math.min(page, total - shown))} more · ${fmtCount(shown)} of ${fmtCount(total)} shown`;
 }
@@ -78,36 +80,32 @@ let trigger = null;    // element to hand focus back to
 function build() {
   const dialog = h('dialog', 'trace-sheet');
   dialog.setAttribute('aria-labelledby', 'trace-title');
-  const close = h('button', 'trace-close', '✕');
-  close.type = 'button';
-  close.setAttribute('aria-label', 'Close trace');
+  const close = closeButton('Close trace', () => dialog.close());
   const title = h('h2', 'trace-title');
   title.id = 'trace-title';
   const parts = {
     dialog, close, title,
     value: h('p', 'trace-value'),
+    extra: h('div', 'trace-extra'),
     code: h('pre', 'trace-code'),
     scan: h('p', 'trace-scan'),
     check: h('p', 'trace-check'),
     status: h('p', 'trace-status'),
     rows: h('ol', 'trace-rows'),
-    more: h('button', 'btn ghost trace-more'),
-    retry: h('button', 'btn ghost trace-retry', 'Try again'),
+    more: button('', 'btn ghost small trace-more'),
+    retry: button('Try again', 'btn ghost small'),
   };
   parts.status.setAttribute('role', 'status');
-  parts.more.type = 'button';
-  parts.retry.type = 'button';
   parts.rows.setAttribute('aria-label', 'Rows behind this number');
   // The panel fills the dialog, so a click that lands on the dialog itself is on the backdrop.
   const panel = h('div', 'trace-panel',
     h('header', 'trace-head', h('span', 'trace-eyebrow', 'Trace'), close),
-    title, parts.value,
+    title, parts.value, parts.extra,
     h('h3', 'trace-h', 'Computed as'), parts.code,
     parts.scan, parts.check,
     h('h3', 'trace-h', 'Rows'), parts.rows, parts.status,
     h('div', 'trace-foot', parts.more, parts.retry));
   dialog.append(panel);
-  close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => {
     if (e.target === dialog) dialog.close();
   });
@@ -124,9 +122,24 @@ function build() {
   return parts;
 }
 
+/**
+ * "Computed as", a line at a time: each keeps its indent, and what does not fit goes on under
+ * its own text, two characters in, so a wrapped line is not taken for the next one. The line
+ * breaks stay in the text, for whoever copies it.
+ */
+function codeLines(text) {
+  const lines = text.split('\n');
+  return lines.map((line, i) => {
+    const indent = line.length - line.trimStart().length;
+    const node = h('span', 'trace-line', line.slice(indent) + (i < lines.length - 1 ? '\n' : ''));
+    node.style.marginLeft = `${indent}ch`;
+    return node;
+  });
+}
+
 function rowItem(row, fmtMoney) {
   const amount = h('span', `trace-amount${row.amount > 0 ? ' is-in' : ''}`, fmtMoney(row.amount));
-  const meta = h('span', 'trace-meta', h('span', 'trace-date', row.date), ` · ${row.category}`);
+  const meta = h('span', 'trace-meta', h('span', 'trace-date', row.date), ` · ${row.category}${row.learned ? ' (learned)' : ''}`);
   const src = h('span', 'trace-src', rowSource(row));
   // A very long description is clamped by the stylesheet; the title keeps all of it readable.
   const description = h('span', 'trace-desc', descriptionText(row.description));
@@ -136,9 +149,10 @@ function rowItem(row, fmtMoney) {
 }
 
 /**
- * openTrace({ label, value, computedAs, query, note }, { fetchRows, fmtMoney, fmtCount, totalRows, pageSize, opener })
+ * openTrace({ label, value, computedAs, query, note, extra }, { fetchRows, fmtMoney, fmtCount, totalRows, pageSize, opener })
  *   value       the figure on screen, a number: checked against the rows' sum, printed with fmtMoney
  *   note        optional sentence for values that are not a plain sum of the rows
+ *   extra       optional element shown under the value (why a category was learned: learned.js)
  *   fetchRows   (query, { offset, limit }) → Promise<{ total, sum, rowsScanned, rows }>
  *   totalRows   optional size of the whole table, for "scanned X of T"
  *   opener      optional element that gets the focus back when the sheet closes. Without it the
@@ -146,16 +160,17 @@ function rowItem(row, fmtMoney) {
  *               does not focus a button on a mouse click.
  */
 export function openTrace(spec, options) {
-  const { fetchRows, fmtMoney = String, fmtCount = defaultCount, totalRows, pageSize = PAGE, opener } = options;
+  const { fetchRows, fmtMoney = String, fmtCount = countText, totalRows, pageSize = PAGE, opener } = options;
   sheet ??= build();
-  const { dialog, title, value, code, scan, check, status, rows, more, retry } = sheet;
+  const { dialog, title, value, extra, code, scan, check, status, rows, more, retry } = sheet;
   const my = ++token;
   if (!dialog.open) trigger = focusReturnTarget(opener, document.activeElement);
 
   title.textContent = spec.label;
   // With cents, so the headline is the same figure the check under it reproduces.
   value.textContent = fmtMoney(spec.value);
-  code.textContent = spec.computedAs;
+  extra.replaceChildren(...(spec.extra ? [spec.extra] : []));
+  code.replaceChildren(...codeLines(spec.computedAs));
   scan.textContent = '';
   check.textContent = '';
   check.className = 'trace-check';

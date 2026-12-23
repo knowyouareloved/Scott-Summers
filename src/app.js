@@ -7,24 +7,27 @@
 // Wording and arithmetic live in pure modules under src/ui/ (helpers.js, traces.js), where
 // they are unit-tested; this file wires them to elements.
 import { CATEGORIES, CATEGORY_NAMES } from './categorize.js';
-import { monthName } from './analyze.js';
 import { stackedBars, donut, calendarHeatmap, barList, barsWidth } from './charts.js';
 import { generateDemoFiles } from './demo.js';
 import { createClient } from './client.js';
 import { renderStrip, resetStrip } from './ui/strip.js';
 import { openTrace, closeTrace } from './ui/trace.js';
+import { explanation, learningText } from './ui/learned.js';
 import { rangeChart } from './ui/range.js';
+import { forecastView, forecastCard } from './ui/forecast.js';
 import { installTooltip } from './ui/tooltip.js';
-import { h, download } from './ui/dom.js';
+import { fitDonutTotal, fitFigures } from './ui/fit.js';
+import { installVault } from './ui/vault.js';
+import { h, button, closeButton, downloadCSV, unseen } from './ui/dom.js';
 import { formatMoney as fmtMoney, setCurrency, validCurrency } from './ui/money.js';
 import {
   ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
-  withQuarantine, storedOverrides, withOverride, descriptionText, merchantName, shortMonth, insightText,
-  figureSizeClass,
+  withQuarantine, storedOverrides, storedLearning, withOverride, descriptionText, merchantName, merchantTitle,
+  shortMonth, longMonth, monthLabels, insightText, insightMerchants, futureNotice, countText,
 } from './ui/helpers.js';
 import {
   kpiCards, monthTrace, segmentTrace, categoryTrace, merchantTrace, dayTrace, recurringTrace, anomalyTrace,
-  triggerLabel, linearMove, calendarMove, stackMove,
+  regularityText, nextText, learnedTrace, triggerLabel, linearMove, calendarMove, stackMove,
 } from './ui/traces.js';
 
 // ---------- Constants ----------
@@ -33,9 +36,10 @@ const $ = sel => document.querySelector(sel);
 const html = document.documentElement;
 const params = new URLSearchParams(location.search);
 const COLORS = Object.fromEntries(Object.entries(CATEGORIES).map(([name, c]) => [name, c.color]));
-const fmtCount = n => Number(n).toLocaleString();
 
 const PAGE = 50;                 // rows per page of the transactions table
+const ANOMALIES = 10;            // unusual charges listed
+const CALENDAR_YEARS = 20;       // years of days the calendar draws, newest last
 const EXPORT_PAGE = 5000;        // rows per request while exporting
 const EXPORT_COLUMNS = ['date', 'description', 'merchant', 'category', 'amount'];
 // An import that takes longer than this says "Reading 3 files…". Shorter ones would only flash it.
@@ -59,22 +63,33 @@ const store = {
     try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
   },
   set(key, value) {
+    // While a ledger is kept on this device, settings go into it, encrypted, and not here.
+    if (vault.keeps(key)) return;
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ }
   },
+  remove(key) {
+    if (vault.keeps(key)) return;   // it was never written here, and the vault saves the change
+    try { localStorage.removeItem(key); } catch { /* private mode */ }
+  },
 };
+// Learning is on unless this item says otherwise: while it is on there is no item at all. Like
+// the corrections and the currency it goes into the vault instead while one is kept.
+const LEARNING = 'spendscape.learning';
 
 // ---------- State ----------
 
 // ?engine=sync runs the same engine on the main thread (also what happens if the worker fails).
-const client = createClient({ forceSync: params.get('engine') === 'sync' });
+const forceSync = params.get('engine') === 'sync';
+const client = createClient({ forceSync });
 
 const state = {
   run: null,        // what the last engine call did: files, stages, quarantine
   results: null,    // every aggregate the dashboard draws
   overrides: storedOverrides(store.get('spendscape.overrides', {}), CATEGORY_NAMES),
   table: { rows: [], total: 0 },   // the pages of the transactions table fetched so far
+  tableBusy: false, // an answer for that table is on its way
   busy: false,      // an import is running: a second one may not start
-  exporting: false, // "Export all" is collecting rows: a second click does not start another download
+  exporting: false, // "Export CSV" is collecting rows: a second click does not start another download
   emptyRun: null,   // the run of an import that loaded no rows; its receipt is on the landing page
   quarantineAll: null,   // { total, rows } once "Show all" was asked for; see withQuarantine
 };
@@ -115,12 +130,9 @@ let readingTimer = 0;
 function setMessage(node, msg, after) {
   node.hidden = !msg;
   if (!msg) return node.replaceChildren();
-  const close = h('button', 'msg-close', '✕');
-  close.type = 'button';
-  close.setAttribute('aria-label', 'Dismiss this message');
+  const close = closeButton('Dismiss this message', () => { setMessage(node, ''); after?.(); });
   close.title = 'Dismiss';
-  close.addEventListener('click', () => { setMessage(node, ''); after?.(); });
-  node.replaceChildren(h('span', 'msg-text', msg), ' ', close);
+  node.replaceChildren(h('span', 'msg-text', msg), close);
 }
 
 /**
@@ -144,6 +156,8 @@ function showLandingError(msg) {
     dz.focus();
   };
   setMessage($('#error'), msg, onDismiss);
+  // With a locked vault's card above it the message can be below the fold of a phone.
+  if (msg) $('#error').scrollIntoView({ block: 'nearest' });
   // The receipt under the message belongs to it: no message, or no failed import, no receipt.
   if (!msg || !state.emptyRun) {
     $('#landingRun').hidden = true;
@@ -209,14 +223,25 @@ async function apply(promise) {
   state.results = next.results;
   html.dataset.engine = client.mode;
   showNotice('');   // a notice describes the action before this one; this one worked
+  // A sheet opened while this was on its way holds a figure of the old ledger and asked for its
+  // rows from the new one: they do not match, and nothing is wrong.
+  closeTrace();
   render();
   return next;
 }
+
+// Settles when the newest import has ended and the vault has been told of it.
+let importing = Promise.resolve();
 
 /** Import one or more files. On an open dashboard this adds to the ledger. */
 async function load(files) {
   const list = [...(files ?? [])];
   if (!list.length || state.busy) return;
+  if (vault.takes(list)) return;   // a .spendscape snapshot is opened, not imported
+  await (importing = importFiles(list));
+}
+
+async function importFiles(list) {
   const wasOnDashboard = !$('#dashboard').hidden;
   const focusWasOnLanding = $('#landing').contains(document.activeElement);
   const before = state.run;
@@ -243,6 +268,7 @@ async function load(files) {
   showLandingError('');
   showPage('dashboard');
   showImportNotice(before, next.run, list.length);
+  vault.imported(list, next.run);
   if (!wasOnDashboard) {
     window.scrollTo({ top: 0 });
     showNewestDays();   // the calendar was drawn while the dashboard was hidden and had no size
@@ -253,15 +279,15 @@ async function load(files) {
 
 /**
  * What the user has to be told after an import that loaded rows: files of this import that
- * failed (an error), files that were read and added nothing, and earlier files whose reading
- * this import changed (neither is an error, but the first would otherwise pass unnoticed and
- * the second has moved numbers that were already on screen).
+ * failed (an error), files that were read and added nothing, earlier files whose reading this
+ * import changed, and a row dated in the future (none of these is an error, but the first would
+ * otherwise pass unnoticed, and the others move numbers on screen).
  */
 function showImportNotice(before, run, fileCount) {
   // Only the receipts this call added are looked at, not earlier files of the same name.
   const failed = failedNotice(run, fileCount);
-  const addedNothing = addedNothingNotice(run, fileCount, fmtCount);
-  const info = [addedNothing, rereadNotice(before, run, fileCount)].filter(Boolean).join(' ');
+  const addedNothing = addedNothingNotice(run, fileCount);
+  const info = [addedNothing, rereadNotice(before, run, fileCount), futureNotice(run)].filter(Boolean).join(' ');
   if (failed) showNotice([failed, info].filter(Boolean).join(' '));
   else showNotice(info, 'info');
 }
@@ -289,6 +315,7 @@ function startOver() {
   state.run = state.results = null;
   state.table = { rows: [], total: 0 };
   state.emptyRun = state.quarantineAll = null;
+  vault.cleared();
   resetStrip();   // the next ledger's receipt starts closed
   showLandingError('');
   $('#search').value = '';
@@ -299,6 +326,28 @@ function startOver() {
   delete html.dataset.engine;
   window.scrollTo({ top: 0 });
   dz.focus({ preventScroll: true });   // the button that was pressed is hidden now
+}
+
+/**
+ * Replace the open ledger with a saved one (the vault or a snapshot file, src/ui/vault.js):
+ * its corrections, its currency and its learning switch first, then its files in one import,
+ * in their saved order. Resolves with the run of that import, or null when nothing was loaded.
+ */
+async function restore({ files, overrides, currency, learning }) {
+  startOver();
+  state.overrides = storedOverrides(overrides, CATEGORY_NAMES);
+  $('#currency').value = validCurrency(currency, offeredCurrencies);
+  setCurrency($('#currency').value);
+  // Remembered like any other change: in the vault while one is kept, otherwise in localStorage.
+  store.set('spendscape.currency', $('#currency').value);
+  store.set('spendscape.overrides', state.overrides);
+  $('#learning').checked = storedLearning(learning);
+  rememberLearning($('#learning').checked);
+  client.setCurrency($('#currency').value).catch(() => {});
+  client.setOverrides(state.overrides).catch(() => {});
+  client.setLearning($('#learning').checked).catch(() => {});
+  await load(files);
+  return state.run;
 }
 
 function changeCurrency(code) {
@@ -320,27 +369,53 @@ function changeCategory(merchant, category) {
     .catch(err => showNotice(`Could not change the category: ${err.message}`));
 }
 
+/** On is the default and leaves no item behind; off is one word. */
+function rememberLearning(on) {
+  if (on) store.remove(LEARNING); else store.set(LEARNING, 'off');
+}
+
+/** Let similar merchants follow the corrections, or not; remembered on this device. */
+function changeLearning(on) {
+  rememberLearning(on);
+  apply(client.setLearning(on))
+    .catch(err => showNotice(`Could not change that setting: ${err.message}`));
+}
+
+/**
+ * Every row of the ledger, oldest first, or null when "New file" threw the ledger away meanwhile.
+ * The rows come in pages, and an import or a correction between two of them changes what the
+ * next page holds: the pages of two ledgers are not one file, so the reading starts again.
+ */
+async function allRows() {
+  for (;;) {
+    const era = seq.epoch, change = seq.issued, rows = [];
+    for (let total = Infinity; rows.length < total && change === seq.issued;) {
+      const page = await client.rows({}, { offset: rows.length, limit: EXPORT_PAGE, order: 'asc' });
+      if (era !== seq.epoch) return null;
+      total = page.total;
+      rows.push(...page.rows);
+    }
+    if (change === seq.issued) return rows;
+  }
+}
+
 /** Download every categorised row, oldest first. The search and filter do not apply. */
 async function exportAll() {
   if (state.exporting) return;   // three quick clicks are one download
   state.exporting = true;
-  const rows = [];
+  let rows;
   try {
-    for (let total = Infinity; rows.length < total;) {
-      const page = await client.rows({}, { offset: rows.length, limit: EXPORT_PAGE, order: 'asc' });
-      total = page.total;
-      if (!page.rows.length) break;
-      rows.push(...page.rows);
-    }
+    rows = await allRows();
   } catch (err) {
     return showNotice(`Export failed: ${err.message}`);
   } finally {
     state.exporting = false;
   }
+  if (!rows) return;
   // Text cells are guarded against being run as spreadsheet formulas; amounts get two decimals.
   // The file keeps an empty merchant empty: "(no merchant name)" is the page's wording, not data.
-  const labelled = rows.map(t => ({ ...t, merchant: t.merchant && merchantName(t.merchant) }));
-  download('spendscape-categorised.csv', ledgerCSV(labelled, EXPORT_COLUMNS));
+  const labelled = rows.map(t => ({ ...t, merchant: merchantTitle(t.merchant) }));
+  downloadCSV('spendscape-categorised.csv', ledgerCSV(labelled, EXPORT_COLUMNS));
 }
 
 // ---------- Landing page ----------
@@ -354,15 +429,14 @@ function showNothingLoaded(run, fileCount) {
   showNotice('');
   showPage('landing');
   delete html.dataset.engine;
-  showLandingError(emptyImportMessage(run, fileCount, fmtCount));
+  showLandingError(emptyImportMessage(run, fileCount));
   renderLandingRun();
   if (!$('#landing').contains(document.activeElement)) dz.focus({ preventScroll: true });
 }
 
 /** The run strip for a run, with every quarantined row once the user has asked for them. */
 function stripFor(run) {
-  const options = { fmtCount, mode: client.mode, onShowQuarantine: showAllQuarantined };
-  return renderStrip(withQuarantine(run, state.quarantineAll), options);
+  return renderStrip(withQuarantine(run, state.quarantineAll), { mode: client.mode, onShowQuarantine: showAllQuarantined });
 }
 
 /** The receipt of an import that loaded nothing: the dashboard's receipt without the ledger facts. */
@@ -390,9 +464,11 @@ function render() {
   renderRun();
   renderKpis(summary, recurring);
   renderRange(footers);
+  renderForecast(state.results.forecast);
   renderBars();
 
   const ring = donut({ entries: byCategory, colors: COLORS, fmt: fmtMoney, centerLabel: 'total spent' });
+  fitDonutTotal(ring, fmtMoney(byCategory.reduce((sum, [, amount]) => sum + amount, 0), 'compact'));
   const merchants = barList(topMerchants, { colors: COLORS, fmt: fmtMoney, label: m => merchantName(m.merchant) });
   $('#donutChart').replaceChildren(ring);
   $('#merchants').replaceChildren(merchants);
@@ -400,10 +476,11 @@ function render() {
   wireMerchantTraces(merchants, topMerchants);
   renderCalendar(daily, summary);
 
-  renderInsights(insights);
-  renderRecurring(recurring);
+  renderInsights(insights, insightMerchants(state.results));
+  renderRecurring(recurring, summary.to);
   renderAnomalies(anomalies);
   renderCategoryFilter();
+  $('#learnStatus').textContent = learningText(state.run.learning);
   refreshTransactions();
 }
 
@@ -419,7 +496,9 @@ function renderBars() {
   barsDrawnFor = barsWidth($('#monthlyChart').clientWidth);
   const bars = stackedBars({
     ...monthly, colors: COLORS, width: barsDrawnFor,
-    fmt: fmtMoney, fmtTick: amount => fmtMoney(amount, 'whole'), labelFor: monthName, shortLabelFor: shortMonth,
+    fmt: fmtMoney, fmtTick: amount => fmtMoney(amount, 'tick'), labelFor: longMonth,
+    // Past twelve months barLabels() prints the years itself.
+    shortLabelFor: monthly.months.length > 12 ? shortMonth : monthLabels(monthly.months),
   });
   $('#monthlyChart').replaceChildren(bars);
   renderLegend(Object.keys(monthly.series));
@@ -434,11 +513,23 @@ function renderBars() {
 function renderCalendar(daily, summary) {
   const box = $('#heatmap');
   const before = { width: box.scrollWidth, left: box.scrollLeft, drawn: box.childElementCount > 0 };
-  const heat = calendarHeatmap({ daily, from: summary.from, to: summary.to, fmt: fmtMoney });
+  const from = calendarFrom(summary);
+  $('#rhythmNote').textContent = from === summary.from ? '' : `Only the last ${CALENDAR_YEARS} years · `;
+  const heat = calendarHeatmap({ daily, from, to: summary.to, fmt: fmtMoney });
   box.replaceChildren(heat);
   wireCalendarTraces(heat, daily);
   if (before.drawn && box.scrollWidth === before.width) box.scrollLeft = before.left;
   else showNewestDays();
+}
+
+/**
+ * The first day the calendar draws. Every day is a mark of its own, and the engine accepts dates
+ * from 1900 to 2199: one mistyped year would be 60,000 marks and freeze the page at every redraw.
+ */
+function calendarFrom({ from, to }) {
+  const oldest = `${Number(to.slice(0, 4)) - CALENDAR_YEARS}${to.slice(4)}`;
+  if (from >= oldest) return from;
+  return oldest.replace(/-02-29$/, '-03-01');   // that year may have no 29 February
 }
 
 function showNewestDays() {
@@ -451,13 +542,26 @@ function renderRun() {
   $('#period').replaceChildren(stripFor(state.run));
 }
 
-/** The Range is drawn from the monthly rollup footers only; a month opens the rows its footer summarises. */
+/** The ridge chart is drawn from the monthly rollup footers only; a month opens the rows its footer summarises. */
 function renderRange(footers) {
   const byMonth = new Map(footers.map(f => [f.month, f]));
   $('#range').replaceChildren(rangeChart({
-    footers, fmt: fmtMoney, labelFor: monthName, shortLabelFor: shortMonth,
+    footers, fmt: fmtMoney, labelFor: longMonth,
+    shortLabelFor: footers.length > 12 ? shortMonth : monthLabels(footers.map(f => f.month)),   // the years: rangeLabel()
     onSelect: (month, label) => trace(monthTrace(month, byMonth.get(month)), label),
   }));
+}
+
+/**
+ * The forecast card: tiles, the replay chart and its sentences (src/ui/forecast.js). Every
+ * forecast opens what it is made of, and every replayed month the rows that were really spent.
+ */
+function renderForecast(forecast) {
+  const view = forecastView(forecast, { fmt: fmtMoney, shortLabel: shortMonth });
+  const { node, marks } = forecastCard(view, { traceButton });
+  $('#forecastAsOf').textContent = view.ok ? view.headline : '';
+  $('#forecast').replaceChildren(node);
+  traceMarks(node.querySelector('.fc-chart'), marks, mark => view.chart.columns[mark.dataset.index].trace, linearMove);
 }
 
 function renderKpis(summary, recurring) {
@@ -466,9 +570,10 @@ function renderKpis(summary, recurring) {
     const value = k.trace ? traceButton(k.value, k.label, () => k.trace) : k.value;
     return h('div', 'kpi',
       h('div', 'kpi-label', k.label),
-      h('div', `kpi-value ${k.tone ?? ''} ${figureSizeClass(k.value)}`, value),
+      h('div', `kpi-value ${k.tone ?? ''}`, value),
       h('div', 'kpi-sub', k.sub));
   }));
+  fitFigures([...document.querySelectorAll('#kpis .kpi-value')]);
 }
 
 /** The dot in a category's colour, beside its name in the legend and in the tables. */
@@ -502,12 +607,12 @@ function renderLegend(categories) {
 function highlight(category) {
   document.querySelectorAll('.chart').forEach(svg => {
     svg.classList.toggle('dim', !!category);
-    svg.querySelectorAll('[data-cat]').forEach(n => n.classList.toggle('hl', n.dataset.cat === category));
+    svg.querySelectorAll('[data-cat]').forEach(n => n.classList.toggle('hl', /** @type {HTMLElement | SVGElement} */ (n).dataset.cat === category));
   });
 }
 
-function renderInsights(insights) {
-  const items = insights.map(insight => h('li', insight.tone, insightText(insight.text)));
+function renderInsights(insights, merchants) {
+  const items = insights.map(insight => h('li', insight.tone, insightText(insight.text, merchants)));
   const none = h('li', 'empty',
     'Nothing to point out yet. Insights need income, recurring charges or a few months of spending.');
   $('#insights').replaceChildren(...(items.length ? items : [none]));
@@ -568,14 +673,14 @@ function setTableRoles(table) {
   }
 }
 
-/** Stopped, a price rise, or how sure the detector is, in that order of importance. */
+/** Stopped, a price rise, or how regular the charge has been, in that order of importance. */
 function recurringStatus(r) {
   if (!r.active) return badge('stopped', 'off');
   if (r.priceChange > 0) return badge(`▲ ${fmtMoney(r.priceChange)}`, 'up');
-  return badge(`${Math.round(r.confidence * 100)}% sure`);
+  return badge(regularityText(r));
 }
 
-function renderRecurring(list) {
+function renderRecurring(list, today) {
   const table = $('#recurring');
   table.replaceChildren(header('Merchant', 'Category', 'Cadence', '#Charge', '#Per year', 'Next expected', 'Status'));
   $('#recurringTotal').textContent = '';
@@ -589,7 +694,7 @@ function renderRecurring(list) {
       cell(r.cadence, 'stack-meta'),
       cell(charge, 'num stack-figure'),
       cell(fmtMoney(r.annualCost), 'num stack-meta', 'Per year'),
-      cell(r.active ? r.nextDate : '—', 'nowrap stack-meta', 'Next expected'),
+      cell(nextText(r, today), 'nowrap stack-meta', 'Next expected'),
       cell(recurringStatus(r), 'stack-meta'),
     ));
   }
@@ -603,8 +708,9 @@ function renderRecurring(list) {
 function renderAnomalies(list) {
   const table = $('#anomalies');
   table.replaceChildren(header('Date', 'Description', 'Category', '#Amount', '#Typical', '#Multiple'));
-  if (!list.length) emptyRow(table, 'Nothing unusual. Every charge looks typical for its category.', 6);
-  for (const a of list.slice(0, 10)) {
+  $('#anomaliesNote').textContent = list.length > ANOMALIES ? `The ${ANOMALIES} most unusual of ${countText(list.length)} · ` : '';
+  if (!list.length) emptyRow(table, 'Nothing unusual. A charge is judged once its merchant, or its category, has five charges to compare it with.', 6);
+  for (const a of list.slice(0, ANOMALIES)) {
     const label = `${descriptionText(a.description)}, ${a.date}`;
     const amount = traceButton(fmtMoney(-a.amount), label, () => anomalyTrace(a, fmtMoney));
     const description = descriptionCell(a.description);
@@ -634,12 +740,15 @@ function tableQuery() {
 /** Fetch rows [offset, offset + limit) of the current filter, newest first. */
 async function fetchTable(offset, limit) {
   const current = latest('table');
+  state.tableBusy = true;
   let page;
   try {
     page = await client.rows(tableQuery(), { offset, limit, order: 'desc' });
   } catch (err) {
     if (current()) showNotice(`Could not read the transactions: ${err.message}`);
     return;
+  } finally {
+    if (current()) state.tableBusy = false;
   }
   if (!current()) return;   // a newer search, filter or reset overtook this one
   state.table = { rows: offset ? [...state.table.rows, ...page.rows] : page.rows, total: page.total };
@@ -650,10 +759,13 @@ async function fetchTable(offset, limit) {
 const loadTransactions = () => fetchTable(0, PAGE);
 /** Same filter, new data (a category changed, a file was added): keep as many rows as were showing. */
 const refreshTransactions = () => fetchTable(0, Math.max(PAGE, state.table.rows.length));
-const moreTransactions = () => fetchTable(state.table.rows.length, PAGE);
+/** The next page of what is showing. While another answer is on its way, the rows showing are about
+ *  to be replaced, and a page added to them would belong to another search or another ledger. */
+const moreTransactions = () => { if (!state.tableBusy) fetchTable(state.table.rows.length, PAGE); };
 
 function categorySelect(t) {
   const select = h('select');
+  select.autocomplete = 'off';   // see index.html: nothing of a row goes into the browser's session file
   select.setAttribute('aria-label', `Category for ${descriptionText(t.description)}`);
   select.dataset.id = t.id;
   select.append(...CATEGORY_NAMES.map(c => new Option(c, c)));
@@ -666,13 +778,53 @@ function categorySelect(t) {
   return select;
 }
 
+/** Beside a category the engine learned: opens the reasons. */
+function learnedButton(t) {
+  const b = button('learned', 'learned-btn', () => showLearned(t.id, b));
+  b.dataset.id = t.id;
+  b.title = 'This category follows your corrections of similar merchants. Show why.';
+  b.setAttribute('aria-label', `${t.category} was learned from your corrections, for ${descriptionText(t.description)}. Show why.`);
+  return b;
+}
+
+async function showLearned(id, opener) {
+  const drawn = seq.drawn, era = seq.epoch;
+  let why;
+  try { why = await client.explain(id); } catch (err) { return showNotice(`Could not explain that category: ${err.message}`); }
+  // An import in the meantime has given the id to another row, a correction another category.
+  if (drawn !== seq.drawn || era !== seq.epoch || why?.by !== 'learned') return;
+  const extra = explanation(why, {
+    categories: CATEGORY_NAMES, swatch,
+    onChoose(category) {
+      closeTrace();
+      // The button that opened the sheet goes when the row is drawn again; its select stays.
+      /** @type {HTMLSelectElement | null} */ (document.querySelector(`#txTable select[data-id="${id}"]`))?.focus();
+      changeCategory(why.row.merchant, category);
+    },
+  });
+  trace({ ...learnedTrace(why), extra }, opener);
+}
+
 function transactionRow(t) {
   return row(
     cell(t.date, 'nowrap'),
     descriptionCell(t.description),
-    cell(categorySelect(t)),
+    cell(t.learned ? h('span', 'learned-cell', categorySelect(t), learnedButton(t)) : categorySelect(t)),
     cell(fmtMoney(t.amount), `num ${t.amount > 0 ? 'pos' : ''}`),
   );
+}
+
+/**
+ * After a redraw: the focus goes back to the select of row `id`. A corrected row may have left the
+ * category that is filtered for; then the row now in its place takes the focus, and not that row's
+ * select, where the next arrow key would correct a merchant nobody meant.
+ */
+function focusRow(table, id, index) {
+  const select = table.querySelector(`select[data-id="${id}"]`);
+  if (select) return select.focus();
+  const neighbour = table.rows[Math.min(index, table.rows.length - 1)];
+  neighbour.tabIndex = -1;
+  neighbour.focus();
 }
 
 function drawTransactions() {
@@ -680,7 +832,8 @@ function drawTransactions() {
   const table = $('#txTable');
   const more = $('#moreBtn');
   // Redrawing replaces the select the user just changed; put the keyboard focus back on its row.
-  const focusedId = document.activeElement?.closest?.('#txTable select')?.dataset.id;
+  const focused = /** @type {HTMLElement | null} */ (document.activeElement?.closest?.('#txTable [data-id]'));
+  const focusedId = focused?.dataset.id, focusedRow = focused?.closest('tr').rowIndex;
   const moreHadFocus = document.activeElement === more;
   const rowsBefore = table.querySelectorAll('select').length;
   table.replaceChildren(header('Date', 'Description', 'Category', '#Amount'));
@@ -689,7 +842,7 @@ function drawTransactions() {
   setTableRoles(table);
   more.hidden = total <= rows.length;
   const selects = table.querySelectorAll('select');
-  if (focusedId != null) table.querySelector(`select[data-id="${focusedId}"]`)?.focus();
+  if (focusedId != null) focusRow(table, focusedId, focusedRow);
   // "Show more" has just loaded the last page and gone: the focus moves to the first row it
   // added, instead of dropping to the top of the page.
   else if (moreHadFocus && more.hidden) (selects[rowsBefore] ?? selects[selects.length - 1])?.focus();
@@ -701,7 +854,7 @@ function drawTransactions() {
 function trace(spec, opener) {
   openTrace(spec, {
     fetchRows: (query, page) => client.rows(query, page),
-    fmtMoney, fmtCount, opener,
+    fmtMoney, opener,
     totalRows: state.results.summary.count,
   });
 }
@@ -711,10 +864,8 @@ function trace(spec, opener) {
  * `spec` is a function, so the trace is built from the data on screen at the time of the click.
  */
 function traceButton(text, label, spec) {
-  const b = h('button', 'trace-btn', text);
-  b.type = 'button';
+  const b = button(text, 'trace-btn', () => trace(spec(), b));
   b.setAttribute('aria-label', triggerLabel(label, text));
-  b.addEventListener('click', () => trace(spec(), b));
   return b;
 }
 
@@ -741,12 +892,12 @@ function wireMerchantTraces(list, topMerchants) {
     const merchant = byKey.get(li.dataset.merchant);
     const spec = () => merchantTrace(merchant);
     const value = li.querySelector('.barlist-value');
-    const button = traceButton(value.textContent, merchantName(merchant.merchant), spec);
+    const figure = traceButton(value.textContent, merchantName(merchant.merchant), spec);
     // The click would also reach the line's own listener below and open the sheet twice.
-    button.addEventListener('click', e => e.stopPropagation());
-    value.replaceChildren(button);
+    figure.addEventListener('click', e => e.stopPropagation());
+    value.replaceChildren(figure);
     li.classList.add('trace-mark');
-    li.addEventListener('click', () => trace(spec(), button));
+    li.addEventListener('click', () => trace(spec(), figure));
   }
 }
 
@@ -784,7 +935,11 @@ function traceMarks(root, marks, spec, move) {
     mark.classList.add('trace-mark');
     mark.setAttribute('role', 'button');
     mark.setAttribute('tabindex', i ? '-1' : '0');
-    mark.setAttribute('aria-label', `${mark.dataset.tip}. Show the rows behind this number.`);
+    // A mark that shows text (a month under a forecast column) keeps it as the start of its
+    // name and adds the rest unseen; a mark that is only a shape is named outright.
+    const name = `${mark.dataset.tip}. Show the rows behind this number.`;
+    if (mark instanceof HTMLElement && mark.textContent.trim() !== '') mark.append(unseen(name));
+    else mark.setAttribute('aria-label', name);
     mark.addEventListener('click', () => trace(spec(mark), mark));
     mark.addEventListener('keydown', e => {
       const action = actionFor(i, mark, e.key);
@@ -841,9 +996,11 @@ document.addEventListener('drop', e => {
 
 addBtn.addEventListener('click', () => $('#fileInput').click());
 $('#sampleBtn').addEventListener('click', () => load(generateDemoFiles()));
-$('#resetBtn').addEventListener('click', startOver);
+// With the vault open, "New file" deletes the kept files too, so it asks first.
+$('#resetBtn').addEventListener('click', async e => { if (await vault.mayStartOver(e.currentTarget)) startOver(); });
 $('#exportBtn').addEventListener('click', exportAll);
 $('#currency').addEventListener('change', e => changeCurrency(e.target.value));
+$('#learning').addEventListener('change', e => changeLearning(e.target.checked));
 $('#search').addEventListener('input', loadTransactions);
 $('#catFilter').addEventListener('change', loadTransactions);
 $('#moreBtn').addEventListener('click', moreTransactions);
@@ -874,6 +1031,21 @@ setCurrency($('#currency').value);
 // so it is told both before the first file arrives.
 client.setCurrency($('#currency').value).catch(() => {});
 client.setOverrides(state.overrides).catch(() => {});
+$('#learning').checked = storedLearning(store.get(LEARNING));
+if (!$('#learning').checked) client.setLearning(false).catch(() => {});
+
+// Keeping the ledger between visits is opt-in and encrypted; the module owns its own controls.
+const vault = installVault({
+  line: $('#keep'), landing: $('#vaultLanding'), links: $('#vaultLinks'),
+  host: {
+    settings: () => ({ currency: $('#currency').value, overrides: state.overrides, learning: $('#learning').checked }),
+    restore,
+    hasLedger: () => state.run !== null,
+    importing: () => (state.busy ? importing : null),
+    notify: showNotice,
+    scratchEngine: () => createClient({ forceSync }),
+  },
+});
 
 // Deep link: ?demo opens straight into the sample dashboard.
 if (params.has('demo')) load(generateDemoFiles());

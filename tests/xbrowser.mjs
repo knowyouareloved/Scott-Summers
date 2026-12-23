@@ -1,8 +1,8 @@
 // Optional cross-browser test: `npm run test:xbrowser` (Firefox and WebKit, through Playwright).
 //
-// tests/browser.mjs stays the install-free test (Chrome over the DevTools protocol) and is the
-// one CI runs. This one needs Playwright, which the project does not depend on, so it is not
-// in package.json and not in CI. To run it:
+// tests/browser.mjs stays the install-free test (Chrome over the DevTools protocol) and needs
+// nothing but a browser. This one needs Playwright, which the project does not depend on, so it is
+// not in package.json; CI installs it for the one job that uses it. To run it:
 //
 //   npm install --no-save playwright        # leaves package.json alone
 //   npx playwright install firefox webkit
@@ -203,9 +203,31 @@ async function checkDemo(browser, origin, truth) {
     const monthTrace = await traceRead(page);
     check(`${label}: clicking the Range label of ${month} opens that month, and its footer equals its rows`,
       monthTrace.check.startsWith('✓') && monthTrace.code.includes(month), JSON.stringify(monthTrace));
-    await page.locator('.trace-close').click();
+    await page.locator('.trace-sheet .close').click();
     await traceClosed(page);
     check(`${label}: closing with ✕ returns the focus to the month's label`, await page.evaluate(m => document.activeElement?.dataset?.month === m, month));
+
+    // The forecast chart is laid out in percentages of its plot: every band, line and dot must
+    // land inside it in this engine too, and a real click on a forecast month opens its parts.
+    const forecast = await page.evaluate(() => {
+      const plot = document.querySelector('#forecast .fc-plot').getBoundingClientRect();
+      const marks = [...document.querySelectorAll('#forecast .fc-band, #forecast .fc-point, #forecast .fc-actual')].map(n => n.getBoundingClientRect());
+      return {
+        tiles: document.querySelectorAll('#forecast .fc-tile').length, columns: document.querySelectorAll('#forecast .fc-col').length,
+        bands: [...document.querySelectorAll('#forecast .fc-band')].every(n => n.getBoundingClientRect().height >= 2 && n.getBoundingClientRect().width >= 6),
+        inside: marks.every(r => r.top >= plot.top - 5 && r.bottom <= plot.bottom + 5 && r.left >= plot.left && r.right <= plot.right),
+      };
+    });
+    const ahead = page.locator('#forecast .fc-col.is-ahead').first();
+    await ahead.click();
+    await traceOpen(page);
+    const forecastTrace = await traceRead(page);
+    check(`${label}: the forecast card draws ${forecast.tiles} months after ${forecast.columns - forecast.tiles} replayed ones inside its plot, and a click opens "${forecastTrace.title}"`,
+      forecast.tiles === 3 && forecast.columns > 3 && forecast.bands && forecast.inside && forecastTrace.title === 'Forecast for October 2026'
+        && forecastTrace.check.startsWith('A forecast is not a sum of rows.'), JSON.stringify({ forecast, forecastTrace }));
+    await page.keyboard.press('Escape');
+    await traceClosed(page);
+    check(`${label}: after Esc the focus is back on the forecast month`, await page.evaluate(() => document.activeElement?.classList.contains('is-ahead') === true));
 
     // A category correction and the currency survive a reload.
     const from = await page.locator('#txTable select').first().inputValue();
@@ -224,12 +246,12 @@ async function checkDemo(browser, origin, truth) {
 
     // Both downloads are real files in this engine.
     await page.locator('#period summary').click();
-    const rejected = await download(page, () => page.getByRole('button', { name: /Download rejected rows/ }).click()).catch(e => ({ error: e.message }));
-    check(`${label}: "Download rejected rows" saves ${want.quarantined} rows (${rejected.name ?? rejected.error})`,
+    const rejected = await download(page, () => page.getByRole('button', { name: /Download quarantined rows/ }).click()).catch(e => ({ error: e.message }));
+    check(`${label}: "Download quarantined rows" saves ${want.quarantined} rows (${rejected.name ?? rejected.error})`,
       rejected.name === 'spendscape-quarantined-rows.csv' && rejected.text.trim().split('\n').length === want.quarantined + 1, JSON.stringify(rejected).slice(0, 300));
     const exported = await download(page, () => page.locator('#exportBtn').click()).catch(e => ({ error: e.message }));
     const lines = exported.text?.trim().split('\n') ?? [];
-    check(`${label}: "Export all" saves ${want.loaded} rows with two decimals (${exported.name ?? exported.error})`,
+    check(`${label}: "Export CSV" saves ${want.loaded} rows with two decimals (${exported.name ?? exported.error})`,
       exported.name === 'spendscape-categorised.csv' && lines.length === want.loaded + 1 && lines.slice(1).every(l => /,-?\d+\.\d\d$/.test(l)), JSON.stringify(exported).slice(0, 300));
 
     const stored = await page.evaluate(async () => ({ local: Object.keys(localStorage).sort(), session: Object.keys(sessionStorage),
@@ -280,7 +302,7 @@ async function checkUpload(browser, origin, dir) {
   for (const [name, text] of Object.entries(files)) { paths[name] = path.join(dir, name); await writeFile(paths[name], text); }
   try {
     await page.waitForFunction(() => !document.querySelector('#landing').hidden);
-    await sleep(200);   // the module script wires the file input after the first paint
+    await page.waitForSelector('#keep .keep', { state: 'attached' });   // the module script has run to its end, where it wires the file input
     await page.locator('#fileInput').setInputFiles([paths['first.csv'], paths['second.csv']]);
     await dashboardReady(page);
     const counts = await receipt(page);
@@ -297,18 +319,174 @@ async function checkUpload(browser, origin, dir) {
       await page.locator('#fileInput').setInputFiles(paths['first.csv']);
     }
     await dashboardReady(page);
-    await sleep(400);
-    const again = await receipt(page);
-    const bars = await page.evaluate(() => {
+    // The redraw waits for a frame, which a busy machine can take more than a second to give WebKit.
+    const bars = await page.waitForFunction(() => {
       const box = document.querySelector('#monthlyChart');
       return Math.abs(box.querySelector('svg').viewBox.baseVal.width - Math.min(760, box.clientWidth)) <= 1;
-    });
+    }, null, { timeout: TIMEOUT }).then(() => true, () => false);
+    const again = await receipt(page);
     check(`${label}: "New file" then an import at once gives one ledger, bars as wide as their card and no page error`,
       again.rowsRead === 21 && again.loaded === 20 && bars && !rec.errors.some(e => /ResizeObserver/.test(e)),
       JSON.stringify({ again, bars, errors: rec.errors }));
     await page.locator('#resetBtn').click();
     await page.waitForFunction(() => !document.querySelector('#landing').hidden && document.querySelector('#dashboard').hidden);
     check(`${label}: "New file" goes back to the landing page with the focus on the dropzone`, await page.evaluate(() => document.activeElement?.id === 'dropzone'));
+    checkClean(label, rec);
+  } catch (err) {
+    check(`${label}: ${err.message.split('\n')[0]}`, false, err.stack);
+  } finally {
+    await s.close();
+  }
+}
+
+/** The vault and the snapshot file with real typing, a real download and a real file chooser. */
+async function checkVault(browser, origin, truth, dir) {
+  const label = 'vault';
+  const s = await openPage(browser, origin, `${origin}${PREFIX}?demo`);
+  const { page, rec } = s;
+  const PASS = 'correct horse battery staple';
+  const { generateDemoFiles } = await import('../src/demo.js');
+  const needles = [...new Set(generateDemoFiles().flatMap(f => [f.name, ...f.text.split(/[\r\n,;|\t"]+/)]).map(cell => cell.trim()).filter(cell => cell.length >= 5))];
+  // Everything in IndexedDB and localStorage, searched in the page for each needle as UTF-8 and UTF-16.
+  const stored = () => page.evaluate(async needles => {
+    const done = request => new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const latin = bytes => { let text = ''; for (let i = 0; i < bytes.length; i += 4096) text += String.fromCharCode(...bytes.subarray(i, i + 4096)); return text; };
+    let haystack = JSON.stringify(Object.entries(localStorage)), records = 0;
+    const names = (await indexedDB.databases()).map(db => db.name);
+    for (const name of names) {
+      const db = await done(indexedDB.open(name));
+      for (const storeName of db.objectStoreNames) {
+        const store = db.transaction(storeName).objectStore(storeName);
+        const [keys, values] = await Promise.all([done(store.getAllKeys()), done(store.getAll())]);
+        records += keys.length;
+        haystack += `\n${name}\n${storeName}\n${keys.join('\n')}`;
+        for (const value of values) haystack += value instanceof Uint8Array ? latin(value) : JSON.stringify(value);
+      }
+      db.close();
+    }
+    const utf8 = new TextEncoder();
+    const wide = text => latin(new Uint8Array(new Uint16Array(Array.from(text, c => c.charCodeAt(0))).buffer));
+    return { databases: names, records, local: Object.keys(localStorage), bytes: haystack.length,
+      readable: needles.filter(text => haystack.includes(latin(utf8.encode(text))) || haystack.includes(wide(text))) };
+  }, needles);
+  const keep = () => page.evaluate(() => document.querySelector('#dashboard:not([hidden]) #keep .keep')?.className ?? '');
+  const notice = () => page.evaluate(() => document.querySelector('#notice .msg-text')?.textContent ?? '');
+  const vaultIs = tone => page.waitForSelector(`#dashboard:not([hidden]) #keep .keep.is-${tone}`, { timeout: TIMEOUT });
+  try {
+    await dashboardReady(page);
+    await page.locator('#txTable select').first().selectOption(await page.evaluate(() => (document.querySelector('#txTable select').value === 'Travel' ? 'Education' : 'Travel')));
+    await page.waitForFunction(() => localStorage.getItem('spendscape.overrides') !== null);
+    const corrected = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('spendscape.overrides')))[0]);
+    const before = await stored();
+    check(`${label}: off, the search finds the corrected merchant in localStorage and no database exists`,
+      before.databases.length === 0 && before.readable.length === 0 && (await page.evaluate(m => localStorage.getItem('spendscape.overrides').includes(m), corrected)), JSON.stringify(before));
+
+    // On, with typed passphrases. The line must turn green without waiting for a permission prompt.
+    await page.getByRole('button', { name: 'Keep on this device' }).click();
+    await page.getByLabel(/^Passphrase \(/).fill(PASS);
+    await page.getByLabel('The same passphrase again').fill(PASS);
+    await page.getByLabel(/I understand/).check();
+    await page.getByRole('button', { name: 'Keep on this device' }).last().click();
+    await vaultIs('good');
+    await sleep(150);   // the dialog's close event hands the focus back a task later
+    const on = await stored();
+    const focus = await page.evaluate(() => document.activeElement?.closest('#keep') !== null && document.activeElement.tagName);
+    check(`${label}: on, localStorage is empty and nothing of the demo is readable in ${on.records} stored records (${on.bytes.toLocaleString()} bytes searched for ${needles.length} cells)`,
+      on.local.length === 0 && on.databases.join() === 'spendscape-vault' && on.records === 6 && on.readable.length === 0 && !on.readable.includes(corrected), JSON.stringify({ ...on, readable: on.readable.slice(0, 8) }));
+    check(`${label}: when the dialog closes, the keyboard focus is on the status line's first button`, focus === 'BUTTON', String(focus));
+
+    // The next visit: the unlock card, a wrong passphrase, then the right one with the Enter key.
+    await page.goto(`${origin}${PREFIX}`);
+    const field = page.locator('#vaultLanding input[name=passphrase]');
+    await field.fill('not the passphrase');
+    await field.press('Enter');
+    await page.waitForSelector('#vaultLanding .vault-msg:not([hidden])');
+    const wrong = await page.locator('#vaultLanding .vault-msg').textContent();
+    const stillLocked = await page.evaluate(() => document.querySelector('#dashboard').hidden && document.activeElement?.name === 'passphrase');
+    await field.fill(PASS);
+    await field.press('Enter');
+    await vaultIs('good');
+    await dashboardReady(page);
+    const counts = await receipt(page);
+    const restored = await notice();
+    check(`${label}: the next visit asks for the passphrase, answers a wrong one kindly and keeps the focus in the field`,
+      /^That passphrase does not open the ledger kept on this device\./.test(wrong) && stillLocked, JSON.stringify({ wrong, stillLocked }));
+    check(`${label}: the right passphrase restores the ledger and the page says it is the saved one ("${restored.slice(0, 58)}…")`,
+      counts.rowsRead === truth.expected.rowsRead && counts.loaded === truth.expected.loaded && counts.quarantined === truth.expected.quarantined
+        && /^Restored 3 files\. ✓ 379 rows, checksum [0-9a-f]{16}: identical to what was saved/.test(restored)
+        && (await page.evaluate(m => [...document.querySelectorAll('#txTable select')].some(sel => [...sel.options].some(o => o.value === '')), corrected)), JSON.stringify({ counts, restored }));
+
+    // A snapshot through a real download, read back here in Node.
+    await page.getByRole('button', { name: 'Manage', exact: true }).click();
+    await page.getByRole('button', { name: 'Export snapshot' }).click();
+    await page.getByLabel(/^Passphrase for the file/).fill(PASS);
+    await page.getByLabel('The same passphrase again').fill(PASS);
+    const [saved] = await Promise.all([page.waitForEvent('download', { timeout: TIMEOUT }), page.getByRole('button', { name: 'Export snapshot' }).last().click()]);
+    const file = path.join(dir, `${engineName}-${saved.suggestedFilename()}`);
+    await saved.saveAs(file);
+    const bytes = await readFile(file);
+    const { openSnapshot, compareLedger } = await import('../src/vault/vault.js');
+    const { createEngine } = await import('../src/engine/engine.js');
+    const opened = await openSnapshot(new Blob([bytes]), PASS);
+    const texts = [];
+    for (const import_ of opened.imports) texts.push({ name: import_.name, text: await (await import_.file()).text() });
+    const verdict = compareLedger(opened.ledger, createEngine().ingest(texts).run);
+    const haystack = bytes.toString('latin1');
+    const inFile = needles.filter(text => haystack.includes(Buffer.from(text).toString('latin1')) || haystack.includes(Buffer.from(text, 'utf16le').toString('latin1')));
+    check(`${label}: "Export snapshot" downloads ${saved.suggestedFilename()} (${bytes.length.toLocaleString()} bytes): unreadable, and Node replays it to the saved checksum`,
+      /^spendscape-\d{4}-\d\d-\d\d\.spendscape$/.test(saved.suggestedFilename()) && bytes[0] === 0x89 && bytes.subarray(1, 5).toString() === 'SPND' && inFile.length === 0 && verdict.matches
+        && opened.settings.overrides[corrected] !== undefined, JSON.stringify({ verdict, inFile: inFile.slice(0, 8) }));
+
+    // Erase, then open the snapshot on what is now a device without a vault.
+    await page.getByRole('button', { name: 'Manage', exact: true }).click();
+    await page.getByRole('button', { name: 'Turn off and erase' }).click();
+    await page.locator('.vault-sheet button[type=submit]').click();
+    await vaultIs('off');
+    const erased = await stored();
+    check(`${label}: "Turn off and erase" leaves no database and nothing in localStorage`, erased.databases.length === 0 && erased.local.length === 0 && erased.records === 0, JSON.stringify(erased));
+    await page.goto(`${origin}${PREFIX}`);
+    await page.waitForSelector('#vaultLinks button');
+    const cardAfterErase = await page.locator('#vaultLanding .vault-card').count();
+    await page.locator('#snapshotInput').setInputFiles(file);
+    await page.getByLabel('Passphrase of this file').fill(PASS);
+    await page.getByLabel('Passphrase of this file').press('Enter');
+    await dashboardReady(page);
+    await page.waitForFunction(() => /^Opened the snapshot/.test(document.querySelector('#notice .msg-text')?.textContent ?? ''), null, { timeout: TIMEOUT });
+    const reopened = await notice();
+    check(`${label}: after erase there is nothing to unlock, and the snapshot file opens to the same ledger ("${reopened.slice(0, 50)}…")`,
+      cardAfterErase === 0 && /^Opened the snapshot: 3 files\. ✓ 379 rows, checksum [0-9a-f]{16}: identical/.test(reopened) && (await receipt(page)).loaded === truth.expected.loaded
+        && (await stored()).databases.length === 0, reopened);
+    checkClean(label, rec);
+  } catch (err) {
+    check(`${label}: ${err.message.split('\n')[0]}`, false, `${err.stack}\n    ${rec.errors.join('\n    ')}`);
+  } finally {
+    await s.close();
+  }
+}
+
+/** One correction on the page: the other branches follow, the sheet says why, the switch undoes it. */
+async function checkLearning(browser, origin) {
+  const label = 'learning';
+  const s = await openPage(browser, origin, `${origin}${PREFIX}`);
+  const { page, rec } = s;
+  const text = 'Date,Description,Amount\n2026-03-09,CONSUM 4521 VALENCIA,-21.50\n2026-03-08,SQ *CONSUM MADRID,-8.25\n2026-03-05,TALLER RUIZ,-90.00\n';
+  const row = description => page.locator('#txTable tr', { hasText: description });
+  try {
+    await page.locator('#fileInput').setInputFiles({ name: 'march.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
+    await dashboardReady(page);
+    await row('CONSUM 4521').locator('select').selectOption('Groceries');
+    await row('SQ *CONSUM').locator('.learned-btn').click();
+    await traceOpen(page);
+    const reason = await page.locator('.trace-sheet .why-shared').first().textContent();
+    const marked = await page.locator('.trace-sheet .why mark').allTextContents();
+    await page.keyboard.press('Escape');
+    await traceClosed(page);
+    const followed = await row('SQ *CONSUM').locator('select').inputValue(), others = await page.locator('#txTable .learned-btn').count();
+    await page.locator('#learning').uncheck();
+    await page.waitForFunction(() => !document.querySelector('#txTable .learned-btn'));
+    const off = await row('SQ *CONSUM').locator('select').inputValue();
+    check(`${label}: the other branch follows a correction (${followed}: ${reason}), and with the switch off it does not (${off})`,
+      followed === 'Groceries' && others === 1 && off === 'Other' && marked.join() === 'CONSUM' && /^shares the word “consum”/.test(reason), JSON.stringify({ followed, others, off, marked, reason }));
     checkClean(label, rec);
   } catch (err) {
     check(`${label}: ${err.message.split('\n')[0]}`, false, err.stack);
@@ -363,6 +541,8 @@ try {
       // The 404 itself is the one error a browser may log here.
       await checkInProcess(browser, origin, truth, { label: 'worker 404', query: 'demo', route404: '**/src/worker.js', allow: [/worker\.js/i, /404/, /MIME type/i] });
       await checkUpload(browser, origin, dir);
+      await checkVault(browser, origin, truth, dir);
+      await checkLearning(browser, origin);
       await checkUnitTests(browser, origin);
     } finally {
       await browser.close();

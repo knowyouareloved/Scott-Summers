@@ -6,7 +6,7 @@ import { loadTransactions } from '../src/csv.js';
 import { categorizeAll, merchantKey, CATEGORY_NAMES } from '../src/categorize.js';
 import { summarize, monthlyByCategory, detectRecurring, detectAnomalies, buildInsights } from '../src/analyze.js';
 import { generateSampleCSV } from '../src/sample.js';
-import { kDetectRecurring, kDetectAnomalies, kBuildInsights, completeMonths } from '../src/engine/detect.js';
+import { kDetectRecurring, kDetectAnomalies, kBuildInsights, completeMonths, medianOf, selectInPlace } from '../src/engine/detect.js';
 import { buildBatch, toRows, applyOverride } from '../src/engine/batch.js';
 import { kSummarize, kMonthlyByCategory } from '../src/engine/kernels.js';
 import { ledgerFromRows, sampleLedger, scaledLedger, OVERRIDE_SETS } from './fixtures.js';
@@ -374,6 +374,47 @@ test('anomaly baselines: merchant history first, category otherwise, v1\'s MAD f
   checkParity(batch, 'baselines, min 1', { anomalyOpts: { minSamples: 1, minAmount: 0 } });
 });
 
+test('medianOf selects the number a sort would put in the middle: random values, ties, runs, both parities', () => {
+  let seed = 20261222;
+  const rand = () => { seed = (Math.imul(seed, 1664525) + 1013904223) | 0; return (seed >>> 0) / 4294967296; };
+  const sortedMedian = values => {
+    const s = Float64Array.from(values).sort(), mid = s.length >> 1;
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  };
+  const shapes = [
+    n => Array.from({ length: n }, () => Math.round(rand() * 1e6) / 100),      // amounts
+    n => Array.from({ length: n }, () => Math.floor(rand() * 3)),             // almost all ties
+    n => Array.from({ length: n }, () => 9.99),                               // one value (rent)
+    n => Array.from({ length: n }, (_, i) => i),                              // already sorted
+    n => Array.from({ length: n }, (_, i) => n - i),                          // reversed
+    n => Array.from({ length: n }, (_, i) => (i % 2 ? 1e9 : rand())),         // two clusters
+    n => Array.from({ length: n }, (_, i) => (i < n / 2 ? i : n - i)),        // organ pipe
+  ];
+  let checked = 0;
+  for (const shape of shapes) {
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 16, 17, 100, 101, 1000, 4097]) {
+      const values = shape(n), work = Float64Array.from(values);
+      eq(medianOf(work, n), sortedMedian(values), `n = ${n}`);
+      eq(Array.from(work).sort((a, b) => a - b), [...values].sort((a, b) => a - b), 'it reorders and loses nothing');
+      checked++;
+    }
+  }
+  eq(checked, 98);
+  // If the rounds run out (values arranged against the pivot), what is left is sorted: the
+  // answer is the same with no rounds at all, with one, and with a few.
+  for (const rounds of [0, 1, 2, 5]) {
+    for (const shape of shapes) {
+      const values = shape(501), work = Float64Array.from(values), k = 250;
+      selectInPlace(work, 0, 500, k, rounds);
+      eq(work[k], [...values].sort((a, b) => a - b)[k], `rounds = ${rounds}`);
+      ok(work.subarray(0, k).every(x => x <= work[k]) && work.subarray(k + 1).every(x => x >= work[k]), 'smaller before, larger after');
+    }
+  }
+  // Only the first `len` values are looked at: the scratch array is longer than most groups.
+  const scratch = Float64Array.from([5, 1, 3, 1e12, -1e12]);
+  eq([medianOf(scratch, 3), scratch[3], scratch[4]], [3, 1e12, -1e12]);
+});
+
 test('anomalies with equal scores stay in row order, as v1\'s stable sort leaves them', () => {
   const rows = [];
   for (let i = 0; i < 12; i++) rows.push(mk(isoDay(toDay('2026-01-01') + i), 'CAFE COMERCIAL', -(10 + (i % 3)), 'Dining'));
@@ -573,6 +614,28 @@ test('on buildBatch output: parity holds after applyOverride, on a scaled ledger
   const empty = buildBatch(ledgerFromRows([]));
   eq([kDetectRecurring(empty), kDetectAnomalies(empty)], [[], []]);
   checkEngineParity(empty, 'empty');
+});
+
+test('a kept memo changes no answer: after each category change the kernels give what they give from nothing, and what v1 gives', () => {
+  for (const ledger of [sampleLedger(), scaledLedger({ rows: 8000, seed: 9 })]) {
+    const batch = buildBatch(ledger), memo = {};
+    const both = () => [kDetectRecurring(batch, undefined, memo), kDetectAnomalies(batch, undefined, memo)];
+    const fresh = () => [kDetectRecurring(batch), kDetectAnomalies(batch)];
+    eq(both(), fresh(), 'first use');
+    const merchants = [...new Set([...kDetectRecurring(batch).map(r => r.merchant), ...kDetectAnomalies(batch).map(a => a.merchant), ...batch.merchants.slice(0, 12)])];
+    merchants.forEach((merchant, k) => {
+      applyOverride(batch, merchant, CATEGORY_NAMES[1 + (k % (CATEGORY_NAMES.length - 1))]);
+      eq(both(), fresh(), `after correcting ${merchant}`);
+    });
+    checkEngineParity(batch, 'all corrected');     // v1 on the same rows
+    eq(both(), fresh());
+    for (const merchant of merchants) applyOverride(batch, merchant, null);
+    eq(both(), fresh(), 'corrections lifted');
+    // What comes back is the caller's to keep: changing it does not reach the memo.
+    const [recurring] = both();
+    if (recurring.length) { recurring[0].category = 'changed'; recurring[0].ids.length = 0; }
+    eq(both(), fresh(), 'after a caller wrote to an answer');
+  }
 });
 
 // ---- found by review ----

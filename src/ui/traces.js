@@ -5,14 +5,13 @@
 // out for the reader; `value` is the figure on screen, which the trace sheet checks against
 // the rows the query returns. Pure (no DOM), so every wording is tested in tests/ui.test.js.
 
-import { monthName } from '../analyze.js';
-import { merchantName, descriptionText } from './helpers.js';
+import { merchantName, descriptionText, longMonth } from './helpers.js';
 
 /** A value as a quoted literal inside "computed as" text: O'Hare → 'O''Hare'. */
 export const sqlText = value => `'${String(value).replaceAll("'", "''")}'`;
 
 /** '2026-03' → "March 2026". */
-export const monthYear = ym => `${monthName(ym)} ${ym.slice(0, 4)}`;
+export const monthYear = (ym, locale) => `${longMonth(ym, locale)} ${ym.slice(0, 4)}`;
 
 /** The accessible name of a number that opens a trace. */
 export const triggerLabel = (label, text) => `${label}: ${text}. Show the rows behind this number.`;
@@ -52,7 +51,8 @@ export function kpiCards(summary, recurring, fmtMoney) {
       label: 'Net saved',
       value: fmtMoney(s.net),
       tone: s.net >= 0 ? 'good' : 'bad',
-      sub: `${(s.savingsRate * 100).toFixed(1)}% savings rate`,
+      // Of no income there is no share: 0% would say that all of it was spent.
+      sub: s.income > 0 ? `${(s.savingsRate * 100).toFixed(1)}% savings rate` : 'no income to save from',
       trace: { label: 'Net saved', value: s.net, computedAs: 'sum(amount)', query: {}, note: NET_NOTE },
     },
     { label: 'Recurring', value: fmtMoney(recurringPerYear), sub: `${active.length} active · per year` },
@@ -61,7 +61,7 @@ export function kpiCards(summary, recurring, fmtMoney) {
 
 // ---------- one spec per kind of trigger ----------
 
-/** A month of the Range. The value is the footer's own; the sheet re-reads the rows and compares. */
+/** A month of the ridge chart. The value is the footer's own; the sheet re-reads the rows and compares. */
 export function monthTrace(month, footer) {
   return {
     label: `Spending in ${monthYear(month)}`,
@@ -112,6 +112,16 @@ export function dayTrace(date, daily) {
 }
 
 /**
+ * How well the charges fit their cadence, as a score. The detector's `confidence` is the share of
+ * gaps on schedule × (1 − how much the amount varies) × (charges ÷ 6, at most 1): it reaches 1 for
+ * a rent paid on time for half a year, and it is not a probability, so it is not said as one.
+ */
+export const regularityText = r => `regularity ${Math.round(r.confidence * 100)}/100`;
+
+/** When a recurring charge is expected next. `today` is the ledger's last day: a date before it has passed without a charge. */
+export const nextText = (r, today) => (!r.active ? '—' : r.nextDate < today ? `${r.nextDate}, late` : r.nextDate);
+
+/**
  * A recurring charge. The figure on screen is the latest charge, not a sum, so the trace
  * carries a note; the rows are the charges the cadence was detected from.
  */
@@ -124,7 +134,9 @@ export function recurringTrace(r) {
     computedAs: `latest of the ${charges} charges where merchant = ${sqlText(r.merchant)} and amount < 0`,
     query: { ids: r.ids },
     note: `These ${charges} charges are the evidence for "${r.cadence}". `
-      + `The charge shown is the most recent one, not their sum; per year is that charge × ${perYear}.`,
+      + `The charge shown is the most recent one, not their sum; per year is that charge × ${perYear}. `
+      + `Its ${regularityText(r)} is a score, not a probability: the share of the gaps that fit "${r.cadence}", `
+      + 'lowered when the amount varies and while there are fewer than six charges.',
   };
 }
 
@@ -138,6 +150,18 @@ export function anomalyTrace(a, fmtMoney) {
     note: 'Baseline: the median charge at this merchant when it has five or more '
       + `(otherwise the median for ${a.category}) is ${fmtMoney(a.typical)}. `
       + `This one is ${a.multiple}× that, with a robust z-score (median / MAD) of ${a.score}.`,
+  };
+}
+
+/** One row whose category was learned. `why` is what the engine's explain() says about it. */
+export function learnedTrace({ row, withoutLearning, score, threshold }) {
+  return {
+    label: descriptionText(row.description),
+    value: row.amount,
+    computedAs: `amount where id = ${row.id}\n`
+      + `category = ${sqlText(row.category)}, learned (score ${score.toFixed(2)}, used from ${threshold.toFixed(2)})\n`
+      + `without learning = ${sqlText(withoutLearning)}`,
+    query: { ids: [row.id] },
   };
 }
 

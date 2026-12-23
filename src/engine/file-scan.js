@@ -26,7 +26,7 @@ import {
   readDateCell, fullYear, isCalendarDay, YEAR_FIRST, TWO_DIGIT_YEAR, SHORT_DATE, NAMED_MONTH, MONTH_WRITTEN_FIRST,
 } from './date-cell.js';
 import { readAmountCell, LAST_IS_DOT, LAST_MASK, DECIMAL_OK, THOUSANDS_OK } from './amount-cell.js';
-import { COMMA, SPACE, NBSP, OK, MISSING, BAD, allBlank, quoted, detach } from './text.js';
+import { COMMA, SPACE, NBSP, OK, MISSING, BAD, allBlank, quoted, detach, later } from './text.js';
 
 // A row flag beside the date flags of date-cell.js (it shares their byte): the money was
 // read from the debit and credit cells instead of the amount cell.
@@ -43,23 +43,34 @@ const doubled = column => {
 };
 
 export class FileScan {
+  /**
+   * @param {string} name
+   * @param {{ currentYear?: number, encodingNote?: string }} [options]
+   */
   constructor(name, options) {
     this.name = name;
     // Two-digit years: the latest year a statement can plausibly hold is next year (a
     // post-dated row). Injected by tests; otherwise the clock of the machine.
     const injected = Number.isInteger(options?.currentYear);
-    this.pivotYear = injected ? options.currentYear : new Date().getFullYear();
+    this.pivotYear = injected ? /** @type {number} */ (options?.currentYear) : new Date().getFullYear();
     this.size = 0;
     this.ended = false;
 
-    this.scanner = new RecordScanner(this);
+    /** @type {RecordScanner | null} */
+    this.scanner = new RecordScanner(this);   // null once the scan has ended
     this.delimiter = COMMA;
 
     // ---- header
-    this.headers = null;
+    // The header row and its columns: set by header(), which the scanner calls before it
+    // hands over any record, and read only by code that runs for a record or after the scan.
+    /** @type {string[]} */
+    this.headers = later();
     this.width = 0;              // number of header cells
-    this.map = null;             // which column is which (mapColumns)
+    /** @type {ReturnType<typeof mapColumns>} */
+    this.map = later();          // which column is which (mapColumns)
+    /** @type {Error | null} */
     this.error = null;
+    /** @type {Error | null} */
     this.headerError = null;     // why the first line is not a header, while later lines are tried
     this.linesTriedAsHeader = 0;
 
@@ -77,7 +88,9 @@ export class FileScan {
     this.amountDigits = new Float64Array(this.capacity);
     this.amountMeta = new Uint16Array(this.capacity);
     // the credit cell; allocated only when the file has debit or credit columns
+    /** @type {Float64Array | null} */
     this.creditDigits = null;
+    /** @type {Uint16Array | null} */
     this.creditMeta = null;
     this.descCode = new Uint32Array(this.capacity);        // index into descList
     this.rowLine = new Uint32Array(this.capacity);         // line number in the source text
@@ -85,6 +98,7 @@ export class FileScan {
     // typeTexts. Allocated only when the file has something that can say it: "Type" / "Dr/Cr"
     // and "Category" columns (signSources, best first), or "Debit" / "Credit" columns of ticks
     // beside the amount column (hasFlagColumns).
+    /** @type {Uint32Array | null} */
     this.typeCode = null;
     this.signSources = [];
     this.hasFlagColumns = false;
@@ -134,18 +148,32 @@ export class FileScan {
     this.amountShape = { digits: 0, meta: 0 };
 
     // ---- set by collectEvidence() once the scan has ended (format-evidence.js, sign-rule.js)
-    this.evidence = null; this.defaults = null; this.why = null; this.needs = null;
+    // ingest.js calls collectEvidence() on the first use of a scan and hands nothing out before.
+    /** @type {import('./types.js').Evidence} */
+    this.evidence = later();
+    /** @type {{ dateOrder: import('./types.js').DateOrder, yearPlace: import('./types.js').YearPlace, decimal: import('./types.js').DecimalMark, signRule: import('./types.js').SignRule }} */
+    this.defaults = later();
+    /** @type {{ dateOrder: string, yearPlace: string, decimal: string }} */
+    this.why = later();
+    /** @type {import('./types.js').Needs} */
+    this.needs = later();
+    /** @type {import('./types.js').DateOrder | null} */
+    this.ownDateOrder = null;   // the date order this file's own rows prove, if any
     this.creditIsSigned = false;
     this.columnNote = '';        // what the columns and signs of this file leave to say
     this.rowsFromAmount = 0; this.rowsFromDebitCredit = 0;
     this.rowsOutFromDebitCredit = 0;   // rows read from debit and credit cells that are money out
+    /** @type {Record<string, number>} */
     this.rowsOut = {};           // sign rule → candidate rows that are money out under it (rowsOutUnder)
+    /** @type {Uint8Array | null} */
     this.paymentDescriptions = null;   // per description: 1 if it is a card's "payment received" line
     this.signWordsName = '';     // the header(s) that say debit or credit, quoted for a note
     this.cardWhy = '';           // what in this file shows that it is a card statement
     this.cardAssumedWhy = '';    // ... or makes it likely, when nothing shows it
     this.cardCandidate = false;  // may be read as a card statement on another file's word
     this.yearPlaceIsPlain = false;
+    // how the file's bytes were read, when that was not plain UTF-8 (decode.js)
+    if (options?.encodingNote) this.addNote(options.encodingNote);
   }
 
   /** The cells of the line just scanned as the header row. If they do not name a date, a
@@ -166,7 +194,8 @@ export class FileScan {
     }
     this.headers = headers;
     this.width = headers.length;
-    this.delimiter = this.scanner.delimiter;
+    // header() is called by the scanner, so there is one
+    this.delimiter = /** @type {RecordScanner} */ (this.scanner).delimiter;
     this.map = map;
     if (map.debit !== -1 || map.credit !== -1) {
       this.creditDigits = new Float64Array(this.capacity);
@@ -295,7 +324,9 @@ export class FileScan {
     // otherwise the debit and credit cells. Which of the two comes first follows from the
     // header (map.primary), so the same row is read the same way in any slice of the file.
     let amountDigits = 0, amountMeta = 0, creditDigits = 0, creditMeta = 0;
-    let amountRead = MISSING, refused = null, bothSides = false;
+    let amountRead = MISSING, bothSides = false;
+    /** @type {'amount' | 'debit' | 'credit' | null} */
+    let refused = null;
     if (map.amount !== -1 && map.primary === 'amount') {
       amountRead = this.moneyCell(cells, 'amount');
       amountDigits = amountShape.digits; amountMeta = amountShape.meta;
@@ -352,7 +383,7 @@ export class FileScan {
     this.datePart1[at] = part1; this.datePart2[at] = part2; this.datePart3[at] = part3;
     this.rowFlags[at] = flags;
     this.amountDigits[at] = amountDigits; this.amountMeta[at] = amountMeta;
-    if (this.creditDigits) { this.creditDigits[at] = creditDigits; this.creditMeta[at] = creditMeta; }
+    if (this.creditDigits && this.creditMeta) { this.creditDigits[at] = creditDigits; this.creditMeta[at] = creditMeta; }
     if (this.typeCode) this.typeCode[at] = this.typeCodeOfRow(cells);
     this.rowLine[at] = no;
     this.rawLines.push(raw);
@@ -434,12 +465,13 @@ export class FileScan {
   end() {
     if (this.ended) { if (this.error) throw this.error; return; }
     this.ended = true;
-    this.scanner.finish();
+    /** @type {RecordScanner} */ (this.scanner).finish();   // not ended, so not yet released
     if (!this.error && !this.headers) {
       this.error = this.headerError ?? new Error(`${this.name} is empty: there is no header row to read.`);
     }
     if (this.error) throw this.error;
-    this.descIndex = null; this.typeIndexes = null; this.statusIndex = null; this.scanner = null;
+    // released: the indexes are only read while rows arrive, and no row arrives after the end
+    this.descIndex = later(); this.typeIndexes = later(); this.statusIndex = later(); this.scanner = null;
     // Replayed lines are quarantined after later ones, so the list may be out of line order.
     const byLine = (a, b) => a.line - b.line;
     if (this.quarantined.some((q, k, list) => k > 0 && q.line < list[k - 1].line)) this.quarantined.sort(byLine);
@@ -448,9 +480,11 @@ export class FileScan {
   /** Add to what the columns and signs of this file leave to say on its receipt. */
   addNote(text) { this.columnNote = this.columnNote ? `${this.columnNote}; ${text}` : text; }
 
-  /** More of the file's text, in pieces of any size. Never throws. */
+  /** More of the file's text, in pieces of any size. Never throws for anything the text
+   *  holds; text pushed after the end is a mistake of the caller and is refused in words. */
   push(chunk) {
     if (!chunk) return;
+    if (!this.scanner) throw new Error(`${this.name}: push() after the end of the file.`);
     this.size += chunk.length;
     this.scanner.push(chunk);
   }
