@@ -16,7 +16,7 @@
 import { test, eq, ok } from './harness.js';
 import { createClient } from '../src/client.js';
 import { createEngine } from '../src/engine/engine.js';
-import { readInput } from '../src/engine/decode.js';
+import { decodeBytes, readInput } from '../src/engine/decode.js';
 import { buildBatch } from '../src/engine/batch.js';
 import { ledgerFromTransactions } from '../src/engine/ledger.js';
 import { forecastSpend } from '../src/engine/forecast.js';
@@ -376,3 +376,58 @@ test('random sessions through the client, the worker dying at any moment: every 
     died.client.close(); lived.client.close();
   }
 }));
+
+// ---------- what a file's bytes are taken for ----------
+
+/** Text → Shift-JIS, by asking the platform's decoder what every one- and two-byte code means. */
+const shiftJis = (() => {
+  let table = null;
+  const decoder = () => { try { return new TextDecoder('shift_jis', { fatal: true }); } catch { return null; } };
+  return text => {
+    const decode = decoder();
+    if (!decode) return null;                            // a Node built without the encoding tables
+    if (!table) {
+      table = new Map();
+      const learn = (...bytes) => { try { const c = decode.decode(Uint8Array.from(bytes)); if (c.length === 1 && !table.has(c)) table.set(c, bytes); } catch { /* no such character */ } };
+      for (let a = 0; a < 256; a++) learn(a);
+      for (let a = 0x81; a <= 0x9f; a++) for (let b = 0x40; b <= 0xfc; b++) learn(a, b);
+      for (let a = 0xe0; a <= 0xfc; a++) for (let b = 0x40; b <= 0xfc; b++) learn(a, b);
+    }
+    return Uint8Array.from([...text].flatMap(c => table.get(c)));
+  };
+})();
+const statementOf = (...descriptions) => ['Date,Description,Amount', ...descriptions.map((text, k) => `2026-01-${two(10 + k)},${text},-5.00`), ''].join('\n');
+const importBytes = async (engine, name, bytes) => engine.ingest([await readInput(Object.assign(new Blob([bytes]), { name }))]);
+
+test('a Shift-JIS export is read as Japanese, and says so', async () => {
+  // ソ, 表 and ポ hold the byte of a backslash or a pipe
+  const names = ['セブンイレブン 渋谷店', 'ソ表ポ|', '東京電力', 'ﾓﾊﾞｲﾙ JR東日本', 'ドン・キホーテ'];
+  const bytes = shiftJis(statementOf(...names));
+  if (!bytes) return;
+  const engine = newEngine(), { run } = await importBytes(engine, 'visa.csv', bytes);
+  eq(engine.rows({}, { order: 'asc' }).rows.map(row => row.description), names);
+  eq(run.files[0].format.notes, ['the file is not UTF-8 and was read as Shift-JIS (Japanese)']);
+});
+
+test('Western text is never taken for Japanese, though its bytes are often valid Shift-JIS', () => {
+  const words = ['Cr\xe9dito', 'N\xf3mina', 'McDonald\x92s', '\x93Casa Lola\x94', '\xc9PICERIE', '\xc9P\xc9E', 'M\xfcller', 'Fjallr\xe4ven', '5\x80', '\x96', 'CAF\xc9', '\xd1and\xfa', '\x8cuvre'];
+  const older = ['\x83PICERIE', '\x83P\x83E', 'Cr\x82dito', 'M\x81ller', '\x8fR\xd3D\xa3O'];   // Mac Roman, DOS, Windows-1250
+  const r = random(SEED);
+  for (let k = 0; k < 3000; k++) {
+    const list = k % 2 ? words : words.concat(older);
+    const text = statementOf(...Array.from({ length: 1 + r.int(5) }, () => `${r.pick(list)} ${r.pick(list)} MADRID`));
+    const { encoding } = decodeBytes(Uint8Array.from(text, c => c.charCodeAt(0)));
+    ok(encoding !== 'shift_jis', JSON.stringify(text));
+  }
+});
+
+test('two shops whose names differ only beyond ASCII stay two, whatever the encoding: their rows are not merged as duplicates', async () => {
+  // half-width katakana, "denkiya" and "donkiya", in Shift-JIS; and star/moon in GBK
+  for (const [one, other] of [['\xc3\xde\xdd\xb7\xc0\xde\xb2', '\xc4\xde\xdd\xb7\xc0\xde\xb2'], ['\xd0\xc7\xb0\xcd\xbf\xcb\xbf\xa7\xb7\xc8', '\xd4\xc2\xb0\xcd\xbf\xcb\xbf\xa7\xb7\xc8']]) {
+    const engine = newEngine(), bytes = text => Uint8Array.from(statementOf(text), c => c.charCodeAt(0));
+    await importBytes(engine, 'one.csv', bytes(one));
+    const { run, results } = await importBytes(engine, 'other.csv', bytes(other));
+    eq([run.ledger.rows, results.summary.expenses], [2, 10]);
+    ok(/looks like another encoding/.test(run.files[0].format.notes[0]), String(run.files[0].format.notes));
+  }
+});

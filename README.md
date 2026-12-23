@@ -242,8 +242,8 @@ npm run bench:learn      # does learning help; -- --calibrate shows how its thre
 A CSV (comma, semicolon, tab or pipe) with a header row that names a date, a description and
 an amount (or debit and credit) column in English or Spanish; the plain German and French
 exports are read too, and up to nine lines of title text above the header are skipped. Anything
-else is refused with the headers it found, not guessed at. The file may be UTF-8, UTF-16 or
-Windows-1252 (what many European banks still write); the receipt says when the encoding was a
+else is refused with the headers it found, not guessed at. The file may be UTF-8, UTF-16,
+Windows-1252 (what many European banks still write) or Shift-JIS; the receipt says when the encoding was a
 guess. Examples:
 
 ```csv
@@ -269,7 +269,7 @@ src/worker.js        thin shell around engine.handle
 src/prestart.js, engine-worker.js
                      start that worker while the page's own modules are still loading
 src/engine/
-  decode.js          a file's bytes → text: UTF-8, UTF-16 or Windows-1252, and what was guessed
+  decode.js          a file's bytes → text: UTF-8, UTF-16, Shift-JIS or Windows-1252, and what was guessed
   ingest.js          the reader's public face: scan a file, resolve it, the reason sentences
   csv-scanner.js     text in chunks → lines → records of cells (quotes, line ends)
   columns.js         header row → which column is the date, the description, the amount

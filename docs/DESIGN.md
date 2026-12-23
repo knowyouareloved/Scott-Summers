@@ -994,22 +994,23 @@ has listened to the page with a screen reader, and keyboard order is checked by
 
 Reading files:
 
-- A file that is neither UTF-8 nor UTF-16 is read as Windows-1252, which is right for
-  Western European exports. From a bank that writes another single-byte encoding, dates and
-  amounts load and accented letters come out wrong. The receipt says when the encoding was a
-  guess.
 - Supported input is a CSV (comma, semicolon, tab or pipe) with a header row that names a
   date, a description and an amount (or debit and credit) column in English or Spanish; the
   plain German and French exports are also in the tests. Up to nine lines of title text above
   the header are skipped and the receipt says so. Other languages and files with no header
   row are refused with the headers that were found.
-- A file's bytes are read as UTF-8, as UTF-16 (by its byte order mark, or without one when
-  every second byte is zero) or, when they are not valid UTF-8, as Windows-1252
-  (`src/engine/decode.js`). Windows-1252 is a guess that is right for Western European banks:
-  a Central European, Greek or Cyrillic single-byte export shows wrong letters in its
-  descriptions (its dates and amounts still load), and a header in such letters is not found.
-  The receipt says when the encoding was guessed. A Windows-1252 file whose only non-ASCII
-  bytes happen to form valid UTF-8 (`Ã©` written on purpose) is read as UTF-8.
+- A file's bytes are read as UTF-8; as UTF-16, by its byte order mark, or without one when
+  nearly every second byte is zero, which text that is mostly Japanese is not; and when they
+  are not valid UTF-8, as Shift-JIS if they form runs of Japanese characters in it, otherwise
+  as Windows-1252 (`src/engine/decode.js`). Windows-1252 is a guess that is right for Western
+  European banks: a Central European, Greek or Cyrillic single-byte export, EUC-JP, or Shift-JIS
+  with nothing but half-width katakana or words of one or two characters shows wrong letters in
+  its descriptions (its dates and amounts still load), and a header in such letters is not found.
+  The receipt says when the encoding was guessed, and that the guess looks wrong when the file
+  holds four letters in a row beyond ASCII or a byte Windows-1252 does not have; most Polish or
+  Czech files have neither. A Windows-1252 file whose only non-ASCII bytes happen to form valid
+  UTF-8 (`Ã©` written on purpose) is read as UTF-8. Japanese header names are not known, so a
+  Shift-JIS export needs its three columns named in English.
 - Which column is which is decided from the header row alone, so a constant `Description`
   beside a varying `Memo` stays the description, and a file whose `Merchant Name` is filled on
   card rows only shows the merchant name on those rows and the `Transaction Details` text on
