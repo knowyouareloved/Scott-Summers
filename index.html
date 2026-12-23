@@ -69,17 +69,12 @@
       <div class="kpis" id="kpis"></div>
 
       <article class="card">
-        <header><h2>The range</h2></header>
+        <header><h2>Every month, day by day</h2></header>
         <div id="range"></div>
       </article>
 
-      <article class="card" id="forecastCard">
-        <header><h2>Forecast</h2><span class="muted small" id="forecastAsOf"></span></header>
-        <div id="forecast"></div>
-      </article>
-
-      <div class="grid two">
-        <article class="card wide">
+      <div class="grid two wide-first">
+        <article class="card">
           <header><h2>Monthly spending</h2><div class="legend" id="legend"></div></header>
           <div id="monthlyChart"></div>
         </article>
@@ -88,6 +83,11 @@
           <div id="donutChart" class="center"></div>
         </article>
       </div>
+
+      <article class="card" id="forecastCard">
+        <header><h2>Forecast</h2><span class="muted" id="forecastAsOf"></span></header>
+        <div id="forecast"></div>
+      </article>
 
       <div class="grid two">
         <article class="card">
@@ -106,13 +106,13 @@
       </article>
 
       <article class="card">
-        <header><h2>Daily rhythm</h2><span class="muted">Stronger colour = more spent that day</span></header>
-        <div id="heatmap" class="scroll-x"></div>
+        <header><h2>Unusual charges</h2><span class="muted">Far above what is usual for that merchant, or for its category</span></header>
+        <div class="table-wrap"><table class="table" id="anomalies"></table></div>
       </article>
 
       <article class="card">
-        <header><h2>Unusual charges</h2></header>
-        <div class="table-wrap"><table class="table" id="anomalies"></table></div>
+        <header><h2>Daily rhythm</h2><span class="muted">Stronger colour = more spent that day</span></header>
+        <div id="heatmap" class="scroll-x"></div>
       </article>
 
       <article class="card">

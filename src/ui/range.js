@@ -1,4 +1,5 @@
-// The Range: a ridgeline of months, drawn from the monthly rollup footers and nothing else.
+// "Every month, day by day" on the page, the range in the code: a ridgeline of months, drawn
+// from the monthly rollup footers and nothing else.
 // One ridge per footer, x = day of month, y = sqrt(spend that day), oldest month at the back.
 // This module never sees a row: if a number is not in a footer, it is not on screen.
 //
@@ -175,7 +176,7 @@ export function rangeChart(options) {
     return figure;
   }
 
-  const idle = 'One ridge per month, oldest at the back · height: spend that day, √ scale';
+  const idle = 'One ridge per month, oldest at the back. Its height is what was spent that day (square-root scale).';
   const readout = htmlEl('p', 'range-readout', idle);
 
   // SVG: decoration for assistive tech (the buttons carry the meaning), stretched to the

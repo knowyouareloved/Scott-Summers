@@ -256,7 +256,7 @@ details[open] > summary .chevron { transform: rotate(-135deg); margin-bottom: -4
 .range-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 6px; font-size: 12px; color: var(--muted); }
 .range-readout, .range-caption, .range-empty { margin: 0; }
 .range-readout.is-facts { color: var(--text); }
-.range-caption { margin-left: auto; white-space: nowrap; }
+.range-caption { white-space: nowrap; }
 .range-empty { padding: 24px 0; color: var(--muted); }
 
 /* touch: thumb-sized targets where the layout allows it */
