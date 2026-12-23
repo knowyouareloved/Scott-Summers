@@ -86,9 +86,12 @@ export function forecastFor(file, code, sector, target, today = "") {
   let why = "no_record", failed = null;
   for (const step of [...f.horizons].sort((a, b) => a.h - b.h)) {
     const record = recordFor(file, sector, target, step.h);
-    if (due(step.fy_end) <= today) { why = "stale"; continue; }
-    if (!record || !ascending(step)) { why = "no_record"; break; }
-    if (!record.holds) { why = "range_failed"; failed = { ...record.overall, mid: step.q50 }; break; }
+    // A year without a sound record ends the list even when its own report is already due: the years after it
+    // are never shown without it. Such a year is over, so it gets no middle estimate either.
+    const over = due(step.fy_end) <= today;
+    if (!record || !ascending(step)) { why = over ? "stale" : "no_record"; break; }
+    if (!record.holds) { why = over ? "stale" : "range_failed"; failed = over ? null : { ...record.overall, mid: step.q50 }; break; }
+    if (over) { why = "stale"; continue; }
     // the simple rule is chosen for each year apart, so each year names its own
     steps.push({ ...step, method: step.method ?? f.method, record });
   }
