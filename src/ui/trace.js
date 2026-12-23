@@ -127,6 +127,21 @@ function build() {
   return parts;
 }
 
+/**
+ * "Computed as", a line at a time: each keeps its indent, and what does not fit goes on under
+ * its own text, two characters in, so a wrapped line is not taken for the next one. The line
+ * breaks stay in the text, for whoever copies it.
+ */
+function codeLines(text) {
+  const lines = text.split('\n');
+  return lines.map((line, i) => {
+    const indent = line.length - line.trimStart().length;
+    const node = h('span', 'trace-line', line.slice(indent) + (i < lines.length - 1 ? '\n' : ''));
+    node.style.marginLeft = `${indent}ch`;
+    return node;
+  });
+}
+
 function rowItem(row, fmtMoney) {
   const amount = h('span', `trace-amount${row.amount > 0 ? ' is-in' : ''}`, fmtMoney(row.amount));
   const meta = h('span', 'trace-meta', h('span', 'trace-date', row.date), ` · ${row.category}${row.learned ? ' (learned)' : ''}`);
@@ -160,7 +175,7 @@ export function openTrace(spec, options) {
   // With cents, so the headline is the same figure the check under it reproduces.
   value.textContent = fmtMoney(spec.value);
   extra.replaceChildren(...(spec.extra ? [spec.extra] : []));
-  code.textContent = spec.computedAs;
+  code.replaceChildren(...codeLines(spec.computedAs));
   scan.textContent = '';
   check.textContent = '';
   check.className = 'trace-check';

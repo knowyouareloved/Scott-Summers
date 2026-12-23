@@ -181,6 +181,7 @@ details[open] > summary .chevron { transform: rotate(-135deg); margin-bottom: -4
   margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--surface-2);
   font: 12.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
 }
+.trace-line { display: block; padding-left: 2ch; text-indent: -2ch; }
 .trace-scan { margin: 10px 0 0; font-weight: 600; }
 .trace-scan:empty, .trace-check:empty { display: none; }
 .trace-check { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
