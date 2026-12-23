@@ -488,10 +488,11 @@ test('traces: label, computed-as text and query for each kind of trigger', () =>
 });
 
 test('traces: a recurring charge and an unusual charge explain themselves in a note', () => {
-  const r = recurringTrace({ merchant: 'netflix', cadence: 'monthly', amount: 12.99, annualCost: 155.88, ids: [4, 9, 15] });
+  const r = recurringTrace({ merchant: 'netflix', cadence: 'monthly', amount: 12.99, annualCost: 155.88, ids: [4, 9, 15], confidence: 0.5 });
   eq([r.label, r.value, r.query], ['Netflix · monthly', 12.99, { ids: [4, 9, 15] }]);
   eq(r.computedAs, "latest of the 3 charges where merchant = 'netflix' and amount < 0");
-  eq(r.note, 'These 3 charges are the evidence for "monthly". The charge shown is the most recent one, not their sum; per year is that charge × 12.');
+  eq(r.note, 'These 3 charges are the evidence for "monthly". The charge shown is the most recent one, not their sum; per year is that charge × 12. '
+    + 'Its regularity 50/100 is a score, not a probability: the share of the gaps that fit "monthly", lowered when the amount varies and while there are fewer than six charges.');
   const a = anomalyTrace({ merchant: 'apple store', amount: -1299, id: 77, category: 'Shopping', typical: 45, multiple: 28.9, score: 31.2 }, money);
   eq([a.label, a.value, a.computedAs, a.query], ['Unusual charge · Apple Store', 1299, '-amount where id = 77', { ids: [77] }]);
   eq(a.note, 'Baseline: the median charge at this merchant when it has five or more (otherwise the median for Shopping) is €45.00. This one is 28.9× that, with a robust z-score (median / MAD) of 31.2.');

@@ -26,7 +26,7 @@ import {
 } from './ui/helpers.js';
 import {
   kpiCards, monthTrace, segmentTrace, categoryTrace, merchantTrace, dayTrace, recurringTrace, anomalyTrace,
-  learnedTrace, triggerLabel, linearMove, calendarMove, stackMove,
+  regularityText, learnedTrace, triggerLabel, linearMove, calendarMove, stackMove,
 } from './ui/traces.js';
 
 // ---------- Constants ----------
@@ -628,11 +628,11 @@ function setTableRoles(table) {
   }
 }
 
-/** Stopped, a price rise, or how sure the detector is, in that order of importance. */
+/** Stopped, a price rise, or how regular the charge has been, in that order of importance. */
 function recurringStatus(r) {
   if (!r.active) return badge('stopped', 'off');
   if (r.priceChange > 0) return badge(`▲ ${fmtMoney(r.priceChange)}`, 'up');
-  return badge(`${Math.round(r.confidence * 100)}% sure`);
+  return badge(regularityText(r));
 }
 
 function renderRecurring(list) {

@@ -5,6 +5,7 @@ import { parseFile } from '../src/engine/ingest.js';
 import { createEngine } from '../src/engine/engine.js';
 import { stripModel } from '../src/ui/strip.js';
 import { forecastView, monthsList } from '../src/ui/forecast.js';
+import { recurringTrace, regularityText } from '../src/ui/traces.js';
 import { formatMoney } from '../src/ui/money.js';
 import { merchantName, merchantTitle, insightText, insightMerchants } from '../src/ui/helpers.js';
 
@@ -134,4 +135,10 @@ test('forecast: a ledger of a few euros a month is forecast in cents, an axis ne
   eq([tile.value, tile.band.startsWith('likely €0.')], ['€0.40', true]);
   const tick = amount => formatMoney(amount, 'tick', 'EUR').replace(/[^\d]/g, '');
   eq([0, 2.5, 5, 7.5, 10, 62.5, 1250].map(tick), ['0', '250', '5', '750', '10', '6250', '1250']);
+});
+
+test('recurring: how regular a charge is, is a score and never "100% sure"', () => {
+  const { recurring } = cardOf(eightMonths(m => [`2026-${m}-07,NETFLIX,-10`]));
+  eq([recurring[0].confidence, regularityText(recurring[0])], [1, 'regularity 100/100']);
+  ok(recurringTrace(recurring[0]).note.includes('regularity 100/100 is a score, not a probability: the share of the gaps that fit "monthly", '));
 });

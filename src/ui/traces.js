@@ -112,6 +112,13 @@ export function dayTrace(date, daily) {
 }
 
 /**
+ * How well the charges fit their cadence, as a score. The detector's `confidence` is the share of
+ * gaps on schedule × (1 − how much the amount varies) × (charges ÷ 6, at most 1): it reaches 1 for
+ * a rent paid on time for half a year, and it is not a probability, so it is not said as one.
+ */
+export const regularityText = r => `regularity ${Math.round(r.confidence * 100)}/100`;
+
+/**
  * A recurring charge. The figure on screen is the latest charge, not a sum, so the trace
  * carries a note; the rows are the charges the cadence was detected from.
  */
@@ -124,7 +131,9 @@ export function recurringTrace(r) {
     computedAs: `latest of the ${charges} charges where merchant = ${sqlText(r.merchant)} and amount < 0`,
     query: { ids: r.ids },
     note: `These ${charges} charges are the evidence for "${r.cadence}". `
-      + `The charge shown is the most recent one, not their sum; per year is that charge × ${perYear}.`,
+      + `The charge shown is the most recent one, not their sum; per year is that charge × ${perYear}. `
+      + `Its ${regularityText(r)} is a score, not a probability: the share of the gaps that fit "${r.cadence}", `
+      + 'lowered when the amount varies and while there are fewer than six charges.',
   };
 }
 
