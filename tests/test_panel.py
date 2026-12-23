@@ -223,6 +223,9 @@ def test_a_moved_year_end_lands_on_the_stated_dates():
     short = pick(rows, doc_id="S2", rel_year=0)[0]
     assert short["period_months"] == 9 and "irregular_period" in short["flags"]
     assert "irregular_period" in pick(pn.build_panel(rows), fiscal_year_end="2022-12-31")[0]["break_before"]
+    later = (filing(table("NetSales", [3, 4, 5, 4, 6]), end="2024-12-31"), meta("S4", "2025-03-20", "2024-12-31"))
+    old_column, = pick(rows_of(march, december, later), doc_id="S4", fiscal_year_end="2022-12-31")
+    assert old_column["rel_year"] == 2 and old_column["period_months"] == 9 and "irregular_period" in old_column["flags"]
 
 
 def test_build_is_independent_of_the_order_of_filings_and_survives_a_round_trip(tmp_path):

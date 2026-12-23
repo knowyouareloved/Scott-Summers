@@ -321,6 +321,22 @@ def align_year_ends(rows: list[Row]) -> None:
             r["flags"] = sorted({*r["flags"], "fye_aligned"})
 
 
+def spread_period_lengths(rows: list[Row]) -> None:
+    """EDINET's CSV dates this year and last year only. A short year's own
+    report states its length, so every other row about that year takes it
+    from there (no leak: that report is the first to speak of the year)."""
+    known: dict[tuple[str, str], int] = {}
+    for r in rows:
+        if r["period_months"] is not None:
+            known.setdefault((r["code"], r["fiscal_year_end"]), r["period_months"])
+    for r in rows:
+        months = known.get((r["code"], r["fiscal_year_end"]))
+        if months is not None and r["period_months"] is None:
+            r["period_months"] = months
+        if months is not None and months != 12:
+            r["flags"] = sorted({*r["flags"], "irregular_period"})
+
+
 def mark_revenue_standard(rows: list[Row]) -> None:
     """ASBJ Statement No. 29: the first Japanese GAAP year that starts on or
     after 1 April 2021 is not comparable with the year before (see history.py)."""
@@ -357,6 +373,7 @@ def build_facts(filings: Iterable[tuple[str, list[ps.Fact], dict[str, Any]]], cf
                 r["flags"] = sorted({*r["flags"], extra})
         rows += got
     align_year_ends(rows)
+    spread_period_lengths(rows)
     mark_revenue_standard(rows)
     for r in rows:
         r.pop("_doc_standard", None)
