@@ -112,12 +112,15 @@ class Edinet:
         return min(float(value), MAX_PAUSE) if value.isdigit() else 0.0
 
     def documents(self, date: dt.date) -> list[dict[str, Any]]:
-        """All filings submitted on `date`. Days older than 2 days are cached."""
+        """All filings submitted on `date`. Days older than 2 days are cached,
+        unless a working day came back empty."""
         path = self.cache / "lists" / f"{date.isoformat()}.json"
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
         results = self._get(f"{BASE}/documents.json", {"date": date.isoformat(), "type": 2}, self._read_list)
-        if (self.today - date).days > 2:
+        # An empty working day is a public holiday or a fault on their side. We
+        # can't tell which, so it is asked for again next time.
+        if (self.today - date).days > 2 and (results or date.weekday() >= 5):
             write_atomic(path, json.dumps(results, ensure_ascii=False))
         return results
 
@@ -162,6 +165,7 @@ def _good_zip(data: bytes) -> bool:
 
 # -- filing discovery -------------------------------------------------------
 STATE_SCHEMA = 2
+QUIET_DAYS = 10  # longer than any holiday: hundreds of filings arrive on a normal day
 
 
 def _rank(rec: dict[str, Any]) -> tuple[str, str, str]:
@@ -220,9 +224,10 @@ def scan_filings(client: Edinet, codes: list[str], state: dict[str, Any], max_da
     wanted = {sec_code(c): c for c in codes}
     originals = state.setdefault("originals", {})
     amendments = state.setdefault("amendments", {})
-    day, n = start, 0
+    day, n, seen = start, 0, 0
     while day <= today:
         for doc in client.documents(day):
+            seen += 1
             sec = (doc.get("secCode") or "").strip().upper()
             if sec not in wanted or doc.get("docTypeCode") not in (ANNUAL_REPORT, ANNUAL_REPORT_AMENDED):
                 continue
@@ -246,6 +251,8 @@ def scan_filings(client: Edinet, codes: list[str], state: dict[str, Any], max_da
         n += 1
         if n % 50 == 0:
             log(f"  scanned {n} days (up to {day - dt.timedelta(days=1)})")
+    if not seen and n >= QUIET_DAYS:  # believing this would mark every new company as searched for
+        raise EdinetError(f"EDINET lists no filing by anybody in {n} days, which can't be right")
     state["filings"] = {c: choose(originals.get(c), amendments.get(c))
                         for c in sorted(set(originals) | set(amendments))}
     state["scanned_through"] = today.isoformat()

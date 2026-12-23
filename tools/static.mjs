@@ -48,6 +48,7 @@ ${rows.join("\n")}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tokyo comps: the numbers as a plain page</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="../styles.css">
 </head>
 <body class="plain-page">

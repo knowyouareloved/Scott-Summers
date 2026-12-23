@@ -1,11 +1,12 @@
-# tokyo comps — build spec (shared by both agents)
+# tokyo comps: how the parts fit together
 
 Owner: Hiroyuki Sen (GitHub knowyouareloved). Repo: knowyouareloved/tokyo-comps.
 Live: https://hiroyukisen.com/tokyo-comps/
 
 Trading comparables for Japanese listed companies, built on EDINET filings.
-Pick a company, see its peers' multiples, and get an implied valuation range
-("football field") in English or Japanese.
+Pick a company and see where it trades against its peers, in English or Japanese.
+This file is the contract between the pipeline, the page and the research. The
+reasoning behind the numbers is in METHODS.md and FORECASTS.md.
 
 ## Golden rule
 Never invent financial data. The shipped site only shows numbers the pipeline
@@ -15,22 +16,28 @@ labelled SYNTHETIC; they never end up in `data/comps.json`.
 ## Layout
 ```
 tokyo-comps/
-  index.html  app.js  styles.css      # static site (agent B), no build step, no deps
-  src/  (optional JS modules: i18n.js, stats.js, chart.js)
-  data/universe.json                  # hand-written, both agents read it
+  index.html  app.js  theme.js  styles.css  fonts/  share.png   # static site, no build step, no deps
+  src/                                # pure modules: maths, words, addresses
+  src/view/                           # the sections of the page, the only code that touches the DOM
+  tools/                              # static.mjs writes data/static.html; share.html draws share.png
+  data/universe.json                  # hand-written: sectors, companies, short names
   data/comps.json  data/provenance/   # written ONLY by the pipeline
   data/facts/  data/quotes.json       # its raw material, also written only by it
-  pipeline/                           # python (agent A)
+  data/quality*.json  peers.json  history.json  forecast.json  research/   # derived from the above
+  pipeline/
     edinet.py  prices.py              # the outside world
     facts.py  parse.py  notes.py  elements.yaml   # filing -> numbers
     build.py  gate.py                 # put together, check, publish
+    checks.py  peers.py  history.py   # second look, likeness of peers, five-year table
+  research/                           # bridge_items.py (finance arms), study.py, forecast/
+  docs/                               # SPEC.md, METHODS.md, FORECASTS.md
   tests/  (python: pytest; js: tests/*.mjs run with node)
   .github/workflows/refresh.yml       # monthly + manual: runs pipeline, commits data
   .github/workflows/ci.yml            # mypy, pytest, rebuild check, node tests
   README.md  LICENSE (MIT, Hiroyuki Sen)
 ```
 
-## data/universe.json (already written — see file)
+## data/universe.json
 Sectors with peer sets keyed by TSE code. Banks/insurers are deliberately
 excluded (EV multiples don't apply to balance-sheet businesses); README
 explains this.
@@ -83,7 +90,10 @@ in `data/comps.json`. After editing `elements.yaml`, `parse.py` or
 equity, debt, cash or shares jump beyond what one year can do, when the file
 contradicts itself, or when prices are missing for over 20% of companies. Then
 nothing is written, the job fails, and last month's data stays online. If the
-change is real, start the workflow by hand with `accept` = `"7203: reason"`.
+change is real, start the workflow by hand with `accept` = `7203: reason`, or
+`7203: reason; 9432: reason` for several. The page of the run says what to type.
+The steps after it (checks, peers, finance arms, history, the plain page) must
+all succeed before the job commits. Only the forecasts may fail: the last ones stay.
 
 ## data/comps.json: the contract
 `schema_version` 2. Everything version 1 had keeps its name; the new blocks may
@@ -273,8 +283,8 @@ companies.<code>.filings[]  {doc_id, filing_date, period_end, elements{standard:
 ```
 
 ## data/forecast.json (written by `python -m research.forecast`; optional)
-Does not exist until 20 companies have four or more years of history; the site
-treats a 404 as normal. Method and limits: docs/FORECASTS.md. Fractions, not percent.
+Holds no companies until 20 of them have four or more years of history; the site
+treats a missing file the same way. A measure without enough data is `left_out`. Method and limits: docs/FORECASTS.md. Fractions, not percent.
 ```
 variables.<roe|net_margin|sales_growth|equity_growth>
   parameters {phi, tau, omega, kappa, scale, psi: {p5 ... p95}, half_life_years, worst_rhat, sensitivity}

@@ -93,7 +93,7 @@ test("formatting", () => {
   assert.equal(formatYenBig(1.23e12, "ja"), "1.2兆円");
   assert.equal(formatYenBig(3.456e11, "en"), "¥346bn");
   assert.equal(formatYenBig(3.456e11, "ja"), "3,456億円");
-  assert.equal(formatYenBig(-2e12, "en"), "−¥2tn");
+  assert.equal(formatYenBig(-2e12, "en"), "−¥2.0tn");
   assert.equal(formatYenBig(null, "en"), "—");
   assert.equal(formatPrice(3718.4, "en"), "¥3,718");
   assert.equal(formatPrice(3718.4, "ja"), "3,718円");

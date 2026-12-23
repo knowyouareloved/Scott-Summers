@@ -49,8 +49,8 @@ const label = (c) => `${c} ${b[c].name}`;
 
 console.log("| Company | EV, ¥bn | EV/Sales | EV/EBITDA | P/E | P/B |\n|---|---|---|---|---|---|");
 codes.forEach((c) => row([label(c), arrow(a[c].ev, b[c].ev, bn), ...Object.keys(NAMES).map((m) => arrow(a[c][m], b[c][m], x))]));
-console.log("\n| Company | Headline method | Implied at peer median | Price vs implied |\n|---|---|---|---|");
-codes.forEach((c) => row([label(c), arrow(a[c].method, b[c].method, (m) => NAMES[m] ?? "none"),
+console.log("\n| Company | Implied at peer median | Price vs implied |\n|---|---|---|");
+codes.forEach((c) => row([label(c),
   arrow(a[c].implied, b[c].implied, yen), arrow(a[c].premium, b[c].premium, pct)]));
 console.log("\n| Company | Football field: EV/Sales | EV/EBITDA | P/E | P/B |\n|---|---|---|---|---|");
 codes.forEach((c) => row([label(c), ...Object.keys(NAMES).map((m) => arrow(a[c].bars[m], b[c].bars[m], yen))]));

@@ -84,11 +84,11 @@ const list = (xs, lang) => (lang === "ja" ? xs.join("、")
 export function fragilityText(r, lang = "en", nameOf = (c) => c) {
   const ja = lang === "ja";
   if (r.level === "too_few") {
-    return ja ? `この倍率を算出できる類似会社が${r.n}社しかなく、安定性は判断できません。`
+    return ja ? `この倍率を計算できる比較会社が${r.n}社しかないため、結果が安定しているかは判断できません。`
       : `Only ${r.n} peer${r.n === 1 ? " has" : "s have"} this multiple, too few to say how stable the comparison is.`;
   }
   if (r.level === "not_usable") {
-    return ja ? "この手法では株価を算出できないため、安定性は判断できません。"
+    return ja ? "この指標では株価を計算できないため、結果が安定しているかは判断できません。"
       : "This method gives no usable share price here, so there is nothing to test.";
   }
   const { same, total } = r.subsets;
@@ -97,17 +97,17 @@ export function fragilityText(r, lang = "en", nameOf = (c) => c) {
     : `${same} of the ${total} peer sets you can form from these ${r.n} companies give the same answer.`;
   const names = list(r.level === "flips" ? r.leaveOneOut.flippers.map(nameOf) : [], lang);
   const first = {
-    flips: ja ? `結果は類似会社の選び方次第です。${names}${r.level === "flips" && r.leaveOneOut.flippers.length > 1 ? "のいずれか1社" : ""}を除くだけで、株価は類似会社の水準より${s ? "低く" : "高く"}なります。`
+    flips: ja ? `結果は比較会社の選び方次第です。${names}${r.level === "flips" && r.leaveOneOut.flippers.length > 1 ? "のいずれか1社" : ""}を除くだけで、比較会社の水準より${s ? "高かった株価が低い側" : "低かった株価が高い側"}に変わります。`
       : `This depends on who you compare with: leave out ${names} and the share moves from ${s ? "above to below" : "below to above"} its peers.`,
-    fragile: ja ? "1社を除いても結果は変わりませんが、選び方によっては逆になります。"
+    fragile: ja ? "どの1社を除いても結果は変わりませんが、組み合わせによっては逆になります。"
       : "No single peer changes the answer, but some other peer sets do.",
-    steady: ja ? "類似会社の選び方を変えても、結果はほとんど変わりません。"
+    steady: ja ? "比較会社の選び方を変えても、結果はほとんど変わりません。"
       : "The answer hardly depends on which peers you pick.",
-    unanimous: ja ? `株価はどの類似会社1社と比べても${s ? "高い" : "低い"}水準です。`
+    unanimous: ja ? `比較会社のどの1社の倍率を当てはめても、いまの株価の方が${s ? "高く" : "低く"}なります。`
       : `The share is ${s ? "above" : "below"} the level implied by every single peer.`,
   }[r.level];
   // Agreement among three companies is weak evidence however unanimous it is.
-  const few = r.n > 3 ? "" : ja ? "ただし、類似会社が3社だけでは根拠として弱いです。" : " Three peers is very little to go on, though.";
+  const few = r.n > 3 ? "" : ja ? "ただし、比較会社が3社だけでは根拠として弱めです。" : " Three peers is very little to go on, though.";
   return ja ? first + sets + few : `${first} ${sets}${few}`;
 }
 
@@ -119,6 +119,6 @@ export function intervalText(r, lang = "en") {
     return lang === "ja" ? `中央値の${pct}%信頼区間を示しています。` : `The range shown is a ${pct}% confidence interval for the median.`;
   }
   return lang === "ja"
-    ? `類似会社が${r.n}社では、最小値から最大値までの幅でも信頼度は${pct}%にとどまり、95%信頼区間は作れません。`
+    ? `比較会社が${r.n}社では、最小値から最大値までの幅でも信頼度は${pct}%にとどまり、95%信頼区間は作れません。`
     : `With ${r.n} peers even the full range from lowest to highest is only a ${pct}% interval for the median, so no 95% interval exists.`;
 }

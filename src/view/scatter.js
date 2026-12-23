@@ -34,11 +34,23 @@ export function scatter(ctx) {
     h("div", { class: "split-main" }, host, twin(ctx, points)));
 }
 
+/**
+ * The stretch of an axis worth drawing: everything within twice the middle
+ * 80% of it. One company at 40 times its net assets would otherwise squash all
+ * the others into a line at the bottom. It is pinned to the edge instead, with
+ * its number written out.
+ */
+export function reach(values) {
+  const lo = percentile(values, 0.1), hi = percentile(values, 0.9), slack = 2 * (hi - lo);
+  const inside = values.filter((v) => v >= lo - slack && v <= hi + slack);
+  return [Math.min(...inside), Math.max(...inside)];
+}
+
 function plot(ctx, points, W) {
   const { L } = ctx;
   const narrow = W < 520, H = narrow ? 380 : 470, m = { l: 40, r: 14, t: 26, b: 44 };
-  const xs = points.map((p) => p.roe * 100), ys = points.map((p) => p.pb);
-  const x0 = Math.min(0, Math.floor((Math.min(...xs) - 1) / 5) * 5), x1 = Math.max(...xs) * 1.08, y1 = Math.max(...ys) * 1.08;
+  const [xLow, xHigh] = reach(points.map((p) => p.roe * 100)), yHigh = reach(points.map((p) => p.pb))[1];
+  const x0 = Math.min(0, Math.floor((xLow - 1) / 5) * 5), x1 = Math.max(xHigh, 1) * 1.08, y1 = yHigh * 1.08;
   const X = (v) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r), Y = (v) => H - m.b - (v / y1) * (H - m.t - m.b);
   const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": L("sc_title") });
   for (const v of niceTicks(0, y1, 5)) svg.append(s("line", { class: "g", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }), s("text", { class: "tick", x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, String(v)));
@@ -59,7 +71,10 @@ function plot(ctx, points, W) {
   }
   const order = { other: 0, peer: 1, this: 2 };
   const drawn = [...points].sort((a, b) => order[a.role] - order[b.role]);
-  const dots = drawn.map((p) => ({ ...p, x: X(p.roe * 100), y: Y(p.pb), r: p.role === "this" ? 8 : 6 }));
+  const dots = drawn.map((p) => {
+    const x = Math.min(Math.max(p.roe * 100, x0), x1), y = Math.min(p.pb, y1), off = x !== p.roe * 100 || y !== p.pb;
+    return { ...p, off, x: X(x), y: Y(y), r: p.role === "this" ? 8 : 6 };
+  });
   for (const d of dots) taken.push([d.x - d.r, d.y - d.r, d.x + d.r, d.y + d.r]);
   for (const d of dots) {
     svg.append(s("g", { class: `dot ${d.role}`, on: { click: () => d.role !== "this" && ctx.actions.open(d.code) } },
@@ -71,7 +86,7 @@ function plot(ctx, points, W) {
   // a peer's name may cover the dot of a company outside the comparison
   const strangers = new Set(taken.slice(-dots.length).filter((_, i) => dots[i].role === "other"));
   for (const d of wants) {
-    const name = ctx.short(d.code), w = textWidth(name, d.role === "this" ? 14 : 12.5);
+    const name = ctx.short(d.code) + (d.off ? ` (${ctx.pct(d.roe, 0)}, ${ctx.x(d.pb)})` : ""), w = textWidth(name, d.role === "this" ? 14 : 12.5);
     const spots = [[d.x + d.r + 4, d.y + 4, "start"], [d.x - d.r - 4, d.y + 4, "end"], [d.x, d.y - d.r - 5, "middle"], [d.x, d.y + d.r + 14, "middle"],
       [d.x + 3, d.y - d.r - 4, "start"], [d.x - 3, d.y - d.r - 4, "end"], [d.x + 3, d.y + d.r + 12, "start"], [d.x - 3, d.y + d.r + 12, "end"]];
     const passes = d.role === "other" ? [taken] : [taken, null];

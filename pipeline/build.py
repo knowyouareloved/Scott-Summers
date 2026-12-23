@@ -275,21 +275,40 @@ def summary(out: dict, findings: list[gate.Finding], accepted: dict[str, str]) -
     }
 
 
-def publish_summary(run: dict[str, Any]) -> None:
+def to_page(lines: list[str]) -> None:
+    """Add to the page GitHub shows for this run. Nothing happens anywhere else."""
+    if path := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n")
+
+
+def how_to_accept(blocking: list[gate.Finding]) -> list[str]:
+    """What a stopped refresh means and what to do, for somebody who has not read gate.py."""
+    codes = sorted({f.code for f in blocking if f.code})
+    lines = ["**Stopped. Nothing was published, and the site still shows the last good data.**", ""]
+    lines += [f"- {f.code}: {f.text}" if f.code else f"- {f.text}" for f in blocking]
+    if codes:
+        example = "; ".join(f"{c}: your reason" for c in codes)
+        lines += ["", "Look the change up in the company's annual report. If it is real, run this workflow again and type "
+                  f"this in the *accept* box: `{example}`. If it isn't, the reading is wrong and the mapping needs a fix."]
+    if any(not f.code for f in blocking):
+        lines += ["", "A problem with the whole file can't be accepted by hand. Often it passes: try again tomorrow."]
+    return lines
+
+
+def publish_summary(run: dict[str, Any], blocking: list[gate.Finding]) -> None:
     """On GitHub, show the run as a short page instead of a log to dig through."""
-    path = os.environ.get("GITHUB_STEP_SUMMARY")
-    if not path:
-        return
     lines = [f"## Refresh of {run['generated_at']}", ""]
+    if blocking:
+        lines += how_to_accept(blocking) + [""]
     lines += [f"- {k}: {len(v)}" + (f" ({', '.join(v)})" if k != "ok" and v else "") for k, v in run["companies"].items()]
     lines += [f"- {code} has no {', '.join(gaps)}" for code, gaps in run["missing"].items()]
     for title in ("stops", "notes"):
-        if run[title]:
+        if run[title] and not (title == "stops" and blocking):
             lines += ["", f"### {title.capitalize()}", ""] + [f"- {x}" for x in run[title]]
     if run["accepted"]:
         lines += ["", "### Accepted by hand", ""] + [f"- {c}: {r}" for c, r in run["accepted"].items()]
-    with open(path, "a", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
+    to_page(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -331,6 +350,7 @@ def main(argv: list[str] | None = None) -> int:
                 state = ed.scan_filings(client, codes, state, max_days=args.days)
         except ed.EdinetError as e:
             print(f"error: {e}", file=sys.stderr)
+            to_page([f"**EDINET did not answer as expected:** {e}"])
             return 2
         print("downloading new filings…")
         failed = download(client, codes, state.get("filings", {}), store, now)
@@ -352,8 +372,9 @@ def main(argv: list[str] | None = None) -> int:
                      for c in failed]
         findings += [gate.Finding("note", c, "facts file is larger than expected") for c in store.oversized()]
     run = summary(out, findings, accepted)
-    publish_summary(run)
-    if blocking := gate.stops(findings, accepted):
+    blocking = gate.stops(findings, accepted)
+    publish_summary(run, blocking)
+    if blocking:
         print("nothing written, the published data stays:", file=sys.stderr)
         for f in blocking:
             print(f"  {f}", file=sys.stderr)

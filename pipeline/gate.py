@@ -149,12 +149,13 @@ def _moved(was: dict[str, Any], now: dict[str, Any]) -> list[tuple[str, str]]:
 
 
 def parse_accept(items: list[str]) -> dict[str, str]:
-    """"7203: reason" -> {"7203": "reason"}. The reason is not optional."""
+    """"7203: reason; 9432: reason" -> {"7203": "reason", "9432": "reason"}. The
+    form on GitHub has one box, so ";" separates companies. The reason is not optional."""
     out = {}
-    for item in items:
+    for item in (part for text in items for part in text.split(";") if part.strip()):
         code, _, reason = item.partition(":")
         if not code.strip() or not reason.strip():
-            raise ValueError(f'write it as "CODE: reason", not {item!r}')
+            raise ValueError(f'write it as "CODE: reason", with ";" between companies, not {item.strip()!r}')
         out[code.strip().upper()] = reason.strip()
     return out
 

@@ -43,6 +43,15 @@ what the stake is worth.
 - **Industrial:** adjusted, with the finance arm out of both EV and EBITDA. A carmaker's finance arm borrows in
   order to lend to car buyers, so its debt is raw material, as a bank's is.
 
+**The simple view breaks the rule for carmakers,** and we show it only because most tables do. Our test for a lease
+is whether its cost was already deducted before EBITDA. Apply it to the finance arm. Toyota's note on borrowings says
+the interest of the finance business is booked in the cost of financing operations (¥3,080bn), which sits above
+operating income. So EBITDA is already after that interest, while the simple EV still carries the ¥40.9tn of debt it
+is paid on: the same cost twice. The other side is inflated too, because ¥920bn of Toyota's D&A is the finance arm's,
+mostly the wear of cars it leases out. That behaves more like a cost of goods than like a factory's depreciation.
+Leaving it out for one maker and not for another would be worse, so every maker's EBITDA has it in the first two
+views, and none in the third.
+
 | EV/EBITDA | Simple | Adjusted | Industrial |
 |---|---|---|---|
 | Toyota | 12.5x | 11.8x | **6.5x** |
@@ -161,6 +170,13 @@ committed facts hold one year only.
 - **Goodwill.** Japanese GAAP writes goodwill off every year; IFRS doesn't. Adding it back moves Seven & i's P/E
   from 17.5x to 11.9x (¥137.9bn), AEON's from 44.6x to 35.1x and Pan Pacific's from 21.5x to 20.4x. We add back the
   full amount: the minorities' share isn't disclosed. EBITDA already has it added back.
+- **Shop rents.** Under Japanese GAAP an ordinary lease stays off the balance sheet and its rent is deducted before
+  EBITDA. Under IFRS nearly every lease is debt and its cost sits below EBITDA. Each multiple is consistent by itself,
+  but the two are not the same measure. AEON's lease note lists ¥1,144bn of rent it can't cancel, 15% of its EV, which
+  no line here counts; Pan Pacific's lists ¥71bn and Isetan Mitsukoshi's ¥65bn. Fast Retailing (IFRS) has its ¥588bn in
+  debt. The notes give unpaid rent before discounting, so we state the size rather than add it.
+- **Class shares and P/E.** SoftBank Corp.'s net income is before the dividends of its class shares, ¥9.4bn a year.
+  Taking them off moves its P/E from 20.9x to 21.3x. We keep the reported profit.
 - **Businesses that left.** Sony's reported loss includes the spin-off of its finance business. On continuing
   profit its P/E is 24.3x instead of n/m. Fujitsu's goes from 15.2x to 22.5x without the gain on a sale.
 - **Year ends.** Reports end in February, March, June and August. Lining them up needs half-year figures we don't
@@ -179,33 +195,34 @@ committed facts hold one year only.
 ## What changed on the site
 
 Two causes: `v2/code` corrected line items in the data, and this branch fixed implied prices after stock splits.
-The headline logic itself (`headlineMethod`) is unchanged.
+The table compares each share price with one measure per company: the one the old page showed in its headline (P/E
+first for carmakers and trading houses, EV/EBITDA for the rest). The new page has no such headline and shows all four.
 
 **The split bug.** Implied prices were divided by the share count at the fiscal year end, although the price was
 already per new share. Sumitomo (4 for 1) was shown 81% below its peers and Isetan Mitsukoshi (2 for 1) 47% below.
 
-| Company | Headline method | Implied at peer median | Price vs implied |
-|---|---|---|---|
-| 3099 Isetan Mitsukoshi Holdings |  | ¥3,437 → ¥1,682 | -46.7% → +8.8% |
-| 3382 Seven & i Holdings |  | ¥2,695 → ¥4,009 | -17.8% → -44.7% |
-| 6503 Mitsubishi Electric |  | ¥4,261 → ¥4,379 | +17.6% → +14.4% |
-| 6702 Fujitsu |  | ¥3,770 → ¥3,785 | +4.3% → +3.9% |
-| 6752 Panasonic Holdings |  | ¥3,326 → ¥3,315 | -4.7% → -4.4% |
-| 6758 Sony Group |  | ¥6,090 → ¥6,095 |  |
-| 7201 Nissan Motor |  | ¥934 → ¥935 |  |
-| 7203 Toyota Motor |  | ¥5,501 → ¥5,491 | -36.8% → -36.7% |
-| 7261 Mazda Motor |  | ¥653 → ¥654 | +58.4% → +58.1% |
-| 7267 Honda Motor |  | ¥2,188 → ¥2,185 | -16.2% → -16.0% |
-| 7269 Suzuki Motor |  | ¥4,235 → ¥4,234 |  |
-| 7270 Subaru |  | ¥1,491 → ¥1,493 | +87.7% → +87.4% |
-| 7532 Pan Pacific International |  | ¥844 → ¥834 | -6.1% → -5.0% |
-| 8002 Marubeni |  | ¥5,742 → ¥5,743 |  |
-| 8053 Sumitomo Corporation |  | ¥8,708 → ¥2,177 | -81.1% → -24.3% |
-| 8267 AEON |  | ¥1,187 → ¥1,277 | -1.4% → -8.4% |
-| 9432 NTT |  | ¥349 → ¥214 | -50.3% → -18.9% |
-| 9433 KDDI |  | ¥2,313 → ¥3,112 | +21.2% → -9.9% |
-| 9434 SoftBank Corp. |  | ¥124 → ¥180 | +93.9% → +34.1% |
-| 9983 Fast Retailing |  | ¥37,862 → ¥36,856 | +108.4% → +114.1% |
+| Company | Implied at peer median | Price vs implied |
+|---|---|---|
+| 3099 Isetan Mitsukoshi Holdings | ¥3,437 → ¥1,682 | -46.7% → +8.8% |
+| 3382 Seven & i Holdings | ¥2,695 → ¥4,009 | -17.8% → -44.7% |
+| 6503 Mitsubishi Electric | ¥4,261 → ¥4,379 | +17.6% → +14.4% |
+| 6702 Fujitsu | ¥3,770 → ¥3,785 | +4.3% → +3.9% |
+| 6752 Panasonic Holdings | ¥3,326 → ¥3,315 | -4.7% → -4.4% |
+| 6758 Sony Group | ¥6,090 → ¥6,095 |  |
+| 7201 Nissan Motor | ¥934 → ¥935 |  |
+| 7203 Toyota Motor | ¥5,501 → ¥5,491 | -36.8% → -36.7% |
+| 7261 Mazda Motor | ¥653 → ¥654 | +58.4% → +58.1% |
+| 7267 Honda Motor | ¥2,188 → ¥2,185 | -16.2% → -16.0% |
+| 7269 Suzuki Motor | ¥4,235 → ¥4,234 |  |
+| 7270 Subaru | ¥1,491 → ¥1,493 | +87.7% → +87.4% |
+| 7532 Pan Pacific International | ¥844 → ¥834 | -6.1% → -5.0% |
+| 8002 Marubeni | ¥5,742 → ¥5,743 |  |
+| 8053 Sumitomo Corporation | ¥8,708 → ¥2,177 | -81.1% → -24.3% |
+| 8267 AEON | ¥1,187 → ¥1,277 | -1.4% → -8.4% |
+| 9432 NTT | ¥349 → ¥214 | -50.3% → -18.9% |
+| 9433 KDDI | ¥2,313 → ¥3,112 | +21.2% → -9.9% |
+| 9434 SoftBank Corp. | ¥124 → ¥180 | +93.9% → +34.1% |
+| 9983 Fast Retailing | ¥37,862 → ¥36,856 | +108.4% → +114.1% |
 
 | Company | EV, ¥bn | EV/Sales | EV/EBITDA | P/E | P/B |
 |---|---|---|---|---|---|

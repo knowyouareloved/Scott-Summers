@@ -6,7 +6,7 @@ import { hasNumbers } from "../src/trace.js";
 import { h } from "../src/view/dom.js";
 
 const [universe, comps] = await Promise.all(["universe", "comps"].map((f) => fetch(`../data/${f}.json`).then((r) => r.json())));
-const code = "9983", sector = Object.keys(universe.sectors).find((s) => code in universe.sectors[s].companies);
+const code = "6503", sector = Object.keys(universe.sectors).find((s) => code in universe.sectors[s].companies);
 const index = Object.fromEntries(Object.values(universe.sectors).flatMap((s) => Object.entries(s.companies)));
 const peers = Object.keys(universe.sectors[sector].companies).filter((c) => c !== code && hasNumbers(comps.companies[c]));
 const ctx = makeContext({ lang: "en", code, sector, peers, defaults: peers, ev: "simple", universe, comps, index }, {});
