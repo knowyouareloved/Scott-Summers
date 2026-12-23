@@ -15,6 +15,7 @@ Written by the reviewer of the study, not by its author, and sharing no code wit
      recomputed with pandas from the first annual report's five-year table.
 
 Usage:  python lab/analysis/check.py lab/out/folds.csv [--facts data/history/facts.csv] [--json out.json]
+        [--drop-cohort 2020]
 Exit status 1 if any check of part A fails.
 """
 from __future__ import annotations
@@ -277,6 +278,8 @@ def main() -> int:
     ap.add_argument("folds")
     ap.add_argument("--facts")
     ap.add_argument("--json")
+    ap.add_argument("--drop-cohort", type=int, action="append", default=[],
+                    help="leave a target cohort out of the scores (the protocol's row without FY2020)")
     args = ap.parse_args()
     folds = pd.read_csv(args.folds, dtype={"code": str}, keep_default_na=False, na_values=[""])
     folds["method"] = folds.method.fillna("")
@@ -287,6 +290,9 @@ def main() -> int:
     print("A. " + ("all checks pass" if not problems else f"{len(problems)} PROBLEMS"))
     for problem in problems[:20]:
         print("   -", problem)
+    if args.drop_cohort:
+        print(f"B. scores WITHOUT target cohorts {args.drop_cohort}")
+        folds = folds[~folds.target_cohort.isin(args.drop_cohort)]
     result = scores(folds)
     show(result)
     if args.facts:
