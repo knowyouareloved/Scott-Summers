@@ -79,3 +79,25 @@ def test_the_newest_view_keeps_a_mark_that_an_older_filing_gave(facts):
     lost = sorted({(p["code"], p["fiscal_year_end"]) for p in rows("panel.csv")
                    if p["metric"] == "revenue" and not marked(p) and (p["code"], p["fiscal_year_end"]) in once_marked})
     assert lost == []                           # observed: [('3141', '2015-02-28')]
+
+
+@pytest.mark.xfail(strict=True, reason="known fault, expected to fail: how the monthly refresh should recover is the owner's decision")
+def test_a_refresh_whose_history_step_failed_still_leaves_a_repository_that_passes_ci():
+    """.github/workflows/refresh.yml: when 'Extend the history and the forward view' fails, data/history is put back
+    and the run goes on to commit the comps, with the new filing in data/facts. CI then runs
+    `python -m pipeline.panel --check`, which builds the panel from the archive AND data/facts: it finds the new
+    filing, the committed panel lacks it, and main is red until a later refresh succeeds (the browser job, which
+    needs `test`, does not run). The page itself is unharmed. Shown here for one company: Toyota's newest report
+    is in data/facts; a history from before it is not what a rebuild gives."""
+    from pipeline import archive as ar, facts as fs, panel as pn
+
+    store, archive = fs.FactStore(ROOT / "data" / "facts"), ar.Archive(HISTORY)
+    newest = store.get("7203").meta["doc_id"]
+
+    class BeforeTheRefresh:                     # the archive as the restored data/history has it
+        def filings(self):
+            return (f for f in archive.filings() if f[0] == "7203" and f[2]["doc_id"] != newest)
+
+    restored = pn.build_facts(BeforeTheRefresh().filings())
+    rebuilt = pn.build_facts(f for f in pn.held_filings(store, BeforeTheRefresh()) if f[0] == "7203")
+    assert pn.to_csv(rebuilt, pn.FACT_COLUMNS) == pn.to_csv(restored, pn.FACT_COLUMNS)
