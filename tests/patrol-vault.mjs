@@ -291,7 +291,7 @@ const HOLD_IMPORT = () => {
   Worker.prototype.addEventListener = function (type, handler, ...rest) {
     if (type !== 'message') return listen.call(this, type, handler, ...rest);
     return listen.call(this, type, event => {
-      if (window.__hold && event.data?.result?.run) {   // more than one listener hears it: hold it from all
+      if (window.__hold && event.data?.result?.run?.op === 'ingest') {   // more than one listener hears it: hold it from all
         const held = [];
         window.__hold = false;
         window.__held = { event, held };
@@ -324,6 +324,50 @@ scenario('an import that ends while the vault is being created', async ({ contex
   await unlock(page);
   const after = await shown(page);
   check('and it is kept too: the next visit has its row and verifies', after.loaded === 380 && /identical to what was saved/.test(after.notice), after);
+});
+
+scenario('lock while an import is running', async ({ context, open }) => {
+  await context.addInitScript(HOLD_IMPORT);
+  const page = await open();
+  await openDemo(page);
+  await keep(page);
+  await page.evaluate(() => { window.__hold = true; });
+  await drop(page, [['late.csv', ROW]]);
+  await page.waitForFunction(() => window.__answer);
+  await press(page, '#keep', 'Lock');
+  await sleep(300);
+  const waiting = await shown(page);
+  check(`"Lock" during an import waits for it and says so ("${waiting.status}")`, waiting.dashboard && /^Locking as soon as/.test(waiting.status), waiting);
+  if (!waiting.dashboard) return;
+  const question = page.waitForEvent('dialog', { timeout: 3000 }).then(async dialog => { const type = dialog.type(); await dialog.dismiss(); return type; }, () => 'none');
+  await page.close({ runBeforeUnload: true });
+  check('closing the tab during an import that will be kept is asked about', await question === 'beforeunload' && !page.isClosed());
+  await page.evaluate(() => window.__answer());
+  await unlock(page);   // waits for the card: the page locked itself
+  const after = await shown(page);
+  check('then it locks, and the imported file was kept', after.loaded === 380 && /identical to what was saved/.test(after.notice), after);
+
+  // The same when what is running is a snapshot being opened over the kept ledger.
+  const saved = page.waitForEvent('download');
+  await press(page, '#keep', 'Manage');
+  await press(page, SHEET, 'Export snapshot');
+  await fill(page, { passphrase: OTHER_PASS, repeat: OTHER_PASS });
+  await submit(page);
+  const snapshot = await (await saved).path();
+  await drop(page, [['later.csv', ROW.replace('CAFE NERO', 'CAFE NORO')]]);
+  await page.waitForFunction(() => document.querySelector('#period .run-identity [data-k=loaded]').textContent.includes('381'));
+  await tone(page, 'good');
+  const bytes = [...await readFile(snapshot)];
+  await page.evaluate(() => { window.__answer = null; window.__hold = true; });
+  await drop(page, [['copy.spendscape', bytes]]);
+  await fill(page, { passphrase: OTHER_PASS });
+  await submit(page);
+  await page.waitForFunction(() => window.__answer);
+  await press(page, '#vaultLanding', 'Lock');
+  await page.evaluate(() => { while (window.__held) window.__answer(); });
+  await unlock(page);
+  const opened = await shown(page);
+  check('"Lock" while a snapshot is being opened locks when the snapshot is what is kept', opened.loaded === 380 && /identical to what was saved/.test(opened.notice), opened);
 });
 
 scenario('a vault that could not be created, seen by another tab', async ({ open }) => {

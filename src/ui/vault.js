@@ -58,6 +58,8 @@ function small(label, onClick, title = '') {
  *     restore({ files, overrides, currency, learning }) → Promise<run | null>: replace the
  *                                open ledger
  *     hasLedger()                is a ledger open?
+ *     importing()                → Promise that settles when the running import has ended and
+ *                                imported() was called, or null when none is running
  *     notify(text, tone)         the dashboard's notice line ('info' or 'error')
  *     scratchEngine()            a second, empty engine client with ingest() and close()
  *   store     where the vault is kept (default: IndexedDB); tests pass their own
@@ -78,9 +80,11 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   let persisted = null;        // has the browser agreed not to evict the storage?
   let restoring = false;       // host.restore is running on our behalf
   let goneElsewhere = false;   // the vault this tab had open is no longer there, and not by its doing
+  let locking = false;         // "Lock" was pressed and waits for an import and its save
   let leaving = false;         // "Lock" is loading the page afresh
   let landingNote = null;      // { text, tone } shown on the landing page
   let saveInFlight = Promise.resolve();   // settles when the save in flight, if any, has ended
+  let adopting = Promise.resolve();       // settles when the restore in progress, if any, has ended
 
   // A copy of the list: an import that ends while this state is being written belongs to the next.
   const currentState = () => ({ ledger: facts, settings: host.settings(), imports: [...imports] });
@@ -262,7 +266,11 @@ export function installVault({ line, landing, links, host, store = idbStore() })
         small('Lock', lockNow, 'Close the ledger and forget the key in this tab. The passphrase opens it again.'),
         small('Manage', manageMenu, 'Change the passphrase, export a snapshot, or turn this off'),
       ];
-      if (problem) {
+      if (locking) {
+        tone = 'busy';
+        text = 'Locking as soon as the running import is finished and saved…';
+        buttons = [];
+      } else if (problem) {
         tone = 'bad';
         text = `Not saved. ${problem}`;
         buttons.unshift(small('Try again', () => queueSave()));
@@ -482,7 +490,13 @@ export function installVault({ line, landing, links, host, store = idbStore() })
    * Hand restored files and settings to the page, then compare the ledger the engine built
    * with the saved one, and say which it is. `source` is 'vault' or 'snapshot'.
    */
-  async function adopt({ saved, files }, source) {
+  function adopt(restored, source) {
+    const done = adoptNow(restored, source);
+    adopting = done.catch(() => {});
+    return done;
+  }
+
+  async function adoptNow({ saved, files }, source) {
     const wasUnlocked = mode === 'unlocked';
     if (source === 'snapshot') await saveInFlight;   // the ledger being replaced is still being saved
     restoring = true;
@@ -533,6 +547,17 @@ export function installVault({ line, landing, links, host, store = idbStore() })
    * "#": going to the same address with one is a jump inside the page, and the ledger would stay.
    */
   async function lockNow(from) {
+    if (locking) return;
+    // Files still being read are in neither the ledger nor the vault: locking now would drop
+    // them without a word. So "Lock" waits, says so, and locks when they are saved.
+    for (let running; (running = host.importing());) {
+      locking = true;
+      render();
+      await running.catch(() => {});
+      await adopting;   // the import may have been that of a snapshot being opened
+      await saveInFlight;
+    }
+    if (locking) { locking = false; render(); }
     await saveInFlight;
     // The save that was waited for can have found that another tab changed or erased the vault.
     // This tab may then hold the only copy of its last change, and the notice has just said so.
@@ -742,10 +767,11 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   channel?.addEventListener('message', look);
   const announce = () => channel?.postMessage('changed');
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); });
-  // Ask before the tab closes on a change that is not saved, or on a vault being made.
+  // Ask before the tab closes on a change that is not saved, an import that would have been, or
+  // a vault being made.
   // A browser shows no such question on a page nobody has touched, and Chrome logs an error there.
   addEventListener('beforeunload', e => {
-    const unsaved = saving > 0 || problem || (working && mode === 'off');
+    const unsaved = saving > 0 || problem || (working && mode === 'off') || (mode === 'unlocked' && host.importing());
     if (unsaved && !leaving && navigator.userActivation?.hasBeenActive !== false) e.preventDefault();
   });
 

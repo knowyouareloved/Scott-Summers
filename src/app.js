@@ -229,11 +229,18 @@ async function apply(promise) {
   return next;
 }
 
+// Settles when the newest import has ended and the vault has been told of it.
+let importing = Promise.resolve();
+
 /** Import one or more files. On an open dashboard this adds to the ledger. */
 async function load(files) {
   const list = [...(files ?? [])];
   if (!list.length || state.busy) return;
   if (vault.takes(list)) return;   // a .spendscape snapshot is opened, not imported
+  await (importing = importFiles(list));
+}
+
+async function importFiles(list) {
   const wasOnDashboard = !$('#dashboard').hidden;
   const focusWasOnLanding = $('#landing').contains(document.activeElement);
   const before = state.run;
@@ -1031,6 +1038,7 @@ const vault = installVault({
     settings: () => ({ currency: $('#currency').value, overrides: state.overrides, learning: $('#learning').checked }),
     restore,
     hasLedger: () => state.run !== null,
+    importing: () => (state.busy ? importing : null),
     notify: showNotice,
     scratchEngine: () => createClient({ forceSync }),
   },
