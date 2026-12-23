@@ -1,0 +1,47 @@
+name: Copy company figures
+
+# Once a month, the day after Tokyo Comps refreshes its data, its company file is copied into this
+# repository. The page never fetches it from there: a visitor's browser talks to this site only.
+# The file is copied only if tools/snapshot-rules.mjs accepts it and the unit tests pass with it.
+on:
+  schedule:
+    - cron: "41 3 4 * *"   # 4th of each month, 03:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: companies
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: knowyouareloved/tokyo-comps
+          path: .tokyo-comps
+          sparse-checkout: data/snapshot
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run sync:companies -- --from=.tokyo-comps | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - run: npm test
+      - run: npm run check:companies
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/companies.json data/companies.lock.json
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+          else
+            git commit -m "Data: company figures from Tokyo Comps ($(date -u +%Y-%m-%d))"
+            git push
+          fi
