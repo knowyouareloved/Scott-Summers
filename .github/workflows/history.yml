@@ -5,8 +5,13 @@ name: Fetch filing history
 on:
   push:
     branches: [weave-data]
-    paths: [".github/workflows/history.yml", "pipeline/**", "tools/probe_edinet.py", "data/universe.json"]
+    paths: [".github/workflows/history.yml", "pipeline/**", "tools/probe_edinet.py", "data/universe*.json", "data/history/filings.json"]
   workflow_dispatch:
+    inputs:
+      turns:
+        description: Turns of 25 minutes before stopping cleanly
+        type: string
+        default: "4"
 
 permissions:
   contents: write
@@ -21,7 +26,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
+      # The tip of the branch, not the commit that started this: a run that waited for another
+      # one must see the data that one committed.
       - uses: actions/checkout@v4
+        with:
+          ref: weave-data
 
       - uses: actions/setup-python@v5
         with:
@@ -43,6 +52,29 @@ jobs:
           EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
         run: python -m tools.probe_edinet
 
+      # In turns of 25 minutes, each one committed: the parser meets real reports early, and a
+      # run that dies loses little. Every turn stops by itself and the next goes on from there.
+      - name: Find and fetch older annual reports
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+          TURNS: ${{ inputs.turns || '4' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for turn in $(seq "$TURNS"); do
+            echo "== turn $turn"
+            python -m pipeline.archive --years 10 --budget-minutes 25 | tee /tmp/turn.log
+            [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+            python -m pipeline.panel
+            git add data/history
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Fetch filing history ($(date -u +%Y-%m-%dT%H:%MZ))"
+              git pull -q --rebase origin weave-data
+              git push -q origin HEAD:weave-data
+            fi
+            if grep -q "left for the next run: 0 days, 0 reports" /tmp/turn.log; then break; fi
+          done
+
       # Even after a failure: what was downloaded is good, and the next run
       # starts from it instead of asking EDINET again.
       - name: Save EDINET cache
@@ -52,7 +84,7 @@ jobs:
           path: cache
           key: edinet-history-${{ github.run_id }}-${{ github.run_attempt }}
 
-      - name: Commit what was fetched
+      - name: Commit what a failed turn still found
         if: always()
         run: |
           git config user.name "github-actions[bot]"
@@ -63,5 +95,16 @@ jobs:
             echo "Nothing new."
           else
             git commit -m "Fetch filing history ($(date -u +%Y-%m-%dT%H:%MZ))"
+            # The branch may have moved while this ran for an hour.
+            git pull --rebase origin weave-data
             git push origin HEAD:weave-data
           fi
+
+      # If the push fails, an hour of asking EDINET is still not lost.
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: history-${{ github.run_id }}
+          path: data/history
+          if-no-files-found: ignore
+          retention-days: 7
