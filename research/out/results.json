@@ -1,0 +1,1941 @@
+{
+ "views": {
+  "7203": {
+   "simple": {
+    "ev": 76840531827040.0,
+    "applies": true,
+    "ev_sales": 1.516042312263411,
+    "ev_ebitda": 12.47667448380877
+   },
+   "adjusted": {
+    "ev": 72520466827040.0,
+    "applies": true,
+    "ev_sales": 1.4308086318605964,
+    "ev_ebitda": 11.775221182116132
+   },
+   "industrial": {
+    "ev": 28349561827040.0,
+    "applies": true,
+    "ev_sales": 0.6180960482697088,
+    "ev_ebitda": 6.462792281058984
+   }
+  },
+  "7267": {
+   "simple": {
+    "ev": 15877564861200.0,
+    "applies": true,
+    "ev_sales": 0.7284419394208549,
+    "ev_ebitda": 17.86169559272688
+   },
+   "adjusted": {
+    "ev": 15059331861200.0,
+    "applies": true,
+    "ev_sales": 0.690902478009195,
+    "ev_ebitda": 16.941212578002222
+   },
+   "industrial": {
+    "ev": -1256231138800.0,
+    "applies": true,
+    "ev_sales": null,
+    "ev_ebitda": null
+   }
+  },
+  "7201": {
+   "simple": {
+    "ev": 7989380989992.0,
+    "applies": true,
+    "ev_sales": 0.6653443961162863,
+    "ev_ebitda": 24.838354727866815
+   },
+   "adjusted": {
+    "ev": 6740374989992.0,
+    "applies": true,
+    "ev_sales": 0.5613289356123242,
+    "ev_ebitda": 20.95529368420202
+   },
+   "industrial": {
+    "ev": -1085346010008.0,
+    "applies": true,
+    "ev_sales": null,
+    "ev_ebitda": null
+   }
+  },
+  "7269": {
+   "simple": {
+    "ev": 4668732362300.0,
+    "applies": true,
+    "ev_sales": 0.7418968448904945,
+    "ev_ebitda": 5.183506380996791
+   },
+   "adjusted": {
+    "ev": 4576550362300.0,
+    "applies": true,
+    "ev_sales": 0.7272484286505873,
+    "ev_ebitda": 5.0811604018030625
+   },
+   "industrial": {
+    "ev": 4576550362300.0,
+    "applies": false,
+    "ev_sales": 0.7272484286505873,
+    "ev_ebitda": 5.0811604018030625
+   }
+  },
+  "7270": {
+   "simple": {
+    "ev": 1382904295927.0,
+    "applies": true,
+    "ev_sales": 0.28901032628807105,
+    "ev_ebitda": 4.443408635290753
+   },
+   "adjusted": {
+    "ev": 1377287295927.0,
+    "applies": true,
+    "ev_sales": 0.2878364410036437,
+    "ev_ebitda": 4.425360657294056
+   },
+   "industrial": {
+    "ev": 1377287295927.0,
+    "applies": false,
+    "ev_sales": 0.2878364410036437,
+    "ev_ebitda": 4.425360657294056
+   }
+  },
+  "7261": {
+   "simple": {
+    "ev": 247922542825.5,
+    "applies": true,
+    "ev_sales": 0.050409490116551436,
+    "ev_ebitda": 1.4361082215396646
+   },
+   "adjusted": {
+    "ev": 140521542825.5,
+    "applies": true,
+    "ev_sales": 0.028571904932462713,
+    "ev_ebitda": 0.8139806112636487
+   },
+   "industrial": {
+    "ev": 140521542825.5,
+    "applies": false,
+    "ev_sales": 0.028571904932462713,
+    "ev_ebitda": 0.8139806112636487
+   }
+  },
+  "8058": {
+   "simple": {
+    "ev": 25150494651755.0,
+    "applies": true,
+    "ev_sales": 1.3295887766810575,
+    "ev_ebitda": null
+   },
+   "adjusted": {
+    "ev": 20050499651755.0,
+    "applies": true,
+    "ev_sales": 1.0599759437320109,
+    "ev_ebitda": null
+   },
+   "industrial": {
+    "ev": 20050499651755.0,
+    "applies": false,
+    "ev_sales": 1.0599759437320109,
+    "ev_ebitda": null
+   }
+  },
+  "8031": {
+   "simple": {
+    "ev": 18557256875520.0,
+    "applies": true,
+    "ev_sales": 1.3259708831714139,
+    "ev_ebitda": null
+   },
+   "adjusted": {
+    "ev": 13042617875520.0,
+    "applies": true,
+    "ev_sales": 0.931933618167686,
+    "ev_ebitda": null
+   },
+   "industrial": {
+    "ev": 13042617875520.0,
+    "applies": false,
+    "ev_sales": 0.931933618167686,
+    "ev_ebitda": null
+   }
+  },
+  "8001": {
+   "simple": {
+    "ev": 21250301059120.0,
+    "applies": true,
+    "ev_sales": 1.4335948415549338,
+    "ev_ebitda": null
+   },
+   "adjusted": {
+    "ev": 17233296059120.0,
+    "applies": true,
+    "ev_sales": 1.162598321059574,
+    "ev_ebitda": null
+   },
+   "industrial": {
+    "ev": 17233296059120.0,
+    "applies": false,
+    "ev_sales": 1.162598321059574,
+    "ev_ebitda": null
+   }
+  },
+  "8053": {
+   "simple": {
+    "ev": 11669818457664.0,
+    "applies": true,
+    "ev_sales": 1.5904874637332551,
+    "ev_ebitda": null
+   },
+   "adjusted": {
+    "ev": 8404542457664.0,
+    "applies": true,
+    "ev_sales": 1.1454607855145906,
+    "ev_ebitda": null
+   },
+   "industrial": {
+    "ev": 8404542457664.0,
+    "applies": false,
+    "ev_sales": 1.1454607855145906,
+    "ev_ebitda": null
+   }
+  },
+  "8002": {
+   "simple": {
+    "ev": 9842566127841.0,
+    "applies": true,
+    "ev_sales": 1.1907519304860812,
+    "ev_ebitda": null
+   },
+   "adjusted": {
+    "ev": 6365046127841.0,
+    "applies": true,
+    "ev_sales": 0.7700421684667054,
+    "ev_ebitda": null
+   },
+   "industrial": {
+    "ev": 6365046127841.0,
+    "applies": false,
+    "ev_sales": 0.7700421684667054,
+    "ev_ebitda": null
+   }
+  },
+  "6758": {
+   "simple": {
+    "ev": 24120838214215.0,
+    "applies": true,
+    "ev_sales": 1.9328183241328663,
+    "ev_ebitda": 9.177835389985473
+   },
+   "adjusted": {
+    "ev": 23802146214215.0,
+    "applies": true,
+    "ev_sales": 1.9072813286153745,
+    "ev_ebitda": 9.056574980619535
+   },
+   "industrial": {
+    "ev": 23802146214215.0,
+    "applies": false,
+    "ev_sales": 1.9072813286153745,
+    "ev_ebitda": 9.056574980619535
+   }
+  },
+  "6501": {
+   "simple": {
+    "ev": 25457358505170.0,
+    "applies": true,
+    "ev_sales": 2.4046363578475836,
+    "ev_ebitda": null
+   },
+   "adjusted": {
+    "ev": 25080891505170.0,
+    "applies": true,
+    "ev_sales": 2.369076257001066,
+    "ev_ebitda": null
+   },
+   "industrial": {
+    "ev": 25080891505170.0,
+    "applies": false,
+    "ev_sales": 2.369076257001066,
+    "ev_ebitda": null
+   }
+  },
+  "6752": {
+   "simple": {
+    "ev": 8169564280993.0,
+    "applies": true,
+    "ev_sales": 1.0150138470421763,
+    "ev_ebitda": 12.750022678136057
+   },
+   "adjusted": {
+    "ev": 7638900280993.0,
+    "applies": true,
+    "ev_sales": 0.9490823861220452,
+    "ev_ebitda": 11.921829423054893
+   },
+   "industrial": {
+    "ev": 7638900280993.0,
+    "applies": false,
+    "ev_sales": 0.9490823861220452,
+    "ev_ebitda": 11.921829423054893
+   }
+  },
+  "6503": {
+   "simple": {
+    "ev": 10034496362359.0,
+    "applies": true,
+    "ev_sales": 1.7022776995109374,
+    "ev_ebitda": 15.046952089298058
+   },
+   "adjusted": {
+    "ev": 9825120362359.0,
+    "applies": true,
+    "ev_sales": 1.6667586178607836,
+    "ev_ebitda": 14.732988086832844
+   },
+   "industrial": {
+    "ev": 9825120362359.0,
+    "applies": false,
+    "ev_sales": 1.6667586178607836,
+    "ev_ebitda": 14.732988086832844
+   }
+  },
+  "6702": {
+   "simple": {
+    "ev": 6520705210815.0,
+    "applies": true,
+    "ev_sales": 1.8614785023384435,
+    "ev_ebitda": 13.319630871269068
+   },
+   "adjusted": {
+    "ev": 6528325210815.0,
+    "applies": true,
+    "ev_sales": 1.8636537986797492,
+    "ev_ebitda": 13.335195995585796
+   },
+   "industrial": {
+    "ev": 6528325210815.0,
+    "applies": false,
+    "ev_sales": 1.8636537986797492,
+    "ev_ebitda": 13.335195995585796
+   }
+  },
+  "9432": {
+   "simple": {
+    "ev": 18309597329700.0,
+    "applies": true,
+    "ev_sales": 1.2706949528496567,
+    "ev_ebitda": 5.235495936096378
+   },
+   "adjusted": {
+    "ev": 18481538329700.0,
+    "applies": true,
+    "ev_sales": 1.2826277418102048,
+    "ev_ebitda": 5.284661212128317
+   },
+   "industrial": {
+    "ev": 18481538329700.0,
+    "applies": false,
+    "ev_sales": 1.2826277418102048,
+    "ev_ebitda": 5.284661212128317
+   }
+  },
+  "9433": {
+   "simple": {
+    "ev": 15479929884148.0,
+    "applies": true,
+    "ev_sales": 2.5494312558966983,
+    "ev_ebitda": 8.660604524206164
+   },
+   "adjusted": {
+    "ev": 14777416884148.0,
+    "applies": true,
+    "ev_sales": 2.4337325018792257,
+    "ev_ebitda": 8.267567390856867
+   },
+   "industrial": {
+    "ev": 14777416884148.0,
+    "applies": false,
+    "ev_sales": 2.4337325018792257,
+    "ev_ebitda": 8.267567390856867
+   }
+  },
+  "9434": {
+   "simple": {
+    "ev": 18280167733965.73,
+    "applies": true,
+    "ev_sales": 2.5971016915054714,
+    "ev_ebitda": 10.000890516401054
+   },
+   "adjusted": {
+    "ev": 18074344733965.73,
+    "applies": true,
+    "ev_sales": 2.567859987094985,
+    "ev_ebitda": 9.888286883944632
+   },
+   "industrial": {
+    "ev": 18074344733965.73,
+    "applies": false,
+    "ev_sales": 2.567859987094985,
+    "ev_ebitda": 9.888286883944632
+   }
+  },
+  "9983": {
+   "simple": {
+    "ev": 23855179319520.0,
+    "applies": true,
+    "ev_sales": 6.018884171985137,
+    "ev_ebitda": 24.332609449529212
+   },
+   "adjusted": {
+    "ev": 23818723319520.0,
+    "applies": true,
+    "ev_sales": 6.009685983263314,
+    "ev_ebitda": 24.295423830498205
+   },
+   "industrial": {
+    "ev": 23818723319520.0,
+    "applies": false,
+    "ev_sales": 6.009685983263314,
+    "ev_ebitda": 24.295423830498205
+   }
+  },
+  "3382": {
+   "simple": {
+    "ev": 8524910968584.0,
+    "applies": true,
+    "ev_sales": 0.958534432050218,
+    "ev_ebitda": 10.589925203395769
+   },
+   "adjusted": {
+    "ev": 8327088968584.0,
+    "applies": true,
+    "ev_sales": 0.9362914785324836,
+    "ev_ebitda": 10.344184199025593
+   },
+   "industrial": {
+    "ev": 8136786968584.0,
+    "applies": true,
+    "ev_sales": 0.9275991946746182,
+    "ev_ebitda": 10.715999442368881
+   }
+  },
+  "8267": {
+   "simple": {
+    "ev": 7406126052570.0,
+    "applies": true,
+    "ev_sales": 0.7916385380279857,
+    "ev_ebitda": 11.692578595288316
+   },
+   "adjusted": {
+    "ev": 7349093052570.0,
+    "applies": true,
+    "ev_sales": 0.7855422981829073,
+    "ev_ebitda": 11.60253653682326
+   },
+   "industrial": {
+    "ev": 5909690052570.0,
+    "applies": true,
+    "ev_sales": 0.6663158706465362,
+    "ev_ebitda": 11.194481745161589
+   }
+  },
+  "7532": {
+   "simple": {
+    "ev": 2578813986978.6255,
+    "applies": true,
+    "ev_sales": 1.0546174995618567,
+    "ev_ebitda": 11.288752837619453
+   },
+   "adjusted": {
+    "ev": 2578813986978.6255,
+    "applies": true,
+    "ev_sales": 1.0546174995618567,
+    "ev_ebitda": 11.288752837619453
+   },
+   "industrial": {
+    "ev": 2578813986978.6255,
+    "applies": false,
+    "ev_sales": 1.0546174995618567,
+    "ev_ebitda": 11.288752837619453
+   }
+  },
+  "3099": {
+   "simple": {
+    "ev": 1278859801894.0,
+    "applies": true,
+    "ev_sales": 2.3438395565717176,
+    "ev_ebitda": 12.243751095203447
+   },
+   "adjusted": {
+    "ev": 1233818801894.0,
+    "applies": true,
+    "ev_sales": 2.2612903378761278,
+    "ev_ebitda": 11.81253041545237
+   },
+   "industrial": {
+    "ev": 1233818801894.0,
+    "applies": false,
+    "ev_sales": 2.2612903378761278,
+    "ev_ebitda": 11.81253041545237
+   }
+  }
+ },
+ "comparable_pe": {
+  "7203": 11.744365872968931,
+  "7267": null,
+  "7201": null,
+  "7269": 9.384668919586494,
+  "7270": 22.043595428623323,
+  "7261": 18.5972907377729,
+  "8058": 24.57849318111461,
+  "8031": 16.285981017949066,
+  "8001": 18.31391357952999,
+  "8053": 13.09607394827546,
+  "8002": 14.403871141121114,
+  "6758": 24.337824439048404,
+  "6501": 31.865133586047797,
+  "6752": 38.78696993243115,
+  "6503": 25.15487216034756,
+  "6702": 22.494639570103725,
+  "9432": 13.633127357400737,
+  "9433": 15.08591833280725,
+  "9434": 20.923468765768206,
+  "9983": 44.62200436396346,
+  "3382": 11.911148191301521,
+  "8267": 35.085264743632834,
+  "7532": 20.379777854987363,
+  "3099": 16.913277989565813
+ },
+ "fragility": {
+  "7203": {
+   "ev_sales": {
+    "level": "unanimous",
+    "n": 5,
+    "side": "above",
+    "premium": 20.794295964137504,
+    "same": 26,
+    "total": 26,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "fragile",
+    "n": 5,
+    "side": "above",
+    "premium": 162.3055034960037,
+    "same": 19,
+    "total": 26,
+    "flippers": []
+   },
+   "pe": {
+    "level": "steady",
+    "n": 3,
+    "side": "below",
+    "premium": -0.3684908092589283,
+    "same": 4,
+    "total": 4,
+    "flippers": []
+   },
+   "pb": {
+    "level": "steady",
+    "n": 5,
+    "side": "above",
+    "premium": 0.8753246202526113,
+    "same": 26,
+    "total": 26,
+    "flippers": []
+   }
+  },
+  "7267": {
+   "ev_sales": {
+    "level": "fragile",
+    "n": 5,
+    "side": "above",
+    "premium": 0.2390334172081625,
+    "same": 19,
+    "total": 26,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "not_usable",
+    "n": 5
+   },
+   "pe": {
+    "level": "not_usable",
+    "n": 4
+   },
+   "pb": {
+    "level": "flips",
+    "n": 5,
+    "side": "below",
+    "premium": -0.16179142149226922,
+    "same": 18,
+    "total": 26,
+    "flippers": [
+     "7203",
+     "7269"
+    ]
+   }
+  },
+  "7201": {
+   "ev_sales": {
+    "level": "flips",
+    "n": 5,
+    "side": "below",
+    "premium": -0.45929472302575436,
+    "same": 15,
+    "total": 26,
+    "flippers": [
+     "7203",
+     "7267",
+     "7269"
+    ]
+   },
+   "ev_ebitda": {
+    "level": "not_usable",
+    "n": 5
+   },
+   "pe": {
+    "level": "not_usable",
+    "n": 4
+   },
+   "pb": {
+    "level": "unanimous",
+    "n": 5,
+    "side": "below",
+    "premium": -0.7420964485471704,
+    "same": 26,
+    "total": 26,
+    "flippers": []
+   }
+  },
+  "7269": {
+   "ev_sales": {
+    "level": "fragile",
+    "n": 5,
+    "side": "above",
+    "premium": 0.1324105909670712,
+    "same": 22,
+    "total": 26,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "fragile",
+    "n": 5,
+    "side": "below",
+    "premium": -0.6144171118122332,
+    "same": 22,
+    "total": 26,
+    "flippers": []
+   },
+   "pe": {
+    "level": "unanimous",
+    "n": 3,
+    "side": "below",
+    "premium": -0.49537465548297366,
+    "same": 4,
+    "total": 4,
+    "flippers": []
+   },
+   "pb": {
+    "level": "unanimous",
+    "n": 5,
+    "side": "above",
+    "premium": 1.0190268598517451,
+    "same": 26,
+    "total": 26,
+    "flippers": []
+   }
+  },
+  "7270": {
+   "ev_sales": {
+    "level": "steady",
+    "n": 5,
+    "side": "below",
+    "premium": -0.512177974218174,
+    "same": 26,
+    "total": 26,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "steady",
+    "n": 5,
+    "side": "below",
+    "premium": -0.5552657282665621,
+    "same": 25,
+    "total": 26,
+    "flippers": []
+   },
+   "pe": {
+    "level": "unanimous",
+    "n": 3,
+    "side": "above",
+    "premium": 0.8769452188807703,
+    "same": 4,
+    "total": 4,
+    "flippers": []
+   },
+   "pb": {
+    "level": "flips",
+    "n": 5,
+    "side": "above",
+    "premium": 0.19299759956175633,
+    "same": 15,
+    "total": 26,
+    "flippers": [
+     "7267",
+     "7201",
+     "7261"
+    ]
+   }
+  },
+  "7261": {
+   "ev_sales": {
+    "level": "unanimous",
+    "n": 5,
+    "side": "below",
+    "premium": -0.8363410925559003,
+    "same": 26,
+    "total": 26,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "unanimous",
+    "n": 5,
+    "side": "below",
+    "premium": -0.7449656903352184,
+    "same": 26,
+    "total": 26,
+    "flippers": []
+   },
+   "pe": {
+    "level": "steady",
+    "n": 3,
+    "side": "above",
+    "premium": 0.5835028386101377,
+    "same": 4,
+    "total": 4,
+    "flippers": []
+   },
+   "pb": {
+    "level": "steady",
+    "n": 5,
+    "side": "below",
+    "premium": -0.5245465285914095,
+    "same": 26,
+    "total": 26,
+    "flippers": []
+   }
+  },
+  "8058": {
+   "ev_sales": {
+    "level": "flips",
+    "n": 4,
+    "side": "below",
+    "premium": -0.046053144071530605,
+    "same": 7,
+    "total": 11,
+    "flippers": [
+     "8001",
+     "8053"
+    ]
+   },
+   "ev_ebitda": {
+    "level": "too_few",
+    "n": 0
+   },
+   "pe": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "above",
+    "premium": 0.6017317215836226,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "pb": {
+    "level": "fragile",
+    "n": 4,
+    "side": "above",
+    "premium": 0.1929679200622718,
+    "same": 9,
+    "total": 11,
+    "flippers": []
+   }
+  },
+  "8031": {
+   "ev_sales": {
+    "level": "fragile",
+    "n": 4,
+    "side": "below",
+    "premium": -0.05421382447977363,
+    "same": 9,
+    "total": 11,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "too_few",
+    "n": 0
+   },
+   "pe": {
+    "level": "flips",
+    "n": 4,
+    "side": "below",
+    "premium": -0.004457450198420032,
+    "same": 7,
+    "total": 11,
+    "flippers": [
+     "8058",
+     "8001"
+    ]
+   },
+   "pb": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "below",
+    "premium": -0.20133466107028786,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   }
+  },
+  "8001": {
+   "ev_sales": {
+    "level": "fragile",
+    "n": 4,
+    "side": "above",
+    "premium": 0.10511118027998467,
+    "same": 9,
+    "total": 11,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "too_few",
+    "n": 0
+   },
+   "pe": {
+    "level": "fragile",
+    "n": 4,
+    "side": "above",
+    "premium": 0.19348147628568313,
+    "same": 8,
+    "total": 11,
+    "flippers": []
+   },
+   "pb": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "above",
+    "premium": 0.43221755017915564,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   }
+  },
+  "8053": {
+   "ev_sales": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "above",
+    "premium": 0.32477368276345686,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "too_few",
+    "n": 0
+   },
+   "pe": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "below",
+    "premium": -0.24299931801678876,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "pb": {
+    "level": "steady",
+    "n": 4,
+    "side": "below",
+    "premium": -0.12425744296379804,
+    "same": 10,
+    "total": 11,
+    "flippers": []
+   }
+  },
+  "8002": {
+   "ev_sales": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "below",
+    "premium": -0.16762342510128814,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "too_few",
+    "n": 0
+   },
+   "pe": {
+    "level": "steady",
+    "n": 4,
+    "side": "below",
+    "premium": -0.16740388607359502,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "pb": {
+    "level": "flips",
+    "n": 4,
+    "side": "below",
+    "premium": -0.050832720816560095,
+    "same": 8,
+    "total": 11,
+    "flippers": [
+     "8058",
+     "8001"
+    ]
+   }
+  },
+  "6758": {
+   "ev_sales": {
+    "level": "fragile",
+    "n": 4,
+    "side": "above",
+    "premium": 0.08115858024517109,
+    "same": 9,
+    "total": 11,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "unanimous",
+    "n": 3,
+    "side": "below",
+    "premium": -0.30257680757340744,
+    "same": 4,
+    "total": 4,
+    "flippers": []
+   },
+   "pe": {
+    "level": "not_usable",
+    "n": 4
+   },
+   "pb": {
+    "level": "flips",
+    "n": 4,
+    "side": "above",
+    "premium": 0.09300782371716432,
+    "same": 8,
+    "total": 11,
+    "flippers": [
+     "6752",
+     "6503"
+    ]
+   }
+  },
+  "6501": {
+   "ev_sales": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "above",
+    "premium": 0.34744908476288816,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "not_usable",
+    "n": 4
+   },
+   "pe": {
+    "level": "flips",
+    "n": 3,
+    "side": "above",
+    "premium": 0.26675652004372075,
+    "same": 3,
+    "total": 4,
+    "flippers": [
+     "6702"
+    ]
+   },
+   "pb": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "above",
+    "premium": 0.44765550181862324,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   }
+  },
+  "6752": {
+   "ev_sales": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "below",
+    "premium": -0.49129470122026764,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "flips",
+    "n": 3,
+    "side": "below",
+    "premium": -0.04729470028477378,
+    "same": 2,
+    "total": 4,
+    "flippers": [
+     "6503",
+     "6702"
+    ]
+   },
+   "pe": {
+    "level": "unanimous",
+    "n": 3,
+    "side": "above",
+    "premium": 0.5419250298125275,
+    "same": 4,
+    "total": 4,
+    "flippers": []
+   },
+   "pb": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "below",
+    "premium": -0.5630733157098542,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   }
+  },
+  "6503": {
+   "ev_sales": {
+    "level": "fragile",
+    "n": 4,
+    "side": "below",
+    "premium": -0.10071372152562297,
+    "same": 9,
+    "total": 11,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "unanimous",
+    "n": 3,
+    "side": "above",
+    "premium": 0.17555695934159377,
+    "same": 4,
+    "total": 4,
+    "flippers": []
+   },
+   "pe": {
+    "level": "flips",
+    "n": 3,
+    "side": "below",
+    "premium": -0.2105823562346405,
+    "same": 3,
+    "total": 4,
+    "flippers": [
+     "6752"
+    ]
+   },
+   "pb": {
+    "level": "steady",
+    "n": 4,
+    "side": "below",
+    "premium": -0.2915669408883055,
+    "same": 10,
+    "total": 11,
+    "flippers": []
+   }
+  },
+  "6702": {
+   "ev_sales": {
+    "level": "flips",
+    "n": 4,
+    "side": "above",
+    "premium": 0.02308980461572352,
+    "same": 7,
+    "total": 11,
+    "flippers": [
+     "6752",
+     "6503"
+    ]
+   },
+   "ev_ebitda": {
+    "level": "flips",
+    "n": 3,
+    "side": "above",
+    "premium": 0.042643751369956906,
+    "same": 3,
+    "total": 4,
+    "flippers": [
+     "6758"
+    ]
+   },
+   "pe": {
+    "level": "unanimous",
+    "n": 3,
+    "side": "below",
+    "premium": -0.5238756936092563,
+    "same": 4,
+    "total": 4,
+    "flippers": []
+   },
+   "pb": {
+    "level": "steady",
+    "n": 4,
+    "side": "above",
+    "premium": 0.2522846723071519,
+    "same": 10,
+    "total": 11,
+    "flippers": []
+   }
+  },
+  "9432": {
+   "ev_sales": {
+    "level": "too_few",
+    "n": 2
+   },
+   "ev_ebitda": {
+    "level": "too_few",
+    "n": 2
+   },
+   "pe": {
+    "level": "too_few",
+    "n": 2
+   },
+   "pb": {
+    "level": "too_few",
+    "n": 2
+   }
+  },
+  "9433": {
+   "ev_sales": {
+    "level": "too_few",
+    "n": 2
+   },
+   "ev_ebitda": {
+    "level": "too_few",
+    "n": 2
+   },
+   "pe": {
+    "level": "too_few",
+    "n": 2
+   },
+   "pb": {
+    "level": "too_few",
+    "n": 2
+   }
+  },
+  "9434": {
+   "ev_sales": {
+    "level": "too_few",
+    "n": 2
+   },
+   "ev_ebitda": {
+    "level": "too_few",
+    "n": 2
+   },
+   "pe": {
+    "level": "too_few",
+    "n": 2
+   },
+   "pb": {
+    "level": "too_few",
+    "n": 2
+   }
+  },
+  "9983": {
+   "ev_sales": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "above",
+    "premium": 4.574933363047536,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "above",
+    "premium": 1.0836381094911811,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "pe": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "above",
+    "premium": 1.2854364702790577,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "pb": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "above",
+    "premium": 2.5927330133374484,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   }
+  },
+  "3382": {
+   "ev_sales": {
+    "level": "steady",
+    "n": 4,
+    "side": "below",
+    "premium": -0.5622063056153923,
+    "same": 10,
+    "total": 11,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "below",
+    "premium": -0.1778338014803904,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "pe": {
+    "level": "steady",
+    "n": 4,
+    "side": "below",
+    "premium": -0.4694759157270275,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "pb": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "below",
+    "premium": -0.5290211986053676,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   }
+  },
+  "8267": {
+   "ev_sales": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "below",
+    "premium": -0.7240501760147023,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "flips",
+    "n": 4,
+    "side": "below",
+    "premium": -0.014224943590611216,
+    "same": 7,
+    "total": 11,
+    "flippers": [
+     "9983",
+     "3099"
+    ]
+   },
+   "pe": {
+    "level": "steady",
+    "n": 4,
+    "side": "above",
+    "premium": 1.2804720957060507,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "pb": {
+    "level": "flips",
+    "n": 4,
+    "side": "below",
+    "premium": -0.02358365846960475,
+    "same": 7,
+    "total": 11,
+    "flippers": [
+     "9983",
+     "7532"
+    ]
+   }
+  },
+  "7532": {
+   "ev_sales": {
+    "level": "flips",
+    "n": 4,
+    "side": "below",
+    "premium": -0.3809928022002509,
+    "same": 8,
+    "total": 11,
+    "flippers": [
+     "9983",
+     "3099"
+    ]
+   },
+   "ev_ebitda": {
+    "level": "steady",
+    "n": 4,
+    "side": "below",
+    "premium": -0.061466892476052526,
+    "same": 10,
+    "total": 11,
+    "flippers": []
+   },
+   "pe": {
+    "level": "flips",
+    "n": 4,
+    "side": "below",
+    "premium": -0.3060766407835682,
+    "same": 8,
+    "total": 11,
+    "flippers": [
+     "9983",
+     "8267"
+    ]
+   },
+   "pb": {
+    "level": "fragile",
+    "n": 4,
+    "side": "above",
+    "premium": 0.41938921501031556,
+    "same": 8,
+    "total": 11,
+    "flippers": []
+   }
+  },
+  "3099": {
+   "ev_sales": {
+    "level": "fragile",
+    "n": 4,
+    "side": "above",
+    "premium": 1.3091056573732796,
+    "same": 8,
+    "total": 11,
+    "flippers": []
+   },
+   "ev_ebitda": {
+    "level": "fragile",
+    "n": 4,
+    "side": "above",
+    "premium": 0.0650924437941065,
+    "same": 8,
+    "total": 11,
+    "flippers": []
+   },
+   "pe": {
+    "level": "unanimous",
+    "n": 4,
+    "side": "below",
+    "premium": -0.487886115666079,
+    "same": 11,
+    "total": 11,
+    "flippers": []
+   },
+   "pb": {
+    "level": "steady",
+    "n": 4,
+    "side": "below",
+    "premium": -0.30875492275604355,
+    "same": 10,
+    "total": 11,
+    "flippers": []
+   }
+  }
+ },
+ "bootstrap": {
+  "7203": {
+   "lo": 0.1857,
+   "hi": 1.2189,
+   "distinct": 5
+  },
+  "7267": {
+   "lo": 0.1857,
+   "hi": 1.2189,
+   "distinct": 5
+  },
+  "7201": {
+   "lo": 0.3424,
+   "hi": 1.2189,
+   "distinct": 5
+  },
+  "7269": {
+   "lo": 0.1857,
+   "hi": 1.1321,
+   "distinct": 5
+  },
+  "7270": {
+   "lo": 0.1857,
+   "hi": 1.2189,
+   "distinct": 5
+  },
+  "7261": {
+   "lo": 0.1857,
+   "hi": 1.2189,
+   "distinct": 5
+  },
+  "8058": {
+   "lo": 1.5491,
+   "hi": 2.5019,
+   "distinct": 10
+  },
+  "8031": {
+   "lo": 1.6986,
+   "hi": 2.5019,
+   "distinct": 10
+  },
+  "8001": {
+   "lo": 1.5491,
+   "hi": 2.084,
+   "distinct": 10
+  },
+  "8053": {
+   "lo": 1.5491,
+   "hi": 2.5019,
+   "distinct": 10
+  },
+  "8002": {
+   "lo": 1.5491,
+   "hi": 2.5019,
+   "distinct": 10
+  },
+  "6758": {
+   "lo": 1.4107,
+   "hi": 3.8925,
+   "distinct": 10
+  },
+  "6501": {
+   "lo": 1.4107,
+   "hi": 3.3672,
+   "distinct": 10
+  },
+  "6752": {
+   "lo": 2.2874,
+   "hi": 3.8925,
+   "distinct": 10
+  },
+  "6503": {
+   "lo": 1.4107,
+   "hi": 3.8925,
+   "distinct": 10
+  },
+  "6702": {
+   "lo": 1.4107,
+   "hi": 3.8925,
+   "distinct": 10
+  },
+  "9432": {
+   "lo": 2.1012,
+   "hi": 3.896,
+   "distinct": 3
+  },
+  "9433": {
+   "lo": 1.4534,
+   "hi": 3.896,
+   "distinct": 3
+  },
+  "9434": {
+   "lo": 1.4534,
+   "hi": 2.1012,
+   "distinct": 3
+  },
+  "9983": {
+   "lo": 1.4168,
+   "hi": 3.3606,
+   "distinct": 10
+  },
+  "3382": {
+   "lo": 2.0794,
+   "hi": 8.5063,
+   "distinct": 10
+  },
+  "8267": {
+   "lo": 1.4168,
+   "hi": 8.5063,
+   "distinct": 10
+  },
+  "7532": {
+   "lo": 1.4168,
+   "hi": 8.5063,
+   "distinct": 10
+  },
+  "3099": {
+   "lo": 1.4168,
+   "hi": 8.5063,
+   "distinct": 10
+  }
+ },
+ "errors": {
+  "ev_sales": {
+   "n": 24,
+   "failed": 0,
+   "median": 0.4554884644275242,
+   "lo": 0.12434862688501808,
+   "hi": 0.826007496955966,
+   "coverage": 0.9773441553115845
+  },
+  "ev_ebitda": {
+   "n": 18,
+   "failed": 2,
+   "median": 0.5112271499319442,
+   "lo": 0.0634371465144514,
+   "hi": 0.9529990943368537,
+   "coverage": 0.9691162109375
+  },
+  "pe": {
+   "n": 21,
+   "failed": 0,
+   "median": 0.43303165516058534,
+   "lo": 0.23645976514763176,
+   "hi": 0.6338899227635645,
+   "coverage": 0.9733963012695312
+  },
+  "pb": {
+   "n": 24,
+   "failed": 0,
+   "median": 0.3547253131610267,
+   "lo": 0.17648830910339097,
+   "hi": 0.7242496304160521,
+   "coverage": 0.9773441553115845
+  }
+ },
+ "errors_harmonic": {
+  "ev_sales": {
+   "n": 24,
+   "failed": 3,
+   "median": 0.6237731299876177,
+   "lo": 0.20996126023958284,
+   "hi": 1.1588025372502448,
+   "coverage": 0.9773441553115845
+  },
+  "ev_ebitda": {
+   "n": 18,
+   "failed": 3,
+   "median": 0.3646560352464935,
+   "lo": 0.14780081684034044,
+   "hi": 0.8011365864308562,
+   "coverage": 0.9691162109375
+  },
+  "pe": {
+   "n": 21,
+   "failed": 0,
+   "median": 0.37902198844027213,
+   "lo": 0.17529815193125894,
+   "hi": 0.5508183648390828,
+   "coverage": 0.9733963012695312
+  },
+  "pb": {
+   "n": 24,
+   "failed": 0,
+   "median": 0.35816943407026147,
+   "lo": 0.24290615139992855,
+   "hi": 0.7686128217241539,
+   "coverage": 0.9773441553115845
+  }
+ },
+ "errors_by_sector": {
+  "autos": {
+   "ev_sales": 0.6663427820169637,
+   "ev_ebitda": 3.230989948164672,
+   "pe": 0.5446441775921402,
+   "pb": 0.6656987090113949
+  },
+  "electronics": {
+   "ev_sales": 0.1061538541849917,
+   "ev_ebitda": 0.10509585034378663,
+   "pe": 0.33474571015410853,
+   "pb": 0.3446997068674608
+  },
+  "retail": {
+   "ev_sales": 0.8368602882571435,
+   "ev_ebitda": 0.0634371465144514,
+   "pe": 0.6692082483369002,
+   "pb": 0.36926084769868084
+  },
+  "telecom": {
+   "ev_sales": 0.5441207777769468,
+   "ev_ebitda": 0.662091410128984,
+   "pe": 0.2781301689163018,
+   "pb": 0.7242496304160521
+  },
+  "trading": {
+   "ev_sales": 0.09994594554629749,
+   "ev_ebitda": null,
+   "pe": 0.18320661162777654,
+   "pb": 0.17644425261363925
+  }
+ },
+ "errors_variants": {
+  "ev_ebitda simple": {
+   "n": 18,
+   "failed": 2,
+   "median": 0.5112282421923555,
+   "lo": 0.06343396619808919,
+   "hi": 0.9529969447159621,
+   "coverage": 0.9691162109375
+  },
+  "ev_ebitda adjusted": {
+   "n": 18,
+   "failed": 2,
+   "median": 0.5160640211229679,
+   "lo": 0.11616794368419668,
+   "hi": 0.9012066105770948,
+   "coverage": 0.9691162109375
+  },
+  "ev_ebitda industrial": {
+   "n": 16,
+   "failed": 0,
+   "median": 0.13791239589498305,
+   "lo": 0.09705806999518915,
+   "hi": 0.6618167512897013,
+   "coverage": 0.978729248046875
+  },
+  "ev_sales simple": {
+   "n": 24,
+   "failed": 0,
+   "median": 0.4555010130717386,
+   "lo": 0.12427188364008147,
+   "hi": 0.8260291511087681,
+   "coverage": 0.9773441553115845
+  },
+  "ev_sales adjusted": {
+   "n": 24,
+   "failed": 0,
+   "median": 0.4748119989612348,
+   "lo": 0.16230602588441612,
+   "hi": 0.8071586514090469,
+   "coverage": 0.9773441553115845
+  },
+  "ev_sales industrial": {
+   "n": 22,
+   "failed": 0,
+   "median": 0.42548978289992834,
+   "lo": 0.16210207840674598,
+   "hi": 0.8071586514090469,
+   "coverage": 0.9830994606018066
+  },
+  "pe reported": {
+   "n": 21,
+   "failed": 0,
+   "median": 0.43303165516058534,
+   "lo": 0.23645976514763176,
+   "hi": 0.6338899227635645,
+   "coverage": 0.9733963012695312
+  },
+  "pe comparable": {
+   "n": 22,
+   "failed": 0,
+   "median": 0.3274245349617385,
+   "lo": 0.18320645548508918,
+   "hi": 0.49450678535728576,
+   "coverage": 0.9830994606018066
+  }
+ },
+ "variant_pairs": {
+  "ev_ebitda adjusted vs ev_ebitda simple": {
+   "a": "ev_ebitda adjusted",
+   "b": "ev_ebitda simple",
+   "n": 18,
+   "wins": 10,
+   "losses": 6,
+   "p": 0.454498291015625,
+   "sector_wins": 3,
+   "sector_losses": 1,
+   "sector_p": 0.625,
+   "p_holm": 0.454498291015625
+  },
+  "ev_ebitda industrial vs ev_ebitda simple": {
+   "a": "ev_ebitda industrial",
+   "b": "ev_ebitda simple",
+   "n": 16,
+   "wins": 9,
+   "losses": 7,
+   "p": 0.803619384765625,
+   "sector_wins": 3,
+   "sector_losses": 1,
+   "sector_p": 0.625,
+   "p_holm": 0.803619384765625
+  },
+  "ev_sales adjusted vs ev_sales simple": {
+   "a": "ev_sales adjusted",
+   "b": "ev_sales simple",
+   "n": 24,
+   "wins": 12,
+   "losses": 12,
+   "p": 1.0,
+   "sector_wins": 1,
+   "sector_losses": 4,
+   "sector_p": 0.375,
+   "p_holm": 1.0
+  },
+  "ev_sales industrial vs ev_sales simple": {
+   "a": "ev_sales industrial",
+   "b": "ev_sales simple",
+   "n": 22,
+   "wins": 12,
+   "losses": 10,
+   "p": 0.8318119049072266,
+   "sector_wins": 2,
+   "sector_losses": 3,
+   "sector_p": 1.0,
+   "p_holm": 0.8318119049072266
+  },
+  "pe comparable vs pe reported": {
+   "a": "pe comparable",
+   "b": "pe reported",
+   "n": 21,
+   "wins": 13,
+   "losses": 8,
+   "p": 0.38331031799316406,
+   "sector_wins": 4,
+   "sector_losses": 1,
+   "sector_p": 0.375,
+   "p_holm": 0.38331031799316406
+  }
+ },
+ "pairs": [
+  {
+   "a": "ev_sales",
+   "b": "ev_ebitda",
+   "n": 18,
+   "wins": 9,
+   "losses": 9,
+   "p": 1.0,
+   "sector_wins": 3,
+   "sector_losses": 1,
+   "sector_p": 0.625,
+   "p_holm": 1.0
+  },
+  {
+   "a": "ev_sales",
+   "b": "pe",
+   "n": 21,
+   "wins": 5,
+   "losses": 16,
+   "p": 0.02660369873046875,
+   "sector_wins": 2,
+   "sector_losses": 3,
+   "sector_p": 1.0,
+   "p_holm": 0.1596221923828125
+  },
+  {
+   "a": "ev_sales",
+   "b": "pb",
+   "n": 24,
+   "wins": 11,
+   "losses": 13,
+   "p": 0.8388197422027588,
+   "sector_wins": 3,
+   "sector_losses": 2,
+   "sector_p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "ev_ebitda",
+   "b": "pe",
+   "n": 15,
+   "wins": 8,
+   "losses": 7,
+   "p": 1.0,
+   "sector_wins": 2,
+   "sector_losses": 2,
+   "sector_p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "ev_ebitda",
+   "b": "pb",
+   "n": 18,
+   "wins": 11,
+   "losses": 7,
+   "p": 0.480682373046875,
+   "sector_wins": 3,
+   "sector_losses": 1,
+   "sector_p": 0.625,
+   "p_holm": 1.0
+  },
+  {
+   "a": "pe",
+   "b": "pb",
+   "n": 21,
+   "wins": 13,
+   "losses": 8,
+   "p": 0.38331031799316406,
+   "sector_wins": 3,
+   "sector_losses": 2,
+   "sector_p": 1.0,
+   "p_holm": 1.0
+  }
+ ],
+ "pb_roe": {
+  "n": 24,
+  "slope": 12.568802917293612,
+  "intercept": 1.084012395428356,
+  "r2": 0.3290394059356898,
+  "rank": 0.6313043478260869,
+  "slope_lo": 8.46116861848573,
+  "without_lo": "9983",
+  "slope_hi": 15.42126753271959,
+  "without_hi": "6758",
+  "sector_lo": 8.189449270610218,
+  "sector_hi": 16.092744798972053
+ },
+ "pb_roe_without_9983": {
+  "n": 23,
+  "slope": 8.46116861848573,
+  "intercept": 1.2198162462997648,
+  "r2": 0.3638482611774081,
+  "rank": 0.58399209486166,
+  "slope_lo": 7.480482244513887,
+  "without_lo": "9434",
+  "slope_hi": 11.096693895252068,
+  "without_hi": "6758",
+  "sector_lo": 4.726818286250148,
+  "sector_hi": 10.44094694045463
+ },
+ "ev_ebitda_margin": {
+  "n": 18,
+  "slope": -5.945063603744574,
+  "intercept": 12.512190642333923,
+  "r2": 0.006626918948122178,
+  "rank": -0.16408668730650156,
+  "slope_lo": -20.271733163506372,
+  "without_lo": "9983",
+  "slope_hi": 7.43513504343963,
+  "without_hi": "7201",
+  "sector_lo": -22.807581712828412,
+  "sector_hi": 15.514978302286698
+ },
+ "implied_r": {
+  "7203": {
+   "0": 0.08514972866227465,
+   "0.01": 0.08631658671368353,
+   "0.02": 0.08748344476509241
+  },
+  "7267": {
+   "0": null,
+   "0.01": null,
+   "0.02": null
+  },
+  "7201": {
+   "0": null,
+   "0.01": null,
+   "0.02": null
+  },
+  "7269": {
+   "0": 0.10655559035217169,
+   "0.01": 0.10835147188470103,
+   "0.02": 0.11014735341723035
+  },
+  "7270": {
+   "0": 0.04536544725615219,
+   "0.01": 0.041480415320578744,
+   "0.02": 0.03759538338500529
+  },
+  "7261": {
+   "0": 0.05377466370368137,
+   "0.01": 0.034569056227045855,
+   "0.02": null
+  },
+  "8058": {
+   "0": 0.04068589192530743,
+   "0.01": 0.04588742743394467,
+   "0.02": 0.0510889629425819
+  },
+  "8031": {
+   "0": 0.06140215791571611,
+   "0.01": 0.06494679673825823,
+   "0.02": 0.06849143556080035
+  },
+  "8001": {
+   "0": 0.0546041848791668,
+   "0.01": 0.060607222570521375,
+   "0.02": 0.06661026026187594
+  },
+  "8053": {
+   "0": 0.07635832478887489,
+   "0.01": 0.08047112356433704,
+   "0.02": 0.08458392233979918
+  },
+  "8002": {
+   "0": 0.0694242367491048,
+   "0.01": 0.07385382676693011,
+   "0.02": 0.07828341678475542
+  },
+  "6758": {
+   "0": null,
+   "0.01": null,
+   "0.02": null
+  },
+  "6501": {
+   "0": 0.031382492656474456,
+   "0.01": 0.03881344962500368,
+   "0.02": 0.0462444065935329
+  },
+  "6752": {
+   "0": 0.025782348138835696,
+   "0.01": 0.02869366875980401,
+   "0.02": 0.03160498938077233
+  },
+  "6503": {
+   "0": 0.03975291748771938,
+   "0.01": 0.04538114167238319,
+   "0.02": 0.05100936585704699
+  },
+  "6702": {
+   "0": 0.06591209090915752,
+   "0.01": 0.07294226434702875,
+   "0.02": 0.07997243778489999
+  },
+  "9432": {
+   "0": 0.07335002580805244,
+   "0.01": 0.07646960747861802,
+   "0.02": 0.07958918914918359
+  },
+  "9433": {
+   "0": 0.06628817529248585,
+   "0.01": 0.07152899006499679,
+   "0.02": 0.07676980483750774
+  },
+  "9434": {
+   "0": 0.047793098456204594,
+   "0.01": 0.05522636334326825,
+   "0.02": 0.0626596282303319
+  },
+  "9983": {
+   "0": 0.022410558395938963,
+   "0.01": 0.031234959134215298,
+   "0.02": 0.04005935987249164
+  },
+  "3382": {
+   "0": 0.05707427406250599,
+   "0.01": 0.060016114830433724,
+   "0.02": 0.06295795559836144
+  },
+  "8267": {
+   "0": 0.022458851364994047,
+   "0.01": 0.028693649361906583,
+   "0.02": 0.034928447358819115
+  },
+  "7532": {
+   "0": 0.04645196401300118,
+   "0.01": 0.05347630490450865,
+   "0.02": 0.06050064579601612
+  },
+  "3099": {
+   "0": 0.05912622478384519,
+   "0.01": 0.06431714524166957,
+   "0.02": 0.06950806569949393
+  }
+ }
+}

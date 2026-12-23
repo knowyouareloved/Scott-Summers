@@ -1,0 +1,1182 @@
+{
+ "7203": {
+  "code": "7203",
+  "name_en": "Toyota Motor",
+  "sector": "autos",
+  "doc_id": "S100Y8NY",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 50684952000000.0,
+   "operating_income": 3766216000000.0,
+   "d_and_a": 2392519000000.0,
+   "ebitda": 6158735000000.0,
+   "net_income": 3848098000000.0,
+   "total_equity": 39918854000000.0,
+   "cash": 12659622000000.0,
+   "total_debt": 43205469000000.0,
+   "non_controlling_interests": 1101214000000.0,
+   "shares_outstanding": 13009058960.0
+  },
+  "market": {
+   "price": 3474.0,
+   "price_date": "2026-12-04",
+   "high_52w": 4000.0,
+   "low_52w": 2686.0,
+   "market_cap": 45193470827040.0,
+   "enterprise_value": 76840531827040.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 1.516,
+   "ev_ebitda": 12.4767,
+   "pe": 11.7444,
+   "pb": 1.1321
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100Y8NY",
+   "equity_method_investments": 5342548000000.0,
+   "equity_method_income": 552742000000.0,
+   "pension_liability": 1022483000000.0,
+   "nci_income": 137664000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "finance": {
+    "revenue": 4819003000000.0,
+    "operating_income": 851722000000.0,
+    "d_and_a": 920432000000.0,
+    "goodwill_amortization": null,
+    "equity_method_investments": 124393000000.0,
+    "group_d_and_a": 2392519000000.0,
+    "industrial_debt": 2800078000000.0,
+    "industrial_cash": 9885097000000.0,
+    "industrial_securities": 3211041000000.0,
+    "industrial_pension": 1002213000000.0,
+    "debt": 40947706000000.0,
+    "cash": 2774524000000.0,
+    "assets": 53741709000000.0,
+    "liabilities": 47097547000000.0,
+    "equity": 6644162000000.0,
+    "equity_basis": "reported"
+   }
+  }
+ },
+ "7267": {
+  "code": "7267",
+  "name_en": "Honda Motor",
+  "sector": "autos",
+  "doc_id": "S100YDD9",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 21796610000000.0,
+   "operating_income": -414346000000.0,
+   "d_and_a": 1303263000000.0,
+   "ebitda": 888917000000.0,
+   "net_income": -423941000000.0,
+   "total_equity": 11817512000000.0,
+   "cash": 5066828000000.0,
+   "total_debt": 13479863000000.0,
+   "non_controlling_interests": 330560000000.0,
+   "shares_outstanding": 3889841800.0
+  },
+  "market": {
+   "price": 1834.0,
+   "price_date": "2026-12-04",
+   "high_52w": 1946.5,
+   "low_52w": 1238.0,
+   "market_cap": 7133969861200.0,
+   "enterprise_value": 15877564861200.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 0.7284,
+   "ev_ebitda": 17.8617,
+   "pe": null,
+   "pb": 0.6037
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YDD9",
+   "equity_method_investments": 1128118000000.0,
+   "equity_method_income": -162080000000.0,
+   "pension_liability": 309885000000.0,
+   "nci_income": 70918000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "finance": {
+    "revenue": 3529484000000.0,
+    "operating_income": 275532000000.0,
+    "d_and_a": 958880000000.0,
+    "goodwill_amortization": null,
+    "equity_method_investments": null,
+    "group_d_and_a": 1650545000000.0,
+    "industrial_debt": 1238800000000.0,
+    "industrial_cash": null,
+    "debt": 12252700000000.0,
+    "cash": null,
+    "equity": 4074500000000.0,
+    "equity_basis": "proxy"
+   }
+  }
+ },
+ "7201": {
+  "code": "7201",
+  "name_en": "Nissan Motor",
+  "sector": "autos",
+  "doc_id": "S100YH2B",
+  "accounting": "JGAAP",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 12007888000000.0,
+   "operating_income": 58005000000.0,
+   "d_and_a": 263650000000.0,
+   "ebitda": 321655000000.0,
+   "net_income": -533095000000.0,
+   "total_equity": 4798981000000.0,
+   "cash": 2264801000000.0,
+   "total_debt": 8920122000000.0,
+   "non_controlling_interests": 442687000000.0,
+   "shares_outstanding": 3698643112.0
+  },
+  "market": {
+   "price": 241.0,
+   "price_date": "2026-12-04",
+   "high_52w": 466.0,
+   "low_52w": 240.1999969482422,
+   "market_cap": 891372989992.0,
+   "enterprise_value": 7989380989992.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 0.6653,
+   "ev_ebitda": 24.8384,
+   "pe": null,
+   "pb": 0.1857
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YH2B",
+   "equity_method_investments": 1399072000000.0,
+   "equity_method_income": -2639000000.0,
+   "pension_liability": 150066000000.0,
+   "nci_income": 6429000000.0,
+   "goodwill_amortization": 660000000.0,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "finance": {
+    "revenue": 1247590000000.0,
+    "operating_income": 297942000000.0,
+    "d_and_a": 380333000000.0,
+    "goodwill_amortization": null,
+    "equity_method_investments": null,
+    "group_d_and_a": 628285000000.0,
+    "industrial_debt": 1001700000000.0,
+    "industrial_cash": 2172100000000.0,
+    "debt": null,
+    "cash": null,
+    "equity": null,
+    "equity_basis": null
+   }
+  }
+ },
+ "7269": {
+  "code": "7269",
+  "name_en": "Suzuki Motor",
+  "sector": "autos",
+  "doc_id": "S100YFG2",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 6292967000000.0,
+   "operating_income": 622909000000.0,
+   "d_and_a": 277781000000.0,
+   "ebitda": 900690000000.0,
+   "net_income": 439267000000.0,
+   "total_equity": 3382083000000.0,
+   "cash": 973291000000.0,
+   "total_debt": 748623000000.0,
+   "non_controlling_interests": 771025000000.0,
+   "shares_outstanding": 1929047900.0
+  },
+  "market": {
+   "price": 2137.0,
+   "price_date": "2026-12-04",
+   "high_52w": 2439.0,
+   "low_52w": 1670.0,
+   "market_cap": 4122375362300.0,
+   "enterprise_value": 4668732362300.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 0.7419,
+   "ev_ebitda": 5.1835,
+   "pe": 9.3847,
+   "pb": 1.2189
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YFG2",
+   "equity_method_investments": 141790000000.0,
+   "equity_method_income": 7504000000.0,
+   "pension_liability": 49608000000.0,
+   "nci_income": 104619000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "7270": {
+  "code": "7270",
+  "name_en": "Subaru",
+  "sector": "autos",
+  "doc_id": "S100YFKZ",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 4784965000000.0,
+   "operating_income": 40120000000.0,
+   "d_and_a": 271106000000.0,
+   "ebitda": 311226000000.0,
+   "net_income": 90842000000.0,
+   "total_equity": 2780407000000.0,
+   "cash": 1005334000000.0,
+   "total_debt": 384500000000.0,
+   "non_controlling_interests": 1254000000.0,
+   "shares_outstanding": 715428473.0
+  },
+  "market": {
+   "price": 2799.0,
+   "price_date": "2026-12-04",
+   "high_52w": 3642.0,
+   "low_52w": 2247.5,
+   "market_cap": 2002484295927.0,
+   "enterprise_value": 1382904295927.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 0.289,
+   "ev_ebitda": 4.4434,
+   "pe": 22.0436,
+   "pb": 0.7202
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YFKZ",
+   "equity_method_investments": 5617000000.0,
+   "equity_method_income": 166000000.0,
+   "pension_liability": null,
+   "nci_income": 63000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "7261": {
+  "code": "7261",
+  "name_en": "Mazda Motor",
+  "sector": "autos",
+  "doc_id": "S100YDZ1",
+  "accounting": "JGAAP",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 4918172000000.0,
+   "operating_income": 51579000000.0,
+   "d_and_a": 121056000000.0,
+   "ebitda": 172635000000.0,
+   "net_income": 35086000000.0,
+   "total_equity": 1905559000000.0,
+   "cash": 1293162000000.0,
+   "total_debt": 869529000000.0,
+   "non_controlling_interests": 19051000000.0,
+   "shares_outstanding": 630743879.0
+  },
+  "market": {
+   "price": 1034.5,
+   "price_date": "2026-12-04",
+   "high_52w": 1395.0,
+   "low_52w": 978.5,
+   "market_cap": 652504542825.5,
+   "enterprise_value": 247922542825.5,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 0.0504,
+   "ev_ebitda": 1.4361,
+   "pe": 18.5973,
+   "pb": 0.3424
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YDZ1",
+   "equity_method_investments": 166014000000.0,
+   "equity_method_income": 16885000000.0,
+   "pension_liability": 58613000000.0,
+   "nci_income": 853000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "8058": {
+  "code": "8058",
+  "name_en": "Mitsubishi Corporation",
+  "sector": "trading",
+  "doc_id": "S100YB25",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 18915995000000.0,
+   "operating_income": null,
+   "d_and_a": 397777000000.0,
+   "ebitda": null,
+   "net_income": 800460000000.0,
+   "total_equity": 9440567000000.0,
+   "cash": 1841464000000.0,
+   "total_debt": 6507851000000.0,
+   "non_controlling_interests": 810007000000.0,
+   "shares_outstanding": 3687741453.0
+  },
+  "market": {
+   "price": 5335.0,
+   "price_date": "2026-12-04",
+   "high_52w": 6012.0,
+   "low_52w": 3507.0,
+   "market_cap": 19674100651755.0,
+   "enterprise_value": 25150494651755.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 1.3296,
+   "ev_ebitda": null,
+   "pe": 24.5785,
+   "pb": 2.084
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YB25",
+   "equity_method_investments": 5213027000000.0,
+   "equity_method_income": 467941000000.0,
+   "pension_liability": 113032000000.0,
+   "nci_income": 116266000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "8031": {
+  "code": "8031",
+  "name_en": "Mitsui & Co.",
+  "sector": "trading",
+  "doc_id": "S100YAVT",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 13995222000000.0,
+   "operating_income": null,
+   "d_and_a": 333248000000.0,
+   "ebitda": null,
+   "net_income": 833971000000.0,
+   "total_equity": 8767744000000.0,
+   "cash": 982722000000.0,
+   "total_debt": 5707766000000.0,
+   "non_controlling_interests": 250177000000.0,
+   "shares_outstanding": 2847386976.0
+  },
+  "market": {
+   "price": 4770.0,
+   "price_date": "2026-12-04",
+   "high_52w": 6675.0,
+   "low_52w": 4126.0,
+   "market_cap": 13582035875520.0,
+   "enterprise_value": 18557256875520.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 1.326,
+   "ev_ebitda": null,
+   "pe": 16.286,
+   "pb": 1.5491
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YAVT",
+   "equity_method_investments": 5560536000000.0,
+   "equity_method_income": 447442000000.0,
+   "pension_liability": 45897000000.0,
+   "nci_income": 30350000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "8001": {
+  "code": "8001",
+  "name_en": "ITOCHU",
+  "sector": "trading",
+  "doc_id": "S100YA6H",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 14823087000000.0,
+   "operating_income": null,
+   "d_and_a": 458696000000.0,
+   "ebitda": null,
+   "net_income": 900283000000.0,
+   "total_equity": 6589966000000.0,
+   "cash": 593766000000.0,
+   "total_debt": 4758069000000.0,
+   "non_controlling_interests": 598293000000.0,
+   "shares_outstanding": 6998177020.0
+  },
+  "market": {
+   "price": 2356.0,
+   "price_date": "2026-12-04",
+   "high_52w": 2435.5,
+   "low_52w": 1802.0,
+   "market_cap": 16487705059120.0,
+   "enterprise_value": 21250301059120.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 1.4336,
+   "ev_ebitda": null,
+   "pe": 18.3139,
+   "pb": 2.5019
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YA6H",
+   "equity_method_investments": 4104790000000.0,
+   "equity_method_income": 323514000000.0,
+   "pension_liability": 87785000000.0,
+   "nci_income": 37175000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "8053": {
+  "code": "8053",
+  "name_en": "Sumitomo Corporation",
+  "sector": "trading",
+  "doc_id": "S100YARD",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 7337259000000.0,
+   "operating_income": null,
+   "d_and_a": 227623000000.0,
+   "ebitda": null,
+   "net_income": 600334000000.0,
+   "total_equity": 4628555000000.0,
+   "cash": 1005442000000.0,
+   "total_debt": 4706643000000.0,
+   "non_controlling_interests": 106599000000.0,
+   "shares_outstanding": 1192660567.0
+  },
+  "market": {
+   "price": 1648.0,
+   "price_date": "2026-12-04",
+   "high_52w": 1943.75,
+   "low_52w": 1220.25,
+   "market_cap": 7862018457664.0,
+   "enterprise_value": 11669818457664.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_adjustment": 4.0
+  },
+  "multiples": {
+   "ev_sales": 1.5905,
+   "ev_ebitda": null,
+   "pe": 13.0961,
+   "pb": 1.6986
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YARD",
+   "equity_method_investments": 3286754000000.0,
+   "equity_method_income": 266672000000.0,
+   "pension_liability": 21478000000.0,
+   "nci_income": 49947000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "8002": {
+  "code": "8002",
+  "name_en": "Marubeni",
+  "sector": "trading",
+  "doc_id": "S100YAY4",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 8265841000000.0,
+   "operating_income": null,
+   "d_and_a": 209060000000.0,
+   "ebitda": null,
+   "net_income": 543852000000.0,
+   "total_equity": 4363719000000.0,
+   "cash": 551064000000.0,
+   "total_debt": 2409977000000.0,
+   "non_controlling_interests": 150079000000.0,
+   "shares_outstanding": 1638480261.0
+  },
+  "market": {
+   "price": 4781.0,
+   "price_date": "2026-12-04",
+   "high_52w": 6328.0,
+   "low_52w": 4131.0,
+   "market_cap": 7833574127841.0,
+   "enterprise_value": 9842566127841.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 1.1908,
+   "ev_ebitda": null,
+   "pe": 14.4039,
+   "pb": 1.7952
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YAY4",
+   "equity_method_investments": 3504176000000.0,
+   "equity_method_income": 338300000000.0,
+   "pension_liability": 26656000000.0,
+   "nci_income": 15313000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "6758": {
+  "code": "6758",
+  "name_en": "Sony Group",
+  "sector": "electronics",
+  "doc_id": "S100YE2C",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 12479620000000.0,
+   "operating_income": 1447507000000.0,
+   "d_and_a": 1180655000000.0,
+   "ebitda": 2628162000000.0,
+   "net_income": -326865000000.0,
+   "total_equity": 8119011000000.0,
+   "cash": 2208879000000.0,
+   "total_debt": 845276000000.0,
+   "non_controlling_interests": 394578000000.0,
+   "shares_outstanding": 5907667345.0
+  },
+  "market": {
+   "price": 4247.0,
+   "price_date": "2026-12-04",
+   "high_52w": 4563.0,
+   "low_52w": 3043.0,
+   "market_cap": 25089863214215.0,
+   "enterprise_value": 24120838214215.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 1.9328,
+   "ev_ebitda": 9.1778,
+   "pe": null,
+   "pb": 3.0903
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YE2C",
+   "equity_method_investments": 483709000000.0,
+   "equity_method_income": -64194000000.0,
+   "pension_liability": 165017000000.0,
+   "nci_income": 24373000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": 1030900000000.0
+  }
+ },
+ "6501": {
+  "code": "6501",
+  "name_en": "Hitachi",
+  "sector": "electronics",
+  "doc_id": "S100YGBO",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 10586781000000.0,
+   "operating_income": null,
+   "d_and_a": 457973000000.0,
+   "ebitda": null,
+   "net_income": 802368000000.0,
+   "total_equity": 6568369000000.0,
+   "cash": 1323480000000.0,
+   "total_debt": 1009037000000.0,
+   "non_controlling_interests": 204238000000.0,
+   "shares_outstanding": 4499747185.0
+  },
+  "market": {
+   "price": 5682.0,
+   "price_date": "2026-12-04",
+   "high_52w": 6039.0,
+   "low_52w": 4301.0,
+   "market_cap": 25567563505170.0,
+   "enterprise_value": 25457358505170.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 2.4046,
+   "ev_ebitda": null,
+   "pe": 31.8651,
+   "pb": 3.8925
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YGBO",
+   "equity_method_investments": 612142000000.0,
+   "equity_method_income": 44116000000.0,
+   "pension_liability": 235675000000.0,
+   "nci_income": 49063000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "6752": {
+  "code": "6752",
+  "name_en": "Panasonic Holdings",
+  "sector": "electronics",
+  "doc_id": "S100YETA",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 8048722000000.0,
+   "operating_income": 236407000000.0,
+   "d_and_a": 404342000000.0,
+   "ebitda": 640749000000.0,
+   "net_income": 189540000000.0,
+   "total_equity": 5211272000000.0,
+   "cash": 770179000000.0,
+   "total_debt": 1417378000000.0,
+   "non_controlling_interests": 170683000000.0,
+   "shares_outstanding": 2319874497.0
+  },
+  "market": {
+   "price": 3169.0,
+   "price_date": "2026-12-04",
+   "high_52w": 4982.0,
+   "low_52w": 1828.0,
+   "market_cap": 7351682280993.0,
+   "enterprise_value": 8169564280993.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 1.015,
+   "ev_ebitda": 12.75,
+   "pe": 38.787,
+   "pb": 1.4107
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YETA",
+   "equity_method_investments": 567487000000.0,
+   "equity_method_income": 26444000000.0,
+   "pension_liability": 36823000000.0,
+   "nci_income": 19435000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "6503": {
+  "code": "6503",
+  "name_en": "Mitsubishi Electric",
+  "sector": "electronics",
+  "doc_id": "S100YD3V",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 5894747000000.0,
+   "operating_income": 433095000000.0,
+   "d_and_a": 233784000000.0,
+   "ebitda": 666879000000.0,
+   "net_income": 407758000000.0,
+   "total_equity": 4484266000000.0,
+   "cash": 731609000000.0,
+   "total_debt": 363278000000.0,
+   "non_controlling_interests": 145727000000.0,
+   "shares_outstanding": 2047734151.0
+  },
+  "market": {
+   "price": 5009.0,
+   "price_date": "2026-12-04",
+   "high_52w": 6686.0,
+   "low_52w": 4310.0,
+   "market_cap": 10257100362359.0,
+   "enterprise_value": 10034496362359.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 1.7023,
+   "ev_ebitda": 15.047,
+   "pe": 25.1549,
+   "pb": 2.2874
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YD3V",
+   "equity_method_investments": 342963000000.0,
+   "equity_method_income": 69631000000.0,
+   "pension_liability": 133587000000.0,
+   "nci_income": 26012000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "6702": {
+  "code": "6702",
+  "name_en": "Fujitsu",
+  "sector": "electronics",
+  "doc_id": "S100YM3K",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 3502971000000.0,
+   "operating_income": 348329000000.0,
+   "d_and_a": 141227000000.0,
+   "ebitda": 489556000000.0,
+   "net_income": 449408000000.0,
+   "total_equity": 2024915000000.0,
+   "cash": 450366000000.0,
+   "total_debt": 133094000000.0,
+   "non_controlling_interests": 19672000000.0,
+   "shares_outstanding": 1734496365.0
+  },
+  "market": {
+   "price": 3931.0,
+   "price_date": "2026-12-04",
+   "high_52w": 4668.0,
+   "low_52w": 3016.0,
+   "market_cap": 6818305210815.0,
+   "enterprise_value": 6520705210815.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 1.8615,
+   "ev_ebitda": 13.3196,
+   "pe": 15.1717,
+   "pb": 3.3672
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YM3K",
+   "equity_method_investments": 84551000000.0,
+   "equity_method_income": 50316000000.0,
+   "pension_liability": 92171000000.0,
+   "nci_income": 5228000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": 303108000000.0
+  }
+ },
+ "9432": {
+  "code": "9432",
+  "name_en": "NTT",
+  "sector": "telecom",
+  "doc_id": "S100YCP3",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 14409121000000.0,
+   "operating_income": 1706221000000.0,
+   "d_and_a": 1790983000000.0,
+   "ebitda": 3497204000000.0,
+   "net_income": 1037032000000.0,
+   "total_equity": 9727623000000.0,
+   "cash": 1921882000000.0,
+   "total_debt": 5603580000000.0,
+   "non_controlling_interests": 489910000000.0,
+   "shares_outstanding": 81486970200.0
+  },
+  "market": {
+   "price": 173.5,
+   "price_date": "2026-12-04",
+   "high_52w": 181.3000030517578,
+   "low_52w": 142.60000610351562,
+   "market_cap": 14137989329700.0,
+   "enterprise_value": 18309597329700.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 1.2707,
+   "ev_ebitda": 5.2355,
+   "pe": 13.6331,
+   "pb": 1.4534
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YCP3",
+   "equity_method_investments": 542777000000.0,
+   "equity_method_income": 41265000000.0,
+   "pension_liability": 714718000000.0,
+   "nci_income": 45606000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "9433": {
+  "code": "9433",
+  "name_en": "KDDI",
+  "sector": "telecom",
+  "doc_id": "S100YKG2",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 6071915000000.0,
+   "operating_income": 1099125000000.0,
+   "d_and_a": 688271000000.0,
+   "ebitda": 1787396000000.0,
+   "net_income": 707112000000.0,
+   "total_equity": 5076738000000.0,
+   "cash": 1078807000000.0,
+   "total_debt": 5375351000000.0,
+   "non_controlling_interests": 515952000000.0,
+   "shares_outstanding": 3807078474.0
+  },
+  "market": {
+   "price": 2802.0,
+   "price_date": "2026-12-04",
+   "high_52w": 3121.0,
+   "low_52w": 2493.0,
+   "market_cap": 10667433884148.0,
+   "enterprise_value": 15479929884148.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 2.5494,
+   "ev_ebitda": 8.6606,
+   "pe": 15.0859,
+   "pb": 2.1012
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YKG2",
+   "equity_method_investments": 715022000000.0,
+   "equity_method_income": 39890000000.0,
+   "pension_liability": 12509000000.0,
+   "nci_income": 73549000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "9434": {
+  "code": "9434",
+  "name_en": "SoftBank Corp.",
+  "sector": "telecom",
+  "doc_id": "S100YE76",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 7038680000000.0,
+   "operating_income": 1042576000000.0,
+   "d_and_a": 785278000000.0,
+   "ebitda": 1827854000000.0,
+   "net_income": 550759000000.0,
+   "total_equity": 2957859000000.0,
+   "cash": 1438799000000.0,
+   "total_debt": 6484582000000.0,
+   "non_controlling_interests": 1710596000000.0,
+   "shares_outstanding": 47856264900.0
+  },
+  "market": {
+   "price": 240.8000030517578,
+   "price_date": "2026-12-04",
+   "high_52w": 252.89999389648438,
+   "low_52w": 202.60000610351562,
+   "market_cap": 11523788733965.73,
+   "enterprise_value": 18280167733965.73,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 2.5971,
+   "ev_ebitda": 10.0009,
+   "pe": 20.9235,
+   "pb": 3.896
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YE76",
+   "equity_method_investments": 205823000000.0,
+   "equity_method_income": -7803000000.0,
+   "pension_liability": null,
+   "nci_income": 175864000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "9983": {
+  "code": "9983",
+  "name_en": "Fast Retailing",
+  "sector": "retail",
+  "doc_id": "S100ZKET",
+  "accounting": "IFRS",
+  "fiscal_year_end": "2026-08-31",
+  "financials": {
+   "revenue": 3963389000000.0,
+   "operating_income": 743128000000.0,
+   "d_and_a": 237251000000.0,
+   "ebitda": 980379000000.0,
+   "net_income": 542516000000.0,
+   "total_equity": 2845897000000.0,
+   "cash": 1007586000000.0,
+   "total_debt": 588358000000.0,
+   "non_controlling_interests": 66256000000.0,
+   "shares_outstanding": 306859568.0
+  },
+  "market": {
+   "price": 78890.0,
+   "price_date": "2026-12-04",
+   "high_52w": 88690.0,
+   "low_52w": 55290.0,
+   "market_cap": 24208151319520.0,
+   "enterprise_value": 23855179319520.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 6.0189,
+   "ev_ebitda": 24.3326,
+   "pe": 44.622,
+   "pb": 8.5063
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100ZKET",
+   "equity_method_investments": 36456000000.0,
+   "equity_method_income": 780000000.0,
+   "pension_liability": null,
+   "nci_income": 41624000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "3382": {
+  "code": "3382",
+  "name_en": "Seven & i Holdings",
+  "sector": "retail",
+  "doc_id": "S100Y4VB",
+  "accounting": "JGAAP",
+  "fiscal_year_end": "2026-02-28",
+  "financials": {
+   "revenue": 8893693000000.0,
+   "operating_income": 422993000000.0,
+   "d_and_a": 382009000000.0,
+   "ebitda": 805002000000.0,
+   "net_income": 292760000000.0,
+   "total_equity": 3620452000000.0,
+   "cash": 426146000000.0,
+   "total_debt": 3793778000000.0,
+   "non_controlling_interests": 27743000000.0,
+   "shares_outstanding": 2314772549.0
+  },
+  "market": {
+   "price": 2216.0,
+   "price_date": "2026-12-04",
+   "high_52w": 2417.0,
+   "low_52w": 1811.0,
+   "market_cap": 5129535968584.0,
+   "enterprise_value": 8524910968584.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 0.9585,
+   "ev_ebitda": 10.5899,
+   "pe": 17.5213,
+   "pb": 1.4168
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100Y4VB",
+   "equity_method_investments": 214388000000.0,
+   "equity_method_income": -5304000000.0,
+   "pension_liability": 16566000000.0,
+   "nci_income": 6330000000.0,
+   "goodwill_amortization": 137890000000.0,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "finance": {
+    "revenue": 121815000000.0,
+    "operating_income": 20970000000.0,
+    "d_and_a": 24361000000.0,
+    "goodwill_amortization": 359000000.0,
+    "equity_method_investments": null,
+    "group_d_and_a": 382009000000.0,
+    "industrial_debt": null,
+    "industrial_cash": null,
+    "debt": 190302000000.0,
+    "cash": null,
+    "equity": null,
+    "equity_basis": null
+   }
+  }
+ },
+ "8267": {
+  "code": "8267",
+  "name_en": "AEON",
+  "sector": "retail",
+  "doc_id": "S100Y5VH",
+  "accounting": "JGAAP",
+  "fiscal_year_end": "2026-02-28",
+  "financials": {
+   "revenue": 9355439000000.0,
+   "operating_income": 270459000000.0,
+   "d_and_a": 362945000000.0,
+   "ebitda": 633404000000.0,
+   "net_income": 72677000000.0,
+   "total_equity": 1218422000000.0,
+   "cash": 1263123000000.0,
+   "total_debt": 4449206000000.0,
+   "non_controlling_interests": 984094000000.0,
+   "shares_outstanding": 2765768421.0
+  },
+  "market": {
+   "price": 1170.0,
+   "price_date": "2026-12-04",
+   "high_52w": 2652.0,
+   "low_52w": 1101.0,
+   "market_cap": 3235949052570.0,
+   "enterprise_value": 7406126052570.0,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 0.7916,
+   "ev_ebitda": 11.6926,
+   "pe": 44.5251,
+   "pb": 2.6559
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100Y5VH",
+   "equity_method_investments": 76379000000.0,
+   "equity_method_income": 9143000000.0,
+   "pension_liability": 19346000000.0,
+   "nci_income": 51858000000.0,
+   "goodwill_amortization": 19554000000.0,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "finance": {
+    "revenue": 486237000000.0,
+    "operating_income": 60871000000.0,
+    "d_and_a": 42307000000.0,
+    "goodwill_amortization": 2315000000.0,
+    "equity_method_investments": null,
+    "group_d_and_a": 362945000000.0,
+    "industrial_debt": null,
+    "industrial_cash": null,
+    "debt": 1439403000000.0,
+    "cash": null,
+    "equity": null,
+    "equity_basis": null
+   }
+  }
+ },
+ "7532": {
+  "code": "7532",
+  "name_en": "Pan Pacific International",
+  "sector": "retail",
+  "doc_id": "S100Z42G",
+  "accounting": "JGAAP",
+  "fiscal_year_end": "2026-06-30",
+  "financials": {
+   "revenue": 2445260000000.0,
+   "operating_income": 174842000000.0,
+   "d_and_a": 53599000000.0,
+   "ebitda": 228441000000.0,
+   "net_income": 110088000000.0,
+   "total_equity": 705211000000.0,
+   "cash": 218505000000.0,
+   "total_debt": 397995000000.0,
+   "non_controlling_interests": 29380000000.0,
+   "shares_outstanding": 2990842900.0
+  },
+  "market": {
+   "price": 792.4000244140625,
+   "price_date": "2026-12-04",
+   "high_52w": 1067.0,
+   "low_52w": 673.0999755859375,
+   "market_cap": 2369943986978.6255,
+   "enterprise_value": 2578813986978.6255,
+   "provider": "Yahoo Finance (yfinance)"
+  },
+  "multiples": {
+   "ev_sales": 1.0546,
+   "ev_ebitda": 11.2888,
+   "pe": 21.5277,
+   "pb": 3.3606
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100Z42G",
+   "equity_method_investments": null,
+   "equity_method_income": 347000000.0,
+   "pension_liability": null,
+   "nci_income": 2004000000.0,
+   "goodwill_amortization": 6201000000.0,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ },
+ "3099": {
+  "code": "3099",
+  "name_en": "Isetan Mitsukoshi Holdings",
+  "sector": "retail",
+  "doc_id": "S100YD7C",
+  "accounting": "JGAAP",
+  "fiscal_year_end": "2026-03-31",
+  "financials": {
+   "revenue": 545626000000.0,
+   "operating_income": 80020000000.0,
+   "d_and_a": 24430000000.0,
+   "ebitda": 104450000000.0,
+   "net_income": 76096000000.0,
+   "total_equity": 618933000000.0,
+   "cash": 77343000000.0,
+   "total_debt": 68233000000.0,
+   "non_controlling_interests": 937000000.0,
+   "shares_outstanding": 351552254.0
+  },
+  "market": {
+   "price": 1830.5,
+   "price_date": "2026-12-04",
+   "high_52w": 2096.0,
+   "low_52w": 1137.5,
+   "market_cap": 1287032801894.0,
+   "enterprise_value": 1278859801894.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_adjustment": 2.0
+  },
+  "multiples": {
+   "ev_sales": 2.3438,
+   "ev_ebitda": 12.2438,
+   "pe": 16.9133,
+   "pb": 2.0794
+  },
+  "bridge": null,
+  "extra": {
+   "doc_id": "S100YD7C",
+   "equity_method_investments": 70608000000.0,
+   "equity_method_income": 6292000000.0,
+   "pension_liability": 25567000000.0,
+   "nci_income": -6000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null
+  }
+ }
+}

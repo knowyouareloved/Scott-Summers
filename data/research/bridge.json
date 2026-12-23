@@ -1,0 +1,503 @@
+{
+ "note": "Items for the enterprise-value bridge, read from the committed filing facts by research/bridge_items.py. Yen. null = not in the committed facts.",
+ "companies": {
+  "7203": {
+   "doc_id": "S100Y8NY",
+   "equity_method_investments": 5342548000000.0,
+   "equity_method_income": 552742000000.0,
+   "pension_liability": 1022483000000.0,
+   "nci_income": 137664000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "finance": {
+    "revenue": 4819003000000.0,
+    "operating_income": 851722000000.0,
+    "d_and_a": 920432000000.0,
+    "goodwill_amortization": null,
+    "equity_method_investments": 124393000000.0,
+    "group_d_and_a": 2392519000000.0,
+    "industrial_debt": 2800078000000.0,
+    "industrial_cash": 9885097000000.0,
+    "industrial_securities": 3211041000000.0,
+    "industrial_pension": 1002213000000.0,
+    "debt": 40947706000000.0,
+    "cash": 2774524000000.0,
+    "assets": 53741709000000.0,
+    "liabilities": 47097547000000.0,
+    "equity": 6644162000000.0,
+    "equity_basis": "reported"
+   },
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS",
+    "finance.revenue": "jpcrp030000-asr_E02144-000:OperatingRevenueFromExternalCustomersIFRS [finance segment]",
+    "finance.operating_income": "jpigp_cor:OperatingProfitLossIFRS [finance segment]",
+    "finance.d_and_a": "jpigp_cor:DepreciationAndAmortizationOperatingExpensesIFRS [finance segment]",
+    "finance.equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS [finance segment]",
+    "finance.group_d_and_a": "jpigp_cor:DepreciationAndAmortizationOperatingExpensesIFRS",
+    "finance.industrial_debt": "MD&A, 自動車等セグメントと金融セグメントを区分した連結財政状態計算書",
+    "finance.industrial_cash": "MD&A, 自動車等セグメントと金融セグメントを区分した連結財政状態計算書",
+    "finance.industrial_securities": "MD&A, 自動車等セグメントと金融セグメントを区分した連結財政状態計算書",
+    "finance.industrial_pension": "MD&A, 自動車等セグメントと金融セグメントを区分した連結財政状態計算書",
+    "finance.debt": "MD&A, 自動車等セグメントと金融セグメントを区分した連結財政状態計算書",
+    "finance.cash": "MD&A, 自動車等セグメントと金融セグメントを区分した連結財政状態計算書",
+    "finance.assets": "MD&A, 自動車等セグメントと金融セグメントを区分した連結財政状態計算書",
+    "finance.liabilities": "MD&A, 自動車等セグメントと金融セグメントを区分した連結財政状態計算書",
+    "finance.equity": "MD&A, 自動車等セグメントと金融セグメントを区分した連結財政状態計算書"
+   }
+  },
+  "7267": {
+   "doc_id": "S100YDD9",
+   "equity_method_investments": 1128118000000.0,
+   "equity_method_income": -162080000000.0,
+   "pension_liability": 309885000000.0,
+   "nci_income": 70918000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "finance": {
+    "revenue": 3529484000000.0,
+    "operating_income": 275532000000.0,
+    "d_and_a": 958880000000.0,
+    "goodwill_amortization": null,
+    "equity_method_investments": null,
+    "group_d_and_a": 1650545000000.0,
+    "industrial_debt": 1238800000000.0,
+    "industrial_cash": null,
+    "debt": 12252700000000.0,
+    "cash": null,
+    "equity": 4074500000000.0,
+    "equity_basis": "proxy"
+   },
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS",
+    "finance.revenue": "jpigp_cor:RevenueFromExternalCustomersIFRS [finance segment]",
+    "finance.operating_income": "jpigp_cor:OperatingProfitLossIFRS [finance segment]",
+    "finance.d_and_a": "jpigp_cor:DepreciationAndAmortizationOperatingExpensesIFRS [finance segment]",
+    "finance.group_d_and_a": "jpigp_cor:DepreciationAndAmortizationOperatingExpensesIFRS",
+    "finance.industrial_debt": "MD&A: 生産販売事業の資金調達に伴う当連結会計年度末の債務残高は1兆2,388億円",
+    "finance.debt": "MD&A: 金融子会社の資金調達に伴う当連結会計年度末の債務残高は12兆2,527億円",
+    "finance.equity": "MD&A: 金融サービスに係る債権およびオペレーティング・リース資産残高の合計は、16兆3,272億円 − MD&A: 金融子会社の資金調達に伴う当連結会計年度末の債務残高は12兆2,527億円"
+   }
+  },
+  "7201": {
+   "doc_id": "S100YH2B",
+   "equity_method_investments": 1399072000000.0,
+   "equity_method_income": -2639000000.0,
+   "pension_liability": 150066000000.0,
+   "nci_income": 6429000000.0,
+   "goodwill_amortization": 660000000.0,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "finance": {
+    "revenue": 1247590000000.0,
+    "operating_income": 297942000000.0,
+    "d_and_a": 380333000000.0,
+    "goodwill_amortization": null,
+    "equity_method_investments": null,
+    "group_d_and_a": 628285000000.0,
+    "industrial_debt": 1001700000000.0,
+    "industrial_cash": 2172100000000.0,
+    "debt": null,
+    "cash": null,
+    "equity": null,
+    "equity_basis": null
+   },
+   "provenance": {
+    "equity_method_investments": "jpcrp_cor:InvestmentsInEntitiesAccountedForUsingEquityMethod",
+    "pension_liability": "jppfs_cor:NetDefinedBenefitLiability",
+    "nci_income": "jppfs_cor:ProfitLossAttributableToNonControllingInterests",
+    "goodwill_amortization": "jppfs_cor:AmortizationOfGoodwillSGA",
+    "equity_method_income": "jppfs_cor:EquityInEarningsLossesOfAffiliatesOpeCF (sign reversed)",
+    "finance.revenue": "jpcrp_cor:RevenuesFromExternalCustomers [finance segment]",
+    "finance.operating_income": "jppfs_cor:OperatingIncome [finance segment]",
+    "finance.d_and_a": "jpcrp_cor:DepreciationSegmentInformation [finance segment]",
+    "finance.group_d_and_a": "jpcrp_cor:DepreciationSegmentInformation",
+    "finance.industrial_cash": "MD&A: 自動車事業における手元資金は2兆1,721億円",
+    "finance.industrial_debt": "MD&A: 自動車事業における手元資金は2兆1,721億円 − MD&A: 自動車事業のネットキャッシュは1兆1,704億円"
+   }
+  },
+  "7269": {
+   "doc_id": "S100YFG2",
+   "equity_method_investments": 141790000000.0,
+   "equity_method_income": 7504000000.0,
+   "pension_liability": 49608000000.0,
+   "nci_income": 104619000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "7270": {
+   "doc_id": "S100YFKZ",
+   "equity_method_investments": 5617000000.0,
+   "equity_method_income": 166000000.0,
+   "pension_liability": null,
+   "nci_income": 63000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "7261": {
+   "doc_id": "S100YDZ1",
+   "equity_method_investments": 166014000000.0,
+   "equity_method_income": 16885000000.0,
+   "pension_liability": 58613000000.0,
+   "nci_income": 853000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpcrp_cor:InvestmentsInEntitiesAccountedForUsingEquityMethod",
+    "pension_liability": "jppfs_cor:NetDefinedBenefitLiability",
+    "nci_income": "jppfs_cor:ProfitLossAttributableToNonControllingInterests",
+    "equity_method_income": "jppfs_cor:EquityInEarningsLossesOfAffiliatesOpeCF (sign reversed)"
+   }
+  },
+  "8058": {
+   "doc_id": "S100YB25",
+   "equity_method_investments": 5213027000000.0,
+   "equity_method_income": 467941000000.0,
+   "pension_liability": 113032000000.0,
+   "nci_income": 116266000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "8031": {
+   "doc_id": "S100YAVT",
+   "equity_method_investments": 5560536000000.0,
+   "equity_method_income": 447442000000.0,
+   "pension_liability": 45897000000.0,
+   "nci_income": 30350000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "8001": {
+   "doc_id": "S100YA6H",
+   "equity_method_investments": 4104790000000.0,
+   "equity_method_income": 323514000000.0,
+   "pension_liability": 87785000000.0,
+   "nci_income": 37175000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "8053": {
+   "doc_id": "S100YARD",
+   "equity_method_investments": 3286754000000.0,
+   "equity_method_income": 266672000000.0,
+   "pension_liability": 21478000000.0,
+   "nci_income": 49947000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "8002": {
+   "doc_id": "S100YAY4",
+   "equity_method_investments": 3504176000000.0,
+   "equity_method_income": 338300000000.0,
+   "pension_liability": 26656000000.0,
+   "nci_income": 15313000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "6758": {
+   "doc_id": "S100YE2C",
+   "equity_method_investments": 483709000000.0,
+   "equity_method_income": -64194000000.0,
+   "pension_liability": 165017000000.0,
+   "nci_income": 24373000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": 1030900000000.0,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS",
+    "net_income_continuing": "MD&A: 継続事業からの当社株主に帰属する当期純利益:1兆309億円"
+   }
+  },
+  "6501": {
+   "doc_id": "S100YGBO",
+   "equity_method_investments": 612142000000.0,
+   "equity_method_income": 44116000000.0,
+   "pension_liability": 235675000000.0,
+   "nci_income": 49063000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "6752": {
+   "doc_id": "S100YETA",
+   "equity_method_investments": 567487000000.0,
+   "equity_method_income": 26444000000.0,
+   "pension_liability": 36823000000.0,
+   "nci_income": 19435000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "6503": {
+   "doc_id": "S100YD3V",
+   "equity_method_investments": 342963000000.0,
+   "equity_method_income": 69631000000.0,
+   "pension_liability": 133587000000.0,
+   "nci_income": 26012000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "6702": {
+   "doc_id": "S100YM3K",
+   "equity_method_investments": 84551000000.0,
+   "equity_method_income": 50316000000.0,
+   "pension_liability": 92171000000.0,
+   "nci_income": 5228000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": 303108000000.0,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS",
+    "net_income_continuing": "net income less MD&A 非継続事業からの当期利益 1,463億円 (assumes no minority share of it)"
+   }
+  },
+  "9432": {
+   "doc_id": "S100YCP3",
+   "equity_method_investments": 542777000000.0,
+   "equity_method_income": 41265000000.0,
+   "pension_liability": 714718000000.0,
+   "nci_income": 45606000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:DefinedBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "9433": {
+   "doc_id": "S100YKG2",
+   "equity_method_investments": 715022000000.0,
+   "equity_method_income": 39890000000.0,
+   "pension_liability": 12509000000.0,
+   "nci_income": 73549000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "pension_liability": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "9434": {
+   "doc_id": "S100YE76",
+   "equity_method_investments": 205823000000.0,
+   "equity_method_income": -7803000000.0,
+   "pension_liability": null,
+   "nci_income": 175864000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "9983": {
+   "doc_id": "S100ZKET",
+   "equity_method_investments": 36456000000.0,
+   "equity_method_income": 780000000.0,
+   "pension_liability": null,
+   "nci_income": 41624000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "equity_method_income": "jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS",
+    "nci_income": "jpigp_cor:ProfitLossAttributableToNonControllingInterestsIFRS"
+   }
+  },
+  "3382": {
+   "doc_id": "S100Y4VB",
+   "equity_method_investments": 214388000000.0,
+   "equity_method_income": -5304000000.0,
+   "pension_liability": 16566000000.0,
+   "nci_income": 6330000000.0,
+   "goodwill_amortization": 137890000000.0,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "finance": {
+    "revenue": 121815000000.0,
+    "operating_income": 20970000000.0,
+    "d_and_a": 24361000000.0,
+    "goodwill_amortization": 359000000.0,
+    "equity_method_investments": null,
+    "group_d_and_a": 382009000000.0,
+    "industrial_debt": null,
+    "industrial_cash": null,
+    "debt": 190302000000.0,
+    "cash": null,
+    "equity": null,
+    "equity_basis": null
+   },
+   "provenance": {
+    "equity_method_investments": "jpcrp_cor:InvestmentsInEntitiesAccountedForUsingEquityMethod",
+    "pension_liability": "jppfs_cor:NetDefinedBenefitLiability",
+    "nci_income": "jppfs_cor:ProfitLossAttributableToNonControllingInterests",
+    "goodwill_amortization": "jppfs_cor:AmortizationOfGoodwillOpeCF",
+    "equity_method_income": "jppfs_cor:EquityInEarningsLossesOfAffiliatesOpeCF (sign reversed)",
+    "finance.revenue": "jpcrp_cor:RevenuesFromExternalCustomers [finance segment]",
+    "finance.operating_income": "jppfs_cor:OperatingIncome [finance segment]",
+    "finance.d_and_a": "jpcrp_cor:DepreciationSegmentInformation [finance segment]",
+    "finance.goodwill_amortization": "jppfs_cor:AmortizationOfGoodwillSGA [finance segment]",
+    "finance.group_d_and_a": "jpcrp_cor:DepreciationSegmentInformation",
+    "finance.debt": "jpcrp030000-asr_E03462-000:SegmentLiabilitiesSegmentInformation [finance segment]"
+   }
+  },
+  "8267": {
+   "doc_id": "S100Y5VH",
+   "equity_method_investments": 76379000000.0,
+   "equity_method_income": 9143000000.0,
+   "pension_liability": 19346000000.0,
+   "nci_income": 51858000000.0,
+   "goodwill_amortization": 19554000000.0,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "finance": {
+    "revenue": 486237000000.0,
+    "operating_income": 60871000000.0,
+    "d_and_a": 42307000000.0,
+    "goodwill_amortization": 2315000000.0,
+    "equity_method_investments": null,
+    "group_d_and_a": 362945000000.0,
+    "industrial_debt": null,
+    "industrial_cash": null,
+    "debt": 1439403000000.0,
+    "cash": null,
+    "equity": null,
+    "equity_basis": null
+   },
+   "provenance": {
+    "equity_method_investments": "jpcrp_cor:InvestmentsInEntitiesAccountedForUsingEquityMethod",
+    "pension_liability": "jppfs_cor:NetDefinedBenefitLiability",
+    "nci_income": "jppfs_cor:ProfitLossAttributableToNonControllingInterests",
+    "goodwill_amortization": "jppfs_cor:AmortizationOfGoodwillOpeCF",
+    "equity_method_income": "jppfs_cor:EquityInEarningsLossesOfAffiliatesOpeCF (sign reversed)",
+    "finance.revenue": "jpcrp_cor:RevenuesFromExternalCustomers [finance segment]",
+    "finance.operating_income": "jppfs_cor:OperatingIncome [finance segment]",
+    "finance.d_and_a": "jpcrp_cor:DepreciationSegmentInformation [finance segment]",
+    "finance.goodwill_amortization": "jpcrp030000-asr_E03061-000:AmortizationOfGoodwillAmortizationAndUnamortizedBalanceOfGoodwillForEachReportableSegment [finance segment]",
+    "finance.group_d_and_a": "jpcrp_cor:DepreciationSegmentInformation",
+    "finance.debt": "jpcrp030000-asr_E03061-000:SegmentInterestBearingLiabilities [finance segment]"
+   }
+  },
+  "7532": {
+   "doc_id": "S100Z42G",
+   "equity_method_investments": null,
+   "equity_method_income": 347000000.0,
+   "pension_liability": null,
+   "nci_income": 2004000000.0,
+   "goodwill_amortization": 6201000000.0,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "nci_income": "jppfs_cor:ProfitLossAttributableToNonControllingInterests",
+    "goodwill_amortization": "jppfs_cor:AmortizationOfGoodwillSGA",
+    "equity_method_income": "jppfs_cor:EquityInEarningsLossesOfAffiliatesOpeCF (sign reversed)"
+   }
+  },
+  "3099": {
+   "doc_id": "S100YD7C",
+   "equity_method_investments": 70608000000.0,
+   "equity_method_income": 6292000000.0,
+   "pension_liability": 25567000000.0,
+   "nci_income": -6000000.0,
+   "goodwill_amortization": null,
+   "short_term_investments": null,
+   "net_income_continuing": null,
+   "provenance": {
+    "equity_method_investments": "jpcrp_cor:InvestmentsInEntitiesAccountedForUsingEquityMethod",
+    "pension_liability": "jppfs_cor:NetDefinedBenefitLiability",
+    "nci_income": "jppfs_cor:ProfitLossAttributableToNonControllingInterests",
+    "equity_method_income": "jppfs_cor:EquityInEarningsLossesOfAffiliatesOpeCF (sign reversed)"
+   }
+  }
+ }
+}
