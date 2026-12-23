@@ -17,7 +17,7 @@ import { rangeChart } from './ui/range.js';
 import { forecastView, forecastCard } from './ui/forecast.js';
 import { installTooltip } from './ui/tooltip.js';
 import { installVault } from './ui/vault.js';
-import { h, button, closeButton, download, unseen } from './ui/dom.js';
+import { h, button, closeButton, downloadCSV, unseen } from './ui/dom.js';
 import { formatMoney as fmtMoney, setCurrency, validCurrency } from './ui/money.js';
 import {
   ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
@@ -404,7 +404,7 @@ async function exportAll() {
   // Text cells are guarded against being run as spreadsheet formulas; amounts get two decimals.
   // The file keeps an empty merchant empty: "(no merchant name)" is the page's wording, not data.
   const labelled = rows.map(t => ({ ...t, merchant: merchantTitle(t.merchant) }));
-  download('spendscape-categorised.csv', ledgerCSV(labelled, EXPORT_COLUMNS));
+  downloadCSV('spendscape-categorised.csv', ledgerCSV(labelled, EXPORT_COLUMNS));
 }
 
 // ---------- Landing page ----------

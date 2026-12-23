@@ -41,6 +41,10 @@ export function chevron() {
   return arrow;
 }
 
+/** A CSV file as a download. The byte order mark tells Excel that it is UTF-8: without it a double
+ *  click on the file shows "CAFÃ‰". The import skips the mark. */
+export const downloadCSV = (fileName, text) => download(fileName, `\ufeff${text}`);
+
 /** Hand `text` to the browser as a file download. Built in the tab: nothing is requested. */
 export function download(fileName, text, type = 'text/csv') {
   const a = document.createElement('a');

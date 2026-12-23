@@ -5,7 +5,7 @@
 // stripModel() turns `run` into the exact labels, counts and flags the strip shows, so
 // the wording and the balance check are testable without a DOM; renderStrip() lays it out.
 
-import { h, button, download, unseen, chevron } from './dom.js';
+import { h, button, downloadCSV, unseen, chevron } from './dom.js';
 import { guardFormula, plural, countText, DATE_ORDER_TEXT, DECIMAL_TEXT } from './helpers.js';
 // The sentences for the quarantine reason codes are the engine's own, so the receipt cannot
 // drift from what the parser means by a code.
@@ -362,7 +362,7 @@ function quarantineBlock(m, run, fmtCount, onShowQuarantine) {
   if (partial) actions.append(button(`Show all ${fmtCount(q.total)}`, 'btn ghost small', onShowQuarantine));
   if (q.rows.length) {
     const label = partial ? `Download these ${fmtCount(q.shown)} rows (CSV)` : 'Download quarantined rows (CSV)';
-    const save = () => download('spendscape-quarantined-rows.csv', quarantineCSV(run.quarantine.sample));
+    const save = () => downloadCSV('spendscape-quarantined-rows.csv', quarantineCSV(run.quarantine.sample));
     actions.append(button(label, 'btn ghost small', save));
   }
   if (actions.childNodes.length) box.append(actions);

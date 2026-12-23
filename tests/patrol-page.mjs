@@ -10,7 +10,11 @@ const HELD_BACK = `(() => {
     return listen.call(this, type, event => setTimeout(() => handler(event), window.__delay || 0), options);
   };
   window.__csv = [];
-  URL.createObjectURL = blob => { blob.text().then(text => window.__csv.push(text)); return 'blob:captured'; };
+  URL.createObjectURL = blob => {
+    blob.arrayBuffer().then(bytes => { window.__mark = [...new Uint8Array(bytes.slice(0, 3))].join(); });
+    blob.text().then(text => window.__csv.push(text));
+    return 'blob:captured';
+  };
   URL.revokeObjectURL = () => {};
   HTMLAnchorElement.prototype.click = function () {};
 })()`;
@@ -66,6 +70,7 @@ export async function checkPage(cdp, origin, { check, checkClean }) {
     await page.evaluate(choose([['b.csv', csv(manyRows(3000).map(row => row.replace('2026-', '2025-').replace(/,\w+ /, ',EARLIER ')))]]));
     const text = await page.waitFor(`window.__csv[0]`, `${label}: the export`);
     const lines = text.split('\n').slice(1);
+    check(`${label}: the exported file says that it is UTF-8, for Excel`, await page.evaluate(`window.__mark`) === '239,187,191');
     const loaded = await page.evaluate(LOADED);
     check(`${label}: an export that an import overtakes holds each of the ${loaded} rows once`,
       loaded === 14_000 && lines.length === loaded && new Set(lines).size === loaded, `${lines.length} rows, ${new Set(lines).size} different`);
