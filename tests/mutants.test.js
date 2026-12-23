@@ -467,6 +467,27 @@ test('the first insight at the line between saving and overspending', () => {
   eq(first('2026-01-05,SALARY,100\n2026-01-06,LIDL,-80').tone, 'good');
 });
 
+test('ticks under "Debit" and "Credit" beside an amount give the direction, whichever kind comes first', () => {
+  const cents = text => rows(read(text)).map(row => row[2]);
+  // a tick under Credit first, then under Debit: the second must not be read as the first
+  eq(cents('Date,Description,Amount,Debit,Credit\n2026-01-05,A,5.00,,x\n2026-01-06,B,6.00,x,\n2026-01-07,C,7.00,x,\n2026-01-08,D,8.00,,x'), [500, -600, -700, 800]);
+  eq(cents('Date,Description,Amount,Debit,Credit\n2026-01-05,A,5.00,x,\n2026-01-06,B,6.00,,x\n2026-01-07,C,7.00,x,'), [-500, 600, -700]);
+});
+
+test('three kinds of separator in a row, a year-first date with no day, and half of a card\'s headers are not what they resemble', () => {
+  eq([amount('1.234,567.89'), amount('1,234.567,89')], ['bad_amount', 'bad_amount']);
+  eq(read(`${HEAD}2026/01/,A,-5\n2026/01/05,B,-5`).quarantined.map(q => [q.reason, q.detail]), [['bad_date', '"2026/01/" is not a day, a month and a year']]);
+  eq([['Clearing Date', 'Amount'], ['Purchased By', 'Amount'], ['Clearing Date', 'Amount', 'Purchased By']]
+    .map(rest => mapColumns(['Transaction Date', 'Description', ...rest]).card), [null, null, 'Apple Card']);
+});
+
+test('the time of a correction on the receipt is a duration too', () => {
+  const { engine } = engineWith(['a.csv', `${HEAD}2026-01-05,LIDL,-5`]);
+  const began = performance.now();
+  const { run } = engine.setOverride('lidl', 'Dining');
+  ok(run.totalMs >= 0 && run.totalMs <= performance.now() - began + 1, `totalMs ${run.totalMs}`);
+});
+
 test('learning counts only what it changed: a merchant the word list files the same way is not "learned"', () => {
   const engine = createEngine({ currentYear: 2026 });
   engine.ingest([{ name: 'a.csv', text: `${HEAD}2026-01-05,MERCADONA MADRID,-5\n2026-01-06,MERCADONA VALENCIA,-6\n2026-01-07,ZAPFEL MADRID,-7\n2026-01-08,ZAPFEL LEEDS,-7` }]);
