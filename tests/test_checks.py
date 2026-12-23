@@ -182,3 +182,28 @@ def test_universe_is_consistent():
             assert m["name_en"].strip() and m["name_ja"].strip()
             if "added" in m:
                 assert m["added"] in u["sources"]
+
+
+def test_committed_quality_file_covers_the_universe():
+    load = lambda n: json.loads((ROOT / "data" / n).read_text(encoding="utf-8"))
+    u, q, notes = load("universe.json"), load("quality.json"), load("quality_notes.json")
+    codes = {c for s in u["sectors"].values() for c in s["companies"]}
+    assert set(q["companies"]) == codes and set(notes["companies"]) <= codes
+    for c in q["companies"].values():
+        assert c["verdict"] in ("ok", "review", "problem", "not_fetched")
+        for x in c["checks"]:
+            assert x["id"] in q["definitions"] and x["en"] and x["ja"]
+
+
+@pytest.mark.parametrize("value,text,expected", [
+    (1_706_221e6, "営業利益は、前期比3.4％増加し、1兆7,062億円となり", True),
+    (3_848_098e6, "営業利益３兆8,480億円", True),                  # full-width digits
+    (701_900e6, "営業利益6,8397,019＋180", True),                 # last year and this year run together
+    (3_800e6, "営業利益8,538億円", False),                         # 38 is only the tail of 8,538
+    (3_766e6, "営業利益3,766,216", False),                         # thousands read as yen
+    (-414_346e6, "営業利益△414,346", True),
+    (414_346e6, "営業利益△414,346", False),                       # the sign is lost
+    (1e12, "売上高1兆0億円", None),
+])
+def test_finding_a_number_in_the_text(value, text, expected):
+    assert checks.printed(value, "営業利益", {"ManagementAnalysis": text}) is expected
