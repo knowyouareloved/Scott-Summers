@@ -13,8 +13,10 @@
 //
 // A session that fails is cut down to the fewest steps that still fail and printed as data;
 // play(steps) runs it again. More of it: PATROL_SESSIONS=2000 PATROL_SEED=7 npm test -- patrol-engine
-import { test, ok } from './harness.js';
+import { test, eq, ok } from './harness.js';
+import { createClient } from '../src/client.js';
 import { createEngine } from '../src/engine/engine.js';
+import { readInput } from '../src/engine/decode.js';
 import { buildBatch } from '../src/engine/batch.js';
 import { ledgerFromTransactions } from '../src/engine/ledger.js';
 import { forecastSpend } from '../src/engine/forecast.js';
@@ -259,3 +261,106 @@ test(`${SESSIONS} random sessions of ${STEPS} steps: after every step the engine
   }
   ok(steps === SESSIONS * STEPS && rows > 0);
 });
+
+// ---------- the same engine behind the client, and a worker that dies ----------
+
+/** A worker with the real engine in it, which does what src/worker.js does. crash() ends it as a
+ *  browser would: an error event, and no answer to anything still waiting. */
+function engineWorker() {
+  const listeners = { message: [], error: [], messageerror: [] }, engine = newEngine();
+  const emit = (type, event) => listeners[type].forEach(fn => fn(event));
+  let queue = Promise.resolve(), dead = false;
+  const answer = async msg => {
+    let data;
+    try {
+      const args = msg.op === 'ingest' ? [await Promise.all(msg.args[0].map(readInput))] : msg.args;
+      data = structuredClone(engine.handle({ ...msg, args }));
+    } catch (error) { data = { id: msg.id, ok: false, error: error.message }; }
+    if (!dead) emit('message', { data });
+  };
+  queueMicrotask(() => emit('message', { data: { ready: true } }));
+  return {
+    addEventListener: (type, fn) => listeners[type].push(fn),
+    postMessage(msg) { queue = queue.then(() => answer(msg)); },
+    terminate() { dead = true; },
+    crash() { if (!dead) { dead = true; emit('error', { message: 'out of memory', preventDefault() {} }); } },
+  };
+}
+async function withWorkers(fn) {
+  const had = 'Worker' in globalThis, before = globalThis.Worker;
+  if (!had) globalThis.Worker = /** @type {any} */ (function Worker() {});
+  try { return await fn(); } finally { if (had) globalThis.Worker = before; else delete globalThis.Worker; }
+}
+const workerClient = (options = {}) => {
+  const worker = engineWorker();
+  return { worker, client: createClient({ createWorker: () => worker, loadEngine: async () => newEngine(), ...options }) };
+};
+const csvFile = (name, ...rows) => Object.assign(new Blob([['Date,Description,Amount', ...rows].join('\n')]), { name });
+const failure = promise => promise.then(() => 'answered', error => error.message);
+/** A file on a disk: readable until it is not. */
+function diskFile(name, ...rows) {
+  const file = { name, gone: false, rows, arrayBuffer: async () => {
+    if (file.gone) throw new DOMException('A requested file or directory could not be found at the time an operation was processed.', 'NotFoundError');
+    return csvFile(name, ...file.rows).arrayBuffer();
+  } };
+  return file;
+}
+
+test('a worker that dies after a file was deleted or changed: no question is answered from the smaller ledger, until "New file"', () => withWorkers(async () => {
+  for (const spoil of [file => { file.gone = true; }, file => { file.rows = ['2026-01-20,COFFEE,-6']; }]) {
+    const { worker, client } = workerClient();
+    const january = diskFile('jan.csv', '2026-01-20,COFFEE,-5');
+    eq((await client.ingest([january])).run.ledger.rows, 1);
+    spoil(january);
+    worker.crash();
+    const february = csvFile('feb.csv', '2026-02-20,TEA,-7');
+    for (const ask of [() => client.ingest([february]), () => client.rows(), () => client.setOverride('tea', 'Dining'), () => client.quarantine()]) {
+      ok(/no longer give the ledger on screen/.test(await failure(ask())), 'said, not answered');
+    }
+    // starting over works, and the correction made in between was not lost
+    eq((await client.reset()).run.ledger.rows, 0);
+    const state = await client.ingest([february]);
+    eq([state.run.ledger.rows, state.results.byCategory], [1, [['Dining', 7]]]);
+    client.close();
+  }
+}));
+
+test('the in-process engine that does not load at first is still told everything when it does', () => withWorkers(async () => {
+  let tries = 0;
+  const { worker, client } = workerClient({ loadEngine: async () => { if (++tries <= 2) throw new Error('Failed to fetch'); return newEngine(); } });
+  await client.ingest([csvFile('jan.csv', '2026-01-20,COFFEE,-5')]);
+  worker.crash();
+  eq(await failure(client.rows()), 'Failed to fetch');
+  eq((await client.rows()).total, 1, 'the rows of the file imported before the crash');
+  client.close();
+}));
+
+test('close() with the engine in the page: a call that waits is refused, not answered by a new, empty engine', async () => {
+  const client = createClient({ forceSync: true, loadEngine: async () => newEngine() });
+  await client.ingest([csvFile('jan.csv', '2026-01-20,COFFEE,-5')]);
+  const waiting = [failure(client.rows()), failure(client.ingest([csvFile('feb.csv', '2026-02-20,TEA,-7')]))];
+  client.close();
+  eq(await Promise.all(waiting), ['The engine client was closed.', 'The engine client was closed.']);
+});
+
+test('random sessions through the client, the worker dying at any moment: every answer is the one a worker that lived would give', () => withWorkers(async () => {
+  const timeless = value => said(value).replace(/"(ms|totalMs)":[\d.]+/g, '');
+  for (let s = 0; s < Math.ceil(SESSIONS / 3); s++) {
+    const r = random(SEED + 50_000 + s), files = makeFiles(r).map(file => (file.text === undefined ? file : Object.assign(new Blob([file.text]), { name: file.name })));
+    const steps = Array.from({ length: 12 }, () => makeStep(r, files)).filter(([op]) => op !== 'restore');
+    const died = workerClient(), lived = workerClient(), dies = r.int(steps.length), midway = r.chance(0.5);
+    const asked = client => steps.flatMap(([op, ...args], at) => {
+      const calls = op === 'correct' ? [client.setOverride('consum madrid', args[1])] : op === 'lift' ? [client.setOverride('consum madrid', null)] : [client[op](...args)];
+      if (at % 3 === 0) calls.push(client.rows({}, { limit: 1e9 }), client.quarantine(0, 1e9), client.explain(0));
+      return calls;
+    }).map(call => call.then(timeless, error => `refused: ${error.message}`));
+    const expected = asked(lived.client), got = asked(died.client);
+    if (midway) await got[Math.min(dies, got.length - 1)];
+    died.worker.crash();
+    const [a, b] = [await Promise.all(got), await Promise.all(expected)];
+    const at = a.findIndex((text, k) => text !== b[k]);
+    ok(at === -1, `session ${s}, answer ${at}: ${a[at]?.slice(0, 300)} instead of ${b[at]?.slice(0, 300)}`);
+    eq(died.client.mode, 'in-process');
+    died.client.close(); lived.client.close();
+  }
+}));
