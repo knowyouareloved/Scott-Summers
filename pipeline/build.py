@@ -5,6 +5,7 @@
     python -m pipeline.build --from-facts # rebuild from committed files: no key, no network
     python -m pipeline.build --from-facts --check  # ...and only compare with data/comps.json
     add --report to print what was found per company
+    add --accept "7203: reason" when pipeline/gate.py stops a change that is real
 
 Two halves. The first talks to the outside world and only fills data/facts/
 and data/quotes.json. The second, `assemble()`, turns those files into
@@ -16,12 +17,14 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
 
 from . import edinet as ed
 from . import facts as fs
+from . import gate
 from . import parse as ps
 from . import prices as px
 
@@ -62,6 +65,10 @@ def compute_market(fin: dict, quote: dict | None, fy_end: str | None = None,
         for k in ("price", "price_date", "high_52w", "low_52w"):
             m[k] = quote.get(k)
         m["provider"] = quote.get("provider")
+        if quote.get("stale"):
+            flags.append("price_stale")
+        if quote.get("splits_unknown"):
+            flags.append("splits_unknown")
     else:
         flags.append("price_missing")
     sh = fin.get("shares_outstanding")
@@ -99,14 +106,16 @@ def compute_market(fin: dict, quote: dict | None, fy_end: str | None = None,
 
 
 def build_company(code: str, meta: dict, sector: str, filing: fs.Filing | None,
-                  quote: dict | None, cfg: dict) -> dict:
+                  quote: dict | None, cfg: dict, searched: bool = True) -> dict:
     """One company's record. Pure: facts and quote in, numbers out."""
     rec: dict[str, Any] = {
         "code": code, "name_en": meta["name_en"], "name_ja": meta["name_ja"], "sector": sector,
         "edinet_code": None, "doc_id": None, "filing_date": None, "fiscal_year_end": None,
         "accounting": None, "units": "JPY",
         "financials": {k: None for k in FIN_KEYS},
-        "market": {}, "multiples": {"ev_sales": None, "ev_ebitda": None, "pe": None, "pb": None},
+        "market": {"price": None, "price_date": None, "high_52w": None, "low_52w": None,
+                   "market_cap": None, "enterprise_value": None},
+        "multiples": {"ev_sales": None, "ev_ebitda": None, "pe": None, "pb": None},
         "flags": [], "provenance": {},
         "status": "not_fetched",
         "bridge": None, "captive_finance": None, "one_offs": None, "per_share": None, "prior_year": None,
@@ -130,6 +139,9 @@ def build_company(code: str, meta: dict, sector: str, filing: fs.Filing | None,
         except Exception as e:  # keep going; the company shows as incomplete
             rec["flags"].append("parse_failed")
             print(f"  ! {code}: {type(e).__name__}: {e}", file=sys.stderr)
+    elif not searched:  # new in universe.json: nothing is known, so nothing else to say
+        rec["flags"].append("not_fetched")
+        return rec
     else:
         rec["flags"].append("filing_not_found")
     rec["market"], rec["multiples"], mflags = compute_market(
@@ -144,14 +156,14 @@ def build_company(code: str, meta: dict, sector: str, filing: fs.Filing | None,
     return rec
 
 
-def assemble(universe: dict, store: fs.FactStore, quotes: dict, cfg: dict) -> dict:
+def assemble(universe: dict, store: fs.FactStore, quotes: dict, cfg: dict, searched: set[str]) -> dict:
     """comps.json as a function of the committed files, nothing else. Each
     record still carries its `sources`; `render` moves them to a file of their own."""
     companies = {}
     for sector, sec in universe["sectors"].items():
         for code, meta in sec["companies"].items():
             companies[code] = build_company(code, meta, sector, store.get(code),
-                                            quotes["quotes"].get(code), cfg)
+                                            quotes["quotes"].get(code), cfg, code in searched)
     providers = sorted({q["provider"] for c, q in quotes["quotes"].items()
                         if c in companies and q.get("provider")}) or ["unavailable"]
     return {
@@ -245,6 +257,41 @@ def download(client: ed.Edinet, codes: list[str], filings: dict, store: fs.FactS
     return failed
 
 
+def summary(out: dict, findings: list[gate.Finding], accepted: dict[str, str]) -> dict[str, Any]:
+    """What this run found, for data/run.json and for the workflow's page."""
+    status: dict[str, list[str]] = {}
+    for code, rec in out["companies"].items():
+        status.setdefault(rec["status"], []).append(code)
+    missing = {code: gaps for code, rec in out["companies"].items() if rec["status"] == "partial"
+               and (gaps := [k for k in CORE_KEYS if rec["financials"][k] is None]
+                    + (["price"] if rec["market"]["price"] is None else []))}
+    return {
+        "generated_at": out["generated_at"],
+        "companies": {k: status.get(k, []) for k in gate.STATUSES},
+        "missing": missing,
+        "stops": [f"{f.code}: {f.text}" if f.code else f.text for f in findings if f.level == "stop"],
+        "notes": [f"{f.code}: {f.text}" if f.code else f.text for f in findings if f.level == "note"],
+        "accepted": accepted,
+    }
+
+
+def publish_summary(run: dict[str, Any]) -> None:
+    """On GitHub, show the run as a short page instead of a log to dig through."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    lines = [f"## Refresh of {run['generated_at']}", ""]
+    lines += [f"- {k}: {len(v)}" + (f" ({', '.join(v)})" if k != "ok" and v else "") for k, v in run["companies"].items()]
+    lines += [f"- {code} has no {', '.join(gaps)}" for code, gaps in run["missing"].items()]
+    for title in ("stops", "notes"):
+        if run[title]:
+            lines += ["", f"### {title.capitalize()}", ""] + [f"- {x}" for x in run[title]]
+    if run["accepted"]:
+        lines += ["", "### Accepted by hand", ""] + [f"- {c}: {r}" for c, r in run["accepted"].items()]
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--report", action="store_true")
@@ -255,7 +302,13 @@ def main(argv: list[str] | None = None) -> int:
                     help="rebuild from data/facts and data/quotes.json, without key or network")
     ap.add_argument("--check", action="store_true",
                     help="with --from-facts: write nothing, exit 1 if data/comps.json differs")
+    ap.add_argument("--accept", action="append", default=[], metavar="'CODE: REASON'",
+                    help="publish this company's change although the gate stops it")
     args = ap.parse_args(argv)
+    try:
+        accepted = gate.parse_accept(args.accept)
+    except ValueError as e:
+        ap.error(str(e))
     if args.check and not args.from_facts:
         ap.error("--check needs --from-facts")
 
@@ -264,32 +317,49 @@ def main(argv: list[str] | None = None) -> int:
     cfg = ps.load_elements()
     store = fs.FactStore(DATA / "facts")
 
+    published = fs.read_json(DATA / "comps.json", {"companies": {}})
+    state = fs.read_json(DATA / "filings.json", {})
+    failed: list[str] = []
     if args.from_facts:
         quotes = fs.read_json(DATA / "quotes.json")
     else:
         try:
             client = ed.Edinet(cache_dir=args.cache)
+            now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+            if not args.skip_scan:
+                print(f"scanning EDINET filing lists (up to {args.days} days)…")
+                state = ed.scan_filings(client, codes, state, max_days=args.days)
         except ed.EdinetError as e:
             print(f"error: {e}", file=sys.stderr)
             return 2
-        now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-        state = fs.read_json(DATA / "filings.json", {})
-        if not args.skip_scan:
-            print(f"scanning EDINET filing lists (up to {args.days} days)…")
-            state = ed.scan_filings(client, codes, state, max_days=args.days)
         print("downloading new filings…")
-        download(client, codes, state.get("filings", {}), store, now)
+        failed = download(client, codes, state.get("filings", {}), store, now)
         print("fetching prices…")
-        quotes = {"generated_at": now, "quotes": px.fetch_all(codes)}
+        last = fs.read_json(DATA / "quotes.json", {"quotes": {}})["quotes"]
+        quotes = {"generated_at": now, "quotes": px.carry_over(px.fetch_all(codes), last, codes, client.today)}
 
-    out = assemble(universe, store, quotes, cfg)
+    out = assemble(universe, store, quotes, cfg, ed.searched_codes(state))
     files = render(out)
     if args.check:
         changed = differences(files)
         print("data/comps.json and data/provenance match a rebuild from the committed facts" if not changed else
               f"a rebuild changes {', '.join(changed)}: run `python -m pipeline.build --from-facts`")
         return 1 if changed else 0
+    findings = gate.validate(out, codes)
+    if not args.from_facts:  # offline, the numbers move because the code did: the diff shows it
+        findings += gate.compare(published, out, codes)
+        findings += [gate.Finding("note", c, "could not be downloaded, the filing before it stays in use")
+                     for c in failed]
+        findings += [gate.Finding("note", c, "facts file is larger than expected") for c in store.oversized()]
+    run = summary(out, findings, accepted)
+    publish_summary(run)
+    if blocking := gate.stops(findings, accepted):
+        print("nothing written, the published data stays:", file=sys.stderr)
+        for f in blocking:
+            print(f"  {f}", file=sys.stderr)
+        return 3
     if not args.from_facts:
+        fs.write_json(DATA / "run.json", run)
         store.save()
         fs.write_json(DATA / "filings.json", state, indent=2, sort_keys=True)
         fs.write_json(DATA / "quotes.json", quotes)

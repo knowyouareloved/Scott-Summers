@@ -7,6 +7,9 @@ Providers, tried in order for each code still missing a quote:
   2. Google Finance quote page (https://www.google.com/finance/quote/7203:TYO):
      last price from data-last-price, 52-week range from "Year range".
   3. Stooq daily CSV.
+Only the first knows about stock splits. A quote from the others keeps the
+splits we already know of and is marked `splits_unknown`. If nobody has a
+price, the last one we published stays for a while, marked `stale`.
 Every failure is logged to stderr with the provider, code and reason, so a
 missing price can be explained from the Actions log.
 """
@@ -19,8 +22,11 @@ import io
 import re
 import sys
 import time
+from collections.abc import Callable
 
 import requests
+
+Row = tuple[dt.date, float, float, float]  # date, high, low, close
 
 JST = dt.timezone(dt.timedelta(hours=9))
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 "
@@ -32,6 +38,15 @@ def _log(msg: str) -> None:
 
 
 # -- parsers (pure, unit-tested) ---------------------------------------------
+def closed_days(rows: list[Row], now: dt.datetime) -> list[Row]:
+    """Drop today's row while Tokyo is still trading: until the close (15:30)
+    its "close" is just the last trade."""
+    now = now.astimezone(JST)
+    if now.time() >= dt.time(15, 45):  # a little later, for the feed to settle
+        return rows
+    return [r for r in rows if r[0] < now.date()]
+
+
 def from_yahoo_json(body: dict) -> dict | None:
     """Yahoo v8 chart JSON (kept for tests / manual use)."""
     res = (body.get("chart") or {}).get("result") or []
@@ -56,7 +71,7 @@ def from_yahoo_json(body: dict) -> dict | None:
     }
 
 
-def from_history_rows(rows: list[tuple[dt.date, float, float, float]], provider: str) -> dict | None:
+def from_history_rows(rows: list[Row], provider: str) -> dict | None:
     """rows = [(date, high, low, close)] oldest first, any length; the 52-week
     range uses the last 365 days."""
     rows = [r for r in rows if r[3] is not None and r[3] == r[3]]  # drop None/NaN closes
@@ -120,7 +135,11 @@ def from_stooq_csv(text: str, today: dt.date | None = None) -> dict | None:
 
 # -- providers ---------------------------------------------------------------
 def yfinance_batch(codes: list[str]) -> dict[str, dict]:
-    """One batched yfinance download for all codes. Returns {code: quote}."""
+    """One batched yfinance download for all codes. Returns {code: quote}.
+
+    Two years, although the range only needs one: a company's year end can lie
+    14 months back just before its next report, and a split right after that
+    year end has to be seen."""
     out: dict[str, dict] = {}
     try:
         import yfinance as yf  # optional at import time so tests run without it
@@ -129,7 +148,7 @@ def yfinance_batch(codes: list[str]) -> dict[str, dict]:
         return out
     tickers = [f"{c}.T" for c in codes]
     try:
-        df = yf.download(tickers, period="1y", interval="1d", group_by="ticker",
+        df = yf.download(tickers, period="2y", interval="1d", group_by="ticker",
                          auto_adjust=False, actions=True, progress=False, threads=False)
     except Exception as e:  # network / rate limit / parsing
         _log(f"yfinance batch failed: {type(e).__name__}: {str(e)[:200]}")
@@ -141,10 +160,10 @@ def yfinance_batch(codes: list[str]) -> dict[str, dict]:
                 and t in df.columns.get_level_values(0) else df
             sub = sub.dropna(subset=["Close"])
             rows = [(idx.date(), r["High"], r["Low"], r["Close"]) for idx, r in sub.iterrows()]
-            q = from_history_rows(rows, "Yahoo Finance (yfinance)")
+            q = from_history_rows(closed_days(rows, dt.datetime.now(JST)), "Yahoo Finance (yfinance)")
             if q:
                 if "Stock Splits" in sub.columns:
-                    q["splits"] = [(idx.date().isoformat(), float(v))
+                    q["splits"] = [[idx.date().isoformat(), float(v)]
                                    for idx, v in sub["Stock Splits"].items() if v and float(v) > 0]
                 out[c] = q
             else:
@@ -184,8 +203,8 @@ def stooq(code: str, s: requests.Session) -> dict | None:
     return from_stooq_csv(r.text)
 
 
-def fetch_all(codes: list[str], session: requests.Session | None = None,
-              pause: float = 1.0, batch=yfinance_batch) -> dict[str, dict]:
+def fetch_all(codes: list[str], session: requests.Session | None = None, pause: float = 1.0,
+              batch: Callable[[list[str]], dict[str, dict]] = yfinance_batch) -> dict[str, dict]:
     """Quotes for all codes, each from the first provider that works."""
     s = session or requests.Session()
     quotes = batch(codes)
@@ -205,6 +224,22 @@ def fetch_all(codes: list[str], session: requests.Session | None = None,
     return quotes
 
 
-def fetch(code: str, session: requests.Session | None = None, pause: float = 0.5) -> dict | None:
-    """Single-code convenience wrapper."""
-    return fetch_all([code], session, pause).get(code)
+SPLIT_KEYS = ("splits", "split_factor_since_year_end")
+
+
+def carry_over(quotes: dict[str, dict], last: dict[str, dict], codes: list[str], today: dt.date,
+               max_age: int = 45) -> dict[str, dict]:
+    """Fill the gaps of this run from the last one, and say so."""
+    out = {}
+    for c in codes:
+        q, old = quotes.get(c), last.get(c)
+        if q is not None:
+            q = dict(q)
+            if "splits" not in q:
+                q.update({k: old[k] for k in SPLIT_KEYS if old and k in old})
+                q["splits_unknown"] = True
+            out[c] = q
+        elif old and old.get("price_date") and \
+                (today - dt.date.fromisoformat(old["price_date"])).days <= max_age:
+            out[c] = {**old, "stale": True}
+    return out
