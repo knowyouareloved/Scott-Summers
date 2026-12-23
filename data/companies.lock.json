@@ -1,7 +1,7 @@
 {
   "schema": "upstream-snapshot@1",
   "as_of": "2026-12-21",
-  "sha256": "004c13ace5fa4fe0841b76db7c6218605f8e5482df99a61cfef846292786d98b",
+  "sha256": "3e548dbadae0b53a552435ad0b94aef824367360320281e0bd9cda1e05e6319a",
   "bytes": 137546,
   "from": "github.com/knowyouareloved/tokyo-comps data/snapshot/companies.json"
 }

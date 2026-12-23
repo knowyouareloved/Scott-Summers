@@ -1,7 +1,7 @@
 {"schema":"upstream-snapshot@1",
 "synthetic":false,
 "as_of":"2026-12-21",
-"inputs":{"panel":"9771d198caa716dce413e8beba1da5d82b981391c96788ad09031305fa707b17","companies":"4a88d0ba0c211de6b254811a0cfaba23b31f84fdf5836e62b9b85503561a8462","forecasts":"f665194bba0e827c48e3663c80b9e9a2ccb2671dcb077294797b38448ebb8334"},
+"inputs":{"panel":"9771d198caa716dce413e8beba1da5d82b981391c96788ad09031305fa707b17","companies":"4a88d0ba0c211de6b254811a0cfaba23b31f84fdf5836e62b9b85503561a8462","forecasts":"9baaf3345e655d56c71df189ea157ca8adda63ad92a8e7ce63edf9e7f2b63efb"},
 "source":"出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan",
 "licence":"Public Data License (PDL) 1.0",
 "notice":"Figures were extracted and processed by the project tokyo-comps; forecasts are its own. Not published or endorsed by the FSA. Not investment advice.",
