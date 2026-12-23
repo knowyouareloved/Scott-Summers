@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from pipeline import build, edinet as ed, parse as ps, prices as px
+from pipeline import build, edinet as ed, facts as fs, parse as ps, prices as px
 
 FX = Path(__file__).parent / "fixtures"
 
@@ -113,15 +113,11 @@ def test_no_price():
 
 
 def test_build_company_shape():
-    class FakeClient:
-        key = "SECRET"
-        def csv_zip(self, doc_id):
-            return zip_of("SYNTHETIC_jgaap_jpcrp.csv")
-    rec = build.build_company("7203", {"name_en": "X", "name_ja": "X"}, "autos",
-                              {"doc_id": "S1", "edinet_code": "E1", "filing_date": "2026-06-18",
-                               "period_end": "2026-03-31"},
-                              FakeClient(), ps.load_elements(),
-                              quote_fn=lambda c: {"price": 1000.0, "provider": "Test"})
+    filing = fs.Filing(ps.read_zip(zip_of("SYNTHETIC_jgaap_jpcrp.csv")),
+                       {"doc_id": "S1", "edinet_code": "E1", "filing_date": "2026-06-18",
+                        "period_end": "2026-03-31", "scope": "full"})
+    rec = build.build_company("7203", {"name_en": "X", "name_ja": "X"}, "autos", filing,
+                              {"price": 1000.0, "provider": "Test"}, ps.load_elements())
     assert set(rec) >= {"code", "name_en", "name_ja", "sector", "edinet_code", "doc_id", "filing_date",
                         "fiscal_year_end", "accounting", "units", "financials", "market", "multiples",
                         "flags", "provenance"}
@@ -326,20 +322,6 @@ def test_impairment_inclusive_da_is_flagged():
     ])
     p = ps.parse_zip(z)
     assert p.financials["d_and_a"] == 150 and "d_and_a_includes_impairment" in p.flags
-
-
-def test_dump_elements_keeps_relevant_current_year_rows():
-    z = synthetic_zip(BASE_IFRS + [
-        ("jpigp_cor:BorrowingsCLIFRS", "借入金", "CurrentYearInstant", "円", "40"),
-        ("jpigp_cor:BorrowingsCLIFRS", "借入金", "Prior1YearInstant", "円", "30"),
-        ("jpigp_cor:IncomeTaxExpenseIFRS", "法人所得税費用", "CurrentYearDuration", "円", "9"),
-    ])
-    tsv = ps.dump_zip(z)
-    lines = tsv.strip().split("\n")
-    assert lines[0] == "element_id\tlabel\tcontext\tunit\tvalue"
-    assert "jpigp_cor:BorrowingsCLIFRS\t借入金\tCurrentYearInstant\t円\t40" in lines
-    assert not any("Prior1Year" in l for l in lines)
-    assert not any("IncomeTax" in l for l in lines)
 
 
 SYNTHETIC_GOOGLE = """<html><body>

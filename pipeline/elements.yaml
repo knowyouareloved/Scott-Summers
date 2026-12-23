@@ -1,18 +1,25 @@
-# XBRL element IDs per metric, tried in order. A candidate written as
-# "re:<regex>" is matched against the element's LOCAL name in any namespace,
-# which also catches company extension elements such as
-# jpcrp030000-asr_E02144-000:SalesRevenuesIFRS. Patterns come after the exact
-# standard elements and are flagged (<metric>_via_pattern) when used.
-# The first element found in the
-# filing's current-year consolidated context wins, and its ID is recorded as
-# provenance. Fix mappings here after a real run (python -m pipeline.build --report).
+# Which line of a filing each number comes from.
 #
-# Prefixes: jppfs_cor = Japanese GAAP financial statements, jpigp_cor = IFRS,
-# jpcrp_cor = the "summary of business results" table in the annual report
-# (covers IFRS / US GAAP filers whose full statements are not tagged in detail).
-
-duration_contexts: [CurrentYearDuration]
-instant_contexts: [CurrentYearInstant]
+# Candidates are tried in order, the first one with a value wins, and it is
+# recorded as the number's source. A candidate is one of
+#
+#   jppfs_cor:NetSales      that element
+#   "re:^Revenues?IFRS$"    any element with such a local name, in any namespace.
+#                           This also catches a company's own extension elements
+#                           (jpcrp030000-asr_E02144-000:SalesRevenuesIFRS). Uses
+#                           are flagged <metric>_via_pattern.
+#   "-jppfs_cor:..."        the same with the sign turned round
+#   {sum: [a, b]}           added up; all lines must exist (a "－" counts as zero)
+#   {all: "<regex>"}        every match added up (debt components only)
+#
+# Prefixes: jppfs_cor = Japanese GAAP statements, jpigp_cor = IFRS statements,
+# jpcrp_cor = the rest of the annual report, including the summary table
+# ("SummaryOfBusinessResults"). Suffixes: CL/NCL = current/non-current
+# liability, CA/NCA = the same for assets, OpeCF = operating cash flow,
+# EI/EL = extraordinary income/loss.
+#
+# After a change: python -m pipeline.build --from-facts, then read the diff of
+# data/comps.json. Every number that moved is there.
 
 metrics:
   revenue:
@@ -27,11 +34,13 @@ metrics:
       - jpigp_cor:TotalRevenuesIFRS
       - jpigp_cor:OperatingRevenuesIFRS
       - jpigp_cor:SalesRevenueIFRS
-      - jppfs_cor:NetSales
+      # 営業収益 before 売上高: where a retailer reports both (Seven & i, AEON),
+      # operating revenue is the total and net sales only the part from goods.
       - jppfs_cor:OperatingRevenue1
-      - jppfs_cor:OperatingRevenue2
+      - jppfs_cor:NetSales
       - jppfs_cor:Revenue
       - jppfs_cor:OperatingRevenue
+      - "re:^OperatingRevenueRWY$"      # railways have a statement format of their own
       - "re:^(Total)?(Net)?(Sales|Operating)?Revenues?IFRS$"
       - jpcrp_cor:RevenueIFRSSummaryOfBusinessResults
       - jpcrp_cor:SalesRevenuesIFRSSummaryOfBusinessResults
@@ -54,6 +63,9 @@ metrics:
       - jpcrp_cor:OperatingIncomeLossUSGAAPSummaryOfBusinessResults
       - jpcrp_cor:OperatingIncomeLossSummaryOfBusinessResults
 
+  # Depreciation and amortisation of everything the company uses or leases out,
+  # without impairment. Cars leased to customers are included for all: that is
+  # how Toyota reports it, and the debt that funds the cars is in EV.
   d_and_a:
     period: duration
     candidates:
@@ -63,12 +75,17 @@ metrics:
       - jpigp_cor:DepreciationAndAmortizationExpensesOpeCFIFRS
       - jppfs_cor:DepreciationAndAmortizationOpeCF
       - jppfs_cor:DepreciationOpeCF
-      - "re:^Depreciation(And)?Amorti[sz]ation(Expenses?)?OpeCF(IFRS)?$"
-      - "re:^Depreciation.*Amorti[sz]ation.*OpeCF(IFRS)?$"   # e.g. incl. leased vehicles
-      - "re:^Depreciation(Expenses?)?OpeCF(IFRS)?$"
+      # Nissan splits it in three; the sum is the total of its segment note
+      - sum:
+          - "re:^DepreciationAndAmortizationForFixedAssetsExcludingLeasedVehiclesOpeCF$"
+          - "re:^DepreciationAndAmortizationForLeasedVehiclesOpeCF$"
+          - "re:^AmortizationLongTermPrepaidExpensesOpeCF$"
+      - "re:^Depreciation(?!.*(Impairment|Excluding)).*OpeCF(IFRS)?$"
+      # The cash-flow line includes impairment or leaves something out (Honda,
+      # Fujitsu): the group total of the segment note is clean.
+      - jpigp_cor:DepreciationAndAmortizationOperatingExpensesIFRS
+      - jpcrp_cor:DepreciationSegmentInformation
       # last resort, flagged d_and_a_includes_impairment:
-      - jpigp_cor:DepreciationAmortizationAndImpairmentLossOpeCFIFRS
-      - jpigp_cor:DepreciationAmortisationAndImpairmentLossOpeCFIFRS
       - "re:^Depreciation.*Impairment.*OpeCF(IFRS)?$"
 
   net_income:
@@ -88,6 +105,7 @@ metrics:
       - jpcrp_cor:EquityAttributableToOwnersOfParentUSGAAPSummaryOfBusinessResults
     # Japanese GAAP has no single "owners' equity" line: it is derived in
     # parse.py as NetAssets - NonControllingInterests - SubscriptionRightsToShares.
+    # Bond-type class shares are taken out afterwards (see class_shares).
 
   cash:
     period: instant
@@ -105,14 +123,11 @@ metrics:
       - jpigp_cor:NonControllingInterestsIFRS
       - jppfs_cor:NonControllingInterests
 
-# Total debt = sum of the components below. Each component takes the first
-# alias found; components not reported count as zero. Lease liabilities are
-# included for every standard so EV stays consistent with EBITDA (under IFRS 16
-# lease costs sit in D&A, so the lease liability belongs in EV).
+# Total debt = sum of the components below, plus lease liabilities. Each
+# component takes the first alias found; components not reported count as zero.
 debt_components:
-  # Combined lines that already include lease liabilities (e.g. Mitsubishi
-  # Electric, Fujitsu). When either is found, the separate lease components
-  # below are skipped so leases aren't counted twice.
+  # Combined lines that already include lease liabilities (Mitsubishi Electric,
+  # Fujitsu). When one is found, leases are not looked for.
   combined_incl_leases_current:
     - "re:^Bonds?BorrowingsAndLeaseLiabilitiesCLIFRS$"
     - "re:^ShortTermBorrowings(And)?CurrentPortionOfLongTermDebtAndLeaseLiabilitiesIFRS$"
@@ -134,8 +149,9 @@ debt_components:
     - jpigp_cor:ShortTermDebtCLIFRS
     - jppfs_cor:ShortTermBorrowings
     - jppfs_cor:ShortTermLoansPayable
-    - "re:^(ShortTerm)?(Corporate)?(Bonds?And)?(Borrowings|Debt|LoansPayable)CLIFRS$"
+    - "re:^(ShortTerm)?(Corporate)?(Bonds?And)?(Borrowings|Debt|Loans(Payable)?)CLIFRS$"
     - "re:^InterestBearing(Liabilities|Debt)(Other)?CLIFRS$"
+    - "re:^ShortTermDebtIncludingCurrentPortionOfLongTermDebtCLIFRS$"   # Panasonic
   commercial_paper:
     - jppfs_cor:CommercialPapersLiabilities
     - jppfs_cor:CommercialPaper
@@ -147,7 +163,7 @@ debt_components:
   current_long_term_borrowings:
     - jppfs_cor:CurrentPortionOfLongTermBorrowings
     - jppfs_cor:CurrentPortionOfLongTermLoansPayable
-    - "re:^CurrentPortionOf(LongTerm)?(Bonds?And)?(Borrowings|Debt|LoansPayable)CLIFRS$"
+    - "re:^CurrentPortionOf(LongTerm)?(Bonds?And)?(Borrowings|Debt|Loans(Payable)?)CLIFRS$"
   long_term_borrowings:
     - jpigp_cor:BorrowingsNCLIFRS
     - jpigp_cor:BondsAndBorrowingsNCLIFRS
@@ -156,12 +172,27 @@ debt_components:
     - jpigp_cor:LongTermDebtNCLIFRS
     - jppfs_cor:LongTermBorrowings
     - jppfs_cor:LongTermLoansPayable
-    - "re:^(LongTerm)?(Corporate)?(Bonds?And)?(Borrowings|Debt|LoansPayable)NCLIFRS$"
+    - "re:^(LongTerm)?(Corporate)?(Bonds?And)?(Borrowings|Debt|Loans(Payable)?)NCLIFRS$"
     - "re:^InterestBearing(Liabilities|Debt)(Other)?NCLIFRS$"
+    - "re:^LongTermDebt[0-9]?(IFRS)?NCLIFRS$"    # Sony: LongTermDebt2..., NTT: LongTermDebtIFRS...
   bonds:
     - jpigp_cor:BondsPayableNCLIFRS
     - jppfs_cor:BondsPayable
     - "re:^(Corporate)?Bonds(Payable|Issued)?NCLIFRS$"
+  # Loans and bonds under a longer name (non-recourse, tied to a project), and
+  # what railways still owe for their lines (鉄道施設購入長期未払金). `all` adds
+  # up every match that no component above has used.
+  other_loans:
+    - all: "^(CurrentPortionOf)?(ShortTerm|LongTerm)?(LoansPayable|Borrowings|BondsPayable)(?!N?CL(IFRS)?$)[A-Z]\\w*$|^\\w*Non-?[Rr]ecourse\\w*(LoansPayable|Borrowings|Bonds(Payable)?)(N?CL)?(IFRS)?$"
+  railway_facilities:
+    - all: "^(CurrentPortionOf)?LongTerm(NonOperating)?(AccountsPayable|Payables?).*(Railway|Shinkansen).*$"
+  # interbank borrowing of a banking subsidiary (Seven Bank)
+  call_money:
+    - jppfs_cor:CallMoneyLiabilitiesBNK
+
+# Lease liabilities on the balance sheet. Whether they belong in debt depends on
+# where the lease cost went, see _Debt._leases in parse.py.
+lease_components:
   lease_current:
     - jpigp_cor:LeaseLiabilitiesCLIFRS
     - jppfs_cor:LeaseObligationsCL
@@ -171,24 +202,269 @@ debt_components:
     - jppfs_cor:LeaseObligationsNCL
     - jppfs_cor:LeaseLiabilitiesNCL
 
-# Share counts come from the corporate-information section (提出会社の状況),
-# which uses fiscal-year-end or filing-date instants, sometimes with share-class
-# members. Year-end context is preferred.
+# Debt that the balance sheet hides inside a wider line; read from the note that
+# breaks it down (pipeline/notes.py). `ties_to`: the table's total row must equal
+# the sum of these tagged lines, or the table is refused.
+debt_notes:
+  borrowings:
+    # Fast Retailing's bonds sit inside "financial liabilities"
+    - block: "^NotesOther.*FinancialLiabilities.*TextBlock$"
+      rows: ["有利子負債"]
+      ties_to: &other_financial_liabilities
+        - "re:^OtherFinancialLiabilitiesCLIFRS$"
+        - "re:^(Other)?FinancialLiabilitiesNCLIFRS$"
+  leases:
+    # Subaru
+    - block: "^NotesOther.*FinancialLiabilities.*TextBlock$"
+      rows: ["リース負債（流動）", "リース負債（非流動）"]
+      ties_to: *other_financial_liabilities
+    # Honda, Suzuki
+    - block: "^NotesOther.*FinancialLiabilities.*TextBlock$"
+      rows: ["リース負債"]
+      ties_to: *other_financial_liabilities
+  # Japanese GAAP: the borrowings schedule (借入金等明細表) lists the leases that
+  # are financing and leaves US operating leases out
+  jgaap_schedule:
+    block: "^AnnexedConsolidatedDetailedScheduleOfBorrowingsTextBlock$"
+    rows:
+      - "返済予定のリース債務"
+      - "リース債務[（(][１1]年以?内に?返済予定のものを除く。?[)）]"
+
+# Any balance-sheet line that looks like debt but isn't used above is reported
+# (debt_unmapped_line), and total debt is withheld if it is more than 1%.
+debt_like:
+  match: "Borrowings|LoansPayable|Bonds?(Payable|Issued|And)|OfBonds|(Long|Short)TermDebt|InterestBearing|CommercialPaper|^Financ(ing|ial)Liabilities|LeaseLiabilit|LeaseObligation|CallMoney|Payable.*(Railway|Shinkansen)"
+  ignore: "CA(IFRS)?$|TextBlock$|SummaryOfBusinessResults$|^Segment|^OtherFinancialLiabilities|Accumulated|Collateral|DA$|^Notes"
+
+# A second place in the same filing that gives the same number. If they differ
+# by more than `tolerance`, <metric>_differs_from_<name> is flagged. The
+# tolerances leave room for real differences: Honda's summary counts cash inside
+# assets held for sale (1%), Suzuki's segment note leaves out 7% of D&A.
+cross_checks:
+  revenue:
+    name: summary
+    tolerance: 0.005
+    match: "^(NetSales|(Total|Operating|Net|Sales)*Revenues?1?|SalesAndFinancialServicesRevenue)(IFRS|USGAAP)?(SummaryOfBusinessResults|KeyFinancialData)$"
+  net_income:
+    name: summary
+    tolerance: 0.005
+    match: "^(ProfitLoss|NetIncomeLoss)AttributableToOwnersOfParent(IFRS|USGAAP)?SummaryOfBusinessResults$"
+  cash:
+    name: summary
+    tolerance: 0.02
+    match: "^CashAndCashEquivalents(IFRS|USGAAP)?SummaryOfBusinessResults$"
+  d_and_a:
+    name: segment_note
+    tolerance: 0.1
+    match: "^(DepreciationAndAmortizationOperatingExpensesIFRS|DepreciationSegmentInformation)$"
+
+goodwill_amortization:
+  own_line: jppfs_cor:AmortizationOfGoodwillOpeCF
+  shown_in:
+    - jppfs_cor:AmortizationOfGoodwillOpeCF
+    - jppfs_cor:AmortizationOfGoodwillSGA
+
+# Share counts come from the corporate-information section (提出会社の状況). Only
+# ordinary shares count: SoftBank's bond-type shares are in the plain total.
 shares:
-  contexts: [CurrentYearInstant, FilingDateInstant]
   issued:
-    - jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc
-    - jpcrp_cor:TotalNumberOfIssuedSharesSummaryOfBusinessResults
-    - jpcrp_cor:NumberOfIssuedSharesAsOfFilingDateIssuedSharesTotalNumberOfSharesEtc
+    - {element: jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc,
+       contexts: [CurrentYearInstant_OrdinaryShareMember, FilingDateInstant_OrdinaryShareMember, CurrentYearInstant, FilingDateInstant]}
+    - {element: jpcrp_cor:TotalNumberOfIssuedSharesSummaryOfBusinessResults,
+       contexts: [CurrentYearInstant_NonConsolidatedMember, CurrentYearInstant]}
+    - {element: jpcrp_cor:NumberOfIssuedSharesAsOfFilingDateIssuedSharesTotalNumberOfSharesEtc,
+       contexts: [FilingDateInstant_OrdinaryShareMember, FilingDateInstant]}
+  # Row 1 of the treasury-share table is the company itself. The rows below it
+  # are affiliates holding its shares (相互保有株式): those shares are outstanding.
   treasury:
-    - jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc
-    - jpcrp_cor:NumberOfSharesHeldInOwnNameTreasurySharesEtc
+    - {element: jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc,
+       contexts: [CurrentYearInstant_Row1Member, CurrentYearInstant, CurrentYearInstant_NonConsolidatedMember]}
+    - {element: jpcrp_cor:NumberOfSharesHeldInOwnNameTreasurySharesEtc,
+       contexts: [CurrentYearInstant_Row1Member, CurrentYearInstant, CurrentYearInstant_NonConsolidatedMember]}
+
+class_shares:
+  count: "^TotalNumberOfIssuedSharesSeries[0-9]+NonConvertiblePreferredStockSummaryOfBusinessResults$"
+  prices: "^ChangesInNumberOfIssuedSharesStatedCapitalEtcTextBlock$"
 
 # Japanese GAAP owners' equity components
 jgaap_equity:
   net_assets: jppfs_cor:NetAssets
   non_controlling: jppfs_cor:NonControllingInterests
   subscription_rights: jppfs_cor:SubscriptionRightsToShares
+
+# -- around the core numbers ---------------------------------------------------
+# What sits between equity value and enterprise value besides debt and cash.
+bridge:
+  equity_method_investments:
+    period: either      # the Japanese GAAP note tags this balance as a flow
+    candidates:
+      - jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS
+      - jpcrp_cor:InvestmentsInEntitiesAccountedForUsingEquityMethod
+  equity_method_income:
+    period: duration
+    candidates:
+      - jpigp_cor:ShareOfProfitLossOfInvestmentsAccountedForUsingEquityMethodIFRS
+      - "-jppfs_cor:EquityInEarningsLossesOfAffiliatesOpeCF"   # cash-flow sign: a gain is negative
+      - jppfs_cor:EquityInEarningsOfAffiliatesNOI
+      - "-jppfs_cor:EquityInLossesOfAffiliatesNOE"
+  other_financial_assets_current:      # wider than cash-like: includes loans and derivatives
+    period: instant
+    candidates:
+      - jpigp_cor:OtherFinancialAssetsCAIFRS
+      - "re:^(Other)?FinancialAssetsCAIFRS$"
+  pension_liability:
+    period: instant
+    candidates:
+      - jpigp_cor:RetirementBenefitLiabilityNCLIFRS
+      - jpigp_cor:DefinedBenefitLiabilityNCLIFRS
+      - jppfs_cor:NetDefinedBenefitLiability
+      - "re:^(Net)?(RetirementBenefit|DefinedBenefit)Liabilit(y|ies)(NCL)?(IFRS)?$"
+  pension_asset:
+    period: instant
+    candidates:
+      - jpigp_cor:RetirementBenefitAssetNCAIFRS
+      - jppfs_cor:NetDefinedBenefitAsset
+      - "re:^(Net)?(RetirementBenefit|DefinedBenefit)Assets?(NCA)?(IFRS)?$"
+  goodwill:
+    period: instant
+    candidates:
+      - jpigp_cor:GoodwillIFRS
+      - jppfs_cor:Goodwill
+      - "re:^Goodwill(NCA)?(IFRS)?$"
+  subscription_rights:
+    period: instant
+    candidates:
+      - jppfs_cor:SubscriptionRightsToShares
+  customer_deposits:                   # deposits at a banking subsidiary: funding, not in total_debt
+    period: instant
+    candidates:
+      - "re:^Deposits?(Received)?(In|For|Of)?(The)?(Banking|FinancialBusiness).*(CL|CLIFRS)?$"
+  leased_vehicle_depreciation:         # a part of d_and_a, where shown separately
+    period: duration
+    candidates:
+      - "re:^DepreciationAndAmortizationForLeasedVehiclesOpeCF$"
+  net_income_continuing:               # attributable to owners, without discontinued operations
+    period: duration
+    candidates:
+      - "re:^ProfitLoss(FromContinuingOperations)?AttributableToOwnersOfParentFromContinuingOperations(IFRS)?$"
+      - "re:^ProfitLossFromContinuingOperationsAttributableToOwnersOfParent(IFRS)?$"
+
+short_term_investments:
+  jgaap:
+    deposits: jppfs_cor:CashAndDeposits
+    securities: jppfs_cor:ShortTermInvestmentSecurities
+    cash: jppfs_cor:CashAndCashEquivalents
+  candidates:
+    - "re:^(ShortTermInvestments?|MarketableSecurities|TimeDeposits)(CA)?(IFRS)?$"
+  notes:
+    # Fast Retailing keeps most of its money in deposits over three months
+    - block: "^NotesOther.*FinancialAssets.*TextBlock$"
+      rows: ["定期預金"]
+
+# Signed as the effect on profit: a loss is negative.
+one_offs:
+  impairment:
+    period: duration
+    candidates:
+      - "-jppfs_cor:ImpairmentLossEL"
+      - "-re:^ImpairmentLoss(es)?(?!On(Equity|Investments|Financial)).*OpeCF(IFRS)?$"
+      - "-re:^ImpairmentLoss(es)?(IFRS)?$"
+  discontinued_operations:
+    period: duration
+    candidates:
+      - "re:^ProfitLossFromDiscontinuedOperations(IFRS)?$"
+  gain_on_sale_of_businesses:
+    period: duration
+    candidates:
+      - jppfs_cor:GainOnSalesOfSubsidiariesAndAffiliatesStocksEI
+      - "-re:^GainOnSales?Of(SharesOf)?Subsidiaries(AndAssociates|AndAffiliates|Stocks)?OpeCFIFRS$"
+  gain_on_sale_of_fixed_assets:
+    period: duration
+    candidates:
+      - jppfs_cor:GainOnSalesOfNoncurrentAssetsEI
+
+# Signs that a filing has discontinued operations, so that net income is not
+# the profit of the business that remains.
+discontinued_operations_signs:
+  - "DiscontinuedOperations(?!.*TextBlock)"
+
+per_share:
+  eps_basic:
+    period: duration
+    candidates:
+      - jpigp_cor:BasicEarningsLossPerShareIFRS
+      - jpcrp_cor:BasicEarningsLossPerShareIFRSSummaryOfBusinessResults
+      - jpcrp_cor:BasicEarningsLossPerShareSummaryOfBusinessResults
+      - "re:^BasicEarningsLossPerShare(IFRS|USGAAP)?(SummaryOfBusinessResults)?$"
+  eps_diluted:
+    period: duration
+    candidates:
+      - jpigp_cor:DilutedEarningsLossPerShareIFRS
+      - jpcrp_cor:DilutedEarningsLossPerShareIFRSSummaryOfBusinessResults
+      - jpcrp_cor:DilutedEarningsPerShareSummaryOfBusinessResults
+      - "re:^DilutedEarnings(Loss)?PerShare(IFRS|USGAAP)?(SummaryOfBusinessResults)?$"
+
+# The finance arm, from the segment note. `member` is what the segment is called
+# in the context ID; a trading house's finance division is not a captive.
+captive_finance:
+  found_by: "^(RevenueFromExternalCustomersIFRS|OperatingRevenueFromExternalCustomersIFRS|RevenuesFromExternalCustomers)$"
+  member: "^(FinancialServices(Business)?|SalesFinancing|Financial)ReportableSegments?Member$"
+  labels:
+    FinancialServices: Financial services
+    FinancialServicesBusiness: Financial services
+    SalesFinancing: Sales financing
+    Financial: Financial services
+  fields:
+    revenue:
+      period: duration
+      candidates: ["re:^SalesRevenuesIFRS$", jpigp_cor:RevenueIFRS, jppfs_cor:OperatingRevenue1, jppfs_cor:NetSales]
+    revenue_external:
+      period: duration
+      candidates: [jpigp_cor:RevenueFromExternalCustomersIFRS, "re:^OperatingRevenueFromExternalCustomersIFRS$", jpcrp_cor:RevenuesFromExternalCustomers]
+    operating_income:
+      period: duration
+      candidates: [jpigp_cor:OperatingProfitLossIFRS, jppfs_cor:OperatingIncome, "re:^SegmentProfitLoss(IFRS)?$"]
+    d_and_a:
+      period: duration
+      candidates: [jpigp_cor:DepreciationAndAmortizationOperatingExpensesIFRS, jpcrp_cor:DepreciationSegmentInformation]
+    assets:
+      period: instant
+      candidates: [jpigp_cor:AssetsIFRS, jppfs_cor:Assets, "re:^SegmentAssets(IFRS|SegmentInformation)?$"]
+    liabilities:
+      period: instant
+      candidates: [jpigp_cor:LiabilitiesIFRS, jppfs_cor:Liabilities, "re:^SegmentLiabilities(IFRS|SegmentInformation)?$"]
+    debt:
+      period: instant
+      candidates: ["re:^SegmentInterestBearingLiabilities(IFRS)?$"]
+    equity_method_investments:
+      period: either
+      candidates: [jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS, jpcrp_cor:InvestmentsInEntitiesAccountedForUsingEquityMethod]
+    capex:
+      period: duration
+      candidates: [jpigp_cor:CapitalExpendituresIFRS, "re:^IncreaseInPropertyPlantAndEquipmentAndIntangibleAssets(SegmentInformation)?$"]
+
+# What a person has to know about one company. Each entry says why.
+company_rules:
+  "6501":
+    # Hitachi presents no operating income. Gross profit less SG&A is the base of
+    # the "adjusted" figures it steers by. (Not done for the trading houses: most
+    # of their profit is dividends and associates, so it would describe little.)
+    metrics:
+      operating_income:
+        - sum: [jpigp_cor:GrossProfitIFRS, "-jpigp_cor:SellingGeneralAndAdministrativeExpensesIFRS"]
+    leases_inside_debt: "long-term debt includes them (Leases note: ¥302bn)"
+  "7203":
+    leases_inside_debt: "interest-bearing liabilities include them (Interest-bearing liabilities note)"
+  "8031":
+    leases_inside_debt: "long-term debt includes them (MD&A: debt ¥5,708bn, of which leases ¥585bn)"
+  "9434":
+    leases_inside_debt: "interest-bearing debt includes them (Interest-bearing debt note)"
+  "8002":
+    # Marubeni's lease liabilities are inside other financial liabilities, and
+    # only the lease note says how much
+    lease_note:
+      - block: "^NotesLeases.*TextBlock$"
+        rows: ["リース負債（流動）", "リース負債（非流動）"]
 
 dei:
   accounting_standard: jpdei_cor:AccountingStandardsDEI

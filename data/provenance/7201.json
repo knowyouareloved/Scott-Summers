@@ -1,0 +1,321 @@
+{
+ "code": "7201",
+ "doc_id": "S100YH2B",
+ "filing_date": "2026-06-22",
+ "sources": {
+  "financials.revenue": [
+   {
+    "element": "jppfs_cor:NetSales",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 12007888000000.0,
+    "label": "売上高"
+   }
+  ],
+  "financials.operating_income": [
+   {
+    "element": "jppfs_cor:OperatingIncome",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 58005000000.0,
+    "label": "営業利益又は営業損失（△）"
+   }
+  ],
+  "financials.d_and_a": [
+   {
+    "element": "jpcrp030000-asr_E02142-000:DepreciationAndAmortizationForFixedAssetsExcludingLeasedVehiclesOpeCF",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 263650000000.0
+   },
+   {
+    "element": "jpcrp030000-asr_E02142-000:DepreciationAndAmortizationForLeasedVehiclesOpeCF",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 311872000000.0
+   },
+   {
+    "element": "jpcrp030000-asr_E02142-000:AmortizationLongTermPrepaidExpensesOpeCF",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 52763000000.0
+   }
+  ],
+  "financials.ebitda": [
+   {
+    "element": "jppfs_cor:OperatingIncome",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 58005000000.0,
+    "label": "営業利益又は営業損失（△）"
+   },
+   {
+    "element": "jpcrp030000-asr_E02142-000:DepreciationAndAmortizationForFixedAssetsExcludingLeasedVehiclesOpeCF",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 263650000000.0
+   },
+   {
+    "element": "jpcrp030000-asr_E02142-000:DepreciationAndAmortizationForLeasedVehiclesOpeCF",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 311872000000.0
+   },
+   {
+    "element": "jpcrp030000-asr_E02142-000:AmortizationLongTermPrepaidExpensesOpeCF",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 52763000000.0
+   }
+  ],
+  "financials.net_income": [
+   {
+    "element": "jppfs_cor:ProfitLossAttributableToOwnersOfParent",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": -533095000000.0,
+    "label": "comps.json financials.net_income"
+   }
+  ],
+  "financials.total_equity": [
+   {
+    "element": "jppfs_cor:NetAssets",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 5241668000000.0,
+    "label": "comps.json total_equity + dump non-controlling interests + dump subscription rights = dump liabilities and net assets - dump liabilities"
+   },
+   {
+    "element": "jppfs_cor:NonControllingInterests",
+    "context": "CurrentYearInstant",
+    "sign": -1,
+    "value": 442687000000.0,
+    "label": "非支配株主持分"
+   }
+  ],
+  "financials.cash": [
+   {
+    "element": "jppfs_cor:CashAndCashEquivalents",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 2264801000000.0,
+    "label": "現金及び現金同等物の残高"
+   }
+  ],
+  "financials.total_debt": [
+   {
+    "element": "jppfs_cor:ShortTermLoansPayable",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 1182520000000.0,
+    "label": "短期借入金"
+   },
+   {
+    "element": "jppfs_cor:CommercialPapersLiabilities",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 42513000000.0,
+    "label": "コマーシャル・ペーパー"
+   },
+   {
+    "element": "jppfs_cor:CurrentPortionOfBonds",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 408068000000.0,
+    "label": "１年内償還予定の社債"
+   },
+   {
+    "element": "jppfs_cor:CurrentPortionOfLongTermLoansPayable",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 1907993000000.0,
+    "label": "１年内返済予定の長期借入金"
+   },
+   {
+    "element": "jppfs_cor:LongTermLoansPayable",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 2539845000000.0,
+    "label": "長期借入金"
+   },
+   {
+    "element": "jppfs_cor:BondsPayable",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 2671312000000.0,
+    "label": "社債"
+   },
+   {
+    "element": "jppfs_cor:LeaseObligationsCL",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 60157000000.0,
+    "label": "リース負債、流動負債"
+   },
+   {
+    "element": "jppfs_cor:LeaseObligationsNCL",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 107714000000.0,
+    "label": "リース負債、固定負債"
+   }
+  ],
+  "financials.non_controlling_interests": [
+   {
+    "element": "jppfs_cor:NonControllingInterests",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 442687000000.0,
+    "label": "非支配株主持分"
+   }
+  ],
+  "financials.shares_outstanding": [
+   {
+    "element": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "context": "FilingDateInstant_OrdinaryShareMember",
+    "sign": 1,
+    "value": 3713998612.0,
+    "label": "事業年度末現在発行数（株）、発行済株式、株式の総数等"
+   },
+   {
+    "element": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "context": "CurrentYearInstant_Row1Member",
+    "sign": -1,
+    "value": 15245000.0,
+    "label": "所有株式数の合計（株）、自己株式等"
+   }
+  ],
+  "bridge.equity_method_investments": [
+   {
+    "element": "jpcrp_cor:InvestmentsInEntitiesAccountedForUsingEquityMethod",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 1399072000000.0,
+    "label": "持分法適用会社への投資額"
+   }
+  ],
+  "bridge.equity_method_income": [
+   {
+    "element": "jppfs_cor:EquityInEarningsLossesOfAffiliatesOpeCF",
+    "context": "CurrentYearDuration",
+    "sign": -1,
+    "value": 2639000000.0,
+    "label": "持分法による投資損益（△は益）、営業活動によるキャッシュ・フロー"
+   }
+  ],
+  "bridge.pension_liability": [
+   {
+    "element": "jppfs_cor:NetDefinedBenefitLiability",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 150066000000.0,
+    "label": "退職給付に係る負債"
+   }
+  ],
+  "bridge.leased_vehicle_depreciation": [
+   {
+    "element": "jpcrp030000-asr_E02142-000:DepreciationAndAmortizationForLeasedVehiclesOpeCF",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 311872000000.0
+   }
+  ],
+  "bridge.goodwill_amortization": [
+   {
+    "element": "jppfs_cor:AmortizationOfGoodwillSGA",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 660000000.0,
+    "label": "のれん償却額、販売費及び一般管理費"
+   }
+  ],
+  "bridge.lease_liabilities": [
+   {
+    "element": "jppfs_cor:LeaseObligationsCL",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 60157000000.0,
+    "label": "リース負債、流動負債"
+   },
+   {
+    "element": "jppfs_cor:LeaseObligationsNCL",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 107714000000.0,
+    "label": "リース負債、固定負債"
+   }
+  ],
+  "one_offs.gain_on_sale_of_fixed_assets": [
+   {
+    "element": "jppfs_cor:GainOnSalesOfNoncurrentAssetsEI",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 127338000000.0,
+    "label": "固定資産売却益、特別利益"
+   }
+  ],
+  "per_share.eps_basic": [
+   {
+    "element": "jpcrp_cor:BasicEarningsLossPerShareSummaryOfBusinessResults",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": -152.58,
+    "label": "１株当たり当期純利益又は当期純損失（△）、経営指標等"
+   }
+  ],
+  "shares_issued": [
+   {
+    "element": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "context": "FilingDateInstant_OrdinaryShareMember",
+    "sign": 1,
+    "value": 3713998612.0,
+    "label": "事業年度末現在発行数（株）、発行済株式、株式の総数等"
+   }
+  ],
+  "treasury_shares": [
+   {
+    "element": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "context": "CurrentYearInstant_Row1Member",
+    "sign": 1,
+    "value": 15245000.0,
+    "label": "所有株式数の合計（株）、自己株式等"
+   }
+  ],
+  "captive_finance.revenue": [
+   {
+    "element": "jppfs_cor:NetSales",
+    "context": "CurrentYearDuration_jpcrp030000-asr_E02142-000SalesFinancingReportableSegmentMember",
+    "sign": 1,
+    "value": 1318002000000.0,
+    "label": "売上高"
+   }
+  ],
+  "captive_finance.revenue_external": [
+   {
+    "element": "jpcrp_cor:RevenuesFromExternalCustomers",
+    "context": "CurrentYearDuration_jpcrp030000-asr_E02142-000SalesFinancingReportableSegmentMember",
+    "sign": 1,
+    "value": 1247590000000.0,
+    "label": "外部顧客への売上高"
+   }
+  ],
+  "captive_finance.operating_income": [
+   {
+    "element": "jppfs_cor:OperatingIncome",
+    "context": "CurrentYearDuration_jpcrp030000-asr_E02142-000SalesFinancingReportableSegmentMember",
+    "sign": 1,
+    "value": 297942000000.0,
+    "label": "営業利益又は営業損失（△）"
+   }
+  ],
+  "captive_finance.d_and_a": [
+   {
+    "element": "jpcrp_cor:DepreciationSegmentInformation",
+    "context": "CurrentYearDuration_jpcrp030000-asr_E02142-000SalesFinancingReportableSegmentMember",
+    "sign": 1,
+    "value": 380333000000.0,
+    "label": "減価償却費、セグメント情報"
+   }
+  ]
+ }
+}

@@ -5,10 +5,10 @@ on:
     - cron: "17 2 3 * *"   # 3rd of each month, 02:17 UTC (11:17 JST)
   workflow_dispatch:
     inputs:
-      dump:
-        description: "Also write data/debug/<code>.tsv (raw facts per filing, for fixing element mappings)"
-        type: boolean
-        default: false
+      accept:
+        description: 'Publish a change the gate stopped, e.g. "7203: spun off its finance arm"'
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -29,6 +29,10 @@ jobs:
           python-version: "3.12"
           cache: pip
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
       - run: pip install -r requirements.txt
 
       - name: Check EDINET key
@@ -41,32 +45,58 @@ jobs:
           fi
 
       - name: Restore EDINET cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: cache
           key: edinet-${{ github.run_id }}
           restore-keys: edinet-
 
+      # Writes data/ only when the whole build has succeeded and the result
+      # passes pipeline/gate.py. Exit code 3 = stopped by the gate: the reasons
+      # are on this run's summary page, and the site keeps last month's data.
       - name: Build data/comps.json
         env:
           EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
-          DUMP: ${{ github.event_name == 'workflow_dispatch' && inputs.dump }}
+          ACCEPT: ${{ inputs.accept }}
         run: |
-          if [ "$DUMP" = "true" ]; then
-            python -m pipeline.build --report --dump-elements
+          if [ -n "$ACCEPT" ]; then
+            python -m pipeline.build --report --accept "$ACCEPT"
           else
             python -m pipeline.build --report
           fi
 
+      # Even after a failure: the filing lists already downloaded are good, and
+      # the next try starts from them instead of asking EDINET again.
+      - name: Save EDINET cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: edinet-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # Everything below is computed from the files the build just wrote. A
+      # failure here ends the job before the commit, so nothing partial is
+      # ever published.
+      - name: Update what is derived from the data
+        run: |
+          run_if_present() {   # run_if_present <file> <command...>
+            if [ -e "$1" ]; then shift; echo "== $*"; "$@"; fi
+          }
+          run_if_present pipeline/checks.py python -m pipeline.checks
+          run_if_present pipeline/peers.py python -m pipeline.peers
+          run_if_present research/bridge_items.py python -m research.bridge_items
+          run_if_present pipeline/history.py python -m pipeline.history
+          run_if_present research/forecast/__main__.py python -m research.forecast
+          run_if_present tools/static.mjs node tools/static.mjs
+
+      - name: The published numbers must follow from the committed facts
+        run: python -m pipeline.build --from-facts --check
+
       - name: Commit data if changed
-        env:
-          DUMP: ${{ github.event_name == 'workflow_dispatch' && inputs.dump }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/comps.json data/filings.json
-          # debug dumps are only committed when explicitly requested
-          if [ "$DUMP" = "true" ] && [ -d data/debug ]; then git add data/debug; fi
+          git add -A data
           if git diff --cached --quiet; then
             echo "No data changes."
           else

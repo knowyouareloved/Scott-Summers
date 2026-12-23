@@ -1,20 +1,36 @@
 """Minimal EDINET API v2 client: filing lists by date, and the XBRL-to-CSV zip
-for one document. The API key comes from the EDINET_API_KEY environment
-variable only and is scrubbed from anything that could be logged."""
+for one document.
+
+Polite: one request at a time, at least a second apart, and longer pauses when
+the server says it is busy. Careful: an answer is checked before it is used or
+cached, because EDINET reports some errors as a normal page with status 200.
+The API key comes from the EDINET_API_KEY environment variable only and is
+scrubbed from anything that could be logged."""
 from __future__ import annotations
 
 import datetime as dt
+import io
 import json
 import os
+import random
 import re
 import time
+import zipfile
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
+from urllib.parse import quote, quote_plus
 
 import requests
+
+from .facts import write_atomic
 
 BASE = "https://api.edinet-fsa.go.jp/api/v2"
 ANNUAL_REPORT = "120"       # 有価証券報告書
 ANNUAL_REPORT_AMENDED = "130"  # 訂正有価証券報告書
+
+JST = dt.timezone(dt.timedelta(hours=9))
+MAX_PAUSE = 120.0  # seconds; also the most we wait on a Retry-After
 
 _KEY_RE = re.compile(r"(Subscription-Key=)[^&\s'\"]+", re.I)
 
@@ -38,8 +54,9 @@ def sec_code(code: str) -> str:
 
 def redact(text: str, key: str | None = None) -> str:
     text = _KEY_RE.sub(r"\1***", str(text))
-    if key:
-        text = text.replace(key, "***")
+    if key:  # as typed, and as it looks inside a URL
+        for form in {key, quote(key, safe=""), quote_plus(key)}:
+            text = text.replace(form, "***")
     return text
 
 
@@ -56,64 +73,98 @@ class Edinet:
         self.min_interval = min_interval
         self.retries = retries
         self._last = 0.0
-        self.today = today or dt.date.today()
+        # EDINET's days are Japanese days; the runner's clock is UTC
+        self.today = today or dt.datetime.now(JST).date()
 
     # -- HTTP ---------------------------------------------------------------
-    def _get(self, url: str, params: dict) -> requests.Response:
+    def _get(self, url: str, params: dict[str, Any], read: Callable[[requests.Response], Any]) -> Any:
+        """GET and `read` the answer. A busy server, a dropped line and an
+        answer that `read` rejects with ValueError are tried again, with a
+        growing pause; a clear no (bad key, no such document) is not."""
         params = {**params, "Subscription-Key": self.key}
-        err = None
+        problem = ""
         for attempt in range(self.retries):
             wait = self.min_interval - (time.monotonic() - self._last)
             if wait > 0:
                 time.sleep(wait)
+            pause = min(2.0 ** attempt * 2, 30)
             try:
                 r = self.s.get(url, params=params, timeout=60)
-                self._last = time.monotonic()
                 if r.status_code == 200:
-                    return r
-                err = f"HTTP {r.status_code}"
+                    return read(r)
+                problem = f"HTTP {r.status_code}"
                 if r.status_code in (400, 401, 403, 404):
                     break
-            except requests.RequestException as e:  # network hiccup
+                pause = max(pause, self._retry_after(r))
+            except EdinetError as e:  # a clear no, sent as a normal page
+                raise EdinetError(redact(str(e), self.key)) from None
+            except (requests.RequestException, ValueError) as e:
+                problem = f"{type(e).__name__}: {e}"
+            finally:
                 self._last = time.monotonic()
-                err = repr(e)
-            time.sleep(min(2 ** attempt * 2, 30))
-        raise EdinetError(redact(f"EDINET request failed ({err}): {url}", self.key))
+            if attempt + 1 < self.retries:
+                time.sleep(pause + random.uniform(0, 1))  # don't come back in step with everyone else
+        raise EdinetError(redact(f"EDINET request failed ({problem}): {url}", self.key))
 
-    def documents(self, date: dt.date) -> list[dict]:
+    @staticmethod
+    def _retry_after(r: requests.Response) -> float:
+        value = str(getattr(r, "headers", {}).get("Retry-After", ""))
+        return min(float(value), MAX_PAUSE) if value.isdigit() else 0.0
+
+    def documents(self, date: dt.date) -> list[dict[str, Any]]:
         """All filings submitted on `date`. Days older than 2 days are cached."""
         path = self.cache / "lists" / f"{date.isoformat()}.json"
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
-        r = self._get(f"{BASE}/documents.json", {"date": date.isoformat(), "type": 2})
-        body = r.json()
-        meta = body.get("metadata", {})
-        status = str(meta.get("status", body.get("StatusCode", "200")))
-        if status != "200":
-            raise EdinetError(redact(f"EDINET list error for {date}: {meta.get('message') or body}", self.key))
-        results = body.get("results") or []
+        results = self._get(f"{BASE}/documents.json", {"date": date.isoformat(), "type": 2}, self._read_list)
         if (self.today - date).days > 2:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(results, ensure_ascii=False), encoding="utf-8")
+            write_atomic(path, json.dumps(results, ensure_ascii=False))
+        return results
+
+    @staticmethod
+    def _read_list(r: requests.Response) -> list[dict[str, Any]]:
+        body = r.json()  # a maintenance page raises ValueError here
+        meta = body.get("metadata") or {}
+        status = str(meta.get("status", body.get("StatusCode", "200")))
+        if status in ("400", "401", "403", "404"):  # sent with HTTP status 200
+            raise EdinetError(f"EDINET list error {status}: {meta.get('message') or body.get('message')}")
+        if status != "200":
+            raise ValueError(f"list status {status}")
+        results = body.get("results") or []
+        count = (meta.get("resultset") or {}).get("count")
+        if count is not None and int(count) > len(results):
+            raise ValueError(f"list says {count} filings but holds {len(results)}")
         return results
 
     def csv_zip(self, doc_id: str) -> bytes:
         path = self.cache / "docs" / f"{doc_id}.zip"
-        if path.exists():
-            return path.read_bytes()
-        r = self._get(f"{BASE}/documents/{doc_id}", {"type": 5})
-        if "zip" not in r.headers.get("Content-Type", "zip") and r.content[:2] != b"PK":
-            raise EdinetError(redact(f"EDINET returned no zip for {doc_id}: {r.text[:200]}", self.key))
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(r.content)
-        return r.content
+        if path.exists() and _good_zip(data := path.read_bytes()):
+            return data
+
+        def read(r: requests.Response) -> bytes:
+            if not _good_zip(r.content):
+                raise ValueError(f"no usable zip for {doc_id}: {r.content[:120]!r}")
+            return r.content
+
+        data = self._get(f"{BASE}/documents/{doc_id}", {"type": 5}, read)
+        write_atomic(path, data)
+        return data
+
+
+def _good_zip(data: bytes) -> bool:
+    """Complete, checksums right, and with a CSV of the annual report inside."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            return zf.testzip() is None and any(n.lower().endswith(".csv") for n in zf.namelist())
+    except zipfile.BadZipFile:
+        return False
 
 
 # -- filing discovery -------------------------------------------------------
 STATE_SCHEMA = 2
 
 
-def _rank(rec: dict) -> tuple:
+def _rank(rec: dict[str, Any]) -> tuple[str, str, str]:
     # latest fiscal period first, then the later filing
     return (rec.get("period_end") or "", rec["filing_date"], rec["doc_id"])
 
@@ -125,7 +176,7 @@ def choose(original: dict | None, amendment: dict | None) -> dict | None:
     return original or amendment
 
 
-def _migrate(state: dict, log=print) -> dict:
+def _migrate(state: dict[str, Any], log: Callable[..., None] = print) -> dict[str, Any]:
     """Old states kept one record per company, so an amendment could clobber
     the original. Start those over (cached day lists make the rescan cheap)."""
     if state.get("schema") == STATE_SCHEMA:
@@ -135,12 +186,21 @@ def _migrate(state: dict, log=print) -> dict:
     return {"schema": STATE_SCHEMA, "originals": {}, "amendments": {}, "filings": {}}
 
 
-def scan_filings(client: Edinet, codes: list[str], state: dict, max_days: int = 400,
-                 log=print) -> dict:
+def searched_codes(state: dict[str, Any]) -> set[str]:
+    """Codes we have looked for in the full window. Files written before
+    "searched" existed: a code with a filing was looked for."""
+    return set(state.get("searched") or {**state.get("originals", {}), **state.get("amendments", {})})
+
+
+def scan_filings(client: Edinet, codes: list[str], state: dict[str, Any], max_days: int = 400,
+                 log: Callable[..., None] = print) -> dict[str, Any]:
     """Update `state` (contents of data/filings.json) with the latest annual
-    report per TSE code (4 characters, alphanumeric allowed), scanning only days not scanned before.
+    report per TSE code (4 characters, alphanumeric allowed), scanning only days not
+    scanned before. A code that was not in the universe at the last scan sends
+    us through the full window again: its report is somewhere in the past.
 
     state = {"schema": 2, "scanned_through": "YYYY-MM-DD",
+             "searched": [codes looked for so far],
              "originals": {code: rec}, "amendments": {code: rec},
              "filings": {code: rec}}   # filings = the one chosen for parsing
     """
@@ -149,6 +209,10 @@ def scan_filings(client: Edinet, codes: list[str], state: dict, max_days: int = 
     floor = today - dt.timedelta(days=max_days)
     scanned = state.get("scanned_through")
     start = max(floor, dt.date.fromisoformat(scanned) + dt.timedelta(days=1)) if scanned else floor
+    new = sorted(set(codes) - searched_codes(state))
+    if new and scanned:
+        log(f"  {len(new)} new companies: scanning the full {max_days} days for {', '.join(new)}")
+        scanned, start = None, floor
     # re-check the last 2 days every run: same-day lists can still grow
     if scanned:
         start = min(start, dt.date.fromisoformat(scanned) - dt.timedelta(days=1))
@@ -185,5 +249,6 @@ def scan_filings(client: Edinet, codes: list[str], state: dict, max_days: int = 
     state["filings"] = {c: choose(originals.get(c), amendments.get(c))
                         for c in sorted(set(originals) | set(amendments))}
     state["scanned_through"] = today.isoformat()
+    state["searched"] = sorted(codes)
     state["schema"] = STATE_SCHEMA
     return state
