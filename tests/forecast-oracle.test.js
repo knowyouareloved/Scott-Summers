@@ -9,6 +9,11 @@
 // pre-filters the merchants that could be a bill. Agreement is the evidence that those
 // shortcuts change nothing.
 //
+// What this test does not see: batchOf() below rebuilds the months and their row ranges itself,
+// so a change to buildBatch's month partition is not caught here (tests/engine.test.js has
+// that). The last three cases are what the Upstream card hands over: one company's rows, with
+// every other row left in the calendar at amount zero.
+//
 // The fixture is generated, never edited: `python -m lab.spendscape_ref.oracle --write …` in
 // tokyo-comps. Its SHA-256 is pinned here and there (tests/test_lab_spendscape_ref.py), so the
 // two repositories cannot drift apart unnoticed.
@@ -16,7 +21,7 @@ import { test, eq, ok } from './harness.js';
 import { civilFromDay, daysFromCivil, isoMonth } from '../src/engine/calendar.js';
 import { forecastSpend } from '../src/engine/forecast.js';
 
-export const ORACLE_SHA256 = 'df98703c25e9e85426902a60d933b4263f8e2e8496fc9769c85a7f3e58b9b2ca';
+export const ORACLE_SHA256 = '4a8594dd236c877f61e8c267d13d9720dc286752dbe5c99c32d2a85b8e87ff15';
 
 const url = new URL('./fixtures/forecast-oracle.json', import.meta.url);
 
