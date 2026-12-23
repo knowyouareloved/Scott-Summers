@@ -236,10 +236,13 @@ export function cleanChoices(map) {
 
 // ---------- the answer ----------
 
-/** What compute() keeps of one batch's descriptions for one snapshot: the match of each. */
-export function matchDescriptions(batch, byCode) {
-  const known = code => byCode.has(code);
-  return batch.dict.map(description => matchCompany(description, known));
+/**
+ * The match of each description of a batch, against the whole name table: whether the
+ * snapshot in use holds that company is decided later, so that a name which is recognised
+ * but has no figures here (a company that left the exchange) can be told from no name at all.
+ */
+export function matchDescriptions(batch) {
+  return batch.dict.map(description => matchCompany(description));
 }
 
 const units = cents => cents / 100;
@@ -259,7 +262,7 @@ const bySpent = (a, b) => b.spent - a.spent || (a.key < b.key ? -1 : a.key > b.k
 export function upstream(batch, { snapshot, byCode }, choices, matches, kept = new Map()) {
   const { n, cents, desc, merchantOfDesc, merchants, dict } = batch;
   // 1. per description: where its money goes. -1 nowhere, else an index into `targets`.
-  /** @type {{ key: string, kind: 'company' | 'maybe', code: string, merchant: string, by: 'name' | 'you', match: Match | null }[]} */
+  /** @type {{ key: string, kind: 'company' | 'maybe' | 'outside', code: string, merchant: string, by: 'name' | 'you', match: Match | null }[]} */
   const targets = [];
   const targetIndex = new Map();
   const targetOfDesc = new Int32Array(dict.length).fill(-1);
@@ -272,13 +275,15 @@ export function upstream(batch, { snapshot, byCode }, choices, matches, kept = n
       if (chosen === null || !byCode.has(chosen)) continue;      // "none of them", or a company this file does not hold
       kind = 'company'; code = chosen; by = 'you';
     } else if (match) {
-      kind = match.level === 'sure' ? 'company' : 'maybe'; code = match.code;
+      // a sure name of a company this file has no figures for is kept apart; a doubtful one is not worth a question
+      if (!byCode.has(match.code) && match.level !== 'sure') continue;
+      kind = !byCode.has(match.code) ? 'outside' : match.level === 'sure' ? 'company' : 'maybe'; code = match.code;
     } else continue;
     const key = `${kind}\u0000${code}\u0000${merchant}`;
     let t = targetIndex.get(key);
     if (t === undefined) {
       t = targets.length;
-      targets.push({ key, kind: /** @type {'company' | 'maybe'} */ (kind), code, merchant, by, match: by === 'you' ? null : match });
+      targets.push({ key, kind: /** @type {'company' | 'maybe' | 'outside'} */ (kind), code, merchant, by, match: by === 'you' ? null : match });
       targetIndex.set(key, t);
     }
     targetOfDesc[d] = t;
@@ -306,10 +311,14 @@ export function upstream(batch, { snapshot, byCode }, choices, matches, kept = n
   // 3. companies, their merchants, and the questions
   /** @type {Map<string, any>} */
   const companies = new Map();
-  const maybe = [];
+  const maybe = [], outside = [];
   targets.forEach((target, t) => {
     if (!count[t]) return;                                  // named only on rows of money in
     const line = { merchant: target.merchant, spent: units(spent[t]), count: count[t], example: example[t] };
+    if (target.kind === 'outside') {
+      outside.push({ ...line, code: target.code, alias: /** @type {Match} */ (target.match).alias, key: `${target.code} ${target.merchant}` });
+      return;
+    }
     if (target.kind === 'maybe') {
       const match = /** @type {Match} */ (target.match);
       maybe.push({ ...line, code: target.code, info: byCode.get(target.code), alias: match.alias, why: match.why, rule: match.rule, score: match.score, key: `${target.code} ${target.merchant}` });
@@ -360,7 +369,7 @@ export function upstream(batch, { snapshot, byCode }, choices, matches, kept = n
   let matched = 0;
   for (const company of companies.values()) matched += company.cents;
   return {
-    status: list.length || maybe.length ? 'ok' : 'none',
+    status: list.length || maybe.length || outside.length ? 'ok' : 'none',
     snapshot: {
       as_of: snapshot.as_of, synthetic: snapshot.synthetic === true, source: snapshot.source ?? '', notice: snapshot.notice ?? '',
       licence: snapshot.licence ?? '', sectors: snapshot.sectors, record: snapshot.record ?? {}, companies: snapshot.companies.length,
@@ -370,6 +379,7 @@ export function upstream(batch, { snapshot, byCode }, choices, matches, kept = n
     companies: list,
     sectors: [...sectors.values()].map(s => ({ sector: s.sector, spent: units(s.cents), count: s.count, companies: s.companies, key: s.sector })).sort(bySpent).map(strip),
     maybe: maybe.sort(bySpent).map(strip),
+    outside: outside.sort(bySpent).map(strip),
   };
 }
 
@@ -416,7 +426,7 @@ export function rowMask(batch, read, choices, matches, code, asked = false) {
     if (Object.hasOwn(choices, merchant)) {
       const chosen = choices[merchant];
       mask[d] = !asked && chosen !== null && read.byCode.has(chosen) && wanted(chosen) ? 1 : 0;
-    } else if (match) mask[d] = (match.level === 'sure') !== asked && wanted(match.code) ? 1 : 0;
+    } else if (match && read.byCode.has(match.code)) mask[d] = (match.level === 'sure') !== asked && wanted(match.code) ? 1 : 0;
   }
   return mask;
 }
@@ -441,7 +451,8 @@ export function explainMerchant(batch, read, choices, matches, merchant) {
       description, folded, pieces,
       by: chosen !== undefined ? 'you' : match ? 'name' : null,
       code: chosen !== undefined ? chosen : match?.code ?? null,
-      counted: chosen !== undefined ? chosen !== null && read.byCode.has(chosen) : match?.level === 'sure',
+      counted: chosen !== undefined ? chosen !== null && read.byCode.has(chosen) : match?.level === 'sure' && read.byCode.has(match.code),
+      inFile: chosen !== undefined ? chosen !== null && read.byCode.has(chosen) : match ? read.byCode.has(match.code) : null,
       name: match ? { code: match.code, alias: match.alias, rule: match.rule, why: match.why, score: match.score, level: match.level } : null,
       thresholds: { sure: SURE_AT, maybe: MAYBE_AT },
     });

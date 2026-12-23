@@ -107,7 +107,7 @@ function upstreamOf(batch, companies, memo) {
   const { file } = companies;
   if (file === null) return NO_COMPANY_FILE;
   if (file.ok === false) return { status: 'unavailable', reason: file.reason };
-  memo.matches ??= matchDescriptions(batch, file.byCode);
+  memo.matches ??= matchDescriptions(batch);
   return memo.upstream ??= upstream(batch, file, companies.choices, memo.matches, memo.own ??= new Map());
 }
 
@@ -651,7 +651,7 @@ export function createEngine(options) {
   function explainCompany(merchant) {
     const { file } = companies;
     if (!file?.ok || typeof merchant !== 'string') return [];
-    memo.matches ??= matchDescriptions(batch, file.byCode);
+    memo.matches ??= matchDescriptions(batch);
     return deepFreeze(explainMerchant(batch, file, companies.choices, memo.matches, merchant));
   }
 
@@ -670,7 +670,7 @@ export function createEngine(options) {
       const { file } = companies;
       const mask = only.descMask = new Uint8Array(batch.dict.length);
       if (file?.ok) {
-        const matches = memo.matches ??= matchDescriptions(batch, file.byCode);
+        const matches = memo.matches ??= matchDescriptions(batch);
         const of = (code, asked) => rowMask(batch, file, companies.choices, matches, code, asked);
         const counted = typeof q.company === 'string' ? of(q.company, false) : null;
         const questions = typeof q.asked === 'string' ? of(q.asked, true) : null;

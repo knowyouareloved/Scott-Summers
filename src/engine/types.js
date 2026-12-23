@@ -314,6 +314,9 @@ export {};
  * @property {UpstreamCompany[]} companies largest first
  * @property {{ sector: string, spent: number, count: number, companies: number }[]} sectors
  * @property {UpstreamMaybe[]} maybe
+ * @property {{ merchant: string, spent: number, count: number, example: string | null, code: string, alias: string }[]} outside
+ *   names that are recognised for certain, of companies the snapshot has no figures for (one that
+ *   left the exchange, or a file older than the name table): in no sum, and not "unrecognised" either
  */
 /** @typedef {UpstreamOk | { status: 'unavailable', reason: string }} Upstream */
 

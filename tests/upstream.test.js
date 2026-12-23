@@ -231,6 +231,7 @@ test('upstream: spending by company and sector, the unmatched part in plain sigh
   ok(u.matched < u.total, 'rent and the cafe are nobody listed');
   eq(u.maybe.map(m => [m.code, m.example, m.rule, m.spent]), [['9005', '東急ハンズ 新宿', 'shared', 4380], ['8267', 'イオン銀行 ATM手数料', 'money', 220]]);
   ok(!u.companies.some(c => c.code === '9005'), 'a question is not a line');
+  eq(u.outside, [], 'every name in this ledger is of a company the file holds');
   const aeon = u.companies.find(c => c.code === '8267');
   eq(aeon.spent, outAt(t => t === 'イオンスタイル 板橋' || t.startsWith('AEON FOOD')), 'the bank line is not in it');
   eq(aeon.merchants.map(m => [m.merchant, m.count, m.example]).at(-1), ['aeon food style', 2, 'AEON FOOD STYLE 1'],
@@ -377,6 +378,11 @@ test('upstream: an import that adds nothing computes nothing, and what stands is
   ok(JSON.parse(upstreamOf(fresh)).companies.length === 6);
   eq(JSON.stringify(swapped), upstreamOf(fresh2));
   ok(!swapped.companies.some(c => c.code === '8267') && !swapped.maybe.some(m => m.code === '8267'));
+  // what the smaller file has no figures for is still a name that was recognised, and is said apart
+  eq(swapped.outside.map(o => [o.code, o.alias, o.count > 0]), [['8267', 'イオンスタイル', true], ['8267', 'AEON FOOD STYLE', true]]);
+  eq(swapped.total - swapped.matched > sum(swapped.outside.map(o => o.spent)), true);
+  eq(engine.rows({ company: '8267' }).total + engine.rows({ asked: '8267' }).total, 0, 'in no sum and behind no question');
+  eq(engine.explainCompany(swapped.outside[0].merchant).map(w => [w.counted, w.inFile, w.name.code]), [[false, false, '8267']]);
 });
 
 test('upstream: a category correction or the learning switch leaves it alone, and it leaves them alone', () => {
