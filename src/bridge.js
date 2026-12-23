@@ -211,6 +211,6 @@ export function comparableEarnings(company, extra = null) {
 export function accountsAgeMonths(company) {
   const a = company?.fiscal_year_end, b = company?.market?.price_date;
   if (!a || !b) return null;
-  const [ay, am] = a.split("-").map(Number), [by, bm] = b.split("-").map(Number);
-  return (by - ay) * 12 + bm - am;
+  const [ay, am, ad] = a.split("-").map(Number), [by, bm, bd] = b.split("-").map(Number);
+  return (by - ay) * 12 + bm - am - (bd < ad ? 1 : 0);
 }
