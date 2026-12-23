@@ -177,3 +177,11 @@ test('recurring: a charge whose next date has passed is late, not still expected
   eq([next('2026-05-20,LIDL,-3'), next('2026-06-06,LIDL,-3'), next('2026-06-12,LIDL,-3'), next('2026-07-30,LIDL,-3')],
     [['2026-06-06'], ['2026-06-06'], ['2026-06-06, late'], ['—']]);
 });
+
+test('forecast: a bill that is late and left out is named beside the figure it is missing from', () => {
+  const note = (...bills) => cardOf([...eightMonths(m => bills.map((name, k) => `2026-${m}-01,${name},-${900 - k}`)), '2026-09-12,LIDL,-50']).view.tiles[0].note;
+  eq(note('RENT LANDLORD'), '€50.00 spent by the 12th · without Rent Landlord, which is late');
+  eq(note('RENT LANDLORD', 'NURSERY'), '€50.00 spent by the 12th · without Rent Landlord and Nursery, which are late');
+  eq(note('RENT LANDLORD', 'NURSERY', 'GYM CLUB'), '€50.00 spent by the 12th · without Rent Landlord and 2 other bills, which are late');
+  eq(note(), '€50.00 spent by the 12th');
+});

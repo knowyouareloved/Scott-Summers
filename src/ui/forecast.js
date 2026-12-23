@@ -247,6 +247,17 @@ export function methodText(forecast, fmt) {
 // ---------- the view ----------
 
 /**
+ * " · without Rent Landlord, which is late": a bill that is overdue is left out of the month in
+ * progress, and a month forecast without its rent has to say so where the figure stands.
+ */
+function lateText(bills) {
+  const late = bills.filter(bill => bill.state === 'missed').map(bill => merchantName(bill.merchant));   // largest first
+  if (!late.length) return '';
+  const names = late.length < 3 ? late.join(' and ') : `${late[0]} and ${late.length - 1} other bills`;
+  return ` · without ${names}, ${late.length === 1 ? 'which is' : 'which are'} late`;
+}
+
+/**
  * The two parts of a forecast, [bills, everything else], as whole numbers that add up to the
  * whole total with what is spent already: 1,090.40 + 425.40 is 1,515.80, and "1,090 + 425" under
  * "1,516" would not. The estimate takes the difference, about one unit; the trace has the cents.
@@ -300,7 +311,7 @@ export function forecastView(forecast, { fmt: money = String, shortLabel = month
     const due = currentMonth.billsDue ? `${bills} bills still due + ` : '';
     tiles.push({
       label: monthYear(currentMonth.month), tag: 'in progress', value: estimate(currentMonth.point), band: likely(currentMonth),
-      note: `${fmt(currentMonth.spentSoFar)} spent by the ${ordinal(basis.currentMonth.day)}`,
+      note: `${fmt(currentMonth.spentSoFar)} spent by the ${ordinal(basis.currentMonth.day)}${lateText(basis.bills)}`,
       parts: `+ ${due}${everyday} everything else`,
       trace: currentTrace(forecast, fmt),
     });
