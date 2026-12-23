@@ -636,6 +636,150 @@
    },
    "prior_year": null
   },
+  "7211": {
+   "code": "7211",
+   "name_en": "Mitsubishi Motors",
+   "name_ja": "三菱自動車工業",
+   "sector": "autos",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "7202": {
+   "code": "7202",
+   "name_en": "Isuzu Motors",
+   "name_ja": "いすゞ自動車",
+   "sector": "autos",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "7272": {
+   "code": "7272",
+   "name_en": "Yamaha Motor",
+   "name_ja": "ヤマハ発動機",
+   "sector": "autos",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
   "8058": {
    "code": "8058",
    "name_en": "Mitsubishi Corporation",
@@ -1143,6 +1287,102 @@
    },
    "prior_year": null
   },
+  "8015": {
+   "code": "8015",
+   "name_en": "Toyota Tsusho",
+   "name_ja": "豊田通商",
+   "sector": "trading",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "2768": {
+   "code": "2768",
+   "name_en": "Sojitz",
+   "name_ja": "双日",
+   "sector": "trading",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
   "6758": {
    "code": "6758",
    "name_en": "Sony Group",
@@ -1648,6 +1888,150 @@
    },
    "prior_year": null
   },
+  "6701": {
+   "code": "6701",
+   "name_en": "NEC",
+   "name_ja": "日本電気",
+   "sector": "electronics",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "6504": {
+   "code": "6504",
+   "name_en": "Fuji Electric",
+   "name_ja": "富士電機",
+   "sector": "electronics",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "6753": {
+   "code": "6753",
+   "name_en": "Sharp",
+   "name_ja": "シャープ",
+   "sector": "electronics",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
   "9432": {
    "code": "9432",
    "name_en": "NTT",
@@ -1960,6 +2344,102 @@
     "eps_diluted": null,
     "dilution": null
    },
+   "prior_year": null
+  },
+  "3774": {
+   "code": "3774",
+   "name_en": "Internet Initiative Japan",
+   "name_ja": "インターネットイニシアティブ",
+   "sector": "telecom",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "9436": {
+   "code": "9436",
+   "name_en": "Okinawa Cellular Telephone",
+   "name_ja": "沖縄セルラー電話",
+   "sector": "telecom",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
    "prior_year": null
   },
   "9983": {
@@ -2469,6 +2949,1158 @@
     "eps_diluted": 213.79,
     "dilution": 0.000795
    },
+   "prior_year": null
+  },
+  "9843": {
+   "code": "9843",
+   "name_en": "Nitori Holdings",
+   "name_ja": "ニトリホールディングス",
+   "sector": "retail",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "7453": {
+   "code": "7453",
+   "name_en": "Ryohin Keikaku",
+   "name_ja": "良品計画",
+   "sector": "retail",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "8233": {
+   "code": "8233",
+   "name_en": "Takashimaya",
+   "name_ja": "高島屋",
+   "sector": "retail",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "3086": {
+   "code": "3086",
+   "name_en": "J. Front Retailing",
+   "name_ja": "Ｊ．フロント リテイリング",
+   "sector": "retail",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "8035": {
+   "code": "8035",
+   "name_en": "Tokyo Electron",
+   "name_ja": "東京エレクトロン",
+   "sector": "chip_equipment",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "6857": {
+   "code": "6857",
+   "name_en": "Advantest",
+   "name_ja": "アドバンテスト",
+   "sector": "chip_equipment",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "6146": {
+   "code": "6146",
+   "name_en": "Disco",
+   "name_ja": "ディスコ",
+   "sector": "chip_equipment",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "6920": {
+   "code": "6920",
+   "name_en": "Lasertec",
+   "name_ja": "レーザーテック",
+   "sector": "chip_equipment",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "7735": {
+   "code": "7735",
+   "name_en": "SCREEN Holdings",
+   "name_ja": "SCREENホールディングス",
+   "sector": "chip_equipment",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "6525": {
+   "code": "6525",
+   "name_en": "Kokusai Electric",
+   "name_ja": "KOKUSAI ELECTRIC",
+   "sector": "chip_equipment",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "7729": {
+   "code": "7729",
+   "name_en": "Tokyo Seimitsu",
+   "name_ja": "東京精密",
+   "sector": "chip_equipment",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "4502": {
+   "code": "4502",
+   "name_en": "Takeda Pharmaceutical",
+   "name_ja": "武田薬品工業",
+   "sector": "pharma",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "4519": {
+   "code": "4519",
+   "name_en": "Chugai Pharmaceutical",
+   "name_ja": "中外製薬",
+   "sector": "pharma",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "4568": {
+   "code": "4568",
+   "name_en": "Daiichi Sankyo",
+   "name_ja": "第一三共",
+   "sector": "pharma",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "4503": {
+   "code": "4503",
+   "name_en": "Astellas Pharma",
+   "name_ja": "アステラス製薬",
+   "sector": "pharma",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "4578": {
+   "code": "4578",
+   "name_en": "Otsuka Holdings",
+   "name_ja": "大塚ホールディングス",
+   "sector": "pharma",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "4523": {
+   "code": "4523",
+   "name_en": "Eisai",
+   "name_ja": "エーザイ",
+   "sector": "pharma",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "4507": {
+   "code": "4507",
+   "name_en": "Shionogi",
+   "name_ja": "塩野義製薬",
+   "sector": "pharma",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "9020": {
+   "code": "9020",
+   "name_en": "East Japan Railway",
+   "name_ja": "東日本旅客鉄道",
+   "sector": "railways",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "9022": {
+   "code": "9022",
+   "name_en": "Central Japan Railway",
+   "name_ja": "東海旅客鉄道",
+   "sector": "railways",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "9021": {
+   "code": "9021",
+   "name_en": "West Japan Railway",
+   "name_ja": "西日本旅客鉄道",
+   "sector": "railways",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "9142": {
+   "code": "9142",
+   "name_en": "Kyushu Railway",
+   "name_ja": "九州旅客鉄道",
+   "sector": "railways",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "9005": {
+   "code": "9005",
+   "name_en": "Tokyu",
+   "name_ja": "東急",
+   "sector": "railways",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
+   "prior_year": null
+  },
+  "9042": {
+   "code": "9042",
+   "name_en": "Hankyu Hanshin Holdings",
+   "name_ja": "阪急阪神ホールディングス",
+   "sector": "railways",
+   "edinet_code": null,
+   "doc_id": null,
+   "filing_date": null,
+   "fiscal_year_end": null,
+   "accounting": null,
+   "units": "JPY",
+   "financials": {
+    "revenue": null,
+    "operating_income": null,
+    "d_and_a": null,
+    "ebitda": null,
+    "net_income": null,
+    "total_equity": null,
+    "cash": null,
+    "total_debt": null,
+    "non_controlling_interests": null,
+    "shares_outstanding": null
+   },
+   "market": {
+    "price": null,
+    "price_date": null,
+    "high_52w": null,
+    "low_52w": null,
+    "market_cap": null,
+    "enterprise_value": null
+   },
+   "multiples": {
+    "ev_sales": null,
+    "ev_ebitda": null,
+    "pe": null,
+    "pb": null
+   },
+   "flags": [
+    "not_fetched"
+   ],
+   "provenance": {},
+   "status": "not_fetched",
+   "bridge": null,
+   "captive_finance": null,
+   "one_offs": null,
+   "per_share": null,
    "prior_year": null
   }
  }
