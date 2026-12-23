@@ -776,6 +776,40 @@ test('vault: a manifest that names record 0 as a file\'s content is damaged, not
   eq(await codeOf(createVault(store, FAST).unlock(PASS)), 'resolved', 'the same manifest with a record of its own;');
   await store.commit({ expect: tag, manifest: await seal(manifest({ digest: 'd', bytes: 1, records: [MANIFEST_ID] })) });
   ok(/the manifest is not complete/.test(await messageOf(createVault(store, FAST).unlock(PASS))));
+  // every other way a decrypted manifest can be the wrong shape: damaged, and said so, never a TypeError later
+  const good = manifest({ digest: 'd', bytes: 1, records: [id] });
+  const shapes = [
+    [null, /cannot be read/], [[], /cannot be read/], ['text', /cannot be read/], [{ ...good, format: -1 }, /cannot be read/], [{ ...good, format: '1' }, /cannot be read/],
+    [{ ...good, contents: null }, /not complete/], [{ ...good, imports: {} }, /not complete/], [{ ...good, ledger: [] }, /not complete/], [{ ...good, settings: null }, /not complete/],
+    [{ ...good, contents: [null] }, /not complete/], [{ ...good, contents: [[]] }, /not complete/],
+    [{ ...good, contents: [{ digest: 5, bytes: 1, records: [id] }] }, /not complete/], [{ ...good, contents: [{ digest: 'd', bytes: -1, records: [id] }] }, /not complete/],
+    [{ ...good, contents: [{ digest: 'd', bytes: 1.5, records: [id] }] }, /not complete/], [{ ...good, contents: [{ digest: 'd', bytes: 1, records: 'x' }] }, /not complete/],
+    [{ ...good, contents: [{ digest: 'd', bytes: 1, records: [1.5] }] }, /not complete/],
+    [{ ...good, imports: [null] }, /not complete/], [{ ...good, imports: [{ name: 7, content: 0 }] }, /not complete/],
+    [{ ...good, imports: [{ name: 'a.csv', content: 1 }] }, /not complete/], [{ ...good, imports: [{ name: 'a.csv', content: -1 }] }, /not complete/],
+  ];
+  let at = (await store.meta()).tag;
+  for (const [shape, words] of shapes) {
+    at = await store.commit({ expect: at, manifest: await seal(shape) });
+    const message = await messageOf(createVault(store, FAST).unlock(PASS));
+    ok(words.test(message), `${JSON.stringify(shape).slice(0, 90)}: ${message}`);
+  }
+  at = await store.commit({ expect: at, manifest: await seal({ ...good, format: 2 }) });
+  eq(await codeOf(createVault(store, FAST).unlock(PASS)), 'newer');
+});
+
+test('header: a key derivation or a cipher this code does not know is damage, with the checksum right', async () => {
+  const { header } = await createHeader(PASS, FAST);
+  const withByte = async (place, value) => {
+    const changed = header.slice();
+    changed[place[0]] = value;
+    changed.set(new Uint8Array(await crypto.subtle.digest('SHA-256', changed.subarray(0, HEADER_LAYOUT.digest[0]))), HEADER_LAYOUT.digest[0]);
+    return changed;
+  };
+  eq((await readHeader(await withByte(HEADER_LAYOUT.kdf, 1))).version, FORMAT_VERSION, 'the same header, digest written again;');
+  for (const [place, value] of [[HEADER_LAYOUT.kdf, 2], [HEADER_LAYOUT.kdf, 0], [HEADER_LAYOUT.cipher, 2], [HEADER_LAYOUT.cipher, 0]]) {
+    ok(/names settings that do not exist/.test(await messageOf(readHeader(await withByte(place, value)))), `byte ${place[0]} = ${value}`);
+  }
 });
 
 test('memory store: removing a record that is not there is not an error, and a manifest counts against the limit', async () => {

@@ -432,6 +432,23 @@ test('an amount whose separators make no number is refused where it is read, wit
   eq([r.format.decimal, r.format.decimalDecided], ['.', true]);
 });
 
+test('rows marked pending are loaded and counted on the receipt, in four languages', () => {
+  const one = read('Date,Description,Amount,Status\n2026-01-05,A,-5,pending\n2026-01-06,B,-6,ok');
+  eq([one.n, one.format.notes], [2, ['1 row is marked pending under "Status" and loaded like the others; a later export may show them again with another date or amount']]);
+  const four = read('Date,Description,Amount,Status\n2026-01-05,A,-5,pendiente\n2026-01-06,B,-6,vorgemerkt\n2026-01-07,C,-6,on hold\n2026-01-08,D,-7,authorised\n2026-01-09,E,-8,booked');
+  eq(four.n, 5);
+  ok(four.format.notes[0].startsWith('4 rows are marked pending under "Status"'), four.format.notes[0]);
+});
+
+test('empty cells after the last header name are not columns, and an amount that rounds to nothing is a zero amount', () => {
+  const r = read('Date,Description,Amount,,\n2026-01-05,A,-5,,');
+  eq([r.format.headers, r.n], [['Date', 'Description', 'Amount'], 1]);
+  throws(() => read('Date,Foo,,\n1,2,,'), /The headers in t\.csv are: "Date", "Foo"\.$/);
+  // "0.004" has a digit that is not zero and is still no money: it must not load as a row of 0.00
+  const tiny = read(`${HEAD}2026-01-05,A,0.004\n2026-01-06,B,-0.0049\n2026-01-07,C,0.005\n2026-01-08,D,5`);
+  eq([rows(tiny).map(row => row[2]), refused(tiny)], [[1, 500], ['2:zero_amount', '3:zero_amount']]);
+});
+
 test('learning counts only what it changed: a merchant the word list files the same way is not "learned"', () => {
   const engine = createEngine({ currentYear: 2026 });
   engine.ingest([{ name: 'a.csv', text: `${HEAD}2026-01-05,MERCADONA MADRID,-5\n2026-01-06,MERCADONA VALENCIA,-6\n2026-01-07,ZAPFEL MADRID,-7\n2026-01-08,ZAPFEL LEEDS,-7` }]);
