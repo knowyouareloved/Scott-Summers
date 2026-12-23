@@ -7,7 +7,7 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --good-ink: color-mix(in srgb, var(--good) 72%, var(--text));   /* --good is too light for small text */
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root { --warn: #e0b252; }
 }
 

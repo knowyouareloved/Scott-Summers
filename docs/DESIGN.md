@@ -1257,6 +1257,10 @@ The page:
 - A description that contains a right-to-left override character is shown as the browser
   renders it, inside its own cell.
 - The transactions search matches descriptions only, not dates or amounts.
+- The calendar draws the last 20 years and says so; the totals and the other charts cover the
+  whole ledger. A newest row dated after tomorrow is named in a notice after the import, because
+  "stopped", "next expected" and the forecast count from the newest row.
+- On paper the page prints in its light colours, with the rows the table is showing.
 - A long import shows "Reading N files…" and no progress bar.
 - Browsers: the page was run in Chromium 158.0.8127.107, Firefox 155.0 and WebKit 26.6 (Playwright
   1.63.0, Linux). WebKit there is Safari's engine, not Safari itself: Safari on macOS and iOS is

@@ -94,6 +94,14 @@ export async function checkPage(cdp, origin, { check, checkClean }) {
     check(`${label}: no search text and no category is left for the browser to write to its session file`, kept === 0, `${kept} controls`);
   });
 
+  await step('paper', [['a.csv', csv(manyRows(60))]], async page => {
+    await page.send('Emulation.setEmulatedMedia', { media: 'print', features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+    const paper = await page.evaluate(`({ text: getComputedStyle(document.body).color, exact: getComputedStyle(document.querySelector('.fc-band')).printColorAdjust,
+      buttons: [...document.querySelectorAll('#dashActions, #keep, .filters')].filter(n => n.getClientRects().length > 0).length })`);
+    check(`${label}: printed from a dark screen, the page has dark text, the forecast's ranges and no buttons`,
+      paper.text === 'rgb(23, 26, 33)' && paper.exact === 'exact' && paper.buttons === 0, JSON.stringify(paper));
+  });
+
   // A mistyped year: said in a line above the totals, and not a mark for each of 63,000 days.
   const typo = [...manyRows(60), '2199-03-04,LIDL,-10.00'];
   await step('a mistyped year', [['typo.csv', csv(typo)]], async page => {
