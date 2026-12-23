@@ -27,7 +27,9 @@ export async function checkUpstream(cdp, origin, mode, { check, checkClean }) {
   const sheet = async button => {
     await page.evaluate(`${button}.click()`);
     const seen = await page.waitFor(SHEET, `${label}: a trace sheet`);
-    await page.evaluate(`document.querySelector('dialog.trace-sheet').close()`);
+    // The page gives the focus back in the dialog's close event, which comes a moment after close(). A test
+    // that moves on before that has its own focus taken away.
+    await page.evaluate(`new Promise(done => { const d = document.querySelector('dialog.trace-sheet'); d.addEventListener('close', () => done(true), { once: true }); d.close(); })`);
     return seen;
   };
   try {
