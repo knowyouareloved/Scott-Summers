@@ -22,7 +22,7 @@ import { formatMoney as fmtMoney, setCurrency, validCurrency } from './ui/money.
 import {
   ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
   withQuarantine, storedOverrides, storedLearning, withOverride, descriptionText, merchantName, merchantTitle,
-  shortMonth, longMonth, insightText, insightMerchants, figureSizeClass,
+  shortMonth, longMonth, monthLabels, insightText, insightMerchants, figureSizeClass, futureNotice, countText,
 } from './ui/helpers.js';
 import {
   kpiCards, monthTrace, segmentTrace, categoryTrace, merchantTrace, dayTrace, recurringTrace, anomalyTrace,
@@ -37,6 +37,8 @@ const params = new URLSearchParams(location.search);
 const COLORS = Object.fromEntries(Object.entries(CATEGORIES).map(([name, c]) => [name, c.color]));
 
 const PAGE = 50;                 // rows per page of the transactions table
+const ANOMALIES = 10;            // unusual charges listed
+const CALENDAR_YEARS = 20;       // years of days the calendar draws, newest last
 const EXPORT_PAGE = 5000;        // rows per request while exporting
 const EXPORT_COLUMNS = ['date', 'description', 'merchant', 'category', 'amount'];
 // An import that takes longer than this says "Reading 3 files…". Shorter ones would only flash it.
@@ -266,15 +268,15 @@ async function load(files) {
 
 /**
  * What the user has to be told after an import that loaded rows: files of this import that
- * failed (an error), files that were read and added nothing, and earlier files whose reading
- * this import changed (neither is an error, but the first would otherwise pass unnoticed and
- * the second has moved numbers that were already on screen).
+ * failed (an error), files that were read and added nothing, earlier files whose reading this
+ * import changed, and a row dated in the future (none of these is an error, but the first would
+ * otherwise pass unnoticed, and the others move numbers on screen).
  */
 function showImportNotice(before, run, fileCount) {
   // Only the receipts this call added are looked at, not earlier files of the same name.
   const failed = failedNotice(run, fileCount);
   const addedNothing = addedNothingNotice(run, fileCount);
-  const info = [addedNothing, rereadNotice(before, run, fileCount)].filter(Boolean).join(' ');
+  const info = [addedNothing, rereadNotice(before, run, fileCount), futureNotice(run)].filter(Boolean).join(' ');
   if (failed) showNotice([failed, info].filter(Boolean).join(' '));
   else showNotice(info, 'info');
 }
@@ -482,7 +484,9 @@ function renderBars() {
   barsDrawnFor = barsWidth($('#monthlyChart').clientWidth);
   const bars = stackedBars({
     ...monthly, colors: COLORS, width: barsDrawnFor,
-    fmt: fmtMoney, fmtTick: amount => fmtMoney(amount, 'tick'), labelFor: longMonth, shortLabelFor: shortMonth,
+    fmt: fmtMoney, fmtTick: amount => fmtMoney(amount, 'tick'), labelFor: longMonth,
+    // Past twelve months barLabels() prints the years itself.
+    shortLabelFor: monthly.months.length > 12 ? shortMonth : monthLabels(monthly.months),
   });
   $('#monthlyChart').replaceChildren(bars);
   renderLegend(Object.keys(monthly.series));
@@ -497,11 +501,23 @@ function renderBars() {
 function renderCalendar(daily, summary) {
   const box = $('#heatmap');
   const before = { width: box.scrollWidth, left: box.scrollLeft, drawn: box.childElementCount > 0 };
-  const heat = calendarHeatmap({ daily, from: summary.from, to: summary.to, fmt: fmtMoney });
+  const from = calendarFrom(summary);
+  $('#rhythmNote').textContent = from === summary.from ? '' : `Only the last ${CALENDAR_YEARS} years · `;
+  const heat = calendarHeatmap({ daily, from, to: summary.to, fmt: fmtMoney });
   box.replaceChildren(heat);
   wireCalendarTraces(heat, daily);
   if (before.drawn && box.scrollWidth === before.width) box.scrollLeft = before.left;
   else showNewestDays();
+}
+
+/**
+ * The first day the calendar draws. Every day is a mark of its own, and the engine accepts dates
+ * from 1900 to 2199: one mistyped year would be 60,000 marks and freeze the page at every redraw.
+ */
+function calendarFrom({ from, to }) {
+  const oldest = `${Number(to.slice(0, 4)) - CALENDAR_YEARS}${to.slice(4)}`;
+  if (from >= oldest) return from;
+  return oldest.replace(/-02-29$/, '-03-01');   // that year may have no 29 February
 }
 
 function showNewestDays() {
@@ -518,7 +534,8 @@ function renderRun() {
 function renderRange(footers) {
   const byMonth = new Map(footers.map(f => [f.month, f]));
   $('#range').replaceChildren(rangeChart({
-    footers, fmt: fmtMoney, labelFor: longMonth, shortLabelFor: shortMonth,
+    footers, fmt: fmtMoney, labelFor: longMonth,
+    shortLabelFor: footers.length > 12 ? shortMonth : monthLabels(footers.map(f => f.month)),   // the years: rangeLabel()
     onSelect: (month, label) => trace(monthTrace(month, byMonth.get(month)), label),
   }));
 }
@@ -678,8 +695,9 @@ function renderRecurring(list) {
 function renderAnomalies(list) {
   const table = $('#anomalies');
   table.replaceChildren(header('Date', 'Description', 'Category', '#Amount', '#Typical', '#Multiple'));
-  if (!list.length) emptyRow(table, 'Nothing unusual. Every charge looks typical for its category.', 6);
-  for (const a of list.slice(0, 10)) {
+  $('#anomaliesNote').textContent = list.length > ANOMALIES ? `The ${ANOMALIES} most unusual of ${countText(list.length)} · ` : '';
+  if (!list.length) emptyRow(table, 'Nothing unusual. A charge is judged once its merchant, or its category, has five charges to compare it with.', 6);
+  for (const a of list.slice(0, ANOMALIES)) {
     const label = `${descriptionText(a.description)}, ${a.date}`;
     const amount = traceButton(fmtMoney(-a.amount), label, () => anomalyTrace(a, fmtMoney));
     const description = descriptionCell(a.description);

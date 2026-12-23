@@ -18,6 +18,9 @@ export function ordinal(n) {
 export const DATE_ORDER_TEXT = { ymd: 'year-month-day', dmy: 'day/month/year', mdy: 'month/day/year' };
 export const DECIMAL_TEXT = { ',': 'decimal comma', '.': 'decimal point' };
 
+/** "2026-03-01" of a Date, on the reader's own calendar day. */
+const localDay = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+
 // ---------- names for things that have none ----------
 
 const DIRECTION_CONTROLS = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
@@ -60,6 +63,16 @@ function monthText(month, style, locale) {
 
 /** The month as the axis prints it. Intl's own abbreviation: three letters of "juin" and "juillet" are both "jui". */
 export const shortMonth = (month, locale) => monthText(month, 'short', locale);
+
+/**
+ * How a chart of these months prints them: the short name, and with its year where two of them
+ * share a name ("Mar ’26" and "Mar ’27" of a ledger with a hole in it).
+ */
+export function monthLabels(months, locale) {
+  const seen = new Set(), twice = new Set();
+  for (const month of months) (seen.has(month.slice(5)) ? twice : seen).add(month.slice(5));
+  return month => (twice.has(month.slice(5)) ? `${shortMonth(month, locale)} ’${month.slice(2, 4)}` : shortMonth(month, locale));
+}
 
 /** The month's full name: what the first version's monthName() gives, without a new formatter per call. */
 export const longMonth = (month, locale) => monthText(month, 'long', locale);
@@ -261,6 +274,18 @@ export function addedNothingNotice(run, n, fmtCount = countText) {
     .filter(file => !file.error && file.loaded === 0)
     .map(file => `${file.name} added nothing: ${why(file)}.`)
     .join(' ');
+}
+
+/**
+ * The ledger's "today" is its newest row: what has stopped, what is expected next and the forecast
+ * count from there, and one mistyped year moves them all. The engine reads no clock, so it is the
+ * page that says it. A day's grace, because the bank may be in a time zone where it is tomorrow.
+ */
+export function futureNotice(run, now = new Date()) {
+  const { to } = run.ledger;
+  const tomorrow = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  if (!to || to <= tomorrow) return '';
+  return `The newest row is dated ${to}, which is still to come. Recurring charges and the forecast count from that day; if the date is a mistake, correct the file and import it again.`;
 }
 
 /** True when the ledger holds at least one row, i.e. there is something a dashboard could show. */
