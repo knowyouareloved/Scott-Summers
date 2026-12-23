@@ -116,6 +116,16 @@ export function storedOverrides(value, categories) {
  */
 export const storedLearning = value => value !== false && value !== 'off';
 
+/**
+ * The company corrections of the Upstream card as they were stored: { merchant: { code, name } },
+ * where the code null is "none of these companies". Anything of another shape is dropped.
+ */
+export function storedCompanies(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter(([, entry]) => (
+    entry !== null && typeof entry === 'object' && typeof entry.name === 'string' && (entry.code === null || /^[0-9][0-9A-Z]{3}$/.test(entry.code)))));
+}
+
 /** The corrections with one merchant set to `category`, or back to automatic when it is null. */
 export function withOverride(overrides, merchant, category) {
   const next = { ...overrides };

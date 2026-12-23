@@ -42,7 +42,8 @@ export {};
  * @property {{ rowsRead: number, loaded: number, duplicates: number, quarantined: number }} totals
  */
 
-/** @typedef {{ currency?: string, overrides?: Record<string, string>, learning?: boolean }} SavedSettings */
+/** @typedef {{ currency?: string, overrides?: Record<string, string>, learning?: boolean,
+ *   companies?: Record<string, { code: string | null, name: string }> }} SavedSettings */
 
 /**
  * Record 0, decrypted: what the other records are and what they must add up to.

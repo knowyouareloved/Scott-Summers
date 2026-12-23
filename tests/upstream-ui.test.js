@@ -6,6 +6,7 @@ import { TOKYO_EXPECTED, generateTokyoFiles, tokyoOverrides, tokyoRows } from '.
 import { formatMoney, setCurrency, setWholeYen } from '../src/ui/money.js';
 import { createEngine } from '../src/engine/engine.js';
 import { CATEGORY_NAMES, merchantKey } from '../src/categorize.js';
+import { storedCompanies } from '../src/ui/helpers.js';
 
 const q = (lo, hi) => ({ q05: lo * 0.9, q10: lo, q25: lo * 1.05, q50: (lo + hi) / 2, q75: hi * 0.95, q90: hi, q95: hi * 1.1 });
 const ranged = (lo, hi) => ({ status: 'ok', method: 'm', horizons: [{ h: 2, fy_end: '2028-02-29', q: q(lo, hi) }, { h: 1, fy_end: '2027-02-28', q: q(lo, hi) }] });
@@ -66,6 +67,12 @@ test('upstream: a match says why, and a correction says that it is yours and can
   eq(v.corrected.map(c => `${c.name} ${c.says}`), ['X is none of these companies', 'Y is Made-up Rail']);
 });
 
+test('upstream: stored company corrections of another shape are dropped', () => {
+  const good = { a: { code: '7203', name: 'A' }, b: { code: null, name: 'B' }, c: { code: '509A', name: 'C' } };
+  eq(storedCompanies({ ...good, d: '7203', e: { code: '72031', name: 'E' }, f: { code: '7203' }, g: null }), good);
+  eq([null, [], 'x', 3].map(storedCompanies), [{}, {}, {}, {}]);
+});
+
 test('upstream: a company figure has its year, its document and its filing date', () => {
   const f = companyFacts(STORES, SNAPSHOT, TODAY);
   eq(f.figures.map(x => x.last), ['¥10.7tn', '¥270bn', '2.5%']);
@@ -95,19 +102,21 @@ test('upstream: a company forecast expires when the report on its year is due', 
   ok(next('2028-06-01').none.some(t => t.includes('newer annual report')));
 });
 
-test('upstream: your own range needs four replayed months and a record that held', () => {
-  const forecast = (n, inside) => ({
+test('upstream: your own range is for companies you pay every month, and stands beside its record', () => {
+  const forecast = (n, inside, holds = null) => ({
     status: 'ok', reason: undefined, asOf: '2026-11-30', level: 0.8, horizon: 3, currentMonth: null,
     months: [{ month: '2026-12', point: 50, lo: 40, hi: 60, bills: 0, everyday: 50 }],
     basis: { months: ['2026-10', '2026-11'], everyday: 50, bills: [], stopped: [], currentMonth: null },
-    backtest: { firstLead: 1, monthsAhead: [{ lead: 1, n, inside }], verdict: { about: 'months', n, inside, holds: null } },
+    backtest: { firstLead: 1, monthsAhead: [{ lead: 1, n, inside }], verdict: { about: 'months', n, inside, holds } },
   });
-  const own = (n, inside) => ownForecast(forecast(n, inside), 'Made-up Stores', [merchant('made up shop', 1, 1, 'SHOP')], String);
-  eq([own(3, 3).range, own(4, 4).range, own(10, 6).range, own(10, 7).range], [null, ['40', '60'], null, ['40', '60']]);
-  ok(own(10, 7).note.includes('Replayed on 10 earlier months of these payments, the range held 7 times.'));
-  eq(own(10, 7).trace.query.merchants, ['made up shop']);
-  eq(own(10, 7).trace.label, 'Made-up Stores: forecast for December 2026');
-  eq(ownForecast(none, 'S', [], String), { text: 'Too irregular to forecast', range: null, note: 'Fewer than four months.', trace: null });
+  const own = (activeOfLast6, ...record) => ownForecast({ forecast: forecast(...record), activeOfLast6, merchants: [merchant('made up shop', 1, 1, 'SHOP')] }, 'Made-up Stores', String);
+  eq([own(6, 7, 6).range, own(5, 7, 6).range, own(6, 10, 3, false).range], [['40', '60'], null, null]);
+  ok(own(5, 7, 6).note.startsWith('You paid there in 5 of the last six complete months.'), own(5, 7, 6).note);
+  ok(own(6, 7, 1).note.includes('Replayed on 7 earlier months of these payments, the range held 1 time.'), own(6, 7, 1).note);
+  ok(own(6, 0, 0).note.includes('No earlier month could be replayed'));
+  eq(own(6, 7, 6).trace.query.merchants, ['made up shop']);
+  eq(own(6, 7, 6).trace.label, 'Made-up Stores: forecast for December 2026');
+  eq(ownForecast({ forecast: none, activeOfLast6: 0, merchants: [] }, 'S', String), { text: 'Too irregular to forecast', range: null, note: 'Fewer than four months.', trace: null });
 });
 
 test('upstream: made-up figures, an unreadable file and a ledger without a listed company all say so', () => {

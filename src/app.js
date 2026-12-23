@@ -24,7 +24,7 @@ import { h, button, closeButton, downloadCSV, unseen } from './ui/dom.js';
 import { formatMoney as fmtMoney, setCurrency, setWholeYen, validCurrency } from './ui/money.js';
 import {
   ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
-  withQuarantine, storedOverrides, storedLearning, withOverride, descriptionText, merchantName, merchantTitle,
+  withQuarantine, storedOverrides, storedLearning, storedCompanies, withOverride, descriptionText, merchantName, merchantTitle,
   shortMonth, longMonth, monthLabels, insightText, insightMerchants, futureNotice, countText,
 } from './ui/helpers.js';
 import {
@@ -77,6 +77,8 @@ const store = {
 // Learning is on unless this item says otherwise: while it is on there is no item at all. Like
 // the corrections and the currency it goes into the vault instead while one is kept.
 const LEARNING = 'spendscape.learning';
+// The corrections of the Upstream card; without one there is no item.
+const COMPANIES = 'spendscape.companies';
 
 // ---------- State ----------
 
@@ -93,8 +95,9 @@ const state = {
   busy: false,      // an import is running: a second one may not start
   exporting: false, // "Export CSV" is collecting rows: a second click does not start another download
   emptyRun: null,   // the run of an import that loaded no rows; its receipt is on the landing page
-  companies: {},    // corrections of the Upstream card, { merchant: { code | null, name } }: this tab's, never stored
-  tokyo: false,     // the Tokyo demo is open: it brings its own currency and corrections, for itself only
+  companies: storedCompanies(store.get(COMPANIES, {})),   // corrections of the Upstream card, { merchant: { code | null, name } }
+  /** @type {{ currency: string, overrides: any, companies: any } | null} your own settings, while the Tokyo demo is open with its own */
+  tokyo: null,
   quarantineAll: null,   // { total, rows } once "Show all" was asked for; see withQuarantine
 };
 
@@ -320,8 +323,6 @@ function startOver() {
   state.run = state.results = null;
   state.table = { rows: [], total: 0 };
   state.emptyRun = state.quarantineAll = null;
-  state.companies = {};
-  client.setCompanies({}).catch(() => {});
   if (state.tokyo) leaveTokyo();
   vault.cleared();
   resetStrip();   // the next ledger's receipt starts closed
@@ -341,7 +342,7 @@ function startOver() {
  * its corrections, its currency and its learning switch first, then its files in one import,
  * in their saved order. Resolves with the run of that import, or null when nothing was loaded.
  */
-async function restore({ files, overrides, currency, learning }) {
+async function restore({ files, overrides, currency, learning, companies }) {
   startOver();
   state.overrides = storedOverrides(overrides, CATEGORY_NAMES);
   $('#currency').value = validCurrency(currency, offeredCurrencies);
@@ -349,6 +350,9 @@ async function restore({ files, overrides, currency, learning }) {
   // Remembered like any other change: in the vault while one is kept, otherwise in localStorage.
   store.set('spendscape.currency', $('#currency').value);
   store.set('spendscape.overrides', state.overrides);
+  state.companies = storedCompanies(companies);
+  if (Object.keys(state.companies).length) store.set(COMPANIES, state.companies); else store.remove(COMPANIES);
+  client.setCompanies(companyCodes(state.companies)).catch(() => {});
   $('#learning').checked = storedLearning(learning);
   rememberLearning($('#learning').checked);
   client.setCurrency($('#currency').value).catch(() => {});
@@ -361,23 +365,25 @@ async function restore({ files, overrides, currency, learning }) {
 /** The Tokyo demo: a ledger in yen with its own corrections. Your own settings wait until it is left. */
 async function openTokyo() {
   if (state.busy) return;
-  state.tokyo = true;
-  applySettings('JPY', tokyoOverrides(merchantKey));
+  state.tokyo = { currency: $('#currency').value, overrides: state.overrides, companies: state.companies };
+  applySettings({ currency: 'JPY', overrides: tokyoOverrides(merchantKey), companies: {} });
   await load(generateTokyoFiles());
 }
 
 function leaveTokyo() {
-  state.tokyo = false;
-  applySettings(validCurrency(store.get('spendscape.currency'), offeredCurrencies), storedOverrides(store.get('spendscape.overrides', {}), CATEGORY_NAMES));
+  applySettings(state.tokyo);
+  state.tokyo = null;
 }
 
 /** Show amounts in this currency and use these corrections from now on, without remembering either. */
-function applySettings(currency, overrides) {
+function applySettings({ currency, overrides, companies }) {
   $('#currency').value = currency;
   setCurrency(currency);
   state.overrides = overrides;
+  state.companies = companies;
   client.setCurrency(currency).catch(() => {});
   client.setOverrides(overrides).catch(() => {});
+  client.setCompanies(companyCodes(companies)).catch(() => {});
 }
 
 function changeCurrency(code) {
@@ -399,10 +405,14 @@ function changeCategory(merchant, category) {
     .catch(err => showNotice(`Could not change the category: ${err.message}`));
 }
 
+/** What the engine is told of the company corrections: { merchant: code | null }. */
+const companyCodes = companies => Object.fromEntries(Object.entries(companies).map(([merchant, { code }]) => [merchant, code]));
+
 /** The Upstream card: `merchant` is the company with this code (null: none of them; undefined: as it was found). */
 function correctCompany(merchant, code, name) {
   const { [merchant]: _, ...others } = state.companies;
   state.companies = code === undefined ? others : { ...others, [merchant]: { code, name } };
+  if (Object.keys(state.companies).length) store.set(COMPANIES, state.companies); else store.remove(COMPANIES);
   apply(client.setCompany(merchant, code))
     .catch(err => showNotice(`Could not change the company: ${err.message}`));
 }
@@ -1086,6 +1096,7 @@ setCurrency($('#currency').value);
 // so it is told both before the first file arrives.
 client.setCurrency($('#currency').value).catch(() => {});
 client.setOverrides(state.overrides).catch(() => {});
+if (Object.keys(state.companies).length) client.setCompanies(companyCodes(state.companies)).catch(() => {});
 $('#learning').checked = storedLearning(store.get(LEARNING));
 if (!$('#learning').checked) client.setLearning(false).catch(() => {});
 
@@ -1093,7 +1104,11 @@ if (!$('#learning').checked) client.setLearning(false).catch(() => {});
 const vault = installVault({
   line: $('#keep'), landing: $('#vaultLanding'), links: $('#vaultLinks'),
   host: {
-    settings: () => ({ currency: $('#currency').value, overrides: state.overrides, learning: $('#learning').checked }),
+    // While the Tokyo demo is open these are your own, not the demo's; `companies` is left out while it is empty.
+    settings() {
+      const { currency, overrides, companies } = state.tokyo ?? { currency: $('#currency').value, overrides: state.overrides, companies: state.companies };
+      return { currency, overrides, learning: $('#learning').checked, ...(Object.keys(companies).length && { companies }) };
+    },
     restore,
     hasLedger: () => state.run !== null,
     importing: () => (state.busy ? importing : null),

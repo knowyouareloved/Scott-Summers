@@ -22,7 +22,7 @@ const BAND = 0.1;                 // a range whose record is further from that i
 const OWN_RECORD = 20;            // past forecasts a sector needs before its own record is used
 const OWN_YEARS = 4;              // and the years they have to come from
 const DUE_MONTHS = 3;             // after its year has ended a company has this long to file
-const FEWEST_CHECKS = 4;          // replayed months before your own range at one company is shown
+const ACTIVE_MONTHS = 6;          // of the last six, how many need a payment there before your own range is shown
 
 // ---------- words and figures ----------
 
@@ -133,18 +133,18 @@ function spentTrace(label, value, merchants, fmt) {
  * Your next month at one company: the Forecast card's method on these payments alone.
  * → { text, range, note, trace } or, when they come too irregularly, { text, range: null, note }
  */
-export function ownForecast(forecast, name, merchants, fmt) {
+export function ownForecast({ forecast, activeOfLast6, merchants }, name, fmt) {
   const irregular = note => ({ text: 'Too irregular to forecast', range: null, note, trace: null });
   if (forecast?.status !== 'ok') return irregular(forecast?.reason ?? 'There are too few months with payments here.');
   // The record of this very forecast: with a month in progress, "next month" is two months past the last complete one.
   const next = forecast.months[0], { monthsAhead, firstLead } = forecast.backtest;
   const { n, inside } = monthsAhead.find(s => s.lead === firstLead) ?? { n: 0, inside: 0 };
-  if (n < FEWEST_CHECKS) return irregular(`Only ${n} earlier ${plural(n, 'month')} could be replayed to test a range, and that is too few.`);
-  if (inside / n < LEVEL - BAND - 1e-9) return irregular(`Replayed on ${n} earlier months, its likely range held only ${inside} ${plural(inside, 'time')}, so none is shown.`);
+  if (activeOfLast6 < ACTIVE_MONTHS) return irregular(`You paid there in ${activeOfLast6} of the last six complete months. A range is shown only where there was a payment in ${ACTIVE_MONTHS === 6 ? 'all six' : `at least ${ACTIVE_MONTHS}`}.`);
+  if (forecast.backtest.verdict.holds === false) return irregular('Replayed on earlier months, the likely ranges did not hold, so none is shown.');
   const trace = aheadTrace(forecast, 0, fmt);
   return {
     text: `${monthYear(next.month)}, likely`, range: [fmt(next.lo, 'whole'), fmt(next.hi, 'whole')],
-    note: `“Likely” means ${likelyOdds(forecast.level)}. Replayed on ${n} earlier months of these payments, the range held ${inside} times.`,
+    note: `“Likely” means ${likelyOdds(forecast.level)}. ${n ? `Replayed on ${n} earlier ${plural(n, 'month')} of these payments, the range held ${inside} ${plural(inside, 'time')}.` : 'No earlier month could be replayed yet to test this range.'}`,
     trace: { ...trace, label: `${name}: ${trace.label.replace(/^F/, 'f')}`, query: { ...trace.query, merchants: merchants.map(m => m.merchant) } },
   };
 }
@@ -158,7 +158,7 @@ export const reasonText = m => (m.by === 'you' ? 'You said so.' : `The name has 
  * Everything the card prints.
  *   upstream      results.upstream of the engine (src/engine/types.js)
  *   fmt           money as the page prints it
- *   corrections   { merchant: { code | null, name } } made in this tab, in the order they were made
+ *   corrections   { merchant: { code | null, name } }, in the order they were made
  *   today         ISO date, for figures that have expired
  * → { ok: false, reason, corrected } or { ok: true, lead, rest, bar, sectors, maybe, corrected, asOf, synthetic, choices }
  * @param {any} upstream
@@ -195,7 +195,7 @@ export function upstreamView(upstream, { fmt = String, corrections = {}, today =
       code: c.code, name: c.info.name_en, local: c.info.name_ja,
       spent: fmt(c.spent, 'tick'), count: `${c.count} ${plural(c.count, 'payment')}`,
       trace: spentTrace(c.info.name_en, c.spent, c.merchants, fmt),
-      own: ownForecast(c.forecast, c.info.name_en, c.merchants, fmt),
+      own: ownForecast(c, c.info.name_en, fmt),
       facts: companyFacts(c.info, snapshot, today),
       merchants: c.merchants.map(m => ({ merchant: m.merchant, name: shown(m), spent: fmt(m.spent, 'tick'), count: m.count, reason: reasonText(m), trace: spentTrace(shown(m), m.spent, [m], fmt) })),
     });
@@ -309,7 +309,7 @@ export function upstreamCard(view, { traceButton, onCorrect }) {
     }
   }
   if (view.corrected.length) {
-    node.append(h('section', 'up-yours', h('h3', '', 'What you told this card'), h('p', 'muted small', 'Kept until this tab is closed, and stored nowhere.'),
+    node.append(h('section', 'up-yours', h('h3', '', 'What you told this card'), h('p', 'muted small', 'Remembered with your category corrections.'),
       h('ul', '', ...view.corrected.map(c => {
         const undo = button('Undo', 'btn ghost small', () => onCorrect(c.merchant, undefined));
         undo.append(unseen(`: ${c.name}`));
