@@ -5,14 +5,13 @@
 // out for the reader; `value` is the figure on screen, which the trace sheet checks against
 // the rows the query returns. Pure (no DOM), so every wording is tested in tests/ui.test.js.
 
-import { monthName } from '../analyze.js';
-import { merchantName, descriptionText } from './helpers.js';
+import { merchantName, descriptionText, longMonth } from './helpers.js';
 
 /** A value as a quoted literal inside "computed as" text: O'Hare → 'O''Hare'. */
 export const sqlText = value => `'${String(value).replaceAll("'", "''")}'`;
 
 /** '2026-03' → "March 2026". */
-export const monthYear = ym => `${monthName(ym)} ${ym.slice(0, 4)}`;
+export const monthYear = (ym, locale) => `${longMonth(ym, locale)} ${ym.slice(0, 4)}`;
 
 /** The accessible name of a number that opens a trace. */
 export const triggerLabel = (label, text) => `${label}: ${text}. Show the rows behind this number.`;

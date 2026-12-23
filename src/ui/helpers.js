@@ -48,11 +48,13 @@ export const merchantTitle = key => key.replace(DIRECTION_CONTROLS, '')
 // One formatter per style and locale. toLocaleString() builds a new one on every call, and the
 // charts ask for a month's name a few hundred times per drawing: in a profile of the demo's
 // first drawing that was half of the time spent in the charts.
+// The calendar is named because a locale can bring its own: in Persian, "2026-03" would be
+// printed as Esfand, a month that ends in the middle of March.
 const monthFormats = new Map();
 function monthText(month, style, locale) {
   const key = `${style} ${locale ?? ''}`;
   let format = monthFormats.get(key);
-  if (!format) monthFormats.set(key, format = new Intl.DateTimeFormat(locale, { month: style, timeZone: 'UTC' }));
+  if (!format) monthFormats.set(key, format = new Intl.DateTimeFormat(locale, { month: style, timeZone: 'UTC', calendar: 'gregory' }));
   return format.format(new Date(`${month}-01T00:00:00Z`));
 }
 

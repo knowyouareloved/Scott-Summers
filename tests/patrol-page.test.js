@@ -5,9 +5,9 @@ import { parseFile } from '../src/engine/ingest.js';
 import { createEngine } from '../src/engine/engine.js';
 import { stripModel } from '../src/ui/strip.js';
 import { forecastView, monthsList } from '../src/ui/forecast.js';
-import { recurringTrace, regularityText } from '../src/ui/traces.js';
+import { recurringTrace, regularityText, monthYear } from '../src/ui/traces.js';
 import { formatMoney } from '../src/ui/money.js';
-import { merchantName, merchantTitle, insightText, insightMerchants } from '../src/ui/helpers.js';
+import { merchantName, merchantTitle, insightText, insightMerchants, shortMonth, longMonth } from '../src/ui/helpers.js';
 
 
 test('receipt: a note about one row says "1 row has", not "1 rows have"', () => {
@@ -141,4 +141,13 @@ test('recurring: how regular a charge is, is a score and never "100% sure"', () 
   const { recurring } = cardOf(eightMonths(m => [`2026-${m}-07,NETFLIX,-10`]));
   eq([recurring[0].confidence, regularityText(recurring[0])], [1, 'regularity 100/100']);
   ok(recurringTrace(recurring[0]).note.includes('regularity 100/100 is a score, not a probability: the share of the gaps that fit "monthly", '));
+});
+
+test('months: a month of the ledger has its Gregorian name, also where the locale has another calendar', () => {
+  const months = Array.from({ length: 12 }, (_, k) => `2026-${String(k + 1).padStart(2, '0')}`);
+  // Esfand is the twelfth month of the Persian year and most of our March; "mars" is what is meant.
+  eq([longMonth('2026-03', 'fa-IR'), shortMonth('2026-03', 'fa-IR'), monthYear('2026-03', 'fa-IR')], ['مارس', 'مارس', 'مارس 2026']);
+  const thai = month => longMonth(month, 'th-TH-u-ca-islamic');
+  eq(months.map(thai), months.map(month => longMonth(month, 'th-TH')));
+  eq(monthYear('2026-03', 'en-GB'), 'March 2026');
 });
