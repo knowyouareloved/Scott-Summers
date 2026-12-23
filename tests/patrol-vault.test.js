@@ -11,6 +11,8 @@ import { createVault } from '../src/vault/vault.js';
 const PASS = 'correct horse battery staple';
 const FAST = { iterations: 1, chunkBytes: 64 };   // a few hundred bytes are several records
 
+const OPS = ['meta', 'ids', 'get', 'put', 'commit', 'discard', 'erase'];   // what a store can be asked
+
 async function codeOf(promise) {
   try { await promise; return 'resolved'; } catch (error) { return error instanceof VaultError ? error.code : `${error?.name}: ${error?.message}`; }
 }
@@ -133,7 +135,7 @@ test('two tabs: 150 random races of save, unlock, passphrase change, erase and c
   for (let round = 0; round < 150; round++) {
     const store = memoryStore();
     // Every store call waits its random turn, so the two tabs' steps interleave.
-    const slow = () => Object.fromEntries(['meta', 'ids', 'get', 'put', 'commit', 'discard', 'erase'].map(op => [op, async (...args) => {
+    const slow = () => Object.fromEntries(OPS.map(op => [op, async (...args) => {
       for (let turns = Math.floor(next() * 4); turns > 0; turns--) await new Promise(resolve => { setTimeout(resolve, 0); });
       return store[op](...args);
     }]));
@@ -169,4 +171,74 @@ test('two tabs: 150 random races of save, unlock, passphrase change, erase and c
     ok(kept, `seed ${seed}, round ${round}: no passphrase opens it`);
   }
   ok(tally.save.resolved > 100 && tally.unlock.resolved > 60, `too little happened: ${JSON.stringify(tally)}`);
+});
+
+// ---------- interrupted at every step ----------
+
+/** `store`, except that its call number `at` (from 0) goes wrong as `how` says. */
+function failingAt(store, at, how) {
+  let calls = 0;
+  const failing = {};
+  for (const op of OPS) {
+    failing[op] = async (...args) => {
+      const mine = calls++;
+      if (how === 'full' && mine === at && (op === 'put' || op === 'commit')) throw new VaultError('full', 'no room');
+      if (how === 'closed before' && mine >= at) return new Promise(() => {});   // the tab is gone: nothing answers
+      const answer = await store[op](...args);
+      if (how === 'closed after' && mine >= at) return new Promise(() => {});
+      return answer;
+    };
+  }
+  return { failing, reached: () => calls > at };
+}
+
+test('a tab closed, or a disk full, at any step of create, save, passphrase change and erase leaves the old ledger or the new one', async () => {
+  const settled = work => Promise.race([codeOf(work), new Promise(resolve => { setTimeout(resolve, 25, 'interrupted'); })]);
+  const old = stateOf('old', ['march.csv', 'may.csv']), fresh = stateOf('new', ['march.csv', 'april.csv', 'june.csv']);
+  let cases = 0;
+  for (const how of ['closed before', 'closed after', 'full']) {
+    for (const what of ['create', 'save', 'change', 'erase']) {
+      for (let at = 0; ; at++) {
+        const store = memoryStore();
+        let live = store;   // undisturbed until the operation itself starts
+        const vault = createVault(Object.fromEntries(OPS.map(op => [op, (...args) => live[op](...args)])), FAST);
+        if (what !== 'create') {
+          await createVault(store, FAST).create(PASS, old);
+          await vault.unlock(PASS);
+        }
+        const { failing, reached } = failingAt(store, at, how);
+        live = failing;
+        const code = await settled({
+          create: () => vault.create(PASS, fresh),
+          save: () => vault.save(fresh),
+          change: () => vault.changePassphrase(PASS, 'another passphrase'),
+          erase: () => vault.erase(),
+        }[what]());
+        const where = `${what}, ${how} at call ${at} (${code})`;
+        if (await store.meta()) {
+          const found = await reopen(store).catch(error => (error.code === 'wrong-passphrase' ? reopen(store, 'another passphrase') : Promise.reject(new Error(`${where}: ${error.message}`))));
+          const allowed = { create: [undefined, 'new'], save: ['old', 'new'], change: ['old'], erase: ['old'] }[what];
+          ok(allowed.includes(found.id), `${where}: found ${found.id}`);
+          eq(found.settings, fresh.settings, `${where}: the settings`);
+          if (code === 'full') eq(found.id, 'old', where);
+        } else {
+          ok(what === 'create' || what === 'erase', `${where}: nothing is left`);
+        }
+        cases++;
+        if (!reached()) break;
+      }
+    }
+  }
+  ok(cases > 60, `${cases} cases`);
+});
+
+test('a kept ledger whose first save never finished opens, empty, with the settings that were there before', async () => {
+  const store = memoryStore();
+  const { put } = store;
+  store.put = () => new Promise(() => {});   // the tab is closed while the first file is written
+  createVault(store, FAST).create(PASS, stateOf('one', ['march.csv'])).catch(() => {});
+  while (!await store.meta()) await new Promise(resolve => { setTimeout(resolve, 1); });
+  store.put = put;
+  const found = await reopen(store);
+  eq(found, { id: undefined, names: [], settings: { currency: 'EUR', overrides: { netflix: 'Travel' }, learning: true } });
 });

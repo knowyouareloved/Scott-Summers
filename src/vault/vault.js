@@ -60,6 +60,10 @@ const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padSt
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isCount = value => Number.isInteger(value) && value >= 0;
 
+/** Is this what ledgerFacts writes? The page compares and prints every one of these. */
+const areFacts = value => isObject(value) && isCount(value.rows) && typeof value.checksum === 'string' && isObject(value.totals)
+  && ['rowsRead', 'loaded', 'duplicates', 'quarantined'].every(k => isCount(value.totals[k]));
+
 /**
  * The manifest a decrypted record 0 holds, or a 'damaged' error if it is not one.
  * @param {Uint8Array} bytes
@@ -73,7 +77,9 @@ function parseManifest(bytes) {
     throw new VaultError('newer', `Its manifest is format ${manifest.format}; this code reads format ${MANIFEST_FORMAT}.`, { version: manifest.format });
   }
   const { contents, imports, ledger, settings } = manifest;
-  const sound = Array.isArray(contents) && Array.isArray(imports) && isObject(ledger) && isObject(settings)
+  // A vault whose first save never finished has settings and nothing else (see create).
+  const begun = ledger === null && Array.isArray(contents) && contents.length === 0;
+  const sound = Array.isArray(contents) && Array.isArray(imports) && (begun || areFacts(ledger)) && isObject(settings)
     && contents.every(c => isObject(c) && typeof c.digest === 'string' && isCount(c.bytes)
       && Array.isArray(c.records) && c.records.every(id => Number.isInteger(id) && id > MANIFEST_ID))
     && imports.every(i => isObject(i) && typeof i.name === 'string' && isCount(i.content) && i.content < contents.length);
@@ -348,17 +354,22 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
     /** Is anything saved in the store? Leaves no trace when nothing is. */
     async exists() { return (await store.meta()) !== null; },
 
-    /** Start a vault under `passphrase` holding `state`. Throws 'exists' if there is one. */
+    /**
+     * Start a vault under `passphrase` holding `state`. Throws 'exists' if there is one.
+     * The settings are in it from the first commit on: once a vault exists the page deletes
+     * the readable copy of them, so a tab closed before the files are in must not lose them.
+     */
     async create(passphrase, state) {
       const made = await createHeader(passphrase, { iterations });
       key = made.key;
-      manifest = { format: MANIFEST_FORMAT, savedAt: new Date().toISOString(), ledger: null, settings: {}, contents: [], imports: [] };
+      manifest = { format: MANIFEST_FORMAT, savedAt: new Date().toISOString(), ledger: null, settings: state.settings, contents: [], imports: [] };
       try {
         tag = await store.commit({ expect: null, header: made.header, manifest: await sealManifest(made.key, manifest) });
         await save(state);
       } catch (error) {
-        // A vault that could not take its first save is not left behind half-made.
-        if (error?.code !== 'exists') await store.erase().catch(() => {});
+        // A vault that could not take its first save is not left behind half-made. One that
+        // was here before, or that another tab has saved into since, is not ours to delete.
+        if (error?.code !== 'exists' && error?.code !== 'conflict') await store.erase().catch(() => {});
         forget();
         throw error;
       }
