@@ -111,7 +111,7 @@ function mark(ctx, m, method, scale) {
   return h("span", {
     class: cls, title: tip, "data-code": m.code, "data-flip": `${method}-${m.code}`, css: { left: at(scale, m.price) },
     on: { mouseenter: () => spotlight(m.code), mouseleave: () => spotlight(null), click: () => ctx.actions.trace({ kind: "company", code: m.code, key: method }) },
-  }, h("em", null, ctx.short(m.code)));
+  }, h("em", null, ctx.short(m.code), scale.beyond(m.price) && ` ${ctx.price(m.price)}`)); // off the chart: say how far
 }
 
 /** Names over the dots, but only where they fit: ends first, then the rest. */

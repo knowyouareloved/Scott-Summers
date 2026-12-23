@@ -84,21 +84,29 @@ Rules: multiples are null if denominator <= 0 or an input is missing. EBITDA =
 operating income + D&A (from the cash-flow statement). `provenance` records the
 XBRL element ID each number came from, so every figure is traceable.
 
-## Front-end valuation logic (agent B)
-For a target T with chosen peers P (default: its sector minus T; user can toggle peers):
-- For each multiple m in [ev_sales, ev_ebitda, pe, pb], take non-null peer values,
-  compute min, 25th pct, median, 75th pct, max (linear interpolation percentiles).
-- Implied share price for T at multiple x:
-  - EV multiples: equity = x * T.metric − debt − NCI + cash; price = equity / shares
-  - P/E: price = x * net_income / shares ; P/B: price = x * total_equity / shares
-- Football field: one horizontal bar per method spanning 25th→75th implied price,
-  whisker/marker for median, plus a "52-week trading range" bar, plus a vertical
-  line at the current price. Skip a method if < 2 peer values or T's metric <= 0,
-  and say why.
-- Also show: comps table (peers + target row highlighted, sortable), the stats rows,
-  "data as of" + source attribution + doc links to EDINET for each company.
-- EN/JA toggle (all UI strings in an i18n dict; company names in both).
-- Numbers: yen with ¥ and 兆/億 or tn/bn formatting per language; multiples to 1 dp with "x".
+## The site
+No build step, no dependencies, no requests to other servers (the Content-Security-Policy
+in `index.html` enforces that), and no HTML made from strings: `src/view/dom.js` is the
+only place that creates elements, and data goes in as text.
+
+- `app.js` keeps one state object and redraws from it. `src/view/*.js` are the sections.
+- Pure modules, tested without a browser: `src/fieldmodel.js` (what the football field
+  draws), `src/trace.js` (where a number comes from), `src/evview.js` (one EV view for the
+  company and all its peers at once), `src/url.js`, `src/csv.js`, `src/names.js`.
+- The address holds the view: `#7203&peers=7267,7269&ev=industrial&sort=-pb&lang=ja`. Only
+  what differs from the default is written, and a plain `#7203` always works.
+- Football field: per method, one mark per peer at the price its multiple gives, a bar from
+  the 25th to the 75th percentile, a tick at the median, a bracket for where the median goes
+  if one peer is left out, and the 52-week range. The axis starts at zero; a peer far beyond
+  it is pinned to the edge with its price. A method that can't be used stays in the chart
+  and says why.
+- Colours have fixed meanings: yellow is the chosen company, a red double rule is a total.
+- Every field of contract v2 is optional. `tests/render.test.mjs` draws every company in
+  both languages and all EV views, and also a `comps.json` without any of the new fields.
+- `data/static.html` is the page without JavaScript. Run `node tools/static.mjs` after every
+  rebuild of `data/comps.json`; a test fails when it is out of date.
+- `share.png` is the link preview, drawn by `tools/share.html` with the site's own chart.
+- A first visit must stay under 160 KB compressed (tested).
 
 If data/comps.json is missing or empty, the site must show a clear
 "data not generated yet" state (not broken UI). Never ship sample numbers in the site.

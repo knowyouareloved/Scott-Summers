@@ -137,7 +137,8 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex: none; accen
 .mark em { position: absolute; bottom: calc(100% + 15px); left: 50%; translate: calc(-50% + var(--shift, 0px)) 0; font-style: normal; font-size: 13px; line-height: 1; white-space: nowrap; color: var(--chalk); visibility: hidden; pointer-events: none; }
 .mark.named em { visibility: visible; }
 .mark.neg, .key.k-neg { background: transparent; border: 2px solid var(--chalk); }
-.mark.off { border-radius: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); box-shadow: none; }
+.mark.off { background: none; box-shadow: none; }
+.mark.off::before { content: ""; position: absolute; inset: 0; background: var(--chalk); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .grid.spot .mark:not(.on) { opacity: .3; }
 .grid.spot .mark:not(.on) em { visibility: hidden; }
 .mark.on { z-index: 3; scale: 1.25; }
