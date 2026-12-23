@@ -26,7 +26,7 @@ import { plural, countText as count } from './helpers.js';
 import { VaultError } from '../vault/container.js';
 import { idbStore } from '../vault/store.js';
 import { createVault, writeSnapshot, openSnapshot, compareLedger, ledgerFacts } from '../vault/vault.js';
-import { explain, restoredNotice, passphraseProblem, savedTime, byteSize, MIN_PASSPHRASE } from '../vault/words.js';
+import { explain, restoredNotice, passphraseProblem, savedTime, savedWhen, byteSize, MIN_PASSPHRASE } from '../vault/words.js';
 
 /** What the vault takes over from localStorage while it is on. */
 export const PLAIN_SETTINGS = ['spendscape.overrides', 'spendscape.currency', 'spendscape.learning'];
@@ -39,7 +39,6 @@ const SAVED = 'the imported files, your category corrections, the currency and t
 const isSnapshotName = name => String(name ?? '').toLowerCase().endsWith(SNAPSHOT_SUFFIX);
 /** 2026-12-21, by the reader's own calendar (toISOString would give the UTC day). */
 const localDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const clock = time => time.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
 /** A button of the status line; `title` says more than its one or two words do. */
 function small(label, onClick, title = '') {
@@ -72,7 +71,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   let imports = [];            // the session's files, in import order: [{ name, blob }]
   /** @type {import('../vault/types.js').SavedLedger} */
   let facts = NO_LEDGER;       // rows, checksum and receipt totals of the open ledger
-  let saving = false;
+  let saving = 0;              // saves under way: one can start in the instant another ends
   let lastSaved = null;        // Date of the last successful save or restore
   let problem = '';            // why the last save failed, while it has not succeeded since
   let verified = null;         // did the last restore give the saved ledger? null: none yet
@@ -201,10 +200,14 @@ export function installVault({ line, landing, links, host, store = idbStore() })
         for (const control of form.querySelectorAll('input, button')) control.disabled = false;
         complain(explain(failed, what));
         if (failed.code === 'wrong-passphrase') { inputs[0]?.input.focus(); inputs[0]?.input.select(); }
+        if (['conflict', 'gone', 'exists'].includes(failed.code)) missed = true;   // another tab was here
+        lookAgain();
         return;
       }
       for (const { input } of inputs) input.value = '';
       onDone(result ?? true);
+      // Not at once: a restore starts with this answer, and looks again itself when it is done.
+      setTimeout(lookAgain, 0);
     });
     return { form, focus: () => (inputs[0]?.input ?? go).focus() };
   }
@@ -260,13 +263,13 @@ export function installVault({ line, landing, links, host, store = idbStore() })
         tone = 'bad';
         text = `Not saved. ${problem}`;
         buttons.unshift(small('Try again', () => queueSave()));
-      } else if (saving) {
+      } else if (saving > 0) {
         tone = 'busy';
         text = 'Saving, encrypted, on this device…';
       } else {
         tone = verified === false ? 'warn' : 'good';
         text = ['Kept on this device, encrypted.',
-          lastSaved && h('span', 'keep-part', ` Saved ${clock(lastSaved)}.`),
+          lastSaved && h('span', 'keep-part', ` Saved ${savedWhen(lastSaved)}.`),
           verified === false && h('span', 'keep-part', ' ⚠ Not identical to what was saved.')];
       }
     } else if (mode === 'locked') {
@@ -314,6 +317,10 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     // Rebuilding the card would throw away a passphrase being typed into it.
     const typing = mode === 'locked' && landing.querySelector('.vault-card') && landing.contains(document.activeElement);
     if (!typing) landing.replaceChildren(...[top, note].filter(Boolean));
+    else {
+      landing.querySelector(':scope > .message')?.remove();
+      if (note) landing.append(note);
+    }
     landing.hidden = !landing.childElementCount;
     const open = canEncrypt && mode !== 'stale' && button('Open a snapshot file', 'vault-link', chooseSnapshot);
     links.replaceChildren(...(open ? [open] : []));
@@ -345,7 +352,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   }
 
   async function save() {
-    saving = true;
+    saving++;
     render();
     try {
       // Read the state when the save starts, not when it was asked for: the page updates its
@@ -363,8 +370,9 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       if (mode !== 'unlocked') problem = '';
       tell(explain(error), 'error');
     } finally {
-      saving = false;
+      saving--;
       render();
+      lookAgain();
     }
   }
 
@@ -436,16 +444,19 @@ export function installVault({ line, landing, links, host, store = idbStore() })
 
   /** Unlock the vault and decrypt its files. Resolves with { saved, files }. */
   async function openVault(passphrase, say) {
-    say('Unlocking…');
-    const saved = await vault.unlock(passphrase);
-    try {
-      say('Decrypting…');
-      const files = [];
-      for (const import_ of saved.imports) files.push(await import_.file());
-      return { saved, files };
-    } catch (error) {
-      vault.lock();
-      throw error;
+    for (let attempt = 1; ; attempt++) {
+      say('Unlocking…');
+      const saved = await vault.unlock(passphrase);
+      try {
+        say('Decrypting…');
+        const files = [];
+        for (const import_ of saved.imports) files.push(await import_.file());
+        return { saved, files };
+      } catch (error) {
+        vault.lock();
+        // Another tab saved while the files were being read: read what it saved.
+        if (error?.code !== 'conflict' || attempt === 3) throw error;
+      }
     }
   }
 
@@ -505,6 +516,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     // gave the ledger it was saved with. If not, the vault keeps what it has.
     if (source === 'snapshot' && wasUnlocked && verified) { verified = null; queueSave(); }
     render();
+    lookAgain();
   }
 
   /**
@@ -686,18 +698,29 @@ export function installVault({ line, landing, links, host, store = idbStore() })
 
   // ---------- noticing other tabs ----------
 
+  let missed = false;   // another tab said something while this one was in the middle of its own work
+  const busy = () => working || restoring || saving > 0;
+  /** After that work: look now, if there was something to see. */
+  function lookAgain() {
+    if (!missed || busy()) return;
+    missed = false;
+    look();
+  }
+
   /** Has the vault appeared, changed or gone since this tab last looked? */
   async function look() {
-    if (working || restoring || saving) return;
+    if (busy()) { missed = true; return; }
     try {
       if (mode === 'unlocked') {
         const now = await vault.check();
-        if (now === 'same' || mode !== 'unlocked' || saving) return;
+        if (busy()) { missed = true; return; }
+        if (now === 'same' || mode !== 'unlocked') return;
         if (now === 'gone') vault.lock();
         mode = now === 'gone' ? 'off' : 'stale';
         tell(explain(new VaultError(now === 'gone' ? 'gone' : 'conflict', '')), 'error');
       } else if (mode === 'off' || mode === 'locked') {
         const there = await vault.exists();
+        if (busy()) { missed = true; return; }
         const next = there ? 'locked' : 'off';
         if (next === mode) return;
         mode = next;
@@ -713,7 +736,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   const announce = () => channel?.postMessage('changed');
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); });
   // Ask before the tab closes on a change that is not saved, or on a vault being made.
-  addEventListener('beforeunload', e => { if (!leaving && (saving || problem || (working && mode === 'off'))) e.preventDefault(); });
+  addEventListener('beforeunload', e => { if (!leaving && (saving > 0 || problem || (working && mode === 'off'))) e.preventDefault(); });
 
   // ---------- start ----------
 

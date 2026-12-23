@@ -412,6 +412,86 @@ scenario('a snapshot over remembered corrections', async ({ open }) => {
   check('opening a snapshot says that it replaces the corrections remembered in this browser', /corrections remembered in this browser are replaced/.test(lead) && overrides === '{"cafe nero":"Travel"}', { lead, overrides });
 });
 
+scenario('a vault erased in one tab while the other is unlocking it', async ({ open }) => {
+  const [first, second] = [await open(), await open()];
+  await openDemo(first);
+  await keep(first);
+  await second.goto(home);
+  await card(second);
+  // The second tab has decrypted every file, and has not said so yet, when the first erases.
+  await second.evaluate(() => {
+    const { decrypt } = SubtleCrypto.prototype;
+    let calls = 0;
+    SubtleCrypto.prototype.decrypt = async function (...args) {
+      const plain = await decrypt.apply(this, args);
+      if (++calls === 4) await new Promise(resolve => { window.__go = resolve; });   // the manifest and three files
+      return plain;
+    };
+  });
+  await fill(second, { passphrase: PASS }, '#vaultLanding');
+  await second.locator('#vaultLanding button[type=submit]').click();
+  await second.waitForFunction(() => window.__go);
+  await press(first, '#keep', 'Manage');
+  await press(first, SHEET, 'Turn off and erase');
+  await submit(first);
+  await tone(first, 'off');
+  await sleep(200);
+  await second.evaluate(() => window.__go());
+  await ready(second);
+  await tone(second, 'off').catch(() => {});
+  const after = await shown(second);
+  check('a tab that was unlocking while another erased the vault does not go on saying that the ledger is kept',
+    after.loaded === 379 && /^Not kept/.test(after.status) && /no longer on this device/.test(after.notice), after);
+});
+
+scenario('a change in one tab while the other is unlocking', async ({ open }) => {
+  const [first, second] = [await open(), await open()];
+  await openDemo(first);
+  await keep(first);
+  await drop(first, [['late.csv', ROW]]);
+  await first.waitForFunction(() => document.querySelector('#period .run-identity [data-k=loaded]').textContent.includes('380'));
+  await tone(first, 'good');
+  await second.goto(home);
+  await card(second);
+  await second.evaluate(() => {
+    const { decrypt } = SubtleCrypto.prototype;
+    let calls = 0;
+    SubtleCrypto.prototype.decrypt = async function (...args) {
+      if (++calls === 3) await new Promise(resolve => { window.__go = resolve; });
+      return decrypt.apply(this, args);
+    };
+  });
+  await fill(second, { passphrase: PASS }, '#vaultLanding');
+  await second.locator('#vaultLanding button[type=submit]').click();
+  await second.waitForFunction(() => window.__go);
+  // "New file" in the first tab deletes the records the second is about to read; then a new import.
+  await press(first, '#dashActions', 'New file');
+  await submit(first);
+  await tone(first, 'good');
+  await drop(first, [['march.csv', ROW]]);
+  await ready(first);
+  await tone(first, 'good');
+  await sleep(300);
+  await second.evaluate(() => window.__go());
+  await second.waitForFunction(() => document.querySelector('#vaultLanding .vault-msg:not([hidden])') || !document.querySelector('#dashboard').hidden);
+  const after = await shown(second);
+  check('a tab that was unlocking while another saved opens what the other saved, and does not call it damaged', after.dashboard && after.loaded === 1, after);
+});
+
+scenario('a refusal while the passphrase field has the focus', async ({ open }) => {
+  const page = await open();
+  await openDemo(page);
+  await keep(page);
+  await press(page, '#keep', 'Lock');
+  await card(page);
+  await page.locator('#vaultLanding [name=passphrase]').fill('half typed');
+  await drop(page, [['a.csv', ROW], ['old.spendscape', ROW]]);
+  await sleep(200);
+  const after = await shown(page);
+  const typed = await page.locator('#vaultLanding [name=passphrase]').inputValue();
+  check('a message on the unlock page appears also while a passphrase is being typed, and leaves it alone', /opened on its own/.test(after.notice) && typed === 'half typed', { after, typed });
+});
+
 // ---------- main ----------
 
 for (engine of ENGINES) {

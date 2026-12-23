@@ -53,6 +53,12 @@ export function savedTime(iso, locale) {
   return time.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
+/** "10:00" for a time on the day of `now`, "21 Dec 2026, 10:00" for any other day. */
+export function savedWhen(time, now = new Date(), locale) {
+  if (time.toDateString() !== now.toDateString()) return savedTime(time.toISOString(), locale);
+  return time.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+}
+
 /**
  * What to say after a restore, from compareLedger's verdict. { tone, text }: 'info' when the
  * rebuilt ledger is the saved one, 'error' and both sets of facts when it is not.

@@ -7,7 +7,7 @@ import { test, eq, ok } from './harness.js';
 import { VaultError, HEADER_BYTES, INDEX_ENTRY_BYTES, MAX_RECORDS, createHeader, readSnapshot } from '../src/vault/container.js';
 import { memoryStore, idbStore } from '../src/vault/store.js';
 import { createVault, writeSnapshot, openSnapshot } from '../src/vault/vault.js';
-import { explain, passphraseProblem } from '../src/vault/words.js';
+import { explain, passphraseProblem, savedWhen } from '../src/vault/words.js';
 
 const PASS = 'correct horse battery staple';
 const FAST = { iterations: 1, chunkBytes: 64 };   // a few hundred bytes are several records
@@ -335,4 +335,11 @@ test('a store that fails while a file is saved is reported as itself, not as a f
   const unreadable = { size: 5, slice: () => ({ arrayBuffer: () => Promise.reject(new Error('NotReadableError')) }) };
   const state = stateOf('three', ['may.csv']);
   eq(await codeOf(vault.save({ ...state, imports: [{ name: 'may.csv', blob: unreadable }] })), 'unreadable');
+});
+
+test('words: a save of today is given by its time, any other by its date too', () => {
+  const now = new Date(2026, 11, 23, 9, 30);
+  eq(savedWhen(new Date(2026, 11, 23, 8, 5), now, 'en-US').replace(/\s/g, ' '), '8:05 AM');
+  ok(/^Dec 22, 2026/.test(savedWhen(new Date(2026, 11, 22, 23, 59), now, 'en-US')), 'yesterday');
+  ok(/2025/.test(savedWhen(new Date(2025, 11, 23, 8, 5), now, 'en-US')), 'the same day a year ago');
 });
