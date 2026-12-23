@@ -118,6 +118,9 @@ export function dayTrace(date, daily) {
  */
 export const regularityText = r => `regularity ${Math.round(r.confidence * 100)}/100`;
 
+/** When a recurring charge is expected next. `today` is the ledger's last day: a date before it has passed without a charge. */
+export const nextText = (r, today) => (!r.active ? '—' : r.nextDate < today ? `${r.nextDate}, late` : r.nextDate);
+
 /**
  * A recurring charge. The figure on screen is the latest charge, not a sum, so the trace
  * carries a note; the rows are the charges the cadence was detected from.

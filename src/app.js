@@ -26,7 +26,7 @@ import {
 } from './ui/helpers.js';
 import {
   kpiCards, monthTrace, segmentTrace, categoryTrace, merchantTrace, dayTrace, recurringTrace, anomalyTrace,
-  regularityText, learnedTrace, triggerLabel, linearMove, calendarMove, stackMove,
+  regularityText, nextText, learnedTrace, triggerLabel, linearMove, calendarMove, stackMove,
 } from './ui/traces.js';
 
 // ---------- Constants ----------
@@ -468,7 +468,7 @@ function render() {
   renderCalendar(daily, summary);
 
   renderInsights(insights, insightMerchants(state.results));
-  renderRecurring(recurring);
+  renderRecurring(recurring, summary.to);
   renderAnomalies(anomalies);
   renderCategoryFilter();
   $('#learnStatus').textContent = learningText(state.run.learning);
@@ -670,7 +670,7 @@ function recurringStatus(r) {
   return badge(regularityText(r));
 }
 
-function renderRecurring(list) {
+function renderRecurring(list, today) {
   const table = $('#recurring');
   table.replaceChildren(header('Merchant', 'Category', 'Cadence', '#Charge', '#Per year', 'Next expected', 'Status'));
   $('#recurringTotal').textContent = '';
@@ -684,7 +684,7 @@ function renderRecurring(list) {
       cell(r.cadence, 'stack-meta'),
       cell(charge, 'num stack-figure'),
       cell(fmtMoney(r.annualCost), 'num stack-meta', 'Per year'),
-      cell(r.active ? r.nextDate : '—', 'nowrap stack-meta', 'Next expected'),
+      cell(nextText(r, today), 'nowrap stack-meta', 'Next expected'),
       cell(recurringStatus(r), 'stack-meta'),
     ));
   }

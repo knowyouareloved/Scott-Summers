@@ -5,7 +5,7 @@ import { parseFile } from '../src/engine/ingest.js';
 import { createEngine } from '../src/engine/engine.js';
 import { stripModel } from '../src/ui/strip.js';
 import { forecastView, monthsList } from '../src/ui/forecast.js';
-import { recurringTrace, regularityText, monthYear, kpiCards } from '../src/ui/traces.js';
+import { recurringTrace, regularityText, nextText, monthYear, kpiCards } from '../src/ui/traces.js';
 import { formatMoney } from '../src/ui/money.js';
 import { merchantName, merchantTitle, insightText, insightMerchants, shortMonth, longMonth, monthLabels, futureNotice } from '../src/ui/helpers.js';
 
@@ -169,4 +169,11 @@ test('notice: a newest row that is still to come is said, because "today" is tha
 test('charts: two months of one name are told apart by their year, others are not given one', () => {
   const label = monthLabels(['2026-01', '2026-02', '2026-03', '2027-03'], 'en');
   eq(['2026-01', '2026-03', '2027-03'].map(label), ['Jan', 'Mar ’26', 'Mar ’27']);
+});
+
+test('recurring: a charge whose next date has passed is late, not still expected on it', () => {
+  const months = ['01', '02', '03', '04', '05'].map(m => `2026-${m}-07,NETFLIX,-10`);
+  const next = last => { const { recurring, summary } = cardOf([...months, last]); return recurring.map(r => nextText(r, summary.to)); };
+  eq([next('2026-05-20,LIDL,-3'), next('2026-06-06,LIDL,-3'), next('2026-06-12,LIDL,-3'), next('2026-07-30,LIDL,-3')],
+    [['2026-06-06'], ['2026-06-06'], ['2026-06-06, late'], ['—']]);
 });
