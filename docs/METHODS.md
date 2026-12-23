@@ -1,6 +1,6 @@
 # What can 24 companies tell you about multiples?
 
-*Drafted by Claude for Hiro's review. Not investment advice: nothing here says a share is cheap or dear.*
+*Not investment advice: nothing here says a share is cheap or dear.*
 
 Every number below comes from `python -m research.study --simulate` or `node research/changes.mjs`, on the
 filings and the 4 December 2026 prices committed in this repo. The website computes the same figures in

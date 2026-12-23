@@ -1,6 +1,6 @@
 # How fast does profitability fade?
 
-*Draft written by Claude for the owner to review. Every number below comes from a committed file or a command
+*Every number below comes from a committed file or a command
 that is named next to it. No result about real companies' futures exists yet: see "Results so far".*
 
 ## In short
