@@ -19,6 +19,7 @@ import { aheadTrace, percentText, likelyOdds, sumOf } from './forecast.js';
 const EDINET = 'https://disclosure2.edinet-fsa.go.jp/';
 const LEVEL = 0.8;                // what q10 to q90 promises
 const BAND = 0.1;                 // a range whose record is further from that is not shown
+const LOW = 0.05;                 // and from here on under the promise the card says that it is too narrow
 const OWN_RECORD = 20;            // past forecasts a sector needs before its own record is used
 const OWN_YEARS = 4;              // and the years they have to come from
 const DUE_MONTHS = 3;             // after its year has ended a company has this long to file
@@ -92,7 +93,7 @@ function companyFigure([key, name, print], info, snapshot, today) {
     ...figure,
     next: {
       range: [print(step.q.q10), print(step.q.q90)], year: step.fy_end,
-      record: `${name.toLowerCase()} ${record.inside} of ${record.n}`, basis: `${record.who}${over}`,
+      record: `${name.toLowerCase()} ${record.inside} of ${record.n}`, basis: `${record.who}${over}`, low: LEVEL - record.held > LOW + 1e-9,
     },
   };
 }
@@ -106,7 +107,8 @@ export function companyFacts(info, snapshot, today) {
     nextYear: figures.find(f => f.next)?.next.year ?? null,
     // "…held, for this sector over 6 years: sales 31 of 40, operating margin 30 of 40": one sentence per group tested
     notes: once(figures.map(f => f.next?.basis)).map(basis => `How often such ranges held before, for ${basis}: `
-      + `${figures.filter(f => f.next?.basis === basis).map(f => f.next.record).join(', ')}. The aim is 8 in 10.`),
+      + `${figures.filter(f => f.next?.basis === basis).map(f => f.next.record).join(', ')}. The aim is 8 in 10.`)
+      .concat(figures.some(f => f.next?.low) ? ['Fewer held than aimed at, so take these ranges as somewhat too narrow.'] : []),
     none: once(figures.map(f => f.none)),
     source: `Annual report ${info.doc_id}, filed ${info.filed}, ${info.standard}`,
   };

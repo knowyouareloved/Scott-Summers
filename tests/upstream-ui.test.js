@@ -109,6 +109,8 @@ test('upstream: a company forecast stands beside its record, or it is not shown 
   const one = facts();
   eq(one.figures.map(f => f.next), [['¥10.2tn', '¥11.9tn'], null, null]);
   eq(one.notes, ['How often such ranges held before, for this sector over 5 years: sales 20 of 24. The aim is 8 in 10.']);
+  const short = { ...SNAPSHOT, record: { all: { revenue: record(100, 71) } } };
+  eq(companyFacts(STORES, short, TODAY).notes.at(-1), 'Fewer held than aimed at, so take these ranges as somewhat too narrow.');
   eq(one.none, ['No forecast: too few comparable years in its reports.'], 'a shared reason is said once');
   // 90 of 150 held where 8 in 10 should have
   ok(facts({ operating_income: ranged(1, 2) }).none.some(t => t.includes('did not hold often enough')));
