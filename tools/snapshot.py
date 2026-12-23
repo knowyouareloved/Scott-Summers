@@ -56,6 +56,17 @@ def latest_facts(panel: list[dict[str, str]]) -> dict[str, dict[str, dict[str, s
     return out
 
 
+def still_filing(fy_end: str, as_of: str) -> bool:
+    """A listed company files within three months of its year end, so its newest
+    report covers a year that ended at most fifteen months ago. Older than that,
+    it has left the market (Lawson, FamilyMart) or the pipeline missed a report;
+    either way it is not shown as a listed company with current figures."""
+    y, m, d = map(int, fy_end.split("-"))
+    m += 15
+    due = f"{y + (m - 1) // 12:04d}-{(m - 1) % 12 + 1:02d}-{d:02d}"
+    return as_of <= due
+
+
 def forecast_of(entry: dict[str, Any] | None, fy_end: str) -> dict[str, Any]:
     """One company's forecasts, or the reason there is none. A forecast made
     from another year than the facts beside it would mislead, so it is dropped."""
@@ -82,13 +93,16 @@ def build(panel: list[dict[str, str]], companies: list[dict[str, str]], forecast
     if bool(forecasts.get("synthetic", False)) != synthetic:
         raise ValueError("the history and the forecasts disagree on whether the data is synthetic")
     facts = latest_facts(panel)
+    today = max((f["revenue"]["filed_on"] for f in facts.values()), default="")
     out, sectors = [], {}
     for c in sorted(companies, key=lambda c: c["code"]):
         f = facts.get(c["code"])
-        if not f:
-            continue  # nothing filed yet, nothing to say
-        revenue, profit = f["revenue"], f.get("operating_income")
-        income = int(float(profit["value"])) if profit else None
+        if not f or not still_filing(f["revenue"]["fiscal_year_end"], today):
+            continue
+        revenue, profit, margin = f["revenue"], f.get("operating_income"), f.get("operating_margin")
+        # The margin comes from the income statement alone. For some shops its revenue is
+        # not the one the summary table shows, so it is not recomputed here.
+        income = int(float(profit["value"])) if profit and margin else None
         sales = int(float(revenue["value"]))
         sectors[c["sector"]] = {"en": c["sector_en"], "ja": c["sector_ja"]}
         out.append({
@@ -96,7 +110,7 @@ def build(panel: list[dict[str, str]], companies: list[dict[str, str]], forecast
             "fy_end": revenue["fiscal_year_end"], "filed": revenue["filed_on"], "doc_id": revenue["doc_id"],
             "standard": revenue["standard"],
             "facts": {"revenue": sales, "operating_income": income,
-                      "operating_margin": round(income / sales, 5) if income is not None and sales > 0 else None},
+                      "operating_margin": round(float(margin["value"]), 5) if income is not None and margin else None},
             "forecast": forecast_of(forecasts.get("companies", {}).get(c["code"]), revenue["fiscal_year_end"]),
         })
     if not out:

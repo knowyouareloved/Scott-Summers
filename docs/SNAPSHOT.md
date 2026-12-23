@@ -30,7 +30,7 @@ One company:
 |---|---|
 | `code`, `name_en`, `name_ja`, `sector` | `code` is a string, `509A` exists |
 | `fy_end`, `filed`, `doc_id`, `standard` | the annual report the figures come from |
-| `facts` | `revenue`, `operating_income` in whole yen, `operating_margin` as a fraction. `null` = the report does not present it |
+| `facts` | `revenue`, `operating_income` in whole yen, `operating_margin` as a fraction. `null` = the report does not present it. The margin is the income statement's own; a few shops print a wider revenue in their summary table, so it need not be exactly one divided by the other |
 | `forecast` | `{revenue, operating_margin, operating_income}`, each `{status: "ok", method, horizons: [{h, fy_end, q}]}` or `{status: "none", reason}`. `q` holds `q05 q10 q25 q50 q75 q90 q95` |
 
 Amounts in forecasts are rounded to four significant digits: more would claim a precision that is not there.
@@ -41,6 +41,10 @@ Amounts in forecasts are rounded to four significant digits: more would claim a 
   passing them on, and Spendscape has no use for them.
 - **The names a shop has on a bank statement.** Which text means which company is Spendscape's judgement. It is
   written, reviewed and tested there.
+
+- **Companies that no longer file.** Lawson and FamilyMart are in the study, because leaving out everyone who left
+  the market would flatter it. They are not listed companies any more, so a company whose newest year ended more
+  than fifteen months before `as_of` is not in this file.
 
 ## Rules
 

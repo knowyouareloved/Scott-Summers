@@ -11,6 +11,7 @@ PANEL = [
     ("0101", "2025-03-31", "revenue", "900", "D1", "2025-06-20"),
     ("0101", "2026-03-31", "revenue", "1000", "D2", "2026-06-20"),
     ("0101", "2026-03-31", "operating_income", "50", "D2", "2026-06-20"),
+    ("0101", "2026-03-31", "operating_margin", "0.05", "D2", "2026-06-20"),
     ("0102", "2026-02-28", "revenue", "500", "D3", "2026-05-20"),
     ("0102", "2025-02-28", "operating_income", "40", "D0", "2025-05-20"),
 ]
@@ -44,6 +45,19 @@ def test_newest_year_with_its_own_document():
     # last year's profit is not passed off as this year's, and a company without figures is left out
     assert b["facts"] == {"revenue": 500, "operating_income": None, "operating_margin": None}
     assert len(s["companies"]) == 2
+
+
+def test_a_company_that_stopped_filing_is_left_out():
+    old = {**panel()[0], "code": "0103", "fiscal_year_end": "2025-02-28", "filed_on": "2025-05-20"}
+    assert [c["code"] for c in build(panel=[*panel(), old])["companies"]] == ["0101", "0102"]
+    assert sn.still_filing("2025-03-31", "2026-06-30") and not sn.still_filing("2025-03-31", "2026-07-01")
+
+
+def test_the_margin_is_the_statement_s_own():
+    rows = [r | {"value": "0.048"} if r["metric"] == "operating_margin" else r for r in panel()]
+    assert build(panel=rows)["companies"][0]["facts"]["operating_margin"] == 0.048
+    without = [r for r in panel() if r["metric"] != "operating_margin"]
+    assert build(panel=without)["companies"][0]["facts"]["operating_income"] is None
 
 
 def test_every_target_has_a_forecast_or_a_reason():
