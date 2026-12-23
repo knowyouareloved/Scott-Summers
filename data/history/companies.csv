@@ -1,9 +1,43 @@
 code,edinet_code,name_en,name_ja,sector,sector_en,sector_ja,fye_month,standard_latest,first_fye,last_fye,listed_from,n_docs
+2212,,Yamazaki Baking,山崎製パン,food_drink,"Food, drink and tobacco",食品・飲料,,,,,,0
+2229,,Calbee,カルビー,food_drink,"Food, drink and tobacco",食品・飲料,,,,,,0
+2267,,Yakult Honsha,ヤクルト本社,food_drink,"Food, drink and tobacco",食品・飲料,,,,,,0
+2269,,Meiji Holdings,明治ホールディングス,food_drink,"Food, drink and tobacco",食品・飲料,,,,,,0
+2371,,Kakaku.com,カカクコム,internet,Online shopping and internet services,ネットサービス,,,,,,0
+2432,,DeNA,ディー・エヌ・エー,internet,Online shopping and internet services,ネットサービス,,,,,,0
+2502,,Asahi Group Holdings,アサヒグループホールディングス,food_drink,"Food, drink and tobacco",食品・飲料,,,,,,0
+2503,,Kirin Holdings,キリンホールディングス,food_drink,"Food, drink and tobacco",食品・飲料,,,,,,0
+2587,,Suntory Beverage & Food,サントリー食品インターナショナル,food_drink,"Food, drink and tobacco",食品・飲料,,,,,,0
+2593,,Ito En,伊藤園,food_drink,"Food, drink and tobacco",食品・飲料,,,,,,0
+2651,,Lawson,ローソン,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,,,,,,0
+2670,,ABC-Mart,エービーシー・マート,specialty_retail,"Clothing, electronics and home stores",専門店,,,,,,0
+2695,,Kura Sushi,くら寿司,restaurants,Restaurants and cafes,外食,,,,,,0
+2702,,McDonald's Holdings Japan,日本マクドナルドホールディングス,restaurants,Restaurants and cafes,外食,,,,,,0
 2768,,Sojitz,双日,trading,Trading houses (sogo shosha),総合商社,,,,,,0
+2782,,Seria,セリア,specialty_retail,"Clothing, electronics and home stores",専門店,,,,,,0
+2801,,Kikkoman,キッコーマン,food_drink,"Food, drink and tobacco",食品・飲料,,,,,,0
+2802,,Ajinomoto,味の素,food_drink,"Food, drink and tobacco",食品・飲料,,,,,,0
+2897,,Nissin Foods Holdings,日清食品ホールディングス,food_drink,"Food, drink and tobacco",食品・飲料,,,,,,0
+2914,,Japan Tobacco,日本たばこ産業,food_drink,"Food, drink and tobacco",食品・飲料,,,,,,0
+3038,,Kobe Bussan,神戸物産,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,,,,,,0
+3048,,Bic Camera,ビックカメラ,specialty_retail,"Clothing, electronics and home stores",専門店,,,,,,0
+3064,,MonotaRO,MonotaRO,internet,Online shopping and internet services,ネットサービス,,,,,,0
 3086,,J. Front Retailing,Ｊ．フロント リテイリング,retail,Retail,小売,,,,,,0
+3087,,Doutor Nichires Holdings,ドトール・日レスホールディングス,restaurants,Restaurants and cafes,外食,,,,,,0
+3088,,MatsukiyoCocokara & Co.,マツキヨココカラ＆カンパニー,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,,,,,,0
+3092,,ZOZO,ZOZO,internet,Online shopping and internet services,ネットサービス,,,,,,0
 3099,,Isetan Mitsukoshi Holdings,三越伊勢丹ホールディングス,retail,Retail,小売,3,JGAAP,2026-03-31,2026-03-31,2026-06-17,1
+3141,,Welcia Holdings,ウエルシアホールディングス,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,,,,,,0
+3197,,Skylark Holdings,すかいらーくホールディングス,restaurants,Restaurants and cafes,外食,,,,,,0
+3349,,Cosmos Pharmaceutical,コスモス薬品,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,,,,,,0
 3382,,Seven & i Holdings,セブン＆アイ・ホールディングス,retail,Retail,小売,2,JGAAP,2026-02-28,2026-02-28,2026-05-20,1
+3391,,Tsuruha Holdings,ツルハホールディングス,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,,,,,,0
+3397,,Toridoll Holdings,トリドールホールディングス,restaurants,Restaurants and cafes,外食,,,,,,0
+3543,,Komeda Holdings,コメダホールディングス,restaurants,Restaurants and cafes,外食,,,,,,0
+3563,,Food & Life Companies,FOOD & LIFE COMPANIES,restaurants,Restaurants and cafes,外食,,,,,,0
 3774,,Internet Initiative Japan,インターネットイニシアティブ,telecom,Telecom,通信,,,,,,0
+4385,,Mercari,メルカリ,internet,Online shopping and internet services,ネットサービス,,,,,,0
+4452,,Kao,花王,household_goods,Household and personal goods,日用品・化粧品,,,,,,0
 4502,,Takeda Pharmaceutical,武田薬品工業,pharma,Pharmaceuticals,医薬品,,,,,,0
 4503,,Astellas Pharma,アステラス製薬,pharma,Pharmaceuticals,医薬品,,,,,,0
 4507,,Shionogi,塩野義製薬,pharma,Pharmaceuticals,医薬品,,,,,,0
@@ -11,6 +45,13 @@ code,edinet_code,name_en,name_ja,sector,sector_en,sector_ja,fye_month,standard_l
 4523,,Eisai,エーザイ,pharma,Pharmaceuticals,医薬品,,,,,,0
 4568,,Daiichi Sankyo,第一三共,pharma,Pharmaceuticals,医薬品,,,,,,0
 4578,,Otsuka Holdings,大塚ホールディングス,pharma,Pharmaceuticals,医薬品,,,,,,0
+4661,,Oriental Land,オリエンタルランド,leisure,Leisure and games,レジャー・ゲーム,,,,,,0
+4680,,Round One,ラウンドワン,leisure,Leisure and games,レジャー・ゲーム,,,,,,0
+4689,,LY Corporation,LINEヤフー,internet,Online shopping and internet services,ネットサービス,,,,,,0
+4751,,CyberAgent,サイバーエージェント,internet,Online shopping and internet services,ネットサービス,,,,,,0
+4755,,Rakuten Group,楽天グループ,internet,Online shopping and internet services,ネットサービス,,,,,,0
+4911,,Shiseido,資生堂,household_goods,Household and personal goods,日用品・化粧品,,,,,,0
+4912,,Lion,ライオン,household_goods,Household and personal goods,日用品・化粧品,,,,,,0
 6146,,Disco,ディスコ,chip_equipment,Chip-making equipment,半導体製造装置,,,,,,0
 6501,,Hitachi,日立製作所,electronics,Electronics & industrials,電機,3,IFRS,2026-03-31,2026-03-31,2026-06-22,1
 6503,,Mitsubishi Electric,三菱電機,electronics,Electronics & industrials,電機,3,IFRS,2026-03-31,2026-03-31,2026-06-19,1
@@ -34,26 +75,63 @@ code,edinet_code,name_en,name_ja,sector,sector_en,sector_ja,fye_month,standard_l
 7272,,Yamaha Motor,ヤマハ発動機,autos,Automakers,自動車,,,,,,0
 7453,,Ryohin Keikaku,良品計画,retail,Retail,小売,,,,,,0
 7532,,Pan Pacific International,パン・パシフィック・インターナショナルホールディングス,retail,Retail,小売,6,JGAAP,2026-06-30,2026-06-30,2026-09-25,1
+7550,,Zensho Holdings,ゼンショーホールディングス,restaurants,Restaurants and cafes,外食,,,,,,0
+7564,,Workman,ワークマン,specialty_retail,"Clothing, electronics and home stores",専門店,,,,,,0
+7581,,Saizeriya,サイゼリヤ,restaurants,Restaurants and cafes,外食,,,,,,0
+7611,,Hiday Hidaka,ハイデイ日高,restaurants,Restaurants and cafes,外食,,,,,,0
+7649,,Sugi Holdings,スギホールディングス,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,,,,,,0
 7729,,Tokyo Seimitsu,東京精密,chip_equipment,Chip-making equipment,半導体製造装置,,,,,,0
 7735,,SCREEN Holdings,SCREENホールディングス,chip_equipment,Chip-making equipment,半導体製造装置,,,,,,0
+7956,,Pigeon,ピジョン,household_goods,Household and personal goods,日用品・化粧品,,,,,,0
+7974,,Nintendo,任天堂,leisure,Leisure and games,レジャー・ゲーム,,,,,,0
 8001,,ITOCHU,伊藤忠商事,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2026-03-31,2026-03-31,2026-06-12,1
 8002,,Marubeni,丸紅,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2026-03-31,2026-03-31,2026-06-12,1
 8015,,Toyota Tsusho,豊田通商,trading,Trading houses (sogo shosha),総合商社,,,,,,0
+8028,,FamilyMart,ファミリーマート,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,,,,,,0
 8031,,Mitsui & Co.,三井物産,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2026-03-31,2026-03-31,2026-06-12,1
 8035,,Tokyo Electron,東京エレクトロン,chip_equipment,Chip-making equipment,半導体製造装置,,,,,,0
 8053,,Sumitomo Corporation,住友商事,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2026-03-31,2026-03-31,2026-06-12,1
 8058,,Mitsubishi Corporation,三菱商事,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2026-03-31,2026-03-31,2026-06-12,1
+8113,,Unicharm,ユニ・チャーム,household_goods,Household and personal goods,日用品・化粧品,,,,,,0
+8153,,Mos Food Services,モスフードサービス,restaurants,Restaurants and cafes,外食,,,,,,0
+8194,,Life Corporation,ライフコーポレーション,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,,,,,,0
+8227,,Shimamura,しまむら,specialty_retail,"Clothing, electronics and home stores",専門店,,,,,,0
 8233,,Takashimaya,高島屋,retail,Retail,小売,,,,,,0
 8267,,AEON,イオン,retail,Retail,小売,2,JGAAP,2026-02-28,2026-02-28,2026-05-25,1
+8282,,K's Holdings,ケーズホールディングス,specialty_retail,"Clothing, electronics and home stores",専門店,,,,,,0
+9001,,Tobu Railway,東武鉄道,railways,Railways,鉄道,,,,,,0
 9005,,Tokyu,東急,railways,Railways,鉄道,,,,,,0
+9007,,Odakyu Electric Railway,小田急電鉄,railways,Railways,鉄道,,,,,,0
+9008,,Keio Corporation,京王電鉄,railways,Railways,鉄道,,,,,,0
+9009,,Keisei Electric Railway,京成電鉄,railways,Railways,鉄道,,,,,,0
 9020,,East Japan Railway,東日本旅客鉄道,railways,Railways,鉄道,,,,,,0
 9021,,West Japan Railway,西日本旅客鉄道,railways,Railways,鉄道,,,,,,0
 9022,,Central Japan Railway,東海旅客鉄道,railways,Railways,鉄道,,,,,,0
+9023,,Tokyo Metro,東京地下鉄,railways,Railways,鉄道,,,,,,0
+9041,,Kintetsu Group Holdings,近鉄グループホールディングス,railways,Railways,鉄道,,,,,,0
 9042,,Hankyu Hanshin Holdings,阪急阪神ホールディングス,railways,Railways,鉄道,,,,,,0
+9048,,Nagoya Railroad,名古屋鉄道,railways,Railways,鉄道,,,,,,0
+9064,,Yamato Holdings,ヤマトホールディングス,transport,Airlines and parcel delivery,空運・宅配,,,,,,0
 9142,,Kyushu Railway,九州旅客鉄道,railways,Railways,鉄道,,,,,,0
+9143,,SG Holdings,SGホールディングス,transport,Airlines and parcel delivery,空運・宅配,,,,,,0
+9201,,Japan Airlines,日本航空,transport,Airlines and parcel delivery,空運・宅配,,,,,,0
+9202,,ANA Holdings,ANAホールディングス,transport,Airlines and parcel delivery,空運・宅配,,,,,,0
 9432,,NTT,NTT,telecom,Telecom,通信,3,IFRS,2026-03-31,2026-03-31,2026-06-16,1
 9433,,KDDI,KDDI,telecom,Telecom,通信,3,IFRS,2026-03-31,2026-03-31,2026-06-25,1
 9434,,SoftBank Corp.,ソフトバンク,telecom,Telecom,通信,3,IFRS,2026-03-31,2026-03-31,2026-06-19,1
 9436,,Okinawa Cellular Telephone,沖縄セルラー電話,telecom,Telecom,通信,,,,,,0
+9501,,Tokyo Electric Power Company Holdings,東京電力ホールディングス,utilities,Electricity and gas,電力・ガス,,,,,,0
+9502,,Chubu Electric Power,中部電力,utilities,Electricity and gas,電力・ガス,,,,,,0
+9503,,Kansai Electric Power,関西電力,utilities,Electricity and gas,電力・ガス,,,,,,0
+9506,,Tohoku Electric Power,東北電力,utilities,Electricity and gas,電力・ガス,,,,,,0
+9508,,Kyushu Electric Power,九州電力,utilities,Electricity and gas,電力・ガス,,,,,,0
+9531,,Tokyo Gas,東京ガス,utilities,Electricity and gas,電力・ガス,,,,,,0
+9532,,Osaka Gas,大阪ガス,utilities,Electricity and gas,電力・ガス,,,,,,0
+9602,,Toho,東宝,leisure,Leisure and games,レジャー・ゲーム,,,,,,0
+9603,,H.I.S.,エイチ・アイ・エス,leisure,Leisure and games,レジャー・ゲーム,,,,,,0
+9831,,Yamada Holdings,ヤマダホールディングス,specialty_retail,"Clothing, electronics and home stores",専門店,,,,,,0
 9843,,Nitori Holdings,ニトリホールディングス,retail,Retail,小売,,,,,,0
+9861,,Yoshinoya Holdings,吉野家ホールディングス,restaurants,Restaurants and cafes,外食,,,,,,0
+9936,,Ohsho Food Service,王将フードサービス,restaurants,Restaurants and cafes,外食,,,,,,0
 9983,,Fast Retailing,ファーストリテイリング,retail,Retail,小売,8,IFRS,2026-08-31,2026-08-31,2026-11-27,1
+9989,,Sundrug,サンドラッグ,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,,,,,,0

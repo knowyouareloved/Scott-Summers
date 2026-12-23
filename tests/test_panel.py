@@ -367,15 +367,56 @@ def test_filing_weeks_are_scanned_first(tmp_path):
 def test_a_code_that_belongs_to_somebody_else_is_left_out_and_said(world, tmp_path):
     w = small_world(world, ("0101", "0102"))
     universe = json.loads(json.dumps(w["universe"]))
-    universe["sectors"]["retail"]["companies"]["0102"]["name_ja"] = "まったく別の会社"   # what we typed from memory
+    universe["sectors"]["retail"]["companies"]["0102"].update(name_ja="まったく別の会社", from_memory=True)
+    universe["sectors"]["retail"]["companies"]["0101"].update(name_ja="まったく別の会社")   # checked by hand before
     archive, client = ar.Archive(tmp_path), sy.FakeEdinet(w, tmp_path)
     ar.discover(client, archive, ["0101", "0102"], 10.0, {3: 1}, log=lambda *a: None)
     ar.check_names(archive, universe)
     ar.fetch(client, archive, log=lambda *a: None)
     assert {code for code, _, _ in archive.filings()} == {"0101"}
-    assert archive.filers()["0102"]["name_ok"] is False and archive.filers()["0101"]["name_ok"] is True
+    assert not any(a.startswith("SYN") and archive.index["filings"][a]["code"] == "0102" for a in client.asked), \
+        "a report of the wrong company is not even downloaded"
+    assert archive.filers()["0102"]["name_ok"] is False and archive.filers()["0101"]["name_ok"] is False
     report = ar.run_report(archive, universe, w["today"], 10.0)
     assert "left out" in " ".join(report["companies"]["0102"]["missing"])
+    assert "kept, but check the name" in " ".join(report["companies"]["0101"]["missing"])
+
+
+def test_a_company_added_later_sends_the_search_through_the_window_again(world, tmp_path):
+    w = small_world(world, ("0101", "0102"))
+    archive, client = ar.Archive(tmp_path), sy.FakeEdinet(w, tmp_path)
+    ar.discover(client, archive, ["0101"], 10.0, {3: 1}, log=lambda *a: None)
+    assert {r["code"] for r in archive.index["filings"].values()} == {"0101"}
+    held = dict(archive.index["filings"])
+    ar.discover(client, archive, ["0101", "0102"], 10.0, {3: 1}, log=lambda *a: None)
+    assert {r["code"] for r in archive.index["filings"].values()} == {"0101", "0102"}
+    assert all(archive.index["filings"][d] == r for d, r in held.items()), "what was found before is untouched"
+
+
+def test_a_short_run_brings_reports_home_not_only_a_list_of_them(world, tmp_path):
+    w = small_world(world)
+    ticks = iter(range(10**6))
+    archive, client = ar.Archive(tmp_path), sy.FakeEdinet(w, tmp_path)
+    left, wanted = ar.collect(client, archive, [c.code for c in w["companies"]], 10.0, {3: 3}, w["universe"],
+                              deadline=400, clock=lambda: next(ticks), log=lambda *a: None, step=100)
+    held = sum(r["status"] == "held" for r in archive.index["filings"].values())
+    assert left > 3000 and held >= 10, "a tenth of the days, and already reports in hand"
+    left, wanted = ar.collect(client, archive, [c.code for c in w["companies"]], 10.0, {3: 3}, w["universe"],
+                              log=lambda *a: None)
+    assert (left, wanted) == (0, 0)
+
+
+def test_wide_universe_adds_the_consumer_companies_without_touching_the_comps_universe():
+    comps = json.loads((ROOT / "data" / "universe.json").read_text(encoding="utf-8"))
+    wide = ar.wide_universe(ROOT / "data")
+    for name, sec in comps["sectors"].items():
+        assert list(wide["sectors"][name]["companies"])[: len(sec["companies"])] == list(sec["companies"])
+    codes = [c for sec in wide["sectors"].values() for c in sec["companies"]]
+    assert len(codes) == len(set(codes)) > 120
+    added = [m for sec in wide["sectors"].values() for m in sec["companies"].values() if m.get("from_memory")]
+    assert len(added) >= 70 and all(m["name_ja"] and m["name_en"] for m in added)
+    assert {"2651", "8028"} <= set(codes), "companies that left the exchange stay in"
+    assert not any(m.get("from_memory") for sec in comps["sectors"].values() for m in sec["companies"].values())
 
 
 @pytest.mark.parametrize("ours, theirs, same", [

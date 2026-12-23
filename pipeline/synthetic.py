@@ -510,10 +510,7 @@ def run(world: dict[str, Any], out: Path, work: Path | None = None) -> dict[str,
     for c in world["companies"]:
         months[c.fye_month] = months.get(c.fye_month, 0) + 1
     quiet = lambda *a, **k: None  # noqa: E731
-    ar.discover(client, archive, codes, 10.0, months, log=quiet)
-    ar.check_names(archive, world["universe"])
-    ar.fetch(client, archive, log=quiet)
-    archive.save()
+    ar.collect(client, archive, codes, 10.0, months, world["universe"], log=quiet)
     problems: list[dict[str, str]] = []
     rows = pn.build_facts(archive.filings(), problems=problems)
     fs.write_json(out / ar.REPORT, ar.run_report(archive, world["universe"], world["today"], 10.0, rows))

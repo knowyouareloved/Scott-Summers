@@ -96,13 +96,20 @@ class Archive:
 
     def filings(self) -> Iterator[tuple[str, list[ps.Fact], dict[str, Any]]]:
         """(code, facts, meta) of every held report whose filer's name fits."""
-        rejected = {c for c, f in self.index.get("filers", {}).items() if f.get("name_ok") is False}
+        rejected = self.rejected()
         for doc_id, rec in sorted(self.index["filings"].items()):
             if rec["status"] == "held" and rec["code"] not in rejected:
                 yield rec["code"], self.facts(doc_id), rec
 
     def filers(self) -> dict[str, dict[str, Any]]:
         return dict(self.index.get("filers", {}))
+
+    def rejected(self) -> set[str]:
+        """Codes typed from memory that EDINET gives to somebody else. A code of
+        the comps universe was checked by hand against its filing when it was
+        added; a name that doesn't match there is reported, not thrown out."""
+        return {c for c, f in self.index.get("filers", {}).items()
+                if f.get("name_ok") is False and f.get("from_memory")}
 
     # changes
     def put(self, doc_id: str, facts: list[ps.Fact]) -> None:
@@ -121,6 +128,9 @@ class Archive:
 
     def mark_scanned(self, day: dt.date) -> None:
         self._scanned.add(day.isoformat())
+
+    def forget_scanned(self) -> None:
+        self._scanned.clear()
 
     def save(self) -> None:
         self.index["scanned"] = _ranges(self._scanned)
@@ -162,7 +172,7 @@ def wide_universe(data: Path = DATA) -> dict[str, Any]:
         for code, meta in sec["companies"].items():
             ed.sec_code(code)
             if code not in have:
-                target["companies"][code] = {"name_en": meta["name_en"], "name_ja": meta["name_ja"]}
+                target["companies"][code] = {**meta, "from_memory": True}
                 have.add(code)
     return universe
 
@@ -176,12 +186,12 @@ def name_key(name: str) -> str:
     text = unicodedata.normalize("NFKC", name or "").upper()
     text = LEGAL_FORMS.sub("", text)
     text = re.sub(r"ホールディングス|ＨＯＬＤＩＮＧＳ|HOLDINGS|グループ|GROUP", "", text)
-    return re.sub(r"[\s・･.,，、&＆'’\-‐−ー]+", "", text)
+    return re.sub(r"[\s・･.,，、&＆'’\-‐−]+", "", text)
 
 
 def same_company(ours: str, theirs: str) -> bool:
     a, b = name_key(ours), name_key(theirs)
-    return bool(a) and bool(b) and (a == b or (min(len(a), len(b)) >= 2 and (a in b or b in a)))
+    return bool(a) and bool(b) and (a == b or (min(len(a), len(b)) >= 3 and (a in b or b in a)))
 
 
 def check_names(archive: Archive, universe: dict[str, Any]) -> None:
@@ -202,7 +212,8 @@ def check_names(archive: Archive, universe: dict[str, Any]) -> None:
             continue
         ours = [names[code]["name_ja"], *names[code].get("also", [])]
         ok = any(same_company(o, t) for o in ours for t in s["names"])
-        filers[code] = {"edinet_code": s["edinet_code"], "filer_names": sorted(s["names"]), "name_ok": ok}
+        filers[code] = {"edinet_code": s["edinet_code"], "filer_names": sorted(s["names"]), "name_ok": ok,
+                        "from_memory": bool(names[code].get("from_memory"))}
     archive.index["filers"] = filers
 
 
@@ -240,15 +251,24 @@ def record(doc: dict[str, Any], code: str, day: dt.date) -> dict[str, Any]:
 
 def discover(client: Any, archive: Archive, codes: list[str], years: float, year_end_months: dict[int, int],
              deadline: float | None = None, clock: Callable[[], float] = time.monotonic,
-             log: Callable[..., None] = print, save_every: int = 100) -> int:
+             log: Callable[..., None] = print, save_every: int = 100, max_days: int | None = None) -> int:
     """Walk unscanned days and add every annual report (and amendment) of
-    `codes` to the index. Stops at `deadline`. Returns the days still to do."""
+    `codes` to the index. Stops at `deadline` or after `max_days` days.
+    Returns the days still to do."""
     wanted = {ed.sec_code(c): c for c in codes}
+    new = sorted(set(codes) - set(archive.index.get("searched", codes)))
+    if new:
+        # their reports lie in days already walked (the lists themselves are in
+        # the client's cache, so this costs time, not requests, while that lasts)
+        log(f"  {len(new)} new companies: walking the whole window again for {', '.join(new)}")
+        archive.forget_scanned()
+    archive.index["searched"] = sorted(set(codes) | set(archive.index.get("searched", [])))
     days = days_to_scan(archive, client.today, years, year_end_months)
     done = 0
     for i, day in enumerate(days):
-        if deadline is not None and clock() >= deadline:
-            log(f"  time budget reached: {len(days) - i} days left for the next run")
+        if (deadline is not None and clock() >= deadline) or (max_days is not None and i >= max_days):
+            if max_days is None or i < max_days:
+                log(f"  time budget reached: {len(days) - i} days left for the next run")
             archive.save()
             return len(days) - i
         for doc in client.documents(day):
@@ -277,8 +297,9 @@ def fetch(client: Any, archive: Archive, deadline: float | None = None,
           keep_zips: bool = False, save_every: int = 25) -> int:
     """Download every report that is wanted and not held, newest first, and
     keep its panel rows. Returns how many are still wanted."""
-    todo = sorted((r for r in archive.index["filings"].values()
-                   if r["status"] == "wanted" or (r["status"] == "failed" and r.get("attempts", 0) < MAX_ATTEMPTS)),
+    rejected = archive.rejected()
+    todo = sorted((r for r in archive.index["filings"].values() if r["code"] not in rejected and
+                   (r["status"] == "wanted" or (r["status"] == "failed" and r.get("attempts", 0) < MAX_ATTEMPTS))),
                   key=lambda r: (r["filing_date"], r["doc_id"]), reverse=True)
     for i, rec in enumerate(todo):
         if deadline is not None and clock() >= deadline:
@@ -299,6 +320,22 @@ def fetch(client: Any, archive: Archive, deadline: float | None = None,
             log(f"  fetched {i + 1} of {len(todo)} reports")
     archive.save()
     return 0
+
+
+def collect(client: Any, archive: Archive, codes: list[str], years: float, months: dict[int, int],
+            universe: dict[str, Any], deadline: float | None = None, clock: Callable[[], float] = time.monotonic,
+            log: Callable[..., None] = print, keep_zips: bool = False, step: int = 150) -> tuple[int, int]:
+    """Search and fetch in turns: `step` days of lists, then every report
+    found so far, and again. The likeliest days come first, so a run that
+    is cut short has already brought home most of what there is, instead of
+    a complete list of reports and none of them. Returns (days, reports) left."""
+    while True:
+        left = discover(client, archive, codes, years, months, deadline, clock, log, max_days=step)
+        check_names(archive, universe)
+        archive.save()
+        wanted = fetch(client, archive, deadline, clock, log, keep_zips=keep_zips)
+        if not left or (deadline is not None and clock() >= deadline):
+            return left, wanted
 
 
 # -- the report ---------------------------------------------------------------
@@ -330,8 +367,9 @@ def run_report(archive: Archive, universe: dict[str, Any], today: dt.date, years
                            + (f" ({len(unscanned)} days not scanned yet)" if unscanned else
                               ": not listed in the window, or the code is wrong"))
             if filers.get(code, {}).get("name_ok") is False:
-                why.append(f"left out: EDINET files this code under {filers[code]['filer_names']}, "
-                           f"not {meta['name_ja']}")
+                why.append(("left out" if code in archive.rejected() else "kept, but check the name")
+                           + f": EDINET files this code under {', '.join(filers[code]['filer_names'])}, "
+                           f"we wrote {meta['name_ja']}")
             why += [f"{d['doc_id']} ({d['filing_date']}): {d.get('problem') or d['status']}"
                     for d in docs if d["status"] in ("failed", "no_csv", "empty")]
             ends = sorted(years_of.get((code, "revenue"), ()))
@@ -409,11 +447,8 @@ def main(argv: list[str] | None = None) -> int:
         deadline = time.monotonic() + args.budget_minutes * 60
         try:
             print(f"looking for annual reports of {len(codes)} companies, {args.years:g} years back…")
-            left = discover(client, archive, codes, args.years, year_end_months(DATA, archive), deadline)
-            check_names(archive, universe)
-            archive.save()
-            print("fetching reports not held yet…")
-            wanted = fetch(client, archive, deadline, keep_zips=args.keep_zips)
+            left, wanted = collect(client, archive, codes, args.years, year_end_months(DATA, archive), universe,
+                                   deadline, keep_zips=args.keep_zips)
         except ed.EdinetError as e:
             archive.save()  # what was found so far is good
             print(f"error: {e}", file=sys.stderr)
