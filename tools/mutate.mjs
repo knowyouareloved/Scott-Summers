@@ -30,7 +30,8 @@
 //                second run with the same arguments continues where the first stopped. The
 //                file records a hash of the mutated sources; if they changed, the run refuses
 //                to mix results (use --fresh, which starts the file again).
-//   --retest     run again only the mutants recorded as survived (after adding tests).
+//   --retest     run again the mutants recorded as survived under other tests than today's
+//                (after adding tests). It can be cut short and taken up again like a run.
 //   --browser    also run a surviving mutant of a browser-only file in Chrome (see above).
 //   --report     print the report of what DIR holds and run nothing.
 //   --floor=P    exit 1 if the score is under P percent.
@@ -64,6 +65,9 @@ const targets = TARGET_DIRS.flatMap(dir => fs.readdirSync(path.join(ROOT, dir))
   .filter(name => name.endsWith('.js')).sort().map(name => `${dir}/${name}`));
 const sources = new Map(targets.map(file => [file, fs.readFileSync(path.join(ROOT, file), 'utf8')]));
 const tree = createHash('sha256').update(JSON.stringify([...sources])).digest('hex').slice(0, 16);
+// The tests a result was obtained under: a survivor is only as final as the tests it survived.
+const testFiles = fs.readdirSync(path.join(ROOT, 'tests')).filter(name => /\.(js|mjs|html)$/.test(name)).sort();
+const testsHash = createHash('sha256').update(JSON.stringify(testFiles.map(name => [name, fs.readFileSync(path.join(ROOT, 'tests', name), 'utf8')]))).digest('hex').slice(0, 16);
 
 async function listMutants() {
   // The instrumenter is a devDependency and is loaded only here, so --report needs no install.
@@ -273,7 +277,7 @@ function runMutants(todo, head) {
       fs.appendFileSync(logFile, JSON.stringify({
         key: mutant.key, file: mutant.file, line: start.line + 1, col: start.column, mutator: mutant.mutatorName,
         original: source.slice(from, to).slice(0, 300), replacement: mutant.replacement.slice(0, 300),
-        source: lines[start.line].trim().slice(0, 200), status: result.status, ms: result.ms, by: result.by,
+        source: lines[start.line].trim().slice(0, 200), status: result.status, ms: result.ms, by: result.by, tests: testsHash,
       }) + '\n');
       ran++;
       if (ran % 25 === 0) console.log(`  ${ran}/${todo.length} after ${((Date.now() - began) / 60_000).toFixed(1)} min`);
@@ -311,8 +315,9 @@ if (!log) {
 }
 console.log(`${population} mutants in ${all.size} files, ${sample.length} sampled with seed ${seed}`);
 const status = new Map(log.rows.map(row => [row.key, row.status]));
+const under = new Map(log.rows.map(row => [row.key, row.tests]));
 const todo = flag('retest')
-  ? sample.filter(mutant => status.get(mutant.key) === 'survived')
+  ? sample.filter(mutant => status.get(mutant.key) === 'survived' && under.get(mutant.key) !== testsHash)
   : sample.filter(mutant => !status.has(mutant.key));
 if (todo.length) runMutants(todo, log.head);
 console.log('');
