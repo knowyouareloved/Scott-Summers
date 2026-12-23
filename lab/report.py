@@ -164,6 +164,7 @@ def robustness(table: pd.DataFrame) -> dict[str, Any]:
         "against the latest figures": (ranged[ranged.truth_latest.notna()], "truth_latest"),
         "with the 2021 Japanese-GAAP pairs": (ranged[ranged.truth_asbj29.notna()], "truth_asbj29"),
         "without cohort 2020": (main[main.target_cohort != 2020], "truth"),
+        "without pairs across a first IFRS 15 year": (main[~main.ifrs15], "truth"),
     }
     for target in ("G", "M"):
         rows = main[(main.target == target) & (main.h == 1) & (main.method == "rw")]
@@ -207,6 +208,8 @@ def counts(table: pd.DataFrame) -> dict[str, Any]:
             "no_range_yet": int((made.truth.notna() & made["q50"].isna()).sum()),
             "thin_cohort": int((made.truth.notna() & made["q50"].notna() & ~made.scored).sum()),
             "scored": int(made.scored.sum()),
+            "scored_across_first_ifrs15_year": int((made.scored & made.ifrs15).sum()),
+            "scored_touching_a_suspect_period": int((made.scored & made.suspect).sum()),
         }
     return out
 

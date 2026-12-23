@@ -72,6 +72,7 @@ def crosses_asbj29(previous_end: dt.date, standard: str) -> bool:
 class Value:
     value: float
     regular: bool = True                        # a twelve-month year (A14: the year's own report says when it is not)
+    marks: frozenset[str] = frozenset()         # the pipeline's flags the paper counts (MARKS): never used to forecast or to score
 
 
 @dataclass
@@ -125,6 +126,7 @@ class Observation:
     value: float
     doc_id: str
     standard: str
+    suspect: bool = False                       # built from a column the pipeline marks as a possible part-year (Part I-B, B2)
 
 
 class Facts:
@@ -176,7 +178,8 @@ class Facts:
                         continue
                     growth = _growth_inside(document, year_end, 1)
                     if growth is not None:
-                        found[year_end] = Observation(year_end, cohort_of(year_end), growth[0], document.doc_id, growth[1])
+                        found[year_end] = Observation(year_end, cohort_of(year_end), growth[0], document.doc_id, growth[1],
+                                                      SUSPECT in growth_marks(document, year_end, 1))
             self._history[key] = [found[end] for end in sorted(found)]
         return self._history[key]
 
@@ -231,12 +234,12 @@ class Facts:
         return current
 
 
-def _growth_inside(document: Document, year_end: dt.date, steps: int, asbj29: bool = True) -> tuple[float, str] | None:
-    """log(revenue of `year_end` / revenue `steps` years before), all from one document, one source, one standard.
+def _growth_chain(document: Document, year_end: dt.date, steps: int, asbj29: bool = True) -> tuple[list[Value], str] | None:
+    """The revenue of `year_end` and of each of the `steps` years before it (newest first), from one document, one
+    source, one standard: the five-year table first, the statements if the table cannot give it.
 
-    The five-year table first, the statements if the table cannot give it. None when a year on the way is
-    missing, is not twelve months, has no positive revenue, or the span crosses the first year of the 2021
-    revenue rule under Japanese GAAP.
+    None when a year on the way is missing, is not twelve months, has no positive revenue, or the span crosses the
+    first year of the 2021 revenue rule under Japanese GAAP.
     """
     for source in (SUMMARY, STATEMENT):
         for standard in document.standards(REVENUE, year_end, source):
@@ -249,13 +252,38 @@ def _growth_inside(document: Document, year_end: dt.date, steps: int, asbj29: bo
                 chain.append(before[-1])
             if len(chain) != steps + 1:
                 continue
-            values = [document.get(REVENUE, end, standard, source) for end in chain]
-            if any(v is None or not v.regular or not v.value > 0 for v in values):
+            values = [document.values[(REVENUE, end, standard, document.scope(), source)] for end in chain]
+            if any(not v.regular or not v.value > 0 for v in values):
                 continue
             if asbj29 and any(crosses_asbj29(earlier, standard) for earlier in chain[1:]):
                 continue
-            return math.log(values[0].value / values[-1].value), standard        # type: ignore[union-attr]
+            return values, standard
     return None
+
+
+def _growth_inside(document: Document, year_end: dt.date, steps: int, asbj29: bool = True) -> tuple[float, str] | None:
+    """log(revenue of `year_end` / revenue `steps` years before), all from one document (see _growth_chain)."""
+    chain = _growth_chain(document, year_end, steps, asbj29)
+    return None if chain is None else (math.log(chain[0][0].value / chain[0][-1].value), chain[1])
+
+
+IFRS15, SUSPECT = "ifrs15_first_year", "suspect_period"
+MARKS = frozenset({IFRS15, SUSPECT})
+
+
+def growth_marks(document: Document, year_end: dt.date, steps: int) -> set[str]:
+    """Which of the counted flags a growth pair carries (Part I-B): IFRS15 when one of the later years is a company's
+    first under IFRS 15 (so the pair crosses the change), SUSPECT when any year of it is a possible part-year."""
+    chain = _growth_chain(document, year_end, steps, asbj29=False)
+    if chain is None:
+        return set()
+    values = chain[0]
+    found = set()
+    if any(IFRS15 in v.marks for v in values[:-1]):
+        found.add(IFRS15)
+    if any(SUSPECT in v.marks for v in values):
+        found.add(SUSPECT)
+    return found
 
 
 def _margin_inside(document: Document, year_end: dt.date) -> tuple[float, str] | None:
@@ -318,6 +346,7 @@ def other_truths(facts: Facts, code: str, base_year_end: dt.date, target: str, h
     """The same outcome read three other ways, for the robustness rows of the paper (section 2). Never used to
     build a range or to choose a method.
 
+    ifrs15_first_year, suspect_period   G only: 1.0 when the pair the truth is made of carries that flag (Part I-B)
     origin   G only: the target year's revenue (first report) over the base year's revenue as known at the origin
     latest   G and M: from the latest documents in the whole panel (restated figures)
     asbj29   G only: as the truth, but pairs across the 2021 revenue rule under Japanese GAAP are kept
@@ -335,6 +364,8 @@ def other_truths(facts: Facts, code: str, base_year_end: dt.date, target: str, h
     kept = _growth_inside(report, target_end, horizon, asbj29=False)
     if kept is not None:
         found["asbj29"] = kept[0]
+    for mark in growth_marks(report, target_end, horizon):
+        found[mark] = 1.0
     if table_revenue_at_origin is not None and _growth_inside(report, target_end, horizon) is not None:
         for standard in report.standards(REVENUE, target_end, SUMMARY):
             value = report.get(REVENUE, target_end, standard, SUMMARY)
@@ -380,15 +411,16 @@ def read(directory: str | Path) -> Facts:
                     dt.date.fromisoformat(row["doc_fiscal_year_end"]))
             months = row.get("period_months") or ""
             regular = "irregular_period" not in (row.get("flags") or "").split(";") and (months == "" or float(months) == 12)
+            flags = frozenset((row.get("flags") or "").split(";")) & MARKS
             add_value(document, row["metric"], dt.date.fromisoformat(row["fiscal_year_end"]), row["standard"], row["scope"],
-                      row["source"], float(row["value"]), regular)
+                      row["source"], float(row["value"]), regular, flags)
     manifest = directory / "manifest.json"
     synthetic = bool(json.loads(manifest.read_text(encoding="utf-8")).get("synthetic")) if manifest.exists() else False
     return Facts(documents.values(), {code: sector.get(code, "") for code in {d.code for d in documents.values()}}, synthetic)
 
 
 def add_value(document: Document, metric: str, year_end: dt.date, standard: str, scope: str, source: str, value: float,
-              regular: bool = True) -> None:
+              regular: bool = True, marks: frozenset[str] = frozenset()) -> None:
     """One figure of a document. Stated twice in one source (it should not be), the first one read stays."""
-    document.values.setdefault((metric, year_end, standard, scope, source), Value(value, regular))
+    document.values.setdefault((metric, year_end, standard, scope, source), Value(value, regular, marks))
     document._scope = document._own = None

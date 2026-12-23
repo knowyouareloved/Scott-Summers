@@ -20,6 +20,8 @@
     "no_range_yet": 58,
     "origins": 414,
     "scored": 253,
+    "scored_across_first_ifrs15_year": 0,
+    "scored_touching_a_suspect_period": 0,
     "thin_cohort": 21,
     "truth": {
      "no_report": 48,
@@ -33,6 +35,8 @@
     "no_range_yet": 97,
     "origins": 414,
     "scored": 129,
+    "scored_across_first_ifrs15_year": 0,
+    "scored_touching_a_suspect_period": 0,
     "thin_cohort": 25,
     "truth": {
      "no_report": 95,
@@ -49,6 +53,8 @@
     "no_range_yet": 52,
     "origins": 414,
     "scored": 231,
+    "scored_across_first_ifrs15_year": 0,
+    "scored_touching_a_suspect_period": 0,
     "thin_cohort": 23,
     "truth": {
      "no_report": 45,
@@ -64,6 +70,8 @@
     "no_range_yet": 91,
     "origins": 414,
     "scored": 149,
+    "scored_across_first_ifrs15_year": 0,
+    "scored_touching_a_suspect_period": 0,
     "thin_cohort": 22,
     "truth": {
      "no_report": 89,
@@ -79,6 +87,8 @@
     "no_range_yet": 50,
     "origins": 414,
     "scored": 230,
+    "scored_across_first_ifrs15_year": 0,
+    "scored_touching_a_suspect_period": 0,
     "thin_cohort": 22,
     "truth": {
      "no_report": 45,
@@ -94,6 +104,8 @@
     "no_range_yet": 90,
     "origins": 414,
     "scored": 149,
+    "scored_across_first_ifrs15_year": 0,
+    "scored_touching_a_suspect_period": 0,
     "thin_cohort": 19,
     "truth": {
      "no_report": 89,
@@ -105,8 +117,8 @@
   "filing_days": 219
  },
  "fade": "not run",
- "panel_sha256": "01688f5081ccebb9e8a6e4e0854f17776f2b3cb27c3ed7fa8f478cd8224a8ccf",
- "protocol_review_sha256": "5c15f7e674a0ff3a97eecfbbbc718ac16d400ec66e37528334a854cd83899e8e",
+ "panel_sha256": "c0679afbd9464abf96b930d1e3cdb98205c7a63f2cb1372b834161cf2d657854",
+ "protocol_review_sha256": "64dddc6e327bed7958e568c2d662616972c6a048e98e34a6c7d27b30a3e4a290",
  "protocol_sha256": "a44cd1b5a44bdd6a089cf28a1a3ea3a41d27dd88dfdea530a15751c47dff85e3",
  "record": {
   "all": {
@@ -1237,6 +1249,120 @@
     "cov80_pool": 0.8393782383,
     "n": 193,
     "pool_skill": 0.1207186458
+   }
+  },
+  "without pairs across a first IFRS 15 year": {
+   "G": {
+    "against": {
+     "last": {
+      "company_interval_skill": [
+       0.1418195802,
+       0.2940513538
+      ],
+      "skill": 0.216496899,
+      "wins": 6,
+      "year_interval_skill": [
+       -0.07530104499,
+       0.6612792863
+      ]
+     },
+     "own": {
+      "company_interval_skill": [
+       -0.04008212323,
+       0.04269791519
+      ],
+      "skill": -0.001097316008,
+      "wins": 5,
+      "year_interval_skill": [
+       -0.2212298731,
+       0.159646218
+      ]
+     },
+     "rw": {
+      "company_interval_skill": [
+       -0.01552958745,
+       0.1578135401
+      ],
+      "skill": 0.06421761213,
+      "wins": 5,
+      "year_interval_skill": [
+       -0.1817996463,
+       0.2285828514
+      ]
+     },
+     "sector": {
+      "company_interval_skill": [
+       -0.04362969823,
+       0.0153644167
+      ],
+      "skill": -0.0155717501,
+      "wins": 6,
+      "year_interval_skill": [
+       -0.2141951199,
+       0.1214573787
+      ]
+     }
+    },
+    "cohorts": 7,
+    "cov80_pool": 0.7588932806,
+    "n": 253,
+    "pool_skill": 0.06421761213
+   },
+   "M": {
+    "against": {
+     "last": {
+      "company_interval_skill": [
+       0.2817135628,
+       0.4955855016
+      ],
+      "skill": 0.3836025771,
+      "wins": 5,
+      "year_interval_skill": [
+       -0.1506574256,
+       0.9070517492
+      ]
+     },
+     "own": {
+      "company_interval_skill": [
+       0.07031722265,
+       0.2487787005
+      ],
+      "skill": 0.1537283198,
+      "wins": 5,
+      "year_interval_skill": [
+       0.01186229135,
+       0.2922193609
+      ]
+     },
+     "rw": {
+      "company_interval_skill": [
+       0.03517643471,
+       0.1160322069
+      ],
+      "skill": 0.0738351274,
+      "wins": 4,
+      "year_interval_skill": [
+       -0.06508847665,
+       0.2114116129
+      ]
+     },
+     "sector": {
+      "company_interval_skill": [
+       0.07348649682,
+       0.2186149999
+      ],
+      "skill": 0.1406184904,
+      "wins": 4,
+      "year_interval_skill": [
+       -0.0771258793,
+       0.3566963739
+      ]
+     }
+    },
+    "cohorts": 6,
+    "cov80_pool": 0.7835497835,
+    "n": 231,
+    "pool_skill": 0.0738351274
    }
   },
   "year t as known at the origin": {

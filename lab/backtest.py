@@ -53,6 +53,7 @@ class Cell:
     revenue_at_origin: float | None = None      # statements: what the profit ratio P divides by (A13)
     table_revenue: float | None = None          # five-year table: what the growth forecast multiplies
     other: dict[str, float] = field(default_factory=dict)       # the truth read other ways (robustness rows)
+    suspect_history: bool = False               # a growth observation it was made from touches a possible part-year (B2)
     points: dict[str, float] = field(default_factory=dict)
     native: dict[str, np.ndarray] = field(default_factory=dict)
 
@@ -80,12 +81,14 @@ def forecast_day(panel: Facts, day: dt.date, filing: Sequence[tuple[str, dt.date
     year_ends = dict(filing)
     for code, year_end in filing:
         known, table = panel.revenue_known(code, year_end, STATEMENT), panel.revenue_known(code, year_end, SUMMARY)
+        marked = any(o.suspect for o in panel.growth_history(code))
         for target in TARGETS:
             for h in config.HORIZONS:
                 cells[(code, target, h)] = Cell(day, code, panel.sector_of(code), target, h, year_end,
                                                 target_cohort=cohort_of(year_end) + h,
                                                 revenue_at_origin=None if known is None else known[0],
-                                                table_revenue=None if table is None else table[0])
+                                                table_revenue=None if table is None else table[0],
+                                                suspect_history=marked and target != "M")
     for target in ("G", "M"):
         snapshot = methods.Snapshot.of(panel, target, base)
         ready = []
@@ -170,7 +173,8 @@ def layer(cells: Sequence[Cell]) -> pd.DataFrame:
                           "truth_status": cell.truth_status if cell.status == "ok" else "",
                           "truth_filed_on": cell.truth_filed_on.isoformat() if cell.truth_filed_on else "",
                           "truth_origin": cell.other.get("origin"), "truth_latest": cell.other.get("latest"),
-                          "truth_asbj29": cell.other.get("asbj29"),
+                          "truth_asbj29": cell.other.get("asbj29"), "ifrs15": bool(cell.other.get("ifrs15_first_year")),
+                          "suspect": bool(cell.other.get("suspect_period")) or cell.suspect_history,
                           "base_revenue": cell.revenue_at_origin if target == "P" else cell.table_revenue if target == "G" else None}
                 if cell.status != "ok":
                     rows.append({**common, "method": "", "scored": False})
@@ -212,7 +216,7 @@ def layer(cells: Sequence[Cell]) -> pd.DataFrame:
                             history[name].append((cell.truth_filed_on, float(scores.crps(layered[None, :], np.array([cell.truth]))[0])))
     table = pd.DataFrame(rows, columns=["origin", "code", "sector", "target", "h", "base_year_end", "base_cohort", "target_cohort",
                                         "status", "truth", "truth_status", "truth_filed_on", "method", "point", "n_errors",
-                                        *QCOLS, "scored", "chosen", "truth_origin", "truth_latest", "truth_asbj29", "base_revenue"])
+                                        *QCOLS, "scored", "chosen", "truth_origin", "truth_latest", "truth_asbj29", "base_revenue", "ifrs15", "suspect"])
     table["scored"] = table["scored"].fillna(False).astype(bool)
     # A cohort with only a handful of scored forecasts (early filers of the first season) is not a year (A8).
     counted = table[table.scored & (table.method == "rw")].groupby(["target", "h", "target_cohort"]).size()
@@ -221,4 +225,6 @@ def layer(cells: Sequence[Cell]) -> pd.DataFrame:
         keys = pd.MultiIndex.from_frame(table[["target", "h", "target_cohort"]])
         table.loc[keys.isin(thin), "scored"] = False
     table["chosen"] = table["chosen"].fillna("")
+    for flag in ("ifrs15", "suspect"):
+        table[flag] = table[flag].fillna(False).astype(bool)
     return table.sort_values(["target", "h", "origin", "code", "method"], kind="stable").reset_index(drop=True)

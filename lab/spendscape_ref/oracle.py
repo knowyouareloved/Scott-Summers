@@ -292,7 +292,9 @@ def build() -> dict[str, Any]:
             masked.add(k, 3, "BOOKSHOP", 18)
     ledgers["one company"] = masked.ledger()
     for name in ("CONVENIENCE", "DRUGSTORE", "BOOKSHOP"):
-        other: Callable[[int, str], bool] = lambda day, merchant, name=name: merchant not in (name, "PAYROLL") and merchant not in SHOPS
+        def other(day: int, merchant: str, name: str = name) -> bool:
+            return merchant not in (name, "PAYROLL") and merchant not in SHOPS
+
         case(f"one company's rows: {name.lower()}", "most rows are zero; spending at one name only, every month, some months, or stopped",
              "one company", (2024, 5, 18), drop=other)
 

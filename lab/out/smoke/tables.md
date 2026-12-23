@@ -1,6 +1,6 @@
 # Lab results (SYNTHETIC PANEL: made-up companies, not a finding)
 
-panel `01688f5081cc` · protocol `a44cd1b5a44b` · review `5c15f7e674a0` · constants `317387aa381a` · fade not run
+panel `c0679afbd946` · protocol `a44cd1b5a44b` · review `64dddc6e327b` · constants `317387aa381a` · fade not run
 
 ## The two confirmatory tests (pool against all four simple rules, one year ahead)
 
@@ -326,6 +326,8 @@ panel `01688f5081cc` · protocol `a44cd1b5a44b` · review `5c15f7e674a0` · cons
 | with the 2021 Japanese-GAAP pairs | G | 286 | 7 | +1.5% (-20.1% to +23.3%) | 74% | +24.5% (-5.9% to +54.3%) | -2.6% (-19.0% to +14.3%) | -4.4% (-20.0% to +11.6%) |
 | without cohort 2020 | G | 212 | 6 | +3.4% (-31.1% to +27.0%) | 83% | +30.1% (-7.8% to +86.2%) | -0.4% (-34.2% to +24.8%) | -3.2% (-33.6% to +18.3%) |
 | without cohort 2020 | M | 193 | 5 | +12.1% (-7.5% to +31.5%) | 84% | +49.2% (-18.5% to +115.9%) | +17.9% (-5.0% to +40.3%) | +21.1% (-8.6% to +50.8%) |
+| without pairs across a first IFRS 15 year | G | 253 | 7 | +6.4% (-18.2% to +22.9%) | 76% | +21.6% (-7.5% to +66.1%) | -0.1% (-22.1% to +16.0%) | -1.6% (-21.4% to +12.1%) |
+| without pairs across a first IFRS 15 year | M | 231 | 6 | +7.4% (-6.5% to +21.1%) | 78% | +38.4% (-15.1% to +90.7%) | +15.4% (+1.2% to +29.2%) | +14.1% (-7.7% to +35.7%) |
 | largest 1% of outcomes left out (G) | G | 250 | 7 | +5.0% (-19.4% to +21.4%) | 77% | +23.6% (-5.6% to +67.6%) | +0.2% (-22.9% to +17.1%) | -2.1% (-22.7% to +12.2%) |
 | largest 1% of outcomes left out (M) | M | 228 | 6 | +8.7% (-5.3% to +22.5%) | 79% | +39.3% (-14.0% to +91.2%) | +15.4% (+1.4% to +29.1%) | +15.4% (-6.6% to +37.2%) |
 

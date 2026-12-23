@@ -11178,8 +11178,8 @@
    "note_ja": "提出日ごとに、その時点で結果が分かっていた予測で最も成績の良かった単純な方法（前年並み、前年の変化、自社平均、業種平均）を使います。"
   }
  },
- "panel_sha256": "01688f5081ccebb9e8a6e4e0854f17776f2b3cb27c3ed7fa8f478cd8224a8ccf",
- "protocol_review_sha256": "5c15f7e674a0ff3a97eecfbbbc718ac16d400ec66e37528334a854cd83899e8e",
+ "panel_sha256": "c0679afbd9464abf96b930d1e3cdb98205c7a63f2cb1372b834161cf2d657854",
+ "protocol_review_sha256": "64dddc6e327bed7958e568c2d662616972c6a048e98e34a6c7d27b30a3e4a290",
  "protocol_sha256": "a44cd1b5a44bdd6a089cf28a1a3ea3a41d27dd88dfdea530a15751c47dff85e3",
  "reasons": {
   "no_base_year": "the year just reported has no usable figure to start from",

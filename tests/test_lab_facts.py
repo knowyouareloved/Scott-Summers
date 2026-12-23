@@ -161,3 +161,23 @@ def test_reading_the_pipelines_files(tmp_path):
     assert [math.exp(o.value) for o in facts.growth_history("0001")] == pytest.approx([100 / 90])    # 2017 was a short year
     assert facts.margin_history("0001")[0].value == pytest.approx(0.1)
     assert facts.first_report("0001", D(2019, 3, 31)).doc_id == "S1"
+
+
+def test_flags_the_paper_counts_travel_with_a_pair_and_change_no_number():
+    """Part I-B: a pair across a company's first IFRS 15 year, and a column that may be a part-year, are marked."""
+    plain = report("A", "0001", 2020, D(2020, 6, 20), [120, 110, 100, 90], standard="IFRS")
+    marked = report("A", "0001", 2020, D(2020, 6, 20), [120, 110, 100, 90], standard="IFRS")
+    for source in (SUMMARY, STATEMENT):
+        key = (REVENUE, D(2019, 3, 31), "IFRS", "consolidated", source)
+        marked.values[key] = fx.Value(110, marks=frozenset({fx.IFRS15}))
+    key = (REVENUE, D(2017, 3, 31), "IFRS", "consolidated", SUMMARY)
+    marked.values[key] = fx.Value(90, marks=frozenset({fx.SUSPECT}))
+    assert fx.growth_marks(marked, D(2019, 3, 31), 1) == {fx.IFRS15}            # 2018 -> 2019 crosses the first year
+    assert fx.growth_marks(marked, D(2020, 3, 31), 1) == set()                  # 2019 -> 2020 lies after it
+    assert fx.growth_marks(marked, D(2020, 3, 31), 2) == {fx.IFRS15}
+    assert fx.growth_marks(marked, D(2018, 3, 31), 1) == {fx.SUSPECT} and fx.growth_marks(plain, D(2018, 3, 31), 1) == set()
+    one, two = panel(plain).growth_history("0001"), panel(marked).growth_history("0001")
+    assert [o.value for o in one] == [o.value for o in two] and [o.suspect for o in two] == [True, False, False]
+    facts = panel(report("X", "0001", 2018, D(2018, 6, 1), [100, 90], standard="IFRS"),
+                  report("Y", "0001", 2019, D(2019, 6, 1), [110, 100], standard="IFRS"), marked)
+    assert fx.other_truths(facts, "0001", D(2018, 3, 31), "G", 2, 100.0)[fx.IFRS15] == 1.0          # scored against the 2020 report
