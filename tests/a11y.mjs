@@ -268,6 +268,8 @@ async function auditAll(viewport, scheme) {
 
     page = await openAt(`${origin}${PREFIX}?demo`, viewport, scheme);
     await page.waitFor(`${DASHBOARD_READY} && ${APP_READY} && !!document.querySelector('#forecast .fc-tile')`, `${where}: the demo`);
+    // On a phone the forecast's chart and sentences start folded: the page is audited with them open.
+    await page.evaluate(`(() => { const d = document.querySelector('#forecast details'); if (!d.open) d.querySelector('summary').click(); })()`);
     await audit(page, where, 'dashboard with the demo');
 
     await page.evaluate(`document.querySelector('#kpis .kpi button').click()`);

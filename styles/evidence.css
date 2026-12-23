@@ -73,6 +73,7 @@ details[open] > summary .chevron { transform: rotate(-135deg); margin-bottom: -4
 .run-files .run-warn { font-weight: 600; }
 /* a very long file name is cut after two lines; its title attribute has all of it */
 .run-file-name { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+@media (min-width: 601px) { .run-files .run-file { min-width: 10em; } }
 .run-files tr.run-under { display: none; }   /* the detected format and format notes as a row of their own: narrow screens only */
 .run-files tbody tr.has-under:nth-last-child(2) > * { border-bottom: 0; }
 .run-files .run-fmt { color: var(--muted); font-size: 12.5px; padding-left: 20px; }
