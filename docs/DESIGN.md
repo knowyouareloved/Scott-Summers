@@ -907,22 +907,24 @@ it. A mutant no test notices has survived.
 |---|---|---:|---:|---:|---:|---|
 | version 2, as measured before this work | `src/engine` | 5,203 | 501 | 422 | 84.2% | 80.8–87.2% |
 | version 3, first run, before any test was written for it | `src/engine`, `src/vault` | 7,668 | 505 | 414 | 82.0% | 78.4–85.1% |
-| version 3 now, the sample its survivors were read from | `src/engine`, `src/vault` | 8,093 | 504 | 455 | 90.3% | 87.4–92.6% |
-| version 3 now, **mutants nobody had looked at** | `src/engine`, `src/vault` | 8,093 | 133 | 120 | **90.2%** | 84.0–94.2% |
+| version 3 with tests written for it, the sample its survivors were read from | `src/engine`, `src/vault` | 8,093 | 504 | 455 | 90.3% | 87.4–92.6% |
+| the same tree, **mutants nobody had looked at** | `src/engine`, `src/vault` | 8,093 | 133 | 120 | **90.2%** | 84.0–94.2% |
+| after the last review round, **another fresh sample** | `src/engine`, `src/vault` | 8,456 | 75 | 64 | **85.3%** | 75.6–91.6% |
 
-**The last row is the one to believe.** The third is not an unbiased score: tests were written
-for survivors of that very sample, which raises it by construction. The last is another seed,
-fixed before the run, with the 13 mutants it shared with the third row left out (with them:
-133 of 146). It was given 20 minutes and no test was written from its survivors. It agrees
-with the third row, so the gain is not only an effect of tuning; but it is a small sample and
-its interval still overlaps that of version 2.
+**The last two rows are the ones to believe.** The third is not an unbiased score: tests were
+written for survivors of that very sample, which raises it by construction. The fourth is another
+seed, fixed before the run, with the 13 mutants it shared with the third row left out (with them:
+133 of 146). The fifth is a third seed, on the code as it was after three reviewers had changed it.
+Each was given 20 minutes and no test was written from its survivors. Both intervals overlap that
+of version 2, so they do not show that the tests got better; they say that between 8 and 9 of 10
+small bugs are noticed, in nearly twice as much code.
 
-The first three rows use seed 20261221, the last seed 7. A changed tree has other mutants, so
-compare intervals, not decimals; they are Wilson intervals. The two last rows were run with
+The first three rows use seed 20261221, the others 7 and 8. A changed tree has other mutants, so
+compare intervals, not decimals; they are Wilson intervals. The last three rows were run with
 `--browser`: the half of `src/vault/store.js` that talks to IndexedDB cannot be reached under
 Node, so a mutant there that survives gets the same suites inside Chrome, which is where CI
 runs them too. That accounts for 5 detections in the third row (without them 89.3%) and 1 in
-the last. The second row was run without it.
+the fourth. The second row was run without it.
 
 How the tests got there: each survivor in the engine was run against the original on one to
 two thousand generated inputs, and those that changed an answer were pinned

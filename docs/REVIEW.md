@@ -48,8 +48,8 @@ What nobody has verified:
 - **Safari itself, a real phone and a screen reader** have not been tried.
 - **An erase** removes the vault from the browser's storage, but in Chromium the encrypted bytes
   were still found in the profile's files afterwards.
-- The interval of the mutation score still overlaps that of version 2, so "the tests got better" is
-  likely and not shown ([numbers](DESIGN.md#14-how-correctness-is-checked)).
+- **That the tests got better than version 2's** is not shown: fresh mutation samples gave 90.2% and,
+  on the reviewed code, 85.3%, and both intervals overlap version 2's 84.2% ([numbers](DESIGN.md#14-how-correctness-is-checked)).
 
 ## Engine
 
