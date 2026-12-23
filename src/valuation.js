@@ -39,6 +39,21 @@ export function stats(values) {
 }
 
 /**
+ * Shares outstanding on the same basis as the share price. The annual report
+ * counts shares at the fiscal year end; if the stock split since, today's price
+ * is per NEW share, so dividing by the old count would overstate every implied
+ * price by the split ratio. Market cap and price are already consistent with
+ * each other, so their ratio is the count to use.
+ */
+export function currentShares(company) {
+  const m = company?.market || {};
+  if (isNum(m.market_cap) && isNum(m.price) && m.market_cap > 0 && m.price > 0) return m.market_cap / m.price;
+  const s = company?.financials?.shares_outstanding;
+  if (!isNum(s)) return null;
+  return s * (isNum(m.split_adjustment) && m.split_adjustment > 0 ? m.split_adjustment : 1);
+}
+
+/**
  * Implied share price for `company` if it traded at `multiple` for `method`.
  * EV multiples bridge from enterprise value to equity:
  *   equity = multiple * metric − debt − NCI + cash
@@ -46,7 +61,7 @@ export function stats(values) {
  */
 export function impliedPrice(method, multiple, company) {
   const f = company?.financials || {};
-  const shares = f.shares_outstanding;
+  const shares = currentShares(company);
   const metric = f[METRIC_FOR[method]];
   if (!isNum(multiple) || !isNum(metric) || !isNum(shares) || shares <= 0) return null;
   if (method === "ev_sales" || method === "ev_ebitda") {

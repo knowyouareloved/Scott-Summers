@@ -134,3 +134,21 @@ test("headline prefers P/E for autos and skips absurd premiums", () => {
   assert.equal(hm([{ method: "ev_ebitda", ok: true, mid: 100 }], 120, "telecom").method, "ev_ebitda");
   assert.equal(hm([], 100, "retail"), null);
 });
+
+// --- shares on the same basis as the price (SYNTHETIC numbers) ---
+import { currentShares, impliedPrice as ip } from "../src/valuation.js";
+
+test("implied price uses post-split shares", () => {
+  // 10 shares at year end, then a 4:1 split: 40 shares at 5 yen = market cap 200.
+  const split = {
+    financials: { ...T.financials },
+    market: { price: 5, market_cap: 200, split_adjustment: 4 },
+  };
+  close(currentShares(split), 40);
+  // At its own P/E (200 / 50 = 4x) the implied price must be the actual price.
+  close(ip("pe", 4, split), 5);
+  // Without a market cap the split factor alone is enough.
+  close(currentShares({ financials: { shares_outstanding: 10 }, market: { split_adjustment: 4 } }), 40);
+  close(currentShares({ financials: { shares_outstanding: 10 } }), 10);
+  assert.equal(currentShares({}), null);
+});
