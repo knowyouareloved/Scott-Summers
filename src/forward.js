@@ -58,7 +58,7 @@ export function recordFor(file, sector, target, h = 1) {
  * The forecasts of one target for one company.
  * → { ok: true, steps: [{ h, fy_end, q10…q90, record }], method } or { ok: false, reason }
  * The first year without a record, or whose record is bad, ends the list; if that is the first one,
- * the answer is no, with that record so that the page can say how the ranges failed.
+ * the answer is no, with that record and the middle estimate, which may be said without a range.
  *   today   ISO date: a year whose report should be out by now is no longer forecast
  */
 export function forecastFor(file, code, sector, target, today = "") {
@@ -71,7 +71,7 @@ export function forecastFor(file, code, sector, target, today = "") {
     const record = recordFor(file, sector, target, step.h);
     if (due(step.fy_end) <= today) { why = "stale"; continue; }
     if (!record || !ascending(step)) { why = "no_record"; break; }
-    if (!record.holds) { why = "range_failed"; failed = record; break; }
+    if (!record.holds) { why = "range_failed"; failed = { ...record, mid: step.q50 }; break; }
     steps.push({ ...step, record });
   }
   return steps.length ? { ok: true, steps, method: f.method, kept: file.methods?.[f.method]?.kept === true } : { ok: false, reason: why, ...(failed && { record: failed }) };

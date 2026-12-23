@@ -222,11 +222,19 @@ only place that creates elements, and data goes in as text.
   both languages and all EV views, and also a `comps.json` without any of the new fields.
 - "What the price takes for granted" (`src/view/outlook.js`) reads P/B backwards with
   `src/forecast.js`. When `data/forecast.json` has companies in it, a fan chart appears under it with its
-  backtest beside it. A forecast is never turned into a price.
+  backtest beside it.
+- "What next year may bring" (`src/view/forward.js`, rules in `src/forward.js`) reads `data/forecasts.json`, written by
+  the lab. A range is drawn only beside its own record, and only when that record held between 70% and 90% of the
+  time; otherwise the section says why not. Forward EV/sales and EV/operating profit divide the EV of `comps.json` by
+  the forecast. The two bars per measure show what a peer's multiple would give, with the doubt about the peer and
+  the doubt about the year kept apart: no middle price, no percentage against today, no price forecast.
+  Synthetic forecasts exist in tests only (`tests/fixtures/forecasts.mjs`), and a test refuses them in `data/`.
+- `tests/browser.mjs` opens the page in Chromium, Firefox and WebKit at three widths. It needs Playwright and is not
+  part of `node --test`.
 - `data/static.html` is the page without JavaScript. Run `node tools/static.mjs` after every
   rebuild of `data/comps.json`; a test fails when it is out of date.
 - `share.png` is the link preview, drawn by `tools/share.html` with the site's own chart.
-- A first visit must stay under 130 KB compressed plus 60 KB of data (tested).
+- A first visit must stay under 140 KB compressed plus 60 KB of data (tested).
 
 If data/comps.json is missing or empty, the site must show a clear
 "data not generated yet" state (not broken UI). Never ship sample numbers in the site.

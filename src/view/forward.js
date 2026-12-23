@@ -2,7 +2,7 @@
 // what today's price is a multiple of then. The answer comes first, its record right after it,
 // then three small plots, then the multiples. src/forward.js decides what may be shown at all.
 import { isNum, niceTicks } from "../valuation.js";
-import { TARGETS, MEASURES, forwardView, pastOf, forwardMultiple, peerForward, forwardPrices, timesInTen } from "../forward.js";
+import { FORWARD, TARGETS, MEASURES, forwardView, pastOf, forwardMultiple, peerForward, forwardPrices, timesInTen } from "../forward.js";
 import { valueOf } from "../trace.js";
 import { h, s } from "./dom.js";
 
@@ -12,7 +12,7 @@ export const methodName = (ctx, id) => { const m = ctx.state.forward?.methods?.[
 /** A number that opens where it comes from (src/view/tracepanel.js). */
 const opens = (ctx, spec, text, k) => h("button", { type: "button", class: "n", "data-k": k, "aria-haspopup": "dialog", on: { click: () => ctx.actions.trace(spec) } }, text);
 /** Why there is no forecast. A reason this page has no words for gets the general one. */
-const why = (ctx, reason, record) => { const key = `fw_no_${reason}`, text = ctx.L(key, { name: ctx.short(ctx.code), n: record?.n, inside: record?.inside }); return text === key ? ctx.L("fw_no_not_covered", { name: ctx.short(ctx.code) }) : text; };
+const why = (ctx, reason, target, record) => { const key = `fw_no_${reason}`, text = ctx.L(key, { name: ctx.short(ctx.code), n: record?.n, inside: record?.inside, mid: record && show(ctx, target, record.mid) }); return text === key ? ctx.L("fw_no_not_covered", { name: ctx.short(ctx.code) }) : text; };
 /** Between two sentences: a space in English, nothing in Japanese. */
 const gap = (ctx) => (ctx.lang === "ja" ? "" : " ");
 /** Two ends of a range, each kept whole; the line may only break between them. */
@@ -27,7 +27,7 @@ export function forward(ctx) {
   const head = (...rest) => h("div", { class: "split-text" }, h("h2", { id: "fw-h" }, L("fw_title")), rest);
   const more = h("p", null, h("a", { href: RESEARCH }, L("fw_link")));
   const section = (...kids) => h("section", { class: "wrap forward", "aria-labelledby": "fw-h" }, kids);
-  if (!view.ok) return section(h("div", { class: "split" }, head(h("p", null, L("fw_sub"))), h("div", { class: "split-main fw-none" }, h("p", { class: "fw-say" }, L("fw_none")), h("p", null, why(ctx, view.reason, view.targets?.revenue.record)), more)));
+  if (!view.ok) return section(h("div", { class: "split" }, head(h("p", null, L("fw_sub"))), h("div", { class: "split-main fw-none" }, h("p", { class: "fw-say" }, L("fw_none")), h("p", null, why(ctx, view.reason, "revenue", view.targets?.revenue.record)), more)));
   return section(
     (view.synthetic || view.stale) && h("p", { class: "fw-flag", role: "note" }, L(view.synthetic ? "fw_synthetic" : "fw_stale", { date: ctx.date(view.base) })),
     h("div", { class: "split" }, head(h("p", null, L("fw_sub"))), h("div", { class: "split-main" }, answer(ctx, view), record(ctx, view))),
@@ -47,7 +47,7 @@ function answer(ctx, view) {
     h("p", { class: "fw-say" }, L(`fw_t_${t}`), h("small", null, L("fw_year", { date: ctx.date(step.fy_end) }))),
     h("p", { class: "fw-big" }, opens(ctx, spec, span(ctx, show(ctx, t, step.q10), show(ctx, t, step.q90)), "fw-lead")),
     h("p", null, L("fw_odds", { odds: timesInTen(view.level), mid: show(ctx, t, step.q50) }), gap(ctx), past && L("fw_last", { v: show(ctx, t, past.value), date: ctx.date(past.fy_end) }), gap(ctx),
-      t !== "operating_income" && why(ctx, view.targets.operating_income.reason, view.targets.operating_income.record)));
+      t !== "operating_income" && why(ctx, view.targets.operating_income.reason, "operating_income", view.targets.operating_income.record)));
 }
 
 /** How earlier ranges did. It is never folded away: a range without it is decoration. */
@@ -79,7 +79,7 @@ function plotBox(ctx, view, target) {
   return h("figure", { class: "fw-box" },
     h("figcaption", null, h("b", null, L(`fw_t_${target}`)), h("span", null, last && show(ctx, target, last.value), next && [" → ", span(ctx, show(ctx, target, next.q10), show(ctx, target, next.q90))])),
     figure,
-    !f.ok && h("p", { class: "note" }, L("fw_none"), gap(ctx), why(ctx, f.reason, f.record)));
+    !f.ok && h("p", { class: "note" }, L("fw_none"), gap(ctx), why(ctx, f.reason, target, f.record)));
 }
 
 let pen = null;
@@ -142,7 +142,7 @@ function multiples(ctx, view) {
   const mid = (st) => (st.n >= 2 ? ctx.x(st.median) : "—");
   const cells = ({ method, own, peers }) => (own.ok
     ? [own.now ? ctx.x(own.now) : L("nm"), opens(ctx, { kind: "forward", method }, own.hi ? span(ctx, ctx.x(own.lo), ctx.x(own.hi)) : L("fw_from", { x: ctx.x(own.lo) }), `fw-${method}`), mid(peers.now), h("span", null, mid(peers.next), peers.next.n >= 2 && h("small", null, L("fw_of_n", { n: peers.next.n })))].map((v) => h("td", null, v))
-    : h("td", { colspan: "4", class: "why" }, why(ctx, own.reason, own.record)));
+    : h("td", { colspan: "4", class: "why" }, why(ctx, own.reason, FORWARD[method], own.record)));
   return h("div", { class: "fw-mult" }, h("h3", null, L("fw_mult_title")), h("p", null, L("fw_mult_sub")),
     h("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": L("fw_mult_title") }, h("table", null,
       h("thead", null, h("tr", null, ["th_measure", "fw_th_now", "fw_th_next", "fw_th_peer_now", "fw_th_peer_next"].map((k) => h("th", { scope: "col" }, L(k))))),
@@ -172,6 +172,6 @@ function prices(ctx, view, sectorOf) {
       s("line", { class: "g", x1: 0, x2: 100, y1: 5, y2: 5 }), s("rect", { class: kind === "peers" ? "by-peers" : "by-forecast", x: at(r[kind].low), y: 1, width: Math.max(0.6, at(r[kind].high) - at(r[kind].low)), height: 8 }), isNum(today) && ["now-edge", "now"].map((c) => s("line", { class: c, x1: at(today), x2: at(today), y1: 0, y2: 10 }))),
     h("span", { class: "fw-row-v" }, span(ctx, ctx.price(r[kind].low), ctx.price(r[kind].high))));
   return h("div", { class: "fw-prices" }, h("h3", null, L("fw_price_title")), h("p", null, L("fw_price_sub", { name: ctx.short(code) })),
-    rows.map((r) => h("div", { class: "fw-measure" }, h("p", null, h("b", null, L(r.method)), r.ok ? ` ${L("fw_price_n", { n: r.n })}` : ` ${why(ctx, r.reason, r.record)}`), r.ok && [bar(r, "peers"), bar(r, "forecast"), h("p", { class: "fw-row-says" }, bigger(ctx, r))])),
+    rows.map((r) => h("div", { class: "fw-measure" }, h("p", null, h("b", null, L(r.method)), r.ok ? ` ${L("fw_price_n", { n: r.n })}` : ` ${why(ctx, r.reason, FORWARD[r.method], r.record)}`), r.ok && [bar(r, "peers"), bar(r, "forecast"), h("p", { class: "fw-row-says" }, bigger(ctx, r))])),
     h("p", { class: "note" }, isNum(today) && [L("fw_price_today", { v: ctx.price(today) }), gap(ctx)], L("fw_price_note")));
 }

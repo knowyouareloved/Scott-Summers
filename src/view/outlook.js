@@ -96,7 +96,7 @@ function plot(ctx, result, W) {
 // ---------- the forecast ----------
 function forecast(ctx) {
   const { L, state, code } = ctx;
-  if (!hasForecast(state.forecast)) return h("p", { class: "note forecast" }, L("fc_none"));
+  if (!hasForecast(state.forecast)) return null; // the section before this one says which forecasts there are
   const has = Object.keys(MEASURES).filter((k) => fanFor(state.forecast, code, k));
   if (!has.length) return null;
   const measure = has.includes(state.measure) ? state.measure : has[0], name = MEASURES[measure][ctx.lang];

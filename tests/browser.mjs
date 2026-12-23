@@ -117,7 +117,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   if (shots) await page.screenshot({ path: path.join(shots, `${engine}-trace.png`) });
   await page.close();
 
-  for (const [name, file, code, words] of [["no file", null, "7203", /No forecast yet/], ["a company without a forecast", forecasts, "9433", /changed its accounting standard/], ["no operating profit", forecasts, "8058", /doesn't report an operating profit/], ["ranges that failed", forecasts, "6503", /of 24 earlier ones, 14 came true/]]) {
+  for (const [name, file, code, words] of [["no file", null, "7203", /No forecast yet/], ["a company without a forecast", forecasts, "9433", /changed its accounting standard/], ["no operating profit", forecasts, "8058", /doesn't report an operating profit/], ["ranges that failed", forecasts, "6503", /The middle estimate is ¥[\d.]+tn, without a range.*of 24 earlier ones, 14 came true/]]) {
     served = file;
     for (const width of [390, 1280]) {
       const { page: p, errors } = await open(browser, { code, width });

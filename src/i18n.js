@@ -92,7 +92,6 @@ export const STRINGS = {
     ou_x: "years from now", ou_chart: "Return on equity, from last year to the level the price needs",
     fc_title: "A forecast, with its uncertainty", fc_measure: "Forecast of", fc_year: "Fiscal year",
     fc_bands: "The dark band holds half of the outcomes the model expects, the light band 80%. Only the first year ahead has been tested, so the later ones are drawn fainter.",
-    fc_none: "Still to come: forecasts of sales, margins and ROE, with their uncertainty. They need five years of figures per company, which the next data refresh brings, and they will be shown next to a test of how they would have done in the past.",
 
     // the year ahead
     fw_title: "What next year may bring",
@@ -108,7 +107,7 @@ export const STRINGS = {
     fw_break: "The dashed line marks a change of accounting standard. Figures on its two sides aren't counted the same way.", fw_table: "These three charts as a table",
     fw_synthetic: "Test data. The figures in this section are made up and say nothing about any company.", fw_made_up: "made-up test data", fw_stale: "A newer annual report is out. These forecasts were made from the year to {date} and haven't caught up yet.",
     fw_none: "No forecast yet.", fw_no_no_file: "Forecasts need several years of reports for every company, and a test on past years before they are shown here. That run hasn't been done yet.",
-    fw_no_not_covered: "{name} isn't in the forecasts.", fw_no_no_record: "There is no test of how such a forecast did in the past, and without one a range isn't shown.", fw_no_range_failed: "Ranges made this way didn't hold: of {n} earlier ones, {inside} came true, where about 8 in 10 should have. So none is shown.",
+    fw_no_not_covered: "{name} isn't in the forecasts.", fw_no_no_record: "There is no test of how such a forecast did in the past, and without one a range isn't shown.", fw_no_range_failed: "The middle estimate is {mid}, without a range. Ranges made this way didn't hold: of {n} earlier ones, {inside} came true, where about 8 in 10 should have.",
     fw_no_short_history: "{name} has too few comparable years in the reports read so far.", fw_no_standard_change: "{name} changed its accounting standard, and too few years since then can be compared.", fw_no_irregular_period: "One of {name}'s fiscal years isn't twelve months long, so the years around it can't be compared.",
     fw_no_no_operating_income: "{name} doesn't report an operating profit, so there is none to forecast.", fw_no_stale: "The newest report read for {name} is too old to forecast from.", fw_no_method_not_supported: "No method tested so far works for {name}'s figures.",
     fw_no_no_ev: "{name}'s enterprise value can't be worked out.", fw_no_loss_likely: "The middle of the forecast is a loss, and a multiple of a loss means nothing.", fw_no_too_few_peers: "Fewer than two of the ticked peers have a forecast.", fw_no_debt_larger: "At the middle peer's multiple the debt would be larger than the business.",
@@ -272,7 +271,6 @@ export const STRINGS = {
     ou_x: "年後", ou_chart: "直近の期から、株価に見合う水準までのROE",
     fc_title: "幅つきの予測", fc_measure: "予測する項目", fc_year: "年度",
     fc_bands: "濃い帯にはモデルが想定する結果の半分が、薄い帯には80%が入ります。検証できているのは1年先だけなので、その先は薄く描いています。",
-    fc_none: "今後の予定：売上高、利益率、ROEの幅つきの予測。会社ごとに5年分の数字が必要で、次回のデータ更新で入ります。過去にどれだけ当たったかの検証と一緒に掲載します。",
 
     fw_title: "来期はどうなりそうか",
     fw_sub: "来期の売上高や利益は、まだどの報告書にも載っていません。示せるのは幅と、同じ方法で出した幅が過去にどれだけ当たったかです。後者は前者と同じくらい大切です。",
@@ -287,7 +285,7 @@ export const STRINGS = {
     fw_break: "破線は会計基準の変更を示します。左右の数字は数え方が異なります。", fw_table: "この3つの図を表で見る",
     fw_synthetic: "テスト用データです。この部分の数字は架空のもので、実在の会社とは関係ありません。", fw_made_up: "架空のテスト用データ", fw_stale: "より新しい有価証券報告書が出ています。この予測は{date}までの決算から作ったもので、まだ更新されていません。",
     fw_none: "予測はまだありません。", fw_no_no_file: "予測を載せるには、各社の数年分の報告書と、過去の年での検証が必要です。その処理はまだ実行されていません。",
-    fw_no_not_covered: "{name}は予測の対象に入っていません。", fw_no_no_record: "この種の予測が過去にどれだけ当たったかの検証がないため、幅は示しません。", fw_no_range_failed: "この方法の幅は当てになりませんでした。過去の{n}件のうち、実際の値が入ったのは{inside}件です（目標は10件中8件ほど）。そのため幅は示しません。",
+    fw_no_not_covered: "{name}は予測の対象に入っていません。", fw_no_no_record: "この種の予測が過去にどれだけ当たったかの検証がないため、幅は示しません。", fw_no_range_failed: "真ん中の見込みは{mid}で、幅は示しません。この方法の幅は当てになりませんでした。過去の{n}件のうち、実際の値が入ったのは{inside}件です（目標は10件中8件ほど）。",
     fw_no_short_history: "これまでに読み取った報告書では、{name}の比較できる年数が足りません。", fw_no_standard_change: "{name}は会計基準を変更しており、その後の比較できる年数が足りません。", fw_no_irregular_period: "{name}には12か月でない決算期があり、その前後の年は比較できません。",
     fw_no_no_operating_income: "{name}は営業利益を開示していないため、予測できません。", fw_no_stale: "{name}の読み取り済みの報告書が古く、予測の出発点にできません。", fw_no_method_not_supported: "検証済みの方法のうち、{name}の数字に使えるものがありません。",
     fw_no_no_ev: "{name}のEVを計算できません。", fw_no_loss_likely: "予測の真ん中が赤字のため、倍率に意味がありません。", fw_no_too_few_peers: "選んだ比較会社のうち、予測があるのは2社未満です。", fw_no_debt_larger: "真ん中の比較会社の倍率では、負債が事業の値段を上回ります。",
