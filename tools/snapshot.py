@@ -102,7 +102,9 @@ def build(panel: list[dict[str, str]], companies: list[dict[str, str]], forecast
         revenue, profit, margin = f["revenue"], f.get("operating_income"), f.get("operating_margin")
         # The margin comes from the income statement alone. For some shops its revenue is
         # not the one the summary table shows, so it is not recomputed here.
-        income = int(float(profit["value"])) if profit and margin else None
+        # And a profit from another report than the one cited beside it is dropped.
+        one_report = profit and margin and {profit["doc_id"], margin["doc_id"]} == {revenue["doc_id"]}
+        income = int(float(profit["value"])) if profit and one_report else None
         sales = int(float(revenue["value"]))
         sectors[c["sector"]] = {"en": c["sector_en"], "ja": c["sector_ja"]}
         out.append({
@@ -137,13 +139,18 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     data = root / "data"
     paths = {"panel": data / "history" / "panel.csv", "companies": data / "history" / "companies.csv",
              "forecasts": data / "forecasts.json"}
+    # Until the forecasts exist the figures are still worth having; every forecast then says "not_forecast".
+    if not paths["forecasts"].exists():
+        del paths["forecasts"]
     missing = [str(p.relative_to(root)) for p in paths.values() if not p.exists()]
     if missing:
         print(f"no snapshot: {', '.join(missing)} not there yet", file=sys.stderr)
         return 0 if args.check and not (data / "snapshot" / "companies.json").exists() else 1
     manifest = json.loads((data / "history" / "manifest.json").read_text(encoding="utf-8"))
-    text = render(build(rows(paths["panel"]), rows(paths["companies"]),
-                        json.loads(paths["forecasts"].read_text(encoding="utf-8")), bool(manifest["synthetic"]),
+    synthetic = bool(manifest["synthetic"])
+    forecasts = json.loads(paths["forecasts"].read_text(encoding="utf-8")) if "forecasts" in paths \
+        else {"synthetic": synthetic}
+    text = render(build(rows(paths["panel"]), rows(paths["companies"]), forecasts, synthetic,
                         {k: hashlib.sha256(p.read_bytes()).hexdigest() for k, p in paths.items()}))
     size = len(text.encode())
     if size > BUDGET:

@@ -21,7 +21,7 @@ data/history/ + data/forecasts.json ──► python -m tools.snapshot ──►
 | `inputs` | SHA-256 of the files it was computed from. Same inputs, same bytes |
 | `source`, `licence`, `notice` | the credit EDINET's licence asks for, that the figures were processed, and that this is not advice |
 | `sectors` | `{key: {en, ja}}` |
-| `record` | how the forecasts did in the past, by sector and target, copied from `data/forecasts.json` |
+| `record` | how such forecasts did in the past: `record[sector or "all"][target][h]` with `n` forecasts over `years` years, `inside` of them within the 80% range. Every forecast has one, in its sector or under `all` |
 | `companies[]` | sorted by code, one line each |
 
 One company:

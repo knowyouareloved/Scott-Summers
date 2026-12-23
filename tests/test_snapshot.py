@@ -68,6 +68,21 @@ def test_every_target_has_a_forecast_or_a_reason():
     assert {f["reason"] for f in b["forecast"].values()} == {"not_forecast"}
 
 
+def test_profit_from_another_report_is_dropped():
+    rows = [r | {"doc_id": "D9"} if r["metric"] == "operating_income" else r for r in panel()]
+    assert build(panel=rows)["companies"][0]["facts"] == {
+        "revenue": 1000, "operating_income": None, "operating_margin": None}
+
+
+def test_figures_without_forecasts(tmp_path):
+    write_inputs(tmp_path)
+    (tmp_path / "data" / "forecasts.json").unlink()
+    assert sn.main([], tmp_path) == 0
+    s = json.loads((tmp_path / "data" / "snapshot" / "companies.json").read_text())
+    assert set(s["inputs"]) == {"panel", "companies"} and s["record"] == {}
+    assert {f["reason"] for c in s["companies"] for f in c["forecast"].values()} == {"not_forecast"}
+
+
 def test_a_forecast_from_an_older_year_is_dropped():
     s = build(forecasts=forecasts(base="2025-03-31"))
     assert s["companies"][0]["forecast"]["revenue"] == {"status": "none", "reason": "stale"}
