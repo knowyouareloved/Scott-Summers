@@ -63,6 +63,9 @@ test("items from another year's filing are ignored; comps.json values win", () =
 test("unknown parts of a finance split are listed", () => {
   const partial = { ...extra, finance: { ...extra.finance, industrial_cash: null, equity: null } };
   assert.deepEqual(evBridge(maker, "industrial", partial).incomplete, ["finance_cash", "finance_equity"]);
+  // The arm's equity is still inside EV, so all associates have to come out here.
+  const step = evBridge(maker, "industrial", partial).steps.find((s) => s.id === "associates");
+  assert.equal(step.amount, -150);
   const proxy = { ...extra, finance: { ...extra.finance, equity_basis: "proxy" } };
   assert.deepEqual(evBridge(maker, "industrial", proxy).incomplete, ["finance_equity_estimated"]);
 });
@@ -106,4 +109,15 @@ test("comparable earnings: goodwill for J-GAAP only, discontinued for anyone", (
 test("age of the accounts", () => {
   assert.equal(accountsAgeMonths(maker), 9);
   assert.equal(accountsAgeMonths({}), null);
+});
+
+test("preferred equity is in EV in every view and out of the implied price", () => {
+  const pref = { ...maker, bridge: { preferred_equity: 40 } };
+  for (const v of VIEWS) {
+    const b = evBridge(pref, v, extra);
+    close(b.ev, evBridge(maker, v, extra).ev + 40);
+    assert.equal(b.steps.find((s) => s.id === "preferred").amount, 40);
+    close(impliedPriceInView("ev_ebitda", b.multiples.ev_ebitda, pref, v, extra), 100);
+  }
+  close(impliedPrice("ev_ebitda", 9, pref), impliedPrice("ev_ebitda", 9, maker) - 4);
 });

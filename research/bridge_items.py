@@ -122,14 +122,16 @@ def sentence(text: str, pattern: str) -> tuple[float, str]:
 def honda_split(filing: Filing) -> tuple[dict, dict]:
     text = filing.text(MDA)
     amount = r"[\d,兆億]+円"
-    ind, q_ind = sentence(text, r"生産販売事業の資金調達に伴う当連結会計年度末の債務残高は" + amount)
     debt, q_debt = sentence(text, r"金融子会社の資金調達に伴う当連結会計年度末の債務残高は" + amount)
     book, q_book = sentence(text, r"金融サービスに係る債権およびオペレーティング・リース資産残高の合計は、" + amount)
-    out = {"industrial_debt": ind, "industrial_cash": None, "debt": debt, "cash": None,
+    # The report also gives the manufacturing side's debt (1兆2,388億円), but without
+    # leases. Leaving it null makes the bridge use group debt less finance debt,
+    # which includes them.
+    out = {"industrial_debt": None, "industrial_cash": None, "debt": debt, "cash": None,
            # Receivables and leased cars less the debt that funds them. Leaves out
            # the arm's cash, deferred tax and other liabilities: a rough proxy.
            "equity": book - debt, "equity_basis": "proxy"}
-    return out, {"industrial_debt": q_ind, "debt": q_debt, "equity": f"{q_book} − {q_debt}"}
+    return out, {"debt": q_debt, "equity": f"{q_book} − {q_debt}"}
 
 
 def nissan_split(filing: Filing) -> tuple[dict, dict]:

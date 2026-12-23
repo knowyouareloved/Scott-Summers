@@ -65,7 +65,7 @@
     "goodwill_amortization": null,
     "equity_method_investments": null,
     "group_d_and_a": 1650545000000.0,
-    "industrial_debt": 1238800000000.0,
+    "industrial_debt": null,
     "industrial_cash": null,
     "debt": 12252700000000.0,
     "cash": null,
@@ -81,7 +81,6 @@
     "finance.operating_income": "jpigp_cor:OperatingProfitLossIFRS [finance segment]",
     "finance.d_and_a": "jpigp_cor:DepreciationAndAmortizationOperatingExpensesIFRS [finance segment]",
     "finance.group_d_and_a": "jpigp_cor:DepreciationAndAmortizationOperatingExpensesIFRS",
-    "finance.industrial_debt": "MD&A: 生産販売事業の資金調達に伴う当連結会計年度末の債務残高は1兆2,388億円",
     "finance.debt": "MD&A: 金融子会社の資金調達に伴う当連結会計年度末の債務残高は12兆2,527億円",
     "finance.equity": "MD&A: 金融サービスに係る債権およびオペレーティング・リース資産残高の合計は、16兆3,272億円 − MD&A: 金融子会社の資金調達に伴う当連結会計年度末の債務残高は12兆2,527億円"
    }

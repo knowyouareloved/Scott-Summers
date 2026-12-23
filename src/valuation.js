@@ -56,7 +56,9 @@ export function currentShares(company) {
 /**
  * Implied share price for `company` if it traded at `multiple` for `method`.
  * EV multiples bridge from enterprise value to equity:
- *   equity = multiple * metric − debt − NCI + cash
+ *   equity = multiple * metric − debt − NCI − preferred + cash
+ * Preferred equity (bond-like class shares, today only SoftBank Corp.) is in EV
+ * but does not belong to ordinary shareholders. Older data files lack it: zero.
  * Returns null when inputs are missing or shares are not positive.
  */
 export function impliedPrice(method, multiple, company) {
@@ -66,8 +68,9 @@ export function impliedPrice(method, multiple, company) {
   if (!isNum(multiple) || !isNum(metric) || !isNum(shares) || shares <= 0) return null;
   if (method === "ev_sales" || method === "ev_ebitda") {
     const debt = f.total_debt, cash = f.cash, nci = f.non_controlling_interests ?? 0;
+    const preferred = company.bridge?.preferred_equity ?? 0;
     if (!isNum(debt) || !isNum(cash) || !isNum(nci)) return null;
-    return (multiple * metric - debt - nci + cash) / shares;
+    return (multiple * metric - debt - nci - preferred + cash) / shares;
   }
   return (multiple * metric) / shares;
 }
