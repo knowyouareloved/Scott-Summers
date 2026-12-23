@@ -17,6 +17,7 @@ import { test, eq, ok } from './harness.js';
 import { createClient } from '../src/client.js';
 import { createEngine } from '../src/engine/engine.js';
 import { decodeBytes, readInput } from '../src/engine/decode.js';
+import { guardFormula, ledgerCSV } from '../src/ui/helpers.js';
 import { buildBatch } from '../src/engine/batch.js';
 import { ledgerFromTransactions } from '../src/engine/ledger.js';
 import { forecastSpend } from '../src/engine/forecast.js';
@@ -442,4 +443,44 @@ test('one file saved in two encodings under one name: each receipt says how its 
     eq(run.files.map(file => file.format.notes.some(note => /read as Windows-1252/.test(note))), order.map(version => version === 'western'), order.join());
     eq([run.ledger.rows, run.quarantine.total], [1, 1], 'one row, and one row set aside, listed once');
   }
+});
+
+// ---------- the exported CSV in somebody's spreadsheet ----------
+
+/** The cells a spreadsheet makes of a CSV when it splits at `separator`: a quote counts only at
+ *  the start of a cell, and control characters are dropped. */
+function spreadsheetCells(csv, separator) {
+  const cells = [];
+  for (let i = 0; i <= csv.length;) {
+    let cell = '';
+    if (csv[i] === '"') {
+      for (i++; i < csv.length && !(csv[i] === '"' && csv[i + 1] !== '"'); i++) { cell += csv[i]; if (csv[i] === '"') i++; }
+      i++;
+    }
+    while (i < csv.length && csv[i] !== separator && csv[i] !== '\n' && csv[i] !== '\r') cell += csv[i++];
+    cells.push(cell.replace(/[\0-\x1f]/g, '').trim());
+    i++;
+  }
+  return cells;
+}
+
+test('no description becomes a formula in the exported CSV, whichever separator the spreadsheet splits at', () => {
+  const r = random(SEED), pieces = ['=1+1', '+1', '-1+1', '@SUM(1)', '\uff1d1', ';', ';', '\t', '\n', '\r', '"', ' ', ',', 'CAFE', "=cmd|'/C calc'!A0", '\0', '\x01', "'", 'x'];
+  const texts = ['CAFE;=1+1;x', 'CAFE\t=1+1', '\0=1+1', 'a;"=1+1";b', 'CAFE\n=1+1;x'];
+  for (let k = 0; k < 4000; k++) texts.push(Array.from({ length: 1 + r.int(6) }, () => r.pick(pieces)).join(''));
+  for (const text of texts) {
+    const engine = newEngine();
+    engine.ingest([{ name: 'a.csv', text: `Date,Description,Amount\n2026-01-20,"${text.replaceAll('"', '""')}",5` }]);
+    const { rows } = engine.rows();
+    const csv = ledgerCSV(rows, ['date', 'description', 'merchant', 'amount']);
+    for (const separator of [',', ';', '\t']) {
+      const live = spreadsheetCells(csv, separator).filter(cell => /^[=+\-@\uff1d]/.test(cell));
+      eq(live, [], `${JSON.stringify(text)} split at ${JSON.stringify(separator)}: ${JSON.stringify(csv)}`);
+    }
+  }
+  // an ordinary description is left as it is, and a long one takes no time
+  for (const text of ['LIDL; MADRID', 'A - B', 'C&A 1+1', 'x=y', 'ref: -5']) eq(guardFormula(text), text);
+  const started = Date.now();
+  eq(guardFormula(`x${'\n '.repeat(500_000)}=1`).length, 1_000_004);
+  ok(Date.now() - started < 2000, `${Date.now() - started} ms`);
 });

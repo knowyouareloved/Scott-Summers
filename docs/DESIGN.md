@@ -1227,8 +1227,10 @@ The page:
 
 - The `file:line` shown for a row that is in two overlapping files is the one from whichever
   file was imported first; the checksum and every total do not depend on that.
-- The exported CSV puts a `'` before text cells that start with `= + - @` so a spreadsheet
-  will not run them as formulas; such a row no longer matches its bank original on re-import.
+- The exported CSV puts a `'` before `= + - @` where a text cell starts with one, or has one
+  right after a semicolon, a tab or a line break (where a spreadsheet set to another separator
+  would start a cell), so that nothing in a description runs as a formula; such a row no longer
+  matches its bank original on re-import.
 - Refunds count as income. The currency selector relabels amounts; it does not convert, so a
   yen figure is printed with the cents of the file.
 - Amounts on the page are printed to the cent. The insight sentences are worded by the engine

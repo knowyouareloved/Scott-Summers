@@ -89,20 +89,33 @@ export function withOverride(overrides, merchant, category) {
 
 // ---------- CSV downloads ----------
 
+// Where a spreadsheet may see the start of a cell, before a sign that makes it a formula (the
+// full-width signs count in Japanese editions of Excel):
+//   - the start of the text, also behind control characters, which spreadsheets drop;
+//   - after a semicolon, a tab or a line end inside the text. A Spanish or German Excel splits
+//     the lines of any .csv at semicolons, not at commas, and then the quotes round our cell do
+//     not stand where a cell begins and protect nothing.
+// The pattern takes every run of white space, semicolons and quotes whole, with the sign after
+// it if there is one, so that a long run is read once.
+const BEFORE_SIGN = /([\s\0-\x1f;"]+|^)([=+\-@\uff1d\uff0b\uff0d\uff20])?/g;
+
 /**
  * A spreadsheet runs a cell that starts with = + - or @ as a formula, and bank descriptions
- * are text somebody else wrote. A leading apostrophe makes the cell plain text again.
+ * are text somebody else wrote. An apostrophe in front makes the cell plain text again.
  * Only for text cells: a negative amount must stay a number.
  */
 export function guardFormula(value) {
-  const s = String(value ?? '');
-  return /^[=+\-@]/.test(s) ? `'${s}` : s;
+  return String(value ?? '').replace(BEFORE_SIGN, (found, run, sign, at) => {
+    const startsCell = /[;\t\r\n]/.test(run) || (at === 0 && /^(?:[\0-\x1f]|$)/.test(run));
+    return sign && startsCell ? `${run}'${sign}` : found;
+  });
 }
 
-/** One CSV cell, quoted only when it has to be. */
+/** One CSV cell, quoted only when it has to be: also round a semicolon or a tab, at which a
+ *  spreadsheet that is told to use every usual separator would split it. */
 export function csvCell(value) {
   const s = String(value ?? '');
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  return /[",;\t\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 /**
