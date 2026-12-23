@@ -4,8 +4,8 @@ import { test, eq, ok, throws } from './harness.js';
 import { problems, isDay, BUDGET } from '../tools/snapshot-rules.mjs';
 
 const TODAY = '2026-12-23';
-const q = { q05: 1, q10: 2, q25: 3, q50: 4, q75: 5, q90: 6, q95: 7 };
-const past = { n: 40, inside: 31, years: 4 };
+const q = { q10: 2, q50: 4, q90: 6 };
+const past = { n: 40, companies: 12, years: 4, inside: 31 };
 const none = reason => ({ status: 'none', reason });
 const company = (code, extra = {}) => ({
   code, name_en: `Test ${code}`, name_ja: `試験${code}`, sector: 'retail', fy_end: '2026-02-28', filed: '2026-05-20',
@@ -51,6 +51,8 @@ test('each broken rule is named, and nothing else is', () => {
     [s => { s.companies[0].forecast.operating_margin = none(''); }, /no forecast and no reason/],
     [s => { s.record.all.revenue[1] = { ...past, inside: 99 }; }, /^record all revenue 1: 99 of 40/],
     [s => { s.record.all.revenue[1] = { ...past, n: 'many' }; }, /whole numbers/],
+    [s => { s.record.all.revenue[1] = { ...past, companies: 41 }; }, /cannot be/],
+    [s => { s.record.all.revenue[1] = { ...past, miss: 0.1 }; }, /miss is not in the format/],
     [s => { s.record.banks = {}; }, /unknown sector/],
     [s => { s.companies = []; }, /^companies: none/],
   ];

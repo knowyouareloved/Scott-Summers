@@ -5,7 +5,7 @@
 
 export const SCHEMA = 'upstream-snapshot@1';
 export const BUDGET = 150_000;
-const QUANTILES = ['q05', 'q10', 'q25', 'q50', 'q75', 'q90', 'q95'];
+const QUANTILES = ['q10', 'q50', 'q90'];
 const TARGETS = ['revenue', 'operating_margin', 'operating_income'];
 
 const isObject = x => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -95,8 +95,9 @@ export function problems(text, { today = new Date().toISOString().slice(0, 10) }
         if (!TARGETS.includes(target)) say(`record ${group}`, `unknown target ${target}`);
         for (const [h, r] of Object.entries(steps ?? {})) {
           const at = `record ${group} ${target} ${h}`;
-          if (![r?.n, r?.inside, r?.years].every(isWhole)) say(at, 'n, inside and years must be whole numbers');
-          else if (r.n < 1 || r.years < 1 || r.inside < 0 || r.inside > r.n) say(at, `${r.inside} of ${r.n} over ${r.years} years cannot be`);
+          if (!fields(at, r, ['n', 'companies', 'years', 'inside'])) continue;
+          if (![r.n, r.companies, r.years, r.inside].every(isWhole)) say(at, 'must be whole numbers');
+          else if (r.companies < 1 || r.companies > r.n || r.n < 1 || r.years < 1 || r.inside < 0 || r.inside > r.n) say(at, `${r.inside} of ${r.n} over ${r.years} years cannot be`);
         }
       }
     }
