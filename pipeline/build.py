@@ -1,9 +1,15 @@
 """Build data/comps.json from EDINET annual reports and market prices.
 
-    python -m pipeline.build            # scan new filing days, parse, price, write
-    python -m pipeline.build --report   # also print what was found per company
+    python -m pipeline.build              # scan new filing days, download, price, write
     python -m pipeline.build --skip-scan  # reuse data/filings.json as is
-    python -m pipeline.build --dump-elements  # also write data/debug/<code>.tsv
+    python -m pipeline.build --from-facts # rebuild from committed files: no key, no network
+    python -m pipeline.build --from-facts --check  # ...and only compare with data/comps.json
+    add --report to print what was found per company
+
+Two halves. The first talks to the outside world and only fills data/facts/
+and data/quotes.json. The second, `assemble()`, turns those files into
+comps.json and touches nothing else, which is why a rebuild gives the same
+bytes and why a mapping change can be reviewed as a diff of numbers.
 """
 from __future__ import annotations
 
@@ -12,8 +18,10 @@ import datetime as dt
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from . import edinet as ed
+from . import facts as fs
 from . import parse as ps
 from . import prices as px
 
@@ -35,6 +43,8 @@ def split_factor(quote: dict | None, since: str | None) -> float:
     counts are as of fiscal year end; prices are post-split, so shares must be too."""
     if not quote or not since:
         return 1.0
+    if "split_factor_since_year_end" in quote:  # recovered quote: only the product is known
+        return quote["split_factor_since_year_end"]
     f = 1.0
     for d, r in quote.get("splits") or []:
         if d > since and r > 0:
@@ -85,10 +95,10 @@ def compute_market(fin: dict, quote: dict | None, fy_end: str | None = None) -> 
     return m, mult, flags
 
 
-def build_company(code: str, meta: dict, sector: str, filing: dict | None,
-                  client: ed.Edinet | None, cfg: dict, quote_fn=px.fetch,
-                  quote: dict | None = None, dump_dir: Path | None = None) -> dict:
-    rec = {
+def build_company(code: str, meta: dict, sector: str, filing: fs.Filing | None,
+                  quote: dict | None, cfg: dict) -> dict:
+    """One company's record. Pure: facts and quote in, numbers out."""
+    rec: dict[str, Any] = {
         "code": code, "name_en": meta["name_en"], "name_ja": meta["name_ja"], "sector": sector,
         "edinet_code": None, "doc_id": None, "filing_date": None, "fiscal_year_end": None,
         "accounting": None, "units": "JPY",
@@ -97,16 +107,13 @@ def build_company(code: str, meta: dict, sector: str, filing: dict | None,
         "flags": [], "provenance": {},
     }
     if filing:
-        rec.update(edinet_code=filing.get("edinet_code"), doc_id=filing["doc_id"],
-                   filing_date=filing["filing_date"], fiscal_year_end=filing.get("period_end"))
+        src = filing.meta
+        rec.update(edinet_code=src.get("edinet_code"), doc_id=src["doc_id"],
+                   filing_date=src["filing_date"], fiscal_year_end=src.get("period_end"))
+        if src.get("doc_type") == ed.ANNUAL_REPORT_AMENDED:
+            rec["flags"].append("amendment_used")
         try:
-            data = client.csv_zip(filing["doc_id"])
-            if filing.get("doc_type") == ed.ANNUAL_REPORT_AMENDED:
-                rec["flags"].append("amendment_used")
-            if dump_dir is not None:
-                dump_dir.mkdir(parents=True, exist_ok=True)
-                (dump_dir / f"{code}.tsv").write_text(ps.dump_zip(data, cfg), encoding="utf-8")
-            parsed = ps.parse_zip(data, cfg)
+            parsed = ps.parse_facts(filing.facts, cfg)
             rec["accounting"] = parsed.accounting
             rec["fiscal_year_end"] = parsed.fiscal_year_end or rec["fiscal_year_end"]
             rec["financials"] = parsed.financials
@@ -114,19 +121,34 @@ def build_company(code: str, meta: dict, sector: str, filing: dict | None,
             rec["flags"] += parsed.flags
         except Exception as e:  # keep going; the company shows as incomplete
             rec["flags"].append("parse_failed")
-            print(f"  ! {code}: {ed.redact(str(e), client.key if client else None)}", file=sys.stderr)
+            print(f"  ! {code}: {type(e).__name__}: {e}", file=sys.stderr)
     else:
         rec["flags"].append("filing_not_found")
-    if quote is None:
-        quote = quote_fn(code)
     rec["market"], rec["multiples"], mflags = compute_market(rec["financials"], quote,
                                                              rec.get("fiscal_year_end"))
     rec["flags"] += mflags
     fin = rec["financials"]
     if fin.get("revenue") and fin["revenue"] > 1e12 and not fin.get("total_debt"):
         rec["flags"].append("debt_zero_for_large_company")
-    rec["_provider"] = quote.get("provider") if quote else None
     return rec
+
+
+def assemble(universe: dict, store: fs.FactStore, quotes: dict, cfg: dict) -> dict:
+    """comps.json as a function of the committed files, nothing else."""
+    companies = {}
+    for sector, sec in universe["sectors"].items():
+        for code, meta in sec["companies"].items():
+            companies[code] = build_company(code, meta, sector, store.get(code),
+                                            quotes["quotes"].get(code), cfg)
+    providers = sorted({q["provider"] for c, q in quotes["quotes"].items()
+                        if c in companies and q.get("provider")}) or ["unavailable"]
+    return {
+        "generated_at": quotes["generated_at"],
+        "source_note": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan. "
+                       f"Prices: {', '.join(providers)}",
+        "currency": "JPY",
+        "companies": companies,
+    }
 
 
 def fmt(v):
@@ -156,55 +178,79 @@ def report(companies: dict) -> str:
     return "\n".join(lines)
 
 
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser()
+def codes_of(universe: dict) -> list[str]:
+    return [c for sec in universe["sectors"].values() for c in sec["companies"]]
+
+
+def download(client: ed.Edinet, codes: list[str], filings: dict, store: fs.FactStore, now: str) -> list[str]:
+    """Bring the fact store up to date. A filing never changes once submitted,
+    so only filings we don't hold in full are downloaded. If a download fails,
+    the facts we already have stay in use. Returns the codes that failed."""
+    failed = []
+    for code in codes:
+        filing = filings.get(code)
+        held = store.manifest.get(code)
+        if not filing or (held and held["doc_id"] == filing["doc_id"] and held["scope"] == "full"):
+            continue
+        try:
+            store.put(code, ps.read_zip(client.csv_zip(filing["doc_id"])), filing, now)
+            print(f"  {code}: read {filing['doc_id']}")
+        except Exception as e:  # one bad filing must not lose the other companies
+            failed.append(code)
+            print(f"  ! {code}: {ed.redact(str(e), client.key)}", file=sys.stderr)
+    return failed
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--skip-scan", action="store_true")
     ap.add_argument("--days", type=int, default=400)
     ap.add_argument("--cache", default=str(ROOT / "cache"))
-    ap.add_argument("--dump-elements", action="store_true",
-                    help="write data/debug/<code>.tsv with the relevant raw facts per filing")
+    ap.add_argument("--from-facts", action="store_true",
+                    help="rebuild from data/facts and data/quotes.json, without key or network")
+    ap.add_argument("--check", action="store_true",
+                    help="with --from-facts: write nothing, exit 1 if data/comps.json differs")
     args = ap.parse_args(argv)
+    if args.check and not args.from_facts:
+        ap.error("--check needs --from-facts")
 
-    try:
-        client = ed.Edinet(cache_dir=args.cache)
-    except ed.EdinetError as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 2
-
-    universe = json.loads((DATA / "universe.json").read_text(encoding="utf-8"))
-    codes = {c: (s, meta) for s, sec in universe["sectors"].items() for c, meta in sec["companies"].items()}
-
-    fpath = DATA / "filings.json"
-    state = json.loads(fpath.read_text(encoding="utf-8")) if fpath.exists() else {}
-    if not args.skip_scan:
-        print(f"scanning EDINET filing lists (up to {args.days} days)…")
-        state = ed.scan_filings(client, list(codes), state, max_days=args.days)
-        fpath.write_text(json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-                         encoding="utf-8")
-    filings = state.get("filings", {})
-
+    universe = fs.read_json(DATA / "universe.json")
+    codes = codes_of(universe)
     cfg = ps.load_elements()
-    print("fetching prices…")
-    quotes = px.fetch_all(list(codes))
-    dump_dir = DATA / "debug" if args.dump_elements else None
-    companies, providers = {}, set()
-    for code, (sector, meta) in codes.items():
-        print(f"building {code} {meta['name_en']}")
-        rec = build_company(code, meta, sector, filings.get(code), client, cfg,
-                            quote=quotes.get(code) or {}, dump_dir=dump_dir)
-        providers.add(rec.pop("_provider"))
-        companies[code] = rec
+    store = fs.FactStore(DATA / "facts")
 
-    prov_names = sorted({p for p in providers if p}) or ["unavailable"]
-    out = {
-        "generated_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
-        "source_note": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan. "
-                       f"Prices: {', '.join(prov_names)}",
-        "currency": "JPY",
-        "companies": companies,
-    }
-    (DATA / "comps.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if args.from_facts:
+        quotes = fs.read_json(DATA / "quotes.json")
+    else:
+        try:
+            client = ed.Edinet(cache_dir=args.cache)
+        except ed.EdinetError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
+        now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        state = fs.read_json(DATA / "filings.json", {})
+        if not args.skip_scan:
+            print(f"scanning EDINET filing lists (up to {args.days} days)…")
+            state = ed.scan_filings(client, codes, state, max_days=args.days)
+        print("downloading new filings…")
+        download(client, codes, state.get("filings", {}), store, now)
+        print("fetching prices…")
+        quotes = {"generated_at": now, "quotes": px.fetch_all(codes)}
+
+    out = assemble(universe, store, quotes, cfg)
+    text = json.dumps(out, ensure_ascii=False, indent=1) + "\n"
+    if args.check:
+        same = (DATA / "comps.json").read_text(encoding="utf-8") == text
+        print("data/comps.json matches a rebuild from the committed facts" if same else
+              "data/comps.json differs from a rebuild: run `python -m pipeline.build --from-facts`")
+        return 0 if same else 1
+    if not args.from_facts:
+        store.save()
+        fs.write_json(DATA / "filings.json", state, indent=2, sort_keys=True)
+        fs.write_json(DATA / "quotes.json", quotes)
+    fs.write_atomic(DATA / "comps.json", text)
+    companies = out["companies"]
     found = sum(1 for c in companies.values() if c["multiples"]["ev_ebitda"] is not None)
     print(f"wrote data/comps.json: {len(companies)} companies, {found} with EV/EBITDA")
     if args.report:

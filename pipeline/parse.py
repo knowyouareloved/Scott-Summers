@@ -23,6 +23,7 @@ COLS = {
     "value": "値",
 }
 
+DASHES = ("-", "－", "―", "—")
 UNIT_SCALE = {"円": 1, "千円": 1_000, "百万円": 1_000_000, "十億円": 1_000_000_000}
 
 
@@ -46,9 +47,14 @@ class Fact:
         matched by name."""
         return self.element.split(":", 1)[-1]
 
+    @property
+    def is_dash(self) -> bool:
+        """A dash in a filing: the line exists and is empty."""
+        return self.raw.strip() in DASHES
+
     def number(self) -> float | None:
         text = self.raw.strip().replace(",", "")
-        if text in ("", "-", "－", "―", "—"):
+        if text == "" or text in DASHES:
             return None
         neg = text.startswith(("△", "▲"))
         text = text.lstrip("△▲")
@@ -304,35 +310,3 @@ def parse_facts(facts: list[Fact], cfg: dict | None = None) -> Parsed:
 
 def parse_zip(data: bytes, cfg: dict | None = None) -> Parsed:
     return parse_facts(read_zip(data), cfg)
-
-
-# -- debug dump ---------------------------------------------------------------
-DUMP_KEYWORDS = re.compile(
-    r"revenue|sales|売上|営業収益|operating|営業利益|depreciation|amorti[sz]ation|減価償却|"
-    r"borrow|借入|bond|社債|lease|リース|commercial ?paper|コマーシャル|interest-?bearing|有利子|"
-    r"cash|現金|shares|株式数|自己株式|treasury|non-?controlling|非支配|equity|資本|debt|"
-    r"financing|資金調達|interestbearing|liabilit|負債", re.I)
-
-
-def dump_elements(facts: list[Fact], cfg: dict | None = None) -> str:
-    """TSV of current-year facts whose element or label looks relevant: the raw
-    material for fixing elements.yaml without access to EDINET."""
-    cfg = cfg or load_elements()
-    bases = cfg["duration_contexts"] + cfg["instant_contexts"] + ["FilingDateInstant"]
-    out = ["element_id\tlabel\tcontext\tunit\tvalue"]
-    seen = set()
-    for f in facts:
-        if not any(f.context == b or f.context.startswith(b + "_") for b in bases):
-            continue
-        if not (DUMP_KEYWORDS.search(f.local) or DUMP_KEYWORDS.search(f.label)):
-            continue
-        row = (f.element, f.label.replace("\t", " "), f.context, f.unit, f.raw.strip().replace("\t", " "))
-        if row in seen:
-            continue
-        seen.add(row)
-        out.append("\t".join(row))
-    return "\n".join(out) + "\n"
-
-
-def dump_zip(data: bytes, cfg: dict | None = None) -> str:
-    return dump_elements(read_zip(data), cfg)

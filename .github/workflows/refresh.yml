@@ -4,11 +4,6 @@ on:
   schedule:
     - cron: "17 2 3 * *"   # 3rd of each month, 02:17 UTC (11:17 JST)
   workflow_dispatch:
-    inputs:
-      dump:
-        description: "Also write data/debug/<code>.tsv (raw facts per filing, for fixing element mappings)"
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -50,23 +45,15 @@ jobs:
       - name: Build data/comps.json
         env:
           EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
-          DUMP: ${{ github.event_name == 'workflow_dispatch' && inputs.dump }}
-        run: |
-          if [ "$DUMP" = "true" ]; then
-            python -m pipeline.build --report --dump-elements
-          else
-            python -m pipeline.build --report
-          fi
+        run: python -m pipeline.build --report
 
+      # The build writes data/ only when it has succeeded as a whole, so
+      # whatever is there now belongs together: raw facts, quotes, results.
       - name: Commit data if changed
-        env:
-          DUMP: ${{ github.event_name == 'workflow_dispatch' && inputs.dump }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/comps.json data/filings.json
-          # debug dumps are only committed when explicitly requested
-          if [ "$DUMP" = "true" ] && [ -d data/debug ]; then git add data/debug; fi
+          git add -A data
           if git diff --cached --quiet; then
             echo "No data changes."
           else
