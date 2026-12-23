@@ -30,11 +30,11 @@ const found = (over = {}) => ({
     { code: '0002', info: RAIL, spent: 100, count: 1, merchants: [merchant('made up rail', 100, 1, 'RAIL')], forecast: none },
     { code: '0001', info: STORES, spent: 300, count: 3, merchants: [merchant('made up shop', 200, 2, 'SHOP'), merchant('other branch', 100, 1, 'SHOP')], forecast: none },
   ],
-  maybe: [{ merchant: 'atm', example: '架空銀行 ATM', spent: 5, count: 1, code: '0001', info: STORES, alias: '架空', why: 'It is the bank, not the shops.' }],
+  maybe: [{ merchant: 'atm', example: '架空銀行 ATM', spent: 5, count: 1, code: '0001', info: STORES, alias: '架空', why: 'a bank line, not a purchase' }],
   ...over,
 });
 const TODAY = '2026-12-23';
-const view = (over, options) => upstreamView(found(over), { today: TODAY, ...options });
+const view = (over, options) => upstreamView(found(over), { today: TODAY, companies: SNAPSHOT.companies, ...options });
 
 test('upstream: the answer names the share, and the part that is not accounted for', () => {
   const v = view();
@@ -55,7 +55,7 @@ test('upstream: every sum opens the rows it is a sum of', () => {
 
 test('upstream: a name that is not certain is a question, outside every sum, in the words of the statement', () => {
   const v = view();
-  eq([v.maybe[0].name, v.maybe[0].company, v.maybe[0].why], ['架空銀行 ATM', 'Made-up Stores', 'It is the bank, not the shops.']);
+  eq([v.maybe[0].name, v.maybe[0].company, v.maybe[0].why], ['架空銀行 ATM', 'Made-up Stores', 'The name has “架空” in it, but: a bank line, not a purchase.']);
   eq(v.lead.trace.value, 400);
   ok(!v.lead.trace.query.merchants.includes('atm'));
 });

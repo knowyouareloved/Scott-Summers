@@ -21,7 +21,8 @@ const MIME = {
   '.md': 'text/markdown; charset=utf-8',
 };
 
-export function startServer() {
+/** `files`: contents to serve in place of a file of the repo, by its path in it. */
+export function startServer(files = {}) {
   const server = http.createServer(async (req, res) => {
     const { pathname } = new URL(req.url, 'http://x');
     const send = (code, body, type = 'text/plain') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
@@ -31,6 +32,7 @@ export function startServer() {
     if (!pathname.startsWith(PREFIX)) return send(404, 'not found');
     let rel = decodeURIComponent(pathname.slice(PREFIX.length));
     if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+    if (Object.hasOwn(files, rel)) return send(200, files[rel], MIME[path.extname(rel)] ?? 'application/octet-stream');
     const file = path.resolve(ROOT, rel);
     // Never serve outside the repo or from .git.
     if (!file.startsWith(ROOT + path.sep) || rel.split('/').some(part => part.startsWith('.'))) return send(404, 'not found');

@@ -58,6 +58,15 @@
 .up-advice { border-top: 1px solid var(--border); padding-top: 12px; }
 .up-sector:last-of-type .up-company:last-child { border-bottom: 0; }
 
+/* the narrowest phones: a figure's name over its two values; the roles set in upstream.js keep it a table */
+@media (max-width: 480px) {
+  .up-figures, .up-figures thead, .up-figures tbody { display: block; }
+  .up-figures tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 5px 0; }
+  .up-figures th, .up-figures td { padding: 0 8px 0 0; }
+  .up-figures tbody th { grid-column: 1 / -1; color: var(--muted); }
+  .up-figures thead td { display: none; }
+}
+
 @media (max-width: 720px) {
   .up-company { grid-template-columns: minmax(0, 1fr) auto; }
   .up-money { grid-column: 2; }

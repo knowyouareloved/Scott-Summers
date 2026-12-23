@@ -50,6 +50,9 @@ const NO_FORECAST = {
   no_operating_income: 'it does not report an operating profit',
   stale: 'a newer annual report should be out by now, and this file does not have it',
   range_failed: 'ranges made this way did not hold often enough when they were tested on past years',
+  not_comparable: 'its last years cannot be compared with each other',
+  no_base_year: 'its last annual report gives no usable operating margin',
+  no_range: 'ranges made this way did not hold often enough when they were tested on past years',
   no_record: 'there is no test of how such a forecast did in the past',
 };
 
@@ -150,7 +153,7 @@ export function ownForecast({ forecast, activeOfLast6, merchants }, name, fmt) {
 }
 
 /** Why a merchant counts as this company's, as a sentence about its name. */
-export const reasonText = m => (m.by === 'you' ? 'You said so.' : `The name has “${m.alias}” in it${m.rule ? `: ${m.rule}` : ''}.`);
+export const reasonText = m => (m.by === 'you' ? 'You said so.' : `The name has “${m.alias}” in it${m.rule ? ` (${m.rule})` : ''}.`);
 
 // ---------- the view ----------
 
@@ -159,24 +162,25 @@ export const reasonText = m => (m.by === 'you' ? 'You said so.' : `The name has 
  *   upstream      results.upstream of the engine (src/engine/types.js)
  *   fmt           money as the page prints it
  *   corrections   { merchant: { code | null, name } }, in the order they were made
+ *   companies     every company of the snapshot, for "it is another one"
  *   today         ISO date, for figures that have expired
  * → { ok: false, reason, corrected } or { ok: true, lead, rest, bar, sectors, maybe, corrected, asOf, synthetic, choices }
  * @param {any} upstream
- * @param {{ fmt?: (amount: number, style?: string) => string, corrections?: Record<string, { code: string | null, name: string }>, today?: string }} [options]
+ * @param {{ fmt?: (amount: number, style?: string) => string, corrections?: Record<string, { code: string | null, name: string }>, companies?: { code: string, name_en: string, name_ja: string }[], today?: string }} [options]
  */
-export function upstreamView(upstream, { fmt = String, corrections = {}, today = '' } = {}) {
+export function upstreamView(upstream, { fmt = String, corrections = {}, companies: known = [], today = '' } = {}) {
   const snapshot = upstream?.snapshot;
   if (!upstream || upstream.status === 'unavailable' || !snapshot) {
     return { ok: false, reason: upstream?.reason ?? 'The file with the company figures could not be read.', corrected: [], maybe: [], choices: [], asOf: null, synthetic: false };
   }
-  const names = new Map(snapshot.companies.map(c => [c.code, c]));
+  const names = new Map(known.map(c => [c.code, c]));
   const nameOf = code => names.get(code)?.name_en ?? code;
   const corrected = Object.entries(corrections).map(([merchant, { code, name }]) => ({ merchant, name, says: code === null ? 'is none of these companies' : `is ${nameOf(code)}` }));
   const maybe = upstream.maybe.map(m => ({
-    merchant: m.merchant, code: m.code, name: shown(m), company: nameOf(m.code), why: m.why,
+    merchant: m.merchant, code: m.code, name: shown(m), company: m.info.name_en, why: `The name has “${m.alias}” in it, but: ${m.why}.`,
     spent: fmt(m.spent, 'tick'), trace: spentTrace(shown(m), m.spent, [m], fmt),
   }));
-  const choices = snapshot.companies.map(c => ({ code: c.code, name: c.name_en, local: c.name_ja })).sort((a, b) => (a.name < b.name ? -1 : 1));
+  const choices = known.map(c => ({ code: c.code, name: c.name_en, local: c.name_ja })).sort((a, b) => (a.name < b.name ? -1 : 1));
   const about = { corrected, maybe, choices, asOf: snapshot.as_of, synthetic: snapshot.synthetic === true };
   if (!upstream.companies.length) {
     return { ok: false, reason: 'No name in this ledger is one of the companies on the Tokyo Stock Exchange that this page knows.', ...about };
@@ -226,6 +230,13 @@ function figuresTable(facts) {
   const table = h('table', 'up-figures',
     h('thead', '', row(h('td', ''), th(['Year to ', h('span', 'up-whole', facts.year)], 'col'), facts.nextYear && th(['Forecast, year to ', h('span', 'up-whole', facts.nextYear)], 'col'))),
     h('tbody', '', ...facts.figures.map(f => row(th(f.name, 'row'), h('td', '', h('span', 'up-whole', f.last)), facts.nextYear && h('td', '', f.next ? range(f.next) : 'none')))));
+  // On a phone the stylesheet stacks the rows, which drops a table's meaning in some browsers.
+  table.setAttribute('role', 'table');
+  for (const part of table.querySelectorAll('thead, tbody')) part.setAttribute('role', 'rowgroup');
+  for (const tr of table.rows) {
+    tr.setAttribute('role', 'row');
+    for (const cell of tr.cells) cell.setAttribute('role', cell.tagName === 'TD' ? 'cell' : cell.getAttribute('scope') === 'col' ? 'columnheader' : 'rowheader');
+  }
   return table;
 }
 

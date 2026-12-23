@@ -96,6 +96,7 @@ const state = {
   exporting: false, // "Export CSV" is collecting rows: a second click does not start another download
   emptyRun: null,   // the run of an import that loaded no rows; its receipt is on the landing page
   companies: storedCompanies(store.get(COMPANIES, {})),   // corrections of the Upstream card, { merchant: { code | null, name } }
+  snapshot: null,   // data/companies.json as it was read (loadSnapshot)
   /** @type {{ currency: string, overrides: any, companies: any } | null} your own settings, while the Tokyo demo is open with its own */
   tokyo: null,
   quarantineAll: null,   // { total, rows } once "Show all" was asked for; see withQuarantine
@@ -414,7 +415,7 @@ let snapshotAsked = false;
 async function loadSnapshot() {
   if (snapshotAsked) return;
   snapshotAsked = true;
-  const snapshot = await fetch('data/companies.json').then(reply => (reply.ok ? reply.json() : null)).catch(() => null);
+  const snapshot = state.snapshot = await fetch('data/companies.json').then(reply => (reply.ok ? reply.json() : null)).catch(() => null);
   // Not through apply(): that takes away the notice of the import that has just ended, and an open sheet.
   const mine = ++seq.issued, era = seq.epoch;
   const next = await client.setSnapshot(snapshot).catch(() => null);
@@ -637,7 +638,7 @@ function renderForecast(forecast) {
 function renderUpstream(upstream) {
   const box = $('#upstream');
   const focused = /** @type {HTMLElement | null} */ (box.contains(document.activeElement) ? document.activeElement : null)?.dataset.k;
-  const view = upstreamView(upstream, { fmt: fmtMoney, corrections: state.companies, today: new Date().toISOString().slice(0, 10) });
+  const view = upstreamView(upstream, { fmt: fmtMoney, corrections: state.companies, companies: state.snapshot?.companies, today: new Date().toISOString().slice(0, 10) });
   $('#upstreamCard').hidden = !upstream;
   $('#upstreamAsOf').textContent = view.asOf ? `annual reports filed up to ${view.asOf}` : '';
   $('#tokyoNote').hidden = !state.tokyo;
@@ -949,7 +950,7 @@ function trace(spec, opener) {
  */
 function traceButton(text, label, spec) {
   const b = button(text, 'trace-btn', () => trace(spec(), b));
-  b.setAttribute('aria-label', triggerLabel(label, text));
+  b.setAttribute('aria-label', triggerLabel(label, b.textContent));
   return b;
 }
 
