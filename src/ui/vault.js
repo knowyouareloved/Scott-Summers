@@ -82,7 +82,8 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   let landingNote = null;      // { text, tone } shown on the landing page
   let saveInFlight = Promise.resolve();   // settles when the save in flight, if any, has ended
 
-  const currentState = () => ({ ledger: facts, settings: host.settings(), imports });
+  // A copy of the list: an import that ends while this state is being written belongs to the next.
+  const currentState = () => ({ ledger: facts, settings: host.settings(), imports: [...imports] });
   const keptBytes = () => imports.reduce((sum, i) => sum + i.blob.size, 0);
 
   // ---------- the dialog: one <dialog>, rebuilt for each question ----------
@@ -99,7 +100,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     // The event arrives a moment after close() returns. If the next question is already on
     // screen, this event belongs to the one before it: leave the new one alone.
     if (dialog.open) return;
-    // Chrome lets a second Escape close a dialog whose "cancel" was refused. What the form is
+    // Browsers let a second Escape close a dialog whose "cancel" was refused. What the form is
     // doing goes on, and the page has to hear how it ends: the question comes back on screen.
     if (working) { dialog.showModal(); return; }
     const done = settle, back = opener;
@@ -331,6 +332,13 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     try { for (const key of PLAIN_SETTINGS) localStorage.removeItem(key); } catch { /* no storage, nothing to remove */ }
   }
 
+  function readPlainSettings() {
+    try { return PLAIN_SETTINGS.map(key => [key, localStorage.getItem(key)]); } catch { return []; }
+  }
+  function putBackPlainSettings(entries) {
+    try { for (const [key, value] of entries) if (value !== null) localStorage.setItem(key, value); } catch { /* no storage */ }
+  }
+
   function queueSave() {
     if (mode !== 'unlocked') return saveInFlight;
     return (saveInFlight = save());
@@ -360,8 +368,8 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     }
   }
 
-  /** Replay what a vault or snapshot holds in a second engine: does it give this tab's ledger? */
-  async function prove(saved, say) {
+  /** Replay what a vault or snapshot holds in a second engine: does it give the ledger it was made from? */
+  async function prove(saved, ledger, say) {
     if (!saved.imports.length) return;
     say('Checking it by opening it again…');
     const files = [];
@@ -369,7 +377,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     const scratch = host.scratchEngine();
     try {
       const { run } = await scratch.ingest(files);
-      if (!compareLedger(facts, run).matches) throw new VaultError('unproven', 'The copy does not replay to the open ledger.');
+      if (!compareLedger(ledger, run).matches) throw new VaultError('unproven', 'The copy does not replay to the open ledger.');
     } finally {
       scratch.close();
     }
@@ -378,6 +386,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   // ---------- flows ----------
 
   async function turnOn(from) {
+    let state = currentState();
     const done = await ask({
       title: 'Keep this ledger on this device',
       lead: [
@@ -393,12 +402,18 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       validate: v => passphraseProblem(v.passphrase, v.repeat),
       async run(values, say) {
         say('Encrypting…');
-        try { await vault.create(values.passphrase, currentState()); } catch (error) {
+        state = currentState();
+        const plain = readPlainSettings();
+        try {
+          await vault.create(values.passphrase, state);
+          await prove(vault.contents(), state.ledger, say).catch(async error => {
+            await vault.erase().catch(() => {});
+            throw error;
+          });
+        } catch (error) {
           if (error?.code === 'unavailable') { canStore = false; render(); }   // refused only now, at the first write
-          throw error;
-        }
-        try { await prove(vault.contents(), say); } catch (error) {
-          await vault.erase().catch(() => {});
+          // Another tab that saw the vault for a moment has deleted the readable settings.
+          if (error?.code !== 'exists' && error?.code !== 'conflict') { putBackPlainSettings(plain); announce(); }
           throw error;
         }
       },
@@ -413,8 +428,10 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     // Ask the browser not to evict what was just saved. Firefox asks the user, and answers
     // only when they do, so nothing here waits for it.
     try { navigator.storage?.persist?.().then(yes => { persisted = yes; }, () => {}); } catch { /* not offered here */ }
-    const checked = imports.length ? ` It was opened again as a check: ${count(facts.rows)} ${plural(facts.rows, 'row')}, checksum ${facts.checksum}, as on this page.` : '';
+    const checked = state.imports.length ? ` It was opened again as a check: ${count(state.ledger.rows)} ${plural(state.ledger.rows, 'row')}, checksum ${state.ledger.checksum}, as on this page.` : '';
     tell(`Kept on this device, encrypted.${checked} From now on this page asks for the passphrase when it opens.`);
+    // An import that was running when the question was answered can have ended since.
+    if (facts !== state.ledger || JSON.stringify(host.settings()) !== JSON.stringify(state.settings)) queueSave();
   }
 
   /** Unlock the vault and decrypt its files. Resolves with { saved, files }. */
@@ -589,6 +606,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   }
 
   async function exportFlow(from) {
+    let state = currentState();
     const blob = await ask({
       title: 'Export a snapshot',
       what: 'snapshot',
@@ -604,14 +622,15 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       validate: v => passphraseProblem(v.passphrase, v.repeat),
       async run(values, say) {
         say('Encrypting…');
-        const written = await writeSnapshot(values.passphrase, currentState());
-        await prove(await openSnapshot(written, values.passphrase), say);
+        state = currentState();
+        const written = await writeSnapshot(values.passphrase, state);
+        await prove(await openSnapshot(written, values.passphrase), state.ledger, say);
         return written;
       },
     }, from);
     if (!blob) return;
     download(`spendscape-${localDate(new Date())}${SNAPSHOT_SUFFIX}`, blob, 'application/octet-stream');
-    tell(`Snapshot exported (${byteSize(blob.size)}) and checked: opened again, it gives ${count(facts.rows)} ${plural(facts.rows, 'row')}, checksum ${facts.checksum}.`);
+    tell(`Snapshot exported (${byteSize(blob.size)}) and checked: opened again, it gives ${count(state.ledger.rows)} ${plural(state.ledger.rows, 'row')}, checksum ${state.ledger.checksum}.`);
   }
 
   const picker = h('input');

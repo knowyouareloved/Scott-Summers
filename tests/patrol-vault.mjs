@@ -284,6 +284,81 @@ scenario('a question that is being carried out', async ({ open }) => {
     during.question === 'Keep this ledger on this device' && /^Kept on this device/.test(after.status) && after.local.length === 0, { during, after });
 });
 
+/** Hold back the next answer of the page's engine to an import, until window.__answer() is called. */
+const HOLD_IMPORT = () => {
+  const { addEventListener: listen } = Worker.prototype;
+  Worker.prototype.addEventListener = function (type, handler, ...rest) {
+    if (type !== 'message') return listen.call(this, type, handler, ...rest);
+    return listen.call(this, type, event => {
+      if (window.__hold && event.data?.result?.run) {   // more than one listener hears it: hold it from all
+        const held = [];
+        window.__hold = false;
+        window.__held = { event, held };
+        window.__answer = () => { window.__held = null; for (const go of held) go(); };
+      }
+      if (window.__held?.event === event) window.__held.held.push(() => handler(event)); else handler(event);
+    }, ...rest);
+  };
+};
+
+scenario('an import that ends while the vault is being created', async ({ context, open }) => {
+  await context.addInitScript(HOLD_IMPORT);
+  const page = await open();
+  await openDemo(page);
+  await page.evaluate(() => { window.__hold = true; });
+  await drop(page, [['late.csv', ROW]]);
+  await page.waitForFunction(() => window.__answer);
+  // The files are encrypted by now and the copy is about to be checked; then the import arrives.
+  await page.evaluate(() => {
+    const { decrypt } = SubtleCrypto.prototype;
+    SubtleCrypto.prototype.decrypt = function (...args) { SubtleCrypto.prototype.decrypt = decrypt; window.__answer(); return decrypt.apply(this, args); };
+  });
+  await startKeeping(page);
+  await page.waitForFunction(() => document.querySelector('#period .run-identity [data-k=loaded]').textContent.includes('380'));
+  const said = await page.waitForFunction(() => document.querySelector('dialog.vault-sheet[open] .vault-msg:not([hidden])')?.textContent
+    || (!document.querySelector('dialog.vault-sheet').open && document.querySelector('#keep .keep.is-good') && 'kept')).then(handle => handle.jsonValue());
+  check('an import that ends while the vault is being created does not make the check fail', said === 'kept', said);
+  if (said !== 'kept') return;
+  await press(page, '#keep', 'Lock');
+  await unlock(page);
+  const after = await shown(page);
+  check('and it is kept too: the next visit has its row and verifies', after.loaded === 380 && /identical to what was saved/.test(after.notice), after);
+});
+
+scenario('a vault that could not be created, seen by another tab', async ({ open }) => {
+  const [first, second] = [await open(), await open()];
+  await openDemo(first);
+  await setCurrency(first, 'GBP');
+  await first.evaluate(() => localStorage.setItem('spendscape.overrides', '{"netflix":"Travel"}'));
+  await openDemo(second);
+  // The first files are written and then the disk is full; the other tab looks in between.
+  await first.evaluate(() => {
+    const { put } = IDBObjectStore.prototype;
+    let puts = 0;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (++puts > 4) throw new DOMException('no room', 'QuotaExceededError');
+      return put.apply(this, args);
+    };
+    const { encrypt } = SubtleCrypto.prototype;
+    let calls = 0;
+    SubtleCrypto.prototype.encrypt = async function (...args) {
+      if (++calls === 2) await new Promise(resolve => { window.__go = resolve; });
+      return encrypt.apply(this, args);
+    };
+  });
+  await startKeeping(first);
+  await first.waitForFunction(() => window.__go);
+  await second.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await tone(second, 'warn');
+  await first.evaluate(() => window.__go());
+  await first.waitForSelector(`${SHEET} .vault-msg:not([hidden])`);
+  await tone(second, 'off').catch(() => {});
+  const [one, two] = [await shown(first), await shown(second)];
+  const kept = await first.evaluate(async () => ({ overrides: localStorage.getItem('spendscape.overrides'), databases: (await indexedDB.databases()).length }));
+  check('a vault that could not be created leaves nothing behind and costs no correction, also when another tab saw it for a moment',
+    /no room left/.test(one.message) && kept.overrides === '{"netflix":"Travel"}' && kept.databases === 0 && /^Not kept/.test(two.status), { one, two, kept });
+});
+
 // ---------- main ----------
 
 for (engine of ENGINES) {
