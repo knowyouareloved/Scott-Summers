@@ -120,7 +120,13 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     input.setAttribute('autocapitalize', 'off');
     const wrap = h('label', 'vault-field', h('span', '', label), input);
     wrap.htmlFor = input.id;
-    return { wrap, input };
+    // Chrome writes what is in a page's text fields to the profile, readable, so that it can
+    // reopen the tab after a crash. Not password fields, and not fields that say autocomplete
+    // "off": so a passphrase is never in a text field that does not say so, not for a moment.
+    const reveal = on => {
+      if (on) { input.autocomplete = 'off'; input.type = 'text'; } else { input.type = 'password'; input.autocomplete = autocomplete; }
+    };
+    return { wrap, input, reveal };
   }
 
   /**
@@ -156,7 +162,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     if (inputs.length) {
       show = h('input');
       show.type = 'checkbox';
-      show.addEventListener('change', () => { for (const { input } of inputs) input.type = show.checked ? 'text' : 'password'; });
+      show.addEventListener('change', () => { for (const i of inputs) i.reveal(show.checked); });
     }
     const form = h('form', 'vault-form',
       ...lead.map(text => (typeof text === 'string' ? h('p', 'vault-lead', text) : text)),

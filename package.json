@@ -11,6 +11,7 @@
     "test": "node tests/run.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:xbrowser": "node tests/xbrowser.mjs",
+    "test:vault": "node tests/patrol-vault.mjs",
     "test:a11y": "node tests/a11y.mjs",
     "typecheck": "node tools/typecheck.mjs",
     "mutate": "node tools/mutate.mjs",

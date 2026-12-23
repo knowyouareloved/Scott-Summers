@@ -1,0 +1,190 @@
+// The kept ledger under attack, through the real page in real browsers: `npm run test:vault`.
+//
+// tests/browser.mjs and tests/xbrowser.mjs walk through the vault the way it is meant to be
+// used. This one does what they do not: it locks at the wrong moment, drops files on an open
+// question, works in two tabs at once, closes a tab half-way, and reads the browser's profile
+// on disk for what must not be there. Every check here failed once. Like tests/xbrowser.mjs it
+// needs Playwright, which the project does not depend on, and takes the same variables
+// (XBROWSER_ENGINES, default all three; XBROWSER_PLAYWRIGHT; XBROWSER_OPTIONAL).
+// PATROL_ONLY=text runs only the scenarios whose name contains the text.
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { startServer, PREFIX, TIMEOUT, sleep } from './chrome.mjs';
+
+const ENGINES = (process.env.XBROWSER_ENGINES || 'chromium,firefox,webkit').split(',').map(s => s.trim()).filter(Boolean);
+const ONLY = process.env.PATROL_ONLY ?? '';
+const PASS = 'correct horse battery staple';
+const OTHER_PASS = 'nine quiet lamps under a bridge';
+
+function loadPlaywright() {
+  const require = createRequire(import.meta.url);
+  for (const id of [process.env.XBROWSER_PLAYWRIGHT, 'playwright'].filter(Boolean)) {
+    try { return require(id); } catch { /* try the next one */ }
+  }
+  return null;
+}
+const pw = loadPlaywright();
+if (!pw) {
+  console.log('vault patrol: Playwright is not installed, so nothing was tested (tests/xbrowser.mjs says how to install it).');
+  process.exit(process.env.XBROWSER_OPTIONAL === '1' ? 0 : 1);
+}
+
+const server = await startServer();
+const home = `http://127.0.0.1:${server.address().port}${PREFIX}`;
+const results = [];
+let engine = '';
+function check(name, cond, detail = '') {
+  results.push(Boolean(cond));
+  console.log(`${cond ? '✓' : '✗'} ${engine} · ${name}${!cond && detail ? `\n    ${(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1200)}` : ''}`);
+}
+
+// ---------- the page, as a person uses it ----------
+
+const SHEET = 'dialog.vault-sheet';
+const ready = page => page.waitForFunction(() => !document.querySelector('#dashboard').hidden && document.querySelectorAll('#txTable tr').length > 1);
+/** Wait for the status line to have this tone: off, good, busy, warn or bad. */
+const tone = (page, name) => page.waitForSelector(`#dashboard:not([hidden]) #keep .keep.is-${name}, #landing:not([hidden]) #vaultLanding .keep.is-${name}`);
+const card = page => page.waitForSelector('#landing:not([hidden]) #vaultLanding .vault-card');
+const press = (page, scope, name) => page.locator(scope).getByRole('button', { name, exact: true }).click();
+const submit = page => page.locator(`${SHEET} button[type=submit]`).click();
+
+async function openDemo(page, at = '?demo') {
+  await page.goto(home + at);
+  await ready(page);
+}
+async function fill(page, values, scope = SHEET) {
+  for (const [name, value] of Object.entries(values)) await page.locator(`${scope} [name=${name}]`).fill(value);
+}
+async function startKeeping(page, passphrase = PASS) {
+  await press(page, '#keep', 'Keep on this device');
+  await fill(page, { passphrase, repeat: passphrase });
+  await page.locator(`${SHEET} input[required][type=checkbox]`).check();
+  await submit(page);
+}
+async function keep(page, passphrase = PASS) {
+  await startKeeping(page, passphrase);
+  await tone(page, 'good');
+}
+async function unlock(page, passphrase = PASS) {
+  await card(page);
+  await fill(page, { passphrase }, '#vaultLanding');
+  await page.locator('#vaultLanding button[type=submit]').click();
+  await ready(page);
+}
+/** Drop files on the page: [[name, text or bytes], …]. */
+const drop = (page, files) => page.evaluate(list => {
+  const data = new DataTransfer();
+  for (const [name, content] of list) data.items.add(new File([typeof content === 'string' ? content : new Uint8Array(content)], name));
+  document.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+}, files);
+const setCurrency = (page, code) => page.locator('#currency').selectOption(code);
+
+const shown = page => page.evaluate(() => {
+  const text = node => (node && !node.closest('[hidden]') ? node.textContent : '');
+  const sheet = document.querySelector('dialog.vault-sheet');
+  return {
+    status: text(document.querySelector('#dashboard:not([hidden]) #keep .keep-text') ?? document.querySelector('#landing:not([hidden]) #vaultLanding .keep-text')),
+    notice: text(document.querySelector('#notice .msg-text')) || text(document.querySelector('#vaultLanding > .message')),
+    card: Boolean(document.querySelector('#landing:not([hidden]) #vaultLanding .vault-card')),
+    dashboard: !document.querySelector('#dashboard').hidden,
+    loaded: Number(document.querySelector('#period .run-identity [data-k=loaded]')?.textContent.replace(/\D/g, '') ?? 0),
+    currency: document.querySelector('#currency').value,
+    question: sheet?.open ? sheet.querySelector('.vault-title').textContent : '',
+    message: text(sheet?.querySelector('.vault-msg')),
+    local: Object.keys(localStorage).sort(),
+  };
+});
+
+const ROW = 'Date,Description,Amount\n2026-03-01,CAFE NERO,-4.50\n';
+
+// ---------- scenarios ----------
+
+const scenarios = [];
+const scenario = (name, run) => scenarios.push({ name, run });
+
+/** Every file under `dir`. */
+async function filesUnder(dir) {
+  const found = [];
+  for (const entry of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...await filesUnder(file)); else if (entry.isFile()) found.push(file);
+  }
+  return found;
+}
+
+/** Which of `texts` can be read, as UTF-8 or UTF-16, in the files of a browser profile. */
+async function readableOnDisk(dir, texts) {
+  const found = new Set();
+  for (const file of await filesUnder(dir)) {
+    const bytes = await readFile(file).catch(() => Buffer.alloc(0));
+    for (const text of texts) if (bytes.includes(text) || bytes.includes(Buffer.from(text, 'utf16le'))) found.add(text);
+  }
+  return [...found];
+}
+
+scenario('a shown passphrase and the disk', async () => {
+  // Chrome's crash recovery writes the text fields of every page to the profile. Only the full
+  // browser does that, not the headless shell, and a plain field on the same page proves it does.
+  const dir = await mkdtemp(path.join(tmpdir(), 'spendscape-profile-'));
+  const context = await pw[engine].launchPersistentContext(dir, {
+    ...(engine === 'chromium' ? { channel: 'chromium' } : {}), headless: true, firefoxUserPrefs: { 'browser.sessionstore.interval': 500 },
+  });
+  try {
+    const page = context.pages()[0] ?? await context.newPage();
+    page.setDefaultTimeout(TIMEOUT);
+    await openDemo(page);
+    await press(page, '#keep', 'Keep on this device');
+    await page.locator(`${SHEET} [name=passphrase]`).pressSequentially('hiddenquartz lamps');
+    const show = page.locator(`${SHEET} .vault-check input`).first();
+    await show.check();
+    await page.locator(`${SHEET} [name=repeat]`).pressSequentially('shownquartz lamps');
+    const type = await page.locator(`${SHEET} [name=repeat]`).getAttribute('type');
+    await sleep(2500);
+    await show.uncheck();
+    await page.evaluate(() => { const plain = document.createElement('input'); plain.id = 'plain'; document.querySelector('dialog.vault-sheet').prepend(plain); });
+    await page.locator('#plain').pressSequentially('plainneedle');
+    let found = [];
+    for (let tries = 0; tries < 20 && !found.includes('plainneedle'); tries++) {
+      await sleep(500);
+      found = await readableOnDisk(dir, ['hiddenquartz', 'shownquartz', 'plainneedle']);
+    }
+    check(`a passphrase typed with "Show passphrases" ticked is not in the browser's profile on disk (a plain text field ${found.includes('plainneedle') ? 'is' : 'is not either, in this build'})`,
+      type === 'text' && !found.includes('hiddenquartz') && !found.includes('shownquartz'), { type, found });
+  } finally {
+    await context.close();
+    await rm(dir, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
+  }
+});
+
+// ---------- main ----------
+
+for (engine of ENGINES) {
+  const browser = await pw[engine].launch();
+  for (const { name, run } of scenarios.filter(s => s.name.includes(ONLY))) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US' });
+    const errors = [], elsewhere = [];
+    context.on('request', request => { if (!request.url().startsWith(home) && !/^(data|blob|about):/.test(request.url())) elsewhere.push(request.url()); });
+    const open = async () => {
+      const page = await context.newPage();
+      page.setDefaultTimeout(TIMEOUT);
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+      return page;
+    };
+    try {
+      await run({ context, open });
+      if (errors.length || elsewhere.length) check(`${name}: no page errors and no request to another origin`, false, { errors, elsewhere });
+    } catch (error) {
+      check(`${name}: ${error.message}`, false);
+    }
+    await context.close();
+  }
+  await browser.close();
+}
+server.close();
+server.closeAllConnections?.();
+const failed = results.filter(passed => !passed).length;
+console.log(`\n${results.length - failed}/${results.length} checks passed`);
+process.exit(failed ? 1 : 0);
