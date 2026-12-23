@@ -46,19 +46,19 @@ const kind = c => (c === undefined ? ' ' : isKatakana(c) ? 'K' : isLatin(c) ? 'L
  * A description or a name as it is compared: full-width Latin and half-width katakana in
  * their usual form (NFKC), upper case, small katakana as large (old systems print ｼﾖﾂﾌﾟ),
  * the middle dot gone, every kind of dash as one, and a dash after katakana as the long
- * vowel mark it stands for (ﾛ-ｿﾝ). One character in, at most one out, so positions hold.
+ * vowel mark it stands for (ﾛ-ｿﾝ). Folding twice changes nothing more.
  * @param {string} text
  */
 export function fold(text) {
   const wide = String(text).normalize('NFKC').toUpperCase().replace(DASHES, '-').replace(/[・･]/g, '').replace(/\s+/g, ' ');
-  let out = '';
-  for (let i = 0; i < wide.length; i++) {
-    let c = wide[i];
+  let large = '';
+  for (const c of wide) {
     const small = SMALL.indexOf(c);
-    if (small !== -1) c = LARGE[small];
-    else if (c === '-' && out && isKatakana(out[out.length - 1])) c = 'ー';
-    out += c;
+    large += small !== -1 ? LARGE[small] : c;
   }
+  large = large.normalize('NFC');          // ヶ + a voicing mark became ケ + mark: one character again
+  let out = '';
+  for (const c of large) out += c === '-' && out && isKatakana(out[out.length - 1]) ? 'ー' : c;
   return out.trim();
 }
 
@@ -250,9 +250,13 @@ const bySpent = (a, b) => b.spent - a.spent || (a.key < b.key ? -1 : a.key > b.k
  * @param {{ snapshot: any, byCode: Map<string, any> }} read   from readSnapshot
  * @param {Record<string, string | null>} choices           from cleanChoices
  * @param {(Match | null)[]} matches                         from matchDescriptions, for this batch and snapshot
+ * @param {Map<string, { rows: string, own: ReturnType<typeof ownSpending> }>} [kept]
+ *        per company, its series and forecast from the last call on this batch, with a mark of
+ *        which descriptions it was made of: an answer about one merchant then costs one
+ *        company's forecast, not everybody's. Filled in here.
  * @returns {import('./types.js').Upstream}
  */
-export function upstream(batch, { snapshot, byCode }, choices, matches) {
+export function upstream(batch, { snapshot, byCode }, choices, matches, kept = new Map()) {
   const { n, cents, desc, merchantOfDesc, merchants, dict } = batch;
   // 1. per description: where its money goes. -1 nowhere, else an index into `targets`.
   /** @type {{ key: string, kind: 'company' | 'maybe', code: string, merchant: string, by: 'name' | 'you', match: Match | null }[]} */
@@ -325,7 +329,19 @@ export function upstream(batch, { snapshot, byCode }, choices, matches) {
   const list = [...companies.values()].map(company => {
     const mine = new Uint8Array(targets.length);
     for (const t of company.targets) mine[t] = 1;
-    const own = ownSpending(batch, i => { const t = targetOfDesc[desc[i]]; return t !== -1 && mine[t] === 1; });
+    // which descriptions are this company's: their number and two running sums of their codes
+    let descriptions = 0, a = 0, b = 0;
+    for (let d = 0; d < dict.length; d++) {
+      const t = targetOfDesc[d];
+      if (t !== -1 && mine[t] === 1) { descriptions++; a = (Math.imul(a, 31) + d + 1) >>> 0; b = (Math.imul(b, 131) + d + 7) >>> 0; }
+    }
+    const rows = `${descriptions} ${a} ${b}`;
+    let before = kept.get(company.code);
+    if (before?.rows !== rows) {
+      before = { rows, own: ownSpending(batch, i => { const t = targetOfDesc[desc[i]]; return t !== -1 && mine[t] === 1; }) };
+      kept.set(company.code, before);
+    }
+    const { own } = before;
     return {
       code: company.code, spent: units(company.cents), count: company.count, info: byCode.get(company.code),
       merchants: company.merchants.sort(bySpent).map(strip),

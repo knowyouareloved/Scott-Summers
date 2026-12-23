@@ -84,7 +84,8 @@ function insightsOf(batch, { summary, recurring, anomalies, monthly }, currency)
  * What aggregate() keeps of one batch's rows between calls.
  * @typedef {import('./detect.js').DetectMemo & { summary?: import('./types.js').Summary, daily?: Record<string, number>,
  *   footers?: import('./types.js').Footer[], forecast?: import('./types.js').ForecastResult,
- *   matches?: ReturnType<typeof matchDescriptions>, upstream?: import('./types.js').Upstream }} AggregateMemo
+ *   matches?: ReturnType<typeof matchDescriptions>, upstream?: import('./types.js').Upstream,
+ *   own?: Map<string, any> }} AggregateMemo
  */
 
 /** What the engine knows about listed companies: the snapshot as read (or why it was refused;
@@ -107,7 +108,7 @@ function upstreamOf(batch, companies, memo) {
   if (file === null) return NO_COMPANY_FILE;
   if (file.ok === false) return { status: 'unavailable', reason: file.reason };
   memo.matches ??= matchDescriptions(batch, file.byCode);
-  return memo.upstream ??= upstream(batch, file, companies.choices, memo.matches);
+  return memo.upstream ??= upstream(batch, file, companies.choices, memo.matches, memo.own ??= new Map());
 }
 
 /**

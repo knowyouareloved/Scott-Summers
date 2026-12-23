@@ -50,7 +50,9 @@ function ledgerRows(seed = 7) {
     }
   }
   rows.push(['2026-03-28', 'ユニクロ 新宿西口', -5990], ['2026-04-04', '東急ハンズ 新宿', -4380], ['2026-08-21', 'イオン銀行 ATM手数料', -220],
-    ['2026-08-08', 'JR東日本 えきねっと', -14020], ['2026-09-02', 'セブン-イレブン 高円寺南口', 310]);   // the last one is a refund
+    ['2026-08-08', 'JR東日本 えきねっと', -14020], ['2026-09-02', 'セブン-イレブン 高円寺南口', 310],   // a refund
+    ['2026-09-03', 'UNIQLO 返金', 1990],                                       // a name seen on money in only
+    ['2026-09-04', 'AEON FOOD STYLE 2', -900], ['2026-09-05', 'AEON FOOD STYLE 1', -800]);   // one merchant key, two lines
   return rows;
 }
 const csv = rows => ['Date,Description,Amount', ...rows.map(([d, t, a]) => `${d},"${t}",${a}`)].join('\n');
@@ -230,7 +232,11 @@ test('upstream: spending by company and sector, the unmatched part in plain sigh
   eq(u.maybe.map(m => [m.code, m.example, m.rule, m.spent]), [['9005', '東急ハンズ 新宿', 'shared', 4380], ['8267', 'イオン銀行 ATM手数料', 'money', 220]]);
   ok(!u.companies.some(c => c.code === '9005'), 'a question is not a line');
   const aeon = u.companies.find(c => c.code === '8267');
-  eq(aeon.spent, outAt(t => t === 'イオンスタイル 板橋'), 'the bank line is not in it');
+  eq(aeon.spent, outAt(t => t === 'イオンスタイル 板橋' || t.startsWith('AEON FOOD')), 'the bank line is not in it');
+  eq(aeon.merchants.map(m => [m.merchant, m.count, m.example]).at(-1), ['aeon food style', 2, 'AEON FOOD STYLE 1'],
+    'two lines seen equally often: the example is the first in the order of the descriptions');
+  const all = [...u.companies.flatMap(c => c.merchants), ...u.maybe];
+  ok(all.every(m => m.count > 0 && m.spent > 0) && !all.some(m => /返金/.test(m.example)), 'a name seen only on money coming in is no line');
 });
 
 test('upstream: the forecast of a company is the shipped forecast on its rows alone, on the ledger\'s own calendar', () => {
@@ -268,7 +274,7 @@ test('upstream: the user\'s answer wins, can say "none of them", can be taken ba
   ok(!u.companies.some(c => c.merchants.some(m => m.merchant === seven)), 'kept as an answer, shown nowhere');
   eq(engine.state().run.upstream.choices[seven], '4689');
 
-  engine.setCompany(seven, undefined);
+  eq(engine.setCompany(seven, undefined).run.upstream.choices, { [hands]: '9005' }, 'one answer taken back, the other stands');
   eq(engine.setCompany(hands, undefined).results.upstream, before, 'taken back: the names decide again');
   throws(() => engine.setCompany(seven, 'Seven'), /securities code/);
   throws(() => engine.setCompany(42, '3382'), /merchant must be a string/);
@@ -377,6 +383,21 @@ test('upstream: a category correction or the learning switch leaves it alone, an
   eq(engine.setCurrency('JPY').results.upstream, first.results.upstream);
 });
 
+test('upstream: an answer about one merchant computes one company again, not all of them', () => {
+  const engine = withSnapshot();
+  const first = engine.ingest([whole()]).results.upstream;
+  const hands = first.maybe.find(m => m.code === '9005').merchant;
+  const forecasts = u => Object.fromEntries(u.companies.map(c => [c.code, c.forecast]));
+  const asked = engine.setCompany(hands, '8267').results.upstream;           // the Hands purchase goes to AEON
+  for (const [code, forecast] of Object.entries(forecasts(first))) {
+    ok((forecasts(asked)[code] === forecast) === (code !== '8267'), `${code}: only AEON's rows changed`);
+  }
+  const fresh = withSnapshot(); fresh.setCompany(hands, '8267');
+  eq(JSON.stringify(asked), JSON.stringify(fresh.ingest([whole()]).results.upstream), 'and what was kept is what a new engine computes');
+  const back = engine.setCompany(hands, undefined).results.upstream;
+  eq(back, first);
+});
+
 test('upstream: results are frozen and cross the worker boundary whole', () => {
   const state = withSnapshot().ingest([whole()]);
   ok(Object.isFrozen(state.results.upstream) && Object.isFrozen(state.results.upstream.companies[0].merchants[0]) && Object.isFrozen(state.run.upstream.choices));
@@ -435,8 +456,12 @@ test('upstream: when the worker dies, the snapshot and the answers are replayed 
   const had = 'Worker' in globalThis;
   if (!had) globalThis.Worker = function Worker() {};
   try {
-    const worker = engineWorker();
-    const client = createClient({ createWorker: () => worker });
+    const worker = engineWorker(), replayed_ops = [];
+    const loadEngine = async () => {
+      const engine = createEngine();
+      return { handle(msg) { replayed_ops.push(msg.op); return engine.handle(msg); } };
+    };
+    const client = createClient({ createWorker: () => worker, loadEngine });
     await client.setSnapshot({ ...SNAPSHOT, as_of: '2026-01-01' });
     await client.setSnapshot(SNAPSHOT);                                       // replaces the first: replayed once
     const state = await client.ingest([asFile(whole())]);
@@ -448,9 +473,53 @@ test('upstream: when the worker dies, the snapshot and the answers are replayed 
     const after = await client.rows({ company: '9005' });
     eq(client.mode, 'in-process');
     eq(after.rows.map(r => r.description), ['東急ハンズ 新宿']);
+    eq(replayed_ops, ['setSnapshot', 'ingest', 'setCompanies', 'setCompany', 'state', 'rows'],
+      'what a later call replaced is not replayed: one snapshot, and no answer from before the map was replaced');
     const replayed = await client.setCurrency('JPY');
     eq(JSON.stringify(replayed.results.upstream), JSON.stringify(before.results.upstream));
     eq(replayed.run.upstream, before.run.upstream);
     client.close();
   } finally { if (!had) delete globalThis.Worker; }
+});
+
+// ---- fuzz: nothing a file or a statement can hold makes the reader or the matcher throw ----
+
+test('upstream, fuzz: 3,000 random lines and 600 damaged snapshots: an answer or a refusal, never an exception', () => {
+  const random = rng(20261223);
+  const alphabet = [...'ｱｲｵﾝｾﾌﾞｰ-‐－・ イオンセブンローソン東急銀行カードATMAEONaeon7-11 　\t*/#()（）０１２ぁァヶー々𠮷\u0000\uFFFF\uD800'];
+  const pick = list => list[Math.floor(random() * list.length)];
+  const names = Object.values(ALIASES).flatMap(n => n.sure ?? []);
+  for (let k = 0; k < 3000; k++) {
+    let line = '';
+    for (let j = Math.floor(random() * 30); j > 0; j--) line += random() < 0.15 ? pick(names) : pick(alphabet);
+    const m = matchCompany(line);
+    ok(m === null || (ALIASES[m.code] && m.score >= MAYBE_AT && m.score <= 1 && (m.level === 'sure') === (m.score >= SURE_AT)
+      && m.span[0] >= 0 && m.span[1] <= fold(line).length && m.span[0] < m.span[1]), line);
+    eq(fold(fold(line)), fold(line), line);
+  }
+  const junk = [null, undefined, 0, -1, NaN, '', 'x', [], {}, true, '2026-13-99', { length: 3 }, [null], 1e308];
+  const text = JSON.stringify(SNAPSHOT);
+  const engine = createEngine();
+  engine.ingest([whole()]);
+  for (let k = 0; k < 600; k++) {
+    let input;
+    if (k % 3 === 0) {                                   // the text with a piece cut out or doubled
+      const at = Math.floor(random() * text.length), len = Math.floor(random() * 40);
+      input = random() < 0.5 ? text.slice(0, at) + text.slice(at + len) : text.slice(0, at) + text.slice(at - len, at) + text.slice(at);
+    } else {                                             // the object with one value replaced by junk, at any depth
+      input = JSON.parse(text);
+      let node = input;
+      for (;;) {
+        const keys = Object.keys(node);
+        const key = pick(keys);
+        if (node[key] === null || typeof node[key] !== 'object' || random() < 0.3) { node[key] = pick(junk); break; }
+        node = node[key];
+      }
+    }
+    const read = readSnapshot(input);
+    ok(read.ok === true || typeof read.reason === 'string');
+    const u = engine.setSnapshot(input).results.upstream;
+    ok(u.status === 'unavailable' ? typeof u.reason === 'string' : u.total === engine.state().results.summary.expenses);
+    if (u.status !== 'unavailable') ok(u.matched <= u.total && u.companies.every(c => c.info && typeof c.info.sector === 'string'));
+  }
 });
