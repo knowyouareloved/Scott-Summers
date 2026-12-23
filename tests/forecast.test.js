@@ -905,7 +905,7 @@ test('card: one tile per forecast month, and the trace of each adds up to it', (
   eq([ahead.label, ahead.value], ['Forecast for August 2026', 1425]);
   eq(ahead.query, { months: ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'], sign: 'out' });
   eq(ahead.computedAs.split('\n'), [
-    'bills due in August 2026, each at its latest amount',
+    'bills due in August 2026, each at its latest amount in a complete month',
     '    Rent Landlord: €1000.00',
     '  = €1000.00',
     '+ median of everything else in each of 2026-01 to 2026-06',
@@ -932,16 +932,16 @@ test('card: a quarterly bill is named in the month it is due, and a stopped one 
     '€1090 bills (with Comunidad Propietarios, quarterly) + €400 everything else',
     '€1000 bills + €400 everything else', '€1000 bills + €400 everything else']);
   eq(view.tiles[0].trace.computedAs.split('\n'), [
-    'bills due in October 2026, each at its latest amount',
+    'bills due in October 2026, each at its latest amount in a complete month',
     '    Rent Landlord: €1000.00',
     '    Comunidad Propietarios: €90.00, quarterly',
     '  = €1090.00',
-    '  no longer counted, they stopped coming: Basic Fit Gym (last in 2026-06)',
+    '  not counted, because they did not come when they were due: Basic Fit Gym (last in 2026-06)',
     '+ median of everything else in each of 2026-04 to 2026-09',
     '  = €400.00',
   ]);
   ok(!view.tiles[1].trace.computedAs.includes('Comunidad'), 'not in November');
-  eq(view.method, '1 monthly bill (€1000 a month) and 1 quarterly bill are added in the months they fall due, at their latest amount, '
+  eq(view.method, '1 monthly bill (€1000 a month) and 1 quarterly bill are added in the months they fall due, at their latest amount in a complete month, '
     + 'and everything else at its median over the last 6 complete months (€400). The ranges come from how far the same method missed when it was replayed on this ledger’s own past.');
 });
 
@@ -1016,7 +1016,7 @@ test('card: when the replay shows the ranges failing, the card says so first, in
 
 test('card: the method is said in two sentences with this ledger’s numbers, and small helpers', () => {
   eq(methodText(forecastOf(handLedger(SIX)), money),
-    '1 monthly bill (€1000 a month) is added in the months it falls due, at its latest amount, and everything else at its median over the last 6 complete months (€425). '
+    '1 monthly bill (€1000 a month) is added in the months it falls due, at its latest amount in a complete month, and everything else at its median over the last 6 complete months (€425). '
     + 'The ranges come from how far the same method missed when it was replayed on this ledger’s own past.');
   const none = methodText(forecastOf(handLedger(SIX, { rent: UNSTEADY })), money);
   ok(none.startsWith('No charge repeats steadily enough to count as a bill, so a month is forecast as the median of the last 6 complete months (€1575).'), none);

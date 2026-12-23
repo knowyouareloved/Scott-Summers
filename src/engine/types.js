@@ -290,8 +290,10 @@ export {};
  * @property {string} lastCharged     'YYYY-MM'
  * @property {string[]} due           the forecast months it is added to
  * @property {'arrived' | 'due' | 'missed' | null} state
+ * @property {BillSince} [since]
  */
-/** @typedef {{ merchant: string, cadence: BillCadence, amount: number, lastCharged: string }} StoppedBill */
+/** @typedef {{ month: string, amount: number }} BillSince  the latest charge, if it came after the newest complete month */
+/** @typedef {{ merchant: string, cadence: BillCadence, amount: number, lastCharged: string, since?: BillSince }} StoppedBill */
 /**
  * @typedef {object} ForecastBasis
  * @property {string[]} months

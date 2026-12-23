@@ -557,6 +557,9 @@ const insufficient = (asOf, reason, completeMonths = 0) => ({
  *     stopped: [{ merchant, cadence, amount, lastCharged }],
  *                                       bills that did not come when they were due: in no forecast,
  *                                       and left out of the medians
+ *                                       a bill or a stopped one that was charged after the newest complete
+ *                                       month also has since: { month, amount }, its latest charge;
+ *                                       amount and lastCharged are what the forecast was made from
  *     currentMonth: null | { day },     the day of the month the ledger stops on
  *   },
  *   backtest: {
@@ -684,6 +687,11 @@ export function forecastSpend(batch, opts) {
 
   const { view } = now;
   const named = bill => ({ merchant: batch.merchants[bill.code], cadence: CADENCE[bill.period], amount: units(bill.amount) });
+  /** The latest charge of a bill, if it came after the newest complete month: known, and in no forecast yet. */
+  const since = bill => {
+    const list = charges.get(bill.code), k = list.month.length - 1;
+    return list.month[k] > view.asOf ? { since: { month: monthKey(list.month[k]), amount: units(list.cents[k]) } } : {};
+  };
   const byAmount = (a, b) => b.amount - a.amount || (a.merchant < b.merchant ? -1 : 1);
   return {
     status: 'ok',
@@ -700,9 +708,9 @@ export function forecastSpend(batch, opts) {
       bills: view.bills.map(bill => ({
         ...named(bill), usualDay: bill.usualDay, lastCharged: monthKey(bill.lastMonth),
         due: now.months.filter(entry => dueIn(bill, entry.ordinal)).map(entry => monthKey(entry.ordinal)),
-        state: now.current?.states.get(bill.code) ?? null,
+        state: now.current?.states.get(bill.code) ?? null, ...since(bill),
       })).sort(byAmount),
-      stopped: view.stopped.map(bill => ({ ...named(bill), lastCharged: monthKey(bill.lastMonth) })).sort(byAmount),
+      stopped: view.stopped.map(bill => ({ ...named(bill), lastCharged: monthKey(bill.lastMonth), ...since(bill) })).sort(byAmount),
       currentMonth: target ? { day: dayOfMonth } : null,
     },
     backtest: {

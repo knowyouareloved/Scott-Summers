@@ -1179,6 +1179,9 @@ The forecast:
   charge, and only if the two are twelve calendar months apart and within 10%: an insurance
   that rose by 15% arrives as a surprise above the forecast. Two purchases at one merchant a
   year apart at nearly the same price, with nothing in between, are taken for a yearly bill.
+- The months ahead are forecast from complete months. A price that changes in the month in
+  progress, or a stopped bill that comes back in it, moves them only once that month is
+  complete; until then the trace of each forecast names the newer charge.
 - A bill that is more than three days later than it has been is not expected any more in the
   month in progress. If it does arrive, the month ends above its forecast by that charge.
 - A month with no rows is treated as not exported, not as a month of zero spending. A month

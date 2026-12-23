@@ -170,7 +170,7 @@ async function checkDemo(cdp, origin, query, mode, truth) {
     const fcHeadline = await page.evaluate(`document.querySelector('.trace-value').textContent`);
     check(`${label}: a forecast opens what it is made of and the rows of the ${fc.basis.months.length} months it was computed from (${fcTrace.scan})`,
       fcTrace.title === 'Forecast for October 2026' && fcHeadline === await page.evaluate(money(fc.months[0].point, 2))
-        && fcTrace.code.includes('bills due in October 2026, each at its latest amount') && fcTrace.code.includes('Movistar Plus Quarterly') && fcTrace.code.includes(await page.evaluate(money(fc.basis.everyday, 2)))
+        && fcTrace.code.includes('bills due in October 2026, each at its latest amount in a complete month') && fcTrace.code.includes('Movistar Plus Quarterly') && fcTrace.code.includes(await page.evaluate(money(fc.basis.everyday, 2)))
         && fcTrace.check.startsWith('A forecast is not a sum of rows.') && fcTrace.rows > 0,
       `${fcHeadline} · ${fcTrace.code} · ${fcTrace.check}`);
     await page.evaluate(TRACE_CLOSE);

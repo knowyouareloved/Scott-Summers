@@ -4,6 +4,7 @@ import { test, eq, ok } from './harness.js';
 import { parseFile } from '../src/engine/ingest.js';
 import { createEngine } from '../src/engine/engine.js';
 import { stripModel } from '../src/ui/strip.js';
+import { forecastView, monthsList } from '../src/ui/forecast.js';
 import { merchantName, merchantTitle, insightText, insightMerchants } from '../src/ui/helpers.js';
 
 
@@ -61,4 +62,51 @@ test('insights: nothing kept is 0%, not -0%', () => {
   const text = 'Date,Description,Amount\n01/03/2026,Payroll,1000.00\n15/03/2026,A,-1001.00\n';
   const { results } = createEngine().ingest([{ name: 'a.csv', text }]);
   eq(insightText(results.insights[0].text), 'You kept 0% of your income (spending exceeded income).');
+});
+
+const money = (amount, style) => `€${amount.toFixed(style === 'whole' ? 0 : 2)}`;
+const cardOf = lines => {
+  const { results } = createEngine().ingest([{ name: 'a.csv', text: `Date,Description,Amount\n${lines.join('\n')}\n` }]);
+  return { ...results, view: forecastView(results.forecast, { fmt: money }) };
+};
+/** Eight complete months of 2026 with two trips to the supermarket each, and what `more(month)` adds. */
+const eightMonths = more => ['01', '02', '03', '04', '05', '06', '07', '08']
+  .flatMap(m => [`2026-${m}-02,LIDL,-100`, `2026-${m}-${m === '02' ? 28 : 30},LIDL,-100`, ...more(m)]);
+
+test('forecast: a bill charged again, or at a new price, in the month in progress is said to have been', () => {
+  const { recurring, forecast, view } = cardOf([
+    ...eightMonths(m => [`2026-${m}-07,NETFLIX,-10`, ...(m === '08' ? [] : [`2026-${m}-05,BASIC FIT GYM,-20`])]),
+    '2026-09-05,BASIC FIT GYM,-20', '2026-09-07,NETFLIX,-12', '2026-09-10,LIDL,-50']);
+  eq(recurring.map(r => [r.merchant, r.active]), [['basic fit gym', true], ['netflix', true]], 'the table above calls both active');
+  eq([forecast.basis.stopped[0].since, forecast.basis.bills[0].since], [{ month: '2026-09', amount: 20 }, { month: '2026-09', amount: 12 }]);
+  const october = view.tiles[1].trace.computedAs.split('\n');
+  eq(october.slice(0, 4), [
+    'bills due in October 2026, each at its latest amount in a complete month',
+    '    Netflix: €10.00; since then €12.00, in 2026-09',
+    '  = €10.00',
+    '  not counted, because they did not come when they were due: Basic Fit Gym (last in 2026-07, then again in 2026-09)']);
+  // Nothing newer: nothing to say.
+  const plain = cardOf(eightMonths(m => [`2026-${m}-07,NETFLIX,-10`]));
+  eq([plain.forecast.basis.bills[0].since, plain.view.tiles[0].trace.computedAs.split('\n')[1]], [undefined, '    Netflix: €10.00']);
+});
+
+test('forecast: the bills a trace does not list are counted and summed, so its lines add up', () => {
+  const { view, forecast } = cardOf(eightMonths(m => Array.from({ length: 13 }, (_, k) => `2026-${m}-07,SHOP ${'abcdefghijklm'[k]}x,-${10 + k}.10`)));
+  const lines = view.tiles[0].trace.computedAs.split('\n').filter(line => line.startsWith('    '));
+  eq([lines.length, lines.at(-1)], [11, '    and 3 more: €33.30']);
+  const listed = lines.reduce((sum, line) => sum + Math.round(Number(line.split('€')[1]) * 100), 0);
+  eq(listed, Math.round(forecast.months[0].bills * 100));
+});
+
+test('forecast: a merchant whose name says how often it charges is not said to be quarterly twice', () => {
+  const quarterly = name => cardOf(eightMonths(m => (['02', '05', '08'].includes(m) ? [`2026-${m}-07,${name},-30`] : []))).view.tiles[2];
+  eq(quarterly('MOVISTAR QUARTERLY').parts, '€30 bills (with Movistar Quarterly) + €200 everything else');
+  ok(quarterly('MOVISTAR QUARTERLY').trace.computedAs.includes('    Movistar Quarterly: €30.00\n'));
+  eq(quarterly('MOVISTAR').parts, '€30 bills (with Movistar, quarterly) + €200 everything else');
+});
+
+test('forecast: the months behind a median are named without the ones that are missing', () => {
+  eq(monthsList(['2026-01', '2026-02', '2026-03']), '2026-01 to 2026-03');
+  eq(monthsList(['2025-11', '2025-12', '2026-01', '2026-03', '2026-05', '2026-06']), '2025-11 to 2026-01, 2026-03, 2026-05 and 2026-06');
+  eq([monthsList(['2026-01', '2026-02']), monthsList(['2026-01'])], ['2026-01 and 2026-02', '2026-01']);
 });

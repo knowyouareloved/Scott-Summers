@@ -30,7 +30,22 @@ export function axisTop(value) {
 
 // ---------- trace specs: where each forecast number comes from ----------
 
-const monthsList = months => (months.length > 2 ? `${months[0]} to ${months.at(-1)}` : months.join(' and '));
+const monthNumber = month => Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7));
+
+/** "2026-01 to 2026-06"; with a month missing in between, "2026-01 to 2026-03 and 2026-05 to 2026-07". */
+export function monthsList(months) {
+  /** @type {string[][]} */
+  const runs = [];
+  for (const month of months) {
+    const run = runs.at(-1);
+    if (run && monthNumber(month) === monthNumber(/** @type {string} */ (run.at(-1))) + 1) run.push(month); else runs.push([month]);
+  }
+  const parts = runs.flatMap(run => (run.length > 2 ? `${run[0]} to ${run.at(-1)}` : run));
+  return parts.length < 3 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
+}
+
+/** The sum of amounts, to the cent. */
+const sumOf = amounts => amounts.reduce((sum, amount) => sum + Math.round(amount * 100), 0) / 100;
 
 /**
  * Bills, one per line, for a trace's "computed as".
@@ -41,14 +56,20 @@ const monthsList = months => (months.length > 2 ? `${months[0]} to ${months.at(-
  */
 function chargeLines(charges, fmt, detail = () => '') {
   const lines = charges.slice(0, LISTED_CHARGES).map(c => `    ${merchantName(c.merchant)}: ${fmt(c.amount)}${detail(c)}`);
-  if (charges.length > LISTED_CHARGES) lines.push(`    and ${charges.length - LISTED_CHARGES} more`);
+  const rest = charges.slice(LISTED_CHARGES);
+  if (rest.length) lines.push(`    and ${rest.length} more: ${fmt(sumOf(rest.map(c => c.amount)))}`);
   return lines;
 }
 
 const rangeText = (m, fmt) => `${fmt(m.lo, 'whole')} and ${fmt(m.hi, 'whole')}`;
-const cadenceNote = c => (c.cadence === 'monthly' ? '' : `, ${c.cadence}`);
-/** A bill that stopped coming, as the line that says it is no longer counted. */
-const stoppedLine = stopped => `  no longer counted, they stopped coming: ${stopped.map(c => `${merchantName(c.merchant)} (last in ${c.lastCharged})`).join(', ')}`;
+/** ", quarterly": nothing for a monthly bill, nor for one whose own name says it ("Movistar Plus Quarterly"). */
+const cadenceNote = c => (c.cadence === 'monthly' || new RegExp(`\\b${c.cadence}\\b`).test(c.merchant) ? '' : `, ${c.cadence}`);
+/** A bill whose price has changed since the last complete month: the forecast does not use the new one yet. */
+const priceNote = (c, fmt) => (c.since && c.since.amount !== c.amount
+  ? `; since then ${fmt(c.since.amount)}, in ${c.since.month}` : '');
+/** The bills that did not come when they were due, as the line that says they are not counted. */
+const stoppedLine = stopped => `  not counted, because they did not come when they were due: ${stopped.map(c => (
+  `${merchantName(c.merchant)} (last in ${c.lastCharged}${c.since ? `, then again in ${c.since.month}` : ''})`)).join(', ')}`;
 
 /** How often the range held in the replay, as the end of a trace's note. `cut` says where the months were cut, if they were. */
 function heldText(summary, level, cut = '') {
@@ -68,7 +89,7 @@ function aheadTrace(forecast, k, fmt) {
   const due = basis.bills.filter(c => c.due.includes(month.month));
   const lines = [];
   if (basis.bills.length || basis.stopped.length) {
-    lines.push(`bills due in ${monthYear(month.month)}, each at its latest amount`, ...chargeLines(due, fmt, cadenceNote), `  = ${fmt(month.bills)}`);
+    lines.push(`bills due in ${monthYear(month.month)}, each at its latest amount in a complete month`, ...chargeLines(due, fmt, c => cadenceNote(c) + priceNote(c, fmt)), `  = ${fmt(month.bills)}`);
     if (basis.stopped.length) lines.push(stoppedLine(basis.stopped));
     lines.push(`+ median of everything else in each of ${monthsList(basis.months)}`, `  = ${fmt(month.everyday)}`);
   } else {
@@ -213,13 +234,13 @@ export function methodText(forecast, fmt) {
   const monthly = bills.filter(c => c.cadence === 'monthly');
   const others = bills.filter(c => c.cadence !== 'monthly');
   const cadences = [...new Set(others.map(c => c.cadence))].join(' or ');
-  const total = monthly.reduce((sum, c) => sum + Math.round(c.amount * 100), 0) / 100;
+  const total = sumOf(monthly.map(c => c.amount));
   const counted = [
     monthly.length && `${monthly.length} monthly ${plural(monthly.length, 'bill')} (${fmt(total, 'whole')} a month)`,
     others.length > 0 && `${others.length} ${cadences} ${plural(others.length, 'bill')}`,
   ].filter(Boolean).join(' and ');
   const one = bills.length === 1;
-  return `${counted} ${one ? 'is' : 'are'} added in the months ${one ? 'it falls' : 'they fall'} due, at ${one ? 'its' : 'their'} latest amount, `
+  return `${counted} ${one ? 'is' : 'are'} added in the months ${one ? 'it falls' : 'they fall'} due, at ${one ? 'its' : 'their'} latest amount in a complete month, `
     + `and everything else at its median over ${window} (${fmt(everyday, 'whole')}). ${tail}`;
 }
 
@@ -229,7 +250,7 @@ export function methodText(forecast, fmt) {
 function partsText(month, basis, estimate) {
   if (!basis.bills.length) return '';
   const extra = basis.bills.filter(c => c.cadence !== 'monthly' && c.due.includes(month.month))
-    .map(c => `${merchantName(c.merchant)}, ${c.cadence}`);
+    .map(c => merchantName(c.merchant) + cadenceNote(c));
   return `${estimate(month.bills)} bills${extra.length ? ` (with ${extra.join('; ')})` : ''} + ${estimate(month.everyday)} everything else`;
 }
 
