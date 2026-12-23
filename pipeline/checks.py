@@ -29,6 +29,7 @@ import datetime as dt
 import json
 import re
 import sys
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -41,6 +42,9 @@ DURATION, INSTANT = "CurrentYearDuration", "CurrentYearInstant"
 
 # id -> what it compares, in both languages. The site shows these texts as is.
 DEFINITIONS = {
+    "identity": (
+        "The filing was made by the company it is filed under here",
+        "提出会社の名称が一致する"),
     "revenue_summary": (
         "Revenue agrees with the five-year summary table",
         "売上高が「主要な経営指標等の推移」と一致する"),
@@ -145,6 +149,7 @@ class Filing:
     def __init__(self, facts: list[Fact]):
         self.facts = facts
         self.cur: dict[str, tuple[str, float]] = {}   # local name -> (element, value)
+        self.balance: set[str] = set()                # the names that are year-end balances
         self.texts: dict[str, str] = {}
         for f in facts:
             if f.context not in (DURATION, INSTANT, "FilingDateInstant"):
@@ -152,6 +157,8 @@ class Filing:
             n = f.number()
             if n is not None and f.context != "FilingDateInstant":
                 self.cur.setdefault(f.local, (f.element, n))
+                if f.context == INSTANT:
+                    self.balance.add(f.local)
             elif n is None and len(f.raw) > 100:
                 self.texts.setdefault(f.local, f.raw)
 
@@ -296,10 +303,12 @@ def check_company(rec: dict, facts: list[Fact], as_of: str | None = None) -> lis
                       r"^EquityToAssetRatioIFRSSummaryOfBusinessResults$")   # the IFRS tag's name is
     # misleading: its Japanese label, and its value, are book value PER SHARE
     eq = fin.get("total_equity")
-    add(compare("shares_bps", "shares_outstanding", sh, eq / bps if eq and bps and bps > 1 else None,
+    preferred = (rec.get("bridge") or {}).get("preferred_equity") or 0   # belongs to other shareholders
+    add(compare("shares_bps", "shares_outstanding", sh, (eq - preferred) / bps if eq and bps and bps > 1 else None,
                 [el], 0.01, 0.10,
-                "Shares held by affiliates or by a staff share trust can explain a small gap.",
-                "関連会社や株式給付信託が保有する株式が差の理由になることがあります。"))
+                "Shares held by affiliates or a staff share trust explain a small gap; "
+                "preferred shares inside equity explain a large one.",
+                "小さな差は関連会社や株式給付信託の保有株式、大きな差は純資産に含まれる種類株式で説明できることがあります。"))
 
     # net income -----------------------------------------------------------------------
     ni = fin.get("net_income")
@@ -398,7 +407,9 @@ def debt_checks(f: Filing, fin: dict, prov: dict, liab, liab_el) -> list[Check]:
     # 1. every liability line whose name says "borrowed money" must be used
     loose = []
     for name, (el, v) in f.cur.items():
-        if not v or v <= 0 or name in used or name in excluded or el.startswith("jpcrp_cor:"):
+        if name not in f.balance or el.startswith("jpcrp_cor:"):
+            continue                              # a flow, or the summary table
+        if not v or v <= 0 or name in used or name in excluded:
             continue
         if NOT_DEBT.search(name) or not DEBT_NAME.search(name):
             continue
@@ -452,8 +463,12 @@ def debt_checks(f: Filing, fin: dict, prov: dict, liab, liab_el) -> list[Check]:
         v = sum(split) if len(split) == 2 else (single[0] if single else 0)
         if v > printed:
             lease_name, printed = n, v
-    if has_lease or f"{round(debt / 1e6):,}" in " ".join(
-            t for n, t in f.texts.items() if "リース負債" in t and re.search("InterestBearing|Borrow|CashFlowInfo", n)):
+    lines = [f.cur[u][1] for u in used if u in f.cur]
+    proven = any(  # one note lists leases AND adds up to our figures, so they are inside
+        "リース負債" in t and re.search("InterestBearing|Borrow|CashFlowInfo|FinancialAndOtherTrade", n)
+        and (f"{round(debt / 1e6):,}" in t or lines and all(f"{round(v / 1e6):,}" in t for v in lines))
+        for n, t in f.texts.items())
+    if has_lease or proven:
         out.append(Check("debt_leases", "total_debt", "pass", "Lease liabilities are included.",
                          "リース負債を含んでいます。"))
     elif printed:
@@ -539,29 +554,51 @@ def market_checks(rec: dict, as_of: str | None) -> list[Check]:
     return out
 
 
+def plain(name: str) -> str:
+    """'株式会社ＳＵＢＡＲＵ' and 'SUBARU' are the same company."""
+    name = unicodedata.normalize("NFKC", name)
+    return re.sub(r"株式会社|\(株\)|[\s・.]", "", name).upper()
+
+
+def identity(rec: dict, filer_name: str | None) -> Check:
+    """Guards against a wrong code in universe.json: right numbers, wrong company."""
+    if not filer_name:
+        return Check("identity", "code", "skip", "No filer name.", "提出者名がありません。")
+    ok = plain(filer_name) == plain(rec["name_ja"])
+    return Check("identity", "code", "pass" if ok else "error",
+                 f"Filed by {filer_name}." if ok else f"Filed by {filer_name}, listed here as {rec['name_ja']}.",
+                 f"提出者は{filer_name}です。" if ok else f"提出者は{filer_name}ですが、ここでは{rec['name_ja']}です。")
+
+
 def verdict(checks: list[Check]) -> str:
     st = {c.status for c in checks}
     return "problem" if "error" in st else "review" if "warn" in st else "ok"
 
 
 # -- the run over the whole universe ----------------------------------------------
-def facts_path(code: str, data: Path = DATA) -> Path | None:
-    for p in (data / "facts" / f"{code}.tsv", data / "debug" / f"{code}.tsv"):
-        if p.exists():
-            return p
-    return None
+def load_facts(code: str, data: Path = DATA) -> list[Fact] | None:
+    """Full facts if the pipeline has saved them, else the keyword dump of the first run."""
+    if (data / "facts" / "manifest.json").exists():
+        from .facts import FactStore
+        filing = FactStore(data / "facts").get(code)
+        return filing.facts if filing else None
+    p = data / "debug" / f"{code}.tsv"
+    return read_tsv(p) if p.exists() else None
 
 
 def run(comps: dict, universe: dict, data: Path = DATA) -> dict:
+    p = data / "filings.json"
+    filings = json.loads(p.read_text(encoding="utf-8")).get("filings", {}) if p.exists() else {}
     companies, tally = {}, {"pass": 0, "warn": 0, "error": 0, "skip": 0}
     for sec in universe["sectors"].values():
         for code in sec["companies"]:
             rec = comps.get("companies", {}).get(code)
-            path = facts_path(code, data)
-            if not rec or not rec.get("doc_id") or path is None:
+            facts = load_facts(code, data) if rec and rec.get("doc_id") else None
+            if not facts:
                 companies[code] = {"verdict": "not_fetched", "checks": []}
                 continue
-            cs = check_company(rec, read_tsv(path), (comps.get("generated_at") or "")[:10] or None)
+            cs = [identity(rec, (filings.get(code) or {}).get("filer_name"))]
+            cs += check_company(rec, facts, (comps.get("generated_at") or "")[:10] or None)
             for c in cs:
                 tally[c.status] += 1
             companies[code] = {"verdict": verdict(cs), "checks": [c.as_dict() for c in cs]}
