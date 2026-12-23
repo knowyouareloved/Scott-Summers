@@ -881,11 +881,11 @@ test('card: one tile per forecast month, and the trace of each adds up to it', (
   const forecast = forecastOf(rows), view = viewOf(forecast);
   eq(view.headline, 'as of 2026-07-03 · “likely” means 8 times in 10');
   eq(view.tiles.map(t => [t.label, t.tag, t.value]), [
-    ['July 2026', 'in progress', '€1575.00'], ['August 2026', '', '€1425.00'], ['September 2026', '', '€1425.00'], ['October 2026', '', '€1425.00']]);
-  eq([view.tiles[0].note, view.tiles[0].parts], ['€150.00 spent by the 3rd', '+ €1000.00 bills still due + €425.00 everything else']);
-  eq(view.tiles.slice(1).map(t => t.parts), new Array(3).fill('€1000.00 bills + €425.00 everything else'), 'what each number is made of, on the card');
+    ['July 2026', 'in progress', '€1575'], ['August 2026', '', '€1425'], ['September 2026', '', '€1425'], ['October 2026', '', '€1425']], 'an estimate has no cents;');
+  eq([view.tiles[0].note, view.tiles[0].parts], ['€150.00 spent by the 3rd', '+ €1000 bills still due + €425 everything else']);
+  eq(view.tiles.slice(1).map(t => t.parts), new Array(3).fill('€1000 bills + €425 everything else'), 'what each number is made of, on the card');
   eq(view.warning, '');
-  ok(/^likely €\d+\.\d\d to €\d+\.\d\d$/.test(view.tiles[1].band), view.tiles[1].band);
+  ok(/^likely €\d+ to €\d+$/.test(view.tiles[1].band), view.tiles[1].band);
 
   // The month in progress: the rows behind it are what is spent so far, and the three lines add up.
   const now = view.tiles[0].trace;
@@ -897,7 +897,7 @@ test('card: one tile per forecast month, and the trace of each adds up to it', (
     '+ median spent after the 3rd in each of 2026-01 to 2026-06, bills left out: €425.00',
   ]);
   eq(Math.round(-traceRows(rows, now).sum * 100), 15000, 'the rows are the first line');
-  ok(/^Only the first line is a sum of rows/.test(now.note) && /Likely between €\d+\.\d\d and €\d+\.\d\d:/.test(now.note), now.note);
+  ok(/^Only the first line is a sum of rows/.test(now.note) && /Likely between €\d+ and €\d+:/.test(now.note), now.note);
   ok(now.note.includes(`replayed on ${forecast.backtest.currentMonth.n} earlier months as they stood on the same day`), now.note);
 
   // A month ahead: its rows are the money out of the months it was computed from.
@@ -929,8 +929,8 @@ test('card: a quarterly bill is named in the month it is due, and a stopped one 
   for (let month = 1; month <= 6; month++) rows.push({ date: iso(2026, month, 15), description: 'BASIC-FIT GYM', amount: -20 });
   const view = viewOf(forecastOf(rows));
   eq(view.tiles.map(t => t.parts), [
-    '€1090.00 bills (with Comunidad Propietarios, quarterly) + €400.00 everything else',
-    '€1000.00 bills + €400.00 everything else', '€1000.00 bills + €400.00 everything else']);
+    '€1090 bills (with Comunidad Propietarios, quarterly) + €400 everything else',
+    '€1000 bills + €400 everything else', '€1000 bills + €400 everything else']);
   eq(view.tiles[0].trace.computedAs.split('\n'), [
     'bills due in October 2026, each at its latest amount',
     '    Rent Landlord: €1000.00',
@@ -941,8 +941,8 @@ test('card: a quarterly bill is named in the month it is due, and a stopped one 
     '  = €400.00',
   ]);
   ok(!view.tiles[1].trace.computedAs.includes('Comunidad'), 'not in November');
-  eq(view.method, '1 monthly bill (€1000.00 a month) and 1 quarterly or yearly bill are added in the months they fall due, at their latest amount, '
-    + 'and everything else at its median over the last 6 complete months (€400.00). The band is how far the same recipe missed when it was replayed on this ledger’s own past.');
+  eq(view.method, '1 monthly bill (€1000 a month) and 1 quarterly bill are added in the months they fall due, at their latest amount, '
+    + 'and everything else at its median over the last 6 complete months (€400). The ranges come from how far the same method missed when it was replayed on this ledger’s own past.');
 });
 
 test('card: the chart replays up to twelve months, then draws the forecast, on one scale from zero', () => {
@@ -962,14 +962,14 @@ test('card: the chart replays up to twelve months, then draws the forecast, on o
     ok(c.kind === 'replay' ? c.actual >= 0 && c.actual <= 100 : c.actual === null, `${c.month} actual`);
     ok(c.tip.startsWith(monthYear(c.month)), c.tip);
   }
-  ok(columns[12].soFar > 0 && columns[12].soFar <= columns[12].lo, 'what is spent so far is under the band');
+  ok(columns[12].soFar > 0 && columns[12].soFar <= columns[12].lo, 'what is spent so far is under the range');
   eq(columns[12].short, '06', 'the axis label comes from the caller');
   // A replayed column opens the rows that were really spent, and they reproduce its value.
   const replay = columns[11].trace, fold = replayed.at(-1);
   eq([replay.value, replay.query], [fold.actual, { month: fold.month, sign: 'out' }]);
   eq(Math.round(-traceRows(rows, replay).sum * 100), Math.round(fold.actual * 100));
   eq(traceSummary(traceRows(rows, replay), replay.value, { fmtMoney: money }).check.kind, 'match');
-  ok(replay.computedAs.includes(`the forecast made on the 12th, the day of the last row by then, with ${money(fold.spentSoFar)} spent`) && /is (inside|outside) that band$/.test(replay.computedAs), replay.computedAs);
+  ok(replay.computedAs.includes(`the forecast made on the 12th, the day of the last row by then, with ${money(fold.spentSoFar)} spent`) && /is (inside|outside) that range$/.test(replay.computedAs), replay.computedAs);
   ok(columns[11].tip.includes('on the 12th: forecast'), columns[11].tip);
 
   // A ledger that ends with a complete month: the replay is one month ahead.
@@ -985,27 +985,30 @@ test('card: the sentences state the replay as it is, in money, and say when it i
   // Five months: forecasts of 1400 and 1450 for months that came to 1600 and 1200 (off by 200
   // and 250); repeating the month before was off by 200 and 400.
   const short = forecastOf(handLedger(SIX.slice(0, 5)));
-  eq(evidenceText(short, money), [
-    'One month ahead, replayed on 2 earlier months: 2 of 2 landed inside the likely band (aim: 8 in 10), and the forecast missed by €225.00 on average (repeating the month before: €300.00).',
-    'That is few months to judge by: until there are more, the band leans on a starting assumption of about ±20% of a month.',
-  ]);
+  eq(evidenceText(short, money), {
+    verdict: [
+      'One month ahead, replayed on 2 earlier months: 2 of 2 landed inside the likely range (aim: 8 in 10), and the forecast missed by €225 on average; repeating the month before would have missed by €300.',
+      'That is few months to judge by: until there are more, the range leans on a starting assumption of about ±20% of a month.',
+    ],
+    more: [],
+  });
   const long = forecastOf(until(household(42, 22, { start: [2024, 9] }), '2026-06-12'));
-  const sentences = evidenceText(long, money), { backtest } = long;
+  const { verdict, more } = evidenceText(long, money), { backtest } = long;
   const lead1 = backtest.monthsAhead[0], far = backtest.monthsAhead.at(-1), now = backtest.currentMonth;
-  eq(sentences.length, 3);
-  eq(sentences[0], `This month's total, replayed from the same day of ${now.n} earlier months: ${now.inside} of ${now.n} landed inside the likely band (aim: 8 in 10), and the forecast missed by ${money(now.meanMiss)} on average.`);
-  eq(sentences[1], `One month ahead, replayed on ${lead1.n} earlier months: ${lead1.inside} of ${lead1.n} landed inside the likely band (aim: 8 in 10), and the forecast missed by ${money(lead1.meanMiss)} on average (repeating the month before: ${money(lead1.baselineMeanMiss)}).`);
-  eq(sentences[2], `The furthest month, September 2026, is 4 months past the last complete one: replayed at that distance, ${far.inside} of ${far.n} inside.`);
-  eq(viewOf(long).evidence, sentences);
-  ok(evidenceText(forecastOf(until(household(42, 22, { start: [2024, 9] }), '2026-06-12'), { level: 0.95 }), money)[0].includes('(aim: 19 in 20)'));
+  eq([verdict.length, more.length], [1, 2], 'the verdict is about the first forecast shown, the month in progress');
+  eq(verdict[0], `This month's total, replayed from the same day of ${now.n} earlier months: ${now.inside} of ${now.n} landed inside the likely range (aim: 8 in 10), and the forecast missed by ${money(now.meanMiss, 'whole')} on average.`);
+  eq(more[0], `One month ahead, replayed on ${lead1.n} earlier months: ${lead1.inside} of ${lead1.n} landed inside the likely range (aim: 8 in 10), and the forecast missed by ${money(lead1.meanMiss, 'whole')} on average; repeating the month before would have missed by ${money(lead1.baselineMeanMiss, 'whole')}.`);
+  eq(more[1], `The furthest month, September 2026, is 4 months past the last complete one: replayed at that distance, ${far.inside} of ${far.n} landed inside.`);
+  eq([viewOf(long).verdict, viewOf(long).evidence], [verdict, more]);
+  ok(evidenceText(forecastOf(until(household(42, 22, { start: [2024, 9] }), '2026-06-12'), { level: 0.95 }), money).verdict[0].includes('(aim: 19 in 20)'));
 });
 
-test('card: when the replay shows the bands failing, the card says so first, in words', () => {
+test('card: when the replay shows the ranges failing, the card says so first, in words', () => {
   const wild = forecastOf(handLedger([400, 410, 395, 405, 400, 402, 398, 404, 401, 399, 1500, 60, 1700, 40, 1900, 50, 1600, 70], { start: [2025, 1] }));
   const { verdict } = wild.backtest;
   eq(verdict.holds, false);
-  eq(warningText(wild), `The likely bands have not held on this ledger: of 15 replayed forecasts, ${verdict.inside} landed inside, where about 12 should have. `
-    + 'Spending here changes more than its past explains, so read the bands below as too narrow.');
+  eq(warningText(wild), `The likely ranges have not held on this ledger: of 15 replayed forecasts, ${verdict.inside} landed inside, where about 12 should have. `
+    + 'Spending here changes more than its past explains, so read the ranges below as too narrow.');
   eq(viewOf(wild).warning, warningText(wild));
   // Holding, or too short to say: no warning.
   eq([warningText(forecastOf(household(42, 20))), warningText(forecastOf(handLedger(SIX)))], ['', '']);
@@ -1013,10 +1016,10 @@ test('card: when the replay shows the bands failing, the card says so first, in 
 
 test('card: the method is said in two sentences with this ledger’s numbers, and small helpers', () => {
   eq(methodText(forecastOf(handLedger(SIX)), money),
-    '1 monthly bill (€1000.00 a month) is added in the months it falls due, at its latest amount, and everything else at its median over the last 6 complete months (€425.00). '
-    + 'The band is how far the same recipe missed when it was replayed on this ledger’s own past.');
+    '1 monthly bill (€1000 a month) is added in the months it falls due, at its latest amount, and everything else at its median over the last 6 complete months (€425). '
+    + 'The ranges come from how far the same method missed when it was replayed on this ledger’s own past.');
   const none = methodText(forecastOf(handLedger(SIX, { rent: UNSTEADY })), money);
-  ok(none.startsWith('No charge repeats steadily enough to count as a bill, so a month is forecast as the median of the last 6 complete months (€1575.00).'), none);
+  ok(none.startsWith('No charge repeats steadily enough to count as a bill, so a month is forecast as the median of the last 6 complete months (€1575).'), none);
   const several = forecastOf(until(household(42, 22), '2025-12-31'));
   eq(several.basis.bills.map(r => r.merchant), ['rent landlord', 'basic fit gym', 'netflix', 'spotify stockholm'], 'largest first');
   ok(methodText(several, money).startsWith('4 monthly bills (') && methodText(several, money).includes(') are added in the months they fall due, at their latest amount'));

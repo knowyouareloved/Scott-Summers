@@ -148,7 +148,7 @@ async function checkDemo(cdp, origin, query, mode, truth) {
     const fc = truth.forecast;
     const card = await page.evaluate(FORECAST_STATE);
     const wantTiles = [];
-    for (const m of fc.months) wantTiles.push(await page.evaluate(money(m.point, m.point >= 1000 ? 0 : 2)));
+    for (const m of fc.months) wantTiles.push(await page.evaluate(money(m.point, 0)));
     const replayed = fc.backtest.folds.filter(fold => fold.lead === 1);
     check(`${label}: the forecast card shows the engine's three months (${card.tiles.map(t => t.join(' ')).join(' · ')}) after ${replayed.length} replayed ones`,
       JSON.stringify(card.tiles.map(t => t[1])) === JSON.stringify(wantTiles) && card.tiles[0][0].startsWith('October 2026')
@@ -157,9 +157,9 @@ async function checkDemo(cdp, origin, query, mode, truth) {
       `${JSON.stringify(card)} · expected ${wantTiles.join(', ')}`);
     // What each number is made of is on the card: bills + everything else, and a quarterly bill by name.
     const wantParts = [];
-    for (const m of fc.months) wantParts.push(`${await page.evaluate(money(m.bills, m.bills >= 1000 ? 0 : 2))} bills|${await page.evaluate(money(m.everyday, m.everyday >= 1000 ? 0 : 2))} everything else`);
+    for (const m of fc.months) wantParts.push(`${await page.evaluate(money(m.bills, 0))} bills|${await page.evaluate(money(m.everyday, 0))} everything else`);
     const quarterly = fc.basis.bills.filter(bill => bill.cadence === 'quarterly' && bill.due.includes(fc.months[0].month));
-    check(`${label}: each forecast says what it is made of ("${card.parts[0]}"), and no warning is shown while the bands hold`,
+    check(`${label}: each forecast says what it is made of ("${card.parts[0]}"), and no warning is shown while the ranges hold`,
       card.parts.length === 3 && card.parts.every((text, k) => wantParts[k].split('|').every(part => text.includes(part)))
         && quarterly.length === 1 && card.parts[0].includes('Movistar Plus Quarterly, quarterly') && !card.parts[1].includes('quarterly')
         && fc.backtest.verdict.holds === true && card.warning === null && fc.months[0].bills > fc.months[1].bills,
@@ -265,7 +265,7 @@ const FORECAST_STATE = `(() => {
     cardOverflow: Math.max(...[...box.querySelectorAll('*')].map(n => n.getBoundingClientRect().right)) - box.getBoundingClientRect().right,
   };
 })()`;
-// The forecast card's tiles as text (month, forecast, band, parts), and whether anything of a forecast is in the page.
+// The forecast card's tiles as text (month, forecast, range, parts), and whether anything of a forecast is in the page.
 const FORECAST_SHOWN = `[...document.querySelectorAll('#forecast .fc-tile')].map(t => t.textContent).join(' | ')`;
 const FORECAST_NODES = `document.querySelector('#forecast').childElementCount + document.querySelector('#forecastAsOf').textContent.length`;
 const PAGE_STATE = `({
@@ -472,7 +472,7 @@ async function checkHeatmap(cdp, origin) {
   }
 }
 
-/** The forecast on a phone: a month in progress, the keyboard, bands that have not held, and a ledger too short to forecast. */
+/** The forecast on a phone: a month in progress, the keyboard, ranges that have not held, and a ledger too short to forecast. */
 async function checkForecast(cdp, origin) {
   const label = 'forecast';
   const { createEngine } = await import('../src/engine/engine.js');
@@ -486,13 +486,28 @@ async function checkForecast(cdp, origin) {
     await page.waitFor(APP_READY, `${label}: the page's script`);
     await page.evaluate(chooseFiles([['mid.csv', midMonth]]));
     await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#forecast .fc-tile').length === 4`, `${label}: four tiles`);
+    // The answer first: on a phone the tiles and the verdict are on screen, the evidence is one tap away.
+    const folded = await page.evaluate(`(() => {
+      const card = document.querySelector('#forecastCard'), verdict = card.querySelector('.fc-verdict'), details = card.querySelector('details');
+      return { open: details.open, height: Math.round(card.getBoundingClientRect().height), verdict: verdict.checkVisibility() ? verdict.textContent : '',
+        chart: card.querySelector('.fc-chart').checkVisibility({ contentVisibilityAuto: true }), tap: Math.round(details.querySelector('summary').getBoundingClientRect().height) };
+    })()`);
+    await page.evaluate(`document.querySelector('#forecast summary').click()`);
+    const unfolded = await page.evaluate(`document.querySelector('#forecast .fc-chart').checkVisibility()`);
+    await page.evaluate(setCurrency('USD'));
+    await page.waitFor(`document.querySelector('#forecast .fc-tile-value').textContent.includes('$')`, `${label}: the card drawn again`);
+    const stays = await page.evaluate(`document.querySelector('#forecast details').open`);
+    await page.evaluate(setCurrency('EUR'));
+    await page.waitFor(`!document.querySelector('#forecast .fc-tile-value').textContent.includes('$')`, `${label}: euros again`);
+    check(`${label}: on a phone the card is ${folded.height}px with its verdict in sight ("${folded.verdict.slice(0, 60)}…"); one tap opens the chart, and it stays open when the card is drawn again`,
+      !folded.open && folded.height < 700 && /landed inside the likely range \(aim: 8 in 10\)/.test(folded.verdict) && !folded.chart && folded.tap >= 36 && unfolded && stays, JSON.stringify({ folded, unfolded, stays }));
     const card = await page.evaluate(FORECAST_STATE);
     const spent = await page.evaluate(money(fc.currentMonth.spentSoFar, 2));
     // Beside a month in progress the chart replays months in progress: earlier months as they stood on the same day.
     const replayed = Math.min(12, fc.backtest.currentMonth.folds.length);
     check(`${label}: a ledger that stops on ${fc.asOf} shows the month in progress first (${card.tiles[0].join(' ')}, ${card.note}, ${card.parts[0]})`,
       fc.currentMonth.month === '2026-09' && card.tiles[0][0] === 'September 2026 in progress' && card.tiles[0][1] === await page.evaluate(money(fc.currentMonth.point, 0))
-        && card.note.startsWith(spent) && card.parts[0].startsWith('+ ') && card.parts[0].endsWith(`${await page.evaluate(money(fc.currentMonth.everydayRest, fc.currentMonth.everydayRest >= 1000 ? 0 : 2))} everything else`)
+        && card.note.startsWith(spent) && card.parts[0].startsWith('+ ') && card.parts[0].endsWith(`${await page.evaluate(money(fc.currentMonth.everydayRest, 0))} everything else`)
         && replayed >= 5 && card.columns.join() === [...new Array(replayed).fill('replay'), 'now', 'ahead', 'ahead', 'ahead'].join() && card.soFar === 1,
       JSON.stringify(card));
     check(`${label}: at 390px nothing runs off the screen, and all ${card.columns.length} columns are drawn at ${card.columnWidth}px each, one letter per month`,
@@ -525,7 +540,7 @@ async function checkForecast(cdp, origin) {
     await page.evaluate(TRACE_CLOSE);
 
     // A ledger whose past does not explain it: ten quiet months, then every month far from the
-    // one before. The replay shows the bands failing, and the card says so before anything else.
+    // one before. The replay shows the ranges failing, and the card says so before anything else.
     const wild = ['Date,Description,Amount'];
     [400, 410, 395, 405, 400, 402, 398, 404, 401, 399, 1500, 60, 1700, 40, 1900, 50, 1600, 70].forEach((amount, k) => {
       const month = `${2025 + Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`;
@@ -535,12 +550,12 @@ async function checkForecast(cdp, origin) {
     await page.evaluate(`document.querySelector('#resetBtn').click()`);
     await page.waitFor(`!document.querySelector('#landing').hidden`, `${label}: the landing page`);
     await page.evaluate(chooseFiles([['wild.csv', wild.join('\n')]]));
-    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#forecast .fc-tile').length === 3`, `${label}: the ledger whose bands fail`);
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#forecast .fc-tile').length === 3`, `${label}: the ledger whose ranges fail`);
     const failing = await page.evaluate(FORECAST_STATE);
     const { verdict } = wildForecast.backtest;
-    check(`${label}: when the replay shows the bands failing (${verdict.inside} of ${verdict.n} inside) the card warns first, in words: "${failing.warning?.text.slice(0, 60)}…"`,
+    check(`${label}: when the replay shows the ranges failing (${verdict.inside} of ${verdict.n} inside) the card warns first, in words: "${failing.warning?.text.slice(0, 60)}…"`,
       verdict.holds === false && failing.warning?.role === 'note' && failing.warning.first === 'fc-warning'
-        && failing.warning.text.startsWith('⚠ Not holding. The likely bands have not held on this ledger')
+        && failing.warning.text.startsWith('⚠ Not holding. The likely ranges have not held on this ledger')
         && failing.warning.text.includes(`of ${verdict.n} replayed forecasts, ${verdict.inside} landed inside`)
         && failing.pageOverflow <= 0 && failing.cardOverflow <= 0, JSON.stringify(failing.warning));
 
@@ -999,7 +1014,7 @@ async function checkSnapshot(cdp, origin, truth, snapshot) {
     const opened = await page.evaluate(`({ identity: ${IDENTITY}, notice: ${NOTICE}, currency: document.querySelector('#currency').value, learning: document.querySelector('#learning').checked, first: document.querySelector('#txTable select').value, keep: ${KEEP},
       forecast: [...document.querySelectorAll('#forecast .fc-tile-value')].map(n => n.textContent) })`);
     const wantForecast = [];
-    for (const m of truth.forecast.months) wantForecast.push(await page.evaluate(money(m.point, m.point >= 1000 ? 0 : 2)));
+    for (const m of truth.forecast.months) wantForecast.push(await page.evaluate(money(m.point, 0)));
     const stored = await page.evaluate(STORAGE);
     check(`${label}: a snapshot opens on a device without a vault after a wrong passphrase was refused ("${wrong.slice(0, 48)}…"): same receipt, currency, correction and learning switch (off)`,
       /^That passphrase does not open this snapshot\./.test(wrong) && opened.identity.loaded === truth.expected.loaded && opened.identity.rowsRead === truth.expected.rowsRead

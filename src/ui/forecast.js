@@ -1,19 +1,22 @@
-// The Forecast card: the engine's forecast (src/engine/forecast.js) as tiles, one chart and
-// a few sentences. Each tile says what its number is made of (bills + everything else). The
-// chart puts the evidence next to the claim: left of the dashed line, what the page would have
-// said about each past month (band) and what was spent (dot); right of it, what it says now.
-// When the replay shows the bands failing, the card says so above everything else.
+// The Forecast card: the engine's forecast (src/engine/forecast.js), answer first. One tile
+// per month, each with its likely range and what its number is made of (bills + everything
+// else), and under them the verdict: how the same method did on this ledger's earlier months.
+// When it did badly, the card says so above everything else. The chart, the rest of the
+// evidence and the method are behind one disclosure, open on a wide screen and closed on a
+// phone. The chart puts the evidence next to the claim: left of the dashed line, what the page
+// would have said about each past month (the range, drawn as a band) and what was spent (a
+// dot); right of it, what it says now.
 //
 // forecastView() is pure: it turns the engine's result into everything the card prints,
 // including the trace spec behind each number, so the wording is tested in Node
 // (tests/forecast.test.js). forecastCard() is the only function that touches `document`.
-import { h } from './dom.js';
+import { h, chevron } from './dom.js';
 import { plural, merchantName } from './helpers.js';
 import { monthYear } from './traces.js';
 
 const REPLAY_COLUMNS = 12;   // replayed months drawn, newest last: sixteen columns still fit a 360px phone
 const LISTED_CHARGES = 10;   // bills a trace names before "and N more"
-const FEW_CHECKS = 6;        // fewer replayed months than this, and the card says the band is mostly assumption
+const FEW_CHECKS = 6;        // fewer replayed months than this, and the card says the range is mostly assumption
 
 const ordinal = n => {
   const suffixes = ['th', 'st', 'nd', 'rd'], v = n % 100;
@@ -47,16 +50,16 @@ function chargeLines(charges, fmt, detail = () => '') {
   return lines;
 }
 
-const bandText = (m, fmt) => `${fmt(m.lo, 'rounded')} and ${fmt(m.hi, 'rounded')}`;
+const rangeText = (m, fmt) => `${fmt(m.lo, 'whole')} and ${fmt(m.hi, 'whole')}`;
 const cadenceNote = c => (c.cadence === 'monthly' ? '' : `, ${c.cadence}`);
 /** A bill that stopped coming, as the line that says it is no longer counted. */
 const stoppedLine = stopped => `  no longer counted, they stopped coming: ${stopped.map(c => `${merchantName(c.merchant)} (last in ${c.lastCharged})`).join(', ')}`;
 
-/** How often the band held in the replay, as the end of a trace's note. `cut` says where the months were cut, if they were. */
+/** How often the range held in the replay, as the end of a trace's note. `cut` says where the months were cut, if they were. */
 function heldText(summary, level, cut = '') {
-  const share = `${Math.round(level * 100)}%`;
-  if (!summary?.n) return `The band is the ${share} one; no earlier month could be replayed for it yet, so it rests on the starting assumption.`;
-  return `The band is the ${share} one: replayed on ${summary.n} earlier ${plural(summary.n, 'month')}${cut}, the total landed inside it ${summary.inside} ${plural(summary.inside, 'time')}.`;
+  const meant = `The range is meant to hold ${Math.round(level * 100)}% of the time`;
+  if (!summary?.n) return `${meant}; no earlier month could be replayed for it yet, so it rests on the starting assumption.`;
+  return `${meant}: replayed on ${summary.n} earlier ${plural(summary.n, 'month')}${cut}, it held ${summary.inside} ${plural(summary.inside, 'time')}.`;
 }
 
 /**
@@ -65,7 +68,7 @@ function heldText(summary, level, cut = '') {
  * @param {number} k
  * @param {(amount: number, style?: string) => string} fmt
  */
-export function aheadTrace(forecast, k, fmt) {
+function aheadTrace(forecast, k, fmt) {
   const month = forecast.months[k], { basis, backtest } = forecast;
   const due = basis.bills.filter(c => c.due.includes(month.month));
   const lines = [];
@@ -82,7 +85,7 @@ export function aheadTrace(forecast, k, fmt) {
     value: month.point,
     computedAs: lines.join('\n'),
     query: { months: basis.months, sign: 'out' },
-    note: `A forecast is not a sum of rows. Likely between ${bandText(month, fmt)}. ${heldText(summary, forecast.level)} `
+    note: `A forecast is not a sum of rows. Likely between ${rangeText(month, fmt)}. ${heldText(summary, forecast.level)} `
       + `Below is the money out of the ${basis.months.length} months it was computed from.`,
   };
 }
@@ -92,7 +95,7 @@ export function aheadTrace(forecast, k, fmt) {
  * @param {import('../engine/types.js').ForecastResult} forecast
  * @param {(amount: number, style?: string) => string} fmt
  */
-export function currentTrace(forecast, fmt) {
+function currentTrace(forecast, fmt) {
   const { currentMonth: month, basis, backtest } = forecast;
   const { day } = basis.currentMonth;
   const due = basis.bills.filter(c => c.state === 'due'), missed = basis.bills.filter(c => c.state === 'missed');
@@ -110,8 +113,8 @@ export function currentTrace(forecast, fmt) {
     value: month.point,
     computedAs: lines.join('\n'),
     query: { month: month.month, sign: 'out' },
-    note: `Only the first line is a sum of rows; the rest is an estimate. Likely between ${bandText(month, fmt)}: what is spent already is `
-      + `certain, so the band is only about what is still to come. ${heldText(backtest.currentMonth, forecast.level, ' as they stood on the same day')}`,
+    note: `Only the first line is a sum of rows; the rest is an estimate. Likely between ${rangeText(month, fmt)}: what is spent already is `
+      + `certain, so the range is only about what is still to come. ${heldText(backtest.currentMonth, forecast.level, ' as they stood on the same day')}`,
   };
 }
 
@@ -129,12 +132,12 @@ export function replayTrace(fold, fmt) {
     value: fold.actual,
     computedAs: `sum(-amount) where amount < 0 and month = ${fold.month}\n`
       + `${made}: ${fmt(fold.point)}, likely ${fmt(fold.lo)} to ${fmt(fold.hi)}\n`
-      + `what was spent is ${fold.inside ? 'inside' : 'outside'} that band`,
+      + `what was spent is ${fold.inside ? 'inside' : 'outside'} that range`,
     query: { month: fold.month, sign: 'out' },
   };
 }
 
-// ---------- the sentences under the chart ----------
+// ---------- the sentences ----------
 
 /** 0.8 → "8 times in 10"; 0.95 → "19 times in 20"; anything else as a percentage. */
 export function likelyOdds(level) {
@@ -149,42 +152,45 @@ export function likelyOdds(level) {
 /** The same as a target for a count: "8 in 10". */
 const aimText = level => likelyOdds(level).replace(' times in ', ' in ').replace(' of the time', '');
 
-/** "9 of 11 landed inside the likely band (aim: 8 in 10), and the forecast missed by €142 on average". */
+/** "9 of 11 landed inside the likely range (aim: 8 in 10), and the forecast missed by €142 on average". */
 function verdictText(summary, level, fmt, baseline = '') {
-  const miss = summary.meanMiss == null ? '' : `, and the forecast missed by ${fmt(summary.meanMiss, 'rounded')} on average${baseline}`;
-  return `${summary.inside} of ${summary.n} landed inside the likely band (aim: ${aimText(level)})${miss}`;
+  const miss = summary.meanMiss == null ? '' : `, and the forecast missed by ${fmt(summary.meanMiss, 'whole')} on average${baseline}`;
+  return `${summary.inside} of ${summary.n} landed inside the likely range (aim: ${aimText(level)})${miss}`;
 }
 
 /**
- * What the replay found, as sentences in money. Says so when it is too short to judge by.
+ * What the replay found, as sentences in money.
+ *   verdict   about the first forecast shown, and whether there were enough months to judge by
+ *   more      about the forecasts after it
  * @param {import('../engine/types.js').ForecastResult} forecast
  * @param {(amount: number, style?: string) => string} [fmt]
+ * @returns {{ verdict: string[], more: string[] }}
  */
 export function evidenceText(forecast, fmt = String) {
   const { backtest, horizon, level } = forecast;
+  const now = backtest.currentMonth;
   const next = backtest.monthsAhead.find(s => s.lead === 1);
   const far = backtest.monthsAhead.find(s => s.lead === backtest.firstLead + horizon - 1);
-  const out = [];
-  const now = backtest.currentMonth;
+  const sentences = [];
   if (now?.n) {
-    out.push(`This month's total, replayed from the same day of ${now.n} earlier ${plural(now.n, 'month')}: ${verdictText(now, level, fmt)}.`);
+    sentences.push(`This month's total, replayed from the same day of ${now.n} earlier ${plural(now.n, 'month')}: ${verdictText(now, level, fmt)}.`);
   }
   if (next?.n) {
-    const naive = next.baselineMeanMiss == null ? '' : ` (repeating the month before: ${fmt(next.baselineMeanMiss, 'rounded')})`;
-    out.push(`One month ahead, replayed on ${next.n} earlier ${plural(next.n, 'month')}: ${verdictText(next, level, fmt, naive)}.`);
+    const naive = next.baselineMeanMiss == null ? '' : `; repeating the month before would have missed by ${fmt(next.baselineMeanMiss, 'whole')}`;
+    sentences.push(`One month ahead, replayed on ${next.n} earlier ${plural(next.n, 'month')}: ${verdictText(next, level, fmt, naive)}.`);
   }
   if (far?.n && far.lead > 1) {
-    out.push(`The furthest month, ${monthYear(forecast.months.at(-1).month)}, is ${far.lead} months past the last complete one: `
-      + `replayed at that distance, ${far.inside} of ${far.n} inside.`);
+    sentences.push(`The furthest month, ${monthYear(forecast.months.at(-1).month)}, is ${far.lead} months past the last complete one: `
+      + `replayed at that distance, ${far.inside} of ${far.n} landed inside.`);
   }
-  if (backtest.verdict.n < FEW_CHECKS) {
-    out.push('That is few months to judge by: until there are more, the band leans on a starting assumption of about ±20% of a month.');
-  }
-  return out;
+  const few = backtest.verdict.n < FEW_CHECKS
+    && 'That is few months to judge by: until there are more, the range leans on a starting assumption of about ±20% of a month.';
+  const [first, ...more] = sentences;
+  return { verdict: [first, few].filter(Boolean), more };
 }
 
 /**
- * The sentence the card puts above everything else when the replay shows the bands failing
+ * The sentence the card puts above everything else when the replay shows the ranges failing
  * (backtest.verdict.holds === false), or '' when they hold or cannot be judged yet.
  * @param {import('../engine/types.js').ForecastResult} forecast
  */
@@ -193,8 +199,8 @@ export function warningText(forecast) {
   if (verdict.holds !== false) return '';
   const expected = Math.round(verdict.n * level);
   const what = verdict.about === 'currentMonth' ? 'forecasts of a month in progress' : 'forecasts';
-  return `The likely bands have not held on this ledger: of ${verdict.n} replayed ${what}, ${verdict.inside} landed inside, `
-    + `where about ${expected} should have. Spending here changes more than its past explains, so read the bands below as too narrow.`;
+  return `The likely ranges have not held on this ledger: of ${verdict.n} replayed ${what}, ${verdict.inside} landed inside, `
+    + `where about ${expected} should have. Spending here changes more than its past explains, so read the ranges below as too narrow.`;
 }
 
 /**
@@ -205,20 +211,21 @@ export function warningText(forecast) {
 export function methodText(forecast, fmt) {
   const { bills, everyday, months } = forecast.basis;
   const window = `the last ${months.length} complete months`;
-  const tail = 'The band is how far the same recipe missed when it was replayed on this ledger’s own past.';
+  const tail = 'The ranges come from how far the same method missed when it was replayed on this ledger’s own past.';
   if (!bills.length) {
-    return `No charge repeats steadily enough to count as a bill, so a month is forecast as the median of ${window} (${fmt(everyday, 'rounded')}). ${tail}`;
+    return `No charge repeats steadily enough to count as a bill, so a month is forecast as the median of ${window} (${fmt(everyday, 'whole')}). ${tail}`;
   }
   const monthly = bills.filter(c => c.cadence === 'monthly');
-  const others = bills.length - monthly.length;
+  const others = bills.filter(c => c.cadence !== 'monthly');
+  const cadences = [...new Set(others.map(c => c.cadence))].join(' or ');
   const total = monthly.reduce((sum, c) => sum + Math.round(c.amount * 100), 0) / 100;
   const counted = [
-    monthly.length && `${monthly.length} monthly ${plural(monthly.length, 'bill')} (${fmt(total, 'rounded')} a month)`,
-    others && `${others} quarterly or yearly ${plural(others, 'bill')}`,
+    monthly.length && `${monthly.length} monthly ${plural(monthly.length, 'bill')} (${fmt(total, 'whole')} a month)`,
+    others.length > 0 && `${others.length} ${cadences} ${plural(others.length, 'bill')}`,
   ].filter(Boolean).join(' and ');
   const one = bills.length === 1;
   return `${counted} ${one ? 'is' : 'are'} added in the months ${one ? 'it falls' : 'they fall'} due, at ${one ? 'its' : 'their'} latest amount, `
-    + `and everything else at its median over ${window} (${fmt(everyday, 'rounded')}). ${tail}`;
+    + `and everything else at its median over ${window} (${fmt(everyday, 'whole')}). ${tail}`;
 }
 
 // ---------- the view ----------
@@ -233,13 +240,13 @@ function partsText(month, basis, estimate) {
 
 /**
  * Everything the card prints, from the engine's forecast.
- *   fmt(amount, style)   money as the page prints it ('exact' by default, 'rounded', 'whole')
+ *   fmt(amount, style)   money as the page prints it ('exact' by default, 'whole' for an estimate)
  *   shortLabel(month)    "Oct" for the chart's axis
  * → { ok: false, reason } or
  *   { ok: true, headline, warning, tiles: [{ label, tag, value, band, note, parts, trace }],
  *     chart: { ticks: [{ at, text }], columns: [{ kind, month, short, letter, lo, hi, point,
  *              actual, soFar, miss, firstForecast, tip, trace }], label },
- *     evidence: [sentence], method }
+ *     verdict: [sentence], evidence: [sentence], method }
  * Positions (at, lo, hi, point, actual, soFar) are percentages of the plot's height.
  * @param {import('../engine/types.js').ForecastResult} forecast
  * @param {{ fmt?: (amount: number, style?: string) => string, shortLabel?: (month: string) => string }} [options]
@@ -249,7 +256,7 @@ export function forecastView(forecast, { fmt = String, shortLabel = month => mon
     return { ok: false, reason: forecast?.reason ?? 'There is no forecast for this ledger.' };
   }
   const { currentMonth, months, backtest, basis, level } = forecast;
-  const estimate = amount => fmt(amount, 'rounded');
+  const estimate = amount => fmt(amount, 'whole');   // cents would claim a precision it does not have
   const likely = m => `likely ${estimate(m.lo)} to ${estimate(m.hi)}`;
 
   const tiles = [];
@@ -283,7 +290,7 @@ export function forecastView(forecast, { fmt = String, shortLabel = month => mon
   const columns = replayed.map(fold => ({
     ...column('replay', fold), actual: at(fold.actual), miss: !fold.inside,
     tip: `${monthYear(fold.month)} · ${fold.madeAfter ? '' : `on the ${ordinal(fold.day)}: `}forecast ${estimate(fold.point)}, ${likely(fold)} · `
-      + `spent ${fmt(fold.actual)}, ${fold.inside ? 'inside' : 'outside'} the band`,
+      + `spent ${fmt(fold.actual)}, ${fold.inside ? 'inside' : 'outside'} the range`,
     trace: replayTrace(fold, fmt),
   }));
   tiles.forEach((tile, k) => {
@@ -297,6 +304,8 @@ export function forecastView(forecast, { fmt = String, shortLabel = month => mon
   const ticks = [0, top / 2, top].map(amount => ({ at: at(amount), text: fmt(amount, 'whole') }));
   const replayOf = currentMonth ? 'as they stood on the same day' : 'one month ahead';
 
+  const { verdict, more } = evidenceText(forecast, fmt);
+
   return {
     ok: true,
     headline: `as of ${forecast.asOf} · “likely” means ${likelyOdds(level)}`,
@@ -308,7 +317,7 @@ export function forecastView(forecast, { fmt = String, shortLabel = month => mon
       legend: currentMonth ? 'left of the dashed line: earlier months as the page would have shown them on the same day'
         : 'left of the dashed line: the method replayed on past months',
     },
-    evidence: evidenceText(forecast, fmt),
+    verdict, evidence: more,
     method: methodText(forecast, fmt),
   };
 }
@@ -347,6 +356,11 @@ function chartColumn(col, index) {
   li.append(h('span', 'fc-x', h('span', 'fc-x-short', col.short), letter));
   return li;
 }
+
+// Whether the evidence is unfolded. Until the user says, the screen decides: on a phone the
+// chart and its sentences are two screens long and would push the rest of the page away.
+let evidenceOpen = null;
+const PHONE = '(max-width: 720px)';
 
 const legendItem = (cls, text) => h('span', 'fc-key', h('i', `fc-swatch ${cls}`), text);
 
@@ -389,17 +403,25 @@ export function forecastCard(view, { traceButton }) {
   chart.setAttribute('aria-label', view.chart.label);
 
   const legend = h('p', 'fc-legend',
-    legendItem('is-band', 'the likely band'),
+    legendItem('is-band', 'the likely range'),
     legendItem('is-point', 'the forecast'),
     legendItem('is-actual', 'what was spent'),
-    view.chart.columns.some(col => col.miss) && legendItem('is-miss', 'spent outside the band'),
+    view.chart.columns.some(col => col.miss) && legendItem('is-miss', 'spent outside the range'),
     view.chart.columns.some(col => col.soFar != null) && legendItem('is-sofar', 'spent so far'),
     h('span', 'fc-key', view.chart.legend));
 
-  const evidence = h('ul', 'fc-evidence', ...view.evidence.map(sentence => h('li', '', sentence)));
+  const summary = h('summary', 'fc-summary', 'Its record on earlier months, and the method', chevron());
+  const details = h('details', 'fc-details', summary, chart, legend,
+    view.evidence.length > 0 && h('ul', 'fc-evidence', ...view.evidence.map(sentence => h('li', '', sentence))),
+    h('p', 'fc-method', view.method));
+  details.open = evidenceOpen ?? !matchMedia(PHONE).matches;
+  // The click comes before the change, from the keyboard too; "toggle" would also fire for the line above.
+  summary.addEventListener('click', () => { evidenceOpen = !details.open; });
+
   // Not colour alone: the warning starts with a word and a sign, and is a note for a screen reader.
-  const warning = view.warning ? h('p', 'fc-warning', h('strong', '', '⚠ Not holding. '), view.warning) : null;
+  const warning = view.warning && h('p', 'fc-warning', h('strong', '', '⚠ Not holding. '), view.warning);
   if (warning) warning.setAttribute('role', 'note');
-  const node = h('div', 'fc', warning, tiles, chart, legend, evidence, h('p', 'fc-method', view.method));
+  const verdict = h('div', 'fc-verdict', ...view.verdict.map(sentence => h('p', '', sentence)));
+  const node = h('div', 'fc', warning || null, tiles, verdict, details);
   return { node, marks };
 }

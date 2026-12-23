@@ -5,7 +5,7 @@
 // stripModel() turns `run` into the exact labels, counts and flags the strip shows, so
 // the wording and the balance check are testable without a DOM; renderStrip() lays it out.
 
-import { h, download, unseen } from './dom.js';
+import { h, download, unseen, chevron } from './dom.js';
 import { guardFormula, plural, DATE_ORDER_TEXT, DECIMAL_TEXT } from './helpers.js';
 // The sentences for the quarantine reason codes are the engine's own, so the receipt cannot
 // drift from what the parser means by a code.
@@ -444,11 +444,9 @@ export function renderStrip(run, { fmtCount = defaultCount, mode, onShowQuaranti
     h('span', t.duplicates > 0 ? 'run-warn' : '', duplicates), ' · ',
     h('span', t.quarantined > 0 ? 'run-warn' : '', `${fmtCount(t.quarantined)} quarantined`));
   const tail = h('span', 'run-tail', h('b', 'run-ms', m.msText), h('span', 'run-where', m.where));
-  const chevron = h('span', 'run-chevron');
-  chevron.setAttribute('aria-hidden', 'true');
   // The summary's name is what it shows (the stages, or on a phone the one sentence), then
   // what it opens. The sentence with the balance is read before it, once, and is not a name.
-  const summary = h('summary', 'run-summary', stages, compact, tail, chevron, unseen(' Import receipt'));
+  const summary = h('summary', 'run-summary', stages, compact, tail, chevron(), unseen(' Import receipt'));
   if (!m.balance.ok) summary.append(h('span', 'run-alarm', 'counts do not balance'));
 
   const receipt = h('div', 'run-receipt',

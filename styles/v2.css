@@ -38,13 +38,14 @@
 .run-tail { margin-left: auto; display: grid; gap: 1px; text-align: right; white-space: nowrap; }
 .run-ms { font-size: 15px; font-weight: 600; line-height: 1.35; }
 .run-where { font-size: 12px; color: var(--muted); }
-.run-chevron {
+/* the arrow of every <summary> on the page */
+.chevron {
   flex: none; width: 8px; height: 8px; margin: 0 4px 4px 0;
   border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
   transform: rotate(45deg); transition: transform .15s;
 }
-.run-summary:hover .run-chevron { border-color: var(--accent); }
-.run-details[open] .run-chevron { transform: rotate(-135deg); margin-bottom: -4px; }
+details[open] > summary .chevron { transform: rotate(-135deg); margin-bottom: -4px; }
+.run-summary:hover .chevron { border-color: var(--accent); }
 .run-alarm { font-size: 12px; font-weight: 600; color: var(--bad); }
 
 .run-receipt {
@@ -124,7 +125,7 @@
   .run-tail { margin-left: 0; display: block; text-align: left; font-size: 12px; color: var(--muted); }
   .run-ms { font-size: 12px; font-weight: 600; color: var(--text); }
   .run-ms::after { content: " · "; font-weight: 400; color: var(--muted); }
-  .run-chevron { margin-left: auto; margin-right: 4px; }
+  .run-summary .chevron { margin-left: auto; margin-right: 4px; }
   .run-receipt { padding: 14px 12px; }
   .run-verdict { margin-left: 0; flex-basis: 100%; }
 }
@@ -265,6 +266,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .run-chevron, .range-fill, .range-line { transition: none; }
+  .chevron, .range-fill, .range-line { transition: none; }
   .trace-sheet[open] { animation: none; }
 }

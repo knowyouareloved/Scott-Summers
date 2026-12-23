@@ -24,6 +24,13 @@ export function closeMark(word) {
   return [cross, unseen(word)];
 }
 
+/** The arrow at the end of a <summary>; it turns when its <details> is open. */
+export function chevron() {
+  const arrow = h('span', 'chevron');
+  arrow.setAttribute('aria-hidden', 'true');
+  return arrow;
+}
+
 /** Hand `text` to the browser as a file download. Built in the tab: nothing is requested. */
 export function download(fileName, text, type = 'text/csv') {
   const a = document.createElement('a');
