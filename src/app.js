@@ -344,7 +344,7 @@ function startOver() {
  * its corrections, its currency and its learning switch first, then its files in one import,
  * in their saved order. Resolves with the run of that import, or null when nothing was loaded.
  */
-async function restore({ files, overrides, currency, learning, companies }) {
+async function restore({ files, overrides, currency, learning, companies, demo }) {
   startOver();
   state.overrides = storedOverrides(overrides, CATEGORY_NAMES);
   $('#currency').value = validCurrency(currency, offeredCurrencies);
@@ -360,6 +360,9 @@ async function restore({ files, overrides, currency, learning, companies }) {
   client.setCurrency($('#currency').value).catch(() => {});
   client.setOverrides(state.overrides).catch(() => {});
   client.setLearning($('#learning').checked).catch(() => {});
+  // What was kept is the Tokyo demo: it comes back in yen, with its categories and its "made-up person"
+  // line, and the settings above, which are the visitor's own, wait behind it as they did.
+  if (demo === 'tokyo') enterTokyo();
   await load(files);
   return state.run;
 }
@@ -367,9 +370,13 @@ async function restore({ files, overrides, currency, learning, companies }) {
 /** The Tokyo demo: a ledger in yen with its own corrections. Your own settings wait until it is left. */
 async function openTokyo() {
   if (state.busy) return;
+  enterTokyo();
+  await load(generateTokyoFiles());
+}
+
+function enterTokyo() {
   state.tokyo = { currency: $('#currency').value, overrides: state.overrides, companies: state.companies };
   applySettings({ currency: 'JPY', overrides: tokyoOverrides(merchantKey), companies: {} });
-  await load(generateTokyoFiles());
 }
 
 function leaveTokyo() {
@@ -1129,10 +1136,12 @@ if (!$('#learning').checked) client.setLearning(false).catch(() => {});
 const vault = installVault({
   line: $('#keep'), landing: $('#vaultLanding'), links: $('#vaultLinks'),
   host: {
-    // While the Tokyo demo is open these are your own, not the demo's; `companies` is left out while it is empty.
+    // While the Tokyo demo is open these are your own, not the demo's, with a mark that the files are the demo:
+    // without it a kept demo came back in your currency, uncategorised, and no longer said to be made up.
+    // `companies` is left out while it is empty.
     settings() {
       const { currency, overrides, companies } = state.tokyo ?? { currency: $('#currency').value, overrides: state.overrides, companies: state.companies };
-      return { currency, overrides, learning: $('#learning').checked, ...(Object.keys(companies).length && { companies }) };
+      return { currency, overrides, learning: $('#learning').checked, ...(Object.keys(companies).length && { companies }), ...(state.tokyo && { demo: 'tokyo' }) };
     },
     restore,
     hasLedger: () => state.run !== null,

@@ -54,8 +54,8 @@ function small(label, onClick, title = '') {
  *   landing   element on the landing page for the unlock card or the status line
  *   links     element on the landing page for "Open a snapshot"
  *   host      what the page lends:
- *     settings()                 → { currency, overrides, learning, companies } as they are now
- *     restore({ files, overrides, currency, learning, companies }) → Promise<run | null>: replace the
+ *     settings()                 → { currency, overrides, learning, companies, demo } as they are now (demo: 'tokyo' while that demo is open)
+ *     restore({ files, overrides, currency, learning, companies, demo }) → Promise<run | null>: replace the
  *                                open ledger
  *     hasLedger()                is a ledger open?
  *     importing()                → Promise that settles when the running import has ended and
@@ -502,8 +502,8 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     restoring = true;
     let run = null;
     try {
-      const { overrides, currency, learning, companies } = saved.settings ?? {};
-      run = await host.restore({ files, overrides, currency, learning, companies });
+      const { overrides, currency, learning, companies, demo } = saved.settings ?? {};
+      run = await host.restore({ files, overrides, currency, learning, companies, demo });
     } finally {
       restoring = false;
     }

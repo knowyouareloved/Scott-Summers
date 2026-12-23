@@ -43,7 +43,7 @@ export {};
  */
 
 /** @typedef {{ currency?: string, overrides?: Record<string, string>, learning?: boolean,
- *   companies?: Record<string, { code: string | null, name: string }> }} SavedSettings */
+ *   companies?: Record<string, { code: string | null, name: string }>, demo?: string }} SavedSettings */
 
 /**
  * Record 0, decrypted: what the other records are and what they must add up to.

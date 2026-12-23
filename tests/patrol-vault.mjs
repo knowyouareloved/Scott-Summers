@@ -653,6 +653,33 @@ scenario('company answers and the disk', async () => {
   }
 });
 
+scenario('the Tokyo demo kept in a vault', async ({ open }) => {
+  const page = await open();
+  await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('spendscape.currency', '"GBP"'); } });
+  await openDemo(page, '?demo=tokyo');
+  await UPSTREAM_READY(page);
+  const demo = await upstreamSeen(page);
+  await keep(page);
+  await page.locator('.up-ask li .up-answers button').first().click();
+  await page.waitForSelector('.up-yours li');
+  await tone(page, 'good');
+  await page.goto(home);
+  await unlock(page);
+  await UPSTREAM_READY(page);
+  const back = await upstreamSeen(page);
+  check(`the Tokyo demo comes back from the vault as it was kept: in yen, with its categories, and marked as a made-up person (${back.spending})`,
+    back.currency === 'JPY' && back.spending === demo.spending && back.note && back.categories === demo.categories && back.lead === demo.lead, { demo, back });
+  check('what was answered in the demo is not remembered, in the vault or in storage', back.yours.length === 0 && !('spendscape.companies' in back.local), back);
+  // the visitor's own currency was kept beside it, and is back when the demo is left
+  await press(page, '.topbar', 'New file');
+  await submit(page);
+  await page.waitForSelector('#landing:not([hidden])');
+  await page.locator('#sampleBtn').click();
+  await ready(page);
+  const own = await upstreamSeen(page);
+  check('leaving it gives the visitor\'s own currency back', own.currency === 'GBP' && !own.note, own);
+});
+
 // ---------- main ----------
 
 for (engine of ENGINES) {
