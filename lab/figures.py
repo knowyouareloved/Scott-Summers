@@ -14,6 +14,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+plt.rcParams["font.family"] = "DejaVu Sans"         # ships with matplotlib: the same letters on every machine
+
 from . import config  # noqa: E402
 
 INK, MUTED, GRID, BLUE = "#191919", "#666666", "#e4e4e4", "#257de0"

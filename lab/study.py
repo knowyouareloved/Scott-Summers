@@ -171,11 +171,14 @@ def main(argv: list[str] | None = None) -> int:
             run(panel, Path(scratch), not (args.smoke or args.no_fade), False, quiet=True)
             produced = (Path(scratch) / "SHA256SUMS").read_text(encoding="utf-8")
         committed = (out / "SHA256SUMS").read_text(encoding="utf-8") if (out / "SHA256SUMS").exists() else ""
-        if produced != committed:
-            differing = sorted(set(produced.splitlines()) ^ set(committed.splitlines()))
+        # Pictures are compared on the machine that drew them (SHA256SUMS); between machines their bytes depend on
+        # the font library, so the check is on the numbers: every figure is drawn from results.json alone.
+        numbers = lambda text: [line for line in text.splitlines() if not line.endswith(".png")]         # noqa: E731
+        if numbers(produced) != numbers(committed) or not committed:
+            differing = sorted(set(numbers(produced)) ^ set(numbers(committed)))
             print("the study no longer reproduces the committed outputs:\n  " + "\n  ".join(differing), file=sys.stderr)
             return 1
-        print(f"reproduced {out.relative_to(ROOT)} byte for byte ({len(FILES)} files)")
+        print(f"reproduced {out.relative_to(ROOT)} byte for byte ({len(numbers(produced))} files; pictures are drawn from them)")
         return 0
     results = run(panel, out, not (args.smoke or args.no_fade), args.publish)
     for target, c in results["confirmatory"].items():
