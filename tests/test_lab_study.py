@@ -33,7 +33,7 @@ def folds():
 def test_the_committed_files_are_the_ones_the_checksums_name():
     for line in (OUT / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
         digest, name = line.split("  ")
-        assert hashlib.sha256((OUT / name).read_bytes()).hexdigest() == digest, name
+        assert study.sha256(OUT / name) == digest, name          # a .gz is hashed unpacked: zlib builds differ
     assert {line.split("  ")[1] for line in (OUT / "SHA256SUMS").read_text().splitlines()} == set(study.FILES)
 
 
@@ -129,3 +129,27 @@ def test_only_the_two_registered_tests_may_say_better(results):
                     said.add(verdict)
     assert said <= {"ahead, uncorrected", "behind, uncorrected", "no clear difference", "too few years to judge"}
     assert report.EXPLORATORY == {"better": "ahead, uncorrected", "worse": "behind, uncorrected"}
+
+
+def test_the_published_file_keeps_every_forecast_and_only_the_shown_companies_years(tmp_path):
+    forecasts = json.loads((OUT / "forecasts.json").read_text(encoding="utf-8"))
+    codes = sorted(forecasts["companies"])
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "universe.json").write_text(json.dumps({"sectors": {"s": {"companies": {codes[0]: {}, codes[1]: {}}}}}))
+    study.publish(forecasts, tmp_path)
+    text = (tmp_path / "data" / "forecasts.json").read_text(encoding="utf-8")
+    page = json.loads(text)
+    assert "\n" not in text.strip() and set(page["companies"]) == set(codes) and page["record"] == study.rounded(forecasts["record"])
+    for code in codes:
+        assert page["companies"][code]["forecasts"] == study.rounded(forecasts["companies"][code]["forecasts"])
+        assert bool(page["companies"][code]["history"]) == (code in codes[:2])
+
+
+def test_a_packed_file_is_hashed_by_what_is_in_it(tmp_path):
+    import zlib
+    rows = b"a,b\n1,2\n" * 500
+    for level, name in ((1, "one.gz"), (9, "two.gz")):
+        packer = zlib.compressobj(level, zlib.DEFLATED, 31)
+        (tmp_path / name).write_bytes(packer.compress(rows) + packer.flush())
+    assert (tmp_path / "one.gz").read_bytes() != (tmp_path / "two.gz").read_bytes()
+    assert study.sha256(tmp_path / "one.gz") == study.sha256(tmp_path / "two.gz") == hashlib.sha256(rows).hexdigest()

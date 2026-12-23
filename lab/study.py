@@ -41,7 +41,28 @@ FILES = ("folds.csv.gz", "results.json", "tables.md", "forecasts.json", "skill.p
 
 
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """Of a file's content. A .gz file is hashed unpacked: two zlib builds pack the same rows into different bytes."""
+    data = path.read_bytes()
+    return hashlib.sha256(gzip.decompress(data) if path.suffix == ".gz" else data).hexdigest()
+
+
+def write_sums(out: Path) -> None:
+    (out / "SHA256SUMS").write_text("".join(f"{sha256(out / name)}  {name}\n" for name in FILES), encoding="utf-8", newline="\n")
+
+
+def publish(forecasts: dict[str, Any], root: Path = ROOT) -> None:
+    """data/forecasts.json: the run's forecasts.json for the page. Same forecasts and record for every company; the
+    reported years (for the page's plots) only for the companies the page shows (data/universe.json), and no indentation:
+    readers download this file."""
+    shown: set[str] = set()
+    universe = root / "data" / "universe.json"
+    if universe.exists():
+        for sector in json.loads(universe.read_text(encoding="utf-8")).get("sectors", {}).values():
+            shown.update(sector.get("companies", {}))
+    slim = {**forecasts, "companies": {code: (company if code in shown or not shown else {**company, "history": []})
+                                       for code, company in forecasts["companies"].items()}}
+    text = json.dumps(rounded(slim), ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
+    (root / "data" / "forecasts.json").write_text(text, encoding="utf-8", newline="\n")
 
 
 def protocol_hashes(path: Path) -> dict[str, str]:
@@ -52,9 +73,9 @@ def protocol_hashes(path: Path) -> dict[str, str]:
     return {"protocol_sha256": part(start, review), "protocol_review_sha256": part(review, results)}
 
 
-def run(panel_directory: Path, out: Path, with_fade: bool, publish: bool, quiet: bool = False) -> dict[str, Any]:
+def run(panel_directory: Path, out: Path, with_fade: bool, to_page: bool, quiet: bool = False) -> dict[str, Any]:
     panel = facts.read(panel_directory)
-    if publish and panel.synthetic:
+    if to_page and panel.synthetic:
         raise SystemExit("refused: forecasts from a synthetic panel are never published to data/forecasts.json")
     hashes = {"panel_sha256": sha256(panel_directory / "facts.csv"), **protocol_hashes(ROOT / "docs" / "RESEARCH.md"),
               "config_sha256": config.config_hash()}
@@ -81,9 +102,9 @@ def run(panel_directory: Path, out: Path, with_fade: bool, publish: bool, quiet:
     figures.skill(results, out / "skill.png", stamp)
     figures.coverage(results, out / "coverage.png", stamp)
     figures.cohorts(results, out / "cohorts.png", stamp)
-    (out / "SHA256SUMS").write_text("".join(f"{sha256(out / name)}  {name}\n" for name in FILES), encoding="utf-8", newline="\n")
-    if publish:
-        dump(ROOT / "data" / "forecasts.json", forecasts)
+    write_sums(out)
+    if to_page:
+        publish(forecasts)
     return results
 
 
@@ -162,9 +183,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-fade", action="store_true", help="leave out the sampled model of the earlier study (reported as not run)")
     parser.add_argument("--publish", action="store_true", help="also write data/forecasts.json (refused for a synthetic panel)")
     parser.add_argument("--check", action="store_true", help="compare with the committed outputs instead of replacing them")
+    parser.add_argument("--republish", action="store_true",
+                        help="write data/forecasts.json and SHA256SUMS again from the run already in the output directory; computes nothing")
     args = parser.parse_args(argv)
     panel = args.panel or ROOT / "data" / ("history_synthetic" if args.smoke else "history")
     out = args.out or ROOT / "lab" / "out" / ("smoke" if args.smoke else "real")
+    if args.republish:
+        forecasts = json.loads((out / "forecasts.json").read_text(encoding="utf-8"))
+        if forecasts.get("synthetic"):
+            raise SystemExit("refused: forecasts from a synthetic panel are never published to data/forecasts.json")
+        write_sums(out)
+        publish(forecasts)
+        print(f"data/forecasts.json written again from {out.relative_to(ROOT)}")
+        return 0
     if args.check:
         import tempfile
         with tempfile.TemporaryDirectory() as scratch:
