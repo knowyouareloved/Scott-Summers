@@ -73,8 +73,11 @@ export const ALIASES = {
   4751: { sure: ['ABEMA', 'サイバーエージェント'] },
   // railways, air, parcels
   9020: {
-    sure: ['JR東日本', 'JR EAST', 'えきねっと', 'モバイルSUICA', 'MOBILE SUICA', 'NEWDAYS', 'ニューデイズ'],
-    maybe: [['SUICA', 'money put on a card: what it is spent on is not seen here']],
+    sure: ['JR東日本', 'JR EAST', 'えきねっと', 'NEWDAYS', 'ニューデイズ'],
+    // A top-up is paid to the railway and spent in shops as much as on trains: asked, not counted.
+    maybe: [['SUICA', 'money put on a card: what it is spent on is not seen here'],
+      ['モバイルSUICA', 'money put on a card: what it is spent on is not seen here'],
+      ['MOBILE SUICA', 'money put on a card: what it is spent on is not seen here']],
     place: ['ルミネ', 'LUMINE', 'アトレ', 'ATRE', 'エキュート'],
   },
   9022: { sure: ['JR東海', 'JR CENTRAL', 'EX予約', 'スマートEX', 'エクスプレス予約'] },

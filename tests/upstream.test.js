@@ -132,7 +132,7 @@ function measure(list, sureAt = SURE_AT) {
 
 test('upstream, measured: the list the rules were written against (262 lines, 75 of them nobody)', () => {
   const { tally, wrong } = measure(LABELLED);
-  eq(tally, { lines: 262, counted: 154, asked: 33, missed: 0, wrongCompany: 0, countedButShouldAsk: 0, falseCounted: 1, falseAsked: 0, quiet: 74 });
+  eq(tally, { lines: 262, counted: 152, asked: 35, missed: 0, wrongCompany: 0, countedButShouldAsk: 0, falseCounted: 1, falseAsked: 0, quiet: 74 });
   eq(wrong, ['ココス諸島ツアー'], 'the one false match known on this list: a katakana name before kanji');
 });
 
@@ -145,7 +145,7 @@ test('upstream, measured once on lines written after the rules were frozen: 2 of
 test('upstream, measured: what the thresholds cost. Counting cut-short names too would add false matches, not hits', () => {
   // at SURE_AT every 'asked' line stays out of the sums; a lower threshold counts them
   const strict = measure([...LABELLED, ...HELD_OUT]).tally, loose = measure([...LABELLED, ...HELD_OUT], 0.55).tally;
-  eq([strict.falseCounted + strict.countedButShouldAsk + strict.wrongCompany, loose.falseCounted + loose.countedButShouldAsk + loose.wrongCompany], [3, 42]);
+  eq([strict.falseCounted + strict.countedButShouldAsk + strict.wrongCompany, loose.falseCounted + loose.countedButShouldAsk + loose.wrongCompany], [3, 44]);
   eq(loose.counted - strict.counted, 1, 'lines rightly counted that the stricter threshold only asks about');
   ok(SURE_AT > 0.84 && MAYBE_AT <= 0.55);
 });
