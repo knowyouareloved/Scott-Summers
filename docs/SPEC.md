@@ -18,12 +18,15 @@ tokyo-comps/
   index.html  app.js  styles.css      # static site (agent B), no build step, no deps
   src/  (optional JS modules: i18n.js, stats.js, chart.js)
   data/universe.json                  # hand-written, both agents read it
-  data/comps.json                     # written ONLY by the pipeline
+  data/comps.json  data/provenance/   # written ONLY by the pipeline
+  data/facts/  data/quotes.json       # its raw material, also written only by it
   pipeline/                           # python (agent A)
-    edinet.py  parse.py  prices.py  build.py  elements.yaml
+    edinet.py  prices.py              # the outside world
+    facts.py  parse.py  notes.py  elements.yaml   # filing -> numbers
+    build.py  gate.py                 # put together, check, publish
   tests/  (python: pytest; js: tests/*.mjs run with node)
   .github/workflows/refresh.yml       # monthly + manual: runs pipeline, commits data
-  .github/workflows/ci.yml            # pytest + node tests on push
+  .github/workflows/ci.yml            # mypy, pytest, rebuild check, node tests
   README.md  LICENSE (MIT, Hiroyuki Sen)
 ```
 
@@ -36,17 +39,62 @@ TSE codes are 4-character strings: digits, or since 2024 alphanumeric (e.g.
 509A). Never parse them as numbers.
 - Pipeline: `edinet.sec_code()` maps a code to EDINET's 5-character
   `secCode` (code + "0"), case-insensitively, and raises on anything
-  malformed. A test checks every code in `universe.json`.
+  malformed. A test checks every code in `universe.json`. A code added later
+  makes the next refresh search the full 400 days once; until then the company
+  has `status: "not_fetched"`.
 - Site: the URL hash selects a company (`#7203`). `src/codes.js`
   `parseCode()` validates it (`/^[0-9][0-9A-Z]{3}$/`, upper-cased); an
   invalid or unknown hash falls back to the default company.
 
-## data/comps.json — the contract
+## Two halves: facts and numbers
+
+```
+EDINET ─► data/filings.json (which report)  ─► data/facts/<code>.tsv ─┐
+price feed ───────────────────────────────► data/quotes.json ─────────┤ assemble()
+                                             pipeline/elements.yaml ──┴─► data/comps.json
+                                                                          data/provenance/<code>.json
+```
+
+Only the left half needs a key or a network. The right half is a pure function
+of committed files:
+
+```bash
+python -m pipeline.build --from-facts           # rebuild comps.json
+python -m pipeline.build --from-facts --check   # compare only; CI runs this
+```
+
+So any number that was ever on the site can be computed again from the commit
+it was published in, and a change to a mapping is reviewed as the diff it makes
+in `data/comps.json`. After editing `elements.yaml`, `parse.py` or
+`universe.json`, run the first command and commit the result.
+
+- `data/facts/manifest.json`: per company the filing (`doc_id`, dates), the
+  file, its checksum, and `scope`. `full` = every number of this and last year,
+  the five-year summary and the notes we read (`facts.keep()`). `keyword` = the
+  December 2026 dumps in `data/debug/`, current year only, plus the values in
+  `recovered.tsv` that `pipeline/recover.py` took back from the comps.json of
+  the same run. The next refresh replaces them.
+- A facts file should stay under 600 KB; the build says so when one doesn't.
+- `data/quotes.json`: price, 52-week range and dated splits of the last run.
+- `data/run.json`: what the last refresh found, and what a person accepted.
+
+### Before anything is published
+`pipeline/gate.py` stops a refresh when a company loses a number, when sales,
+equity, debt, cash or shares jump beyond what one year can do, when the file
+contradicts itself, or when prices are missing for over 20% of companies. Then
+nothing is written, the job fails, and last month's data stays online. If the
+change is real, start the workflow by hand with `accept` = `"7203: reason"`.
+
+## data/comps.json: the contract
+`schema_version` 2. Everything version 1 had keeps its name; the new blocks may
+be absent in an old file. Money is in yen. A number that isn't known is null,
+with a flag that says why.
 ```json
 {
   "generated_at": "2027-01-05T03:00:00Z",
   "source_note": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan. Prices: <provider>",
   "currency": "JPY",
+  "schema_version": 2,
   "companies": {
     "7203": {
       "code": "7203",
@@ -57,32 +105,88 @@ TSE codes are 4-character strings: digits, or since 2024 alphanumeric (e.g.
       "filing_date": "2026-06-18",
       "fiscal_year_end": "2026-03-31",
       "accounting": "IFRS" | "JGAAP" | "USGAAP",
-      "units": "JPY",                     // all money values in yen (not millions)
+      "units": "JPY",                     // yen, not millions
+      "status": "ok" | "partial" | "not_fetched",
       "financials": {
-        "revenue": 0, "operating_income": 0, "d_and_a": 0, "ebitda": 0,
+        "revenue": 0, "operating_income": 0,
+        "d_and_a": 0,                     // incl. leased-out cars and Japanese GAAP goodwill amortisation
+        "ebitda": 0,                      // operating_income + d_and_a
         "net_income": 0,                  // attributable to owners of parent
-        "total_equity": 0,                // attributable to owners of parent
-        "cash": 0, "total_debt": 0, "non_controlling_interests": 0,
-        "shares_outstanding": 0           // issued minus treasury, at FY end
+        "total_equity": 0,                // of ordinary shareholders: class shares taken out
+        "cash": 0,
+        "total_debt": 0,                  // incl. leases whose cost is below EBITDA
+        "non_controlling_interests": 0,
+        "shares_outstanding": 0           // ordinary, issued minus own, at FY end
       },
       "market": {
         "price": 0, "price_date": "2027-01-04",
         "high_52w": 0, "low_52w": 0,
-        "market_cap": 0,                  // price * shares_outstanding
-        "enterprise_value": 0             // mcap + debt + NCI - cash
+        "split_adjustment": 4.0,          // only if shares were split after FY end
+        "market_cap": 0,                  // price * shares_outstanding * split_adjustment
+        "enterprise_value": 0             // mcap + debt + NCI + preferred_equity - cash
       },
-      "multiples": {                      // null when undefined (neg denominator / missing)
+      "multiples": {                      // null when undefined (denominator <= 0 / missing)
         "ev_sales": 0, "ev_ebitda": 0, "pe": 0, "pb": 0
       },
-      "flags": ["d_and_a_missing", ...],  // anything the reader should know
-      "provenance": { "revenue": "jpcrp_cor:NetSalesSummaryOfBusinessResults", ... }
+      "bridge": {
+        "equity_method_investments": 0, "equity_method_income": 0,
+        "short_term_investments": 0,          // time deposits and securities beyond "cash"
+        "other_financial_assets_current": 0,  // wider: includes loans and derivatives
+        "pension_liability": 0, "pension_asset": 0,
+        "goodwill": 0, "goodwill_amortization": 0,
+        "lease_liabilities": 0,               // a part of total_debt, never add it again
+        "operating_lease_liabilities": 0,     // NOT in total_debt: rent is above EBITDA
+        "leased_vehicle_depreciation": 0,     // a part of d_and_a
+        "preferred_equity": 0,                // class shares at issue price, in EV
+        "subscription_rights": 0, "customer_deposits": 0, "net_income_continuing": 0
+      },
+      "captive_finance": null | {             // the finance arm, from the segment note
+        "segment": "Financial services", "member": "...ReportableSegmentMember",
+        "revenue": 0, "revenue_external": 0, "operating_income": 0, "d_and_a": 0,
+        "assets": 0, "liabilities": 0, "debt": 0, "equity_method_investments": 0, "capex": 0
+      },
+      "one_offs": {                           // effect on profit: a loss is negative
+        "impairment": 0, "discontinued_operations": 0,
+        "gain_on_sale_of_businesses": 0, "gain_on_sale_of_fixed_assets": 0
+      },
+      "per_share": { "eps_basic": 0, "eps_diluted": 0, "dilution": 0.001 },
+      "prior_year": null | { /* the ten keys of financials, as shown in this report */ },
+      "flags": ["leases_from_note", ...],     // anything the reader should know
+      "provenance": { "revenue": "jppfs_cor:OperatingRevenue1", ... }
     }
   }
 }
 ```
-Rules: multiples are null if denominator <= 0 or an input is missing. EBITDA =
-operating income + D&A (from the cash-flow statement). `provenance` records the
-XBRL element ID each number came from, so every figure is traceable.
+
+`data/provenance/<code>.json` traces every number, summed ones included, and is
+loaded only when somebody asks:
+```json
+{ "code": "3382", "doc_id": "S100Y4VB", "filing_date": "2026-05-20",
+  "sources": { "financials.d_and_a": [
+    { "element": "jppfs_cor:DepreciationAndAmortizationOpeCF", "context": "CurrentYearDuration",
+      "sign": 1, "value": 382009000000.0, "label": "減価償却費、営業活動によるキャッシュ・フロー" },
+    { "element": "jppfs_cor:AmortizationOfGoodwillOpeCF", "context": "CurrentYearDuration", "sign": 1, ... } ] } }
+```
+A number is the sum of `sign * value`. `row` is set when the value was read from
+a table in a note, and names the row.
+
+### Rules behind the numbers
+- **Debt** is every borrowing, bond, commercial paper and finance-arm funding
+  line, plus leases. A lease belongs in debt only if its cost sits below EBITDA
+  (IFRS 16, finance leases). US operating leases keep their rent above EBITDA,
+  so counting the liability as well would count the lease twice; Seven & i's
+  ¥1.5tn and Mazda's ¥20bn therefore stay out.
+- **A debt-like line that no mapping claims** is flagged, and debt is withheld
+  (null) when such lines exceed 1% of it.
+- **D&A** excludes impairment and includes cars leased to customers, because
+  the debt that funds them is in EV. Japanese GAAP goodwill amortisation is
+  added when the cash-flow statement shows it as its own line; IFRS has none.
+- **Revenue** is the headline of the company's own summary table: operating
+  revenue (営業収益) where net sales (売上高) is only a part of it.
+- **Amended reports** (訂正) never replace an original: they usually hold only
+  the corrected pages, often of an older year.
+- **A missing extra** is flagged `<field>_not_tagged` (the filing has no such
+  line) or `<field>_not_in_committed_facts` (we hold a keyword dump only).
 
 ## The site
 No build step, no dependencies, no requests to other servers (the Content-Security-Policy
@@ -100,11 +204,14 @@ only place that creates elements, and data goes in as text.
   if one peer is left out, and the 52-week range. The axis starts at zero; a peer far beyond
   it is pinned to the edge with its price. A method that can't be used stays in the chart
   and says why.
+- Price at a multiple x: EV measures give (x * metric − debt − NCI − preferred_equity + cash) / shares,
+  P/E and P/B give x * metric / shares. Shares are today's: shares_outstanding * split_adjustment.
+  Percentiles are interpolated linearly. A method needs two peers and a positive metric.
 - Colours have fixed meanings: yellow is the chosen company, a red double rule is a total.
 - Every field of contract v2 is optional. `tests/render.test.mjs` draws every company in
   both languages and all EV views, and also a `comps.json` without any of the new fields.
 - "What the price takes for granted" (`src/view/outlook.js`) reads P/B backwards with
-  `src/forecast.js`. When `data/forecast.json` exists, a fan chart appears under it with its
+  `src/forecast.js`. When `data/forecast.json` has companies in it, a fan chart appears under it with its
   backtest beside it. A forecast is never turned into a price.
 - `data/static.html` is the page without JavaScript. Run `node tools/static.mjs` after every
   rebuild of `data/comps.json`; a test fails when it is out of date.
