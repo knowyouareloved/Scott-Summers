@@ -466,6 +466,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
    */
   async function adopt({ saved, files }, source) {
     const wasUnlocked = mode === 'unlocked';
+    if (source === 'snapshot') await saveInFlight;   // the ledger being replaced is still being saved
     restoring = true;
     let run = null;
     try {
@@ -483,17 +484,26 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     lastSaved = new Date(saved.savedAt);
     if (Number.isNaN(lastSaved.getTime())) lastSaved = null;
     problem = '';
+    const verdict = run ? compareLedger(saved.ledger, run) : { matches: false, saved: saved.ledger, now: NO_LEDGER };
+    let untouched = '';
+    if (source === 'snapshot' && mode === 'unlocked' && !verdict.matches) {
+      // Replacing a good vault with a snapshot that does not check out would lose the good one.
+      // This tab goes on as one that has not opened the vault: it saves nothing.
+      vault.lock();
+      mode = 'locked';
+      untouched = ' What was kept on this device was not replaced. It is locked again, and this tab is not saved.';
+    }
     if (!files.length) {
       verified = null;
-      tell(source === 'vault' ? 'Unlocked. Nothing is kept yet: files you import now are saved here.' : 'That snapshot holds no files.');
+      tell(source === 'vault' ? 'Unlocked. Nothing is kept yet: files you import now are saved here.' : `That snapshot holds no files.${untouched}`);
     } else {
-      const verdict = run ? compareLedger(saved.ledger, run) : { matches: false, saved: saved.ledger, now: NO_LEDGER };
       verified = verdict.matches;
       const notice = restoredNotice(verdict, { files: files.length, savedAt: saved.savedAt });
-      tell(source === 'snapshot' && verdict.matches ? notice.text.replace(/^Restored/, 'Opened the snapshot:') : notice.text, notice.tone);
+      tell(source === 'snapshot' && verdict.matches ? notice.text.replace(/^Restored/, 'Opened the snapshot:') : notice.text + untouched.replace(' ', '\n'), notice.tone);
     }
-    // An opened snapshot becomes what the vault keeps, if the vault was open.
-    if (source === 'snapshot' && wasUnlocked) { verified = null; queueSave(); }
+    // An opened snapshot becomes what the vault keeps, if the vault was open and the snapshot
+    // gave the ledger it was saved with. If not, the vault keeps what it has.
+    if (source === 'snapshot' && wasUnlocked && verified) { verified = null; queueSave(); }
     render();
   }
 
@@ -654,6 +664,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     const replaces = [
       host.hasLedger() && 'Opening it replaces the ledger open in this tab.',
       mode === 'unlocked' && 'It also replaces what is kept on this device.',
+      mode === 'off' && Object.keys(host.settings().overrides).length > 0 && 'The category corrections remembered in this browser are replaced by those in the file.',
     ].filter(Boolean).join(' ');
     const restored = await ask({
       title: 'Open a snapshot',

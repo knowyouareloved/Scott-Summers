@@ -359,6 +359,59 @@ scenario('a vault that could not be created, seen by another tab', async ({ open
     /no room left/.test(one.message) && kept.overrides === '{"netflix":"Travel"}' && kept.databases === 0 && /^Not kept/.test(two.status), { one, two, kept });
 });
 
+/** A snapshot file of one small bank export; `bend` changes what it says its ledger was. */
+async function snapshotBytes(bend = ledger => ledger) {
+  const { writeSnapshot, ledgerFacts } = await import('../src/vault/vault.js');
+  const { createEngine } = await import('../src/engine/engine.js');
+  const { run } = createEngine().ingest([{ name: 'march.csv', text: ROW }]);
+  const blob = await writeSnapshot(OTHER_PASS, {
+    ledger: bend(ledgerFacts(run)), settings: { currency: 'CHF', overrides: { 'cafe nero': 'Travel' }, learning: true }, imports: [{ name: 'march.csv', blob: new Blob([ROW]) }],
+  });
+  return [...new Uint8Array(await blob.arrayBuffer())];
+}
+async function openSnapshotFile(page, bytes) {
+  await drop(page, [['old.spendscape', bytes]]);
+  await page.waitForSelector(`${SHEET} form`);
+  const lead = await page.locator(`${SHEET} form`).textContent();
+  await fill(page, { passphrase: OTHER_PASS });
+  await submit(page);
+  await page.waitForFunction(() => /snapshot|not the ledger/i.test(document.querySelector('#notice .msg-text')?.textContent ?? ''));
+  return lead;
+}
+
+scenario('a snapshot that does not check out, opened over a vault', async ({ open }) => {
+  const page = await open();
+  await openDemo(page);
+  await keep(page);
+  await openSnapshotFile(page, await snapshotBytes(ledger => ({ ...ledger, checksum: '0123456789abcdef' })));
+  await sleep(500);
+  const opened = await shown(page);
+  check(`a snapshot that does not give its own ledger is shown, said to be wrong, and not kept ("${opened.status}")`,
+    opened.loaded === 1 && /not the ledger that was saved/.test(opened.notice) && /was not replaced/.test(opened.notice) && /is locked\. This tab is not saved/.test(opened.status), opened);
+  await setCurrency(page, 'JPY');
+  await sleep(300);
+  await page.goto(home);
+  await unlock(page);
+  const after = await shown(page);
+  check('what was kept before is untouched, also by what is done in that tab afterwards', after.loaded === 379 && after.currency === 'EUR' && /identical to what was saved/.test(after.notice), after);
+  await openSnapshotFile(page, await snapshotBytes());
+  await tone(page, 'good');
+  await press(page, '#keep', 'Lock');
+  await unlock(page);
+  const sound = await shown(page);
+  check('a snapshot that does check out replaces what is kept, as the question says', sound.loaded === 1 && sound.currency === 'CHF', sound);
+});
+
+scenario('a snapshot over remembered corrections', async ({ open }) => {
+  const page = await open();
+  await page.goto(home);
+  await page.evaluate(() => localStorage.setItem('spendscape.overrides', '{"netflix":"Travel"}'));
+  await page.reload();
+  const lead = await openSnapshotFile(page, await snapshotBytes());
+  const overrides = await page.evaluate(() => localStorage.getItem('spendscape.overrides'));
+  check('opening a snapshot says that it replaces the corrections remembered in this browser', /corrections remembered in this browser are replaced/.test(lead) && overrides === '{"cafe nero":"Travel"}', { lead, overrides });
+});
+
 // ---------- main ----------
 
 for (engine of ENGINES) {
