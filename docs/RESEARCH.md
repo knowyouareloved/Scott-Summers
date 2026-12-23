@@ -391,7 +391,7 @@ for `pool`, 7 scored cohorts:
 | Growth, no persistence | 136 | 0% (`sector`) | 4% | 0% | 0% |
 | Margin, persistence 0.8 | 115 | 1% (`rw`) | 60% | 30% | 13% |
 | Margin, persistence 0.8 | 136 | 2% (`rw`) | 65% | 25% | 13% |
-| Margin, persistence 0.8, 58 companies | 58 | 2% (`rw`) | 41% | 20% | 9% |
+| Margin, persistence 0.8 | 58 | 1% (`rw`) | 35% | 18% | 8% |
 | Margin, random walk | 136 | 0% (`rw`) | 0% | 0% | 0% |
 
 - **The full rule is far weaker than section 8 suggested.** For growth, where the sector mean is nearly as good as
@@ -401,14 +401,15 @@ for `pool`, 7 scored cohorts:
   sector mean should not be called better than it. But a "no clear difference" for growth is close to
   uninformative about small edges, and Part II must say so beside the verdict and lean on the intervals and the
   smallest detectable edge, not on the verdict.
-- **More companies hardly help** (58 to 136: 20% to 25%), as v2 found. Years do: with 9 cohorts the margin row
-  reaches 41%.
+- **More companies hardly help** (58 to 136: 18% to 25%), as v2 found. Years do: with 9 cohorts the margin row
+  reaches 40%.
 - **False "better"** where there is no edge: 0 to 1% in every world tried.
 
 **B5. Years that are not independent.** With the shared shock of one year carrying into the next (correlation
-0.5), the year interval held the true edge over the hardest baseline 84 to 91% of the time for growth, against 93
-to 96% with independent years; for margins it stayed at 96%. False "better" stayed at 0 to 1%, and the full rule
-called a real edge "better" somewhat more often (growth 5 to 7%, margin 0.8: 16 to 17%). So the year interval is
+0.5), the year interval held the true edge over the hardest baseline 84 to 92% of the time for growth, against 93
+to 97% with independent years; for margins it stayed at 94 to 98%. False "better" stayed at 0 to 1%, and the full rule
+called a real edge "better" 5 to 7% of the time for growth (the edge itself is larger in that world, 5 to 6%) and 16 to
+17% for margins. So the year interval is
 honest only if years are roughly independent, and somewhat too narrow if they are not. Seven cohorts cannot
 estimate that correlation. It is stated as a limit; the rule is unchanged.
 
