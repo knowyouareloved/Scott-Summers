@@ -15,6 +15,7 @@
 // WebKit under Playwright on Linux is Safari's engine, not Safari: it does not have macOS
 // Safari's focus behaviour, form controls or download UI.
 
+import { FITS } from './upstream-page.mjs';
 import http from 'node:http';
 import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -495,6 +496,40 @@ async function checkLearning(browser, origin) {
   }
 }
 
+/** The Tokyo demo with the committed company file: the card adds up, opens, and fits a narrow phone. */
+async function checkUpstream(browser, origin) {
+  const label = 'upstream';
+  const s = await openPage(browser, origin, `${origin}${PREFIX}?demo=tokyo`);
+  const { page, rec } = s;
+  const yen = text => Number(text.replace(/[^\d]/g, ''));
+  try {
+    await page.locator('#upstream .up-company').first().waitFor();
+    const lead = await page.locator('.up-lead button').textContent();
+    const sums = (await page.locator('.up-money').allTextContents()).map(yen);
+    await page.locator('.up-lead button').click();
+    await traceOpen(page);
+    const verdict = await page.locator('.trace-check').textContent();
+    await page.keyboard.press('Escape');
+    await traceClosed(page);
+    check(`${label}: ${lead} is the sum of its ${sums.length} companies and of the rows it opens`,
+      sums.length > 3 && sums.reduce((a, b) => a + b, 0) === yen(lead) && verdict.startsWith('✓'), JSON.stringify({ lead, sums, verdict }));
+    for (const toggle of await page.locator('.up-toggle').all()) await toggle.click();
+    const wide = [];
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.waitForTimeout(150);
+      wide.push(...(await page.evaluate(FITS)).map(what => `${width}: ${what}`));
+    }
+    const sources = await page.locator('.up-more', { hasText: /Annual report S[0-9A-Z]{7}, filed \d{4}-\d\d-\d\d/ }).count();
+    check(`${label}: with every line open the card fits 320 and 390 px, and every company names its report`, !wide.length && sources === sums.length, JSON.stringify({ wide: wide.slice(0, 6), sources }));
+    checkClean(label, rec);
+  } catch (err) {
+    check(`${label}: ${err.message.split('\n')[0]}`, false, err.stack);
+  } finally {
+    await s.close();
+  }
+}
+
 async function checkUnitTests(browser, origin) {
   const label = 'tests/index.html';
   const s = await openPage(browser, origin, `${origin}${PREFIX}tests/index.html`);
@@ -543,6 +578,7 @@ try {
       await checkUpload(browser, origin, dir);
       await checkVault(browser, origin, truth, dir);
       await checkLearning(browser, origin);
+      await checkUpstream(browser, origin);
       await checkUnitTests(browser, origin);
     } finally {
       await browser.close();

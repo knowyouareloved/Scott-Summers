@@ -10,7 +10,7 @@ const yen = text => Number(String(text).replace(/[^\d]/g, ''));
 const K = key => `[...document.querySelectorAll('#upstream [data-k]')].find(n => n.dataset.k === ${JSON.stringify(key)})`;
 
 /** Everything in the card that is wider than its card, or a figure broken over two lines. */
-const FITS = `(() => {
+export const FITS = `(() => {
   const bad = [], root = document.documentElement;
   if (root.scrollWidth > root.clientWidth) bad.push('the page is ' + root.scrollWidth + ' wide');
   const card = document.querySelector('#upstreamCard').getBoundingClientRect();
