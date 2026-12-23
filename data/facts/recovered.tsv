@@ -1,0 +1,57 @@
+# Values the December 2026 keyword dump missed, taken back from the comps.json of the same run.
+# See pipeline/recover.py. Rows for a company are ignored once its full facts are committed.
+code	element_id	context	unit	value	how
+7203	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+7203	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	3848098000000	comps.json financials.net_income
+7267	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+7267	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	-423941000000	comps.json financials.net_income
+7201	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+7201	jppfs_cor:ProfitLossAttributableToOwnersOfParent	CurrentYearDuration	円	-533095000000	comps.json financials.net_income
+7201	jppfs_cor:NetAssets	CurrentYearInstant	円	5241668000000	comps.json total_equity + dump non-controlling interests + dump subscription rights = dump liabilities and net assets - dump liabilities
+7269	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+7269	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	439267000000	comps.json financials.net_income
+7270	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+7270	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	90842000000	comps.json financials.net_income
+7261	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+7261	jppfs_cor:ProfitLossAttributableToOwnersOfParent	CurrentYearDuration	円	35086000000	comps.json financials.net_income
+7261	jppfs_cor:NetAssets	CurrentYearInstant	円	1924950000000	comps.json total_equity + dump non-controlling interests + dump subscription rights = dump liabilities and net assets - dump liabilities
+8058	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+8058	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	800460000000	comps.json financials.net_income
+8031	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+8031	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	833971000000	comps.json financials.net_income
+8001	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+8001	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	900283000000	comps.json financials.net_income
+8053	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+8053	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	600334000000	comps.json financials.net_income
+8002	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+8002	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	543852000000	comps.json financials.net_income
+6758	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+6758	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	-326865000000	comps.json financials.net_income
+6501	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+6501	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	802368000000	comps.json financials.net_income
+6752	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+6752	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	189540000000	comps.json financials.net_income
+6503	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+6503	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	407758000000	comps.json financials.net_income
+6702	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+6702	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	449408000000	comps.json financials.net_income
+9432	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+9432	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	1037032000000	comps.json financials.net_income
+9433	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+9433	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	707112000000	comps.json financials.net_income
+9434	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+9434	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	550759000000	comps.json financials.net_income
+9983	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-08-31	comps.json fiscal_year_end
+9983	jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS	CurrentYearDuration	円	542516000000	comps.json financials.net_income
+3382	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-02-28	comps.json fiscal_year_end
+3382	jppfs_cor:ProfitLossAttributableToOwnersOfParent	CurrentYearDuration	円	292760000000	comps.json financials.net_income
+3382	jppfs_cor:NetAssets	CurrentYearInstant	円	3648195000000	comps.json total_equity + dump non-controlling interests + dump subscription rights = dump liabilities and net assets - dump liabilities
+8267	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-02-28	comps.json fiscal_year_end
+8267	jppfs_cor:ProfitLossAttributableToOwnersOfParent	CurrentYearDuration	円	72677000000	comps.json financials.net_income
+8267	jppfs_cor:NetAssets	CurrentYearInstant	円	2204267000000	comps.json total_equity + dump non-controlling interests + dump subscription rights = dump liabilities and net assets - dump liabilities
+7532	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-06-30	comps.json fiscal_year_end
+7532	jppfs_cor:ProfitLossAttributableToOwnersOfParent	CurrentYearDuration	円	110088000000	comps.json financials.net_income
+7532	jppfs_cor:NetAssets	CurrentYearInstant	円	736425000000	comps.json total_equity + dump non-controlling interests + dump subscription rights = dump liabilities and net assets - dump liabilities
+3099	jpdei_cor:CurrentFiscalYearEndDateDEI	FilingDateInstant		2026-03-31	comps.json fiscal_year_end
+3099	jppfs_cor:ProfitLossAttributableToOwnersOfParent	CurrentYearDuration	円	76096000000	comps.json financials.net_income
+3099	jppfs_cor:NetAssets	CurrentYearInstant	円	620156000000	comps.json total_equity + dump non-controlling interests + dump subscription rights = dump liabilities and net assets - dump liabilities
