@@ -1079,9 +1079,9 @@ before. The card refuses the range when there is no such count, when fewer than 
 held, and when the report on that year should be out by now (three months after the year has ended). How it is made and
 tested: [RESEARCH.md](https://github.com/knowyouareloved/tokyo-comps/blob/main/docs/RESEARCH.md).
 
-**What the two forecasts have to do with each other: nothing.** One is made from your rows, the other from
-annual reports, and neither is an input of the other. Whether a company's figures say anything about one person's spending was
-not tested, because no data here could test it. The card says so in a sentence, uses one hue for all
+**What do the two forecasts have to do with each other?** One is made from your rows, the other from
+annual reports, and neither is an input of the other. Whether a company's figures say anything about one person's spending, or the
+spending about the shares, was not tested, because no data here could test it. So the card claims neither and says so. It uses one hue for all
 companies and no colour that could be read as good or bad, and gives no advice.
 
 **The Tokyo demo** (`src/demo-tokyo.js`) is one invented person's year in yen, at real shops. It brings its own currency
@@ -1097,8 +1097,9 @@ nobody tested.
 
 Upstream:
 
-- The list of names is written from memory of how statements look; no real Japanese statement was available. A shop that is
-  missing from it is in "the other part" without a word. Franchise shops count for the brand's company, although part
+- The list of names is written from memory of how statements look; no real Japanese statement was available. On 103 lines its
+  author wrote after the rules were frozen, 58 of 66 that name a listed company were counted right, 6 were missed and 2 were
+  counted wrongly. That measures the rules, not real statements. A shop that is missing from it is in "the other part" without a word. Franchise shops count for the brand's company, although part
   of the money stays with the shop's owner.
 - One merchant key can cover two companies: Japanese text is not part of the key when Latin letters stand beside it
   (「JR東日本 …」 and 「JR西日本 …」 both have the key "jr"). They are matched apart, but a correction by hand changes both.

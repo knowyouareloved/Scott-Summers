@@ -143,7 +143,7 @@ test('upstream: made-up figures, an unreadable file and a ledger without a liste
 test('upstream: no word of advice, and no arrow between a company and its customer', () => {
   const words = JSON.stringify([view(), ADVICE_LINE]);
   for (const word of [/undervalued/i, /overvalued/i, /\bbuy\b/i, /\bsell\b/i, /\bcheap/i, /price target/i, /invest/i, /recommend/i]) ok(!word.test(words), String(word));
-  ok(ADVICE_LINE.includes('not advice') && ADVICE_LINE.includes('says nothing about'));
+  ok(ADVICE_LINE.includes('not advice') && ADVICE_LINE.includes('was not tested here') && ADVICE_LINE.includes('claims neither'));
 });
 
 // ---- the Tokyo demo ----

@@ -223,8 +223,8 @@ export function upstreamView(upstream, { fmt = String, corrections = {}, compani
   };
 }
 
-export const ADVICE_LINE = 'This is where your money went, not advice on where to put it. What a company earns says nothing about what you will spend there, '
-  + 'and what you spend there says nothing about its shares.';
+export const ADVICE_LINE = 'This is where your money went, not advice on where to put it. Whether a company’s figures say what you will spend there, '
+  + 'or your spending says anything about its shares, was not tested here, so this page claims neither.';
 
 // ---------- DOM ----------
 
