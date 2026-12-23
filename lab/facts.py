@@ -231,7 +231,7 @@ class Facts:
         return current
 
 
-def _growth_inside(document: Document, year_end: dt.date, steps: int) -> tuple[float, str] | None:
+def _growth_inside(document: Document, year_end: dt.date, steps: int, asbj29: bool = True) -> tuple[float, str] | None:
     """log(revenue of `year_end` / revenue `steps` years before), all from one document, one source, one standard.
 
     The five-year table first, the statements if the table cannot give it. None when a year on the way is
@@ -252,7 +252,7 @@ def _growth_inside(document: Document, year_end: dt.date, steps: int) -> tuple[f
             values = [document.get(REVENUE, end, standard, source) for end in chain]
             if any(v is None or not v.regular or not v.value > 0 for v in values):
                 continue
-            if any(crosses_asbj29(earlier, standard) for earlier in chain[1:]):
+            if asbj29 and any(crosses_asbj29(earlier, standard) for earlier in chain[1:]):
                 continue
             return math.log(values[0].value / values[-1].value), standard        # type: ignore[union-attr]
     return None
@@ -311,6 +311,47 @@ def truth(facts: Facts, code: str, base_year_end: dt.date, target: str, horizon:
                     return income.value / revenue_at_origin, report
         return NOT_COMPARABLE
     raise ValueError(f"unknown target {target!r}")
+
+
+def other_truths(facts: Facts, code: str, base_year_end: dt.date, target: str, horizon: int,
+                 table_revenue_at_origin: float | None) -> dict[str, float]:
+    """The same outcome read three other ways, for the robustness rows of the paper (section 2). Never used to
+    build a range or to choose a method.
+
+    origin   G only: the target year's revenue (first report) over the base year's revenue as known at the origin
+    latest   G and M: from the latest documents in the whole panel (restated figures)
+    asbj29   G only: as the truth, but pairs across the 2021 revenue rule under Japanese GAAP are kept
+    """
+    found: dict[str, float] = {}
+    target_end = facts.year_after(code, base_year_end, horizon)
+    report = None if target_end is None else facts.first_report(code, target_end)
+    if target_end is None or report is None or target not in ("G", "M"):
+        return found
+    if target == "M":
+        latest = {o.year_end: o.value for o in facts.margin_history(code)}
+        if target_end in latest:
+            found["latest"] = latest[target_end]
+        return found
+    kept = _growth_inside(report, target_end, horizon, asbj29=False)
+    if kept is not None:
+        found["asbj29"] = kept[0]
+    if table_revenue_at_origin is not None and _growth_inside(report, target_end, horizon) is not None:
+        for standard in report.standards(REVENUE, target_end, SUMMARY):
+            value = report.get(REVENUE, target_end, standard, SUMMARY)
+            if value is not None and value.regular and value.value > 0:
+                found["origin"] = math.log(value.value / table_revenue_at_origin)
+                break
+    latest = {o.year_end: o.value for o in facts.growth_history(code)}
+    steps, current = [], target_end
+    for _ in range(horizon):
+        if current not in latest:
+            break
+        steps.append(latest[current])
+        before = [end for end in latest if consecutive(end, current)]
+        current = before[-1] if before else dt.date.min
+    if len(steps) == horizon:
+        found["latest"] = float(sum(steps))
+    return found
 
 
 # ---------- reading the pipeline's files ----------

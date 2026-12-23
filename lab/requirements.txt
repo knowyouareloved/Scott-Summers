@@ -1,4 +1,7 @@
-# What the lab computes with, at fixed versions: its results are compared to the last digit.
+# What the lab computes with, at fixed versions: its results are compared to the last digit
+# (`python -m lab.study --smoke --check` compares bytes, and a linear-programme solver or a
+# matrix inverse may differ in the last digit between releases).
 numpy==2.5.3
 scipy==1.18.1
 pandas==3.0.5
+matplotlib==3.11.2

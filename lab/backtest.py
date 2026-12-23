@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 from . import config, methods, ranges, scores
-from .facts import STATEMENT, Facts, cohort_of, truth
+from .facts import STATEMENT, SUMMARY, Facts, cohort_of, other_truths, truth
 
 TARGETS = ("G", "M", "P")
 QCOLS = [f"q{int(round(q * 100)):02d}" for q in config.QUANTILES]
@@ -50,7 +50,9 @@ class Cell:
     truth_status: str = "ok"                    # or no_report / not_comparable
     truth_filed_on: dt.date | None = None
     target_cohort: int = 0
-    revenue_at_origin: float | None = None
+    revenue_at_origin: float | None = None      # statements: what the profit ratio P divides by (A13)
+    table_revenue: float | None = None          # five-year table: what the growth forecast multiplies
+    other: dict[str, float] = field(default_factory=dict)       # the truth read other ways (robustness rows)
     points: dict[str, float] = field(default_factory=dict)
     native: dict[str, np.ndarray] = field(default_factory=dict)
 
@@ -77,12 +79,13 @@ def forecast_day(panel: Facts, day: dt.date, filing: Sequence[tuple[str, dt.date
     base = {code: cohort_of(year_end) for code, year_end in filing}
     year_ends = dict(filing)
     for code, year_end in filing:
-        known = panel.revenue_known(code, year_end, STATEMENT)      # what the profit ratio P divides by (A13)
+        known, table = panel.revenue_known(code, year_end, STATEMENT), panel.revenue_known(code, year_end, SUMMARY)
         for target in TARGETS:
             for h in config.HORIZONS:
                 cells[(code, target, h)] = Cell(day, code, panel.sector_of(code), target, h, year_end,
                                                 target_cohort=cohort_of(year_end) + h,
-                                                revenue_at_origin=None if known is None else known[0])
+                                                revenue_at_origin=None if known is None else known[0],
+                                                table_revenue=None if table is None else table[0])
     for target in ("G", "M"):
         snapshot = methods.Snapshot.of(panel, target, base)
         ready = []
@@ -137,6 +140,8 @@ def run(facts: Facts, point_methods: Mapping[str, methods.Method], native_method
                 cell.truth_status = found
             else:
                 cell.truth, cell.truth_filed_on = found[0], found[1].filed_on
+            if cell.status == "ok":
+                cell.other = other_truths(facts, cell.code, cell.base_year_end, cell.target, cell.horizon, cell.table_revenue)
         cells.extend(made)
         if progress and count % 25 == 0:
             progress(f"{day}  {count + 1}/{len(by_day)} filing days")
@@ -163,7 +168,10 @@ def layer(cells: Sequence[Cell]) -> pd.DataFrame:
                           "h": h, "base_year_end": cell.base_year_end.isoformat(), "base_cohort": cell.base_cohort,
                           "target_cohort": cell.target_cohort, "status": cell.status, "truth": cell.truth,
                           "truth_status": cell.truth_status if cell.status == "ok" else "",
-                          "truth_filed_on": cell.truth_filed_on.isoformat() if cell.truth_filed_on else ""}
+                          "truth_filed_on": cell.truth_filed_on.isoformat() if cell.truth_filed_on else "",
+                          "truth_origin": cell.other.get("origin"), "truth_latest": cell.other.get("latest"),
+                          "truth_asbj29": cell.other.get("asbj29"),
+                          "base_revenue": cell.revenue_at_origin if target == "P" else cell.table_revenue if target == "G" else None}
                 if cell.status != "ok":
                     rows.append({**common, "method": "", "scored": False})
                     continue
@@ -204,7 +212,7 @@ def layer(cells: Sequence[Cell]) -> pd.DataFrame:
                             history[name].append((cell.truth_filed_on, float(scores.crps(layered[None, :], np.array([cell.truth]))[0])))
     table = pd.DataFrame(rows, columns=["origin", "code", "sector", "target", "h", "base_year_end", "base_cohort", "target_cohort",
                                         "status", "truth", "truth_status", "truth_filed_on", "method", "point", "n_errors",
-                                        *QCOLS, "scored", "chosen"])
+                                        *QCOLS, "scored", "chosen", "truth_origin", "truth_latest", "truth_asbj29", "base_revenue"])
     table["scored"] = table["scored"].fillna(False).astype(bool)
     # A cohort with only a handful of scored forecasts (early filers of the first season) is not a year (A8).
     counted = table[table.scored & (table.method == "rw")].groupby(["target", "h", "target_cohort"]).size()
