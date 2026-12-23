@@ -5,7 +5,7 @@
     "autos": {
       "name_en": "Automakers", "name_ja": "自動車",
       "companies": {
-        "7203": {"name_en": "Toyota Motor", "name_ja": "トヨタ自動車"},
+        "7203": {"name_en": "Toyota Motor", "name_ja": "トヨタ自動車", "short_en": "Toyota", "short_ja": "トヨタ"},
         "7267": {"name_en": "Honda Motor", "name_ja": "本田技研工業", "short_en": "Honda", "short_ja": "ホンダ"},
         "7201": {"name_en": "Nissan Motor", "name_ja": "日産自動車", "short_en": "Nissan"},
         "7269": {"name_en": "Suzuki Motor", "name_ja": "スズキ"},

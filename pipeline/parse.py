@@ -42,6 +42,7 @@ COLS = {
     "value": "値",
 }
 
+PLAIN_NUMBER = re.compile(r"-?[0-9]+(\.[0-9]+)?")
 DASHES = ("-", "－", "―", "—")
 UNIT_SCALE = {"円": 1, "千円": 1_000, "百万円": 1_000_000, "十億円": 1_000_000_000}
 
@@ -77,11 +78,9 @@ class Fact:
             return None
         neg = text.startswith(("△", "▲"))
         text = text.lstrip("△▲")
-        try:
-            val = float(text)
-        except ValueError:
+        if not PLAIN_NUMBER.fullmatch(text):  # float() would also take "NAN" and "1_000"
             return None
-        val *= UNIT_SCALE.get(self.unit.strip(), 1)
+        val = float(text) * UNIT_SCALE.get(self.unit.strip(), 1)
         return -val if neg else val
 
 
@@ -535,6 +534,14 @@ class _Reader:
                 self.flags.append(f"{metric}_via_pattern")
             if metric == "d_and_a" and "Impairment" in names:
                 self.flags.append("d_and_a_includes_impairment")
+
+        for metric, check in cfg["cross_checks"].items():
+            ours = self.value(metric)
+            contexts = self.contexts(cfg["metrics"][metric]["period"])
+            theirs = [v for e in idx.names(check["match"]) if (v := idx.get(e, contexts)) is not None]
+            if ours is not None and theirs and \
+                    all(abs(ours - v) > check["tolerance"] * abs(v) for v in theirs):
+                self.flags.append(f"{metric}_differs_from_{check['name']}")
 
         # Japanese GAAP writes goodwill off over up to 20 years, above operating
         # income; IFRS doesn't. Adding it back puts both on one footing. Only when
