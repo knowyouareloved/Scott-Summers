@@ -84,6 +84,7 @@ const state = {
   results: null,    // every aggregate the dashboard draws
   overrides: storedOverrides(store.get('spendscape.overrides', {}), CATEGORY_NAMES),
   table: { rows: [], total: 0 },   // the pages of the transactions table fetched so far
+  tableBusy: false, // an answer for that table is on its way
   busy: false,      // an import is running: a second one may not start
   exporting: false, // "Export CSV" is collecting rows: a second click does not start another download
   emptyRun: null,   // the run of an import that loaded no rows; its receipt is on the landing page
@@ -367,23 +368,37 @@ function changeLearning(on) {
     .catch(err => showNotice(`Could not change that setting: ${err.message}`));
 }
 
+/**
+ * Every row of the ledger, oldest first, or null when "New file" threw the ledger away meanwhile.
+ * The rows come in pages, and an import or a correction between two of them changes what the
+ * next page holds: the pages of two ledgers are not one file, so the reading starts again.
+ */
+async function allRows() {
+  for (;;) {
+    const era = seq.epoch, change = seq.issued, rows = [];
+    for (let total = Infinity; rows.length < total && change === seq.issued;) {
+      const page = await client.rows({}, { offset: rows.length, limit: EXPORT_PAGE, order: 'asc' });
+      if (era !== seq.epoch) return null;
+      total = page.total;
+      rows.push(...page.rows);
+    }
+    if (change === seq.issued) return rows;
+  }
+}
+
 /** Download every categorised row, oldest first. The search and filter do not apply. */
 async function exportAll() {
   if (state.exporting) return;   // three quick clicks are one download
   state.exporting = true;
-  const rows = [];
+  let rows;
   try {
-    for (let total = Infinity; rows.length < total;) {
-      const page = await client.rows({}, { offset: rows.length, limit: EXPORT_PAGE, order: 'asc' });
-      total = page.total;
-      if (!page.rows.length) break;
-      rows.push(...page.rows);
-    }
+    rows = await allRows();
   } catch (err) {
     return showNotice(`Export failed: ${err.message}`);
   } finally {
     state.exporting = false;
   }
+  if (!rows) return;
   // Text cells are guarded against being run as spreadsheet formulas; amounts get two decimals.
   // The file keeps an empty merchant empty: "(no merchant name)" is the page's wording, not data.
   const labelled = rows.map(t => ({ ...t, merchant: merchantTitle(t.merchant) }));
@@ -694,12 +709,15 @@ function tableQuery() {
 /** Fetch rows [offset, offset + limit) of the current filter, newest first. */
 async function fetchTable(offset, limit) {
   const current = latest('table');
+  state.tableBusy = true;
   let page;
   try {
     page = await client.rows(tableQuery(), { offset, limit, order: 'desc' });
   } catch (err) {
     if (current()) showNotice(`Could not read the transactions: ${err.message}`);
     return;
+  } finally {
+    if (current()) state.tableBusy = false;
   }
   if (!current()) return;   // a newer search, filter or reset overtook this one
   state.table = { rows: offset ? [...state.table.rows, ...page.rows] : page.rows, total: page.total };
@@ -710,7 +728,9 @@ async function fetchTable(offset, limit) {
 const loadTransactions = () => fetchTable(0, PAGE);
 /** Same filter, new data (a category changed, a file was added): keep as many rows as were showing. */
 const refreshTransactions = () => fetchTable(0, Math.max(PAGE, state.table.rows.length));
-const moreTransactions = () => fetchTable(state.table.rows.length, PAGE);
+/** The next page of what is showing. While another answer is on its way, the rows showing are about
+ *  to be replaced, and a page added to them would belong to another search or another ledger. */
+const moreTransactions = () => { if (!state.tableBusy) fetchTable(state.table.rows.length, PAGE); };
 
 function categorySelect(t) {
   const select = h('select');
@@ -760,12 +780,26 @@ function transactionRow(t) {
   );
 }
 
+/**
+ * After a redraw: the focus goes back to the select of row `id`. A corrected row may have left the
+ * category that is filtered for; then the row now in its place takes the focus, and not that row's
+ * select, where the next arrow key would correct a merchant nobody meant.
+ */
+function focusRow(table, id, index) {
+  const select = table.querySelector(`select[data-id="${id}"]`);
+  if (select) return select.focus();
+  const neighbour = table.rows[Math.min(index, table.rows.length - 1)];
+  neighbour.tabIndex = -1;
+  neighbour.focus();
+}
+
 function drawTransactions() {
   const { rows, total } = state.table;
   const table = $('#txTable');
   const more = $('#moreBtn');
   // Redrawing replaces the select the user just changed; put the keyboard focus back on its row.
-  const focusedId = /** @type {HTMLElement | null} */ (document.activeElement?.closest?.('#txTable [data-id]'))?.dataset.id;
+  const focused = /** @type {HTMLElement | null} */ (document.activeElement?.closest?.('#txTable [data-id]'));
+  const focusedId = focused?.dataset.id, focusedRow = focused?.closest('tr').rowIndex;
   const moreHadFocus = document.activeElement === more;
   const rowsBefore = table.querySelectorAll('select').length;
   table.replaceChildren(header('Date', 'Description', 'Category', '#Amount'));
@@ -774,7 +808,7 @@ function drawTransactions() {
   setTableRoles(table);
   more.hidden = total <= rows.length;
   const selects = table.querySelectorAll('select');
-  if (focusedId != null) table.querySelector(`select[data-id="${focusedId}"]`)?.focus();
+  if (focusedId != null) focusRow(table, focusedId, focusedRow);
   // "Show more" has just loaded the last page and gone: the focus moves to the first row it
   // added, instead of dropping to the top of the page.
   else if (moreHadFocus && more.hidden) (selects[rowsBefore] ?? selects[selects.length - 1])?.focus();

@@ -11,6 +11,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { PREFIX, TIMEOUT, startServer, findChrome, launch, connect, openPage, sleep } from './chrome.mjs';
+import { checkPage } from './patrol-page.mjs';
 
 // ---------- checks ----------
 
@@ -161,7 +162,7 @@ async function checkDemo(cdp, origin, query, mode, truth) {
     const quarterly = fc.basis.bills.filter(bill => bill.cadence === 'quarterly' && bill.due.includes(fc.months[0].month));
     check(`${label}: each forecast says what it is made of ("${card.parts[0]}"), and no warning is shown while the ranges hold`,
       card.parts.length === 3 && card.parts.every((text, k) => wantParts[k].split('|').every(part => text.includes(part)))
-        && quarterly.length === 1 && card.parts[0].includes('Movistar Plus Quarterly, quarterly') && !card.parts[1].includes('quarterly')
+        && quarterly.length === 1 && card.parts[0].includes('(with Movistar Plus Quarterly)') && !card.parts[1].includes('Quarterly')
         && fc.backtest.verdict.holds === true && card.warning === null && fc.months[0].bills > fc.months[1].bills,
       `${JSON.stringify(card.parts)} · expected ${wantParts.join(', ')}`);
     await page.evaluate(`document.querySelector('#forecast .fc-tile .trace-btn').click()`);
@@ -1487,6 +1488,7 @@ try {
   await checkVaultLimits(cdp, origin);
   await checkLearning(cdp, origin, 'worker');
   await checkLearning(cdp, origin, 'in-process');
+  await checkPage(cdp, origin, { check, checkClean });
   await checkUnitTests(cdp, origin);
 } catch (err) {
   crashed = err;
