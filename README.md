@@ -113,8 +113,8 @@ person's year at real shops.
   certain becomes a question and is in no sum until you say yes. Each match shows the words it rests on, and you
   can change it.
 - **How often is that right?** On 103 lines written after the rules were fixed, 58 were counted for the
-  right company, 6 were missed and 2 were counted wrongly; the others were rightly left out or asked about, but
-  for one needless question. The person who wrote the list wrote the lines too, and no real statement was
+  right company, 6 were missed and 2 were counted wrongly. The other 37 were rightly left out or asked about,
+  except one question that was not needed. The person who wrote the list wrote the lines too, and no real statement was
   available, so expect worse on yours.
 - **Two forecasts that do not touch.** One is yours, at that company, from your rows. The other is the company's,
   from its reports: a range that comes with its record. Such ranges held about 7 times in 10 where they were built to

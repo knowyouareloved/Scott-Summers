@@ -1080,7 +1080,9 @@ asks for six.
 
 **The company's next year** is a range from Tokyo Comps, with the count of how often such ranges held
 before. The card refuses the range when there is no such count, when fewer than 70% or more than 90%
-held over all companies tested, and when the report on that year should be out by now (three months after the year has ended). How it is made and
+held over all companies tested, and when the report on that year should be out by now (three months after the year has ended). A sector's own
+count is printed beside it but does not decide, by a rule set before the test: a few dozen forecasts can look good or bad by
+luck. So electronics, which held 47 of 49, still carries the sentence that the ranges ran somewhat too narrow, and the card says why. How it is made and
 tested: [RESEARCH.md](https://github.com/knowyouareloved/tokyo-comps/blob/main/docs/RESEARCH.md).
 
 **What do the two forecasts have to do with each other?** One is made from your rows, the other from
