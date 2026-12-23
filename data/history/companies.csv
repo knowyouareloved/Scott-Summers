@@ -1,0 +1,59 @@
+code,edinet_code,name_en,name_ja,sector,sector_en,sector_ja,fye_month,standard_latest,first_fye,last_fye,listed_from,n_docs
+2768,,Sojitz,双日,trading,Trading houses (sogo shosha),総合商社,,,,,,0
+3086,,J. Front Retailing,Ｊ．フロント リテイリング,retail,Retail,小売,,,,,,0
+3099,,Isetan Mitsukoshi Holdings,三越伊勢丹ホールディングス,retail,Retail,小売,3,JGAAP,2026-03-31,2026-03-31,2026-06-17,1
+3382,,Seven & i Holdings,セブン＆アイ・ホールディングス,retail,Retail,小売,2,JGAAP,2026-02-28,2026-02-28,2026-05-20,1
+3774,,Internet Initiative Japan,インターネットイニシアティブ,telecom,Telecom,通信,,,,,,0
+4502,,Takeda Pharmaceutical,武田薬品工業,pharma,Pharmaceuticals,医薬品,,,,,,0
+4503,,Astellas Pharma,アステラス製薬,pharma,Pharmaceuticals,医薬品,,,,,,0
+4507,,Shionogi,塩野義製薬,pharma,Pharmaceuticals,医薬品,,,,,,0
+4519,,Chugai Pharmaceutical,中外製薬,pharma,Pharmaceuticals,医薬品,,,,,,0
+4523,,Eisai,エーザイ,pharma,Pharmaceuticals,医薬品,,,,,,0
+4568,,Daiichi Sankyo,第一三共,pharma,Pharmaceuticals,医薬品,,,,,,0
+4578,,Otsuka Holdings,大塚ホールディングス,pharma,Pharmaceuticals,医薬品,,,,,,0
+6146,,Disco,ディスコ,chip_equipment,Chip-making equipment,半導体製造装置,,,,,,0
+6501,,Hitachi,日立製作所,electronics,Electronics & industrials,電機,3,IFRS,2026-03-31,2026-03-31,2026-06-22,1
+6503,,Mitsubishi Electric,三菱電機,electronics,Electronics & industrials,電機,3,IFRS,2026-03-31,2026-03-31,2026-06-19,1
+6504,,Fuji Electric,富士電機,electronics,Electronics & industrials,電機,,,,,,0
+6525,,Kokusai Electric,KOKUSAI ELECTRIC,chip_equipment,Chip-making equipment,半導体製造装置,,,,,,0
+6701,,NEC,日本電気,electronics,Electronics & industrials,電機,,,,,,0
+6702,,Fujitsu,富士通,electronics,Electronics & industrials,電機,3,IFRS,2026-03-31,2026-03-31,2026-06-26,1
+6752,,Panasonic Holdings,パナソニック ホールディングス,electronics,Electronics & industrials,電機,3,IFRS,2026-03-31,2026-03-31,2026-06-19,1
+6753,,Sharp,シャープ,electronics,Electronics & industrials,電機,,,,,,0
+6758,,Sony Group,ソニーグループ,electronics,Electronics & industrials,電機,3,IFRS,2026-03-31,2026-03-31,2026-06-18,1
+6857,,Advantest,アドバンテスト,chip_equipment,Chip-making equipment,半導体製造装置,,,,,,0
+6920,,Lasertec,レーザーテック,chip_equipment,Chip-making equipment,半導体製造装置,,,,,,0
+7201,,Nissan Motor,日産自動車,autos,Automakers,自動車,3,JGAAP,2026-03-31,2026-03-31,2026-06-22,1
+7202,,Isuzu Motors,いすゞ自動車,autos,Automakers,自動車,,,,,,0
+7203,,Toyota Motor,トヨタ自動車,autos,Automakers,自動車,3,IFRS,2026-03-31,2026-03-31,2026-06-10,1
+7211,,Mitsubishi Motors,三菱自動車工業,autos,Automakers,自動車,,,,,,0
+7261,,Mazda Motor,マツダ,autos,Automakers,自動車,3,JGAAP,2026-03-31,2026-03-31,2026-06-23,1
+7267,,Honda Motor,本田技研工業,autos,Automakers,自動車,3,IFRS,2026-03-31,2026-03-31,2026-06-18,1
+7269,,Suzuki Motor,スズキ,autos,Automakers,自動車,3,IFRS,2026-03-31,2026-03-31,2026-06-23,1
+7270,,Subaru,SUBARU,autos,Automakers,自動車,3,IFRS,2026-03-31,2026-03-31,2026-06-22,1
+7272,,Yamaha Motor,ヤマハ発動機,autos,Automakers,自動車,,,,,,0
+7453,,Ryohin Keikaku,良品計画,retail,Retail,小売,,,,,,0
+7532,,Pan Pacific International,パン・パシフィック・インターナショナルホールディングス,retail,Retail,小売,6,JGAAP,2026-06-30,2026-06-30,2026-09-25,1
+7729,,Tokyo Seimitsu,東京精密,chip_equipment,Chip-making equipment,半導体製造装置,,,,,,0
+7735,,SCREEN Holdings,SCREENホールディングス,chip_equipment,Chip-making equipment,半導体製造装置,,,,,,0
+8001,,ITOCHU,伊藤忠商事,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2026-03-31,2026-03-31,2026-06-12,1
+8002,,Marubeni,丸紅,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2026-03-31,2026-03-31,2026-06-12,1
+8015,,Toyota Tsusho,豊田通商,trading,Trading houses (sogo shosha),総合商社,,,,,,0
+8031,,Mitsui & Co.,三井物産,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2026-03-31,2026-03-31,2026-06-12,1
+8035,,Tokyo Electron,東京エレクトロン,chip_equipment,Chip-making equipment,半導体製造装置,,,,,,0
+8053,,Sumitomo Corporation,住友商事,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2026-03-31,2026-03-31,2026-06-12,1
+8058,,Mitsubishi Corporation,三菱商事,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2026-03-31,2026-03-31,2026-06-12,1
+8233,,Takashimaya,高島屋,retail,Retail,小売,,,,,,0
+8267,,AEON,イオン,retail,Retail,小売,2,JGAAP,2026-02-28,2026-02-28,2026-05-25,1
+9005,,Tokyu,東急,railways,Railways,鉄道,,,,,,0
+9020,,East Japan Railway,東日本旅客鉄道,railways,Railways,鉄道,,,,,,0
+9021,,West Japan Railway,西日本旅客鉄道,railways,Railways,鉄道,,,,,,0
+9022,,Central Japan Railway,東海旅客鉄道,railways,Railways,鉄道,,,,,,0
+9042,,Hankyu Hanshin Holdings,阪急阪神ホールディングス,railways,Railways,鉄道,,,,,,0
+9142,,Kyushu Railway,九州旅客鉄道,railways,Railways,鉄道,,,,,,0
+9432,,NTT,NTT,telecom,Telecom,通信,3,IFRS,2026-03-31,2026-03-31,2026-06-16,1
+9433,,KDDI,KDDI,telecom,Telecom,通信,3,IFRS,2026-03-31,2026-03-31,2026-06-25,1
+9434,,SoftBank Corp.,ソフトバンク,telecom,Telecom,通信,3,IFRS,2026-03-31,2026-03-31,2026-06-19,1
+9436,,Okinawa Cellular Telephone,沖縄セルラー電話,telecom,Telecom,通信,,,,,,0
+9843,,Nitori Holdings,ニトリホールディングス,retail,Retail,小売,,,,,,0
+9983,,Fast Retailing,ファーストリテイリング,retail,Retail,小売,8,IFRS,2026-08-31,2026-08-31,2026-11-27,1
