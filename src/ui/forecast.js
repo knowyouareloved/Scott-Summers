@@ -246,12 +246,24 @@ export function methodText(forecast, fmt) {
 
 // ---------- the view ----------
 
+/**
+ * The two parts of a forecast, [bills, everything else], as whole numbers that add up to the
+ * whole total with what is spent already: 1,090.40 + 425.40 is 1,515.80, and "1,090 + 425" under
+ * "1,516" would not. The estimate takes the difference, about one unit; the trace has the cents.
+ */
+function wholeParts(total, bills, spent = 0) {
+  const toCome = Math.max(0, Math.round(Math.round(total) - spent));
+  const due = Math.min(Math.round(bills), toCome);
+  return [due, toCome - due];
+}
+
 /** "€1,090 bills (with Movistar, quarterly) + €425 everything else": what a later month's forecast is made of. */
-function partsText(month, basis, estimate) {
+function partsText(month, basis, parts) {
   if (!basis.bills.length) return '';
+  const [bills, everyday] = parts;
   const extra = basis.bills.filter(c => c.cadence !== 'monthly' && c.due.includes(month.month))
     .map(c => merchantName(c.merchant) + cadenceNote(c));
-  return `${estimate(month.bills)} bills${extra.length ? ` (with ${extra.join('; ')})` : ''} + ${estimate(month.everyday)} everything else`;
+  return `${bills} bills${extra.length ? ` (with ${extra.join('; ')})` : ''} + ${everyday} everything else`;
 }
 
 /**
@@ -272,22 +284,29 @@ export function forecastView(forecast, { fmt = String, shortLabel = month => mon
     return { ok: false, reason: forecast?.reason ?? 'There is no forecast for this ledger.' };
   }
   const { currentMonth, months, backtest, basis, level } = forecast;
-  const estimate = amount => fmt(amount, 'whole');   // cents would claim a precision it does not have
+  const ahead = [...(currentMonth ? [currentMonth] : []), ...months];
+  // Cents would claim a precision an estimate does not have; but where a month comes to less than
+  // ten, "€0, likely €0 to €1" would say nothing.
+  const small = Math.max(...ahead.map(m => m.point)) < 10;
+  const estimate = amount => fmt(amount, small ? 'exact' : 'whole');
+  /** The parts of one month, as printed. */
+  const partsOf = (point, bills, everyday, spent = 0) => (small ? [bills, everyday] : wholeParts(point, bills, spent)).map(estimate);
   const likely = m => `likely ${estimate(m.lo)} to ${estimate(m.hi)}`;
 
   const tiles = [];
   if (currentMonth) {
-    const due = currentMonth.billsDue ? `${estimate(currentMonth.billsDue)} bills still due + ` : '';
+    const [bills, everyday] = partsOf(currentMonth.point, currentMonth.billsDue, currentMonth.everydayRest, currentMonth.spentSoFar);
+    const due = currentMonth.billsDue ? `${bills} bills still due + ` : '';
     tiles.push({
       label: monthYear(currentMonth.month), tag: 'in progress', value: estimate(currentMonth.point), band: likely(currentMonth),
       note: `${fmt(currentMonth.spentSoFar)} spent by the ${ordinal(basis.currentMonth.day)}`,
-      parts: `+ ${due}${estimate(currentMonth.everydayRest)} everything else`,
+      parts: `+ ${due}${everyday} everything else`,
       trace: currentTrace(forecast, fmt),
     });
   }
   months.forEach((m, k) => {
     tiles.push({
-      label: monthYear(m.month), tag: '', value: estimate(m.point), band: likely(m), note: '', parts: partsText(m, basis, estimate),
+      label: monthYear(m.month), tag: '', value: estimate(m.point), band: likely(m), note: '', parts: partsText(m, basis, partsOf(m.point, m.bills, m.everyday)),
       trace: aheadTrace(forecast, k, fmt),
     });
   });
@@ -296,7 +315,6 @@ export function forecastView(forecast, { fmt = String, shortLabel = month => mon
   // same day of earlier months, otherwise one month ahead), then the forecast, on one scale
   // that starts at zero.
   const replayed = (currentMonth ? backtest.currentMonth.folds : backtest.folds.filter(fold => fold.lead === 1)).slice(-REPLAY_COLUMNS);
-  const ahead = [...(currentMonth ? [currentMonth] : []), ...months];
   const top = axisTop(Math.max(...replayed.map(f => Math.max(f.hi, f.actual)), ...ahead.map(m => m.hi)));
   const at = amount => Math.round((Math.min(amount, top) / top) * 1000) / 10;
   const column = (kind, m) => ({
@@ -317,7 +335,7 @@ export function forecastView(forecast, { fmt = String, shortLabel = month => mon
       trace: tile.trace,
     });
   });
-  const ticks = [0, top / 2, top].map(amount => ({ at: at(amount), text: fmt(amount, 'whole') }));
+  const ticks = [0, top / 2, top].map(amount => ({ at: at(amount), text: fmt(amount, 'tick') }));
   const replayOf = currentMonth ? 'as they stood on the same day' : 'one month ahead';
 
   const { verdict, more } = evidenceText(forecast, fmt);

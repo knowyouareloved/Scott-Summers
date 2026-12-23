@@ -863,7 +863,7 @@ test('rows: a list of months reads exactly those partitions, in either order, pa
 
 // ---------- the card: what the page prints, and the trace behind each number ----------
 
-const money = (amount, style) => `€${Number(amount).toFixed(style === 'whole' ? 0 : 2)}`;
+const money = (amount, style) => `€${Number(amount).toFixed(style === 'whole' || (style === 'tick' && Number.isInteger(amount)) ? 0 : 2)}`;
 const viewOf = (forecast, shortLabel = month => month.slice(5)) => forecastView(forecast, { fmt: money, shortLabel });
 /** The engine's answer to a trace's query, as the trace sheet would fetch it. */
 const traceRows = (rows, spec) => queryRows(batchOf(rows), spec.query, { limit: 1e9 });

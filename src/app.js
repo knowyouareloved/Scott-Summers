@@ -467,7 +467,7 @@ function renderBars() {
   barsDrawnFor = barsWidth($('#monthlyChart').clientWidth);
   const bars = stackedBars({
     ...monthly, colors: COLORS, width: barsDrawnFor,
-    fmt: fmtMoney, fmtTick: amount => fmtMoney(amount, 'whole'), labelFor: longMonth, shortLabelFor: shortMonth,
+    fmt: fmtMoney, fmtTick: amount => fmtMoney(amount, 'tick'), labelFor: longMonth, shortLabelFor: shortMonth,
   });
   $('#monthlyChart').replaceChildren(bars);
   renderLegend(Object.keys(monthly.series));

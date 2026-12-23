@@ -5,6 +5,7 @@ import { parseFile } from '../src/engine/ingest.js';
 import { createEngine } from '../src/engine/engine.js';
 import { stripModel } from '../src/ui/strip.js';
 import { forecastView, monthsList } from '../src/ui/forecast.js';
+import { formatMoney } from '../src/ui/money.js';
 import { merchantName, merchantTitle, insightText, insightMerchants } from '../src/ui/helpers.js';
 
 
@@ -109,4 +110,28 @@ test('forecast: the months behind a median are named without the ones that are m
   eq(monthsList(['2026-01', '2026-02', '2026-03']), '2026-01 to 2026-03');
   eq(monthsList(['2025-11', '2025-12', '2026-01', '2026-03', '2026-05', '2026-06']), '2025-11 to 2026-01, 2026-03, 2026-05 and 2026-06');
   eq([monthsList(['2026-01', '2026-02']), monthsList(['2026-01'])], ['2026-01 and 2026-02', '2026-01']);
+});
+
+test('forecast: the parts printed on a tile add up to the figure above them', () => {
+  const sum = text => [...text.matchAll(/€(\d+(?:\.\d+)?)/g)].reduce((total, [, n]) => total + Number(n), 0);
+  let checked = 0;
+  for (let cents = 0; cents < 100; cents += 7) {
+    const rows = eightMonths(m => [`2026-${m}-07,NETFLIX,-${(90 + cents / 100).toFixed(2)}`, `2026-${m}-20,LIDL,-${(25 + (cents * 3 % 100) / 100).toFixed(2)}`]);
+    for (const more of [[], ['2026-09-03,LIDL,-12.34']]) {
+      for (const tile of cardOf([...rows, ...more]).view.tiles) {
+        const total = sum(tile.value), parts = sum(tile.parts) + sum(tile.note);
+        ok(Math.abs(parts - total) <= 0.5 + 1e-9, `${tile.value} is not ${tile.note} ${tile.parts}`);
+        checked++;
+      }
+    }
+  }
+  eq(checked, 15 * 7);
+});
+
+test('forecast: a ledger of a few euros a month is forecast in cents, an axis never prints a rounded tick', () => {
+  const tiny = lines => lines.map(line => line.replace(/-100$/, '-0.20'));
+  const [tile] = cardOf(tiny(eightMonths(() => []))).view.tiles;
+  eq([tile.value, tile.band.startsWith('likely €0.')], ['€0.40', true]);
+  const tick = amount => formatMoney(amount, 'tick', 'EUR').replace(/[^\d]/g, '');
+  eq([0, 2.5, 5, 7.5, 10, 62.5, 1250].map(tick), ['0', '250', '5', '750', '10', '6250', '1250']);
 });

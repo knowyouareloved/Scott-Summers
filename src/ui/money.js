@@ -39,14 +39,17 @@ function formatter(code, digits) {
  *              reproduce. Also in yen: the selector relabels amounts and does not convert them,
  *              so the cents of the file are still there, and one column never mixes ¥2 and ¥12.47.
  *   'rounded'  an average or an estimate: no cents from 1,000 up.
- *   'whole'    axis ticks.
+ *   'whole'    an estimate that would claim too much with cents: a forecast.
+ *   'tick'     a value on an axis: without cents when it has none. A scale up to €10 has ticks at
+ *              2.50 and 7.50, and "€3" and "€8" beside those lines would be wrong.
  * @param {number} amount
- * @param {'exact' | 'rounded' | 'whole' | string} [style]
+ * @param {'exact' | 'rounded' | 'whole' | 'tick' | string} [style]
  * @param {string} [code]
  * @returns {string}
  */
 export function formatMoney(amount, style = 'exact', code = currency) {
   const value = Number(amount) + 0;   // -0 would print as "-€0.00"
-  const digits = style === 'whole' || (style === 'rounded' && Math.abs(value) >= 1000) ? 0 : 2;
+  const without = style === 'whole' || (style === 'tick' && Number.isInteger(value)) || (style === 'rounded' && Math.abs(value) >= 1000);
+  const digits = without ? 0 : 2;
   return formatter(code, digits).format(value);
 }
