@@ -104,6 +104,8 @@ A card shows which companies on the Tokyo Stock Exchange your money went to, and
 report says. Try it with the [Tokyo demo](https://hiroyukisen.com/spendscape/?demo=tokyo): one invented
 person's year at real shops.
 
+![The Upstream card in the Tokyo demo: how much of the spending went to listed companies, one line per company with its latest figures and next year's ranges](docs/upstream.png)
+
 - **The figures** come from my other project, [Tokyo Comps](https://github.com/knowyouareloved/tokyo-comps),
   which reads them from filings with Japan's financial regulator. They are a file in this repository, checked and
   copied before publishing. The page asks no other site, and nobody learns where you shop.
