@@ -450,7 +450,7 @@ all of the last six months.
 | Companies | 136 in 17 sectors: the 58 of the comps page and 78 consumer-facing companies, every code confirmed against EDINET's own filer names |
 | Annual reports | 1,332 (each a forecast origin), plus amendments: 1,612 filings, 109,627 facts, 394 distinct filing days, filed 2017 to 2026 |
 | Depth | revenue for 14 fiscal years for 115 companies (5 to 15 overall); operating margin for 9 to 15 years for 123; none for 7 (six trading houses and FamilyMart present no operating income) |
-| Left the list inside the window | Lawson and FamilyMart, kept until their last report |
+| Stopped reporting inside the window | three, kept until their last report: FamilyMart (last year February 2020), Lawson (February 2024) and Welcia (February 2025); none has filed an annual report since. Why they stopped was not looked up here |
 
 What became of the 1,332 origins, one year ahead:
 
@@ -459,7 +459,7 @@ What became of the 1,332 origins, one year ahead:
 | No forecast: fewer than 3 usable years | 10 | 247 | 250 |
 | No forecast: the year just reported has no usable margin or statement revenue | | 6 | 41 |
 | Forecast made | 1,322 | 1,079 | 1,041 |
-| Outcome not there (mostly the year not yet reported; also the two companies that left) | 140 | 131 | 130 |
+| Outcome not there (mostly the year not yet reported; also the three companies that stopped reporting) | 140 | 131 | 130 |
 | Outcome not comparable (section 2 of Part I) | 85 | 2 | 2 |
 | Range layer had fewer than 20 past errors | 144 | 113 | 99 |
 | In a first cohort with fewer than 20 forecasts (A8) | 11 | 11 | 11 |
@@ -492,6 +492,10 @@ points). "Skill" is the share of the CRPS of "no change" that a method saves.
 | `last` | +0.0266 | +25.1% | +0.0061 to +0.0524 | 0.02 | +0.0203 to +0.0335 | 7 of 8 | 0.0319 |
 | `own` | +0.0029 | +3.6% | -0.0005 to +0.0057 | 0.09 | +0.0011 to +0.0049 | 7 of 8 | 0.0043 |
 | `sector` | +0.0017 | +2.1% | -0.0007 to +0.0035 | 0.15 | +0.0011 to +0.0023 | 7 of 8 | 0.0028 |
+
+The share weighs every forecast alike; the interval beside it is centred on the mean of the eight yearly means
+(−1.2% here), because years are what the test counts. That is why −0.8% is not the middle of its interval; the
+same holds for every table below.
 
 **Verdict: no clear difference.** `pool` is on the wrong side of "no change", so the rule cannot pass at any
 level. What the test could have seen: against "no change" an edge of 0.0080, a tenth of that rule's error; against
@@ -655,8 +659,8 @@ tested and that neither is claimed.
 - **Whether the years are independent.** The year interval assumes it. If shared shocks carry over (the two
   years after the pandemic look as if they do), it is somewhat too narrow (B5). Every interval here is at best
   as wide as stated.
-- **Anything about companies that did not survive.** The universe was chosen in 2026. Two companies that left
-  the list are in the panel; companies that failed are not. Survivors recover by construction, which flatters
+- **Anything about companies that did not survive.** The universe was chosen in 2026. Three companies that
+  stopped reporting are in the panel until their last report; companies that failed are not. Survivors recover by construction, which flatters
   every mean-reverting method, and the models still did not win. The ranges' lower side is too short for "a
   listed company" in general.
 - **Anything outside large, consumer-facing and blue-chip companies**, or outside 2017 to 2026, a window with
