@@ -44,12 +44,8 @@ const check = (name, ok, detail = "") => { results.push(!!ok); if (!ok || proces
 
 /** Runs in the page: everything in the section that is wider than it may be, or broken where it may not. */
 const fits = () => {
-  const bad = [], root = document.documentElement, pitch = document.querySelector(".pitch");
-  // The football field has its own known overflow (WebKit, 320 px, a wide font: 7 px), so it is
-  // taken out while the width of the rest is read.
-  pitch.style.display = "none";
+  const bad = [], root = document.documentElement;
   if (root.scrollWidth > root.clientWidth) bad.push(`the page is ${root.scrollWidth} wide on a ${root.clientWidth} screen`);
-  pitch.style.display = "";
   const section = document.querySelector(".forward");
   for (const el of section.querySelectorAll("*")) {
     if (el.closest(".scroll, details:not([open])")) continue; // a table may scroll in its own box

@@ -76,7 +76,8 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex: none; accen
 /* opening */
 .open { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px 72px; padding-block: 44px 64px; align-items: start; }
 .picker { display: flex; align-items: center; gap: 12px; margin: 26px 0 24px; }
-.picker select { font-weight: 600; font-size: 18px; min-height: 48px; border-width: 2px; border-color: var(--ink); flex: 0 1 380px; min-width: 0; }
+/* WebKit counts a long company name as wider than the menu it is cut off in, and the page scrolled sideways by it */
+.picker select { contain: paint; font-weight: 600; font-size: 18px; min-height: 48px; border-width: 2px; border-color: var(--ink); flex: 0 1 380px; min-width: 0; }
 .lead { font-size: 19px; max-width: 58ch; }
 .lead + .lead { margin-top: 12px; } h1 + .lead { margin-top: 18px; } .lead + noscript p { margin-top: 12px; }
 html:not([data-js]) .top-tools { display: none; }
