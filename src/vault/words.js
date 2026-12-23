@@ -25,7 +25,7 @@ export function explain(error, what = 'vault') {
     case 'unavailable':
       return 'This browser will not let the page encrypt or keep data here. That happens in some private windows, when site data is blocked, and on pages not served over https.';
     case 'conflict':
-      return 'The kept ledger was changed in another tab, so this tab has stopped saving. Reload this tab to open what was saved there.';
+      return 'The kept ledger was changed in another tab, so this tab has stopped saving. Reload this tab to open what was saved there; what only this tab has is lost then.';
     case 'gone':
       return 'The kept ledger is no longer on this device: it was erased in another tab, or the browser cleared it. This tab is not saving any more.';
     case 'exists':

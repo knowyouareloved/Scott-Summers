@@ -615,6 +615,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       title: 'Turn off and erase',
       lead: [
         `This deletes ${SAVED} from this browser. It cannot be undone. Snapshot files you have exported are not touched.`,
+        'The browser decides when the encrypted bytes are really gone from the disk. Until then, someone who has this device and the passphrase might still open them.',
         open ? 'The ledger open in this tab stays until you close the tab or choose “New file”.' : '',
       ].filter(Boolean),
       submit: 'Turn off and erase',
@@ -630,7 +631,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     verified = null;
     problem = '';
     lastSaved = null;
-    tell('Erased. Nothing is kept on this device now.');
+    tell('Erased. This page keeps nothing on this device now.');
   }
 
   function manageMenu(from) {
@@ -646,7 +647,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       ['Change passphrase', 'Needs the current one.', changeFlow],
       ['Export snapshot', 'One encrypted file with everything in this ledger, to keep or to move.', exportFlow, { disabled: !imports.length }],
       ['Open snapshot', 'Replace this ledger, and what is kept here, with a snapshot file.', chooseSnapshot],
-      ['Turn off and erase', 'Delete everything kept on this device.', eraseFlow, { danger: true }],
+      ['Turn off and erase', 'Delete what this browser keeps for this page.', eraseFlow, { danger: true }],
     ], from);
   }
 

@@ -1038,7 +1038,7 @@ async function checkVault(cdp, origin, truth) {
     const erased = await page.evaluate(STORAGE);
     const stillOpen = await page.evaluate(`({ identity: ${IDENTITY}, dashboard: !document.querySelector('#dashboard').hidden })`);
     check(`${label}: "Turn off and erase" says it cannot be undone and leaves nothing: no database, no localStorage (the learning switch went with the rest), no cookie (the ledger stays open in the tab)`,
-      /cannot be undone/.test(question) && erased.databases.length === 0 && Object.keys(erased.local).length === 0 && Object.keys(erased.session).length === 0 && erased.cookie === ''
+      /cannot be undone/.test(question) && /The browser decides when the encrypted bytes are really gone from the disk/.test(question) && erased.databases.length === 0 && Object.keys(erased.local).length === 0 && Object.keys(erased.session).length === 0 && erased.cookie === ''
         && stillOpen.dashboard && stillOpen.identity.loaded === want.loaded, JSON.stringify({ erased, stillOpen }));
 
     // Off again: the next correction goes where corrections went before.

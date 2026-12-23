@@ -344,7 +344,8 @@ a cut at every length, and records swapped, dropped, added or repeated.
   would commute, but corrections and "New file" do not, and a wrong merge of someone's
   finances is worse than a refused save.
 - **Nothing is dropped without a word.** "Lock", and closing the tab, ask first when the last
-  change could not be saved. Files dropped while a question about the vault is on screen are
+  change could not be saved. While files are still being read, "Lock" waits until they are saved
+  and says so, and closing the tab asks. Files dropped while a question about the vault is on screen are
   refused in that question. A snapshot that does not give the ledger it was saved with is
   shown and never replaces what is kept: the vault is locked again, untouched.
 - **Settings move into the vault.** Corrections are merchant names; they are personal data
@@ -1154,7 +1155,7 @@ The vault and the snapshot (section 9):
   also outlast the change on the disk itself: it was still in the profile's files afterwards in
   Chromium and in Firefox (not in WebKit). After a passphrase
   that may have leaked, the answer is "Turn off and erase" and then "Keep on this device"
-  again, which makes a new key.
+  again, which makes a new key for everything saved from then on.
 - **The passphrase is an ordinary string while it is typed.** The fields are emptied and
   removed when the dialog closes, but JavaScript cannot wipe a string from memory.
 - **Erase asks the browser to delete.** The object store is cleared and the database deleted,
@@ -1162,7 +1163,7 @@ The vault and the snapshot (section 9):
   overwritten on the disk is up to the browser and the drive. In Chromium 158 the encrypted
   records and the wrapped key were still in the profile's files after an erase and after the
   browser was closed, so the passphrase would still open them for someone who has the disk; in
-  Firefox 155 and WebKit 26.6 the same search found nothing. What was ever written was
+  Firefox 155 and WebKit 26.6 the same search found nothing. The question before an erase says so. What was ever written was
   ciphertext.
 - **A restore can differ from what was saved, and then says so.** The engine reads two-digit
   years against the current year, so a file with such dates can be read differently in a
