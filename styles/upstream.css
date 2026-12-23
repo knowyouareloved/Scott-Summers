@@ -50,7 +50,8 @@
 .up-merchant { font-weight: 600; overflow-wrap: anywhere; }
 .up-reason { grid-column: 1; grid-row: 2; font-size: 13px; overflow-wrap: anywhere; }
 .up-spent { grid-row: 1 / span 2; grid-column: 2; text-align: right; }
-.up-why select { grid-row: 1 / span 2; grid-column: 3; width: 100%; min-width: 0; font-size: 13px; }
+/* contain: WebKit counts the longest company name as wider than the menu, and the page scrolls sideways by it */
+.up-why select { contain: paint; grid-row: 1 / span 2; grid-column: 3; width: 100%; min-width: 0; font-size: 13px; }
 .up-figures { border-collapse: collapse; width: 100%; }
 .up-figures th, .up-figures td { padding: 5px 12px 5px 0; text-align: left; font-weight: 400; vertical-align: baseline; }
 .up-figures td { font-weight: 600; }
