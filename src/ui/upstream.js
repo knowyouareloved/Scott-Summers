@@ -70,7 +70,7 @@ function recordOf(record, sector, figure, ahead) {
   const own = read(sector), all = read('all');
   const enough = own && ((own.n >= OWN_RECORD && own.years >= OWN_YEARS) || !all);
   const chosen = enough ? own : all;
-  return chosen && { n: chosen.n, inside: chosen.inside, years: chosen.years ?? null, who: enough ? 'this sector' : 'all the companies tested', held: (all ?? own).inside / (all ?? own).n };
+  return chosen && { n: chosen.n, inside: chosen.inside, years: chosen.years ?? null, who: enough ? 'this sector' : 'all the companies tested', own: Boolean(enough && all), judge: all ?? own, held: (all ?? own).inside / (all ?? own).n };
 }
 
 /**
@@ -81,7 +81,7 @@ function recordOf(record, sector, figure, ahead) {
 function companyFigure([key, name, print], info, snapshot, today) {
   const value = info.facts?.[key], forecast = info.forecast?.[key];
   const figure = { name, last: value == null ? 'not reported' : print(value), next: null, none: '' };
-  const refuse = reason => ({ ...figure, none: `No forecast: ${NO_FORECAST[reason] ?? 'none has been made for it yet'}.` });
+  const refuse = reason => ({ ...figure, none: NO_FORECAST[reason] ?? 'none has been made yet' });
   if (forecast?.status !== 'ok') return refuse(forecast?.reason);
   const step = [...forecast.horizons].sort((a, b) => a.h - b.h).find(s => today <= shownUntil(s.fy_end));
   if (!step) return refuse('stale');
@@ -94,8 +94,18 @@ function companyFigure([key, name, print], info, snapshot, today) {
     next: {
       range: [print(step.q.q10), print(step.q.q90)], year: step.fy_end,
       record: `${name.toLowerCase()} ${record.inside} of ${record.n}`, basis: `${record.who}${over}`, low: LEVEL - record.held > LOW + 1e-9,
+      overall: record.own ? `${name.toLowerCase()} ${record.judge.inside} of ${record.judge.n}` : '',
     },
   };
+}
+
+const listText = names => (names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+
+/** What to make of ranges that held less often than aimed at, over all companies: a list of one sentence or none. */
+function lowText(figures) {
+  if (!figures.length) return [];
+  const overall = figures.map(f => f.next.overall).filter(Boolean);
+  return [`${overall.length ? `Over all the companies tested it was ${listText(overall)}, fewer` : 'Fewer held'} than aimed at, so take ${figures.length > 1 ? 'these ranges' : 'this range'} as somewhat too narrow.`];
 }
 
 /** Everything the opened line says about the company. */
@@ -108,8 +118,8 @@ export function companyFacts(info, snapshot, today) {
     // "…held, for this sector over 6 years: sales 31 of 40, operating margin 30 of 40": one sentence per group tested
     notes: once(figures.map(f => f.next?.basis)).map(basis => `How often such ranges held before, for ${basis}: `
       + `${figures.filter(f => f.next?.basis === basis).map(f => f.next.record).join(', ')}. The aim is 8 in 10.`)
-      .concat(figures.some(f => f.next?.low) ? ['Fewer held than aimed at, so take these ranges as somewhat too narrow.'] : []),
-    none: once(figures.map(f => f.none)),
+      .concat(lowText(figures.filter(f => f.next?.low))),
+    none: once(figures.map(f => f.none)).map(reason => `No forecast of ${listText(figures.filter(f => f.none === reason).map(f => f.name.toLowerCase()))}: ${reason}.`),
     source: `Annual report ${info.doc_id}, filed ${info.filed}, ${info.standard}`,
   };
 }
