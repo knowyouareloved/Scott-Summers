@@ -321,6 +321,33 @@ forecasts say anything about a share price**; the product claim is unchanged by 
 
 ---
 
+# Part I-A. Clarifications from review (agreed before any real outcome was scored)
+
+The lab's author (FORECASTER) and the pipeline's author (CODER) reviewed Part I on 23 December 2026, before the
+real panel existed. Part I is left as registered; where a line below differs from it, the line below holds. None
+of these was prompted by a result.
+
+| # | Part I said | Agreed instead | Why |
+|---|---|---|---|
+| A1 | §5: quantiles = point + quantiles of past signed errors, and the point is the median | q50 is the point. A lower quantile is min(point, point + e_q), an upper one max(point, point + e_q) | A biased method (no change, for growth) has mostly positive errors, and its 25th percentile would land above its median. The fix never narrows a range; a biased method still pays for its bias in CRPS |
+| A2 | §5: k = ⌈(n+1)q⌉ | ⌈(n+1)q⌉ above the median, ⌊(n+1)q⌋ (at least 1) below it; if the order statistic does not exist there is no range | The cautious choice differs by side |
+| A3 | §5: the error pool at D is a replay of the method on `as_of(D)` cut at earlier years | The pool at D is the errors of the forecasts **actually made** at earlier origins, each with its own `as_of`, whose truth had been filed on or before D | It is what a live page would have had; a replay would use restated inputs and cannot be afforded for the Gibbs model. Cost, known now: the first origins have no pool, so about one cohort fewer is scored for growth (expected 7 full cohorts for G(1), 6 for M(1)) |
+| A4 | §6: the selector uses "cohorts before c" | At origin D the selector uses every cell whose truth had been filed on or before D; `rw` until there are 20. The 70–90% rule for the live forecast uses all scored cells | "Cohorts before c" leaks by days inside a filing season |
+| A5 | §3: history is "the latest value per year" | Every past observation is built as the truth is: growth of year s from the latest document filed by D that reports s and s−1 under one standard and scope; margin of year s from one document | Otherwise year s under IFRS could be paired with s−1 under Japanese GAAP |
+| A6 | §4 `sector` | Mean over all usable company-years of the sector in `as_of(D)`, the company included; a sector with fewer than 3 companies or 10 observations uses all companies | Exactness |
+| A7 | §2 P(1), and an earlier plan to derive the profit range from joint draws | P is forecast as its own target: point = margin point × exp(growth point), range from P's own past errors through the same layer. P(2) likewise, exploratory | The range the page shows for operating profit is then the thing that was calibrated |
+| A8 | §3 scored set | A cohort with fewer than 20 scored cells for a target and horizon is left out of the scored set altogether (it can happen to the first one, A3) | A cohort mean of a handful of early filers would weigh as much as a full year in the year test |
+| A9 | §5 `fade` | Fitted on the full `as_of(D)` at every distinct origin date, behind a flag, results committed. If that cannot be run in the time there is, it is reported as **not run**; it is not approximated by fitting once a month, which would let a company see reports filed after its own | No shortcut that leaks |
+| A10 | §10 | The household simulators are JavaScript; the lab reads their ledgers through an exporter run against a Spendscape checkout, with the same seeds, and commits outputs with the input hash. Confirmation seeds are written into the config before that run | Reproduction |
+| A11 | §11 share prices | Monthly price history is not collected (no need for it in the study, and no licence to republish it). The check is therefore **not run**; the calculation in §11 of why it could not have meant anything stands | Decided with PLANNER before data |
+
+The exact form of `pool` (frozen in the lab config before real data): per target, sector mean + company level
+a_i ~ N(0, τ²) + stationary AR(1) deviation (φ, σ²); all years of a company jointly normal; φ and τ/σ by maximum
+marginal likelihood on `as_of(D)`, sector means by GLS; the forecast is the conditional mean, with gaps in years
+handled by the actual lag.
+
+---
+
 # Part II. Results
 
 *None yet. This part is written after the first run on real data and reports it whatever it shows.*
