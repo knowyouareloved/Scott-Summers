@@ -4,9 +4,13 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -21,19 +25,58 @@ jobs:
         run: mypy
 
       - name: Python tests
-        run: python -m pytest -q
+        run: python -m pytest -q --ignore-glob='tests/test_lab_*'
 
       - name: comps.json is what the committed facts and mappings produce
         run: python -m pipeline.build --from-facts --check
 
+      - name: The history panel is what the kept reports produce
+        run: python -m pipeline.panel --check
+
+      - name: The snapshot for Spendscape is what the committed data gives
+        run: python -m tools.snapshot --check
+
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
+      # Files named by the shell: from Node 22 on, `node --test tests/` finds nothing.
       - name: JS tests
-        run: |
-          if ls tests/*.test.mjs >/dev/null 2>&1; then
-            node --test tests/*.test.mjs
-          else
-            echo "No JS tests yet."
-          fi
+        run: node --test tests/*.test.mjs
+
+  # The forecasting lab on its own, with fixed versions of numpy and scipy, so that a slow model
+  # does not hide a broken pipeline and the other way round.
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            lab/requirements.txt
+      - run: pip install -r requirements-dev.txt -r lab/requirements.txt
+      - name: Types
+        run: mypy --config-file lab/mypy.ini
+      - name: Tests, the leak test among them
+        run: python -m pytest -q tests/test_lab_*.py
+      - name: The study on made-up companies gives the committed result, byte for byte
+        run: python -m lab.study --smoke --check
+
+  # The page in Chromium, Firefox and WebKit at three widths. The only job with Playwright: it is
+  # installed here and is not a dependency.
+  browser:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 35  # the tests take a minute, downloading three browsers up to fifteen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: node tests/browser.mjs

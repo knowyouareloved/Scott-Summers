@@ -11,14 +11,14 @@ const read = (f) => readFileSync(new URL(f, ROOT));
 const text = (f) => read(f).toString("utf8");
 const html = text("index.html"), css = text("styles.css");
 
-/** app.js and everything it imports, however deep. */
-function modules(file = "app.js", seen = new Set()) {
+/** app.js and everything it imports, however deep; with `later`, also what is fetched on demand. */
+function modules(later, file = "app.js", seen = new Set()) {
   if (seen.has(file)) return seen;
   seen.add(file);
-  for (const m of text(file).matchAll(/(?:from|import)\s+"(\.[^"]+)"/g)) modules(new URL(m[1], new URL(file, "file:///")).pathname.slice(1), seen);
+  for (const m of text(file).matchAll(later ? /(?:from|import)[\s(]+"(\.[^"]+)"/g : /(?:from|import)\s+"(\.[^"]+)"/g)) modules(later, new URL(m[1], new URL(file, "file:///")).pathname.slice(1), seen);
   return seen;
 }
-const js = [...modules()];
+const first = [...modules(false)], js = [...modules(true)];
 
 test("every local file the page names exists, and nothing is loaded from elsewhere", () => {
   const loaded = [...html.matchAll(/<(?:link|script|img)[^>]*?(?:href|src)="([^"]+)"[^>]*>/g)].filter((m) => !/rel="canonical"/.test(m[0])).map((m) => m[1]);
@@ -45,9 +45,13 @@ test("data can't become markup: nothing writes HTML from a string", () => {
 
 test("a first visit stays light: page under 130 KB compressed, data under 60 KB", () => {
   const gz = (f) => gzipSync(read(f), { level: 9 }).length;
-  const parts = { html: gz("index.html"), css: gz("styles.css"), js: js.concat("theme.js").reduce((n, f) => n + gz(f), 0), font: read("fonts/archivo.woff2").length };
+  const parts = { html: gz("index.html"), css: gz("styles.css"), js: first.concat("theme.js").reduce((n, f) => n + gz(f), 0), font: read("fonts/archivo.woff2").length };
   const page = Object.values(parts).reduce((x, y) => x + y, 0);
   assert.ok(page < 130_000, `${page} bytes: ${JSON.stringify(parts)}`);
+  // what a reader who scrolls to the forecasts adds, once; and it must really come later
+  const later = js.filter((f) => !first.includes(f));
+  assert.deepEqual(later.sort(), ["src/forward.js", "src/view/forward.js", "src/view/forwardtrace.js", "src/words-forward.js"]);
+  assert.ok(later.reduce((n, f) => n + gz(f), 0) < 18_000);
   // counted apart, because the monthly refresh changes it and more companies are coming
   assert.ok(gz("data/universe.json") + gz("data/comps.json") < 60_000);
 });

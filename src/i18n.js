@@ -92,7 +92,11 @@ export const STRINGS = {
     ou_x: "years from now", ou_chart: "Return on equity, from last year to the level the price needs",
     fc_title: "A forecast, with its uncertainty", fc_measure: "Forecast of", fc_year: "Fiscal year",
     fc_bands: "The dark band holds half of the outcomes the model expects, the light band 80%. Only the first year ahead has been tested, so the later ones are drawn fainter.",
-    fc_none: "Still to come: forecasts of sales, margins and ROE, with their uncertainty. They need five years of figures per company, which the next data refresh brings, and they will be shown next to a test of how they would have done in the past.",
+
+    // the year ahead: the rest of its words are in words-forward.js, loaded with the section
+    fw_title: "What next year may bring",
+    fw_sub: "Next year's sales and profit aren't in any report yet, so nobody can look them up. What can be given is a range, and how often ranges made the same way were right before. The second matters as much as the first.",
+    fw_open: "Show the forecasts", fw_wait: "Loading the forecasts.", fw_lost: "The forecasts didn't load. Check the connection and try again.",
 
     // table
     tb_title: "The comps table",
@@ -245,7 +249,10 @@ export const STRINGS = {
     ou_x: "年後", ou_chart: "直近の期から、株価に見合う水準までのROE",
     fc_title: "幅つきの予測", fc_measure: "予測する項目", fc_year: "年度",
     fc_bands: "濃い帯にはモデルが想定する結果の半分が、薄い帯には80%が入ります。検証できているのは1年先だけなので、その先は薄く描いています。",
-    fc_none: "今後の予定：売上高、利益率、ROEの幅つきの予測。会社ごとに5年分の数字が必要で、次回のデータ更新で入ります。過去にどれだけ当たったかの検証と一緒に掲載します。",
+
+    fw_title: "来期はどうなりそうか",
+    fw_sub: "来期の売上高や利益は、まだどの報告書にも載っていません。示せるのは幅と、同じ方法で出した幅が過去にどれだけ当たったかです。後者は前者と同じくらい大切です。",
+    fw_open: "予測を表示", fw_wait: "予測を読み込んでいます。", fw_lost: "予測を読み込めませんでした。接続を確認して、もう一度お試しください。",
 
     tb_title: "比較表",
     tb_sub: "一番上が{name}で、統計には入りません。チェックを外した比較会社は統計から除かれます。",
@@ -307,6 +314,11 @@ export const STRINGS = {
     foot_plain: "同じ数字をシンプルなページで見る", foot_disclaimer: "教育目的のみ。投資助言ではありません。",
   },
 };
+
+/** Words that come with a part of the page loaded later. */
+export function addWords(more) {
+  for (const lang of Object.keys(more)) Object.assign(STRINGS[lang], more[lang]);
+}
 
 export function t(lang, key, vars = {}) {
   const s = STRINGS[lang]?.[key] ?? STRINGS.en[key] ?? key;

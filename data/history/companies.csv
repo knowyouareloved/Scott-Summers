@@ -1,0 +1,137 @@
+code,edinet_code,name_en,name_ja,sector,sector_en,sector_ja,fye_month,standard_latest,first_fye,last_fye,listed_from,n_docs
+2212,E00375,Yamazaki Baking,山崎製パン,food_drink,"Food, drink and tobacco",食品・飲料,12,JGAAP,2012-12-31,2025-12-31,2017-03-30,10
+2229,E25303,Calbee,カルビー,food_drink,"Food, drink and tobacco",食品・飲料,3,JGAAP,2013-03-31,2026-03-31,2017-06-22,12
+2267,E00406,Yakult Honsha,ヤクルト本社,food_drink,"Food, drink and tobacco",食品・飲料,3,JGAAP,2013-03-31,2026-03-31,2017-06-22,10
+2269,E21902,Meiji Holdings,明治ホールディングス,food_drink,"Food, drink and tobacco",食品・飲料,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,20
+2371,E05350,Kakaku.com,カカクコム,internet,Online shopping and internet services,ネットサービス,3,IFRS,2013-03-31,2026-03-31,2017-06-21,11
+2432,E05460,DeNA,ディー・エヌ・エー,internet,Online shopping and internet services,ネットサービス,3,IFRS,2013-03-31,2026-03-31,2017-06-26,11
+2502,E00394,Asahi Group Holdings,アサヒグループホールディングス,food_drink,"Food, drink and tobacco",食品・飲料,12,IFRS,2012-12-31,2025-12-31,2017-03-29,13
+2503,E00395,Kirin Holdings,キリンホールディングス,food_drink,"Food, drink and tobacco",食品・飲料,12,IFRS,2012-12-31,2025-12-31,2017-03-30,12
+2587,E27622,Suntory Beverage & Food,サントリー食品インターナショナル,food_drink,"Food, drink and tobacco",食品・飲料,12,IFRS,2012-12-31,2025-12-31,2017-03-31,14
+2593,E00414,Ito En,伊藤園,food_drink,"Food, drink and tobacco",食品・飲料,4,JGAAP,2013-04-30,2026-04-30,2017-07-26,10
+2651,E03345,Lawson,ローソン,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,2,IFRS,2013-02-28,2024-02-29,2017-05-31,11
+2670,E02925,ABC-Mart,エービーシー・マート,specialty_retail,"Clothing, electronics and home stores",専門店,2,JGAAP,2013-02-28,2026-02-28,2017-05-31,14
+2695,E03375,Kura Sushi,くら寿司,restaurants,Restaurants and cafes,外食,10,JGAAP,2013-10-31,2025-10-31,2017-01-30,10
+2702,E03366,McDonald's Holdings Japan,日本マクドナルドホールディングス,restaurants,Restaurants and cafes,外食,12,JGAAP,2012-12-31,2025-12-31,2017-03-27,10
+2768,E02958,Sojitz,双日,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2013-03-31,2026-03-31,2017-06-20,12
+2782,E03418,Seria,セリア,specialty_retail,"Clothing, electronics and home stores",専門店,3,JGAAP,2013-03-31,2026-03-31,2017-06-23,11
+2801,E00435,Kikkoman,キッコーマン,food_drink,"Food, drink and tobacco",食品・飲料,3,IFRS,2013-03-31,2026-03-31,2017-06-27,11
+2802,E00436,Ajinomoto,味の素,food_drink,"Food, drink and tobacco",食品・飲料,3,IFRS,2013-03-31,2026-03-31,2017-06-27,11
+2897,E00457,Nissin Foods Holdings,日清食品ホールディングス,food_drink,"Food, drink and tobacco",食品・飲料,3,IFRS,2013-03-31,2026-03-31,2017-06-28,10
+2914,E00492,Japan Tobacco,日本たばこ産業,food_drink,"Food, drink and tobacco",食品・飲料,12,IFRS,2011-12-31,2025-12-31,2017-03-24,13
+3038,E02999,Kobe Bussan,神戸物産,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,10,JGAAP,2012-10-31,2025-10-31,2017-01-30,15
+3048,E03481,Bic Camera,ビックカメラ,specialty_retail,"Clothing, electronics and home stores",専門店,8,JGAAP,2013-08-31,2026-08-31,2017-11-17,14
+3064,E03497,MonotaRO,MonotaRO,internet,Online shopping and internet services,ネットサービス,12,JGAAP,2012-12-31,2025-12-31,2017-03-24,14
+3086,E03516,J. Front Retailing,Ｊ．フロント リテイリング,retail,Retail,小売,2,IFRS,2013-02-28,2026-02-28,2017-05-29,10
+3087,E03518,Doutor Nichires Holdings,ドトール・日レスホールディングス,restaurants,Restaurants and cafes,外食,2,JGAAP,2013-02-28,2026-02-28,2017-05-26,10
+3088,E03519,MatsukiyoCocokara & Co.,マツキヨココカラ＆カンパニー,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,12
+3092,E05725,ZOZO,ZOZO,internet,Online shopping and internet services,ネットサービス,3,JGAAP,2013-03-31,2026-03-31,2017-06-28,11
+3099,E03521,Isetan Mitsukoshi Holdings,三越伊勢丹ホールディングス,retail,Retail,小売,3,JGAAP,2013-03-31,2026-03-31,2017-06-21,10
+3141,E21035,Welcia Holdings,ウエルシアホールディングス,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,2,JGAAP,2013-02-28,2025-02-28,2017-05-24,17
+3197,E03515,Skylark Holdings,すかいらーくホールディングス,restaurants,Restaurants and cafes,外食,12,IFRS,2012-12-31,2025-12-31,2017-03-31,14
+3349,E03446,Cosmos Pharmaceutical,コスモス薬品,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,5,JGAAP,2013-05-31,2026-05-31,2017-08-30,10
+3382,E03462,Seven & i Holdings,セブン＆アイ・ホールディングス,retail,Retail,小売,2,JGAAP,2013-02-28,2026-02-28,2017-05-26,11
+3391,E03464,Tsuruha Holdings,ツルハホールディングス,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,2,JGAAP,2013-05-15,2026-02-28,2017-08-10,13
+3397,E03468,Toridoll Holdings,トリドールホールディングス,restaurants,Restaurants and cafes,外食,3,IFRS,2013-03-31,2026-03-31,2017-06-29,10
+3543,E32427,Komeda Holdings,コメダホールディングス,restaurants,Restaurants and cafes,外食,2,IFRS,2015-02-28,2026-02-28,2017-05-31,11
+3563,E33000,Food & Life Companies,FOOD & LIFE COMPANIES,restaurants,Restaurants and cafes,外食,9,IFRS,2015-09-30,2026-09-30,2017-12-22,11
+3774,E05480,Internet Initiative Japan,インターネットイニシアティブ,telecom,Telecom,通信,3,IFRS,2013-03-31,2026-03-31,2017-06-30,10
+4385,E34064,Mercari,メルカリ,internet,Online shopping and internet services,ネットサービス,6,IFRS,2016-06-30,2026-06-30,2018-09-28,13
+4452,E00883,Kao,花王,household_goods,Household and personal goods,日用品・化粧品,12,IFRS,2011-12-31,2025-12-31,2017-03-21,11
+4502,E00919,Takeda Pharmaceutical,武田薬品工業,pharma,Pharmaceuticals,医薬品,3,IFRS,2013-03-31,2026-03-31,2017-06-29,10
+4503,E00920,Astellas Pharma,アステラス製薬,pharma,Pharmaceuticals,医薬品,3,IFRS,2013-03-31,2026-03-31,2017-06-19,12
+4507,E00923,Shionogi,塩野義製薬,pharma,Pharmaceuticals,医薬品,3,IFRS,2013-03-31,2026-03-31,2017-06-22,12
+4519,E00932,Chugai Pharmaceutical,中外製薬,pharma,Pharmaceuticals,医薬品,12,IFRS,2012-12-31,2025-12-31,2017-03-23,19
+4523,E00939,Eisai,エーザイ,pharma,Pharmaceuticals,医薬品,3,IFRS,2013-03-31,2026-03-31,2017-06-21,10
+4568,E00984,Daiichi Sankyo,第一三共,pharma,Pharmaceuticals,医薬品,3,IFRS,2013-03-31,2026-03-31,2017-06-19,13
+4578,E21183,Otsuka Holdings,大塚ホールディングス,pharma,Pharmaceuticals,医薬品,12,IFRS,2011-12-31,2025-12-31,2017-03-31,10
+4661,E04707,Oriental Land,オリエンタルランド,leisure,Leisure and games,レジャー・ゲーム,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,11
+4680,E04710,Round One,ラウンドワン,leisure,Leisure and games,レジャー・ゲーム,3,IFRS,2013-03-31,2026-03-31,2017-06-26,10
+4689,E05000,LY Corporation,LINEヤフー,internet,Online shopping and internet services,ネットサービス,3,IFRS,2013-03-31,2026-03-31,2017-06-19,16
+4751,E05072,CyberAgent,サイバーエージェント,internet,Online shopping and internet services,ネットサービス,9,JGAAP,2013-09-30,2026-09-30,2017-12-21,22
+4755,E05080,Rakuten Group,楽天グループ,internet,Online shopping and internet services,ネットサービス,12,IFRS,2012-12-31,2025-12-31,2017-03-30,15
+4911,E00990,Shiseido,資生堂,household_goods,Household and personal goods,日用品・化粧品,12,IFRS,2011-12-31,2025-12-31,2017-03-28,12
+4912,E00991,Lion,ライオン,household_goods,Household and personal goods,日用品・化粧品,12,IFRS,2012-12-31,2025-12-31,2017-03-31,10
+6146,E01506,Disco,ディスコ,chip_equipment,Chip-making equipment,半導体製造装置,3,JGAAP,2013-03-31,2026-03-31,2017-06-27,10
+6501,E01737,Hitachi,日立製作所,electronics,Electronics & industrials,電機,3,IFRS,2014-03-31,2026-03-31,2017-06-21,19
+6503,E01739,Mitsubishi Electric,三菱電機,electronics,Electronics & industrials,電機,3,IFRS,2013-03-31,2026-03-31,2017-06-29,10
+6504,E01740,Fuji Electric,富士電機,electronics,Electronics & industrials,電機,3,JGAAP,2013-03-31,2026-03-31,2017-06-27,10
+6525,E37488,Kokusai Electric,KOKUSAI ELECTRIC,chip_equipment,Chip-making equipment,半導体製造装置,3,IFRS,2019-03-31,2026-03-31,2024-06-27,3
+6701,E01765,NEC,日本電気,electronics,Electronics & industrials,電機,3,IFRS,2013-03-31,2026-03-31,2017-06-22,13
+6702,E01766,Fujitsu,富士通,electronics,Electronics & industrials,電機,3,IFRS,2013-03-31,2026-03-31,2017-06-26,10
+6752,E01772,Panasonic Holdings,パナソニック ホールディングス,electronics,Electronics & industrials,電機,3,IFRS,2013-03-31,2026-03-31,2017-06-30,10
+6753,E01773,Sharp,シャープ,electronics,Electronics & industrials,電機,3,JGAAP,2013-03-31,2026-03-31,2017-06-21,18
+6758,E01777,Sony Group,ソニーグループ,electronics,Electronics & industrials,電機,3,IFRS,2013-03-31,2026-03-31,2017-06-15,11
+6857,E01950,Advantest,アドバンテスト,chip_equipment,Chip-making equipment,半導体製造装置,3,IFRS,2013-03-31,2026-03-31,2017-06-28,11
+6920,E01991,Lasertec,レーザーテック,chip_equipment,Chip-making equipment,半導体製造装置,6,JGAAP,2013-06-30,2026-06-30,2017-09-28,10
+7201,E02142,Nissan Motor,日産自動車,autos,Automakers,自動車,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,12
+7202,E02143,Isuzu Motors,いすゞ自動車,autos,Automakers,自動車,3,IFRS,2013-03-31,2026-03-31,2017-06-29,13
+7203,E02144,Toyota Motor,トヨタ自動車,autos,Automakers,自動車,3,IFRS,2013-03-31,2026-03-31,2017-06-23,13
+7211,E02213,Mitsubishi Motors,三菱自動車工業,autos,Automakers,自動車,3,JGAAP,2013-03-31,2026-03-31,2017-06-23,14
+7261,E02163,Mazda Motor,マツダ,autos,Automakers,自動車,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,15
+7267,E02166,Honda Motor,本田技研工業,autos,Automakers,自動車,3,IFRS,2013-03-31,2026-03-31,2017-06-22,10
+7269,E02167,Suzuki Motor,スズキ,autos,Automakers,自動車,3,IFRS,2013-03-31,2026-03-31,2017-06-30,11
+7270,E02152,Subaru,SUBARU,autos,Automakers,自動車,3,IFRS,2013-03-31,2026-03-31,2017-06-26,15
+7272,E02168,Yamaha Motor,ヤマハ発動機,autos,Automakers,自動車,12,IFRS,2012-12-31,2025-12-31,2017-03-24,20
+7453,E03248,Ryohin Keikaku,良品計画,retail,Retail,小売,8,JGAAP,2013-02-28,2026-08-31,2017-05-25,17
+7532,E03280,Pan Pacific International,パン・パシフィック・インターナショナルホールディングス,retail,Retail,小売,6,JGAAP,2013-06-30,2026-06-30,2017-09-27,10
+7550,E03291,Zensho Holdings,ゼンショーホールディングス,restaurants,Restaurants and cafes,外食,3,JGAAP,2013-03-31,2026-03-31,2017-06-30,10
+7564,E03296,Workman,ワークマン,specialty_retail,"Clothing, electronics and home stores",専門店,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,10
+7581,E03305,Saizeriya,サイゼリヤ,restaurants,Restaurants and cafes,外食,8,JGAAP,2013-08-31,2026-08-31,2017-11-28,12
+7611,E03318,Hiday Hidaka,ハイデイ日高,restaurants,Restaurants and cafes,外食,2,JGAAP,2013-02-28,2026-02-28,2017-05-26,12
+7649,E03344,Sugi Holdings,スギホールディングス,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,2,JGAAP,2013-02-28,2026-02-28,2017-05-24,10
+7729,E02289,Tokyo Seimitsu,東京精密,chip_equipment,Chip-making equipment,半導体製造装置,3,JGAAP,2013-03-31,2026-03-31,2017-06-28,10
+7735,E02288,SCREEN Holdings,SCREENホールディングス,chip_equipment,Chip-making equipment,半導体製造装置,3,JGAAP,2013-03-31,2026-03-31,2017-06-28,10
+7956,E02404,Pigeon,ピジョン,household_goods,Household and personal goods,日用品・化粧品,12,JGAAP,2013-01-31,2025-12-31,2017-04-28,12
+7974,E02367,Nintendo,任天堂,leisure,Leisure and games,レジャー・ゲーム,3,JGAAP,2013-03-31,2026-03-31,2017-06-30,10
+8001,E02497,ITOCHU,伊藤忠商事,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2013-03-31,2026-03-31,2017-06-23,11
+8002,E02498,Marubeni,丸紅,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2013-03-31,2026-03-31,2017-06-23,15
+8015,E02505,Toyota Tsusho,豊田通商,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2013-03-31,2026-03-31,2017-06-30,14
+8028,E03125,FamilyMart,ファミリーマート,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,2,IFRS,2014-02-28,2020-02-29,2018-05-25,3
+8031,E02513,Mitsui & Co.,三井物産,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2013-03-31,2026-03-31,2017-06-21,15
+8035,E02652,Tokyo Electron,東京エレクトロン,chip_equipment,Chip-making equipment,半導体製造装置,3,JGAAP,2013-03-31,2026-03-31,2017-06-20,10
+8053,E02528,Sumitomo Corporation,住友商事,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2013-03-31,2026-03-31,2017-06-23,14
+8058,E02529,Mitsubishi Corporation,三菱商事,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2013-03-31,2026-03-31,2017-06-23,12
+8113,E00678,Unicharm,ユニ・チャーム,household_goods,Household and personal goods,日用品・化粧品,12,IFRS,2012-12-31,2025-12-31,2017-03-31,10
+8153,E02675,Mos Food Services,モスフードサービス,restaurants,Restaurants and cafes,外食,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,11
+8194,E03083,Life Corporation,ライフコーポレーション,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,2,JGAAP,2013-02-28,2026-02-28,2017-05-26,10
+8227,E03137,Shimamura,しまむら,specialty_retail,"Clothing, electronics and home stores",専門店,2,JGAAP,2013-02-20,2026-02-20,2017-05-15,12
+8233,E03013,Takashimaya,高島屋,retail,Retail,小売,2,JGAAP,2013-02-28,2026-02-28,2017-05-25,11
+8267,E03061,AEON,イオン,retail,Retail,小売,2,JGAAP,2013-02-28,2026-02-28,2017-05-25,12
+8282,E03128,K's Holdings,ケーズホールディングス,specialty_retail,"Clothing, electronics and home stores",専門店,3,JGAAP,2013-03-31,2026-03-31,2017-06-27,17
+9001,E04094,Tobu Railway,東武鉄道,railways,Railways,鉄道,3,JGAAP,2013-03-31,2026-03-31,2017-06-23,13
+9005,E04090,Tokyu,東急,railways,Railways,鉄道,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,12
+9007,E04088,Odakyu Electric Railway,小田急電鉄,railways,Railways,鉄道,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,19
+9008,E04092,Keio Corporation,京王電鉄,railways,Railways,鉄道,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,15
+9009,E04091,Keisei Electric Railway,京成電鉄,railways,Railways,鉄道,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,11
+9020,E04147,East Japan Railway,東日本旅客鉄道,railways,Railways,鉄道,3,JGAAP,2013-03-31,2026-03-31,2017-06-23,10
+9021,E04148,West Japan Railway,西日本旅客鉄道,railways,Railways,鉄道,3,JGAAP,2013-03-31,2026-03-31,2017-06-23,11
+9022,E04149,Central Japan Railway,東海旅客鉄道,railways,Railways,鉄道,3,JGAAP,2013-03-31,2026-03-31,2017-06-23,11
+9023,E04153,Tokyo Metro,東京地下鉄,railways,Railways,鉄道,3,JGAAP,2021-03-31,2026-03-31,2025-06-24,3
+9041,E04102,Kintetsu Group Holdings,近鉄グループホールディングス,railways,Railways,鉄道,3,JGAAP,2013-03-31,2026-03-31,2017-06-23,10
+9042,E04103,Hankyu Hanshin Holdings,阪急阪神ホールディングス,railways,Railways,鉄道,3,JGAAP,2013-03-31,2026-03-31,2017-06-14,10
+9048,E04101,Nagoya Railroad,名古屋鉄道,railways,Railways,鉄道,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,14
+9064,E04187,Yamato Holdings,ヤマトホールディングス,transport,Airlines and parcel delivery,空運・宅配,3,JGAAP,2013-03-31,2026-03-31,2017-06-22,10
+9142,E32679,Kyushu Railway,九州旅客鉄道,railways,Railways,鉄道,3,JGAAP,2015-03-31,2026-03-31,2017-06-23,11
+9143,E32292,SG Holdings,SGホールディングス,transport,Airlines and parcel delivery,空運・宅配,3,JGAAP,2016-03-31,2026-03-31,2018-06-29,10
+9201,E04272,Japan Airlines,日本航空,transport,Airlines and parcel delivery,空運・宅配,3,IFRS,2013-03-31,2026-03-31,2017-06-23,11
+9202,E04273,ANA Holdings,ANAホールディングス,transport,Airlines and parcel delivery,空運・宅配,3,JGAAP,2013-03-31,2026-03-31,2017-06-26,10
+9432,E04430,NTT,NTT,telecom,Telecom,通信,3,IFRS,2013-03-31,2026-03-31,2017-06-28,11
+9433,E04425,KDDI,KDDI,telecom,Telecom,通信,3,IFRS,2013-03-31,2026-03-31,2017-06-22,13
+9434,E04426,SoftBank Corp.,ソフトバンク,telecom,Telecom,通信,3,IFRS,2016-03-31,2026-03-31,2019-06-25,9
+9436,E04460,Okinawa Cellular Telephone,沖縄セルラー電話,telecom,Telecom,通信,3,JGAAP,2013-03-31,2026-03-31,2017-06-15,10
+9501,E04498,Tokyo Electric Power Company Holdings,東京電力ホールディングス,utilities,Electricity and gas,電力・ガス,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,10
+9502,E04502,Chubu Electric Power,中部電力,utilities,Electricity and gas,電力・ガス,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,13
+9503,E04499,Kansai Electric Power,関西電力,utilities,Electricity and gas,電力・ガス,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,18
+9506,E04501,Tohoku Electric Power,東北電力,utilities,Electricity and gas,電力・ガス,3,JGAAP,2013-03-31,2026-03-31,2017-06-28,10
+9508,E04506,Kyushu Electric Power,九州電力,utilities,Electricity and gas,電力・ガス,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,10
+9531,E04514,Tokyo Gas,東京ガス,utilities,Electricity and gas,電力・ガス,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,10
+9532,E04520,Osaka Gas,大阪ガス,utilities,Electricity and gas,電力・ガス,3,JGAAP,2013-03-31,2026-03-31,2017-06-30,10
+9602,E04583,Toho,東宝,leisure,Leisure and games,レジャー・ゲーム,2,JGAAP,2013-02-28,2026-02-28,2017-05-25,11
+9603,E04358,H.I.S.,エイチ・アイ・エス,leisure,Leisure and games,レジャー・ゲーム,10,JGAAP,2012-10-31,2025-10-31,2017-01-27,20
+9831,E03139,Yamada Holdings,ヤマダホールディングス,specialty_retail,"Clothing, electronics and home stores",専門店,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,10
+9843,E03144,Nitori Holdings,ニトリホールディングス,retail,Retail,小売,3,IFRS,2013-02-20,2026-03-31,2017-05-16,11
+9861,E03153,Yoshinoya Holdings,吉野家ホールディングス,restaurants,Restaurants and cafes,外食,2,JGAAP,2013-02-28,2026-02-28,2017-05-26,11
+9936,E03193,Ohsho Food Service,王将フードサービス,restaurants,Restaurants and cafes,外食,3,JGAAP,2013-03-31,2026-03-31,2017-06-28,11
+9983,E03217,Fast Retailing,ファーストリテイリング,retail,Retail,小売,8,IFRS,2013-08-31,2026-08-31,2017-11-30,10
+9989,E03226,Sundrug,サンドラッグ,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,3,JGAAP,2013-03-31,2026-03-31,2017-06-26,10

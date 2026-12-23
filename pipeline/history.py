@@ -57,7 +57,8 @@ CONTEXT = re.compile(r"^(?:CurrentYear|Prior(\d)Year)(?:Duration|Instant)$")
 # Base names after taking off the suffix and the standard. Toyota and Sony use
 # names of their own for sales, hence the pattern instead of a list.
 NAMES: dict[str, str] = {
-    "sales": r"(Total)?(Net|Operating|Sales|SalesAndFinancialServices)?(Revenues?\d?|Sales)",
+    # GrossOperating: 営業総収入, what a franchise chain (Lawson) calls its sales in the table
+    "sales": r"(Total)?(Net|Operating|Sales|SalesAndFinancialServices|GrossOperating)?(Revenues?\d?|Sales)",
     "operating_income": r"Operating(Profit|Income)(Loss)?",
     "net_income": r"(ProfitLoss|NetIncomeLoss|ProfitLossAttributable|NetIncomeLossAttributable)"
                   r"(AttributableToOwnersOfParent|ToOwnersOfParent)",

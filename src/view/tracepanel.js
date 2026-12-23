@@ -6,6 +6,9 @@ import { trace, valueOf, unitOf } from "../trace.js";
 import { evSteps } from "../evview.js";
 import { h } from "./dom.js";
 
+/** Kinds of number that parts of the page loaded later bring along: { kind: (ctx, spec) => { title, value, body } }. */
+export const MORE = {};
+
 const cache = new Map();
 async function loadFacts(code) {
   if (!cache.has(code)) {
@@ -18,7 +21,7 @@ export function openTrace(ctx, spec) {
   const dialog = document.getElementById("trace");
   dialog.dataset.spec = JSON.stringify(spec);
   const show = (facts) => {
-    const { title, value, body } = spec.kind === "company" ? companyTrace(ctx, spec, facts) : spec.kind === "stat" ? statTrace(ctx, spec) : spec.kind === "implied" ? impliedTrace(ctx, spec) : spec.kind === "step" ? stepTrace(ctx, spec, facts) : missingTrace(ctx, spec);
+    const { title, value, body } = spec.kind === "company" ? companyTrace(ctx, spec, facts) : spec.kind === "stat" ? statTrace(ctx, spec) : spec.kind === "implied" ? impliedTrace(ctx, spec) : spec.kind === "step" ? stepTrace(ctx, spec, facts) : MORE[spec.kind] ? MORE[spec.kind](ctx, spec) : missingTrace(ctx, spec);
     dialog.replaceChildren(
       h("div", { class: "tr-top" }, h("h2", { id: "trace-h" }, title), h("button", { type: "button", class: "plain", autofocus: true, on: { click: () => dialog.close() } }, ctx.L("t_close"))),
       h("p", { class: "tr-value" }, value), body);
@@ -31,7 +34,7 @@ export function openTrace(ctx, spec) {
 }
 
 const heading = (ctx, key, code) => ctx.L("t_of", { what: ctx.L(`k_${key}`), name: ctx.name(code) });
-const raw = (ctx, v, unit) => {
+export const raw = (ctx, v, unit) => {
   if (!isNum(v)) return ctx.L("t_missing");
   if (unit === "price") return ctx.lang === "ja" ? `${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}円` : `¥${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
   if (unit === "x") return `${v.toFixed(2)}${ctx.lang === "ja" ? "倍" : "x"}`;
@@ -78,7 +81,7 @@ function source(ctx, node) {
 }
 
 /** Long element names may break after ":" and before a capital, not off the panel. */
-const breakable = (text) => String(text).split(/(?<=[:_])|(?<=[a-z])(?=[A-Z])/).flatMap((p, i) => (i ? [h("wbr"), p] : [p]));
+export const breakable = (text) => String(text).split(/(?<=[:_])|(?<=[a-z])(?=[A-Z])/).flatMap((p, i) => (i ? [h("wbr"), p] : [p]));
 
 function filing(ctx, c) {
   const { L } = ctx;
