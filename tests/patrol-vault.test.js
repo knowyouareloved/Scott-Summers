@@ -6,7 +6,8 @@
 import { test, eq, ok } from './harness.js';
 import { VaultError, HEADER_BYTES, INDEX_ENTRY_BYTES, MAX_RECORDS, createHeader, readSnapshot } from '../src/vault/container.js';
 import { memoryStore, idbStore } from '../src/vault/store.js';
-import { createVault } from '../src/vault/vault.js';
+import { createVault, writeSnapshot, openSnapshot } from '../src/vault/vault.js';
+import { explain, passphraseProblem } from '../src/vault/words.js';
 
 const PASS = 'correct horse battery staple';
 const FAST = { iterations: 1, chunkBytes: 64 };   // a few hundred bytes are several records
@@ -276,6 +277,37 @@ test('a kept ledger whose first save never finished opens, empty, with the setti
   store.put = put;
   const found = await reopen(store);
   eq(found, { id: undefined, names: [], settings: { currency: 'EUR', overrides: { netflix: 'Travel' }, learning: true } });
+});
+
+// ---------- passphrases ----------
+
+test('a new passphrase is counted in the characters a person sees', () => {
+  for (const short of ['\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}', '\u{1F600}'.repeat(5), '\u{1F44D}\u{1F3FD}'.repeat(5), 'e\u0301'.repeat(5), 'a\u200Bb\u200Bc\u200Bd\u200Be\u200B!']) {
+    ok(/at least 10 characters/.test(passphraseProblem(short, short)), `${JSON.stringify(short)} (${short.length} code units) was accepted`);
+  }
+  for (const enough of ['abcdefghij', '\u{1F600}'.repeat(10), 'n\u0303'.repeat(10), 'four quiet lamps']) {
+    eq(passphraseProblem(enough, enough), '', JSON.stringify(enough));
+  }
+});
+
+test('a new passphrase may not start or end with a space, and one of nothing but spaces is none', () => {
+  for (const bad of ['four quiet lamps ', ' four quiet lamps', 'four quiet lamps\u00A0', ' '.repeat(12), '\u3000'.repeat(12)]) {
+    ok(/starts or ends with a space/.test(passphraseProblem(bad, bad)), JSON.stringify(bad));
+  }
+  ok(/spaces at the ends/.test(explain(new VaultError('wrong-passphrase', ''))), 'the refusal of a wrong one names spaces');
+});
+
+test('the two entries of a new passphrase are compared as the key is derived from them', async () => {
+  const composed = 'contrase\u00f1a caf\u00e9', decomposed = 'contrasen\u0303a cafe\u0301';
+  eq(passphraseProblem(composed, decomposed), '');
+  ok(/not the same/.test(passphraseProblem(composed, 'contrasena cafe')));
+  // made on a Mac, opened on a phone: with a vault and with a snapshot file, both ways round
+  for (const [made, typed] of [[composed, decomposed], [decomposed, composed]]) {
+    const store = memoryStore();
+    await createVault(store, FAST).create(made, stateOf('one', ['march.csv']));
+    eq((await reopen(store, typed)).id, 'one');
+    eq((await openSnapshot(await writeSnapshot(made, stateOf('one', ['march.csv']), FAST), typed)).imports.length, 1);
+  }
 });
 
 // ---------- crafted files ----------

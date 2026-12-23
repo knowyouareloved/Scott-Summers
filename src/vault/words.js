@@ -13,7 +13,7 @@ export function explain(error, what = 'vault') {
   const snapshot = what === 'snapshot';
   switch (error?.code) {
     case 'wrong-passphrase':
-      return `That passphrase does not open ${snapshot ? 'this snapshot' : 'the ledger kept on this device'}. Nothing was changed. Check Caps Lock and the keyboard layout, then try again.`;
+      return `That passphrase does not open ${snapshot ? 'this snapshot' : 'the ledger kept on this device'}. Nothing was changed. Check Caps Lock, the keyboard layout and spaces at the ends, then try again.`;
     case 'damaged':
       return snapshot
         ? 'This snapshot file is damaged or incomplete, so it was not opened. Nothing was changed. Try another copy of the file.'
@@ -77,10 +77,21 @@ export function restoredNotice(verdict, { files, savedAt, locale } = {}) {
 /** The least a passphrase must be. Length is what makes guessing slow; see docs/DESIGN.md. */
 export const MIN_PASSPHRASE = 10;
 
+/**
+ * How many characters a person would say this is. An emoji of a family is 11 code units, and
+ * an accent typed on its own is one more: neither makes a passphrase longer. Accents, joiners
+ * and skin tones are left out and what remains is counted.
+ */
+const charactersIn = text => [...text.normalize('NFC').replace(/[\p{M}\p{Cf}\u{1F3FB}-\u{1F3FF}]/gu, '')].length;
+
 /** Why a new passphrase is not accepted yet, or '' when it is. */
 export function passphraseProblem(passphrase, repeat) {
-  if (passphrase.length < MIN_PASSPHRASE) return `Use at least ${MIN_PASSPHRASE} characters. Four or five unrelated words are easy to type and hard to guess.`;
-  if (passphrase !== repeat) return 'The two passphrases are not the same.';
+  // Phone keyboards add a space after a word, and copying drops one: with no way to recover a
+  // passphrase, one that depends on a space nobody can see is a trap.
+  if (passphrase !== passphrase.trim()) return 'The passphrase starts or ends with a space, which is easy to lose later. Leave that space out.';
+  if (charactersIn(passphrase) < MIN_PASSPHRASE) return `Use at least ${MIN_PASSPHRASE} characters. Four or five unrelated words are easy to type and hard to guess.`;
+  // Compared the way the key is derived (container.js): é is the same typed as one key or as two.
+  if (passphrase.normalize('NFKC') !== repeat.normalize('NFKC')) return 'The two passphrases are not the same.';
   return '';
 }
 
