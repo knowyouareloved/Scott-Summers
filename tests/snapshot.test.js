@@ -60,10 +60,11 @@ test('each broken rule is named, and nothing else is', () => {
   }
 });
 
-test('a forecast needs a record, of its sector or of all companies', () => {
-  eq(after(s => { s.record = { retail: s.record.all }; }), []);
+test('a forecast needs the record of all companies; a sector\'s own does not replace it', () => {
+  eq(after(s => { s.record.retail = s.record.all; }), []);
+  eq(after(s => { s.record = { retail: s.record.all }; }).length, 4);
   const found = after(s => { delete s.record.all.revenue[2]; });
-  eq(found.map(line => line.replace(/^company \w+ /, '')), Array(2).fill('revenue year 2: a forecast without a record of past ones'));
+  eq(found.map(line => line.replace(/^company \w+ /, '')), Array(2).fill('revenue year 2: a forecast without a record of all companies'));
   ok(after(s => { s.record = {}; }).length > 0);
 });
 

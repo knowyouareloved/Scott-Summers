@@ -1,15 +1,15 @@
 name: Copy company figures
 
-# Once a month, the day after Tokyo Comps refreshes its data, its company file is copied into this
-# repository. The page never fetches it from there: a visitor's browser talks to this site only.
+# Started by hand (Actions, Copy company figures, Run workflow), after Tokyo Comps has refreshed its
+# data. It copies the company file from there and proposes it: a branch "companies-<number>" and a pull
+# request. It never writes to main. The page itself never fetches the file from the other site.
 # The file is copied only if tools/snapshot-rules.mjs accepts it and the unit tests pass with it.
 on:
-  schedule:
-    - cron: "41 3 4 * *"   # 4th of each month, 03:41 UTC
   workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: companies
@@ -34,14 +34,26 @@ jobs:
         shell: bash
       - run: npm test
       - run: npm run check:companies
-      - name: Commit if anything changed
+      - name: Propose the new file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: companies-${{ github.run_id }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/companies.json data/companies.lock.json
           if git diff --cached --quiet; then
-            echo "Nothing new."
+            echo "Nothing new: the figures here are the ones Tokyo Comps has." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -m "Data: company figures from Tokyo Comps ($(date -u +%Y-%m-%d))"
+          git push origin "$BRANCH"
+          if gh pr create --base main --head "$BRANCH" --title "New company figures from Tokyo Comps" \
+               --body "Copied and checked by the workflow *Copy company figures*. The unit tests passed with it. CI does not start by itself on a pull request opened by a workflow: close and reopen it to run the browser tests too." > /tmp/pr; then
+            echo "Pull request: $(cat /tmp/pr)" >> "$GITHUB_STEP_SUMMARY"
           else
-            git commit -m "Data: company figures from Tokyo Comps ($(date -u +%Y-%m-%d))"
-            git push
+            # Off by default: Settings, Actions, General, "Allow GitHub Actions to create ... pull requests"
+            echo "The branch **$BRANCH** is pushed, but this repository does not let workflows open pull requests." >> "$GITHUB_STEP_SUMMARY"
+            echo "Open it yourself: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1" >> "$GITHUB_STEP_SUMMARY"
           fi

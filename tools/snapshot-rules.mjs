@@ -101,7 +101,7 @@ export function problems(text, { today = new Date().toISOString().slice(0, 10) }
       }
     }
   }
-  function checkForecast(at, f, { fy_end: base, sector }, target) {
+  function checkForecast(at, f, { fy_end: base }, target) {
     if (f?.status === 'none') {
       if (fields(at, f, ['status', 'reason']) && !isText(f.reason)) say(at, 'no forecast and no reason');
       return;
@@ -113,7 +113,8 @@ export function problems(text, { today = new Date().toISOString().slice(0, 10) }
       const here = `${at} year ${i + 1}`;
       if (!fields(here, h, ['h', 'fy_end', 'q']) || !fields(here, h.q, QUANTILES)) return;
       if (h.h !== i + 1) say(here, `is marked ${h.h}`);
-      if (!s.record?.[sector]?.[target]?.[h.h] && !s.record?.all?.[target]?.[h.h]) say(here, 'a forecast without a record of past ones');
+      // The record of all companies decides whether the page may show a range; a sector's own is extra.
+      if (!s.record?.all?.[target]?.[h.h]) say(here, 'a forecast without a record of all companies');
       if (!isDay(h.fy_end) || Number(h.fy_end.slice(0, 4)) !== Number(base.slice(0, 4)) + h.h || h.fy_end.slice(5, 7) !== base.slice(5, 7)) say(here, `cannot end on ${h.fy_end}`);
       const values = QUANTILES.map(q => h.q[q]);
       if (!values.every(isNumber)) say(here, 'a quantile is not a number');
