@@ -14,6 +14,17 @@ const engineWith = (rows, snapshot = syntheticSnapshot()) => {
   engine.setSnapshot(snapshot);
   return { engine, ...engine.ingest([{ name: 'a.csv', text: csv(rows) }]) };
 };
+/**
+ * A fault that is known and NOT repaired, because the repair is a design decision that is not the
+ * patrol's to take. The body states what should be true and fails today; this wrapper passes while it
+ * fails, and fails the day it passes, so that whoever repairs the fault turns it into a plain test.
+ */
+const knownFault = (name, body) => test(`KNOWN FAULT, EXPECTED TO FAIL: ${name}`, async () => {
+  let fails = false;
+  try { await body(); } catch { fails = true; }
+  ok(fails, 'this known fault is repaired: make this an ordinary test (replace knownFault by test)');
+});
+
 const sure = text => { const m = matchCompany(text); return m?.level === 'sure' ? m.code : null; };
 
 test('patrol: a character nobody can see does not cut a word in two (ラ + zero width + イオン is still Lion)', () => {
@@ -59,4 +70,24 @@ test('patrol: in a ledger without one Japanese line, a Latin name is asked about
   // and nothing else moves: a question stays the question it was, with its own reason
   const both = engineWith([['2026-01-02', 'AEON BANK ATM', -3], ['2026-01-03', 'GU', -5]]).results.upstream;
   eq(both.maybe.map(m => [m.example, m.rule]).sort(), [['AEON BANK ATM', 'money'], ['GU', 'shared']]);
+});
+
+// An answer is kept by merchant key (docs/DESIGN.md section 15, "kept like the category corrections"), and the
+// key of the first version keeps Latin letters only: every "… ATM …" line is the merchant "atm", JR East and
+// JR Central are both "jr", NTT Docomo and NTT Data both "ntt". So "Yes" to the question about one line also
+// counts every other line with that key, and "None of these" under one company takes the other company's
+// lines away. Repairing it means keeping an answer by something narrower than the merchant key, which
+// changes what is stored and what the vault holds: the lead's decision.
+knownFault('"Yes" to a question about one line counts only that line\'s rows, not every row with the same merchant key', () => {
+  const { engine, results } = engineWith([['2026-01-05', 'イオン銀行 ATM手数料', -220], ['2026-01-05', 'みずほ銀行 ATM 出金', -50000], ['2026-01-06', 'ATM 引出し', -30000]]);
+  eq(results.upstream.maybe.map(m => [m.merchant, m.example, m.spent]), [['atm', 'イオン銀行 ATM手数料', 220]]);
+  const answered = engine.setCompany('atm', '8267').results.upstream;       // what the "Yes" button sends
+  eq(answered.matched, 220, 'two cash withdrawals at other banks are now counted for AEON:');
+});
+
+knownFault('"None of these" for one company\'s line leaves the lines of another company alone', () => {
+  const { engine, results } = engineWith([['2026-01-02', 'JR東日本 えきねっと', -100], ['2026-01-03', 'JR東海 新幹線', -27700]]);
+  eq(results.upstream.companies.map(c => [c.code, c.merchants[0].merchant]), [['9022', 'jr'], ['9020', 'jr']]);
+  const answered = engine.setCompany('jr', null).results.upstream;         // the menu under East Japan Railway, "None of these companies"
+  eq(answered.companies.map(c => c.code), ['9022'], 'Central Japan Railway went with it:');
 });
