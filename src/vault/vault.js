@@ -135,6 +135,22 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
   let running = null;
   /** @type {import('./types.js').VaultState | null} */
   let wanted = null;
+  /** @type {Promise<unknown>} */
+  let turn = Promise.resolve();
+
+  /**
+   * Run `work` after everything given to this function before it. Two commits of one tab that
+   * overlap would both expect the tag they found, and the second would be told, wrongly, that
+   * another tab had saved.
+   * @template T
+   * @param {() => Promise<T>} work
+   * @returns {Promise<T>}
+   */
+  function inTurn(work) {
+    const result = turn.then(work);
+    turn = result.catch(() => {});
+    return result;
+  }
 
   const forget = () => { key = null; tag = null; manifest = null; wanted = null; };
 
@@ -236,8 +252,8 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
       const remove = recordIds(before).filter(id => !keep.has(id));
       const sealed = await sealManifest(using, next);
       stillOpen();
-      tag = await store.commit({ expect: tag, manifest: sealed, names: [...keep], remove });
-      manifest = next;
+      const committed = await store.commit({ expect: tag, manifest: sealed, names: [...keep], remove });
+      if (key === using) { tag = committed; manifest = next; }
     } catch (error) {
       // Nothing was committed: the store still holds the last save. Take back what this one wrote.
       await store.discard(written).catch(() => {});
@@ -247,10 +263,15 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
   }
 
   async function drain() {
-    while (wanted) {
-      const state = wanted;
-      wanted = null;
-      await sync(state);
+    try {
+      while (wanted) {
+        const state = wanted;
+        wanted = null;
+        await inTurn(() => sync(state));
+      }
+    } finally {
+      // In the same step as the last look at `wanted`: a save asked for any later starts a new run.
+      running = null;
     }
   }
 
@@ -261,7 +282,7 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
   function save(state) {
     if (!key) return Promise.reject(locked());
     wanted = state;
-    return (running ??= drain().finally(() => { running = null; }));
+    return (running ??= drain());
   }
 
   /**
@@ -410,18 +431,23 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
     lock: forget,
 
     /** Wrap the same data key under a new passphrase. `current` must be right ('wrong-passphrase'). */
-    async changePassphrase(current, next) {
-      if (!key) throw locked();
-      const meta = await store.meta();
-      if (!meta) { forget(); throw new VaultError('gone', 'Nothing is saved here any more.'); }
-      const header = await rewrapHeader(meta.header, current, next, { iterations });
-      tag = await store.commit({ expect: tag, header });
+    changePassphrase(current, next) {
+      return inTurn(async () => {
+        if (!key) throw locked();
+        const using = key;
+        const meta = await store.meta();
+        if (!meta) { forget(); throw new VaultError('gone', 'Nothing is saved here any more.'); }
+        const header = await rewrapHeader(meta.header, current, next, { iterations });
+        if (key !== using) throw locked();
+        const committed = await store.commit({ expect: tag, header });
+        if (key === using) tag = committed;
+      });
     },
 
-    /** Delete everything in the store and forget the key. */
+    /** Delete everything in the store and forget the key. A save still running ends first. */
     async erase() {
       forget();
-      await store.erase();
+      await inTurn(() => store.erase());
     },
 
     /** Has the store changed under this vault? 'same', 'changed' (another tab saved) or 'gone'. */

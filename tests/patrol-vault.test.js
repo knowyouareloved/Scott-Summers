@@ -173,6 +173,41 @@ test('two tabs: 150 random races of save, unlock, passphrase change, erase and c
   ok(tally.save.resolved > 100 && tally.unlock.resolved > 60, `too little happened: ${JSON.stringify(tally)}`);
 });
 
+test('one tab: a passphrase changed while a save runs is not mistaken for another tab', async () => {
+  const store = memoryStore();
+  const { commit } = store;
+  store.commit = async change => { await new Promise(resolve => { setTimeout(resolve, 5); }); return commit(change); };
+  const vault = createVault(store, FAST);
+  await vault.create(PASS, stateOf('one', ['march.csv']));
+  for (const [k, order] of ['save first', 'change first'].entries()) {
+    const work = [() => vault.save(stateOf(`two ${k}`, ['april.csv'])), () => vault.changePassphrase(k ? 'passphrase 0' : PASS, `passphrase ${k}`)];
+    if (k) work.reverse();
+    eq(await Promise.all(work.map(start => codeOf(start()))), ['resolved', 'resolved'], order);
+    eq((await reopen(store, `passphrase ${k}`)).id, `two ${k}`, order);
+  }
+});
+
+test('one tab: a save asked for in the instant another one ends is saved, not only promised', async () => {
+  const store = memoryStore();
+  const { commit } = store;
+  const vault = createVault(store, FAST);
+  await vault.create(PASS, stateOf('one', ['march.csv']));
+  for (let steps = 0; steps < 40; steps++) {
+    let late;
+    store.commit = async change => {
+      store.commit = commit;
+      const tag = await commit(change);
+      // Ask again a given number of promise steps after the commit: some fall between "nothing
+      // more to save" and "no save is running".
+      late = (async () => { for (let i = 0; i < steps; i++) await null; await vault.save(stateOf(`late ${steps}`, ['march.csv'])); })();
+      return tag;
+    };
+    await vault.save(stateOf('early', ['march.csv']));
+    await late;
+    eq((await reopen(store)).id, `late ${steps}`);
+  }
+});
+
 // ---------- interrupted at every step ----------
 
 /** `store`, except that its call number `at` (from 0) goes wrong as `how` says. */
