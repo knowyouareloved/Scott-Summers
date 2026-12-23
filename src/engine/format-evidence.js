@@ -132,12 +132,13 @@ function noteColumns(scan) {
   }
   if (scan.rowsFromAmount > 0 && scan.rowsFromDebitCredit > 0) {
     const sides = [map.debit, map.credit].filter(column => column !== -1).map(name).join(' and ');
-    scan.addNote(`${scan.rowsFromDebitCredit} rows have no number under ${name(map.amount)} `
-      + `and were read from ${sides}`);
+    const one = scan.rowsFromDebitCredit === 1;
+    scan.addNote(`${one ? '1 row has' : `${scan.rowsFromDebitCredit} rows have`} no number under ${name(map.amount)} `
+      + `and ${one ? 'was' : 'were'} read from ${sides}`);
   }
   if (scan.otherAmountDiffers > 0) {
     scan.addNote(`amounts were read from ${name(map.amount)}; ${name(map.amounts[1])} holds other numbers `
-      + `on ${scan.otherAmountDiffers} rows`);
+      + `on ${scan.otherAmountDiffers} ${scan.otherAmountDiffers === 1 ? 'row' : 'rows'}`);
   }
   if (scan.pendingRows > 0) {
     const rows = scan.pendingRows === 1 ? '1 row is' : `${scan.pendingRows} rows are`;
