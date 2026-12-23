@@ -47,7 +47,7 @@ export function problems(text, { today = new Date().toISOString().slice(0, 10) }
   if (!isText(s.source) || !s.source.includes('EDINET')) say('source', 'must credit EDINET');
   if (!isText(s.licence)) say('licence', 'missing');
   if (!isText(s.notice)) say('notice', 'missing');
-  if (!isObject(s.record)) say('record', 'not an object');
+  checkRecord();
   if (!isObject(s.sectors) || !Object.values(s.sectors).every(x => isObject(x) && isText(x.en) && isText(x.ja))) {
     say('sectors', 'every sector needs a name in English and Japanese');
     return found;
@@ -69,7 +69,7 @@ export function problems(text, { today = new Date().toISOString().slice(0, 10) }
     if (!/^S[0-9A-Z]{7}$/.test(c.doc_id)) say(at, 'not an EDINET document id');
     if (!['JGAAP', 'IFRS', 'USGAAP'].includes(c.standard)) say(at, `unknown standard ${c.standard}`);
     checkFacts(at, c.facts);
-    if (fields(`${at} forecast`, c.forecast, TARGETS)) for (const t of TARGETS) checkForecast(`${at} ${t}`, c.forecast[t], c.fy_end);
+    if (fields(`${at} forecast`, c.forecast, TARGETS)) for (const t of TARGETS) checkForecast(`${at} ${t}`, c.forecast[t], c, t);
   }
   if (isDay(s.as_of) && s.as_of !== newest) say('as_of', `is ${s.as_of}, the newest filing is from ${newest}`);
   return found;
@@ -86,7 +86,22 @@ export function problems(text, { today = new Date().toISOString().slice(0, 10) }
       if (!(ratio > 0.5 && ratio < 2) && Math.abs(f.operating_margin) > 1e-4) say(at, 'the margin is far from profit / revenue');
     }
   }
-  function checkForecast(at, f, base) {
+  /** record[sector or "all"][target][h]: how often such ranges held. Read by people as "31 of 40 over 4 years". */
+  function checkRecord() {
+    if (!isObject(s.record)) { say('record', 'not an object'); return; }
+    for (const [group, targets] of Object.entries(s.record)) {
+      if (group !== 'all' && !Object.hasOwn(s.sectors ?? {}, group)) say(`record ${group}`, 'unknown sector');
+      for (const [target, steps] of Object.entries(targets ?? {})) {
+        if (!TARGETS.includes(target)) say(`record ${group}`, `unknown target ${target}`);
+        for (const [h, r] of Object.entries(steps ?? {})) {
+          const at = `record ${group} ${target} ${h}`;
+          if (![r?.n, r?.inside, r?.years].every(isWhole)) say(at, 'n, inside and years must be whole numbers');
+          else if (r.n < 1 || r.years < 1 || r.inside < 0 || r.inside > r.n) say(at, `${r.inside} of ${r.n} over ${r.years} years cannot be`);
+        }
+      }
+    }
+  }
+  function checkForecast(at, f, { fy_end: base, sector }, target) {
     if (f?.status === 'none') {
       if (fields(at, f, ['status', 'reason']) && !isText(f.reason)) say(at, 'no forecast and no reason');
       return;
@@ -98,6 +113,7 @@ export function problems(text, { today = new Date().toISOString().slice(0, 10) }
       const here = `${at} year ${i + 1}`;
       if (!fields(here, h, ['h', 'fy_end', 'q']) || !fields(here, h.q, QUANTILES)) return;
       if (h.h !== i + 1) say(here, `is marked ${h.h}`);
+      if (!s.record?.[sector]?.[target]?.[h.h] && !s.record?.all?.[target]?.[h.h]) say(here, 'a forecast without a record of past ones');
       if (!isDay(h.fy_end) || Number(h.fy_end.slice(0, 4)) !== Number(base.slice(0, 4)) + h.h || h.fy_end.slice(5, 7) !== base.slice(5, 7)) say(here, `cannot end on ${h.fy_end}`);
       const values = QUANTILES.map(q => h.q[q]);
       if (!values.every(isNumber)) say(here, 'a quantile is not a number');

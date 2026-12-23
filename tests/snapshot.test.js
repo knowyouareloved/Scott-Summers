@@ -5,6 +5,7 @@ import { problems, isDay, BUDGET } from '../tools/snapshot-rules.mjs';
 
 const TODAY = '2026-12-23';
 const q = { q05: 1, q10: 2, q25: 3, q50: 4, q75: 5, q90: 6, q95: 7 };
+const past = { n: 40, inside: 31, years: 4 };
 const none = reason => ({ status: 'none', reason });
 const company = (code, extra = {}) => ({
   code, name_en: `Test ${code}`, name_ja: `試験${code}`, sector: 'retail', fy_end: '2026-02-28', filed: '2026-05-20',
@@ -19,7 +20,7 @@ const company = (code, extra = {}) => ({
 const valid = () => ({
   schema: 'upstream-snapshot@1', synthetic: false, as_of: '2026-05-20', inputs: { panel: 'a'.repeat(64) },
   source: 'Source: EDINET', licence: 'PDL 1.0', notice: 'Not advice', sectors: { retail: { en: 'Retail', ja: '小売' } },
-  record: {}, companies: [company('3382'), company('509A')],
+  record: { all: { revenue: { 1: past, 2: past } } }, companies: [company('3382'), company('509A')],
 });
 /** The complaints about a valid snapshot after one change. */
 const after = change => { const s = valid(); change(s); return problems(JSON.stringify(s), { today: TODAY }); };
@@ -48,12 +49,22 @@ test('each broken rule is named, and nothing else is', () => {
     [s => { s.companies[0].forecast.revenue.horizons[0].q = { ...q, q50: null }; }, /not a number/],
     [s => { s.companies[0].forecast.revenue.horizons[1].fy_end = '2029-02-28'; }, /cannot end on 2029/],
     [s => { s.companies[0].forecast.operating_margin = none(''); }, /no forecast and no reason/],
+    [s => { s.record.all.revenue[1] = { ...past, inside: 99 }; }, /^record all revenue 1: 99 of 40/],
+    [s => { s.record.all.revenue[1] = { ...past, n: 'many' }; }, /whole numbers/],
+    [s => { s.record.banks = {}; }, /unknown sector/],
     [s => { s.companies = []; }, /^companies: none/],
   ];
   for (const [change, expected] of cases) {
     const found = after(change);
     ok(found.length === 1 && expected.test(found[0]), `${expected}: ${JSON.stringify(found)}`);
   }
+});
+
+test('a forecast needs a record, of its sector or of all companies', () => {
+  eq(after(s => { s.record = { retail: s.record.all }; }), []);
+  const found = after(s => { delete s.record.all.revenue[2]; });
+  eq(found.map(line => line.replace(/^company \w+ /, '')), Array(2).fill('revenue year 2: a forecast without a record of past ones'));
+  ok(after(s => { s.record = {}; }).length > 0);
 });
 
 test('a margin on the statement\'s own revenue is accepted', () => {
