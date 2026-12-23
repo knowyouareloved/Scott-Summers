@@ -16,13 +16,14 @@ import { explanation, learningText } from './ui/learned.js';
 import { rangeChart } from './ui/range.js';
 import { forecastView, forecastCard } from './ui/forecast.js';
 import { installTooltip } from './ui/tooltip.js';
+import { fitDonutTotal, fitFigures } from './ui/fit.js';
 import { installVault } from './ui/vault.js';
 import { h, button, closeButton, downloadCSV, unseen } from './ui/dom.js';
 import { formatMoney as fmtMoney, setCurrency, validCurrency } from './ui/money.js';
 import {
   ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
   withQuarantine, storedOverrides, storedLearning, withOverride, descriptionText, merchantName, merchantTitle,
-  shortMonth, longMonth, monthLabels, insightText, insightMerchants, figureSizeClass, futureNotice, countText,
+  shortMonth, longMonth, monthLabels, insightText, insightMerchants, futureNotice, countText,
 } from './ui/helpers.js';
 import {
   kpiCards, monthTrace, segmentTrace, categoryTrace, merchantTrace, dayTrace, recurringTrace, anomalyTrace,
@@ -467,6 +468,7 @@ function render() {
   renderBars();
 
   const ring = donut({ entries: byCategory, colors: COLORS, fmt: fmtMoney, centerLabel: 'total spent' });
+  fitDonutTotal(ring, fmtMoney(byCategory.reduce((sum, [, amount]) => sum + amount, 0), 'compact'));
   const merchants = barList(topMerchants, { colors: COLORS, fmt: fmtMoney, label: m => merchantName(m.merchant) });
   $('#donutChart').replaceChildren(ring);
   $('#merchants').replaceChildren(merchants);
@@ -568,9 +570,10 @@ function renderKpis(summary, recurring) {
     const value = k.trace ? traceButton(k.value, k.label, () => k.trace) : k.value;
     return h('div', 'kpi',
       h('div', 'kpi-label', k.label),
-      h('div', `kpi-value ${k.tone ?? ''} ${figureSizeClass(k.value)}`, value),
+      h('div', `kpi-value ${k.tone ?? ''}`, value),
       h('div', 'kpi-sub', k.sub));
   }));
+  fitFigures([...document.querySelectorAll('#kpis .kpi-value')]);
 }
 
 /** The dot in a category's colour, beside its name in the legend and in the tables. */

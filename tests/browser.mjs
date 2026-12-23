@@ -629,6 +629,73 @@ async function checkCents(cdp, origin) {
   }
 }
 
+/**
+ * Figures fit where they are printed, whatever font the visitor's system has: the donut's total
+ * inside the ring's hole, each headline figure on one line of its card, nothing off the screen.
+ * The second font is one of the widest there are; without it the third name is as wide.
+ */
+async function checkFigures(cdp, origin) {
+  const WIDE = `document.addEventListener('readystatechange', () => {
+    const style = document.createElement('style');
+    style.textContent = 'body, body button, body select { font-family: "DejaVu Sans", Verdana, monospace !important; }';
+    document.head.append(style);
+  }, { once: true });`;
+  const months = ['2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05'];
+  const ledger = k => ['Date,Description,Amount', ...months.flatMap((month, i) => [
+    `${month}-01,ALQUILER CASA,-${(950 * k).toFixed(2)}`, `${month}-03,LIDL,-${((80 + i) * k).toFixed(2)}`, `${month}-27,NOMINA ACME,${(2650 * k).toFixed(2)}`])].join('\n');
+  const measure = `(() => {
+    const ring = document.querySelector('.donut'), total = ring.querySelector('.donut-total');
+    const box = ring.getBoundingClientRect(), text = total.getBoundingClientRect(), unit = box.width / 220;
+    const x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const reach = Math.max(...[text.left, text.right].flatMap(tx => [text.top, text.bottom].map(ty => Math.hypot(tx - x, ty - y)))) / unit;
+    const lines = node => {
+      const range = document.createRange(), tops = [];
+      range.selectNodeContents(node.querySelector('button') ?? node);
+      for (const { top } of range.getClientRects()) if (!tops.some(t => Math.abs(t - top) < 6)) tops.push(top);
+      return tops.length;
+    };
+    const figures = [...document.querySelectorAll('#kpis .kpi-value, #forecast .fc-tile-value')];
+    return {
+      total: total.textContent, exact: total.getAttribute('aria-label') ?? total.textContent, size: parseFloat(total.style.fontSize) * unit, reach,
+      spending: [...document.querySelectorAll('#kpis .kpi')].find(k => k.querySelector('.kpi-label').textContent === 'Spending').querySelector('.kpi-value').textContent,
+      broken: figures.filter(n => lines(n) !== 1 || n.scrollWidth > n.clientWidth + 1).map(n => n.textContent),
+      cut: [...document.querySelectorAll('#merchants li')].filter(li => li.scrollWidth > li.clientWidth + 1).length,
+      sideways: document.documentElement.scrollWidth - innerWidth,
+    };
+  })()`;
+  for (const [font, init] of [['the system font', ''], ['a wide font', WIDE]]) {
+    const label = `figures in ${font}`;
+    const page = await openPage(cdp, `${origin}${PREFIX}`, origin, { init: `localStorage.setItem('spendscape.currency', '"CHF"'); ${init}` });
+    try {
+      await page.waitFor(APP_READY, `${label}: the page's script`);
+      const seen = [];
+      for (const [name, k] of [['small.csv', 1], ['long.csv', 30], ['huge.csv', 40_000]]) {
+        await page.evaluate(chooseFiles([[name, ledger(k)]]));
+        await page.waitFor(`${DASHBOARD_READY} && document.querySelector('#period').textContent.includes('${name}')`, `${label}: ${name}`);
+        for (const width of [320, 390, 1280]) {
+          await page.send('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 500 });
+          await page.evaluate(`new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))`);
+          seen.push({ width, name, ...await page.evaluate(measure) });
+        }
+        await page.evaluate(`document.querySelector('#resetBtn').click()`);
+      }
+      // Hundreds of millions on a 320px screen would be smaller than can be read: they may take two lines.
+      for (const s of seen) if (s.width === 320 && s.name === 'huge.csv') s.broken = [];
+      const totals = [...new Set(seen.map(s => s.total))].join(', ');
+      check(`${label}: the donut's total stays inside the ring at every width and is at least 11px (${totals})`,
+        seen.every(s => s.reach <= 57 && s.size >= 11), JSON.stringify(seen.filter(s => !(s.reach <= 57 && s.size >= 11))));
+      check(`${label}: the total's name is the exact Spending figure, also where it is written short`, seen.every(s => s.exact === s.spending), JSON.stringify(seen.map(s => [s.exact, s.spending])));
+      check(`${label}: every headline and forecast figure is on one line, and nothing is cut or wider than the screen`,
+        seen.every(s => !s.broken.length && !s.cut && s.sideways <= 0), JSON.stringify(seen.filter(s => s.broken.length || s.cut || s.sideways > 0)));
+      checkClean(label, page);
+    } catch (err) {
+      check(`${label}: ${err.message}`, false);
+    } finally {
+      await page.close();
+    }
+  }
+}
+
 /** Stored settings that are damaged or foreign are ignored: the demo opens and corrections still work. */
 async function checkStoredSettings(cdp, origin) {
   const label = 'stored settings';
@@ -1480,6 +1547,7 @@ try {
   await checkHeatmap(cdp, origin);
   await checkForecast(cdp, origin);
   await checkCents(cdp, origin);
+  await checkFigures(cdp, origin);
   await checkStoredSettings(cdp, origin);
   const snapshot = await checkVault(cdp, origin, truth);
   await checkSnapshot(cdp, origin, truth, snapshot);

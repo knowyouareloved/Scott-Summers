@@ -23,11 +23,12 @@ export function setCurrency(code) {
 // Building an Intl.NumberFormat is slow next to using one, and a table redraw formats hundreds
 // of amounts, so each (currency, style) pair is built once.
 const formatters = new Map();
-function formatter(code, digits) {
-  const key = `${code}/${digits}`;
+/** @param {string} code  @param {number} digits  @param {'standard' | 'compact'} [notation] */
+function formatter(code, digits, notation = 'standard') {
+  const key = `${code}/${digits}/${notation}`;
   if (!formatters.has(key)) {
     /** @type {Intl.NumberFormatOptions} */
-    const options = { style: 'currency', currency: code, minimumFractionDigits: digits, maximumFractionDigits: digits };
+    const options = { style: 'currency', currency: code, notation, minimumFractionDigits: digits, maximumFractionDigits: digits };
     formatters.set(key, new Intl.NumberFormat(undefined, options));
   }
   return formatters.get(key);
@@ -42,13 +43,15 @@ function formatter(code, digits) {
  *   'whole'    an estimate that would claim too much with cents: a forecast.
  *   'tick'     a value on an axis: without cents when it has none. A scale up to €10 has ticks at
  *              2.50 and 7.50, and "€3" and "€8" beside those lines would be wrong.
+ *   'compact'  "€36.22M", where the exact amount has no room and is one step away.
  * @param {number} amount
- * @param {'exact' | 'rounded' | 'whole' | 'tick' | string} [style]
+ * @param {'exact' | 'rounded' | 'whole' | 'tick' | 'compact' | string} [style]
  * @param {string} [code]
  * @returns {string}
  */
 export function formatMoney(amount, style = 'exact', code = currency) {
   const value = Number(amount) + 0;   // -0 would print as "-€0.00"
+  if (style === 'compact') return formatter(code, 2, 'compact').format(value);
   const without = style === 'whole' || (style === 'tick' && Number.isInteger(value)) || (style === 'rounded' && Math.abs(value) >= 1000);
   const digits = without ? 0 : 2;
   return formatter(code, digits).format(value);

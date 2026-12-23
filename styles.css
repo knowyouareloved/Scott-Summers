@@ -130,9 +130,10 @@ h1 em { font-style: normal; color: var(--accent); }
 .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); min-width: 0; }
 .kpi-label { color: var(--muted); font-size: 13px; }
 .kpi-value { font-size: clamp(20px, 3.4vw, 26px); font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
-/* figures are printed with their cents; from a million up they step down a size to stay on one line (figureSizeClass) */
-.kpi-value.is-long { font-size: clamp(16px, 2.8vw, 23px); }
-.kpi-value.is-longer { font-size: clamp(13px, 2.2vw, 19px); }
+/* A long figure gets smaller until it fits on one line of its card: --ems is its measured width (src/ui/fit.js).
+   Under 10px it would not be read: hundreds of millions on the narrowest phones take a second line. */
+.kpi { container-type: inline-size; }
+.kpi-value { font-size: clamp(10px, 100cqi / var(--ems, 1), clamp(20px, 3.4vw, 26px)); }
 .kpi-sub { font-size: 13px; color: var(--muted); }
 .kpi-value.good { color: var(--good); } .kpi-value.bad { color: var(--bad); }
 
@@ -219,7 +220,7 @@ h1 em { font-style: normal; color: var(--accent); }
   .filters input { flex: 1 1 0; min-width: 0; }
   .filters select { flex: none; }
   .topbar-actions .btn { font-size: 14px; }
-  .barlist li { grid-template-columns: 124px 1fr auto; }
+  .barlist li { grid-template-columns: minmax(44px, 124px) minmax(12px, 1fr) auto; }
   .table .desc { max-width: 160px; }
   /* nothing in a stacked table scrolls sideways, and a focus ring at its edge is not cut off */
   .table-wrap { overflow: visible; }
@@ -302,6 +303,12 @@ html.dropping .dropzone { border-color: var(--accent); background: color-mix(in 
   .topbar-actions { flex-wrap: nowrap; min-width: 0; gap: 5px; }
   .topbar-actions .btn { white-space: nowrap; padding: 6px 7px; }
   .topbar-actions select { padding: 6px 20px 6px 8px; background-position: right 10px center, right 5px center; }
+}
+@media (max-width: 340px) { .kpi { padding: 14px 12px; } }
+/* On a 390px phone the row fits a narrow system font easily and a wide one only just. */
+@media (max-width: 400px) {
+  .topbar:has(.topbar-actions:not([hidden])) { gap: 4px; }
+  .topbar-actions { gap: 4px; }
 }
 /* 388px and under (a 384, 375 or 360px phone): the three buttons say "Add", "Export", "New"
    (their data-short), or the row would be wider than the screen. */

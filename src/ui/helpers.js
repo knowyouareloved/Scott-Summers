@@ -97,15 +97,6 @@ export function insightText(text, merchants = []) {
 /** The merchants the engine's insights can name: the recurring charges, and the most unusual charge. */
 export const insightMerchants = ({ recurring, anomalies }) => [...recurring, ...anomalies.slice(0, 1)].map(entry => entry.merchant);
 
-/**
- * The class that sets a headline figure a size smaller when it is long: the KPI cards are a
- * fixed width (two to a row on a phone) and "€1,234,567.89" must still fit on one line.
- */
-export function figureSizeClass(text) {
-  if (text.length >= 16) return 'is-longer';
-  return text.length >= 13 ? 'is-long' : '';
-}
-
 // ---------- stored settings ----------
 
 /**

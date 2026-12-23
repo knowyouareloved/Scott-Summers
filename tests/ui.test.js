@@ -9,7 +9,7 @@ import { barLabels, barsWidth, fitFontSize, heatmapGeometry } from '../src/chart
 import {
   guardFormula, csvCell, ledgerCSV, receiptsOfCall, failedNotice, emptyImportMessage, hasRows, withQuarantine,
   rereadNotice, readingText, addedNothingNotice, storedOverrides, withOverride, descriptionText, merchantName,
-  shortMonth, longMonth, insightText, figureSizeClass,
+  shortMonth, longMonth, insightText,
 } from '../src/ui/helpers.js';
 import { monthName } from '../src/analyze.js';
 import { formatMoney, setCurrency, validCurrency } from '../src/ui/money.js';
@@ -20,6 +20,7 @@ import {
   recurringTrace, anomalyTrace, linearMove, calendarMove, stackMove,
 } from '../src/ui/traces.js';
 import { clampTipX } from '../src/ui/tooltip.js';
+import { sizeInCircle } from '../src/ui/fit.js';
 import { createEngine } from '../src/engine/engine.js';
 import { generateDemoFiles, DEMO_EXPECTED } from '../src/demo.js';
 
@@ -593,9 +594,22 @@ test('kpis: income minus spending is net saved for the three figures as displaye
   eq(digits(income.sub), String(Math.round(results.summary.income / results.summary.months)));
 });
 
-test('kpis: a figure of a million or more steps down a size to stay on one line', () => {
-  eq(['€31,946.13', '€999,999.99', '€1,234,567.89', '-€1,234,567.89', '€1,234,567,890.12'].map(figureSizeClass),
-    ['', '', 'is-long', 'is-long', 'is-longer']);
+test('figures: a total is as large as the hole of the donut lets it be, whatever the font', () => {
+  const corner = ({ width, ascent }, size) => Math.hypot((width * size) / 2, 4 + ascent * size);
+  eq(sizeInCircle({ width: 2.4, ascent: 0.95 }), 20, 'a short total keeps the full size;');
+  for (const width of [6, 7.2, 9, 12, 20]) {
+    for (const ascent of [0.75, 0.95, 1.2]) {
+      const box = { width, ascent }, size = sizeInCircle(box);
+      ok(corner(box, size) <= 55, `${width} × ${ascent}: ${size} stays inside`);
+      ok(size === 20 || corner(box, size + 0.2) > 55, `${width} × ${ascent}: ${size} is not smaller than it must be`);
+    }
+  }
+  eq(sizeInCircle({ width: 0, ascent: 0 }), 20, 'a text that could not be measured;');
+});
+
+test('money: the compact form is short and keeps two decimals', () => {
+  ok(/^\D*36[.,]22\D+$/.test(formatMoney(36217600, 'compact', 'EUR')), formatMoney(36217600, 'compact', 'EUR'));
+  eq(formatMoney(1234.5, 'exact', 'EUR').replace(/\D/g, ''), '123450', 'and leaves the exact form alone;');
 });
 
 // ---- stored settings ----
