@@ -2,7 +2,7 @@
 
 Written by `python -m pipeline.checks`. Do not edit by hand.
 
-Data of 2026-12-05T23:58:45Z. 24 of 58 companies checked against their own annual report: 19 ok, 5 to look at closer, 0 with a problem. 438 checks passed, 5 gave a warning, 0 an error, 85 were not possible because the second figure is not in the facts we hold.
+Data of 2026-12-05T23:58:45Z. 24 of 58 companies checked against their own annual report: 19 ok, 5 to look at closer, 0 with a problem. 510 checks passed, 5 gave a warning, 0 an error, 157 were not possible because the second figure is not in the facts we hold.
 
 An annual report states most figures twice, in places that are tagged separately. Each check compares two of those places. A warning asks for an explanation. An error means the number is probably wrong, or measured on a different definition.
 
@@ -37,40 +37,40 @@ An annual report states most figures twice, in places that are tagged separately
 
 | Code | Company | Sector | Verdict | Passed | Warnings | Errors | Not possible |
 |---|---|---|---|---|---|---|---|
-| 7203 | Toyota Motor | Automakers | ok | 18 | 0 | 0 | 4 |
-| 7267 | Honda Motor | Automakers | look closer | 17 | 1 | 0 | 4 |
-| 7201 | Nissan Motor | Automakers | look closer | 19 | 1 | 0 | 2 |
-| 7269 | Suzuki Motor | Automakers | look closer | 17 | 1 | 0 | 4 |
-| 7270 | Subaru | Automakers | ok | 18 | 0 | 0 | 4 |
-| 7261 | Mazda Motor | Automakers | ok | 20 | 0 | 0 | 2 |
+| 7203 | Toyota Motor | Automakers | ok | 21 | 0 | 0 | 7 |
+| 7267 | Honda Motor | Automakers | look closer | 19 | 1 | 0 | 8 |
+| 7201 | Nissan Motor | Automakers | look closer | 23 | 1 | 0 | 4 |
+| 7269 | Suzuki Motor | Automakers | look closer | 21 | 1 | 0 | 6 |
+| 7270 | Subaru | Automakers | ok | 22 | 0 | 0 | 6 |
+| 7261 | Mazda Motor | Automakers | ok | 24 | 0 | 0 | 4 |
 | 7211 | Mitsubishi Motors | Automakers | not fetched yet | 0 | 0 | 0 | 0 |
 | 7202 | Isuzu Motors | Automakers | not fetched yet | 0 | 0 | 0 | 0 |
 | 7272 | Yamaha Motor | Automakers | not fetched yet | 0 | 0 | 0 | 0 |
-| 8058 | Mitsubishi Corporation | Trading houses (sogo shosha) | ok | 16 | 0 | 0 | 6 |
-| 8031 | Mitsui & Co. | Trading houses (sogo shosha) | ok | 18 | 0 | 0 | 4 |
-| 8001 | ITOCHU | Trading houses (sogo shosha) | ok | 18 | 0 | 0 | 4 |
-| 8053 | Sumitomo Corporation | Trading houses (sogo shosha) | ok | 17 | 0 | 0 | 5 |
-| 8002 | Marubeni | Trading houses (sogo shosha) | ok | 16 | 0 | 0 | 6 |
+| 8058 | Mitsubishi Corporation | Trading houses (sogo shosha) | ok | 17 | 0 | 0 | 11 |
+| 8031 | Mitsui & Co. | Trading houses (sogo shosha) | ok | 19 | 0 | 0 | 9 |
+| 8001 | ITOCHU | Trading houses (sogo shosha) | ok | 20 | 0 | 0 | 8 |
+| 8053 | Sumitomo Corporation | Trading houses (sogo shosha) | ok | 18 | 0 | 0 | 10 |
+| 8002 | Marubeni | Trading houses (sogo shosha) | ok | 18 | 0 | 0 | 10 |
 | 8015 | Toyota Tsusho | Trading houses (sogo shosha) | not fetched yet | 0 | 0 | 0 | 0 |
 | 2768 | Sojitz | Trading houses (sogo shosha) | not fetched yet | 0 | 0 | 0 | 0 |
-| 6758 | Sony Group | Electronics & industrials | look closer | 16 | 1 | 0 | 5 |
-| 6501 | Hitachi | Electronics & industrials | ok | 19 | 0 | 0 | 3 |
-| 6752 | Panasonic Holdings | Electronics & industrials | ok | 17 | 0 | 0 | 5 |
-| 6503 | Mitsubishi Electric | Electronics & industrials | ok | 18 | 0 | 0 | 4 |
-| 6702 | Fujitsu | Electronics & industrials | look closer | 19 | 1 | 0 | 2 |
+| 6758 | Sony Group | Electronics & industrials | look closer | 19 | 1 | 0 | 8 |
+| 6501 | Hitachi | Electronics & industrials | ok | 21 | 0 | 0 | 7 |
+| 6752 | Panasonic Holdings | Electronics & industrials | ok | 21 | 0 | 0 | 7 |
+| 6503 | Mitsubishi Electric | Electronics & industrials | ok | 21 | 0 | 0 | 7 |
+| 6702 | Fujitsu | Electronics & industrials | look closer | 22 | 1 | 0 | 5 |
 | 6701 | NEC | Electronics & industrials | not fetched yet | 0 | 0 | 0 | 0 |
 | 6504 | Fuji Electric | Electronics & industrials | not fetched yet | 0 | 0 | 0 | 0 |
 | 6753 | Sharp | Electronics & industrials | not fetched yet | 0 | 0 | 0 | 0 |
-| 9432 | NTT | Telecom | ok | 17 | 0 | 0 | 5 |
-| 9433 | KDDI | Telecom | ok | 18 | 0 | 0 | 4 |
-| 9434 | SoftBank Corp. | Telecom | ok | 20 | 0 | 0 | 2 |
+| 9432 | NTT | Telecom | ok | 20 | 0 | 0 | 8 |
+| 9433 | KDDI | Telecom | ok | 22 | 0 | 0 | 6 |
+| 9434 | SoftBank Corp. | Telecom | ok | 23 | 0 | 0 | 5 |
 | 3774 | Internet Initiative Japan | Telecom | not fetched yet | 0 | 0 | 0 | 0 |
 | 9436 | Okinawa Cellular Telephone | Telecom | not fetched yet | 0 | 0 | 0 | 0 |
-| 9983 | Fast Retailing | Retail | ok | 18 | 0 | 0 | 4 |
-| 3382 | Seven & i Holdings | Retail | ok | 21 | 0 | 0 | 1 |
-| 8267 | AEON | Retail | ok | 21 | 0 | 0 | 1 |
-| 7532 | Pan Pacific International | Retail | ok | 20 | 0 | 0 | 2 |
-| 3099 | Isetan Mitsukoshi Holdings | Retail | ok | 20 | 0 | 0 | 2 |
+| 9983 | Fast Retailing | Retail | ok | 21 | 0 | 0 | 7 |
+| 3382 | Seven & i Holdings | Retail | ok | 25 | 0 | 0 | 3 |
+| 8267 | AEON | Retail | ok | 25 | 0 | 0 | 3 |
+| 7532 | Pan Pacific International | Retail | ok | 24 | 0 | 0 | 4 |
+| 3099 | Isetan Mitsukoshi Holdings | Retail | ok | 24 | 0 | 0 | 4 |
 | 9843 | Nitori Holdings | Retail | not fetched yet | 0 | 0 | 0 | 0 |
 | 7453 | Ryohin Keikaku | Retail | not fetched yet | 0 | 0 | 0 | 0 |
 | 8233 | Takashimaya | Retail | not fetched yet | 0 | 0 | 0 | 0 |
@@ -104,6 +104,10 @@ An annual report states most figures twice, in places that are tagged separately
 | `revenue_summary` | Revenue agrees with the five-year summary table |
 | `revenue_segments` | Revenue agrees with sales to outside customers in the segment note |
 | `operating_income_summary` | Operating income agrees with the summary table |
+| `operating_income_gross` | Operating income is smaller than gross profit |
+| `operating_income_text` | The operating income is the one management discusses in the report's text |
+| `net_income_text` | The net income is the one management discusses in the report's text |
+| `net_income_split` | Net income plus the minority share gives the total profit |
 | `cash_summary` | Cash agrees with the summary table |
 | `equity_ratio` | Owners' equity agrees with the stated equity ratio times total assets |
 | `nci_balance` | Total assets minus liabilities minus owners' equity leaves the non-controlling interests |
@@ -118,8 +122,10 @@ An annual report states most figures twice, in places that are tagged separately
 | `debt_schedule` | Debt agrees with the company's own borrowings table |
 | `debt_leases` | Lease liabilities are part of debt |
 | `debt_cash_flows` | If bonds or loans were repaid or raised, debt contains more than leases |
+| `debt_scale` | The loans repaid in the year are not many times larger than the debt |
 | `debt_limit` | Debt is smaller than total liabilities |
 | `arithmetic` | Market value, enterprise value and multiples recompute from their parts |
+| `splits` | Every share split since the fiscal year end is reflected in the share count |
 | `price_range` | The price lies inside its 52-week range |
 | `freshness` | The annual report is less than 15 months old |
 
@@ -127,126 +133,66 @@ An annual report states most figures twice, in places that are tagged separately
 
 `python -m pipeline.checks_experiment` plants one mistake at a time in the real, hand-verified numbers and asks whether any check gets worse. The wrong figures are mostly real ones from the same filing (the parent company's revenue, one segment's depreciation); two kinds are made up and say so.
 
-**554 of 724 planted mistakes were caught (77%).** Of the 477 that moved a multiple by 5% or more, 380 were caught (80%).
+**627 of 724 planted mistakes were caught (87%).** Of the 477 that moved a multiple by 5% or more, 442 were caught (93%).
 
 | Planted mistake | Planted | Caught | Moved a multiple by 5% or more | Of those, caught |
 |---|---|---|---|---|
 | One borrowing or lease line is not mapped | 95 | 95 | 41 | 41 |
 | Lease liabilities counted twice | 11 | 3 | 2 | 1 |
 | A partial sales line used as revenue | 11 | 11 | 10 | 10 |
-| Parent-company figure instead of the group's | 82 | 69 | 74 | 61 |
+| Parent-company figure instead of the group's | 82 | 82 | 74 | 74 |
 | One segment's figure instead of the group's | 30 | 29 | 25 | 25 |
-| Last year's column (made up: 7% lower) | 162 | 105 | 82 | 59 |
-| Thousands read as yen (made up) | 162 | 126 | 147 | 120 |
-| Profit and loss mixed up | 42 | 28 | 42 | 28 |
+| Last year's column (made up: 7% lower) | 162 | 99 | 82 | 57 |
+| Thousands read as yen (made up) | 162 | 155 | 147 | 145 |
+| Profit and loss mixed up | 42 | 39 | 42 | 39 |
 | Equity including minority shareholders | 24 | 23 | 7 | 7 |
 | Minority interests missed | 24 | 23 | 5 | 5 |
-| Net income including minority shareholders | 24 | 4 | 10 | 3 |
+| Net income including minority shareholders | 24 | 20 | 10 | 8 |
 | Depreciation in overheads only | 10 | 10 | 5 | 5 |
 | Goodwill amortisation not added back | 2 | 2 | 1 | 1 |
 | Treasury shares not deducted | 24 | 17 | 9 | 9 |
 | Bank deposits instead of cash and equivalents | 6 | 6 | 2 | 2 |
-| Gross profit instead of operating income | 13 | 3 | 13 | 3 |
+| Gross profit instead of operating income | 13 | 13 | 13 | 13 |
 | Share split after year end missed | 2 | 0 | 2 | 0 |
+
+Read this as an upper bound. The first version of the checks caught 380 of 477 mistakes that mattered (80%); six checks were then added for the ones it missed, and the table above is measured on the same mistakes. A kind of mistake nobody thought of is in neither number. The largest blind spot is last year's column: last year's income is a perfectly consistent number. The parser avoids it by reading only facts tagged as the current year.
 
 On the real data the checks raise 5 alarms. Each was read against the filing: 5 point at something a reader should know, 0 are false.
 
 Material mistakes that got past every check:
 
-- 7203 Toyota Motor: operating_income of the parent company (ev_ebitda)
-- 7203 Toyota Motor: operating_income in thousands (ev_ebitda)
 - 7203 Toyota Motor: net_income of last year (pe)
-- 7203 Toyota Motor: total_debt in thousands (ev_sales, ev_ebitda)
 - 7203 Toyota Motor: operating_income sign flipped (ev_ebitda)
 - 7267 Honda Motor: total_debt of last year (ev_sales, ev_ebitda)
 - 7267 Honda Motor: total_debt in thousands (ev_sales, ev_ebitda)
-- 7201 Nissan Motor: operating_income of the parent company (ev_ebitda)
-- 7201 Nissan Motor: operating_income in thousands (ev_ebitda)
-- 7201 Nissan Motor: operating_income sign flipped (ev_ebitda)
-- 7201 Nissan Motor: gross profit (ev_ebitda)
-- 7269 Suzuki Motor: operating_income of the parent company (ev_ebitda)
+- 7201 Nissan Motor: total_debt of last year (ev_sales, ev_ebitda)
 - 7269 Suzuki Motor: operating_income of last year (ev_ebitda)
-- 7269 Suzuki Motor: operating_income in thousands (ev_ebitda)
 - 7269 Suzuki Motor: net_income of last year (pe)
-- 7269 Suzuki Motor: total_debt in thousands (ev_sales, ev_ebitda)
-- 7269 Suzuki Motor: operating_income sign flipped (ev_ebitda)
-- 7269 Suzuki Motor: gross profit (ev_ebitda)
-- 7270 Subaru: operating_income of the parent company (ev_ebitda)
-- 7270 Subaru: operating_income in thousands (ev_ebitda)
 - 7270 Subaru: net_income of last year (pe)
-- 7270 Subaru: total_debt in thousands (ev_sales, ev_ebitda)
-- 7270 Subaru: operating_income sign flipped (ev_ebitda)
-- 7270 Subaru: gross profit (ev_ebitda)
-- 7261 Mazda Motor: operating_income of the parent company (ev_ebitda)
-- 7261 Mazda Motor: operating_income in thousands (ev_ebitda)
 - 7261 Mazda Motor: net_income of last year (pe)
-- 7261 Mazda Motor: operating_income sign flipped (ev_ebitda)
-- 7261 Mazda Motor: gross profit (ev_ebitda)
+- 7261 Mazda Motor: total_debt of last year (ev_sales, ev_ebitda)
 - 8058 Mitsubishi Corporation: net_income of last year (pe)
-- 8058 Mitsubishi Corporation: total_debt in thousands (ev_sales)
 - 8058 Mitsubishi Corporation: profit includes minorities (pe)
 - 8031 Mitsui & Co.: net_income of last year (pe)
-- 8031 Mitsui & Co.: total_debt in thousands (ev_sales)
 - 8001 ITOCHU: leases added again (ev_sales)
 - 8001 ITOCHU: net_income of last year (pe)
-- 8001 ITOCHU: total_debt in thousands (ev_sales)
 - 8053 Sumitomo Corporation: net_income of last year (pe)
-- 8053 Sumitomo Corporation: total_debt in thousands (ev_sales)
 - 8053 Sumitomo Corporation: profit includes minorities (pe)
 - 8053 Sumitomo Corporation: split missed (ev_sales, pe, pb)
 - 8002 Marubeni: net_income of last year (pe)
-- 8002 Marubeni: total_debt in thousands (ev_sales)
-- 6758 Sony Group: total_debt in thousands (ev_sales, ev_ebitda)
 - 6758 Sony Group: net_income sign flipped (pe)
 - 6501 Hitachi: net_income of last year (pe)
-- 6501 Hitachi: profit includes minorities (pe)
-- 6752 Panasonic Holdings: operating_income of the parent company (ev_ebitda)
-- 6752 Panasonic Holdings: operating_income in thousands (ev_ebitda)
 - 6752 Panasonic Holdings: net_income of last year (pe)
-- 6752 Panasonic Holdings: total_debt in thousands (ev_sales, ev_ebitda)
-- 6752 Panasonic Holdings: operating_income sign flipped (ev_ebitda)
-- 6752 Panasonic Holdings: profit includes minorities (pe)
-- 6752 Panasonic Holdings: gross profit (ev_ebitda)
-- 6503 Mitsubishi Electric: operating_income of the parent company (ev_ebitda)
-- 6503 Mitsubishi Electric: operating_income in thousands (ev_ebitda)
 - 6503 Mitsubishi Electric: net_income of last year (pe)
-- 6503 Mitsubishi Electric: operating_income sign flipped (ev_ebitda)
-- 6503 Mitsubishi Electric: profit includes minorities (pe)
 - 6702 Fujitsu: net_income of last year (pe)
-- 9432 NTT: operating_income of the parent company (ev_ebitda)
-- 9432 NTT: operating_income in thousands (ev_ebitda)
 - 9432 NTT: net_income of last year (pe)
-- 9432 NTT: total_debt in thousands (ev_sales, ev_ebitda)
-- 9432 NTT: operating_income sign flipped (ev_ebitda)
-- 9433 KDDI: operating_income of the parent company (ev_ebitda)
-- 9433 KDDI: operating_income in thousands (ev_ebitda)
 - 9433 KDDI: net_income of last year (pe)
-- 9433 KDDI: total_debt in thousands (ev_sales, ev_ebitda)
 - 9433 KDDI: operating_income sign flipped (ev_ebitda)
-- 9433 KDDI: profit includes minorities (pe)
-- 9433 KDDI: gross profit (ev_ebitda)
 - 9434 SoftBank Corp.: net_income of last year (pe)
-- 9434 SoftBank Corp.: total_debt in thousands (ev_sales, ev_ebitda)
-- 9983 Fast Retailing: profit includes minorities (pe)
-- 3382 Seven & i Holdings: operating_income of the parent company (ev_ebitda)
-- 3382 Seven & i Holdings: operating_income in thousands (ev_ebitda)
 - 3382 Seven & i Holdings: net_income of last year (pe)
-- 3382 Seven & i Holdings: operating_income sign flipped (ev_ebitda)
-- 3382 Seven & i Holdings: gross profit (ev_ebitda)
-- 8267 AEON: operating_income of the parent company (ev_ebitda)
 - 8267 AEON: operating_income in thousands (ev_ebitda)
-- 8267 AEON: operating_income sign flipped (ev_ebitda)
-- 8267 AEON: gross profit (ev_ebitda)
-- 7532 Pan Pacific International: operating_income of the parent company (ev_ebitda)
 - 7532 Pan Pacific International: operating_income of last year (ev_ebitda)
-- 7532 Pan Pacific International: operating_income in thousands (ev_ebitda)
 - 7532 Pan Pacific International: net_income of last year (pe)
-- 7532 Pan Pacific International: operating_income sign flipped (ev_ebitda)
-- 7532 Pan Pacific International: gross profit (ev_ebitda)
-- 3099 Isetan Mitsukoshi Holdings: operating_income of the parent company (ev_ebitda)
 - 3099 Isetan Mitsukoshi Holdings: operating_income of last year (ev_ebitda)
-- 3099 Isetan Mitsukoshi Holdings: operating_income in thousands (ev_ebitda)
 - 3099 Isetan Mitsukoshi Holdings: net_income of last year (pe)
-- 3099 Isetan Mitsukoshi Holdings: operating_income sign flipped (ev_ebitda)
-- 3099 Isetan Mitsukoshi Holdings: gross profit (ev_ebitda)
 - 3099 Isetan Mitsukoshi Holdings: split missed (ev_sales, ev_ebitda, pe, pb)

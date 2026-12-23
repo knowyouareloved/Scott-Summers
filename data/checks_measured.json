@@ -180,6 +180,12 @@
  ],
  "how_en": "`python -m pipeline.checks_experiment` plants one mistake at a time in the real, hand-verified numbers and asks whether any check gets worse. The wrong figures are mostly real ones from the same filing (the parent company's revenue, one segment's depreciation); two kinds are made up and say so.",
  "how_ja": "実際の数値に誤りを1つずつ混入させ、チェックが反応するかを測定しています。誤りの多くは同じ有価証券報告書に実在する別の数値（単体の売上高、1セグメントの減価償却費など）で、2種類だけは仮定の値です。",
+ "first_version": {
+  "planted": 724,
+  "caught": 554,
+  "material": 477,
+  "material_caught": 380
+ },
  "false_alarms": {
   "alarms": 5,
   "false": 0,

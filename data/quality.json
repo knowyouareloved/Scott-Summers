@@ -8,10 +8,10 @@
   "ok": 19,
   "review": 5,
   "problem": 0,
-  "passed": 438,
+  "passed": 510,
   "warnings": 5,
   "errors": 0,
-  "skipped": 85
+  "skipped": 157
  },
  "definitions": {
   "identity": {
@@ -29,6 +29,22 @@
   "operating_income_summary": {
    "en": "Operating income agrees with the summary table",
    "ja": "営業利益が「主要な経営指標等の推移」と一致する"
+  },
+  "operating_income_gross": {
+   "en": "Operating income is smaller than gross profit",
+   "ja": "営業利益が売上総利益より小さい"
+  },
+  "operating_income_text": {
+   "en": "The operating income is the one management discusses in the report's text",
+   "ja": "営業利益が、経営者による分析の本文に記載された金額と一致する"
+  },
+  "net_income_text": {
+   "en": "The net income is the one management discusses in the report's text",
+   "ja": "純利益が、経営者による分析の本文に記載された金額と一致する"
+  },
+  "net_income_split": {
+   "en": "Net income plus the minority share gives the total profit",
+   "ja": "親会社の純利益と非支配株主の利益の合計が、当期利益と一致する"
   },
   "cash_summary": {
    "en": "Cash agrees with the summary table",
@@ -86,6 +102,10 @@
    "en": "If bonds or loans were repaid or raised, debt contains more than leases",
    "ja": "社債・借入金の返済や調達がある場合、リース以外の負債も計上されている"
   },
+  "debt_scale": {
+   "en": "The loans repaid in the year are not many times larger than the debt",
+   "ja": "1年間の借入返済額が有利子負債を大きく超えていない"
+  },
   "debt_limit": {
    "en": "Debt is smaller than total liabilities",
    "ja": "有利子負債が負債合計を超えていない"
@@ -93,6 +113,10 @@
   "arithmetic": {
    "en": "Market value, enterprise value and multiples recompute from their parts",
    "ja": "時価総額・企業価値・各倍率が構成要素から再計算できる"
+  },
+  "splits": {
+   "en": "Every share split since the fiscal year end is reflected in the share count",
+   "ja": "決算期末後の株式分割が株式数に反映されている"
   },
   "price_range": {
    "en": "The price lies inside its 52-week range",
@@ -152,6 +176,28 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 3766216000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥3.77tn is printed in the report's text.",
+     "ja": "3.77兆円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -230,6 +276,28 @@
      ],
      "en": "Stated ROE 10.1% implies equity a year earlier of ¥36.28tn, 91% of today's: plausible.",
      "ja": "開示ROE 10.1%から逆算した前期末の自己資本は36.28兆円（当期末の91%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 3848098000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥3.85tn is printed in the report's text.",
+     "ja": "3.85兆円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -324,6 +392,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 43205469000000.0,
+     "diff": null,
+     "evidence": [
+      "jpcrp030000-asr_E02144-000:PaymentsOfLongTermDebtFinCFIFRS"
+     ],
+     "en": "¥11.96tn was repaid in the year; debt is ¥43.21tn.",
+     "ja": "当期の返済額は11.96兆円、有利子負債は43.21兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -357,6 +438,17 @@
      "evidence": [],
      "en": "3,474.0 against a range of 2,686.0 to 4,000.0.",
      "ja": "株価3,474.0円、52週レンジ2,686.0～4,000.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -423,6 +515,28 @@
      ],
      "en": "¥-414.3bn agrees with ¥-414.3bn.",
      "ja": "-4,143億円は-4,143億円と一致します。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": -414346000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥-414.3bn is printed in the report's text.",
+     "ja": "-4,143億円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -506,6 +620,28 @@
      ],
      "en": "Stated ROE -3.5% implies equity a year earlier of ¥12.41tn, 105% of today's: plausible.",
      "ja": "開示ROE -3.5%から逆算した前期末の自己資本は12.41兆円（当期末の105%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": -423941000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥-423.9bn is printed in the report's text.",
+     "ja": "-4,239億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -601,6 +737,17 @@
      "ja": "キャッシュ・フロー計算書に借入の増減がありません。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No repayment line.",
+     "ja": "返済の項目がありません。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -634,6 +781,17 @@
      "evidence": [],
      "en": "1,834.0 against a range of 1,238.0 to 1,946.5.",
      "ja": "株価1,834.0円、52週レンジ1,238.0～1,946.5円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -698,6 +856,30 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 1539956000000.0,
+     "actual": 58005000000.0,
+     "diff": null,
+     "evidence": [
+      "jppfs_cor:GrossProfit"
+     ],
+     "en": "¥58.0bn against a gross profit of ¥1.54tn.",
+     "ja": "営業利益580億円、売上総利益1.54兆円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 58005000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥58.0bn is printed in the report's text.",
+     "ja": "580億円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -783,6 +965,28 @@
      ],
      "en": "Stated ROE -10.9% implies equity a year earlier of ¥4.98tn, 104% of today's: plausible.",
      "ja": "開示ROE -10.9%から逆算した前期末の自己資本は4.98兆円（当期末の104%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": -533095000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥-533.1bn is printed in the report's text.",
+     "ja": "-5,331億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -881,6 +1085,20 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 8920122000000.0,
+     "diff": null,
+     "evidence": [
+      "jppfs_cor:RepaymentOfLongTermLoansPayableFinCF",
+      "jppfs_cor:RedemptionOfBondsFinCF"
+     ],
+     "en": "¥2.81tn was repaid in the year; debt is ¥8.92tn.",
+     "ja": "当期の返済額は2.81兆円、有利子負債は8.92兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -914,6 +1132,17 @@
      "evidence": [],
      "en": "241.0 against a range of 240.2 to 466.0.",
      "ja": "株価241.0円、52週レンジ240.2～466.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -978,6 +1207,30 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 1604347000000.0,
+     "actual": 622909000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:GrossProfitIFRS"
+     ],
+     "en": "¥622.9bn against a gross profit of ¥1.60tn.",
+     "ja": "営業利益6,229億円、売上総利益1.60兆円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 622909000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥622.9bn is printed in the report's text.",
+     "ja": "6,229億円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -1056,6 +1309,28 @@
      ],
      "en": "Stated ROE 13.8% implies equity a year earlier of ¥2.98tn, 88% of today's: plausible.",
      "ja": "開示ROE 13.8%から逆算した前期末の自己資本は2.98兆円（当期末の88%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 439267000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥439.3bn is printed in the report's text.",
+     "ja": "4,393億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -1155,6 +1430,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 788047000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:RepaymentsOfLongTermBorrowingsFinCFIFRS"
+     ],
+     "en": "¥180.2bn was repaid in the year; debt is ¥788.0bn.",
+     "ja": "当期の返済額は1,802億円、有利子負債は7,880億円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -1188,6 +1476,17 @@
      "evidence": [],
      "en": "2,137.0 against a range of 1,670.0 to 2,439.0.",
      "ja": "株価2,137.0円、52週レンジ1,670.0～2,439.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -1252,6 +1551,30 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 719487000000.0,
+     "actual": 40120000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:GrossProfitIFRS"
+     ],
+     "en": "¥40.1bn against a gross profit of ¥719.5bn.",
+     "ja": "営業利益401億円、売上総利益7,195億円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 40120000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥40.1bn is printed in the report's text.",
+     "ja": "401億円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -1330,6 +1653,28 @@
      ],
      "en": "Stated ROE 3.3% implies equity a year earlier of ¥2.73tn, 98% of today's: plausible.",
      "ja": "開示ROE 3.3%から逆算した前期末の自己資本は2.73兆円（当期末の98%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 90842000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥90.8bn is printed in the report's text.",
+     "ja": "908億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -1424,6 +1769,20 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 550482000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:RepaymentsOfLongTermBorrowingsFinCFIFRS",
+      "jpigp_cor:RedemptionOfBondsFinCFIFRS"
+     ],
+     "en": "¥60.5bn was repaid in the year; debt is ¥550.5bn.",
+     "ja": "当期の返済額は605億円、有利子負債は5,505億円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -1457,6 +1816,17 @@
      "evidence": [],
      "en": "2,799.0 against a range of 2,247.5 to 3,642.0.",
      "ja": "株価2,799.0円、52週レンジ2,247.5～3,642.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -1521,6 +1891,30 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 886399000000.0,
+     "actual": 51579000000.0,
+     "diff": null,
+     "evidence": [
+      "jppfs_cor:GrossProfit"
+     ],
+     "en": "¥51.6bn against a gross profit of ¥886.4bn.",
+     "ja": "営業利益516億円、売上総利益8,864億円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 51579000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥51.6bn is printed in the report's text.",
+     "ja": "516億円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -1601,6 +1995,28 @@
      ],
      "en": "Stated ROE 1.9% implies equity a year earlier of ¥1.79tn, 94% of today's: plausible.",
      "ja": "開示ROE 1.9%から逆算した前期末の自己資本は1.79兆円（当期末の94%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 35086000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥35.1bn is printed in the report's text.",
+     "ja": "351億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -1699,6 +2115,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 849884000000.0,
+     "diff": null,
+     "evidence": [
+      "jppfs_cor:RepaymentOfLongTermLoansPayableFinCF"
+     ],
+     "en": "¥111.7bn was repaid in the year; debt is ¥849.9bn.",
+     "ja": "当期の返済額は1,117億円、有利子負債は8,499億円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -1732,6 +2161,17 @@
      "evidence": [],
      "en": "1,034.5 against a range of 978.5 to 1,395.0.",
      "ja": "株価1,034.5円、52週レンジ978.5～1,395.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -1806,6 +2246,28 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The text we hold does not discuss it.",
+     "ja": "手元の本文に記載がありません。"
     },
     {
      "id": "cash_summary",
@@ -1884,6 +2346,28 @@
      ],
      "en": "Stated ROE 8.5% implies equity a year earlier of ¥9.39tn, 100% of today's: plausible.",
      "ja": "開示ROE 8.5%から逆算した前期末の自己資本は9.39兆円（当期末の100%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The text we hold does not discuss it.",
+     "ja": "手元の本文に記載がありません。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -1976,6 +2460,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 6507851000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:RepaymentsOfLongTermBorrowingsFinCFIFRS"
+     ],
+     "en": "¥490.2bn was repaid in the year; debt is ¥6.51tn.",
+     "ja": "当期の返済額は4,902億円、有利子負債は6.51兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -2009,6 +2506,17 @@
      "evidence": [],
      "en": "5,335.0 against a range of 3,507.0 to 6,012.0.",
      "ja": "株価5,335.0円、52週レンジ3,507.0～6,012.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -2071,6 +2579,28 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The text we hold does not discuss it.",
+     "ja": "手元の本文に記載がありません。"
     },
     {
      "id": "cash_summary",
@@ -2149,6 +2679,28 @@
      ],
      "en": "Stated ROE 10.2% implies equity a year earlier of ¥7.55tn, 86% of today's: plausible.",
      "ja": "開示ROE 10.2%から逆算した前期末の自己資本は7.55兆円（当期末の86%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The text we hold does not discuss it.",
+     "ja": "手元の本文に記載がありません。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -2243,6 +2795,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 5707766000000.0,
+     "diff": null,
+     "evidence": [
+      "jpcrp030000-asr_E02513-000:RepaymentsOfLongTermDebtFinCFIFRS"
+     ],
+     "en": "¥1.96tn was repaid in the year; debt is ¥5.71tn.",
+     "ja": "当期の返済額は1.96兆円、有利子負債は5.71兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -2276,6 +2841,17 @@
      "evidence": [],
      "en": "4,770.0 against a range of 4,126.0 to 6,675.0.",
      "ja": "株価4,770.0円、52週レンジ4,126.0～6,675.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -2340,6 +2916,28 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The text we hold does not discuss it.",
+     "ja": "手元の本文に記載がありません。"
     },
     {
      "id": "cash_summary",
@@ -2418,6 +3016,28 @@
      ],
      "en": "Stated ROE 14.6% implies equity a year earlier of ¥5.75tn, 87% of today's: plausible.",
      "ja": "開示ROE 14.6%から逆算した前期末の自己資本は5.75兆円（当期末の87%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 900283000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥900.3bn is printed in the report's text.",
+     "ja": "9,003億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -2510,6 +3130,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 4758069000000.0,
+     "diff": null,
+     "evidence": [
+      "jpcrp030000-asr_E02497-000:RedemptionOfBondsAndRepaymentsOfBorrowingsFinCFIFRS"
+     ],
+     "en": "¥1.01tn was repaid in the year; debt is ¥4.76tn.",
+     "ja": "当期の返済額は1.01兆円、有利子負債は4.76兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -2543,6 +3176,17 @@
      "evidence": [],
      "en": "2,356.0 against a range of 1,802.0 to 2,435.5.",
      "ja": "株価2,356.0円、52週レンジ1,802.0～2,435.5円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -2605,6 +3249,28 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The text we hold does not discuss it.",
+     "ja": "手元の本文に記載がありません。"
     },
     {
      "id": "cash_summary",
@@ -2683,6 +3349,28 @@
      ],
      "en": "Stated ROE 12.9% implies equity a year earlier of ¥4.68tn, 101% of today's: plausible.",
      "ja": "開示ROE 12.9%から逆算した前期末の自己資本は4.68兆円（当期末の101%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The text we hold does not discuss it.",
+     "ja": "手元の本文に記載がありません。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -2775,6 +3463,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 4706643000000.0,
+     "diff": null,
+     "evidence": [
+      "jpcrp030000-asr_E02528-000:RepaymentOfLongTermDebtFinCFIFRS"
+     ],
+     "en": "¥295.3bn was repaid in the year; debt is ¥4.71tn.",
+     "ja": "当期の返済額は2,953億円、有利子負債は4.71兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -2808,6 +3509,17 @@
      "evidence": [],
      "en": "1,648.0 against a range of 1,220.2 to 1,943.8.",
      "ja": "株価1,648.0円、52週レンジ1,220.2～1,943.8円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -2870,6 +3582,28 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The text we hold does not discuss it.",
+     "ja": "手元の本文に記載がありません。"
     },
     {
      "id": "cash_summary",
@@ -2948,6 +3682,28 @@
      ],
      "en": "Stated ROE 13.6% implies equity a year earlier of ¥3.63tn, 83% of today's: plausible.",
      "ja": "開示ROE 13.6%から逆算した前期末の自己資本は3.63兆円（当期末の83%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 543852000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥543.9bn is printed in the report's text.",
+     "ja": "5,439億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -3040,6 +3796,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 2656351000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:RedemptionOfBondsAndRepaymentsOfLongTermBorrowingsFinCFIFRS"
+     ],
+     "en": "¥601.6bn was repaid in the year; debt is ¥2.66tn.",
+     "ja": "当期の返済額は6,016億円、有利子負債は2.66兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -3073,6 +3842,17 @@
      "evidence": [],
      "en": "4,781.0 against a range of 4,131.0 to 6,328.0.",
      "ja": "株価4,781.0円、52週レンジ4,131.0～6,328.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -3147,6 +3927,28 @@
      "ja": "1.45兆円は1.45兆円と一致します。"
     },
     {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 1447507000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥1.45tn is printed in the report's text.",
+     "ja": "1.45兆円は報告書の本文に記載されています。"
+    },
+    {
      "id": "cash_summary",
      "metric": "cash",
      "status": "pass",
@@ -3213,6 +4015,28 @@
     },
     {
      "id": "net_income_roe",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": -326865000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥-326.9bn is printed in the report's text.",
+     "ja": "-3,269億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
      "metric": "net_income",
      "status": "skip",
      "expected": null,
@@ -3326,6 +4150,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 1669669000000.0,
+     "diff": null,
+     "evidence": [
+      "jpcrp030000-asr_E01777-000:PaymentsOfLongTermDebtFinCFIFRS"
+     ],
+     "en": "¥135.4bn was repaid in the year; debt is ¥1.67tn.",
+     "ja": "当期の返済額は1,354億円、有利子負債は1.67兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -3359,6 +4196,17 @@
      "evidence": [],
      "en": "4,247.0 against a range of 3,043.0 to 4,563.0.",
      "ja": "株価4,247.0円、52週レンジ3,043.0～4,563.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -3423,6 +4271,28 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The text we hold does not discuss it.",
+     "ja": "手元の本文に記載がありません。"
     },
     {
      "id": "cash_summary",
@@ -3501,6 +4371,28 @@
      ],
      "en": "Stated ROE 12.9% implies equity a year earlier of ¥5.87tn, 89% of today's: plausible.",
      "ja": "開示ROE 12.9%から逆算した前期末の自己資本は5.87兆円（当期末の89%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 802368000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥802.4bn is printed in the report's text.",
+     "ja": "8,024億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -3595,6 +4487,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 1009037000000.0,
+     "diff": null,
+     "evidence": [
+      "jpcrp030000-asr_E01737-000:PaymentsOnLongTermDebtFinCFIFRS"
+     ],
+     "en": "¥412.4bn was repaid in the year; debt is ¥1.01tn.",
+     "ja": "当期の返済額は4,124億円、有利子負債は1.01兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -3628,6 +4533,17 @@
      "evidence": [],
      "en": "5,682.0 against a range of 4,301.0 to 6,039.0.",
      "ja": "株価5,682.0円、52週レンジ4,301.0～6,039.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -3690,6 +4606,30 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 2526868000000.0,
+     "actual": 236407000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:GrossProfitIFRS"
+     ],
+     "en": "¥236.4bn against a gross profit of ¥2.53tn.",
+     "ja": "営業利益2,364億円、売上総利益2.53兆円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 236407000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥236.4bn is printed in the report's text.",
+     "ja": "2,364億円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -3768,6 +4708,28 @@
      ],
      "en": "Stated ROE 3.8% implies equity a year earlier of ¥4.76tn, 91% of today's: plausible.",
      "ja": "開示ROE 3.8%から逆算した前期末の自己資本は4.76兆円（当期末の91%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 189540000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥189.5bn is printed in the report's text.",
+     "ja": "1,895億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -3862,6 +4824,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 1603197000000.0,
+     "diff": null,
+     "evidence": [
+      "jpcrp030000-asr_E01772-000:RepaymentsOfLongTermDebtFinCFIFRS"
+     ],
+     "en": "¥105.5bn was repaid in the year; debt is ¥1.60tn.",
+     "ja": "当期の返済額は1,055億円、有利子負債は1.60兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -3895,6 +4870,17 @@
      "evidence": [],
      "en": "3,169.0 against a range of 1,828.0 to 4,982.0.",
      "ja": "株価3,169.0円、52週レンジ1,828.0～4,982.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -3957,6 +4943,28 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 433095000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥433.1bn is printed in the report's text.",
+     "ja": "4,331億円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -4035,6 +5043,28 @@
      ],
      "en": "Stated ROE 9.7% implies equity a year earlier of ¥3.92tn, 87% of today's: plausible.",
      "ja": "開示ROE 9.7%から逆算した前期末の自己資本は3.92兆円（当期末の87%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 407758000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥407.8bn is printed in the report's text.",
+     "ja": "4,078億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -4129,6 +5159,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 363278000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:RedemptionOfBondsAndRepaymentsOfLongTermBorrowingsFinCFIFRS"
+     ],
+     "en": "¥20.0bn was repaid in the year; debt is ¥363.3bn.",
+     "ja": "当期の返済額は200億円、有利子負債は3,633億円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -4162,6 +5205,17 @@
      "evidence": [],
      "en": "5,009.0 against a range of 4,310.0 to 6,686.0.",
      "ja": "株価5,009.0円、52週レンジ4,310.0～6,686.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -4228,6 +5282,30 @@
      ],
      "en": "¥348.3bn agrees with ¥348.3bn.",
      "ja": "3,483億円は3,483億円と一致します。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 1246867000000.0,
+     "actual": 348329000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:GrossProfitIFRS"
+     ],
+     "en": "¥348.3bn against a gross profit of ¥1.25tn.",
+     "ja": "営業利益3,483億円、売上総利益1.25兆円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 348329000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥348.3bn is printed in the report's text.",
+     "ja": "3,483億円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -4306,6 +5384,28 @@
      ],
      "en": "Stated ROE 23.9% implies equity a year earlier of ¥1.74tn, 86% of today's: plausible.",
      "ja": "開示ROE 23.9%から逆算した前期末の自己資本は1.74兆円（当期末の86%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 449408000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥449.4bn is printed in the report's text.",
+     "ja": "4,494億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -4409,6 +5509,17 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No repayment line.",
+     "ja": "返済の項目がありません。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -4442,6 +5553,17 @@
      "evidence": [],
      "en": "3,931.0 against a range of 3,016.0 to 4,668.0.",
      "ja": "株価3,931.0円、52週レンジ3,016.0～4,668.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -4516,6 +5638,28 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 1706221000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥1.71tn is printed in the report's text.",
+     "ja": "1.71兆円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -4594,6 +5738,28 @@
      ],
      "en": "Stated ROE 10.4% implies equity a year earlier of ¥10.22tn, 105% of today's: plausible.",
      "ja": "開示ROE 10.4%から逆算した前期末の自己資本は10.22兆円（当期末の105%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 1037032000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥1.04tn is printed in the report's text.",
+     "ja": "1.04兆円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -4688,6 +5854,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 16919540000000.0,
+     "diff": null,
+     "evidence": [
+      "jpcrp030000-asr_E04430-000:RepaymentsOfLongTermDebtFinCFIFRS"
+     ],
+     "en": "¥2.65tn was repaid in the year; debt is ¥16.92tn.",
+     "ja": "当期の返済額は2.65兆円、有利子負債は16.92兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -4721,6 +5900,17 @@
      "evidence": [],
      "en": "173.5 against a range of 142.6 to 181.3.",
      "ja": "株価173.5円、52週レンジ142.6～181.3円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -4783,6 +5973,30 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 2590636000000.0,
+     "actual": 1099125000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:GrossProfitIFRS"
+     ],
+     "en": "¥1.10tn against a gross profit of ¥2.59tn.",
+     "ja": "営業利益1.10兆円、売上総利益2.59兆円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 1099125000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥1.10tn is printed in the report's text.",
+     "ja": "1.10兆円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -4861,6 +6075,28 @@
      ],
      "en": "Stated ROE 14.0% implies equity a year earlier of ¥5.02tn, 99% of today's: plausible.",
      "ja": "開示ROE 14.0%から逆算した前期末の自己資本は5.02兆円（当期末の99%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 707112000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥707.1bn is printed in the report's text.",
+     "ja": "7,071億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -4955,6 +6191,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 5375351000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:RedemptionOfBondsAndRepaymentsOfLongTermBorrowingsFinCFIFRS"
+     ],
+     "en": "¥258.0bn was repaid in the year; debt is ¥5.38tn.",
+     "ja": "当期の返済額は2,580億円、有利子負債は5.38兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -4988,6 +6237,17 @@
      "evidence": [],
      "en": "2,802.0 against a range of 2,493.0 to 3,121.0.",
      "ja": "株価2,802.0円、52週レンジ2,493.0～3,121.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -5054,6 +6314,30 @@
      ],
      "en": "¥1.04tn agrees with ¥1.04tn.",
      "ja": "1.04兆円は1.04兆円と一致します。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 3383995000000.0,
+     "actual": 1042576000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:GrossProfitIFRS"
+     ],
+     "en": "¥1.04tn against a gross profit of ¥3.38tn.",
+     "ja": "営業利益1.04兆円、売上総利益3.38兆円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 1042576000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥1.04tn is printed in the report's text.",
+     "ja": "1.04兆円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -5132,6 +6416,28 @@
      ],
      "en": "Stated ROE 19.3% implies equity a year earlier of ¥2.75tn, 93% of today's: plausible.",
      "ja": "開示ROE 19.3%から逆算した前期末の自己資本は2.75兆円（当期末の93%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The text we hold does not discuss it.",
+     "ja": "手元の本文に記載がありません。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -5226,6 +6532,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 6484582000000.0,
+     "diff": null,
+     "evidence": [
+      "jpcrp030000-asr_E04426-000:RepaymentOfInterestBearingDebtFinCFIFRS"
+     ],
+     "en": "¥1.61tn was repaid in the year; debt is ¥6.48tn.",
+     "ja": "当期の返済額は1.61兆円、有利子負債は6.48兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -5259,6 +6578,17 @@
      "evidence": [],
      "en": "240.8 against a range of 202.6 to 252.9.",
      "ja": "株価240.8円、52週レンジ202.6～252.9円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -5331,6 +6661,30 @@
      ],
      "en": "¥743.1bn agrees with ¥743.1bn.",
      "ja": "7,431億円は7,431億円と一致します。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 2188524000000.0,
+     "actual": 743128000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:GrossProfitIFRS"
+     ],
+     "en": "¥743.1bn against a gross profit of ¥2.19tn.",
+     "ja": "営業利益7,431億円、売上総利益2.19兆円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The text we hold does not discuss it.",
+     "ja": "手元の本文に記載がありません。"
     },
     {
      "id": "cash_summary",
@@ -5409,6 +6763,28 @@
      ],
      "en": "Stated ROE 21.2% implies equity a year earlier of ¥2.27tn, 80% of today's: plausible.",
      "ja": "開示ROE 21.2%から逆算した前期末の自己資本は2.27兆円（当期末の80%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 542516000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥542.5bn is printed in the report's text.",
+     "ja": "5,425億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -5503,6 +6879,20 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 728420000000.0,
+     "diff": null,
+     "evidence": [
+      "jpigp_cor:RepaymentsOfShortTermBorrowingsFinCFIFRS",
+      "jpigp_cor:RedemptionOfBondsFinCFIFRS"
+     ],
+     "en": "¥73.7bn was repaid in the year; debt is ¥728.4bn.",
+     "ja": "当期の返済額は737億円、有利子負債は7,284億円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -5536,6 +6926,17 @@
      "evidence": [],
      "en": "78,890.0 against a range of 55,290.0 to 88,690.0.",
      "ja": "株価78,890.0円、52週レンジ55,290.0～88,690.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -5600,6 +7001,30 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 3130033000000.0,
+     "actual": 422993000000.0,
+     "diff": null,
+     "evidence": [
+      "jppfs_cor:OperatingGrossProfit"
+     ],
+     "en": "¥423.0bn against a gross profit of ¥3.13tn.",
+     "ja": "営業利益4,230億円、売上総利益3.13兆円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 422993000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥423.0bn is printed in the report's text.",
+     "ja": "4,230億円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -5680,6 +7105,28 @@
      ],
      "en": "Stated ROE 7.6% implies equity a year earlier of ¥4.08tn, 113% of today's: plausible.",
      "ja": "開示ROE 7.6%から逆算した前期末の自己資本は4.08兆円（当期末の113%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 292760000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥292.8bn is printed in the report's text.",
+     "ja": "2,928億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -5780,6 +7227,20 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 2274464000000.0,
+     "diff": null,
+     "evidence": [
+      "jppfs_cor:RepaymentOfLongTermLoansPayableFinCF",
+      "jppfs_cor:RedemptionOfBondsFinCF"
+     ],
+     "en": "¥481.7bn was repaid in the year; debt is ¥2.27tn.",
+     "ja": "当期の返済額は4,817億円、有利子負債は2.27兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -5813,6 +7274,17 @@
      "evidence": [],
      "en": "2,216.0 against a range of 1,811.0 to 2,417.0.",
      "ja": "株価2,216.0円、52週レンジ1,811.0～2,417.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -5877,6 +7349,30 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 3910376000000.0,
+     "actual": 270459000000.0,
+     "diff": null,
+     "evidence": [
+      "jppfs_cor:OperatingGrossProfit"
+     ],
+     "en": "¥270.5bn against a gross profit of ¥3.91tn.",
+     "ja": "営業利益2,705億円、売上総利益3.91兆円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 270459000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥270.5bn is printed in the report's text.",
+     "ja": "2,705億円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -5957,6 +7453,28 @@
      ],
      "en": "Stated ROE 6.4% implies equity a year earlier of ¥1.05tn, 86% of today's: plausible.",
      "ja": "開示ROE 6.4%から逆算した前期末の自己資本は1.05兆円（当期末の86%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 72677000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥72.7bn is printed in the report's text.",
+     "ja": "727億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -6057,6 +7575,20 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 4449206000000.0,
+     "diff": null,
+     "evidence": [
+      "jppfs_cor:RepaymentOfLongTermLoansPayableFinCF",
+      "jppfs_cor:RedemptionOfBondsFinCF"
+     ],
+     "en": "¥650.0bn was repaid in the year; debt is ¥4.45tn.",
+     "ja": "当期の返済額は6,500億円、有利子負債は4.45兆円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -6090,6 +7622,17 @@
      "evidence": [],
      "en": "1,170.0 against a range of 1,101.0 to 2,652.0.",
      "ja": "株価1,170.0円、52週レンジ1,101.0～2,652.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -6154,6 +7697,30 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 768446000000.0,
+     "actual": 174842000000.0,
+     "diff": null,
+     "evidence": [
+      "jppfs_cor:GrossProfit"
+     ],
+     "en": "¥174.8bn against a gross profit of ¥768.4bn.",
+     "ja": "営業利益1,748億円、売上総利益7,684億円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 174842000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥174.8bn is printed in the report's text.",
+     "ja": "1,748億円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -6234,6 +7801,28 @@
      ],
      "en": "Stated ROE 16.8% implies equity a year earlier of ¥605.4bn, 86% of today's: plausible.",
      "ja": "開示ROE 16.8%から逆算した前期末の自己資本は6,054億円（当期末の86%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 110088000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥110.1bn is printed in the report's text.",
+     "ja": "1,101億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -6332,6 +7921,20 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 397995000000.0,
+     "diff": null,
+     "evidence": [
+      "jppfs_cor:RepaymentOfLongTermLoansPayableFinCF",
+      "jppfs_cor:RedemptionOfBondsFinCF"
+     ],
+     "en": "¥77.4bn was repaid in the year; debt is ¥398.0bn.",
+     "ja": "当期の返済額は774億円、有利子負債は3,980億円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -6365,6 +7968,17 @@
      "evidence": [],
      "en": "792.4 against a range of 673.1 to 1,067.0.",
      "ja": "株価792.4円、52週レンジ673.1～1,067.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -6429,6 +8043,30 @@
      "evidence": [],
      "en": "The filing facts we hold do not contain the second route.",
      "ja": "照合に必要な開示値が手元のデータにありません。"
+    },
+    {
+     "id": "operating_income_gross",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": 336722000000.0,
+     "actual": 80020000000.0,
+     "diff": null,
+     "evidence": [
+      "jppfs_cor:GrossProfit"
+     ],
+     "en": "¥80.0bn against a gross profit of ¥336.7bn.",
+     "ja": "営業利益800億円、売上総利益3,367億円。"
+    },
+    {
+     "id": "operating_income_text",
+     "metric": "operating_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 80020000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥80.0bn is printed in the report's text.",
+     "ja": "800億円は報告書の本文に記載されています。"
     },
     {
      "id": "cash_summary",
@@ -6509,6 +8147,28 @@
      ],
      "en": "Stated ROE 12.5% implies equity a year earlier of ¥598.6bn, 97% of today's: plausible.",
      "ja": "開示ROE 12.5%から逆算した前期末の自己資本は5,986億円（当期末の97%）で、妥当な水準です。"
+    },
+    {
+     "id": "net_income_text",
+     "metric": "net_income",
+     "status": "pass",
+     "expected": null,
+     "actual": 76096000000.0,
+     "diff": null,
+     "evidence": [],
+     "en": "¥76.1bn is printed in the report's text.",
+     "ja": "761億円は報告書の本文に記載されています。"
+    },
+    {
+     "id": "net_income_split",
+     "metric": "net_income",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "The filing facts we hold do not contain the second route.",
+     "ja": "照合に必要な開示値が手元のデータにありません。"
     },
     {
      "id": "discontinued",
@@ -6607,6 +8267,19 @@
      "ja": "リース以外の有利子負債も計上されています。"
     },
     {
+     "id": "debt_scale",
+     "metric": "total_debt",
+     "status": "pass",
+     "expected": null,
+     "actual": 75819000000.0,
+     "diff": null,
+     "evidence": [
+      "jppfs_cor:RepaymentOfLongTermLoansPayableFinCF"
+     ],
+     "en": "¥33.3bn was repaid in the year; debt is ¥75.8bn.",
+     "ja": "当期の返済額は333億円、有利子負債は758億円です。"
+    },
+    {
      "id": "debt_limit",
      "metric": "total_debt",
      "status": "pass",
@@ -6640,6 +8313,17 @@
      "evidence": [],
      "en": "1,830.5 against a range of 1,137.5 to 2,096.0.",
      "ja": "株価1,830.5円、52週レンジ1,137.5～2,096.0円。"
+    },
+    {
+     "id": "splits",
+     "metric": "shares_outstanding",
+     "status": "skip",
+     "expected": null,
+     "actual": null,
+     "diff": null,
+     "evidence": [],
+     "en": "No split data.",
+     "ja": "分割データがありません。"
     },
     {
      "id": "freshness",
@@ -6753,9 +8437,9 @@
  },
  "measurement": {
   "planted": 724,
-  "caught": 554,
+  "caught": 627,
   "material": 477,
-  "material_caught": 380,
+  "material_caught": 442,
   "by_type": {
    "debt_line": {
     "en": "One borrowing or lease line is not mapped",
@@ -6785,9 +8469,9 @@
     "en": "Parent-company figure instead of the group's",
     "ja": "連結ではなく単体の数値を使用",
     "planted": 82,
-    "caught": 69,
+    "caught": 82,
     "material": 74,
-    "material_caught": 61
+    "material_caught": 74
    },
    "segment": {
     "en": "One segment's figure instead of the group's",
@@ -6801,25 +8485,25 @@
     "en": "Last year's column (made up: 7% lower)",
     "ja": "前期の列を使用（仮定：7%減）",
     "planted": 162,
-    "caught": 105,
+    "caught": 99,
     "material": 82,
-    "material_caught": 59
+    "material_caught": 57
    },
    "unit": {
     "en": "Thousands read as yen (made up)",
     "ja": "千円単位を円と誤読（仮定）",
     "planted": 162,
-    "caught": 126,
+    "caught": 155,
     "material": 147,
-    "material_caught": 120
+    "material_caught": 145
    },
    "sign": {
     "en": "Profit and loss mixed up",
     "ja": "損益の符号の取り違え",
     "planted": 42,
-    "caught": 28,
+    "caught": 39,
     "material": 42,
-    "material_caught": 28
+    "material_caught": 39
    },
    "equity_with_nci": {
     "en": "Equity including minority shareholders",
@@ -6841,9 +8525,9 @@
     "en": "Net income including minority shareholders",
     "ja": "非支配株主分を含む純利益を使用",
     "planted": 24,
-    "caught": 4,
+    "caught": 20,
     "material": 10,
-    "material_caught": 3
+    "material_caught": 8
    },
    "da_sga": {
     "en": "Depreciation in overheads only",
@@ -6881,9 +8565,9 @@
     "en": "Gross profit instead of operating income",
     "ja": "営業利益ではなく売上総利益を使用",
     "planted": 13,
-    "caught": 3,
+    "caught": 13,
     "material": 13,
-    "material_caught": 3
+    "material_caught": 13
    },
    "split": {
     "en": "Share split after year end missed",
@@ -6895,106 +8579,50 @@
    }
   },
   "missed_material": [
-   "7203 Toyota Motor: operating_income of the parent company (ev_ebitda)",
-   "7203 Toyota Motor: operating_income in thousands (ev_ebitda)",
    "7203 Toyota Motor: net_income of last year (pe)",
-   "7203 Toyota Motor: total_debt in thousands (ev_sales, ev_ebitda)",
    "7203 Toyota Motor: operating_income sign flipped (ev_ebitda)",
    "7267 Honda Motor: total_debt of last year (ev_sales, ev_ebitda)",
    "7267 Honda Motor: total_debt in thousands (ev_sales, ev_ebitda)",
-   "7201 Nissan Motor: operating_income of the parent company (ev_ebitda)",
-   "7201 Nissan Motor: operating_income in thousands (ev_ebitda)",
-   "7201 Nissan Motor: operating_income sign flipped (ev_ebitda)",
-   "7201 Nissan Motor: gross profit (ev_ebitda)",
-   "7269 Suzuki Motor: operating_income of the parent company (ev_ebitda)",
+   "7201 Nissan Motor: total_debt of last year (ev_sales, ev_ebitda)",
    "7269 Suzuki Motor: operating_income of last year (ev_ebitda)",
-   "7269 Suzuki Motor: operating_income in thousands (ev_ebitda)",
    "7269 Suzuki Motor: net_income of last year (pe)",
-   "7269 Suzuki Motor: total_debt in thousands (ev_sales, ev_ebitda)",
-   "7269 Suzuki Motor: operating_income sign flipped (ev_ebitda)",
-   "7269 Suzuki Motor: gross profit (ev_ebitda)",
-   "7270 Subaru: operating_income of the parent company (ev_ebitda)",
-   "7270 Subaru: operating_income in thousands (ev_ebitda)",
    "7270 Subaru: net_income of last year (pe)",
-   "7270 Subaru: total_debt in thousands (ev_sales, ev_ebitda)",
-   "7270 Subaru: operating_income sign flipped (ev_ebitda)",
-   "7270 Subaru: gross profit (ev_ebitda)",
-   "7261 Mazda Motor: operating_income of the parent company (ev_ebitda)",
-   "7261 Mazda Motor: operating_income in thousands (ev_ebitda)",
    "7261 Mazda Motor: net_income of last year (pe)",
-   "7261 Mazda Motor: operating_income sign flipped (ev_ebitda)",
-   "7261 Mazda Motor: gross profit (ev_ebitda)",
+   "7261 Mazda Motor: total_debt of last year (ev_sales, ev_ebitda)",
    "8058 Mitsubishi Corporation: net_income of last year (pe)",
-   "8058 Mitsubishi Corporation: total_debt in thousands (ev_sales)",
    "8058 Mitsubishi Corporation: profit includes minorities (pe)",
    "8031 Mitsui & Co.: net_income of last year (pe)",
-   "8031 Mitsui & Co.: total_debt in thousands (ev_sales)",
    "8001 ITOCHU: leases added again (ev_sales)",
    "8001 ITOCHU: net_income of last year (pe)",
-   "8001 ITOCHU: total_debt in thousands (ev_sales)",
    "8053 Sumitomo Corporation: net_income of last year (pe)",
-   "8053 Sumitomo Corporation: total_debt in thousands (ev_sales)",
    "8053 Sumitomo Corporation: profit includes minorities (pe)",
    "8053 Sumitomo Corporation: split missed (ev_sales, pe, pb)",
    "8002 Marubeni: net_income of last year (pe)",
-   "8002 Marubeni: total_debt in thousands (ev_sales)",
-   "6758 Sony Group: total_debt in thousands (ev_sales, ev_ebitda)",
    "6758 Sony Group: net_income sign flipped (pe)",
    "6501 Hitachi: net_income of last year (pe)",
-   "6501 Hitachi: profit includes minorities (pe)",
-   "6752 Panasonic Holdings: operating_income of the parent company (ev_ebitda)",
-   "6752 Panasonic Holdings: operating_income in thousands (ev_ebitda)",
    "6752 Panasonic Holdings: net_income of last year (pe)",
-   "6752 Panasonic Holdings: total_debt in thousands (ev_sales, ev_ebitda)",
-   "6752 Panasonic Holdings: operating_income sign flipped (ev_ebitda)",
-   "6752 Panasonic Holdings: profit includes minorities (pe)",
-   "6752 Panasonic Holdings: gross profit (ev_ebitda)",
-   "6503 Mitsubishi Electric: operating_income of the parent company (ev_ebitda)",
-   "6503 Mitsubishi Electric: operating_income in thousands (ev_ebitda)",
    "6503 Mitsubishi Electric: net_income of last year (pe)",
-   "6503 Mitsubishi Electric: operating_income sign flipped (ev_ebitda)",
-   "6503 Mitsubishi Electric: profit includes minorities (pe)",
    "6702 Fujitsu: net_income of last year (pe)",
-   "9432 NTT: operating_income of the parent company (ev_ebitda)",
-   "9432 NTT: operating_income in thousands (ev_ebitda)",
    "9432 NTT: net_income of last year (pe)",
-   "9432 NTT: total_debt in thousands (ev_sales, ev_ebitda)",
-   "9432 NTT: operating_income sign flipped (ev_ebitda)",
-   "9433 KDDI: operating_income of the parent company (ev_ebitda)",
-   "9433 KDDI: operating_income in thousands (ev_ebitda)",
    "9433 KDDI: net_income of last year (pe)",
-   "9433 KDDI: total_debt in thousands (ev_sales, ev_ebitda)",
    "9433 KDDI: operating_income sign flipped (ev_ebitda)",
-   "9433 KDDI: profit includes minorities (pe)",
-   "9433 KDDI: gross profit (ev_ebitda)",
    "9434 SoftBank Corp.: net_income of last year (pe)",
-   "9434 SoftBank Corp.: total_debt in thousands (ev_sales, ev_ebitda)",
-   "9983 Fast Retailing: profit includes minorities (pe)",
-   "3382 Seven & i Holdings: operating_income of the parent company (ev_ebitda)",
-   "3382 Seven & i Holdings: operating_income in thousands (ev_ebitda)",
    "3382 Seven & i Holdings: net_income of last year (pe)",
-   "3382 Seven & i Holdings: operating_income sign flipped (ev_ebitda)",
-   "3382 Seven & i Holdings: gross profit (ev_ebitda)",
-   "8267 AEON: operating_income of the parent company (ev_ebitda)",
    "8267 AEON: operating_income in thousands (ev_ebitda)",
-   "8267 AEON: operating_income sign flipped (ev_ebitda)",
-   "8267 AEON: gross profit (ev_ebitda)",
-   "7532 Pan Pacific International: operating_income of the parent company (ev_ebitda)",
    "7532 Pan Pacific International: operating_income of last year (ev_ebitda)",
-   "7532 Pan Pacific International: operating_income in thousands (ev_ebitda)",
    "7532 Pan Pacific International: net_income of last year (pe)",
-   "7532 Pan Pacific International: operating_income sign flipped (ev_ebitda)",
-   "7532 Pan Pacific International: gross profit (ev_ebitda)",
-   "3099 Isetan Mitsukoshi Holdings: operating_income of the parent company (ev_ebitda)",
    "3099 Isetan Mitsukoshi Holdings: operating_income of last year (ev_ebitda)",
-   "3099 Isetan Mitsukoshi Holdings: operating_income in thousands (ev_ebitda)",
    "3099 Isetan Mitsukoshi Holdings: net_income of last year (pe)",
-   "3099 Isetan Mitsukoshi Holdings: operating_income sign flipped (ev_ebitda)",
-   "3099 Isetan Mitsukoshi Holdings: gross profit (ev_ebitda)",
    "3099 Isetan Mitsukoshi Holdings: split missed (ev_sales, ev_ebitda, pe, pb)"
   ],
   "how_en": "`python -m pipeline.checks_experiment` plants one mistake at a time in the real, hand-verified numbers and asks whether any check gets worse. The wrong figures are mostly real ones from the same filing (the parent company's revenue, one segment's depreciation); two kinds are made up and say so.",
   "how_ja": "実際の数値に誤りを1つずつ混入させ、チェックが反応するかを測定しています。誤りの多くは同じ有価証券報告書に実在する別の数値（単体の売上高、1セグメントの減価償却費など）で、2種類だけは仮定の値です。",
+  "first_version": {
+   "planted": 724,
+   "caught": 554,
+   "material": 477,
+   "material_caught": 380
+  },
   "false_alarms": {
    "alarms": 5,
    "false": 0,
