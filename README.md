@@ -39,7 +39,7 @@ I tested that before putting a forecast on the page. The question, the methods a
 
 - **That is not proof that models don't work.** With seven or eight years the test could only have seen an edge of about a tenth of the error.
 - **So the page uses a simple rule,** the one with the best record on the day of the forecast. That choice did slightly worse than always saying "nothing changes" (3.9% for sales, 5.1% for margin). It stays because the plan said so beforehand.
-- **The ranges ran too narrow.** They were built to hold 8 times in 10 and held about 7 in 10, and 35% in the pandemic year for sales. Four of the six kinds are not shown: three fell below the limit of 70% set in advance, sales one year ahead among them, and sales two years ahead would make no sense without the first year. Margin and operating profit one year ahead are shown, with a warning.
+- **The ranges ran too narrow.** They were built to hold 8 times in 10 and held about 7 in 10 (69% to 72% one year ahead), and 35% in the pandemic year for sales. Ranges were tested for three figures (sales, operating margin, operating profit), one and two years ahead. Three of those six fell below the limit of 70% set in advance and are not shown: sales one year ahead (68.8%), and margin and profit two years ahead. Sales two years ahead passed narrowly (70.6%) but is not shown either, because it would make no sense without the first year. Margin and operating profit one year ahead are shown, with a warning that they are somewhat too narrow.
 
 ## How it works
 
