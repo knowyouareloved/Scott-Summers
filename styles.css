@@ -220,6 +220,7 @@ td { white-space: nowrap; } td.why { white-space: normal; text-align: left; }
 .comps .n { text-decoration-color: transparent; } .comps .n:hover, .comps .n:focus-visible { text-decoration-color: currentColor; }
 .who { display: flex; align-items: center; gap: 11px; min-height: 26px; }
 label.who { cursor: pointer; }
+.partly { display: block; color: var(--muted); font-size: 13px; } tr.this .partly { color: var(--on-today); }
 .tse { color: var(--muted); font-size: 14px; }
 tr.this > * { background: var(--today); color: var(--on-today); }
 tr.this .tse, tr.this .nm { color: var(--on-today); }

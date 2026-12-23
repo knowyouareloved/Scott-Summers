@@ -60,7 +60,7 @@ function spotlight(code) {
 }
 
 // ---------- the chart ----------
-function chart(ctx, rows, scale, market) {
+export function chart(ctx, rows, scale, market) {
   const { L } = ctx;
   const lines = scale.ticks.map((v, i) => {
     const next = scale.ticks[i + 1] ?? scale.max;

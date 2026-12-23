@@ -36,7 +36,8 @@ export function table(ctx) {
     h("button", { type: "button", "data-k": `sort-${c.key}`, title: L("sort_by", { col: L(c.label) }), on: { click: () => ctx.actions.sort(c.key) } }, L(c.label), h("i", { "aria-hidden": "true" }, c.key === key ? (dir > 0 ? "▲" : "▼") : "")))));
   const line = (c) => {
     const mine = c === code, on = mine || state.peers.includes(c);
-    const name = [h("span", { class: "co" }, ctx.name(c)), " ", h("span", { class: "tse" }, c)];
+    const name = [h("span", { class: "co" }, ctx.name(c)), " ", h("span", { class: "tse" }, c),
+      ctx.company(c).incomplete?.length > 0 && h("small", { class: "partly" }, L("partly"))];
     return h("tr", { class: mine ? "this" : on ? null : "out" },
       h("th", { scope: "row" }, mine ? h("div", { class: "who" }, h("span", null, name))
         : h("label", { class: "who" }, h("input", { type: "checkbox", checked: on, "data-k": `row-${c}`, "aria-label": L("include", { name: ctx.name(c) }), on: { change: () => ctx.actions.toggle(c) } }), h("span", null, name))),

@@ -1,0 +1,12 @@
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+body { background: var(--pitch); }
+.card-top { background: var(--paper); padding: 30px 56px 28px; height: 216px; }
+.card-top h1 { font-size: 78px; max-width: 1000px; }
+.card-top p { position: absolute; right: 56px; top: 32px; text-align: right; font-size: 20px; line-height: 1.35; }
+.pitch { padding: 14px 56px 0; --l: 150px; --r: 150px; }
+.pitch .row, .pitch .row-p { min-height: 82px; height: 82px; }
+.pitch .grid { margin-top: 0; }
+.pitch .row-l span, .pitch .row-v span { display: none; }
+.pitch .row-l b, .pitch .row-v b { font-size: 25px; }
+.pitch .row-v .n { text-decoration: none; }
+.pitch .mark em { font-size: 16px; } .pitch .yard-n { font-size: 17px; } .pitch .today-line span { font-size: 19px; }

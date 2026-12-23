@@ -91,7 +91,7 @@ export const STRINGS = {
     col_company: "Company", col_mcap: "Market cap", col_ev: "EV", col_revenue: "Sales", col_ebitda: "EBITDA", col_ni: "Net profit", col_fy: "Year end", col_acct: "Standard",
     stat_max: "Highest", stat_p75: "Upper quarter", stat_median: "Middle", stat_p25: "Lower quarter", stat_min: "Lowest",
     include: "Compare with {name}", sort_by: "Sort by {col}",
-    csv: "Download as CSV", copy_table: "Copy for a spreadsheet", table_copied: "Table copied", not_copied: "Couldn't copy the table",
+    partly: "finance arm only partly disclosed", csv: "Download as CSV", copy_table: "Copy for a spreadsheet", table_copied: "Table copied", not_copied: "Couldn't copy the table",
     nm: "n/m",
     nm_default: "The figure it divides by is zero, negative or missing.", nm_loss: "{name} made a loss or has negative equity on this measure.",
 
@@ -232,7 +232,7 @@ export const STRINGS = {
     col_company: "会社", col_mcap: "時価総額", col_ev: "EV", col_revenue: "売上高", col_ebitda: "EBITDA", col_ni: "純利益", col_fy: "決算期末", col_acct: "会計基準",
     stat_max: "最高", stat_p75: "上位25%", stat_median: "中央値", stat_p25: "下位25%", stat_min: "最低",
     include: "{name}と比べる", sort_by: "{col}で並べ替え",
-    csv: "CSVをダウンロード", copy_table: "表計算用にコピー", table_copied: "表をコピーしました", not_copied: "表をコピーできませんでした",
+    partly: "金融事業の開示は一部のみ", csv: "CSVをダウンロード", copy_table: "表計算用にコピー", table_copied: "表をコピーしました", not_copied: "表をコピーできませんでした",
     nm: "n/m",
     nm_default: "割る数がゼロ、マイナス、または欠けています。", nm_loss: "{name}はこの指標で赤字、または自己資本がマイナスです。",
 
