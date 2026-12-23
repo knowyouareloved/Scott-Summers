@@ -230,7 +230,7 @@ export function encodingNote(decoded) {
   return '';
 }
 
-const UNREADABLE = 'The browser could not read it. It may be a folder, or have been moved, changed or deleted since it was chosen.';
+const UNREADABLE = 'The file could not be read. It may be a folder, or have been moved, changed or deleted since it was chosen.';
 
 /**
  * What the engine is given for one imported file. A File or Blob is read and decoded here;

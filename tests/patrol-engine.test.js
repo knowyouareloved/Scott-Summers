@@ -342,8 +342,8 @@ test('a file the browser cannot read (a folder, a deleted file) gets its line on
     folder.gone = true;
     const { run } = await client.ingest([folder, csvFile('ok.csv', '2026-01-20,COFFEE,-5')]);
     eq([run.ledger.rows, run.files.map(file => file.loaded)], [1, [0, 1]]);
-    ok(/could not read it/.test(run.files[0].error), run.files[0].error);
-    ok(/could not read it/.test(await failure(client.ingest([folder]))), 'alone it is an error in the same words');
+    ok(/The file could not be read. It may be a folder/.test(run.files[0].error), run.files[0].error);
+    ok(/The file could not be read. It may be a folder/.test(await failure(client.ingest([folder]))), 'alone it is an error in the same words');
     client.close();
   }
 }));
