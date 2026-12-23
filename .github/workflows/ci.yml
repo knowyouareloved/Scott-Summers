@@ -30,6 +30,12 @@ jobs:
       - name: comps.json is what the committed facts and mappings produce
         run: python -m pipeline.build --from-facts --check
 
+      - name: The history panel is what the kept reports produce
+        run: python -m pipeline.panel --check
+
+      - name: The snapshot for Spendscape is what the committed data gives
+        run: python -m tools.snapshot --check
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -37,3 +43,18 @@ jobs:
       # Files named by the shell: from Node 22 on, `node --test tests/` finds nothing.
       - name: JS tests
         run: node --test tests/*.test.mjs
+
+  # The page in Chromium, Firefox and WebKit at three widths. The only job with Playwright: it is
+  # installed here and is not a dependency.
+  browser:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: node tests/browser.mjs
