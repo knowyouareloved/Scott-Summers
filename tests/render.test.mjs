@@ -134,5 +134,5 @@ test("the year ahead draws for every company in both languages and says that mad
 
 test("every reason the lab gives for no forecast has words of its own", async () => {
   const { STRINGS } = await import("../src/i18n.js");
-  for (const reason of ["short_history", "standard_change", "irregular_period", "no_operating_income", "stale", "method_not_supported", "no_file", "not_covered", "no_record", "range_failed", "no_ev", "loss_likely", "too_few_peers", "debt_larger"]) for (const lang of ["en", "ja"]) assert.ok(STRINGS[lang][`fw_no_${reason}`], `${lang} ${reason}`);
+  for (const reason of ["short_history", "standard_change", "irregular_period", "no_operating_income", "stale", "no_base_year", "no_range", "no_file", "not_covered", "no_record", "range_failed", "no_ev", "loss_likely", "too_few_peers", "debt_larger"]) for (const lang of ["en", "ja"]) assert.ok(STRINGS[lang][`fw_no_${reason}`], `${lang} ${reason}`);
 });
