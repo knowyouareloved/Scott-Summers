@@ -484,3 +484,10 @@ test('no description becomes a formula in the exported CSV, whichever separator 
   eq(guardFormula(`x${'\n '.repeat(500_000)}=1`).length, 1_000_004);
   ok(Date.now() - started < 2000, `${Date.now() - started} ms`);
 });
+
+test('an amount cell of a hundred thousand letters is refused at once', () => {
+  const engine = newEngine(), started = Date.now();
+  const { run } = engine.ingest([{ name: 'a.csv', text: `Date,Description,Amount\n2026-01-01,A,${'a'.repeat(100_000)}!5\n2026-01-02,B,US$-5\n` }]);
+  eq([run.ledger.rows, run.quarantine.byReason], [1, { bad_amount: 1 }]);
+  ok(Date.now() - started < 3000, `${Date.now() - started} ms`);     // 14 seconds before there was a limit
+});
