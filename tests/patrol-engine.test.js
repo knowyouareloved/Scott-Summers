@@ -21,7 +21,8 @@ import { guardFormula, ledgerCSV } from '../src/ui/helpers.js';
 import { buildBatch } from '../src/engine/batch.js';
 import { ledgerFromTransactions } from '../src/engine/ledger.js';
 import { forecastSpend } from '../src/engine/forecast.js';
-import { summarize, monthlyByCategory, byCategory, topMerchants, dailySpend, detectRecurring, detectAnomalies } from '../src/analyze.js';
+import { gregorianMonth } from '../src/engine/detect.js';
+import { summarize, monthlyByCategory, byCategory, topMerchants, dailySpend, detectRecurring, detectAnomalies, monthName } from '../src/analyze.js';
 import { CATEGORY_NAMES } from '../src/categorize.js';
 
 const env = globalThis.process?.env ?? {};
@@ -490,4 +491,10 @@ test('an amount cell of a hundred thousand letters is refused at once', () => {
   const { run } = engine.ingest([{ name: 'a.csv', text: `Date,Description,Amount\n2026-01-01,A,${'a'.repeat(100_000)}!5\n2026-01-02,B,US$-5\n` }]);
   eq([run.ledger.rows, run.quarantine.byReason], [1, { bad_amount: 1 }]);
   ok(Date.now() - started < 3000, `${Date.now() - started} ms`);     // 14 seconds before there was a limit
+});
+
+test('the month in an insight is one of this calendar in every locale', () => {
+  for (let m = 1; m <= 12; m++) eq(gregorianMonth(`2026-${two(m)}`), monthName(`2026-${two(m)}`), 'the first version\'s word');
+  eq(gregorianMonth('2026-03', 'fa-IR'), gregorianMonth('2026-03', 'fa-IR-u-ca-gregory'));
+  ok(gregorianMonth('2026-03', 'fa-IR') !== new Date('2026-03-01T00:00:00Z').toLocaleString('fa-IR-u-ca-persian', { month: 'long', timeZone: 'UTC' }));
 });

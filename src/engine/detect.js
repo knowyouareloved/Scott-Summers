@@ -8,7 +8,7 @@
 // only the grouping changes. Rows are grouped by merchant or category *code* with a
 // counting sort into typed arrays, and objects are built only for the few entries returned.
 import { CATEGORY_NAMES } from '../categorize.js';
-import { fmtMoney, titleCase, monthName, mean } from '../analyze.js';
+import { fmtMoney, titleCase, mean } from '../analyze.js';
 import { isoDay, civilFromDay, daysInMonth } from './calendar.js';
 import { v1ObjectOrder } from './kernels.js';
 
@@ -287,6 +287,12 @@ function insightTotals({ n, day, cents }) {
   return { income, expenses: -spent, weekend };
 }
 
+/** '2026-03' → "March" in the reader's language, as v1's monthName() says it, but always the month
+ *  of this calendar: a Persian locale brings its own, and would call March's spending Esfand's.
+ *  @param {string} ym  @param {string} [locale] */
+export const gregorianMonth = (ym, locale) => new Date(`${ym}-01T00:00:00Z`)
+  .toLocaleString(locale, { month: 'long', timeZone: 'UTC', calendar: 'gregory' });
+
 /**
  * Plain-language observations for the insights panel. Same strings and tones as v1's
  * buildInsights(toRows(batch), { recurring, anomalies, monthly }) for the same inputs.
@@ -347,7 +353,7 @@ export function kBuildInsights(batch, { recurring, anomalies, monthly }, { curre
       const percent = Math.abs((biggest.delta / biggest.prior) * 100).toFixed(0);
       insights.push({
         tone: up ? 'bad' : 'good',
-        text: `${biggest.category} ${up ? 'rose' : 'fell'} ${percent}% in ${monthName(months[lastIdx])} `
+        text: `${biggest.category} ${up ? 'rose' : 'fell'} ${percent}% in ${gregorianMonth(months[lastIdx])} `
           + 'versus your average.',
       });
     }
