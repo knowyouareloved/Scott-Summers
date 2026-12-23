@@ -19,4 +19,5 @@ export const SUITES = [
   'patrol-engine.test.js',
   'patrol-page.test.js',
   'patrol-vault.test.js',
+  'snapshot.test.js',
 ];

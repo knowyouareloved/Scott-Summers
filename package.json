@@ -21,6 +21,8 @@
     "bench:vault": "node bench/vault.mjs",
     "bench:forecast": "node bench/forecast.mjs",
     "bench:learn": "node --expose-gc bench/learn.mjs",
+    "check:companies": "node tools/sync-companies.mjs --check",
+    "sync:companies": "node tools/sync-companies.mjs",
     "start": "python3 -m http.server 8000"
   },
   "license": "MIT",

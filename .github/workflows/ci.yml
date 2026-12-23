@@ -18,6 +18,8 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      # The company figures copied from Tokyo Comps: format, size, checksum, nothing made up.
+      - run: npm run check:companies
 
   # The JSDoc types of the source, checked by tsc --noEmit --checkJs. Nothing is compiled.
   # What is relaxed and why: docs/DESIGN.md, "How correctness is checked".
