@@ -1,6 +1,7 @@
 /* The Upstream card (src/ui/upstream.js). The five steps of the bar are one hue, darkest for the most
    money: they tell sectors apart and say nothing about them. */
 
+.features li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .demos { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 #tokyoNote { margin-bottom: 12px; }
