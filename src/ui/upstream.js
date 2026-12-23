@@ -62,13 +62,14 @@ export function shownUntil(fyEnd) {
   return new Date(Date.UTC(year, month + DUE_MONTHS, 0)).toISOString().slice(0, 10);
 }
 
-/** How earlier forecasts of a figure did: the sector's own when they are enough, otherwise all companies'. */
+/** How earlier forecasts of a figure did: the sector's own when they are enough, otherwise all companies'.
+ *  `held` is all companies' share, which decides whether a range is shown: a sector's few leave the band by luck. */
 function recordOf(record, sector, figure, ahead) {
   const read = group => { const r = record?.[group]?.[figure]?.[String(ahead)]; return r?.n > 0 && Number.isFinite(r.inside) ? r : null; };
   const own = read(sector), all = read('all');
   const enough = own && ((own.n >= OWN_RECORD && own.years >= OWN_YEARS) || !all);
   const chosen = enough ? own : all;
-  return chosen && { n: chosen.n, inside: chosen.inside, years: chosen.years ?? null, who: enough ? 'this sector' : 'all the companies tested' };
+  return chosen && { n: chosen.n, inside: chosen.inside, years: chosen.years ?? null, who: enough ? 'this sector' : 'all the companies tested', held: (all ?? own).inside / (all ?? own).n };
 }
 
 /**
@@ -85,7 +86,7 @@ function companyFigure([key, name, print], info, snapshot, today) {
   if (!step) return refuse('stale');
   const record = recordOf(snapshot.record, info.sector, key, step.h);
   if (!record) return refuse('no_record');
-  if (Math.abs(record.inside / record.n - LEVEL) > BAND + 1e-9) return refuse('range_failed');
+  if (Math.abs(record.held - LEVEL) > BAND + 1e-9) return refuse('range_failed');
   const over = record.years ? ` over ${record.years} ${plural(record.years, 'year')}` : '';
   return {
     ...figure,

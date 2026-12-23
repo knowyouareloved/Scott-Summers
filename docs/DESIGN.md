@@ -1076,7 +1076,7 @@ last six complete months, with its replay beside it, and otherwise says "too irr
 
 **The company's next year** is a range from Tokyo Comps, with the count of how often such ranges held
 before. The card refuses the range when there is no such count, when fewer than 70% or more than 90%
-held, and when the report on that year should be out by now (three months after the year has ended). How it is made and
+held over all companies tested, and when the report on that year should be out by now (three months after the year has ended). How it is made and
 tested: [RESEARCH.md](https://github.com/knowyouareloved/tokyo-comps/blob/main/docs/RESEARCH.md).
 
 **What do the two forecasts have to do with each other?** One is made from your rows, the other from
