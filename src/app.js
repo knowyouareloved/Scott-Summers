@@ -86,7 +86,7 @@ const state = {
   overrides: storedOverrides(store.get('spendscape.overrides', {}), CATEGORY_NAMES),
   table: { rows: [], total: 0 },   // the pages of the transactions table fetched so far
   busy: false,      // an import is running: a second one may not start
-  exporting: false, // "Export all" is collecting rows: a second click does not start another download
+  exporting: false, // "Export CSV" is collecting rows: a second click does not start another download
   emptyRun: null,   // the run of an import that loaded no rows; its receipt is on the landing page
   quarantineAll: null,   // { total, rows } once "Show all" was asked for; see withQuarantine
 };

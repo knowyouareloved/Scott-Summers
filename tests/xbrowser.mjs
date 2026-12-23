@@ -246,12 +246,12 @@ async function checkDemo(browser, origin, truth) {
 
     // Both downloads are real files in this engine.
     await page.locator('#period summary').click();
-    const rejected = await download(page, () => page.getByRole('button', { name: /Download rejected rows/ }).click()).catch(e => ({ error: e.message }));
-    check(`${label}: "Download rejected rows" saves ${want.quarantined} rows (${rejected.name ?? rejected.error})`,
+    const rejected = await download(page, () => page.getByRole('button', { name: /Download quarantined rows/ }).click()).catch(e => ({ error: e.message }));
+    check(`${label}: "Download quarantined rows" saves ${want.quarantined} rows (${rejected.name ?? rejected.error})`,
       rejected.name === 'spendscape-quarantined-rows.csv' && rejected.text.trim().split('\n').length === want.quarantined + 1, JSON.stringify(rejected).slice(0, 300));
     const exported = await download(page, () => page.locator('#exportBtn').click()).catch(e => ({ error: e.message }));
     const lines = exported.text?.trim().split('\n') ?? [];
-    check(`${label}: "Export all" saves ${want.loaded} rows with two decimals (${exported.name ?? exported.error})`,
+    check(`${label}: "Export CSV" saves ${want.loaded} rows with two decimals (${exported.name ?? exported.error})`,
       exported.name === 'spendscape-categorised.csv' && lines.length === want.loaded + 1 && lines.slice(1).every(l => /,-?\d+\.\d\d$/.test(l)), JSON.stringify(exported).slice(0, 300));
 
     const stored = await page.evaluate(async () => ({ local: Object.keys(localStorage).sort(), session: Object.keys(sessionStorage),

@@ -2,7 +2,7 @@
 // (src/ui/). They decide every word and number those surfaces print, so they are tested
 // without a DOM; the browser test covers the rendered result.
 import { test, eq, ok, close } from './harness.js';
-import { stripModel, timeShares, fmtMs, fmtBytes, describeFormat, quarantineCSV } from '../src/ui/strip.js';
+import { stripModel, timeShares, fmtMs, describeFormat, quarantineCSV } from '../src/ui/strip.js';
 import { traceSummary, moreLabel, rowSource, focusReturnTarget } from '../src/ui/trace.js';
 import { ridgePaths, smoothDaily, daysInMonth, ridgeFacts, rangeCaption, labelStep, rangeLabel, rangeMove } from '../src/ui/range.js';
 import { barLabels, barsWidth, fitFontSize, heatmapGeometry } from '../src/charts.js';
@@ -125,7 +125,6 @@ test('strip: an import that loaded nothing still has a receipt, with an empty le
 test('strip: small formatters', () => {
   eq([fmtMs(0), fmtMs(0.01), fmtMs(0.4), fmtMs(7.31), fmtMs(41.4), fmtMs(1240)],
     ['0.0 ms', '<0.1 ms', '0.4 ms', '7.3 ms', '41 ms', '1.24 s']);
-  eq([fmtBytes(512), fmtBytes(10650), fmtBytes(3 * 1024 * 1024)], ['512 B', '10.4 KB', '3.0 MB']);
   eq(describeFormat({ delimiter: ';', dateOrder: 'dmy', decimal: ',', layout: 'debit-credit' }),
     'semicolon · day/month/year · decimal comma · debit and credit columns');
   eq(describeFormat(null), '', 'a failed file has no format;');

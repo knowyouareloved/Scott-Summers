@@ -10,6 +10,7 @@ import { guardFormula, plural, DATE_ORDER_TEXT, DECIMAL_TEXT } from './helpers.j
 // The sentences for the quarantine reason codes are the engine's own, so the receipt cannot
 // drift from what the parser means by a code.
 import { REASONS } from '../engine/ingest.js';
+import { byteSize } from '../vault/words.js';
 
 const DELIMITER_TEXT = { ',': 'comma', ';': 'semicolon', '\t': 'tab', '|': 'pipe' };
 const LAYOUT_TEXT = {
@@ -27,12 +28,6 @@ export function fmtMs(ms) {
   if (ms >= 10) return `${Math.round(ms)} ms`;
   if (ms > 0 && ms < 0.05) return '<0.1 ms';
   return `${ms.toFixed(1)} ms`;
-}
-
-export function fmtBytes(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
 /**
@@ -166,7 +161,7 @@ function ledgerFacts(ledger, fmtCount) {
     ...(ledger.rows ? [{ label: 'Covers', value: `${ledger.from} → ${ledger.to}` }] : []),
     { label: 'Distinct descriptions', value: fmtCount(ledger.distinctDescriptions) },
     { label: 'Distinct merchants', value: fmtCount(ledger.distinctMerchants) },
-    { label: 'Column bytes', value: fmtBytes(ledger.columnBytes) },
+    { label: 'Column bytes', value: byteSize(ledger.columnBytes) },
   ];
 }
 
@@ -376,7 +371,7 @@ function quarantineBlock(m, run, fmtCount, onShowQuarantine) {
   }
   if (partial) actions.append(button('btn ghost small', `Show all ${fmtCount(q.total)}`, onShowQuarantine));
   if (q.rows.length) {
-    const label = partial ? `Download these ${fmtCount(q.shown)} rows (CSV)` : 'Download rejected rows (CSV)';
+    const label = partial ? `Download these ${fmtCount(q.shown)} rows (CSV)` : 'Download quarantined rows (CSV)';
     const save = () => download('spendscape-quarantined-rows.csv', quarantineCSV(run.quarantine.sample));
     actions.append(button('btn ghost small', label, save));
   }
@@ -440,7 +435,7 @@ export function renderStrip(run, { fmtCount = defaultCount, mode, onShowQuaranti
   const duplicates = `${fmtCount(t.duplicates)} ${plural(t.duplicates, 'duplicate')}`;
   const fileCount = m.files.length;
   const compact = h('span', 'run-compact',
-    h('b', '', fmtCount(t.loaded)), ` rows from ${fmtCount(fileCount)} ${plural(fileCount, 'file')} · `,
+    h('span', '', h('b', '', fmtCount(t.loaded)), ` rows from ${fmtCount(fileCount)} ${plural(fileCount, 'file')}`), ' · ',
     h('span', t.duplicates > 0 ? 'run-warn' : '', duplicates), ' · ',
     h('span', t.quarantined > 0 ? 'run-warn' : '', `${fmtCount(t.quarantined)} quarantined`));
   const tail = h('span', 'run-tail', h('b', 'run-ms', m.msText), h('span', 'run-where', m.where));
