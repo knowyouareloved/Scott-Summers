@@ -256,7 +256,8 @@ export {};
  * @property {string[] | null} [months]   several months, which need not be neighbours
  * @property {string | null} [date]       'YYYY-MM-DD'
  * @property {number[] | Uint32Array | Int32Array | null} [ids]
- * @property {string | null} [company]    a securities code: the rows counted for that company (engine.rows only)
+ * @property {string | null} [company]    a securities code: the rows counted for that company; '*': for any (engine.rows only)
+ * @property {string | null} [asked]      a securities code or '*': the rows of the questions about it (engine.rows only)
  * @property {string[] | null} [merchants] several merchant keys (engine.rows only)
  */
 /** @typedef {{ offset?: number, limit?: number, order?: 'asc' | 'desc' }} RowPage */

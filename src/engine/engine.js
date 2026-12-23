@@ -658,17 +658,25 @@ export function createEngine(options) {
   /** One page of rows matching a query, see queryRows(). A missing, null or junk query or
    *  page means "no filter" and "the first 50, newest first". The one thing that throws is
    *  a `sign` that is neither 'in' nor 'out', on an empty ledger as on a full one.
-   *  Two filters are the engine's own: `company` (a code: the rows counted for it in
-   *  results.upstream) and `merchants` (a list of merchant keys). */
+   *  Three filters are the engine's own: `company` (a code: the rows counted for it in
+   *  results.upstream; '*': for any company), `asked` (a code or '*': the rows of the
+   *  questions in results.upstream.maybe) and `merchants` (a list of merchant keys). */
   function rows(query, page) {
     const isObject = value => value !== null && typeof value === 'object';
     const q = isObject(query) ? query : {};
     /** @type {{ descMask?: Uint8Array, merchantMask?: Uint8Array }} */
     const only = {};
-    if (typeof q.company === 'string') {
+    if (typeof q.company === 'string' || typeof q.asked === 'string') {
       const { file } = companies;
-      if (file?.ok) memo.matches ??= matchDescriptions(batch, file.byCode);
-      only.descMask = file?.ok && memo.matches ? rowMask(batch, file, companies.choices, memo.matches, q.company) : new Uint8Array(batch.dict.length);
+      const mask = only.descMask = new Uint8Array(batch.dict.length);
+      if (file?.ok) {
+        const matches = memo.matches ??= matchDescriptions(batch, file.byCode);
+        const of = (code, asked) => rowMask(batch, file, companies.choices, matches, code, asked);
+        const counted = typeof q.company === 'string' ? of(q.company, false) : null;
+        const questions = typeof q.asked === 'string' ? of(q.asked, true) : null;
+        // both given: no row is counted and asked about at once, so the answer is empty, as it should be
+        for (let d = 0; d < mask.length; d++) mask[d] = (counted ? counted[d] : 1) & (questions ? questions[d] : 1);
+      }
     }
     if (Array.isArray(q.merchants)) {
       only.merchantMask = new Uint8Array(batch.merchants.length);

@@ -401,14 +401,22 @@ function ownSpending(batch, isMine) {
   return { months, forecast, activeOfLast6 };
 }
 
-/** Is row i counted for the company `code` (or, with `merchantCodes`, one of those merchants)? For rows(). */
-export function rowMask(batch, read, choices, matches, code) {
+/**
+ * Which descriptions are behind a sum of the answer, for rows(): those counted for the
+ * company `code` ('*': for any company), or, with `asked`, those of the questions about
+ * `code` ('*': any). By description and not by merchant, because one merchant key can hold
+ * lines of two companies ("jr") or a question beside an unrelated line ("atm").
+ */
+export function rowMask(batch, read, choices, matches, code, asked = false) {
   const { dict, merchants, merchantOfDesc } = batch;
   const mask = new Uint8Array(dict.length);
+  const wanted = found => code === '*' || found === code;
   for (let d = 0; d < dict.length; d++) {
-    const merchant = merchants[merchantOfDesc[d]];
-    if (Object.hasOwn(choices, merchant)) mask[d] = choices[merchant] === code && read.byCode.has(code) ? 1 : 0;
-    else mask[d] = matches[d]?.level === 'sure' && matches[d]?.code === code ? 1 : 0;
+    const merchant = merchants[merchantOfDesc[d]], match = matches[d];
+    if (Object.hasOwn(choices, merchant)) {
+      const chosen = choices[merchant];
+      mask[d] = !asked && chosen !== null && read.byCode.has(chosen) && wanted(chosen) ? 1 : 0;
+    } else if (match) mask[d] = (match.level === 'sure') !== asked && wanted(match.code) ? 1 : 0;
   }
   return mask;
 }

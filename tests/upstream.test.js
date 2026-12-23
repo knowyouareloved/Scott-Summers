@@ -297,6 +297,15 @@ test('upstream: rows({ company }) are exactly the rows a line was added up from'
     eq(byMerchant.total, c.count);
   }
   eq(engine.rows({ company: '9005' }).total, 0, 'a question has no counted rows');
+  const every = engine.rows({ company: '*', sign: 'out' });
+  eq([every.total, -every.sum], [sum(u.companies.map(c => c.count)), u.matched], 'company "*" is every counted row');
+  for (const m of u.maybe) {
+    const asked = engine.rows({ asked: m.code, merchants: [m.merchant], sign: 'out' });
+    eq([asked.total, -asked.sum], [m.count, m.spent], `asked ${m.code}`);
+  }
+  eq(engine.rows({ asked: '*', sign: 'out' }).total, sum(u.maybe.map(m => m.count)));
+  eq(engine.rows({ asked: '*', company: '*' }).total, 0);
+  eq(engine.rows({ asked: '8267' }).rows.map(r => r.description), ['イオン銀行 ATM手数料'], 'not the shop lines of the same company');
   eq(engine.rows({ company: 'nobody' }).total, 0);
   eq(createEngine().ingest([whole()]) && createEngine().rows({ company: '3382' }).total, 0);
   const all = engine.rows({}, { limit: 1 }).total;
