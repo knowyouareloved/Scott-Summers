@@ -96,8 +96,6 @@ details[open] > summary .chevron { transform: rotate(-135deg); margin-bottom: -4
 .run-q-raw { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
 .run-q-why { min-width: 12em; }
 .run-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
-.run-btn { padding: 6px 12px; font-size: 13px; }
-.run-btn:focus-visible { outline: none; box-shadow: var(--focus); }
 
 .run-ledger { padding-top: 14px; border-top: 1px solid var(--border); }
 .run-facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0; }
@@ -173,7 +171,7 @@ details[open] > summary .chevron { transform: rotate(-135deg); margin-bottom: -4
   display: grid; place-items: center; border-radius: 8px; color: var(--muted); font-size: 14px;
 }
 .trace-close:hover { background: var(--surface-2); color: var(--text); }
-.trace-close:focus-visible, .trace-more:focus-visible, .trace-retry:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.trace-close:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 .trace-title { margin: 0; font-size: 15px; font-weight: 500; color: var(--muted); overflow-wrap: anywhere; }
 .trace-value { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; overflow-wrap: anywhere; }
 .trace-h { margin: 20px 0 6px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -200,7 +198,6 @@ details[open] > summary .chevron { transform: rotate(-135deg); margin-bottom: -4
 .trace-status { margin: 10px 0 0; color: var(--muted); }
 .trace-status.is-error { color: var(--bad); }
 .trace-foot { display: flex; gap: 8px; margin-top: 14px; }
-.trace-more, .trace-retry { padding: 7px 12px; font-size: 13px; }
 .trace-more[disabled] { opacity: .6; cursor: progress; }
 
 @media (max-width: 860px) {
@@ -262,7 +259,6 @@ details[open] > summary .chevron { transform: rotate(-135deg); margin-bottom: -4
 /* touch: thumb-sized targets where the layout allows it */
 @media (hover: none) and (pointer: coarse) {
   .trace-close { width: 40px; height: 40px; }
-  .run-btn, .trace-more, .trace-retry { min-height: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

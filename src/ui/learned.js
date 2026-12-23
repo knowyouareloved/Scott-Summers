@@ -49,7 +49,7 @@ export function explanation(why, { categories, swatch, onChoose }) {
   const text = h('p', 'why-text', ...pieces.map(({ text: part, hit }) => (hit ? h('mark', '', part) : part)));
   text.dir = 'auto';
 
-  const keep = h('button', 'btn ghost why-keep', `Keep ${row.category}`);
+  const keep = h('button', 'btn ghost small', `Keep ${row.category}`);
   keep.type = 'button';
   keep.addEventListener('click', () => onChoose(row.category));
   const select = h('select');

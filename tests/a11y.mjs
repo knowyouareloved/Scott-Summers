@@ -286,7 +286,7 @@ async function auditAll(viewport, scheme) {
     await page.waitFor(`!document.querySelector('${DIALOG}').open && document.querySelector('#keep .keep').classList.contains('is-good')`, `${where}: the vault to be on`, 60_000);
     await audit(page, where, 'dashboard with a kept ledger');
 
-    await page.evaluate(clickButton('#keep', 'Vault'));
+    await page.evaluate(clickButton('#keep', 'Manage'));
     await page.waitFor(`!!document.querySelector('${DIALOG}[open] .vault-choices')`, `${where}: the vault's choices`);
     await audit(page, where, 'vault dialog with its choices');
 

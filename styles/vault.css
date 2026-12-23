@@ -18,8 +18,8 @@
 .keep.is-warn .keep-text { color: var(--warn); }
 .keep.is-bad .keep-text { color: var(--bad); font-weight: 500; }
 .keep-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
-.keep-btn { padding: 4px 11px; font-size: 13px; }
-.keep-btn:focus-visible, .vault-sheet .btn:focus-visible, .vault-card .btn:focus-visible { outline: none; box-shadow: var(--focus); }
+.keep-part { white-space: nowrap; }
+.vault-sheet .btn:focus-visible, .vault-card .btn:focus-visible { outline: none; box-shadow: var(--focus); }
 
 /* ---------- Landing page ---------- */
 
@@ -32,8 +32,6 @@
 }
 .vault-card-title { margin: 0 0 4px; font-size: 16px; }
 .vault-card .vault-form { margin-top: 10px; }
-.vault-note { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); border-left: 3px solid var(--muted); font-size: 14px; }
-.vault-note.is-error { color: var(--bad); border-left-color: var(--bad); font-weight: 500; }
 .vault-links { margin: 14px 0 0; font-size: 14px; }
 /* a button that reads as a link: it opens something on this page, it does not go anywhere */
 .vault-link { all: unset; cursor: pointer; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; border-radius: 4px; }

@@ -374,11 +374,11 @@ function quarantineBlock(m, run, fmtCount, onShowQuarantine) {
   if (partial) {
     actions.append(h('span', 'run-h-sub', `Showing the first ${fmtCount(q.shown)} of ${fmtCount(q.total)}.`));
   }
-  if (partial) actions.append(button('btn ghost run-btn', `Show all ${fmtCount(q.total)}`, onShowQuarantine));
+  if (partial) actions.append(button('btn ghost small', `Show all ${fmtCount(q.total)}`, onShowQuarantine));
   if (q.rows.length) {
     const label = partial ? `Download these ${fmtCount(q.shown)} rows (CSV)` : 'Download rejected rows (CSV)';
     const save = () => download('spendscape-quarantined-rows.csv', quarantineCSV(run.quarantine.sample));
-    actions.append(button('btn ghost run-btn', label, save));
+    actions.append(button('btn ghost small', label, save));
   }
   if (actions.childNodes.length) box.append(actions);
   return box;

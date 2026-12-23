@@ -417,7 +417,7 @@ async function checkVault(browser, origin, truth, dir) {
         && (await page.evaluate(m => [...document.querySelectorAll('#txTable select')].some(sel => [...sel.options].some(o => o.value === '')), corrected)), JSON.stringify({ counts, restored }));
 
     // A snapshot through a real download, read back here in Node.
-    await page.getByRole('button', { name: 'Vault', exact: true }).click();
+    await page.getByRole('button', { name: 'Manage', exact: true }).click();
     await page.getByRole('button', { name: 'Export snapshot' }).click();
     await page.getByLabel(/^Passphrase for the file/).fill(PASS);
     await page.getByLabel('The same passphrase again').fill(PASS);
@@ -438,9 +438,9 @@ async function checkVault(browser, origin, truth, dir) {
         && opened.settings.overrides[corrected] !== undefined, JSON.stringify({ verdict, inFile: inFile.slice(0, 8) }));
 
     // Erase, then open the snapshot on what is now a device without a vault.
-    await page.getByRole('button', { name: 'Vault', exact: true }).click();
+    await page.getByRole('button', { name: 'Manage', exact: true }).click();
     await page.getByRole('button', { name: 'Turn off and erase' }).click();
-    await page.getByRole('button', { name: 'Erase from this device' }).click();
+    await page.locator('.vault-sheet button[type=submit]').click();
     await vaultIs('off');
     const erased = await stored();
     check(`${label}: "Turn off and erase" leaves no database and nothing in localStorage`, erased.databases.length === 0 && erased.local.length === 0 && erased.records === 0, JSON.stringify(erased));

@@ -62,6 +62,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
 .btn:active { transform: translateY(1px); }
 .btn.primary { background: var(--accent-text); color: var(--accent-ink); }
 .btn.primary:hover { background: var(--accent-hover); }
+/* beside text, in a table or a sheet */
+.btn.small { padding: 5px 12px; font-size: 13px; }
 .btn.ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
 .btn.ghost:hover { background: var(--surface-2); }
 select, input[type=search] {
@@ -95,13 +97,21 @@ h1 em { font-style: normal; color: var(--accent); }
 .dropzone span { color: var(--muted); font-size: 14px; }
 .or { display: flex; align-items: center; gap: 12px; color: var(--muted); margin: 18px 0; font-size: 13px; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-.error { color: var(--bad); font-weight: 500; white-space: pre-line; }
+/* What the page has to say about an action: on the landing page, above the dashboard's cards and
+   after a vault or snapshot question. A red edge is something that went wrong, a grey one
+   something to know. The text itself stays the page's own colour: some messages are long. */
+.message {
+  display: flex; align-items: flex-start; gap: 8px; margin: 12px 0; padding: 10px 8px 10px 12px; border-radius: 10px; text-align: left; font-size: 14px;
+  background: color-mix(in srgb, var(--bad) 6%, var(--surface)); border: 1px solid var(--border); border-left: 3px solid var(--bad);
+}
+.message.is-info { background: var(--surface-2); border-left-color: var(--muted); }
+.msg-text { flex: 1; min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
 /* every message can be put away */
-.msg-close { all: unset; cursor: pointer; margin-left: 4px; padding: 0 7px; border-radius: 6px; color: var(--muted); font-size: 13px; }
+.msg-close { all: unset; cursor: pointer; flex: none; padding: 0 7px; border-radius: 6px; color: var(--muted); }
 .msg-close:hover { background: var(--surface-2); color: var(--text); }
 .msg-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* an import that loaded nothing shows its receipt here, under the message */
-.landing-run { text-align: left; margin-top: 16px; }
+.landing-run { text-align: left; margin: 12px 0; }
 .landing-run .run-receipt { margin-top: 0; }
 /* while an import runs, the ways to start another one are switched off */
 .dropzone[aria-disabled="true"], .btn[aria-disabled="true"] { opacity: .6; pointer-events: none; }
@@ -237,6 +247,7 @@ h1 em { font-style: normal; color: var(--accent); }
 /* touch screens: 16px fields stop iOS zooming in on focus; thumb-sized legend chips */
 @media (hover: none) and (pointer: coarse) {
   input, select, textarea { font-size: 16px; }
+  .btn.small { min-height: 40px; }
   .legend button, [class*="legend"] button { min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
 }
 
@@ -253,11 +264,8 @@ html.dropping .dropzone { border-color: var(--accent); background: color-mix(in 
    --topbar-height is measured by app.js. A very long message scrolls inside its box. */
 .notice {
   position: sticky; top: calc(var(--topbar-height, 53px) + 8px); z-index: 9;
-  margin: 0 0 12px; padding: 8px 12px; max-height: 40vh; overflow: auto; border-radius: 10px;
-  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--bad); box-shadow: var(--shadow);
+  margin: 0 0 12px; max-height: 40vh; overflow: auto; box-shadow: var(--shadow);
 }
-/* something to know, not something that went wrong (an earlier file was read again): no red */
-.notice.is-info { color: var(--text); background: var(--surface-2); border-left-color: var(--muted); }
 
 /* Numbers that open the rows behind them. KPI values are real buttons; chart marks and table
    rows get role="button" and share one tab stop per chart (arrow keys move inside it). */

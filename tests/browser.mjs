@@ -910,7 +910,7 @@ async function checkVault(cdp, origin, truth) {
     // Change the passphrase: the old one stops working, the new one opens the same ledger.
     await page.evaluate(submitForm('#vaultLanding', { passphrase: PASSPHRASE }));
     await page.waitFor(`${DASHBOARD_READY} && ${keepIs('good')}`, `${label}: the dashboard again`);
-    await page.evaluate(clickButton('#keep', 'Vault'));
+    await page.evaluate(clickButton('#keep', 'Manage'));
     await page.waitFor(DIALOG_OPEN, `${label}: the vault menu`);
     const menu = await page.evaluate(`[...document.querySelectorAll('${DIALOG} .vault-choices button')].map(b => b.textContent)`);
     await page.evaluate(clickButton(DIALOG, 'Change passphrase'));
@@ -925,7 +925,7 @@ async function checkVault(cdp, origin, truth) {
     const [was, is] = [entries(afterLock), entries(changed)];
     check(`${label}: changing the passphrase needs the current one and rewrites the header only (${menu.join(', ')})`,
       /does not open/.test(refused) && was.header !== is.header && Object.keys(was).every(key => key === 'header' || key === 'tag' || was[key] === is[key])
-        && menu.join() === 'Lock now,Change passphrase,Export snapshot,Open snapshot,Turn off and erase', JSON.stringify({ refused, menu }));
+        && menu.join() === 'Change passphrase,Export snapshot,Open snapshot,Turn off and erase', JSON.stringify({ refused, menu }));
     await page.send('Page.navigate', { url: `${origin}${PREFIX}` });
     await page.waitFor(`!!document.querySelector('#vaultLanding .vault-card')`, `${label}: the unlock card after the change`);
     await page.evaluate(submitForm('#vaultLanding', { passphrase: PASSPHRASE }));
@@ -938,7 +938,7 @@ async function checkVault(cdp, origin, truth) {
 
     // Export a snapshot: it is a file of the documented format, unreadable, and Node can open it.
     await page.evaluate(CAPTURE_DOWNLOAD);
-    await page.evaluate(clickButton('#keep', 'Vault'));
+    await page.evaluate(clickButton('#keep', 'Manage'));
     await page.waitFor(DIALOG_OPEN, `${label}: the vault menu`);
     await page.evaluate(clickButton(DIALOG, 'Export snapshot'));
     await page.waitFor(`!!document.querySelector('${DIALOG}[open] [name=repeat]')`, `${label}: the export form`);
@@ -955,12 +955,12 @@ async function checkVault(cdp, origin, truth) {
     check(`${label}: "Export snapshot" downloads ${file.name} (${snapshot.length.toLocaleString()} bytes), which Node opens and replays to the same checksum`,
       /^spendscape-\d{4}-\d\d-\d\d\.spendscape$/.test(file.name) && snapshot.subarray(0, 8).equals(Buffer.from([0x89, 0x53, 0x50, 0x4e, 0x44, 0x0d, 0x0a, 0x1a]))
         && verdict.matches && verdict.now.checksum === truth.checksum && opened.settings.currency === 'USD' && opened.settings.overrides[o.merchant] === o.to && opened.settings.learning === false
-        && /Snapshot written .* and checked: opened again, it gives 379 rows/.test(exportNotice.text), JSON.stringify({ name: file.name, verdict, notice: exportNotice.text }));
+        && /Snapshot exported .* and checked: opened again, it gives 379 rows/.test(exportNotice.text), JSON.stringify({ name: file.name, verdict, notice: exportNotice.text }));
     const inFile = readableIn(snapshot, needles);
     check(`${label}: nothing of the demo is readable in the snapshot file`, inFile.length === 0, inFile.slice(0, 10).join(' | '));
 
     // Erase: nothing remains, anywhere, and the open ledger stays in the tab.
-    await page.evaluate(clickButton('#keep', 'Vault'));
+    await page.evaluate(clickButton('#keep', 'Manage'));
     await page.waitFor(DIALOG_OPEN, `${label}: the vault menu`);
     await page.evaluate(clickButton(DIALOG, 'Turn off and erase'));
     await page.waitFor(`!!document.querySelector('${DIALOG}[open] form .btn.danger')`, `${label}: the erase question`);
@@ -1067,7 +1067,7 @@ async function checkSnapshot(cdp, origin, truth, snapshot) {
     await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE }));
     await page.waitFor(`${DIALOG_CLOSED} && (${NOTICE}).text.startsWith('⚠')`, `${label}: the warning`);
     const mismatch = await page.evaluate(NOTICE);
-    check(`${label}: a restored ledger that is not the saved one is announced as an error with both checksums ("${mismatch.text.slice(0, 44)}…")`,
+    check(`${label}: a restored ledger that is not the saved one is announced as an error with both checksums ("${mismatch.text.slice(0, 40)}")`,
       mismatch.tone === 'error' && mismatch.text.startsWith('⚠ This is not the ledger that was saved.') && mismatch.text.includes('380 rows, checksum feedfacefeedface')
         && mismatch.text.includes(`379 rows, checksum ${truth.checksum}`) && await page.evaluate(`document.querySelector('#notice').getAttribute('role')`) === 'alert', mismatch.text);
 
@@ -1116,7 +1116,7 @@ async function checkVaultSession(cdp, origin, truth) {
     const emptied = await waitForSave(page, on, `${label}: the emptied vault to be saved`);
     const landing = await page.evaluate(`({ keep: ${KEEP}, buttons: [...document.querySelectorAll('#vaultLanding button')].map(b => b.textContent).join() })`);
     check(`${label}: confirmed, the kept files are deleted with the ledger (${entryCount(on) - 2} records before, ${entryCount(emptied) - 2} after) and the landing page says the vault is on ("${landing.keep}")`,
-      entryCount(on) === 6 && entryCount(emptied) === 3 && /^is-good: Kept on this device, encrypted/.test(landing.keep) && landing.buttons === 'Lock,Vault', JSON.stringify({ landing, keys: emptied.databases[0].stores[0].entries.map(e => e.key) }));
+      entryCount(on) === 6 && entryCount(emptied) === 3 && /^is-good: Kept on this device, encrypted/.test(landing.keep) && landing.buttons === 'Lock,Manage', JSON.stringify({ landing, keys: emptied.databases[0].stores[0].entries.map(e => e.key) }));
 
     // What is imported now is saved; the next visit unlocks it.
     await page.evaluate(`document.querySelector('#sampleBtn').click()`);
@@ -1130,7 +1130,7 @@ async function checkVaultSession(cdp, origin, truth) {
     await page.waitFor(`[...document.querySelector('#txTable select').options].some(opt => opt.value === '')`, `${label}: a correction beside the vault`);
     const after = await page.evaluate(STORAGE);
     check(`${label}: "?demo" over a locked vault opens the sample, says it is not being saved, and a correction is written nowhere`,
-      /A kept ledger is locked\. This tab is not being saved\./.test(await page.evaluate(KEEP)) && tagOf(after) === tagOf(beside) && Object.keys(after.local).length === 0, JSON.stringify(after.local));
+      /The ledger kept on this device is locked\. This tab is not saved\./.test(await page.evaluate(KEEP)) && tagOf(after) === tagOf(beside) && Object.keys(after.local).length === 0, JSON.stringify(after.local));
     await page.evaluate(clickButton('#keep', 'Unlock'));
     await page.waitFor(DIALOG_OPEN, `${label}: the unlock question`);
     await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE }));
@@ -1165,7 +1165,7 @@ async function checkTwoTabs(cdp, origin, truth) {
     await second.waitFor(`[...document.querySelector('#txTable select').options].some(opt => opt.value === '')`, `${label}: the correction in the second tab`);
     const beside = await second.evaluate(`({ keep: ${KEEP}, local: Object.keys(localStorage) })`);
     check(`${label}: a tab that was open when the vault was turned on elsewhere stops writing to localStorage ("${beside.keep}")`,
-      /A kept ledger is locked\. This tab is not being saved\./.test(beside.keep) && beside.local.length === 0, JSON.stringify(beside));
+      /The ledger kept on this device is locked\. This tab is not saved\./.test(beside.keep) && beside.local.length === 0, JSON.stringify(beside));
 
     // Both tabs unlocked. The first saves; the second, which read the vault earlier, must not overwrite that.
     await second.evaluate(clickButton('#keep', 'Unlock'));
@@ -1193,7 +1193,7 @@ async function checkTwoTabs(cdp, origin, truth) {
     check(`${label}: after a reload the second tab opens what the first one saved (currency GBP)`, await second.evaluate(`document.querySelector('#currency').value`) === 'GBP');
 
     // Erased in one tab: the other finds out and stops, without an error on the page.
-    await first.evaluate(clickButton('#keep', 'Vault'));
+    await first.evaluate(clickButton('#keep', 'Manage'));
     await first.waitFor(DIALOG_OPEN, `${label}: the vault menu`);
     await first.evaluate(clickButton(DIALOG, 'Turn off and erase'));
     await first.waitFor(`!!document.querySelector('${DIALOG}[open] form .btn.danger')`, `${label}: the erase question`);
@@ -1233,7 +1233,7 @@ async function checkVaultLimits(cdp, origin) {
     const during = await page.evaluate(STORAGE);
     check(`${label}: an import that does not fit is in the tab (${full.loaded?.toLocaleString()} rows) and the page says it was not saved ("${full.keep.slice(0, 70)}…")`,
       /^is-bad: Not saved\. This device has no room left to keep the ledger\./.test(full.keep) && full.notice.tone === 'error' && /no room left/.test(full.notice.text) && full.loaded > 60_000
-        && full.buttons.join() === 'Try again,Lock,Vault' && page.errors.length === 0, JSON.stringify({ full, errors: page.errors }));
+        && full.buttons.join() === 'Try again,Lock,Manage' && page.errors.length === 0, JSON.stringify({ full, errors: page.errors }));
     check(`${label}: the failed save left the vault as it was: same tag, same records, nothing half-written`,
       tagOf(during) === tagOf(before) && during.databases[0].stores[0].entries.length === before.databases[0].stores[0].entries.length,
       JSON.stringify([before, during].map(d => d.databases[0].stores[0].entries.map(e => e.key))));

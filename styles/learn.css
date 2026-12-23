@@ -27,9 +27,7 @@
 .why-shared { margin: 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .why-item .why-shared { grid-column: 1 / -1; }
 .why-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 6px; }
-.why-keep { padding: 7px 12px; font-size: 13px; }
-.why-keep:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
-.why-actions select { font-size: 13px; padding: 7px 26px 7px 10px; }
+.why-actions select { font-size: 13px; padding: 5px 26px 5px 10px; }
 
 /* Transactions are stacked and right-aligned here: the mark goes to the left, so the selects stay
    in line, and the cell shares its line with the date instead of taking width from the description. */
@@ -41,5 +39,5 @@
   .learned-btn { padding: 7px 10px; }
   .learn-switch { min-height: 36px; }
   .learn-switch input { width: 18px; height: 18px; }
-  .why-keep, .why-actions select { min-height: 40px; font-size: 16px; }
+  .why-actions select { min-height: 40px; font-size: 16px; }
 }

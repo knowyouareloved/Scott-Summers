@@ -94,8 +94,8 @@ function build() {
     check: h('p', 'trace-check'),
     status: h('p', 'trace-status'),
     rows: h('ol', 'trace-rows'),
-    more: h('button', 'btn ghost trace-more'),
-    retry: h('button', 'btn ghost trace-retry', 'Try again'),
+    more: h('button', 'btn ghost small trace-more'),
+    retry: h('button', 'btn ghost small', 'Try again'),
   };
   parts.status.setAttribute('role', 'status');
   parts.more.type = 'button';

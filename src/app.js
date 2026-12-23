@@ -131,7 +131,7 @@ function setMessage(node, msg, after) {
   close.type = 'button';
   close.title = 'Dismiss';
   close.addEventListener('click', () => { setMessage(node, ''); after?.(); });
-  node.replaceChildren(h('span', 'msg-text', msg), ' ', close);
+  node.replaceChildren(h('span', 'msg-text', msg), close);
 }
 
 /**
@@ -155,6 +155,8 @@ function showLandingError(msg) {
     dz.focus();
   };
   setMessage($('#error'), msg, onDismiss);
+  // With a locked vault's card above it the message can be below the fold of a phone.
+  if (msg) $('#error').scrollIntoView({ block: 'nearest' });
   // The receipt under the message belongs to it: no message, or no failed import, no receipt.
   if (!msg || !state.emptyRun) {
     $('#landingRun').hidden = true;

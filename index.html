@@ -48,11 +48,11 @@
         <strong>Drop your bank CSV here</strong>
         <span>or click to choose one or more files · bank CSV exports with English or Spanish headers (comma or semicolon, EU or US formats)</span>
       </label>
+      <p class="message" id="error" role="alert" hidden></p>
+      <div class="landing-run" id="landingRun" hidden></div>
       <div class="or"><span>or</span></div>
       <button class="btn primary" id="sampleBtn">Explore with sample data</button>
       <p class="vault-links" id="vaultLinks" hidden></p>
-      <p class="error" id="error" role="alert" hidden></p>
-      <div class="landing-run" id="landingRun" hidden></div>
       <ul class="features">
         <li><strong>Auto-categorisation</strong><span>Keyword rules for 100+ common merchants, plus your own corrections, which it remembers and learns from.</span></li>
         <li><strong>Subscription radar</strong><span>Detects weekly, monthly, quarterly and yearly charges, and notices price rises.</span></li>
@@ -63,7 +63,7 @@
     <section id="dashboard" class="dashboard" hidden>
       <!-- the landing page has its own h1; this is the dashboard's, for whoever moves by headings -->
       <h1 class="sr-only">Your spending</h1>
-      <p class="error notice" id="notice" role="alert" hidden></p>
+      <p class="message notice" id="notice" role="alert" hidden></p>
       <div id="period"></div>
       <div id="keep"></div>
       <div class="kpis" id="kpis"></div>

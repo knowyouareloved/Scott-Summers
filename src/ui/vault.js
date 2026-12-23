@@ -32,6 +32,8 @@ export const SNAPSHOT_SUFFIX = '.spendscape';
 
 const NO_LEDGER = Object.freeze({ rows: 0, checksum: '', totals: { rowsRead: 0, loaded: 0, duplicates: 0, quarantined: 0 } });
 const NO_RECOVERY = 'There is no recovery. The passphrase is not stored anywhere and nobody can reset it: if it is forgotten, what it protects cannot be opened by you or by anyone.';
+/** What a vault and a snapshot hold, in the same words wherever the page says it. */
+const SAVED = 'the imported files, your category corrections, the currency and the learning switch';
 const count = n => Number(n).toLocaleString();
 const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
 const isSnapshotName = name => String(name ?? '').toLowerCase().endsWith(SNAPSHOT_SUFFIX);
@@ -43,6 +45,13 @@ function button(label, className, onClick) {
   const b = h('button', className, ...[label].flat());
   b.type = 'button';
   if (onClick) b.addEventListener('click', () => onClick(b));
+  return b;
+}
+
+/** A button of the status line; `title` says more than its one or two words do. */
+function small(label, onClick, title = '') {
+  const b = button(label, 'btn ghost small', onClick);
+  b.title = title;
   return b;
 }
 
@@ -237,30 +246,33 @@ export function installVault({ line, landing, links, host, store = idbStore() })
 
   function statusLine() {
     let tone = 'off', text, buttons = [];
-    const snapshot = canEncrypt && button('Snapshot file', 'btn ghost keep-btn', snapshotMenu);
+    const snapshot = canEncrypt && small('Snapshot file', snapshotMenu);
     if (mode === 'unlocked') {
-      const manage = button('Vault', 'btn ghost keep-btn', manageMenu);
-      buttons = [button('Lock', 'btn ghost keep-btn', lockNow), manage];
+      buttons = [
+        small('Lock', lockNow, 'Close the ledger and forget the key in this tab. The passphrase opens it again.'),
+        small('Manage', manageMenu, 'Change the passphrase, export a snapshot, or turn this off'),
+      ];
       if (problem) {
         tone = 'bad';
         text = `Not saved. ${problem}`;
-        buttons.unshift(button('Try again', 'btn ghost keep-btn', () => queueSave()));
+        buttons.unshift(small('Try again', () => queueSave()));
       } else if (saving) {
         tone = 'busy';
         text = 'Saving, encrypted, on this device…';
       } else {
         tone = verified === false ? 'warn' : 'good';
-        text = `Kept on this device, encrypted${lastSaved ? ` · saved ${clock(lastSaved)}` : ''}`;
-        if (verified === false) text += ' · ⚠ not identical to what was saved';
+        text = ['Kept on this device, encrypted.',
+          lastSaved && h('span', 'keep-part', ` Saved ${clock(lastSaved)}.`),
+          verified === false && h('span', 'keep-part', ' ⚠ Not identical to what was saved.')];
       }
     } else if (mode === 'locked') {
       tone = 'warn';
-      text = 'A kept ledger is locked. This tab is not being saved.';
-      buttons = [button('Unlock', 'btn ghost keep-btn', unlockFlow), snapshot];
+      text = 'The ledger kept on this device is locked. This tab is not saved.';
+      buttons = [small('Unlock', unlockFlow), snapshot];
     } else if (mode === 'stale') {
       tone = 'bad';
       text = 'Stopped saving: the kept ledger was changed in another tab.';
-      buttons = [button('Reload', 'btn ghost keep-btn', () => location.reload())];
+      buttons = [small('Reload', () => location.reload())];
     } else if (!canEncrypt) {
       text = 'Not kept. This page cannot encrypt here (it needs https or localhost), so nothing can be saved.';
     } else if (!canStore) {
@@ -268,11 +280,11 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       buttons = [snapshot];
     } else {
       text = 'Not kept: closing this tab forgets this ledger.';
-      buttons = [button('Keep on this device', 'btn ghost keep-btn', turnOn), snapshot];
+      buttons = [small('Keep on this device', turnOn), snapshot];
     }
     const dot = h('span', `keep-dot is-${tone}`);
     dot.setAttribute('aria-hidden', 'true');
-    return h('div', `keep is-${tone}`, dot, h('span', 'keep-text', text), h('span', 'keep-actions', ...buttons.filter(Boolean)));
+    return h('div', `keep is-${tone}`, dot, h('span', 'keep-text', ...[text].flat()), h('span', 'keep-actions', ...buttons.filter(Boolean)));
   }
 
   /** The landing page's card while a vault is locked: the unlock form, in place. */
@@ -292,7 +304,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
 
   function render() {
     line.replaceChildren(statusLine());
-    const note = landingNote && h('p', `vault-note is-${landingNote.tone}`, landingNote.text);
+    const note = landingNote && h('p', `message is-${landingNote.tone}`, h('span', 'msg-text', landingNote.text));
     if (note) note.setAttribute('role', landingNote.tone === 'error' ? 'alert' : 'status');
     const top = mode === 'locked' ? unlockCard() : mode === 'off' ? null : statusLine();
     // Rebuilding the card would throw away a passphrase being typed into it.
@@ -366,7 +378,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     const done = await ask({
       title: 'Keep this ledger on this device',
       lead: [
-        'Your files, category corrections, currency and learning switch are saved in this browser, encrypted with a passphrase you choose. Nothing is sent anywhere, and nothing readable is stored.',
+        `This saves ${SAVED} in this browser, encrypted with a passphrase you choose. Nothing is sent anywhere, and nothing readable is stored.`,
         h('p', 'vault-lead vault-warning', NO_RECOVERY),
       ],
       fields: [
@@ -500,12 +512,12 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   async function eraseFlow(from) {
     const open = host.hasLedger();
     const done = await ask({
-      title: 'Erase what is kept on this device',
+      title: 'Turn off and erase',
       lead: [
-        'This deletes the saved files, corrections, currency and learning switch from this browser. It cannot be undone, and a snapshot file is the only other copy.',
-        open ? 'The ledger open in this tab stays until you close the tab or start a new file.' : '',
+        `This deletes ${SAVED} from this browser. It cannot be undone. Snapshot files you have exported are not touched.`,
+        open ? 'The ledger open in this tab stays until you close the tab or choose “New file”.' : '',
       ].filter(Boolean),
-      submit: 'Erase from this device',
+      submit: 'Turn off and erase',
       danger: true,
       async run() {
         await vault.erase();
@@ -528,20 +540,19 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       ? 'The browser has agreed not to clear it on its own.'
       : 'The browser may clear it when the device is short of space, or after weeks without a visit: a snapshot file is the copy that stays.';
     menu('Kept on this device', [
-      h('p', 'vault-lead', `${files}, your category corrections, the currency and the learning switch, encrypted with your passphrase.${saved}`),
+      h('p', 'vault-lead', `This browser keeps ${SAVED}, encrypted with your passphrase: ${files}.${saved}`),
       h('p', 'vault-lead', eviction),
     ], [
-      ['Lock now', 'Forget the key in this tab and close the ledger. The passphrase opens it again.', lockNow],
       ['Change passphrase', 'Needs the current one.', changeFlow],
       ['Export snapshot', 'One encrypted file with everything in this ledger, to keep or to move.', exportFlow, { disabled: !imports.length }],
       ['Open snapshot', 'Replace this ledger, and what is kept here, with a snapshot file.', chooseSnapshot],
-      ['Turn off and erase', 'Delete what is kept on this device.', eraseFlow, { danger: true }],
+      ['Turn off and erase', 'Delete everything kept on this device.', eraseFlow, { danger: true }],
     ], from);
   }
 
   function snapshotMenu(from) {
     menu('Snapshot file', [
-      h('p', 'vault-lead', 'A snapshot is one encrypted file holding the imported files, your category corrections, the currency and the learning switch. It opens in Spendscape on this device or another, with the passphrase you give it.'),
+      h('p', 'vault-lead', `A snapshot is one encrypted file that holds ${SAVED}. It opens in Spendscape on this device or another, with the passphrase you give it.`),
     ], [
       ['Export snapshot', 'Write this ledger to a .spendscape file.', exportFlow, { disabled: !imports.length }],
       ['Open snapshot', host.hasLedger() ? 'Replace the ledger open in this tab with a snapshot file.' : 'Open a .spendscape file.', chooseSnapshot],
@@ -553,7 +564,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       title: 'Export a snapshot',
       what: 'snapshot',
       lead: [
-        `${count(imports.length)} ${plural(imports.length, 'file')} (${byteSize(keptBytes())}), your category corrections, the currency and the learning switch go into one encrypted file. Before it is handed to you it is opened again and replayed, to prove it gives this ledger.`,
+        `This writes ${SAVED} to one encrypted file (${count(imports.length)} ${plural(imports.length, 'file')}, ${byteSize(keptBytes())}). Before you get it, it is opened again to check that it gives this ledger.`,
         h('p', 'vault-lead vault-warning', NO_RECOVERY),
       ],
       fields: [
@@ -571,7 +582,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     }, from);
     if (!blob) return;
     download(`spendscape-${localDate(new Date())}${SNAPSHOT_SUFFIX}`, blob, 'application/octet-stream');
-    tell(`Snapshot written (${byteSize(blob.size)}) and checked: opened again, it gives ${count(facts.rows)} ${plural(facts.rows, 'row')}, checksum ${facts.checksum}.`);
+    tell(`Snapshot exported (${byteSize(blob.size)}) and checked: opened again, it gives ${count(facts.rows)} ${plural(facts.rows, 'row')}, checksum ${facts.checksum}.`);
   }
 
   const picker = h('input');
@@ -711,9 +722,9 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     async mayStartOver(from) {
       if (mode !== 'unlocked' || !imports.length) return true;
       const sure = await ask({
-        title: 'Start a new file',
-        lead: [`The vault keeps what this tab shows, so this also deletes the ${count(imports.length)} kept ${plural(imports.length, 'file')} from this device. Your category corrections, the currency and the learning switch stay. Export a snapshot first if you want a copy.`],
-        submit: 'Delete the kept files and start again',
+        title: 'New file',
+        lead: [`This clears the ledger in this tab and also deletes the ${count(imports.length)} kept ${plural(imports.length, 'file')} from this device. Your category corrections, the currency and the learning switch stay. Export a snapshot first if you want a copy.`],
+        submit: `Delete the kept ${plural(imports.length, 'file')} and start again`,
         danger: true,
         run: async () => true,
       }, from);

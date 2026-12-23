@@ -70,7 +70,7 @@ export function restoredNotice(verdict, { files, savedAt, locale } = {}) {
     `Saved: ${verdict.saved ? `${facts(verdict.saved)} (${receipt(verdict.saved)})` : 'nothing on record'}.`,
     `Restored now from the same ${from}: ${facts(verdict.now)} (${receipt(verdict.now)}).`,
     'The files were decrypted intact, so they are being read differently than when they were saved: by a newer version of Spendscape, or because two-digit years are read against the current year.',
-  ].join(' ');
+  ].join('\n');
   return { tone: 'error', text };
 }
 
