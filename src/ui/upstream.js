@@ -52,7 +52,7 @@ const NO_FORECAST = {
   range_failed: 'ranges made this way did not hold often enough when they were tested on past years',
   not_comparable: 'its last years cannot be compared with each other',
   no_base_year: 'its last annual report gives no usable operating margin',
-  no_range: 'ranges made this way did not hold often enough when they were tested on past years',
+  no_range: 'too few earlier forecasts of this kind to build a range from',
   no_record: 'there is no test of how such a forecast did in the past',
 };
 
