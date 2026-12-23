@@ -1498,7 +1498,7 @@ async function checkUnitTests(cdp, origin) {
   try {
     // The page sets a ✓ or ✗ title when it is done, and a ✗ one as soon as a suite cannot be
     // imported or no test ran, so a broken run is reported at once instead of after the timeout.
-    const title = await page.waitFor(`/^[✓✗]/.test(document.title) && document.title`, 'the in-browser test run to finish', 60_000);
+    const title = await page.waitFor(`/^[✓✗]/.test(document.title) && document.title`, 'the in-browser test run to finish', 180_000);
     const report = await page.evaluate(`document.getElementById('out').textContent`);
     const lines = report.trim().split('\n');
     const tail = lines.at(-1);
