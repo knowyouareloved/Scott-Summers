@@ -231,6 +231,7 @@ npm run mutate           # mutation score on a sample of 500, about an hour; -- 
 # optional: the same page in Firefox and WebKit. Playwright is not a dependency of the project.
 npm install --no-save playwright && npx playwright install firefox webkit
 npm run test:xbrowser    # without Playwright it says so and tests nothing
+npm run test:vault      # attacks on the kept ledger in three browsers; needs Playwright too
 npm run bench            # rewrites BENCH.md; use -- --full to keep the 1M-row section
 npm run bench:vault      # what sealing and opening a vault costs; -- --full adds 1M rows
 npm run bench:forecast   # the forecast study: prints the tables quoted in docs/DESIGN.md

@@ -185,6 +185,10 @@ It does **not** protect against:
   page that encrypts in the browser.
 - **Going back in time.** Someone who can write to the profile can put back an older,
   complete copy of the vault. It opens, and nothing says it is old.
+- **Another page of the same site address.** Browsers keep storage per origin, and a GitHub Pages
+  address is one origin for all of its owner's projects. A page of another project there can
+  delete the vault or read its ciphertext, and can read the settings that are stored while the
+  vault is off.
 - **Copies the vault never had.** The bank exports in the Downloads folder are still plain
   files. While the vault is unlocked the ledger is in memory, and an operating system may
   write memory to its swap file.
@@ -298,6 +302,15 @@ a cut at every length, and records swapped, dropped, added or repeated.
   vaults and still open old ones. A header asking for more than ten million rounds is refused
   as damaged rather than worked on for minutes. The passphrase is normalised (Unicode NFKC)
   before it is used, so `é` typed as one key or as `e` and an accent is the same passphrase.
+  Its ten characters are counted as a person would (an emoji of a family is 11 code units),
+  and a new one may not start or end with a space, which a phone's keyboard adds and nobody
+  sees. A snapshot whose index claims more than 100,000 records (100 GB) is refused before
+  the index is read, because that happens before any passphrase and four million entries held
+  the page for eight seconds.
+- **A shown passphrase stays out of the profile.** "Show passphrase" makes the field a text
+  field, and Chrome writes what is in text fields to its `Sessions` folder, readable, to reopen
+  tabs after a crash. A field that says `autocomplete="off"` is left out, so a shown one says
+  that. `npm run test:vault` types a passphrase, shows it, and searches the profile on disk.
 - **Random 96-bit nonces.** A nonce must never repeat under one key. With random nonces the
   chance of a repeat stays below one in four billion for the first four billion records
   written; a vault writes a handful per import.
@@ -317,7 +330,10 @@ a cut at every length, and records swapped, dropped, added or repeated.
 - **A save is one atomic commit.** New data records are written first, each in its own
   transaction; they mean nothing until one last transaction replaces the manifest and deletes
   the records it stopped naming. A save that fails or is interrupted leaves the previous save
-  intact, and its orphaned records are deleted at the next unlock. A full disk is that case:
+  intact, and its orphaned records are deleted at the next unlock. To that unlock, the
+  records of a save another tab is still writing look like orphans too. So the commit checks
+  that every record it names is still there, in the same transaction, and the save writes
+  them again if not; and nothing is deleted once another tab has committed. A full disk is that case:
   the page says the change was not saved and offers to try again, and the vault still opens
   to the last save (tested in Chrome with the origin's quota set to 600 kB).
 - **Two tabs.** Every commit first checks that the tag in storage is the one this tab last
@@ -327,6 +343,10 @@ a cut at every length, and records swapped, dropped, added or repeated.
   the second tab usually knows before it tries. I did not merge the two tabs' work: imports
   would commute, but corrections and "New file" do not, and a wrong merge of someone's
   finances is worse than a refused save.
+- **Nothing is dropped without a word.** "Lock", and closing the tab, ask first when the last
+  change could not be saved. Files dropped while a question about the vault is on screen are
+  refused in that question. A snapshot that does not give the ledger it was saved with is
+  shown and never replaces what is kept: the vault is locked again, untouched.
 - **Settings move into the vault.** Corrections are merchant names; they are personal data
   too. While a vault exists the three `localStorage` items (corrections, currency, and the
   learning switch while it is off) are removed and nothing is written there, whether the vault
@@ -1130,14 +1150,19 @@ The vault and the snapshot (section 9):
 - **Sizes are visible** (section 9), and so is the fact that a vault exists.
 - **Changing the passphrase does not change the data key.** It locks the same key under the
   new passphrase. Someone who copied the stored bytes before the change and knows the old
-  passphrase can open that copy, and has the key to anything saved later. After a passphrase
+  passphrase can open that copy, and has the key to anything saved later. The old header can
+  also outlast the change on the disk itself: it was still in the profile's files afterwards in
+  Chromium and in Firefox (not in WebKit). After a passphrase
   that may have leaked, the answer is "Turn off and erase" and then "Keep on this device"
   again, which makes a new key.
 - **The passphrase is an ordinary string while it is typed.** The fields are emptied and
   removed when the dialog closes, but JavaScript cannot wipe a string from memory.
 - **Erase asks the browser to delete.** The object store is cleared and the database deleted,
   and the test finds no database, no key and no item afterwards. When the bytes are physically
-  overwritten on the disk is up to the browser and the drive. What was ever written was
+  overwritten on the disk is up to the browser and the drive. In Chromium 158 the encrypted
+  records and the wrapped key were still in the profile's files after an erase and after the
+  browser was closed, so the passphrase would still open them for someone who has the disk; in
+  Firefox 155 and WebKit 26.6 the same search found nothing. What was ever written was
   ciphertext.
 - **A restore can differ from what was saved, and then says so.** The engine reads two-digit
   years against the current year, so a file with such dates can be read differently in a
