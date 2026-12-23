@@ -51,7 +51,8 @@ export function kpiCards(summary, recurring, fmtMoney) {
       label: 'Net saved',
       value: fmtMoney(s.net),
       tone: s.net >= 0 ? 'good' : 'bad',
-      sub: `${(s.savingsRate * 100).toFixed(1)}% savings rate`,
+      // Of no income there is no share: 0% would say that all of it was spent.
+      sub: s.income > 0 ? `${(s.savingsRate * 100).toFixed(1)}% savings rate` : 'no income to save from',
       trace: { label: 'Net saved', value: s.net, computedAs: 'sum(amount)', query: {}, note: NET_NOTE },
     },
     { label: 'Recurring', value: fmtMoney(recurringPerYear), sub: `${active.length} active · per year` },
