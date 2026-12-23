@@ -110,8 +110,8 @@ re-read them (a re-import of the same content shares them).
 
 ## 7. Why one worker and not a pool?
 
-At a million rows the whole pipeline takes about 2.3 seconds (parse 1,250 ms, merge 447 ms,
-categorise 347 ms, aggregates and detection 292 ms; BENCH.md), which would freeze the page, so
+At a million rows the whole pipeline takes about 2.7 seconds (parse 1,438 ms, merge 452 ms,
+categorise 382 ms, aggregates and detection 234 ms; BENCH.md), which would freeze the page, so
 all of it runs in one worker. A pool would not help: the aggregate stage is the smallest of
 the four, splitting it was slower in a one-off trial because the columns have to be copied,
 and GitHub Pages cannot send the COOP/COEP headers that SharedArrayBuffer needs. The worker
@@ -121,18 +121,21 @@ browser test runs both).
 
 ## 8. Why monthly footers, and why no "pruning" claim?
 
-Each month keeps a small rollup (rows, spend, per-day totals, min/max charge). The Range
-chart is drawn from those footers and reads zero rows, and a test checks footer = scan
-for every month. I do not claim footers make filters faster: for "one month" the
+Each month keeps a small rollup (rows, spend, per-day totals, min/max charge). The ridge chart
+("Every month, day by day", `src/ui/range.js`) is drawn from those footers and reads zero rows,
+and a test checks footer = scan for every month. I do not claim footers make filters faster: for "one month" the
 stored partition offsets (or a binary search for a single day) already give the exact row
 range. Footers earn their place on the opposite query, every month by every day.
 
 ## 9. Keeping the ledger between visits: the vault and the snapshot file
 
-Until this version the ledger died with the tab, and this section argued for that: a stored
-ledger cannot be unit-tested in Node, and a persisted format on a site that deploys `main`
-as-is is a migration obligation from the first visitor on. Both objections were to storing
-*the ledger*. What is stored now is not the ledger.
+By default the ledger dies with the tab. *Keep on this device* and the snapshot file are the
+two ways to keep it. The code and these notes call the first one the vault; the page only ever
+says that the ledger is kept on this device.
+
+There are two good reasons against storing a ledger: a stored one cannot be unit-tested in
+Node, and a persisted format on a site that deploys `main` as-is has to be migrated from the
+first visitor on. Both are about storing *the ledger*, and that is not what is stored.
 
 **The sources are stored, not the answers.** The engine is deterministic: the same set of
 files gives the same rows in the same order with the same checksum, in any import order
@@ -146,12 +149,12 @@ quarantined; the checksum covers loaded rows only, the totals cover the rest). I
 equal the page says so with the checksum. If they are not, it says that, as an error, with
 both sets of numbers.
 
-That removes both objections. There is no stored column format to migrate: a new engine
+That answers both. There is no stored column format to migrate: a new engine
 version reads the same files. If it reads them *differently*, that is exactly what the
 comparison reports, instead of old numbers being shown as if they were current. And all of it
 is tested in Node: the container, the storage logic against an in-memory store, and the round
-trip through the engine (`tests/vault.test.js`, 44 tests; the same suite runs in each browser,
-where the storage contract is also run against real IndexedDB).
+trip through the engine (`tests/vault.test.js`; the same suite runs in each browser, where the
+storage contract is also run against real IndexedDB).
 
 It is off by default, and nothing changes for someone who never turns it on.
 
@@ -323,10 +326,11 @@ a cut at every length, and records swapped, dropped, added or repeated.
   would commute, but corrections and "New file" do not, and a wrong merge of someone's
   finances is worse than a refused save.
 - **Settings move into the vault.** Corrections are merchant names; they are personal data
-  too. While a vault exists the two `localStorage` items are removed and nothing is written
-  there, whether the vault is unlocked (they are saved inside it) or locked (a tab used
-  without unlocking saves nothing at all). After "Turn off and erase" they are not written
-  back; the next correction is stored the old way.
+  too. While a vault exists the three `localStorage` items (corrections, currency, and the
+  learning switch while it is off) are removed and nothing is written there, whether the vault
+  is unlocked (they are saved inside it) or locked (a tab used without unlocking saves nothing
+  at all). After "Turn off and erase" they are not written back; the next correction is stored
+  the old way.
 - **A copy is proven before it is relied on.** Turning the vault on, and every snapshot
   export, ends by opening what was just written and replaying it through a second engine in
   its own worker; only if that gives the ledger on screen is the vault kept or the file
@@ -574,9 +578,7 @@ for 3 + n degrees of freedom, which is wider when n is small.
 "the ledger as it ended there": with the months before, the bills that could be known then,
 the misses measured by then, and "today" on the day of the last row there was. It is called
 once for today and once for every replayed month, so the replay has no method of its own that
-could drift from the real one. Three things follow; the first two have tests that failed on
-the code before, the third was the first version's own early mistake and has had its test
-since:
+could drift from the real one. Three things follow, each with a test:
 
 - On a ledger without a row every day, a replayed month in progress stands on the day of its
   last row, as the real page would have, not on the calendar day
@@ -587,7 +589,7 @@ since:
   those forecasts and 24 more for its bills, with its six months of medians inside them
   (`backtest: on a ledger longer than the replay reaches…`).
 - A two-months-ahead miss is not known until a month after the next forecast goes out, so it
-  may not shape that forecast's range (the first version of the replay got this wrong).
+  may not shape that forecast's range (the first replay written got this wrong).
 
 What "equal" means exactly: a replayed forecast made after month M for a month k months later
 is what the page shows for that month on any day on which M is its newest complete month. Two
@@ -623,7 +625,7 @@ helps most in the first days of a month, when the question is whether the rent h
 | day 8 to 15 | 365 | 9.9% | **9.6%** |
 | day 16 on | 631 | 4.8% | **4.9%** |
 
-**What each change was worth.** The forecast was built twice, by two people, and this is the
+**What each change was worth.** The forecast was built twice, separately, and this is the
 first entry with the second one's better ideas carried into it one at a time. The same study
 was run before and after each step, on the code of that step (rows one, three and four are
 commits of this repository; row two and the three "without" rows were measured on working
@@ -711,12 +713,15 @@ statements of `src/sample.js`: the 80% range must hold between 72% and 95% of th
 and the 50% and 95% ranges must be near their levels too (`tests/forecast.test.js`, "out of
 sample"). None of that is a real bank statement; see the limits.
 
-**The verdict on the card.** The replay of the first forecast shown is summed up in money:
-how many landed inside, what the aim is (8 in 10), and the average miss beside that of "next
-month will cost what last month did", including when that rule wins. When five or more
+**The verdict on the card.** Under the months the card sums up the replay of the first
+forecast shown, in money: how many landed inside, what the aim is (8 in 10), and the average
+miss, for a month ahead beside that of "next month will cost what last month did", including
+when that rule wins. That sentence is always on screen. The chart, the sentences about the
+later months and the method are in one disclosure under it, open on a wide screen and closed
+on a phone, where they are two screens long. When five or more
 forecasts were replayed and so few landed inside that a range which really held 80% of the
 time would do that badly less than one time in twenty, the card says in words, above the
-tiles, that the bands have not held and should be read as too narrow. The test is cautious
+tiles, that the ranges have not held and should be read as too narrow. The test is cautious
 on purpose: in the study it fired for 22 of the 1,627 ledgers long enough to be judged, and
 for 1 of the 180 whose spending had halved or doubled, because the replayed ranges widen as
 the misses come in. It tells of a past the ranges failed on, not of a change that has just
@@ -838,8 +843,8 @@ paid.
   number instead (click any total).
 - **Approximate quantile sketches.** Using a sketch for the anomaly baselines changed
   which charges were flagged, so it could not pass the oracle.
-- **Budgets.** They are not about the ledger. A forecast and a categoriser that learns were
-  on this list until each could come with its own evidence (sections 10 and 11).
+- **Budgets.** They are about what someone intends, not about the ledger. The forecast and the
+  learning are here because each could come with its own evidence (sections 10 and 11).
 - **Storing anything derived.** The vault (section 9) keeps the imported files and the
   settings; every number on the page, the forecast and every learned category included, is
   computed again from them.
@@ -989,6 +994,10 @@ has listened to the page with a screen reader, and keyboard order is checked by
 
 Reading files:
 
+- A file that is neither UTF-8 nor UTF-16 is read as Windows-1252, which is right for
+  Western European exports. From a bank that writes another single-byte encoding, dates and
+  amounts load and accented letters come out wrong. The receipt says when the encoding was a
+  guess.
 - Supported input is a CSV (comma, semicolon, tab or pipe) with a header row that names a
   date, a description and an amount (or debit and credit) column in English or Spanish; the
   plain German and French exports are also in the tests. Up to nine lines of title text above
@@ -1093,12 +1102,11 @@ Privacy, and how it is enforced:
   `sessionStorage`, cookies) and searches it, as UTF-8 and as UTF-16, for every cell of the
   demo files of five characters or more, the file names and a corrected merchant. With the
   vault off it must hold the category corrections, the display currency and the learning
-  switch (the test turns it off, the one position that is stored: section 10) and nothing
-  else, zero bytes of other storage. With the vault on, `localStorage` must be empty and
-  nothing may be readable. After "Turn off and erase" nothing may be left at all, the switch
-  included. The search is shown to
-  work first: it has to find the corrected merchant while that is still in `localStorage`.
-  Section 9 says what the vault protects against and what it does not.
+  switch (the test turns it off, the one position that is stored) and nothing else, zero
+  bytes of other storage. With the vault on, `localStorage` must be empty and nothing may be
+  readable. After "Turn off and erase" nothing may be left at all, the switch included. The
+  search is shown to work first: it has to find the corrected merchant while that is still
+  in `localStorage`. Section 9 says what the vault protects against and what it does not.
 - The strip's reason sentences come from the engine's module, so the page loads
   `src/engine/ingest.js` and the reader modules it imports on the main thread as well; the
   engine still runs in the worker.
@@ -1180,8 +1188,8 @@ The forecast:
   asked for 95%, 91 to 94%. `horizon` can be raised to 24, but the starting assumption does
   not widen with distance, and a forecast a year ahead has few replays of that distance, or
   none, behind its range.
-- Every number of the study comes from households simulated by the people who wrote the
-  method. No real bank statement has been forecast and scored.
+- Every number of the study comes from households simulated for this project, beside the
+  method they test. No real bank statement has been forecast and scored.
 - Refunds count as income (as everywhere on the page), so a month with a large refund is not
   forecast lower. Category corrections do not change the forecast: it reads merchants and
   amounts, not categories.
@@ -1206,15 +1214,11 @@ Learning from corrections (section 10):
   all of them, as it did before; it teaches little to others, because its words are shared out.
 - A guess can change when files are added: words become rarer or more common, and a merchant
   close to the threshold can cross it. It depends on the set of files, never on their order.
-- "Export all" writes a learned category like any other, without the mark.
-- The switch is a setting like the corrections and the currency. With the vault off it is in
-  `localStorage`, and only while learning is off (`spendscape.learning`: `"off"`). With a vault
-  it is in the manifest's `settings` instead, encrypted, erased by "Turn off and erase",
-  restored by an unlock and carried by a snapshot, so a ledger opens under the categories it
-  was saved with. A vault or snapshot saved before the switch was kept there says nothing, and
-  that reads as on. While a vault is locked the switch is not readable, so a tab that imports
-  without unlocking starts with learning on, as it starts with the default currency. The
-  checksum covers rows, not categories: it is the same in both positions of the switch.
+- "Export CSV" writes a learned category like any other, without the mark.
+- The switch is kept like the corrections and the currency (section 9). While a vault is locked
+  it cannot be read, so a tab that imports without unlocking starts with learning on, as it
+  starts with the default currency. The checksum covers rows, not categories: it is the same in
+  both positions of the switch.
 - The benchmark is made of invented names. How much it helps on a real statement depends on how
   many of its merchants are chains the list does not know, and I have not measured that.
 

@@ -2,10 +2,18 @@
 
 **A small data engine in a browser tab, with a personal-finance dashboard on top.**
 
-Import overlapping bank exports in any order, as often as you like, and you get the same
-ledger: the same rows, in the same order, with the same checksum. Imports are idempotent and
-commutative, every row is accounted for, every sum can show the rows it came from, and
-nothing leaves the tab.
+Drop in the exports your bank gives you, overlapping, in any order, as often as you like, and
+you get one ledger: every row accounted for, every sum able to show the rows it came from,
+and nothing leaves the tab. Version 3 adds three things to that ledger, each with its
+evidence beside it:
+
+- **A forecast** of this month and the next three, as ranges, with how the same method did on
+  the ledger's own past months.
+- **Categories that learn** from your corrections, on the device, and say why.
+- **A ledger you can keep**, if you ask: encrypted in the browser or as one file, and checked
+  on every restore against what was saved.
+
+**Live demo:** https://hiroyukisen.com/spendscape/?demo
 
 ```
 460 rows read  =  379 loaded  +  68 duplicates  +  13 quarantined
@@ -13,21 +21,18 @@ nothing leaves the tab.
 
 That line is the demo: three overlapping, deliberately messy exports of one account (three
 formats, 13 broken rows, three genuine same-day duplicates). It comes out the same in all six
-import orders.
-
-**Live demo:** https://hiroyukisen.com/spendscape/?demo
+import orders, to the same checksum.
 
 **Privacy.** No backend: files are read in the tab and never leave it. By default nothing
-outlives the tab except three settings: your category corrections, the display currency and
-the learning switch (one word, and only while it is off). If you turn on *Keep on this
-device*, the files you imported and those settings are stored in the browser encrypted with a
-passphrase only you have, and nothing readable is stored at all, settings included. None of
+outlives the tab except your settings (category corrections, currency, and whether learning
+is off). With *Keep on this device* the files and those settings are stored in the browser,
+encrypted with a passphrase only you have, and nothing readable is stored at all. None of
 that is a promise: CI loads the demo in headless Chrome and fails on any request to another
-origin, from the page or a worker; it then dumps everything the site has stored and fails if
-it holds more than those settings with the vault off, if any cell of the demo files can be
-read in it with the vault on, or if anything is left after erase.
+origin, from the page or a worker; it then searches everything the site has stored and fails
+if it finds more than those settings with the vault off, any cell of the demo files with it
+on, or anything at all after erase.
 ([How that is enforced](docs/DESIGN.md#known-limits), and
-[what the vault does and does not protect against](docs/DESIGN.md#9-keeping-the-ledger-between-visits-the-vault-and-the-snapshot-file).)
+[what the encryption does and does not protect against](docs/DESIGN.md#9-keeping-the-ledger-between-visits-the-vault-and-the-snapshot-file).)
 
 ## What it does
 
@@ -44,19 +49,16 @@ read in it with the vault on, or if anything is left after erase.
   shows how it was computed and the rows behind it, each with its `file:line` (row-level
   lineage). Amounts are printed to the cent, so the figures on screen add up.
 - **Categorises, finds subscriptions, flags unusual charges and writes plain-language
-  insights** (rules below).
-- **Forecasts, and shows its own track record.** Where this month will end and what the next
-  three will cost, each as a range that should hold 8 times in 10 and each with what it is
-  made of (bills + everything else), beside a replay on the ledger's earlier months: what the
-  page would have said then, and what was spent. If the replay shows the ranges failing, the
-  card says so. A click on a forecast shows its parts and the rows behind them.
-- **Learns from your corrections**, on the device: correct one branch of a shop and the others
-  follow, marked as learned, with the reasons one click away (below).
+  insights** (rules below), and learns from your corrections: correct one branch of a shop
+  and the others follow, marked as learned, with the reasons one click away.
+- **Forecasts, and shows its own track record.** Each month is a range that should hold 8
+  times in 10, with what it is made of (bills + everything else). Under it stands a replay on
+  the ledger's earlier months: what the page would have said then, and what was spent. If the
+  replay shows the ranges failing, the card says so first.
 - **Answers "every month by every day" without reading a row**: the ridge chart is drawn
   from one small rollup per month.
-- **Keeps the ledger between visits, if you ask it to**, encrypted on the device or as one
-  encrypted file, and proves on every restore that it rebuilt exactly what was saved
-  (below).
+- **Keeps the ledger between visits, if you ask it to**, and proves on every restore that it
+  rebuilt exactly what was saved (below).
 
 ## How the engine works
 
@@ -64,7 +66,7 @@ read in it with the vault on, or if anything is left after erase.
 files ─► ingest.js ─► ledger.js ─► batch.js ─► kernels.js + detect.js ─► page
          parse into    multiset     categorise   + forecast.js              run strip,
          columns,      de-dup,      once per     aggregates, recurring,     trace sheet,
-         quarantine    canonical    distinct     anomalies, monthly         the range,
+         quarantine    canonical    distinct     anomalies, monthly         the ridges,
          bad rows      order        description  footers, forecast          the forecast
                  └──────────── src/engine/engine.js, inside one Web Worker ─────────┘
 ```
@@ -117,7 +119,7 @@ Why it is built this way, and what I decided not to build: [docs/DESIGN.md](docs
 A merchant the word list files wrongly is compared with the merchants you have corrected: words
 weighted by how rare they are in your ledger, nearest corrections, and a threshold under which
 nothing happens. A learned category is marked, says which corrections and which words led to it,
-and is corrected in one action; a switch turns all of it off. Nothing learned is stored. With no
+and is corrected in one action; *Learn from my corrections* turns all of it off. Nothing learned is stored. With no
 corrections, every category is what the word list says.
 
 On invented statements with vocabulary the threshold was not tuned on, scored on merchants
@@ -136,8 +138,8 @@ three methods that did worse and the limits are in
 
 ## Keeping a ledger
 
-Off by default. *Keep on this device* asks for a passphrase and from then on the page opens
-with a prompt for it instead of an empty drop area. *Export snapshot* writes the same thing
+Off by default. *Keep on this device* asks for a passphrase, and from then on the page asks
+for it when it opens. *Export snapshot* writes the same thing
 to a `.spendscape` file that opens in Spendscape on any device.
 
 - **The files are saved, not the numbers.** The engine gives the same ledger for the same
@@ -293,7 +295,7 @@ src/vault/
   store.js           where the bytes are kept: IndexedDB, memory, or a snapshot file read in place
   vault.js           what is saved (files, settings, checksum) and the replay comparison
   words.js           every sentence the page says about it
-src/ui/              run strip + receipt, trace sheet and trace wording, the range, the
+src/ui/              run strip + receipt, trace sheet and trace wording, the ridge chart, the
                      forecast card, tooltip, money formatting, CSV and message helpers,
                      learned.js: the reasons for a learned category, and vault.js: the
                      status line, the unlock card and the vault's dialog
@@ -317,13 +319,12 @@ docs/REVIEW.md       what was thrown at the engine, what broke, what was done ab
 
 ## Not built (on purpose, for now)
 
-Budgets are still an idea. The forecast is deliberately plain: it
-does not model trends or seasons, it has been scored on simulated households only and never
-on a real statement, and its ranges are honest at the 80% they are shown at and less so at
-other levels ([its limits](docs/DESIGN.md#known-limits)). Learning has been scored on invented
-statements only, too. Syncing a kept ledger between
-devices is not planned: the snapshot file is how one moves, and nothing of yours has to pass
-through a server for that.
+Budgets are still an idea. The forecast is deliberately plain: it does not model trends or
+seasons, it has been scored on simulated households only and never on a real statement, and its
+ranges are honest at the 80% they are shown at and less so at other levels
+([its limits](docs/DESIGN.md#known-limits)). Learning, too, has been scored on invented
+statements only. Syncing a kept ledger between devices is not planned: the snapshot file is how
+one moves, and nothing of yours has to pass through a server for that.
 
 ## How this was built
 
