@@ -184,3 +184,21 @@ test('readInput: a File or Blob is decoded, { name, text } is handed back untouc
   eq(decodeBytes(cp1252(long)).text === long, true);
   eq(decodeBytes(utf16(long, false)).text === long, true);
 });
+
+test('an Excel file or a PDF is named for what it is, and the CSV beside it still loads', async () => {
+  const file = (name, start) => new File([Uint8Array.from([...start, 0x14, 0x00, 0xff, 0x0a])], name);
+  const refused = [
+    [file('march.xlsx', [0x50, 0x4b, 0x03, 0x04]), /spreadsheet or a ZIP archive.*save it as CSV/],
+    [file('march.xls', [0xd0, 0xcf, 0x11, 0xe0]), /old Excel or Office file.*save it as CSV/],
+    [file('march.pdf', [0x25, 0x50, 0x44, 0x46]), /This is a PDF/],
+  ];
+  const csv = await readInput(new File(['Date,Description,Amount\n2026-03-01,LIDL,-3.20\n'], 'march.csv'));
+  for (const [input, reason] of refused) {
+    const read = await readInput(input);
+    ok(read.text === undefined && reason.test(read.unreadable), `${input.name}: ${read.unreadable}`);
+    const { run } = createEngine().ingest([read, csv]);
+    eq([run.ledger.rows, reason.test(run.files[0].error)], [1, true], `${input.name} beside a CSV;`);
+  }
+  // A file that only calls itself .xls, as many banks' exports do, is read for what is in it.
+  eq((await readInput(new File(['Date\tDescription\tAmount\n2026-03-01\tLIDL\t-3.20\n'], 'bank.xls'))).unreadable, undefined);
+});

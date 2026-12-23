@@ -232,10 +232,18 @@ export function encodingNote(decoded) {
 
 const UNREADABLE = 'The file could not be read. It may be a folder, or have been moved, changed or deleted since it was chosen.';
 
+// What people have instead of a CSV, by its first bytes. Read as text, such a file would be
+// refused with a line of its binary content for a header.
+const NOT_TEXT = [
+  { start: [0x50, 0x4b, 0x03, 0x04], what: 'This is not a CSV file but a spreadsheet or a ZIP archive. Open it in Excel, Numbers or LibreOffice and save it as CSV' },
+  { start: [0xd0, 0xcf, 0x11, 0xe0], what: 'This is not a CSV file but an old Excel or Office file. Open it in Excel, Numbers or LibreOffice and save it as CSV' },
+  { start: [0x25, 0x50, 0x44, 0x46], what: 'This is a PDF, and only CSV files can be read. Look for a CSV export at your bank' },
+];
+
 /**
  * What the engine is given for one imported file. A File or Blob is read and decoded here;
  * anything else ({ name, text } already) is handed back as it is. A file the browser cannot read
- * (a dropped folder, a file deleted since) comes back without a text and with the reason, so that
+ * (a dropped folder, a file deleted since), and one that is a spreadsheet or a PDF, comes back without a text and with the reason, so that
  * it gets its line on the receipt and the files beside it still load.
  * @param {any} file
  * @returns {Promise<{ name: string, text?: string, unreadable?: string, decoded?: Omit<Decoded, 'text'> }>}
@@ -244,6 +252,8 @@ export async function readInput(file) {
   if (typeof file?.arrayBuffer === 'function') {
     let bytes;
     try { bytes = new Uint8Array(await file.arrayBuffer()); } catch { return { name: file.name, unreadable: UNREADABLE }; }
+    const other = NOT_TEXT.find(({ start }) => start.every((byte, i) => bytes[i] === byte));
+    if (other) return { name: file.name, unreadable: `${other.what}.` };
     const { text, ...decoded } = decodeBytes(bytes);
     return { name: file.name, text, decoded };
   }
