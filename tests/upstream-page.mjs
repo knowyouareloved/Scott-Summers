@@ -63,11 +63,23 @@ export async function checkUpstream(cdp, origin, mode, { check, checkClean }) {
     const select = `document.querySelector('#up-3382 .up-why select')`;
     await page.evaluate(`(() => { const s = ${select}; s.focus(); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await page.waitFor(`document.querySelectorAll('.up-yours li').length === 1`, `${label}: the correction`);
+    const landed = await page.evaluate(`(() => { const n = document.activeElement, by = n.getAttribute('aria-labelledby'); return { control: /^(BUTTON|SELECT|A)$/.test(n.tagName), role: n.getAttribute('role'), name: by ? document.getElementById(by)?.textContent : n.getAttribute('aria-label') }; })()`);
+    check(`${label}: when the control that was used is gone, the focus lands on something a screen reader can name (${landed.role} "${landed.name}")`, landed.control || (landed.role === 'group' && landed.name === 'Upstream'), JSON.stringify(landed));
     const less = await page.evaluate(`({ lead: ${LEAD}, focus: !!document.activeElement.closest('#upstream'), said: document.querySelector('.up-yours li').textContent, stored: localStorage.getItem('spendscape.companies') })`);
     await page.evaluate(`document.querySelector('.up-yours button').click()`);
     await page.waitFor(`!document.querySelector('.up-yours')`, `${label}: the undo`);
     check(`${label}: a wrong match is taken out of the sum and put back (${less.lead.split(' went')[0]})`,
       yen(less.lead.split(' of ')[0]) < lead && less.focus && /is none of these companies/.test(less.said) && less.stored === null && (await page.evaluate(LEAD)) === start.lead, JSON.stringify(less));
+
+    // one merchant key, two railways: "None of these" under one leaves the other on the card
+    const rail = await page.evaluate(`[...document.querySelectorAll('.up-company')].filter(li => /Railway/.test(li.querySelector('strong').textContent)).map(li => li.querySelector('.up-toggle').dataset.k)`);
+    await page.evaluate(`${K(rail[0])}.click()`);
+    await page.evaluate(`(() => { const s = document.querySelector('#' + ${JSON.stringify('PLACEHOLDER')}.replace('toggle-', 'up-') + ' .up-why select'); s.focus(); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); })()`.replace('"PLACEHOLDER"', JSON.stringify(rail[0])));
+    await page.waitFor(`document.querySelectorAll('.up-yours li').length === 1`, `${label}: the railway correction`);
+    const railAfter = await page.evaluate(`[...document.querySelectorAll('.up-company .up-toggle')].map(b => b.dataset.k)`);
+    check(`${label}: "None of these" under one railway leaves the other railway with the same merchant key ("jr") on the card`, rail.length === 2 && !railAfter.includes(rail[0]) && railAfter.includes(rail[1]), JSON.stringify({ rail, railAfter }));
+    await page.evaluate(`document.querySelector('.up-yours button').click()`);
+    await page.waitFor(`!document.querySelector('.up-yours')`, `${label}: the railway undo`);
 
     // a question: not counted until it is answered
     const asked = await page.evaluate(`document.querySelectorAll('.up-ask li').length`);
