@@ -5,7 +5,8 @@
 // figures used are the made-up ones of tests/snapshot-fixture.js; the names are real.
 import { test, eq, ok } from './harness.js';
 import { createEngine } from '../src/engine/engine.js';
-import { fold, matchCompany } from '../src/engine/upstream.js';
+import { fold, matchCompany, readSnapshot } from '../src/engine/upstream.js';
+import { upstreamView } from '../src/ui/upstream.js';
 import { syntheticSnapshot } from './snapshot-fixture.js';
 
 const csv = rows => ['Date,Description,Amount', ...rows.map(([d, t, a]) => `${d},"${String(t).replaceAll('"', '""')}",${a}`)].join('\n');
@@ -90,4 +91,85 @@ knownFault('"None of these" for one company\'s line leaves the lines of another 
   eq(results.upstream.companies.map(c => [c.code, c.merchants[0].merchant]), [['9022', 'jr'], ['9020', 'jr']]);
   const answered = engine.setCompany('jr', null).results.upstream;         // the menu under East Japan Railway, "None of these companies"
   eq(answered.companies.map(c => c.code), ['9022'], 'Central Japan Railway went with it:');
+});
+
+// ---- a company file that is damaged or hostile ----
+
+const TOKYO = [['2026-01-02', 'セブン-イレブン 高円寺南口', -640], ['2026-01-03', 'イオンスタイル 板橋', -3200], ['2026-01-04', 'JR東日本 えきねっと', -14020],
+  ['2026-01-05', 'ユニクロ 新宿西口', -5990], ['2026-01-06', 'ニトリ 環八', -38900], ['2026-01-07', 'ソニーストア 銀座', -9800], ['2026-01-08', 'イオン銀行 ATM手数料', -220]];
+/** Everything the card would print for this file, as one text; or the reason the file was refused. */
+function cardText(snapshot) {
+  const { results } = engineWith(TOKYO, snapshot), u = results.upstream;
+  if (u.status === 'unavailable') { ok(typeof u.reason === 'string' && u.reason.length > 10, 'refused without a reason'); return null; }
+  const parsed = typeof snapshot === 'string' ? JSON.parse(snapshot) : snapshot;
+  const view = upstreamView(u, { companies: parsed.companies, today: '2026-12-23' });
+  const words = [];
+  JSON.stringify(view, (key, value) => { if (typeof value === 'string') words.push(value); return key === 'trace' ? undefined : value; });
+  return words.join('\n');
+}
+const NONSENSE = /NaN|undefined|Infinity|\[object|function|null/;
+const at = (snapshot, path, value) => {
+  const copy = JSON.parse(JSON.stringify(snapshot));
+  let node = copy;
+  for (const key of path.slice(0, -1)) node = node[key];
+  if (value === undefined) delete node[path.at(-1)]; else node[path.at(-1)] = value;
+  return copy;
+};
+
+test('patrol: a damaged company file is refused or drawn, and never draws "NaN", "undefined" or an object', () => {
+  const good = syntheticSnapshot();
+  ok(!NONSENSE.test(cardText(good)), 'the sound file');
+  const seven = good.companies.findIndex(c => c.code === '3382');
+  const cases = [
+    [['companies', seven, 'facts', 'revenue'], 'a lot'], [['companies', seven, 'facts', 'revenue'], { n: 1 }], [['companies', seven, 'facts', 'operating_margin'], '0.05'],
+    [['companies', seven, 'facts', 'operating_income'], [1]], [['companies', seven, 'facts'], 'none'], [['companies', seven, 'facts', 'revenue'], 1e300],
+    [['companies', seven, 'fy_end'], 20260228], [['companies', seven, 'fy_end'], '2026-02-31'], [['companies', seven, 'filed'], {}], [['companies', seven, 'filed'], undefined],
+    [['companies', seven, 'doc_id'], undefined], [['companies', seven, 'doc_id'], ' '], [['companies', seven, 'standard'], { a: 1 }], [['companies', seven, 'standard'], undefined],
+    [['companies', seven, 'forecast'], 'soon'], [['companies', seven, 'forecast', 'revenue'], 'ok'], [['companies', seven, 'forecast', 'revenue', 'horizons'], { h: 1 }],
+    [['companies', seven, 'forecast', 'revenue', 'horizons'], 'abc'], [['companies', seven, 'forecast', 'revenue', 'horizons'], [1, 2]], [['companies', seven, 'forecast', 'revenue', 'horizons'], []],
+    [['companies', seven, 'forecast', 'revenue', 'horizons', 0], null], [['companies', seven, 'forecast', 'revenue', 'horizons', 0, 'fy_end'], null],
+    [['companies', seven, 'forecast', 'revenue', 'horizons', 0, 'fy_end'], ''], [['companies', seven, 'forecast', 'revenue', 'horizons', 0, 'fy_end'], 2027],
+    [['companies', seven, 'forecast', 'revenue', 'horizons', 0, 'q'], undefined], [['companies', seven, 'forecast', 'revenue', 'horizons', 0, 'q'], {}],
+    [['companies', seven, 'forecast', 'revenue', 'horizons', 0, 'q', 'q10'], 'low'], [['companies', seven, 'forecast', 'revenue', 'horizons', 0, 'q', 'q90'], null],
+    [['companies', seven, 'forecast', 'revenue', 'horizons', 0, 'h'], 'next'], [['companies', seven, 'forecast', 'operating_margin'], { status: 'none', reason: 'constructor' }],
+    [['companies', seven, 'forecast', 'operating_margin'], { status: 'none', reason: { toString: 1 } }], [['companies', seven, 'forecast', 'operating_margin'], { status: 'none', reason: '__proto__' }],
+    [['record', 'all', 'revenue', '1'], { n: '160', inside: '131', years: 6 }], [['record', 'all', 'revenue', '1'], { n: 160, inside: 131, years: 'many' }],
+    [['record', 'all', 'revenue', '1'], { n: 160.5, inside: 130.2, years: 6 }], [['record', 'all', 'revenue', '1', 'years'], {}], [['record', 'retail', 'revenue', '1'], { n: 48, inside: 39, years: [6] }],
+    [['record', 'all', 'revenue'], 'good'], [['record', 'all'], [1]], [['record'], 'none'], [['record', 'retail'], 7],
+    [['sectors', 'retail'], 'Retail'], [['sectors', 'retail', 'en'], { en: 'x' }], [['sectors', 'retail', 'en'], undefined], [['as_of'], '9999-99-99'],
+    [['companies', seven, 'name_en'], 'NaN Holdings'],      // a name may be anything; only this one says NaN by itself
+  ];
+  for (const [path, value] of cases) {
+    const where = `${path.join('.')} = ${JSON.stringify(value)}`;
+    let text;
+    try { text = cardText(at(good, path, value)); } catch (error) { ok(false, `${where}: the card throws "${error.message}"`); }
+    if (text !== null && path.at(-1) !== 'name_en') ok(!NONSENSE.test(text), `${where}: the card prints ${text.match(/.{0,50}(NaN|undefined|Infinity|\[object|function|null).{0,30}/)?.[0]}`);
+  }
+});
+
+test('patrol: a company file cannot claim a record that cannot be (5 of 1, minus 3 of 10, half a forecast)', () => {
+  const good = syntheticSnapshot();
+  for (const record of [{ n: 1, inside: 5, years: 1 }, { n: 10, inside: -3, years: 2 }, { n: 10, inside: 8, years: 0 }, { n: 10.5, inside: 8, years: 2 }, { n: 1e400, inside: 1, years: 1 }, { n: 0, inside: 0, years: 1 }]) {
+    const read = readSnapshot(at(good, ['record', 'all', 'revenue', '1'], record));
+    ok(!read.ok && /record/.test(read.reason), `${JSON.stringify(record)}: ${read.ok ? 'accepted' : read.reason}`);
+  }
+  // and what the real file has is accepted
+  ok(readSnapshot(at(good, ['record', 'all', 'revenue', '1'], { n: 942, companies: 136, years: 8, inside: 648 })).ok);
+});
+
+test('patrol: markup and prototype keys in a company file are text and plain keys', () => {
+  const evil = syntheticSnapshot();
+  evil.companies[1].name_en = '<img src=x onerror=alert(1)>';
+  evil.companies[1].name_ja = '"><script>alert(1)</script>';
+  evil.sectors = JSON.parse('{"__proto__": {"en": "Proto", "ja": "x"}, "constructor": {"en": "C", "ja": "x"}, "retail": {"en": "<b>Retail</b>", "ja": "x"}, "railways": {"en": "R", "ja": "x"}, "telecom": {"en": "T", "ja": "x"}, "electronics": {"en": "E", "ja": "x"}, "utilities": {"en": "U", "ja": "x"}}');
+  evil.companies[0].sector = '__proto__';
+  evil.companies[2].sector = 'constructor';
+  evil.record = JSON.parse('{"__proto__": {"revenue": {"1": {"n": 10, "inside": 8, "years": 5}}}, "all": {"revenue": {"1": {"n": 160, "inside": 131, "years": 6}}}}');
+  const text = cardText(JSON.stringify(evil));
+  ok(text === null || (text.includes('<img src=x onerror=alert(1)>') && !NONSENSE.test(text)), 'kept as the text it is');
+  eq([{}.en, {}.revenue, Object.prototype.hasOwnProperty.call(Object.prototype, 'retail')], [undefined, undefined, false], 'nothing was written onto Object.prototype');
+  // a sector that is only inherited is not a sector of the file
+  const inherited = syntheticSnapshot();
+  inherited.companies[0].sector = 'toString';
+  ok(!readSnapshot(inherited).ok);
 });

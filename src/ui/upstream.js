@@ -82,7 +82,7 @@ function recordOf(record, sector, figure, ahead) {
 function companyFigure([key, name, print], info, snapshot, today) {
   const value = info.facts?.[key], forecast = info.forecast?.[key];
   const figure = { name, last: value == null ? 'not reported' : print(value), next: null, none: '' };
-  const refuse = reason => ({ ...figure, none: NO_FORECAST[reason] ?? 'none has been made yet' });
+  const refuse = reason => ({ ...figure, none: typeof reason === 'string' && Object.hasOwn(NO_FORECAST, reason) ? NO_FORECAST[reason] : 'none has been made yet' });
   // "did not hold often enough" with the count that says so, when the file carries it
   const failed = (judge, reason = 'range_failed') => ({ ...figure, none: `${NO_FORECAST[reason]} (${judge.inside} of ${judge.n} held, ${(judge.inside / judge.n * 100).toFixed(1)}%)` });
   if (forecast?.status !== 'ok') {

@@ -189,12 +189,67 @@ export function matchCompany(description, known = () => true) {
 // ---------- the snapshot ----------
 
 const isObject = x => typeof x === 'object' && x !== null && !Array.isArray(x);
-const isText = x => typeof x === 'string' && x.trim() !== '';
+const isText = x => typeof x === 'string' && x.trim() !== '' && x.length <= MAX_TEXT;
+const MAX_TEXT = 400;                    // of a name, as in tools/snapshot-rules.mjs
+const MAX_YEN = 1e16, MAX_SHARE = 100;   // ten thousand trillion yen; a margin of 10,000%: beyond these a figure is damage, not a company
+const TARGETS = /** @type {const} */ (['revenue', 'operating_income', 'operating_margin']);
+/** A day that exists, as YYYY-MM-DD. */
+function validDay(x) {
+  if (typeof x !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(x)) return false;
+  const time = Date.parse(`${x}T00:00:00Z`);
+  return Number.isFinite(time) && new Date(time).toISOString().startsWith(x);
+}
+const most = target => (target === 'operating_margin' ? MAX_SHARE : MAX_YEN);
+const isFigure = (x, target) => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= most(target);
+const isCount = x => Number.isSafeInteger(x) && x >= 0;
+
+/** What is wrong with the figures of one company, as the end of a sentence, or '' when the card can print them. */
+function companyFault(c) {
+  if (!validDay(c.fy_end) || !validDay(c.filed)) return 'without the dates of its annual report';
+  if (!isText(c.doc_id) || !isText(c.standard)) return 'without the document its figures are from';
+  if (c.facts !== undefined && !isObject(c.facts)) return 'with figures that cannot be read';
+  for (const target of TARGETS) {
+    const value = c.facts?.[target];
+    if (value !== null && value !== undefined && !isFigure(value, target)) return 'with a figure that is not a number';
+  }
+  if (c.forecast !== undefined && !isObject(c.forecast)) return 'with a forecast that cannot be read';
+  for (const target of TARGETS) {
+    const f = c.forecast?.[target];
+    if (f === undefined) continue;
+    if (!isObject(f)) return 'with a forecast that cannot be read';
+    if (f.status !== 'ok') { if (f.reason !== undefined && typeof f.reason !== 'string') return 'with a forecast that cannot be read'; continue; }
+    if (!Array.isArray(f.horizons) || !f.horizons.length || f.horizons.length > 10) return 'with a forecast for no year';
+    for (const step of f.horizons) {
+      if (!isObject(step) || !isCount(step.h) || step.h < 1 || !validDay(step.fy_end) || !isObject(step.q)) return 'with a forecast that cannot be read';
+      if (!isFigure(step.q.q10, target) || !isFigure(step.q.q90, target) || step.q.q10 > step.q.q90) return 'with a forecast range that is not two numbers in order';
+    }
+  }
+  return '';
+}
+
+/** Is `record` (group → figure → years ahead → { n, inside, years }) something the card can print as "31 of 40 over 4 years"? */
+function recordFault(record) {
+  if (record === undefined) return false;
+  if (!isObject(record)) return true;
+  for (const group of Object.keys(record)) {
+    if (!isObject(record[group])) return true;
+    for (const figure of Object.keys(record[group])) {
+      if (!isObject(record[group][figure])) return true;
+      for (const ahead of Object.keys(record[group][figure])) {
+        const r = record[group][figure][ahead];
+        if (!isObject(r) || !isCount(r.n) || r.n < 1 || !isCount(r.inside) || r.inside > r.n || (r.years !== undefined && r.years !== null && (!isCount(r.years) || r.years < 1))) return true;
+      }
+    }
+  }
+  return false;
+}
 
 /**
  * Take a snapshot as the page hands it in (the parsed file, or its text) and refuse what
  * cannot be used. The strict reading is tools/snapshot-rules.mjs, at copy time; here the
- * question is only whether the card can be drawn from it without lying.
+ * question is only whether the card can be drawn from it without lying: every value the card
+ * prints or computes with is of the kind it expects, or the whole file is refused with a reason.
+ * A file that passes here may still be wrong; one that fails would have printed "¥NaNm".
  * @param {unknown} input
  * @returns {{ ok: true, snapshot: any, byCode: Map<string, any> } | { ok: false, reason: string }}
  */
@@ -207,8 +262,10 @@ export function readSnapshot(input) {
   if (!isObject(s)) return refuse('The company file is not readable.');
   if (s.schema !== SNAPSHOT_SCHEMA) return refuse(`The company file is of another version (${String(s.schema).slice(0, 40)}); this page reads ${SNAPSHOT_SCHEMA}.`);
   if (!Array.isArray(s.companies) || !s.companies.length || s.companies.length > MAX_SNAPSHOT_COMPANIES) return refuse('The company file holds no companies.');
-  if (!/^\d{4}-\d\d-\d\d$/.test(s.as_of ?? '')) return refuse('The company file does not say how old it is.');
+  if (!validDay(s.as_of)) return refuse('The company file does not say how old it is.');
   if (!isObject(s.sectors)) return refuse('The company file names no sectors.');
+  if (!Object.keys(s.sectors).every(key => isObject(s.sectors[key]) && isText(s.sectors[key].en))) return refuse('The company file has a sector without a name.');
+  if (recordFault(s.record)) return refuse('The company file has a record of past forecasts that cannot be right.');
   const byCode = new Map();
   for (const c of s.companies) {
     if (!isObject(c) || typeof c.code !== 'string' || !/^[0-9][0-9A-Z]{3}$/.test(c.code) || !isText(c.name_en) || !isText(c.name_ja) || !isText(c.sector)) {
@@ -216,6 +273,8 @@ export function readSnapshot(input) {
     }
     if (byCode.has(c.code)) return refuse(`The company file lists ${c.code} twice.`);
     if (!Object.hasOwn(s.sectors, c.sector)) return refuse(`The company file puts ${c.code} in a sector it does not name.`);
+    const fault = companyFault(c);
+    if (fault) return refuse(`The company file has ${c.code} ${fault}.`);
     byCode.set(c.code, c);
   }
   return { ok: true, snapshot: s, byCode };
