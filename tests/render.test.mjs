@@ -24,8 +24,9 @@ const { makeContext } = await import("../src/view/context.js");
 const { fieldRows } = await import("../src/fieldmodel.js");
 const { hasNumbers } = await import("../src/trace.js");
 const { VIEWS } = await import("../src/evview.js");
-const views = await Promise.all(["opening", "field", "bridge", "scatter", "table", "outlook", "evidence", "trust", "method"].map((f) => import(`../src/view/${f}.js`)));
-const [{ opening }, { field }, { bridge }, { scatter }, { table }, { outlook }, { evidence }, { trust }, { method, footer }] = views;
+const views = await Promise.all(["opening", "field", "bridge", "scatter", "table", "outlook", "evidence", "trust", "method", "forward"].map((f) => import(`../src/view/${f}.js`)));
+const [{ opening }, { field }, { bridge }, { scatter }, { table }, { outlook }, { evidence }, { trust }, { method, footer }, { forward }] = views;
+const { syntheticForecasts } = await import("./fixtures/forecasts.mjs");
 
 const json = (f) => { try { return JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8")); } catch { return null; } };
 const universe = json("universe.json"), full = json("comps.json");
@@ -41,7 +42,7 @@ function contextFor(comps, code, over = {}) {
 function draw(comps, code, over) {
   const ctx = contextFor(comps, code, over);
   const rows = fieldRows(ctx.target, ctx.peers);
-  return [opening(ctx, rows), field(ctx, rows), bridge(ctx), scatter(ctx), table(ctx), outlook(ctx), evidence(ctx), trust(ctx), method(ctx), ...footer(ctx)].filter(Boolean);
+  return [opening(ctx, rows), field(ctx, rows), bridge(ctx), scatter(ctx), table(ctx), forward(ctx), outlook(ctx), evidence(ctx), trust(ctx), method(ctx), ...footer(ctx)].filter(Boolean);
 }
 
 function check(parts, what) {
@@ -110,4 +111,28 @@ test("one company far from the rest doesn't squash the P/B chart", async () => {
   const usual = [0.2, 0.7, 1.1, 1.4, 1.5, 1.8, 2.1, 2.3, 2.5, 3.1, 3.4, 3.9, 4.4, 8.5];
   assert.deepEqual(reach(usual), [0.2, 8.5]);
   assert.deepEqual(reach([...usual, 40]), [0.2, 8.5]);
+});
+
+test("the year ahead draws for every company in both languages and says that made-up data is made up", async () => {
+  const { openTrace } = await import("../src/view/tracepanel.js"), { forwardView, forwardMultiple, pastOf } = await import("../src/forward.js");
+  const file = syntheticForecasts(universe, full);
+  let drawn = 0, refused = 0;
+  for (const code of Object.keys(full.companies).filter(known(full))) for (const lang of ["en", "ja"]) {
+    const ctx = contextFor(full, code, { lang, forward: file }), part = forward(ctx), words = part.textContent, view = forwardView(file, code, ctx.state.sector);
+    check([part], `forward ${code} ${lang}`);
+    if (!view.ok) { refused++; assert.match(words, lang === "ja" ? /予測はまだありません/ : /No forecast yet/); continue; }
+    drawn++;
+    assert.match(words, lang === "ja" ? /架空/ : /made up/);
+    const { n, inside } = view.targets[view.lead].steps[0].record;
+    assert.ok(words.includes(String(n)) && words.includes(String(inside)), "the record stands beside the range");
+    const specs = Object.keys(view.targets).flatMap((target) => [...(view.targets[target].steps ?? []).map((f) => ({ kind: "forecast", target, h: f.h })), ...pastOf(view, target).map((p) => ({ kind: "past", target, fy: p.fy_end }))]);
+    for (const method of ["fw_ev_sales", "fw_ev_oi"]) if (forwardMultiple(file, full, code, ctx.state.sector, method).ok) specs.push({ kind: "forward", method });
+    for (const spec of specs) { openTrace(ctx, spec); check([dialog], `${JSON.stringify(spec)} ${lang}`); }
+  }
+  assert.ok(drawn > 30 && refused > 0, `${drawn} drawn, ${refused} refused`);
+});
+
+test("every reason the lab gives for no forecast has words of its own", async () => {
+  const { STRINGS } = await import("../src/i18n.js");
+  for (const reason of ["short_history", "standard_change", "irregular_period", "no_operating_income", "stale", "method_not_supported", "no_file", "not_covered", "no_record", "range_failed", "no_ev", "loss_likely", "too_few_peers", "debt_larger"]) for (const lang of ["en", "ja"]) assert.ok(STRINGS[lang][`fw_no_${reason}`], `${lang} ${reason}`);
 });
