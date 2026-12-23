@@ -54,7 +54,7 @@ import {
 } from './kernels.js';
 import { kDetectRecurring, kDetectAnomalies, kBuildInsights, completeMonths } from './detect.js';
 import { forecastSpend } from './forecast.js';
-import { readSnapshot, cleanChoices, matchDescriptions, upstream, rowMask, explainMerchant } from './upstream.js';
+import { readSnapshot, cleanChoices, answerParts, matchDescriptions, upstream, rowMask, explainMerchant } from './upstream.js';
 
 const QUARANTINE_SAMPLE = 100;
 const now = () => performance.now();
@@ -89,7 +89,7 @@ function insightsOf(batch, { summary, recurring, anomalies, monthly }, currency)
  */
 
 /** What the engine knows about listed companies: the snapshot as read (or why it was refused;
- *  null while none was handed in) and the user's own answers, merchant → code or null.
+ *  null while none was handed in) and the user's own answers, answer key → code or null.
  *  @typedef {{ file: ReturnType<typeof readSnapshot> | null, choices: Record<string, string | null> }} CompanyState */
 
 const NO_COMPANY_FILE = deepFreeze({ status: 'unavailable', reason: 'No company file has been loaded.' });
@@ -344,7 +344,7 @@ export function createEngine(options) {
         // merchants and rows (money out) it has filed differently from the word list.
         learning: { on: learning, corrections: Object.keys(overrides).length, ...countLearned(batch) },
         // Companies: how old the snapshot in use is (null: none, or one that was refused) and the
-        // user's answers, merchant → code or null, for the page to keep where it keeps corrections.
+        // user's answers, answer key → code or null, for the page to keep where it keeps corrections.
         upstream: { asOf: companies.file?.ok ? companies.file.snapshot.as_of : null, choices: deepFreeze(cleanChoices(companies.choices)) },
         // Earlier imports that the last call read again: `count` receipts, and the names of
         // the files whose date order, decimal mark or sign rule changed with it.
@@ -627,16 +627,18 @@ export function createEngine(options) {
   }
 
   /**
-   * The user's answer for one merchant: a code = "it is this company", null = "none of
-   * them", undefined = the answer is taken back and the names decide again.
+   * The user's answer about the lines of one answer key (upstream.js answerKey: merchant, the company
+   * the name pointed to, the name found): a code = "it is this company", null = "none of them",
+   * undefined = the answer is taken back and the names decide again.
    */
-  function setCompany(merchant, code) {
-    if (typeof merchant !== 'string') throw new Error('setCompany: merchant must be a string.');
-    if (code === undefined) delete companies.choices[merchant];
+  function setCompany(answer, code) {
+    if (typeof answer !== 'string') throw new Error('setCompany: the answer key must be a string.');
+    if (code === undefined) delete companies.choices[answer];
     else {
-      const [[, clean] = []] = Object.entries(cleanChoices({ m: code }));
+      if (!answerParts(answer)) throw new Error('setCompany: expected an answer key (merchant, company and name found), as results.upstream gives it.');
+      const [[, clean] = []] = Object.entries(cleanChoices({ [answer]: code }));
       if (clean === undefined) throw new Error(`setCompany: expected a securities code like "3382", null or undefined, got "${String(code)}".`);
-      companies.choices[merchant] = clean;
+      companies.choices[answer] = clean;
     }
     return reupstream('setCompany', false);
   }
@@ -661,7 +663,8 @@ export function createEngine(options) {
    *  Three filters are the engine's own: `company` (a code: the rows counted for it in
    *  results.upstream; '*': for any company), `asked` (a code or '*': the rows of the
    *  questions in results.upstream.maybe), `outside` (a code or '*': the rows of
-   *  results.upstream.outside) and `merchants` (a list of merchant keys). */
+   *  results.upstream.outside) and `merchants` (a list of merchant keys). With one of the first
+   *  three, `answer` (an answer key) narrows it to the rows of one line of the card. */
   function rows(query, page) {
     const isObject = value => value !== null && typeof value === 'object';
     const q = isObject(query) ? query : {};
@@ -672,10 +675,11 @@ export function createEngine(options) {
       const mask = only.descMask = new Uint8Array(batch.dict.length);
       if (file?.ok) {
         const matches = memo.matches ??= matchDescriptions(batch);
-        const of = (code, asked) => rowMask(batch, file, companies.choices, matches, code, asked);
+        const answer = typeof q.answer === 'string' ? q.answer : null;
+        const of = (code, asked, outside = false) => rowMask(batch, file, companies.choices, matches, code, asked, outside, answer);
         const counted = typeof q.company === 'string' ? of(q.company, false) : null;
         const questions = typeof q.asked === 'string' ? of(q.asked, true) : null;
-        const elsewhere = typeof q.outside === 'string' ? rowMask(batch, file, companies.choices, matches, q.outside, false, true) : null;
+        const elsewhere = typeof q.outside === 'string' ? of(q.outside, false, true) : null;
         // two of them given: no row is in two of these groups at once, so the answer is empty, as it should be
         for (let d = 0; d < mask.length; d++) mask[d] = (counted ? counted[d] : 1) & (questions ? questions[d] : 1) & (elsewhere ? elsewhere[d] : 1);
       }

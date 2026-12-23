@@ -286,7 +286,8 @@ export {};
 /**
  * One merchant's part of a company's line. `by` 'name': a name from company-aliases.js was
  * found (`alias`, and `rule` in words when it is more than the plain name); 'you': the user said so.
- * @typedef {{ merchant: string, spent: number, count: number, example: string | null, by: 'name' | 'you',
+ * `answer` is the key an answer about these rows is kept under (upstream.js answerKey).
+ * @typedef {{ merchant: string, answer: string, spent: number, count: number, example: string | null, by: 'name' | 'you',
  *   alias: string | null, rule: string, score: number | null }} UpstreamMerchant
  */
 /**
@@ -302,7 +303,7 @@ export {};
  */
 /**
  * A name that is not certain: asked about, and in no sum until the user says yes.
- * @typedef {{ merchant: string, spent: number, count: number, example: string | null, code: string, info: any,
+ * @typedef {{ merchant: string, answer: string, spent: number, count: number, example: string | null, code: string, info: any,
  *   alias: string, why: string, rule: string, score: number }} UpstreamMaybe
  */
 /**
@@ -315,7 +316,7 @@ export {};
  * @property {UpstreamCompany[]} companies largest first
  * @property {{ sector: string, spent: number, count: number, companies: number }[]} sectors
  * @property {UpstreamMaybe[]} maybe
- * @property {{ merchant: string, spent: number, count: number, example: string | null, code: string, alias: string }[]} outside
+ * @property {{ merchant: string, answer: string, spent: number, count: number, example: string | null, code: string, alias: string }[]} outside
  *   names that are recognised for certain, of companies the snapshot has no figures for (one that
  *   left the exchange, or a file older than the name table): in no sum, and not "unrecognised" either
  */

@@ -173,12 +173,12 @@ function merchantLines(merchants, fmt) {
 }
 
 /**
- * A sum of the card and the rows it is a sum of. The rows are asked for by company and not by merchant
- * alone: the merchant key "jr" stands for JR East's lines and for JR West's.
+ * A sum of the card and the rows it is a sum of. The rows are asked for by company, and one line's by its
+ * answer key, never by merchant alone: the merchant key "jr" stands for JR East's lines and for JR West's.
  * @param {string} label
  * @param {number} value
  * @param {any[]} merchants
- * @param {{ company: string, merchants?: string[] } | { asked: string, merchants: string[] } | { outside: string }} rows
+ * @param {{ company: string, answer?: string } | { asked: string, answer: string } | { outside: string }} rows
  * @param {(amount: number) => string} fmt
  */
 function spentTrace(label, value, merchants, rows, fmt) {
@@ -218,7 +218,7 @@ export const reasonText = m => (m.by === 'you' ? 'You said so.' : `The name has 
  * Everything the card prints.
  *   upstream      results.upstream of the engine (src/engine/types.js)
  *   fmt           money as the page prints it
- *   corrections   { merchant: { code | null, name } }, in the order they were made
+ *   corrections   { answer key: { code | null, name } }, in the order they were made (the engine's answerKey)
  *   demo          the Tokyo demo is open: corrections last as long as it does
  *   companies     every company of the snapshot, for "it is another one"
  *   today         ISO date, for figures that have expired
@@ -233,10 +233,10 @@ export function upstreamView(upstream, { fmt = String, corrections = {}, compani
   }
   const names = new Map(known.map(c => [c.code, c]));
   const nameOf = code => names.get(code)?.name_en ?? code;
-  const corrected = Object.entries(corrections).map(([merchant, { code, name }]) => ({ merchant, name, says: code === null ? 'is none of these companies' : `is ${nameOf(code)}` }));
+  const corrected = Object.entries(corrections).map(([answer, { code, name }]) => ({ answer, name, says: code === null ? 'is none of these companies' : `is ${nameOf(code)}` }));
   const maybe = upstream.maybe.map(m => ({
-    merchant: m.merchant, code: m.code, name: shown(m), company: m.info.name_en, why: `The name has “${m.alias}” in it, but: ${m.why}.`,
-    spent: fmt(m.spent, 'tick'), trace: spentTrace(shown(m), m.spent, [m], { asked: m.code, merchants: [m.merchant] }, fmt),
+    merchant: m.merchant, answer: m.answer, code: m.code, name: shown(m), company: m.info.name_en, why: `The name has “${m.alias}” in it, but: ${m.why}.`,
+    spent: fmt(m.spent, 'tick'), trace: spentTrace(shown(m), m.spent, [m], { asked: m.code, answer: m.answer }, fmt),
   }));
   const choices = known.map(c => ({ code: c.code, name: c.name_en, local: c.name_ja })).sort((a, b) => (a.name < b.name ? -1 : 1));
   const outside = upstream.outside ?? [], outsideSum = sumOf(outside.map(m => m.spent));
@@ -264,7 +264,7 @@ export function upstreamView(upstream, { fmt = String, corrections = {}, compani
       trace: spentTrace(c.info.name_en, c.spent, c.merchants, { company: c.code }, fmt),
       own: ownForecast(c, c.info.name_en, fmt),
       facts: companyFacts(c.info, snapshot, today),
-      merchants: c.merchants.map(m => ({ merchant: m.merchant, name: shown(m), spent: fmt(m.spent, 'tick'), count: m.count, reason: reasonText(m), trace: spentTrace(shown(m), m.spent, [m], { company: c.code, merchants: [m.merchant] }, fmt) })),
+      merchants: c.merchants.map(m => ({ merchant: m.merchant, answer: m.answer, name: shown(m), spent: fmt(m.spent, 'tick'), count: m.count, reason: reasonText(m), trace: spentTrace(shown(m), m.spent, [m], { company: c.code, answer: m.answer }, fmt) })),
     });
   }
   const bySize = [...sectors.values()].sort((a, b) => b.spent - a.spent);
@@ -310,12 +310,12 @@ function companyDetails(c, { traceButton, onCorrect, choices }) {
     name.dir = 'auto';
     const select = h('select');
     select.autocomplete = 'off';
-    select.dataset.k = `choose-${m.merchant}`;
+    select.dataset.k = `choose-${m.answer}`;
     select.setAttribute('aria-label', `Which company is ${m.name}?`);
     select.append(new Option(`This is ${c.name}`, c.code), new Option('None of these companies', ''),
       ...choices.filter(o => o.code !== c.code).map(o => new Option(`It is ${o.name}`, o.code)));
     select.value = c.code;
-    select.addEventListener('change', () => onCorrect(m.merchant, select.value || null, m.name));
+    select.addEventListener('change', () => onCorrect(m.answer, select.value || null, m.name));
     return h('li', '', name, h('span', 'up-reason muted', m.reason), h('span', 'up-spent', traceButton(m.spent, m.name, () => m.trace)), select);
   }));
   const own = h('p', '', `${c.own.text}${c.own.range ? ' ' : '. '}`, c.own.range && traceButton(range(c.own.range), `${c.name}, your next month`, () => c.own.trace), c.own.range && '. ', h('span', 'muted', c.own.note));
@@ -362,7 +362,7 @@ function companyLine(c, options) {
 
 /**
  * upstreamCard(view, { traceButton, onCorrect }) → element
- *   onCorrect(merchant, code | null | undefined, name)   it is this company, none of them, or as it was found
+ *   onCorrect(answer key, code | null | undefined, name)   it is this company, none of them, or as it was found
  */
 export function upstreamCard(view, { traceButton, onCorrect }) {
   const node = h('div', 'up');
@@ -384,7 +384,7 @@ export function upstreamCard(view, { traceButton, onCorrect }) {
   if (view.maybe.length) {
     node.append(h('section', 'up-ask', h('h3', '', 'Is this the same company?'), h('p', 'muted small', 'Not counted above until you say yes.'),
       h('ul', '', ...view.maybe.map(m => {
-        const answer = (word, code) => { const b = button(word, 'btn ghost small', () => onCorrect(m.merchant, code, m.name)); b.append(unseen(`: ${m.name} ${code ? 'is' : 'is not'} ${m.company}`)); b.dataset.k = `${word}-${m.merchant}`; return b; };
+        const answer = (word, code) => { const b = button(word, 'btn ghost small', () => onCorrect(m.answer, code, m.name)); b.append(unseen(`: ${m.name} ${code ? 'is' : 'is not'} ${m.company}`)); b.dataset.k = `${word}-${m.answer}`; return b; };
         const name = h('strong', '', m.name);
         name.dir = 'auto';
         return h('li', '', h('div', 'up-question', name, ` · `, traceButton(m.spent, m.name, () => m.trace), h('div', 'muted small', `${m.company}? ${m.why}`)), h('div', 'up-answers', answer('Yes', m.code), answer('No', null)));
@@ -399,9 +399,9 @@ export function upstreamCard(view, { traceButton, onCorrect }) {
   if (view.corrected.length) {
     node.append(h('section', 'up-yours', h('h3', '', 'What you told this card'), h('p', 'muted small', view.remembered),
       h('ul', '', ...view.corrected.map(c => {
-        const undo = button('Undo', 'btn ghost small', () => onCorrect(c.merchant, undefined));
+        const undo = button('Undo', 'btn ghost small', () => onCorrect(c.answer, undefined));
         undo.append(unseen(`: ${c.name}`));
-        undo.dataset.k = `undo-${c.merchant}`;
+        undo.dataset.k = `undo-${c.answer}`;
         return h('li', '', h('span', '', h('strong', '', c.name), ` ${c.says}`), undo);
       }))));
   }

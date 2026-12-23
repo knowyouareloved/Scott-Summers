@@ -7,6 +7,7 @@ import { formatMoney, setCurrency, setWholeYen } from '../src/ui/money.js';
 import { createEngine } from '../src/engine/engine.js';
 import { CATEGORY_NAMES, merchantKey } from '../src/categorize.js';
 import { ALIASES } from '../src/engine/company-aliases.js';
+import { answerKey, answerParts } from '../src/engine/upstream.js';
 import { syntheticSnapshot } from './snapshot-fixture.js';
 import { storedCompanies } from '../src/ui/helpers.js';
 
@@ -25,14 +26,14 @@ const SNAPSHOT = {
 };
 const [STORES, RAIL] = SNAPSHOT.companies;
 const none = { status: 'insufficient', reason: 'Fewer than four months.', asOf: null, currentMonth: null, months: [], backtest: null };
-const merchant = (name, spent, count, alias) => ({ merchant: name, spent, count, by: 'name', alias, rule: null });
+const merchant = (name, spent, count, alias) => ({ merchant: name, answer: `${name}\u001f0001\u001f${alias}`, spent, count, by: 'name', alias, rule: null });
 const found = (over = {}) => ({
   status: 'ok', snapshot: SNAPSHOT, total: 1000, matched: 400,
   companies: [
     { code: '0002', info: RAIL, spent: 100, count: 1, merchants: [merchant('made up rail', 100, 1, 'RAIL')], forecast: none },
     { code: '0001', info: STORES, spent: 300, count: 3, merchants: [merchant('made up shop', 200, 2, 'SHOP'), merchant('other branch', 100, 1, 'SHOP')], forecast: none },
   ],
-  maybe: [{ merchant: 'atm', example: '架空銀行 ATM', spent: 5, count: 1, code: '0001', info: STORES, alias: '架空', why: 'a bank line, not a purchase' }],
+  maybe: [{ merchant: 'atm', answer: 'atm\u001f0001\u001f架空', example: '架空銀行 ATM', spent: 5, count: 1, code: '0001', info: STORES, alias: '架空', why: 'a bank line, not a purchase' }],
   ...over,
 });
 const TODAY = '2026-12-23';
@@ -52,8 +53,8 @@ test('upstream: every sum opens the rows it is a sum of', () => {
   const v = view(), [stores] = v.sectors[0].companies;
   eq([v.lead.trace.value, v.lead.trace.query], [400, { company: '*', sign: 'out' }]);
   eq([stores.trace.value, stores.trace.query], [300, { company: '0001', sign: 'out' }]);
-  eq(stores.merchants.map(m => [m.trace.value, m.trace.query]), [[200, { company: '0001', merchants: ['made up shop'], sign: 'out' }], [100, { company: '0001', merchants: ['other branch'], sign: 'out' }]]);
-  eq(v.maybe[0].trace.query, { asked: '0001', merchants: ['atm'], sign: 'out' });
+  eq(stores.merchants.map(m => [m.trace.value, m.trace.query]), [[200, { company: '0001', answer: 'made up shop\u001f0001\u001fSHOP', sign: 'out' }], [100, { company: '0001', answer: 'other branch\u001f0001\u001fSHOP', sign: 'out' }]]);
+  eq(v.maybe[0].trace.query, { asked: '0001', answer: 'atm\u001f0001\u001f架空', sign: 'out' });
 });
 
 test('upstream: names that are known but have no company figures are said, with their sum and its rows', () => {
@@ -110,8 +111,14 @@ test('upstream: a match says why, and a correction says that it is yours and can
 });
 
 test('upstream: stored company corrections of another shape are dropped', () => {
-  const good = { a: { code: '7203', name: 'A' }, b: { code: null, name: 'B' }, c: { code: '509A', name: 'C' } };
-  eq(storedCompanies({ ...good, d: '7203', e: { code: '72031', name: 'E' }, f: { code: '7203' }, g: null }), good);
+  const key = merchant => answerKey(merchant, '8267', 'イオン');
+  const good = { [key('a')]: { code: '7203', name: 'A' }, [key('b')]: { code: null, name: 'B' }, [key('c')]: { code: '509A', name: 'C' } };
+  eq(storedCompanies({ ...good, [key('d')]: '7203', [key('e')]: { code: '72031', name: 'E' }, [key('f')]: { code: '7203' }, [key('g')]: null }), good);
+  // an answer of the first days of the card, kept under the merchant alone, is dropped and not widened: the question comes again
+  eq(storedCompanies({ atm: { code: '8267', name: 'イオン銀行 ATM手数料' }, jr: { code: null, name: 'JR東日本 えきねっと' }, 'atm\u001f8267': { code: '8267', name: 'x' }, 'atm\u001fAEON\u001fイオン': { code: '8267', name: 'x' } }), {});
+  // what the page accepts as a key is what the engine accepts
+  for (const k of [key('a'), 'atm', '', 'a\u001f8267\u001f', '\u001f8267\u001fイオン', 'a\u001f8267\u001fb\u001fc', 'a\u001f826\u001fb'])
+    eq(Object.keys(storedCompanies({ [k]: { code: null, name: 'n' } })).length === 1, answerParts(k) !== null, JSON.stringify(k));
   eq([null, [], 'x', 3].map(storedCompanies), [{}, {}, {}, {}]);
 });
 

@@ -1064,8 +1064,14 @@ a line that names two companies and a top-up of a travel card (what it is spent 
 "Is this the same company?" and are in no sum until somebody says yes. A wrong match that is counted is worse than
 a right one that is asked about, because nobody looks for it. Every counted match shows the words it rests on,
 and one menu changes or removes it. The names are those of shops in Japan, so in a ledger without a single line in Japanese nothing is counted by name alone:
-a McDonald's in Madrid is not McDonald's Holdings Japan, and "Workman" may be a plumber. There every name that would have counted is a question. The corrections are kept like the category corrections: in the vault when
+a McDonald's in Madrid is not McDonald's Holdings Japan, and "Workman" may be a plumber. There every name that would have counted is a question. The corrections are kept where the category corrections are: in the vault when
 there is one, otherwise in the browser's storage.
+
+**What is an answer about?** The rows its line showed, and no others. It is kept under the merchant key, the company the name
+pointed to and the name that was found, not under the merchant key alone. That key keeps Latin letters only, so every line with
+"ATM" in it is the merchant "atm" and JR East and JR Central are both "jr": kept by merchant, "Yes" to a bank fee of ¥220 counted
+every cash withdrawal for AEON, and "None of these" under JR East removed JR Central. An answer stored in that first form is dropped
+when it is read, and its question is asked again: dropping costs one click, widening would put a wrong sum on the card.
 
 **Why is the unmatched part in the headline?** "¥751,540 went to 13 companies" reads like all of it. The card
 says next to it how much went elsewhere, and that some of that may only be names it does not know.
@@ -1109,7 +1115,8 @@ Upstream:
   counted wrongly. That measures the rules, not real statements. A shop that is missing from it is in "the other part" without a word. Franchise shops count for the brand's company, although part
   of the money stays with the shop's owner.
 - One merchant key can cover two companies: Japanese text is not part of the key when Latin letters stand beside it
-  (「JR東日本 …」 and 「JR西日本 …」 both have the key "jr"). They are matched apart, but a correction by hand changes both.
+  (「JR東日本 …」 and 「JR西日本 …」 both have the key "jr"). They are matched apart and answered apart. A line in which no
+  name was found cannot be given a company by hand.
 - The figures are as old as the last copy of the file. The card shows the newest filing date in it.
 
 Reading files:

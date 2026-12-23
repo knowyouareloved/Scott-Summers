@@ -15,17 +15,6 @@ const engineWith = (rows, snapshot = syntheticSnapshot()) => {
   engine.setSnapshot(snapshot);
   return { engine, ...engine.ingest([{ name: 'a.csv', text: csv(rows) }]) };
 };
-/**
- * A fault that is known and NOT repaired, because the repair is a design decision that is not the
- * patrol's to take. The body states what should be true and fails today; this wrapper passes while it
- * fails, and fails the day it passes, so that whoever repairs the fault turns it into a plain test.
- */
-const knownFault = (name, body) => test(`KNOWN FAULT, EXPECTED TO FAIL: ${name}`, async () => {
-  let fails = false;
-  try { await body(); } catch { fails = true; }
-  ok(fails, 'this known fault is repaired: make this an ordinary test (replace knownFault by test)');
-});
-
 const sure = text => { const m = matchCompany(text); return m?.level === 'sure' ? m.code : null; };
 
 test('patrol: a character nobody can see does not cut a word in two (ラ + zero width + イオン is still Lion)', () => {
@@ -61,7 +50,7 @@ test('patrol: in a ledger without one Japanese line, a Latin name is asked about
   eq(-abroad.engine.rows({ asked: '*', sign: 'out' }, {}).sum, 429.6, 'the rows of the questions');
   eq(abroad.engine.rows({ company: '*' }, {}).total, 0);
   // a yes counts it, as for any question
-  eq(abroad.engine.setCompany('uniqlo gran via', '9983').results.upstream.matched, 39.9);
+  eq(abroad.engine.setCompany(u.maybe.find(m => m.code === '9983').answer, '9983').results.upstream.matched, 39.9);
 
   // one line in Japanese and the ledger is taken to be from Japan: names count as they did
   for (const line of ['家賃 コーポ高円寺203', 'ｶ)ｻﾝﾌﾟﾙｼﾖｳｼﾞ', 'ひらがな', 'ＪＲ 切符 東京']) {
@@ -73,24 +62,91 @@ test('patrol: in a ledger without one Japanese line, a Latin name is asked about
   eq(both.maybe.map(m => [m.example, m.rule]).sort(), [['AEON BANK ATM', 'money'], ['GU', 'shared']]);
 });
 
-// An answer is kept by merchant key (docs/DESIGN.md section 15, "kept like the category corrections"), and the
-// key of the first version keeps Latin letters only: every "… ATM …" line is the merchant "atm", JR East and
-// JR Central are both "jr", NTT Docomo and NTT Data both "ntt". So "Yes" to the question about one line also
-// counts every other line with that key, and "None of these" under one company takes the other company's
-// lines away. Repairing it means keeping an answer by something narrower than the merchant key, which
-// changes what is stored and what the vault holds: the lead's decision.
-knownFault('"Yes" to a question about one line counts only that line\'s rows, not every row with the same merchant key', () => {
-  const { engine, results } = engineWith([['2026-01-05', 'イオン銀行 ATM手数料', -220], ['2026-01-05', 'みずほ銀行 ATM 出金', -50000], ['2026-01-06', 'ATM 引出し', -30000]]);
-  eq(results.upstream.maybe.map(m => [m.merchant, m.example, m.spent]), [['atm', 'イオン銀行 ATM手数料', 220]]);
-  const answered = engine.setCompany('atm', '8267').results.upstream;       // what the "Yes" button sends
-  eq(answered.matched, 220, 'two cash withdrawals at other banks are now counted for AEON:');
+// ---- an answer is about what its question showed ----
+//
+// The first version of the card kept an answer by merchant key, and that key keeps Latin letters only:
+// every "… ATM …" line is the merchant "atm", JR East and JR Central are both "jr". "Yes" to a bank fee
+// of 220 yen counted every cash withdrawal for AEON. An answer is now kept by merchant, company and the
+// name that was found (answerKey), and these tests are the faults as they were found.
+
+const ATM = [['2026-01-05', 'イオン銀行 ATM手数料', -220], ['2026-01-05', 'みずほ銀行 ATM 出金', -50000], ['2026-01-06', 'ATM 引出し', -30000], ['2026-01-07', 'ソニー銀行 ATM', -110],
+  ['2026-01-08', 'イオン銀行 ATM手数料', -220], ['2026-01-09', 'セブン-イレブン 高円寺南口', -640]];
+const lines = u => u.companies.flatMap(c => c.merchants.map(m => [c.code, m.example, m.by, m.spent]));
+
+test('patrol: "Yes" to a question counts the rows the question showed, not every row with the same merchant key', () => {
+  const { engine, results } = engineWith(ATM), before = results.upstream;
+  eq(before.maybe.map(m => [m.merchant, m.example, m.code, m.spent, m.count]), [['atm', 'イオン銀行 ATM手数料', '8267', 440, 2], ['atm', 'ソニー銀行 ATM', '6758', 110, 1]]);
+  const [aeon, sony] = before.maybe;
+  eq(-engine.rows({ asked: aeon.code, answer: aeon.answer, sign: 'out' }, {}).sum, 440, 'what the question opens');
+  const yes = engine.setCompany(aeon.answer, '8267').results.upstream;       // what the "Yes" button sends
+  eq(yes.matched, before.matched + 440, 'two cash withdrawals at other banks were counted for AEON:');
+  eq(lines(yes), [['3382', 'セブン-イレブン 高円寺南口', 'name', 640], ['8267', 'イオン銀行 ATM手数料', 'you', 440]]);
+  eq(yes.maybe.map(m => m.example), ['ソニー銀行 ATM'], 'the other bank\'s question still stands');
+  eq(engine.rows({ company: '8267', sign: 'out' }, {}).rows.map(r => r.description), ['イオン銀行 ATM手数料', 'イオン銀行 ATM手数料']);
+  eq(-engine.rows({ company: '8267', answer: aeon.answer, sign: 'out' }, {}).sum, 440, 'the line opens its own rows');
+  // "No" to the other one: gone from the questions, counted nowhere, and the first answer stands
+  const no = engine.setCompany(sony.answer, null).results.upstream;
+  eq([no.maybe.length, no.matched], [0, before.matched + 440]);
+  // undo, one at a time, ends where it began
+  eq(engine.setCompany(aeon.answer, undefined).results.upstream.matched, before.matched);
+  eq(engine.setCompany(sony.answer, undefined).results.upstream, before, 'both taken back: the names decide again');
 });
 
-knownFault('"None of these" for one company\'s line leaves the lines of another company alone', () => {
-  const { engine, results } = engineWith([['2026-01-02', 'JR東日本 えきねっと', -100], ['2026-01-03', 'JR東海 新幹線', -27700]]);
-  eq(results.upstream.companies.map(c => [c.code, c.merchants[0].merchant]), [['9022', 'jr'], ['9020', 'jr']]);
-  const answered = engine.setCompany('jr', null).results.upstream;         // the menu under East Japan Railway, "None of these companies"
-  eq(answered.companies.map(c => c.code), ['9022'], 'Central Japan Railway went with it:');
+test('patrol: "None of these" or "It is another one" for one company\'s line leaves the lines of another company alone', () => {
+  const { engine, results } = engineWith([['2026-01-02', 'JR東日本 えきねっと', -100], ['2026-01-03', 'JR東海 新幹線', -27700], ['2026-01-04', 'JR 切符', -7]]), before = results.upstream;
+  eq(before.companies.map(c => [c.code, c.merchants[0].merchant]), [['9022', 'jr'], ['9020', 'jr']], 'one merchant key, two companies');
+  const east = before.companies[1].merchants[0].answer;
+  eq(engine.setCompany(east, null).results.upstream.companies.map(c => [c.code, c.spent]), [['9022', 27700]], 'Central Japan Railway went with it:');
+  eq(lines(engine.setCompany(east, '9432').results.upstream), [['9022', 'JR東海 新幹線', 'name', 27700], ['9432', 'JR東日本 えきねっと', 'you', 100]]);
+  eq(engine.explainCompany('jr').map(w => [w.description, w.by, w.code, w.counted]), [['JR 切符', null, null, false], ['JR東日本 えきねっと', 'you', '9432', true], ['JR東海 新幹線', 'name', '9022', true]]);
+  eq(engine.setCompany(east, undefined).results.upstream, before);
+});
+
+test('patrol: an answer survives a reload and a restore exactly, and an answer of the old kind is dropped, never widened', async () => {
+  const { engine, results } = engineWith(ATM), [aeon, sony] = results.upstream.maybe;
+  engine.setCompany(aeon.answer, '8267');
+  const answered = engine.setCompany(sony.answer, null);
+  // what the page stores, as the storage gives it back (src/app.js: storedCompanies, then setCompanies before the files)
+  const stored = JSON.parse(JSON.stringify({ [aeon.answer]: { code: '8267', name: 'イオン銀行 ATM手数料' }, [sony.answer]: { code: null, name: 'ソニー銀行 ATM' } }));
+  const { storedCompanies } = await import('../src/ui/helpers.js');
+  const kept = storedCompanies(stored);
+  eq(Object.keys(kept).sort(), [aeon.answer, sony.answer].sort());
+  const reloaded = createEngine();
+  reloaded.setCompanies(Object.fromEntries(Object.entries(kept).map(([key, { code }]) => [key, code])));
+  reloaded.setSnapshot(syntheticSnapshot());
+  eq(reloaded.ingest([{ name: 'a.csv', text: csv(ATM) }]).results.upstream, answered.results.upstream, 'the same card after a reload');
+  eq(reloaded.state().run.upstream.choices, answered.run.upstream.choices);
+  // the same files in another cut: the answer is about the lines, wherever they come from
+  const split = createEngine();
+  split.setSnapshot(syntheticSnapshot());
+  split.ingest([{ name: 'b.csv', text: csv(ATM.slice(3)) }]);
+  split.setCompanies(answered.run.upstream.choices);
+  eq(split.ingest([{ name: 'c.csv', text: csv(ATM.slice(0, 3)) }]).results.upstream, answered.results.upstream);
+
+  // answers as the first days of the card stored them: { merchant: … }
+  const old = { atm: { code: '8267', name: 'イオン銀行 ATM手数料' }, jr: { code: null, name: 'JR東日本 えきねっと' } };
+  eq(storedCompanies(old), {}, 'the page drops them');
+  const fresh = engineWith(ATM), state = fresh.engine.setCompanies({ atm: '8267', jr: null });
+  eq([state.run.upstream.choices, state.results.upstream], [{}, fresh.results.upstream], 'and so does the engine (a vault or a snapshot saved then): the questions are asked again');
+  let refused = '';
+  try { fresh.engine.setCompany('atm', '8267'); } catch (error) { refused = error.message; }
+  ok(/answer key/.test(refused), 'a bare merchant key is not accepted as an answer');
+});
+
+test('patrol: every line of the card opens exactly the rows an answer on it would move', () => {
+  // one merchant key ("jr") with two names of one company, a second company, a question and a line with no name
+  const { engine, results } = engineWith([['2026-01-02', 'JR東日本 えきねっと', -100], ['2026-01-03', 'JR えきねっと 予約', -40], ['2026-01-03', 'JR NEWDAYS', -9], ['2026-01-04', 'JR東海 新幹線', -27700],
+    ['2026-01-05', 'JR SUICA チャージ', -3000], ['2026-01-06', 'JR 切符', -7]]);
+  const u = results.upstream, view = upstreamView(u, { today: '2026-12-23' });
+  const all = [...u.companies.flatMap(c => c.merchants.map(m => ({ ...m, query: { company: c.code } }))), ...u.maybe.map(m => ({ ...m, query: { asked: m.code } }))];
+  eq(new Set(all.map(m => m.answer)).size, all.length, 'one answer key per line');
+  for (const m of all) {
+    const rows = engine.rows({ ...m.query, answer: m.answer, sign: 'out' }, {});
+    eq([-rows.sum, rows.total], [m.spent, m.count], m.example);
+  }
+  const traces = [...view.maybe.map(m => m.trace), ...view.sectors.flatMap(s => s.companies).flatMap(c => c.merchants.map(m => m.trace))];
+  eq(traces.map(t => -engine.rows(t.query, {}).sum), traces.map(t => t.value));
+  eq(traces.map(t => t.value).reduce((a, b) => a + b, 0), 100 + 40 + 9 + 27700 + 3000, 'every named row once, the line without a name in none');
 });
 
 // ---- a company file that is damaged or hostile ----

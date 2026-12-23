@@ -20,7 +20,8 @@
 //   - every match carries the name that was found, the rule, and a score. The two
 //     thresholds below were set on a labelled list (tests/fixtures/upstream-labelled.js),
 //     and the test prints what each other choice would have cost.
-// A user's answer is by merchant key, like a category correction, and wins over any name.
+// A user's answer is about the lines the card showed with it (answerKey: merchant, company and the
+// name found) and wins over the name there. It reaches no other line.
 import { ALIASES, NOT_THESE, MONEY_WORDS, TRANSFER_WORDS } from './company-aliases.js';
 import { forecastSpend, FORECAST } from './forecast.js';
 
@@ -282,9 +283,30 @@ export function readSnapshot(input) {
 
 // ---------- corrections ----------
 
+const CODE = /^[0-9][0-9A-Z]{3}$/;
+const SEP = '\u001f';
 /**
- * Keep the entries of a choice map the engine will honour: merchant → a code, or null for
- * "none of them". Codes are kept whether or not today's snapshot knows them.
+ * What an answer of the user is kept under: the merchant, the company the name pointed to and the name
+ * that was found. An answer is about the lines the card showed with it and about no others. The
+ * merchant key alone would be too wide: it keeps Latin letters only, so every "… ATM …" line is the
+ * merchant "atm", and JR East and JR Central are both "jr".
+ * @param {string} merchant @param {string} code @param {string} alias
+ */
+export const answerKey = (merchant, code, alias) => `${merchant}${SEP}${code}${SEP}${alias}`;
+/** The parts of an answer key, or null for anything else (a bare merchant key of an earlier version). */
+export function answerParts(key) {
+  if (typeof key !== 'string') return null;
+  const parts = key.split(SEP);
+  return parts.length === 3 && CODE.test(parts[1]) && parts[2] !== '' ? { merchant: parts[0], code: parts[1], alias: parts[2] } : null;
+}
+/** The key an answer about this description would have, or null when no name was found in it. */
+const keyOf = (merchant, match) => (match ? answerKey(merchant, match.code, match.alias) : null);
+
+/**
+ * Keep the entries of a choice map the engine will honour: answer key → a code, or null for
+ * "none of them". Codes are kept whether or not today's snapshot knows them. A key that is not an
+ * answer key is dropped: an answer of an earlier version, kept by merchant alone, would reach lines
+ * its question never showed.
  * @param {unknown} map
  * @returns {Record<string, string | null>}
  */
@@ -292,9 +314,9 @@ export function cleanChoices(map) {
   /** @type {Record<string, string | null>} */
   const out = {};
   if (!isObject(map)) return out;
-  for (const merchant of Object.keys(/** @type {object} */ (map)).sort()) {
-    const code = /** @type {any} */ (map)[merchant];
-    if (code === null || (typeof code === 'string' && /^[0-9][0-9A-Z]{3}$/.test(code))) out[merchant] = code;
+  for (const key of Object.keys(/** @type {object} */ (map)).sort()) {
+    const code = /** @type {any} */ (map)[key];
+    if (answerParts(key) && (code === null || (typeof code === 'string' && CODE.test(code)))) out[key] = code;
   }
   return out;
 }
@@ -334,28 +356,31 @@ const bySpent = (a, b) => b.spent - a.spent || (a.key < b.key ? -1 : a.key > b.k
 export function upstream(batch, { snapshot, byCode }, choices, matches, kept = new Map()) {
   const { n, cents, desc, merchantOfDesc, merchants, dict } = batch;
   // 1. per description: where its money goes. -1 nowhere, else an index into `targets`.
-  /** @type {{ key: string, kind: 'company' | 'maybe' | 'outside', code: string, merchant: string, by: 'name' | 'you', match: Match | null }[]} */
+  /** @type {{ key: string, kind: 'company' | 'maybe' | 'outside', code: string, merchant: string, by: 'name' | 'you', match: Match, answer: string }[]} */
   const targets = [];
   const targetIndex = new Map();
   const targetOfDesc = new Int32Array(dict.length).fill(-1);
   for (let d = 0; d < dict.length; d++) {
     const merchant = merchants[merchantOfDesc[d]];
     const match = matches[d];
+    if (!match) continue;
+    const answer = /** @type {string} */ (keyOf(merchant, match));
     let kind, code, by = /** @type {'name' | 'you'} */ ('name');
-    if (Object.hasOwn(choices, merchant)) {
-      const chosen = choices[merchant];
+    if (Object.hasOwn(choices, answer)) {
+      const chosen = choices[answer];
       if (chosen === null || !byCode.has(chosen)) continue;      // "none of them", or a company this file does not hold
       kind = 'company'; code = chosen; by = 'you';
-    } else if (match) {
+    } else {
       // a sure name of a company this file has no figures for is kept apart; a doubtful one is not worth a question
       if (!byCode.has(match.code) && match.level !== 'sure') continue;
       kind = !byCode.has(match.code) ? 'outside' : match.level === 'sure' ? 'company' : 'maybe'; code = match.code;
-    } else continue;
-    const key = `${kind}\u0000${code}\u0000${merchant}`;
+    }
+    // one line of the card per answer that could be given: what "Yes" or a menu changes is what the line shows
+    const key = `${kind}\u0000${code}\u0000${answer}`;
     let t = targetIndex.get(key);
     if (t === undefined) {
       t = targets.length;
-      targets.push({ key, kind: /** @type {'company' | 'maybe' | 'outside'} */ (kind), code, merchant, by, match: by === 'you' ? null : match });
+      targets.push({ key, kind: /** @type {'company' | 'maybe' | 'outside'} */ (kind), code, merchant, by, match, answer });
       targetIndex.set(key, t);
     }
     targetOfDesc[d] = t;
@@ -386,22 +411,22 @@ export function upstream(batch, { snapshot, byCode }, choices, matches, kept = n
   const maybe = [], outside = [];
   targets.forEach((target, t) => {
     if (!count[t]) return;                                  // named only on rows of money in
-    const line = { merchant: target.merchant, spent: units(spent[t]), count: count[t], example: example[t] };
+    const line = { merchant: target.merchant, answer: target.answer, spent: units(spent[t]), count: count[t], example: example[t] };
     if (target.kind === 'outside') {
-      outside.push({ ...line, code: target.code, alias: /** @type {Match} */ (target.match).alias, key: `${target.code} ${target.merchant}` });
+      outside.push({ ...line, code: target.code, alias: target.match.alias, key: `${target.code} ${target.answer}` });
       return;
     }
     if (target.kind === 'maybe') {
-      const match = /** @type {Match} */ (target.match);
-      maybe.push({ ...line, code: target.code, info: byCode.get(target.code), alias: match.alias, why: match.why, rule: match.rule, score: match.score, key: `${target.code} ${target.merchant}` });
+      const { match } = target;
+      maybe.push({ ...line, code: target.code, info: byCode.get(target.code), alias: match.alias, why: match.why, rule: match.rule, score: match.score, key: `${target.code} ${target.answer}` });
       return;
     }
     let company = companies.get(target.code);
     if (!company) companies.set(target.code, company = { code: target.code, cents: 0, count: 0, merchants: [], targets: [] });
     company.cents += spent[t]; company.count += count[t]; company.targets.push(t);
     company.merchants.push({
-      ...line, by: target.by, alias: target.match?.alias ?? null, rule: target.match?.why ?? '', score: target.match?.score ?? null,
-      key: target.merchant,
+      ...line, by: target.by, alias: target.by === 'you' ? null : target.match.alias, rule: target.by === 'you' ? '' : target.match.why, score: target.by === 'you' ? null : target.match.score,
+      key: target.answer,
     });
   });
 
@@ -486,20 +511,25 @@ function ownSpending(batch, isMine) {
 /**
  * Which descriptions are behind a sum of the answer, for rows(): those counted for the
  * company `code` ('*': for any company), or, with `asked`, those of the questions about
- * `code` ('*': any), or, with `outside`, those of results.upstream.outside. By description and not by merchant, because one merchant key can hold
- * lines of two companies ("jr") or a question beside an unrelated line ("atm").
+ * `code` ('*': any), or, with `outside`, those of results.upstream.outside. By description and
+ * not by merchant, because one merchant key can hold lines of two companies ("jr") or a question
+ * beside an unrelated line ("atm"). With `answer`, only the descriptions one answer is about: one
+ * line of the card.
  */
-export function rowMask(batch, read, choices, matches, code, asked = false, outside = false) {
+export function rowMask(batch, read, choices, matches, code, asked = false, outside = false, answer = null) {
   const { dict, merchants, merchantOfDesc } = batch;
   const mask = new Uint8Array(dict.length);
   const wanted = found => code === '*' || found === code;
   for (let d = 0; d < dict.length; d++) {
-    const merchant = merchants[merchantOfDesc[d]], match = matches[d];
-    if (Object.hasOwn(choices, merchant)) {
-      const chosen = choices[merchant];
+    const match = matches[d];
+    if (!match) continue;
+    const key = /** @type {string} */ (keyOf(merchants[merchantOfDesc[d]], match));
+    if (answer !== null && key !== answer) continue;
+    if (Object.hasOwn(choices, key)) {
+      const chosen = choices[key];
       mask[d] = !asked && !outside && chosen !== null && read.byCode.has(chosen) && wanted(chosen) ? 1 : 0;
-    } else if (match && outside) mask[d] = !read.byCode.has(match.code) && match.level === 'sure' && wanted(match.code) ? 1 : 0;
-    else if (match && read.byCode.has(match.code)) mask[d] = (match.level === 'sure') !== asked && wanted(match.code) ? 1 : 0;
+    } else if (outside) mask[d] = !read.byCode.has(match.code) && match.level === 'sure' && wanted(match.code) ? 1 : 0;
+    else if (read.byCode.has(match.code)) mask[d] = (match.level === 'sure') !== asked && wanted(match.code) ? 1 : 0;
   }
   return mask;
 }
@@ -511,17 +541,18 @@ export function rowMask(batch, read, choices, matches, code, asked = false, outs
 export function explainMerchant(batch, read, choices, matches, merchant) {
   const m = batch.merchantIndex.get(merchant);
   if (m === undefined) return [];
-  const chosen = Object.hasOwn(choices, merchant) ? choices[merchant] : undefined;
   const out = [];
   for (let d = 0; d < batch.dict.length; d++) {
     if (batch.merchantOfDesc[d] !== m) continue;
     const description = batch.dict[d], match = matches[d];
+    const answer = keyOf(merchant, match);
+    const chosen = answer !== null && Object.hasOwn(choices, answer) ? choices[answer] : undefined;
     const folded = fold(description);
     const pieces = match
       ? [{ text: folded.slice(0, match.span[0]), hit: false }, { text: folded.slice(match.span[0], match.span[1]), hit: true }, { text: folded.slice(match.span[1]), hit: false }].filter(p => p.text)
       : [{ text: folded, hit: false }];
     out.push({
-      description, folded, pieces,
+      description, folded, pieces, answer,
       by: chosen !== undefined ? 'you' : match ? 'name' : null,
       code: chosen !== undefined ? chosen : match?.code ?? null,
       counted: chosen !== undefined ? chosen !== null && read.byCode.has(chosen) : match?.level === 'sure' && read.byCode.has(match.code),

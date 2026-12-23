@@ -118,13 +118,17 @@ export function storedOverrides(value, categories) {
 export const storedLearning = value => value !== false && value !== 'off';
 
 /**
- * The company corrections of the Upstream card as they were stored: { merchant: { code, name } },
- * where the code null is "none of these companies". Anything of another shape is dropped.
+ * The company corrections of the Upstream card as they were stored: { answer key: { code, name } },
+ * where the code null is "none of these companies". Anything of another shape is dropped, and so is
+ * an answer kept under a merchant alone, as the first days of the card stored it: it would now reach
+ * lines its question never showed. The question is then simply asked again.
  */
+/** An answer key as src/engine/upstream.js answerKey() writes it: merchant, code and name found, with U+001F between. */
+const ANSWER_KEY = /^[^\u001f]*\u001f[0-9][0-9A-Z]{3}\u001f[^\u001f]+$/;
 export function storedCompanies(value) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return {};
-  return Object.fromEntries(Object.entries(value).filter(([, entry]) => (
-    entry !== null && typeof entry === 'object' && typeof entry.name === 'string' && (entry.code === null || /^[0-9][0-9A-Z]{3}$/.test(entry.code)))));
+  return Object.fromEntries(Object.entries(value).filter(([key, entry]) => (
+    ANSWER_KEY.test(key) && entry !== null && typeof entry === 'object' && typeof entry.name === 'string' && (entry.code === null || /^[0-9][0-9A-Z]{3}$/.test(entry.code)))));
 }
 
 /** The corrections with one merchant set to `category`, or back to automatic when it is null. */

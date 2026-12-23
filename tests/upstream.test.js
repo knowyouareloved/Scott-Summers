@@ -4,7 +4,7 @@
 import { test, eq, ok, throws, close } from './harness.js';
 import { createEngine } from '../src/engine/engine.js';
 import { createClient } from '../src/client.js';
-import { fold, matchCompany, readSnapshot, cleanChoices, SURE_AT, MAYBE_AT, SNAPSHOT_SCHEMA } from '../src/engine/upstream.js';
+import { fold, matchCompany, readSnapshot, cleanChoices, answerKey, answerParts, SURE_AT, MAYBE_AT, SNAPSHOT_SCHEMA } from '../src/engine/upstream.js';
 import { ALIASES, NOT_THESE } from '../src/engine/company-aliases.js';
 import { forecastSpend } from '../src/engine/forecast.js';
 import { buildBatch } from '../src/engine/batch.js';
@@ -191,7 +191,10 @@ test('upstream: a snapshot that cannot be used is refused whole, with a reason, 
     const engine = createEngine();
     eq(engine.setSnapshot(input).results.upstream.status, 'unavailable');
   }
-  eq(cleanChoices({ a: '3382', b: null, c: 3382, d: 'x', e: undefined, f: '509A' }), { a: '3382', b: null, f: '509A' });
+  const [a, b, f] = ['a', 'b', 'f'].map(merchant => answerKey(merchant, '8267', 'イオン'));
+  eq(cleanChoices({ [a]: '3382', [b]: null, [answerKey('c', '8267', 'イオン')]: 3382, [answerKey('d', '8267', 'イオン')]: 'x', e: undefined, [f]: '509A', atm: '8267', 'atm\u001f8267': '8267', 'atm\u001fAEON\u001fイオン': '8267' }),
+    { [a]: '3382', [b]: null, [f]: '509A' }, 'a key that is not an answer key (a bare merchant, as first stored) is dropped');
+  eq([answerParts(a), answerParts('atm'), answerParts(7)], [{ merchant: 'a', code: '8267', alias: 'イオン' }, null, null]);
   eq(cleanChoices(null), {});
 });
 
@@ -206,7 +209,7 @@ test('upstream: without a snapshot it says so, costs nothing, and no other resul
   const others = results => JSON.stringify({ ...results, upstream: null });
   eq(others(state.results), others(plain.results), 'every other result is the same with and without companies');
   eq(state.run.ledger, plain.run.ledger);
-  eq(others(engine.setCompany('lion', '8267').results), others(plain.results));
+  eq(others(engine.setCompany(state.results.upstream.maybe[0].answer, '8267').results), others(plain.results));
   eq(others(engine.setSnapshot(null).results), others(plain.results));
   eq(engine.state().results.upstream.status, 'unavailable');
 });
@@ -258,7 +261,7 @@ test('upstream: the forecast of a company is the shipped forecast on its rows al
 test('upstream: the user\'s answer wins, can say "none of them", can be taken back, and is kept through a reset', () => {
   const engine = withSnapshot();
   const before = engine.ingest([whole()]).results.upstream;
-  const hands = before.maybe.find(m => m.code === '9005').merchant;
+  const hands = before.maybe.find(m => m.code === '9005').answer;
   let u = engine.setCompany(hands, '9005').results.upstream;
   eq(u.companies.find(c => c.code === '9005').merchants.map(m => [m.by, m.alias, m.spent]), [['you', null, 4380]]);
   ok(!u.maybe.some(m => m.code === '9005'));
@@ -266,26 +269,27 @@ test('upstream: the user\'s answer wins, can say "none of them", can be taken ba
   eq(engine.state().run.upstream.choices, { [hands]: '9005' });
   eq(engine.state().run.op, 'setCompany');
 
-  const seven = before.companies.find(c => c.code === '3382').merchants[0].merchant;
+  const seven = before.companies.find(c => c.code === '3382').merchants[0].answer;
   u = engine.setCompany(seven, null).results.upstream;                       // "none of them"
-  ok(!u.companies.some(c => c.merchants.some(m => m.merchant === seven)));
+  ok(!u.companies.some(c => c.merchants.some(m => m.answer === seven)));
   u = engine.setCompany(seven, '9983').results.upstream;                     // "it is this other one"
-  ok(u.companies.find(c => c.code === '9983').merchants.some(m => m.merchant === seven && m.by === 'you'));
+  ok(u.companies.find(c => c.code === '9983').merchants.some(m => m.answer === seven && m.by === 'you'));
   u = engine.setCompany(seven, '4689').results.upstream;                     // a company this snapshot does not hold
-  ok(!u.companies.some(c => c.merchants.some(m => m.merchant === seven)), 'kept as an answer, shown nowhere');
+  ok(!u.companies.some(c => c.merchants.some(m => m.answer === seven)), 'kept as an answer, shown nowhere');
   eq(engine.state().run.upstream.choices[seven], '4689');
 
   eq(engine.setCompany(seven, undefined).run.upstream.choices, { [hands]: '9005' }, 'one answer taken back, the other stands');
   eq(engine.setCompany(hands, undefined).results.upstream, before, 'taken back: the names decide again');
   throws(() => engine.setCompany(seven, 'Seven'), /securities code/);
-  throws(() => engine.setCompany(42, '3382'), /merchant must be a string/);
+  throws(() => engine.setCompany(42, '3382'), /answer key must be a string/);
+  throws(() => engine.setCompany('seven', '3382'), /expected an answer key/, 'a bare merchant key is not an answer');
 
   const chosen = engine.setCompanies({ [hands]: '9005', junk: 'x', [seven]: null }).run.upstream.choices;
-  eq(chosen, { [seven]: null, [hands]: '9005' }, 'in the order of the merchant keys, whatever order they were given in');
+  eq(chosen, { [seven]: null, [hands]: '9005' }, 'in the order of the keys, whatever order they were given in');
   const emptied = engine.reset();
   eq([emptied.results.upstream.status, emptied.run.upstream.choices], ['none', chosen], 'the answers and the snapshot are the user\'s');
   const again = engine.ingest([whole()]).results.upstream;
-  ok(again.companies.some(c => c.code === '9005') && !again.companies.some(c => c.merchants.some(m => m.merchant === seven)));
+  ok(again.companies.some(c => c.code === '9005') && !again.companies.some(c => c.merchants.some(m => m.answer === seven)));
 });
 
 test('upstream: rows({ company }) are exactly the rows a line was added up from', () => {
@@ -301,7 +305,7 @@ test('upstream: rows({ company }) are exactly the rows a line was added up from'
   const every = engine.rows({ company: '*', sign: 'out' });
   eq([every.total, -every.sum], [sum(u.companies.map(c => c.count)), u.matched], 'company "*" is every counted row');
   for (const m of u.maybe) {
-    const asked = engine.rows({ asked: m.code, merchants: [m.merchant], sign: 'out' });
+    const asked = engine.rows({ asked: m.code, answer: m.answer, sign: 'out' });
     eq([asked.total, -asked.sum], [m.count, m.spent], `asked ${m.code}`);
   }
   eq(engine.rows({ asked: '*', sign: 'out' }).total, sum(u.maybe.map(m => m.count)));
@@ -314,8 +318,10 @@ test('upstream: rows({ company }) are exactly the rows a line was added up from'
   eq(engine.rows({ merchants: null }).total, all);
   const hands = u.maybe[0].merchant;
   eq(engine.rows({ merchants: [hands] }).rows.map(r => r.description), ['東急ハンズ 新宿']);
-  engine.setCompany(hands, '9005');
+  engine.setCompany(u.maybe[0].answer, '9005');
   eq(engine.rows({ company: '9005' }).rows.map(r => r.description), ['東急ハンズ 新宿']);
+  eq(engine.rows({ company: '9005', answer: u.maybe[0].answer }).total, 1);
+  eq(engine.rows({ company: '*', answer: 'nobody' }).total, 0);
 });
 
 test('upstream: explainCompany shows the line, the name found in it and the rule, for a match and for none', () => {
@@ -328,8 +334,9 @@ test('upstream: explainCompany shows the line, the name found in it and the rule
   eq(why.thresholds, { sure: SURE_AT, maybe: MAYBE_AT });
   const cafe = engine.rows({ search: 'ソニア' }, { limit: 1 }).rows[0].merchant;
   eq(engine.explainCompany(cafe).map(w => [w.by, w.code, w.counted, w.name]), [[null, null, false, null]]);
-  engine.setCompany(cafe, '3382');
-  eq(engine.explainCompany(cafe).map(w => [w.by, w.code, w.counted]), [['you', '3382', true]]);
+  eq(engine.explainCompany(cafe)[0].answer, null, 'no name was found, so there is nothing to answer');
+  engine.setCompany(why.answer, '3382');
+  eq(engine.explainCompany(bank).map(w => [w.by, w.code, w.counted]), [['you', '3382', true]]);
   eq(engine.explainCompany('no such merchant'), []);
   eq(createEngine().explainCompany(cafe), []);
 });
@@ -363,7 +370,7 @@ test('upstream: an import that adds nothing computes nothing, and what stands is
   const inside = engine.ingest([file('march.csv', cut('2026-03', '2026-04'))]);   // an export that lies inside the ledger
   ok(inside.results === first.results);
   // an answer given after the shortcut, and one more empty import, still equal a fresh engine told the same
-  const hands = first.results.upstream.maybe[0].merchant;
+  const hands = first.results.upstream.maybe[0].answer;
   engine.setCompany(hands, '9005');
   const kept = engine.ingest([whole()]);
   const fresh = withSnapshot();
@@ -386,16 +393,16 @@ test('upstream: an import that adds nothing computes nothing, and what stands is
   eq([elsewhere.total, -elsewhere.sum], [sum(swapped.outside.map(o => o.count)), sum(swapped.outside.map(o => o.spent))], 'outside "*" is exactly those rows');
   for (const o of swapped.outside) eq(engine.rows({ outside: o.code, merchants: [o.merchant], sign: 'out' }).total, o.count);
   eq(engine.rows({ outside: '3382' }).total + engine.rows({ outside: '*', company: '*' }).total, 0);
-  engine.setCompany(swapped.outside[0].merchant, '3382');                      // an answer takes the line out of it
+  engine.setCompany(swapped.outside[0].answer, '3382');                      // an answer takes the line out of it
   eq(engine.rows({ outside: '*', sign: 'out' }).total, swapped.outside[1].count);
-  engine.setCompany(swapped.outside[0].merchant, undefined);
+  engine.setCompany(swapped.outside[0].answer, undefined);
   eq(engine.explainCompany(swapped.outside[0].merchant).map(w => [w.counted, w.inFile, w.name.code]), [[false, false, '8267']]);
 });
 
 test('upstream: a category correction or the learning switch leaves it alone, and it leaves them alone', () => {
   const engine = withSnapshot();
   const first = engine.ingest([whole()]);
-  const seven = first.results.upstream.companies.find(c => c.code === '3382').merchants[0].merchant;
+  const seven = first.results.upstream.companies.find(c => c.code === '3382').merchants[0].answer;
   const corrected = engine.setOverride(seven, 'Groceries');
   ok(corrected.results.upstream === first.results.upstream, 'kept, not computed again');
   ok(engine.setLearning(false).results.upstream === first.results.upstream);
@@ -408,7 +415,7 @@ test('upstream: a category correction or the learning switch leaves it alone, an
 test('upstream: an answer about one merchant computes one company again, not all of them', () => {
   const engine = withSnapshot();
   const first = engine.ingest([whole()]).results.upstream;
-  const hands = first.maybe.find(m => m.code === '9005').merchant;
+  const hands = first.maybe.find(m => m.code === '9005').answer;
   const forecasts = u => Object.fromEntries(u.companies.map(c => [c.code, c.forecast]));
   const asked = engine.setCompany(hands, '8267').results.upstream;           // the Hands purchase goes to AEON
   for (const [code, forecast] of Object.entries(forecasts(first))) {
@@ -461,7 +468,7 @@ test('upstream: the worker path and the in-process path answer alike', async () 
     for (const client of [viaWorker, inProcess]) {
       await client.setSnapshot(SNAPSHOT);
       const state = await client.ingest([asFile(whole())]);
-      const hands = state.results.upstream.maybe[0].merchant;
+      const hands = state.results.upstream.maybe[0].answer;
       const after = await client.setCompany(hands, '9005');
       const rows = await client.rows({ company: '9005' });
       const why = await client.explainCompany(hands);
@@ -487,10 +494,10 @@ test('upstream: when the worker dies, the snapshot and the answers are replayed 
     await client.setSnapshot({ ...SNAPSHOT, as_of: '2026-01-01' });
     await client.setSnapshot(SNAPSHOT);                                       // replaces the first: replayed once
     const state = await client.ingest([asFile(whole())]);
-    const hands = state.results.upstream.maybe[0].merchant;
-    await client.setCompany('somebody', '3382');
+    const hands = state.results.upstream.maybe[0].answer;
+    await client.setCompany(answerKey('somebody', '3382', 'x'), '3382');
     await client.setCompanies({ [hands]: '9005' });                           // replaces every answer before it
-    const before = await client.setCompany(state.results.upstream.companies[0].merchants[0].merchant, null);
+    const before = await client.setCompany(state.results.upstream.companies[0].merchants[0].answer, null);
     worker.die();
     const after = await client.rows({ company: '9005' });
     eq(client.mode, 'in-process');

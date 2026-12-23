@@ -167,8 +167,9 @@ export function createClient(options = {}) {
     setCurrency: code => call('setCurrency', [code]),
     /** The company snapshot (the parsed data/companies.json, or its text); null takes it away. */
     setSnapshot: snapshot => call('setSnapshot', [snapshot ?? null]),
-    /** The user's answer for a merchant: a code, null for "none of them", undefined to take it back. */
-    setCompany: (merchant, code) => call('setCompany', [merchant, code]),
+    /** The user's answer about the lines of one answer key (results.upstream gives it with every line):
+     *  a code, null for "none of them", undefined to take it back. */
+    setCompany: (answer, code) => call('setCompany', [answer, code]),
     setCompanies: map => call('setCompanies', [{ ...map }]),
     /** Why each description of a merchant is put with a company, or is not. */
     explainCompany: merchant => call('explainCompany', [merchant]),

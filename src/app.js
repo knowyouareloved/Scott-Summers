@@ -95,7 +95,7 @@ const state = {
   busy: false,      // an import is running: a second one may not start
   exporting: false, // "Export CSV" is collecting rows: a second click does not start another download
   emptyRun: null,   // the run of an import that loaded no rows; its receipt is on the landing page
-  companies: storedCompanies(store.get(COMPANIES, {})),   // corrections of the Upstream card, { merchant: { code | null, name } }
+  companies: storedCompanies(store.get(COMPANIES, {})),   // corrections of the Upstream card, { answer key: { code | null, name } }
   snapshot: null,   // data/companies.json as it was read (loadSnapshot)
   /** @type {{ currency: string, overrides: any, companies: any } | null} your own settings, while the Tokyo demo is open with its own */
   tokyo: null,
@@ -427,14 +427,18 @@ async function loadSnapshot() {
 }
 
 /** What the engine is told of the company corrections: { merchant: code | null }. */
-const companyCodes = companies => Object.fromEntries(Object.entries(companies).map(([merchant, { code }]) => [merchant, code]));
+const companyCodes = companies => Object.fromEntries(Object.entries(companies).map(([answer, { code }]) => [answer, code]));
 
-/** The Upstream card: `merchant` is the company with this code (null: none of them; undefined: as it was found). */
-function correctCompany(merchant, code, name) {
-  const { [merchant]: _, ...others } = state.companies;
-  state.companies = code === undefined ? others : { ...others, [merchant]: { code, name } };
+/**
+ * The Upstream card: the lines of one answer key are the company with this code (null: none of them;
+ * undefined: as the names say). The key is the engine's (merchant, company and name found), so the
+ * answer is about what the card showed with the button and about nothing else.
+ */
+function correctCompany(answer, code, name) {
+  const { [answer]: _, ...others } = state.companies;
+  state.companies = code === undefined ? others : { ...others, [answer]: { code, name } };
   if (Object.keys(state.companies).length) store.set(COMPANIES, state.companies); else store.remove(COMPANIES);
-  apply(client.setCompany(merchant, code))
+  apply(client.setCompany(answer, code))
     .catch(err => showNotice(`Could not change the company: ${err.message}`));
 }
 
