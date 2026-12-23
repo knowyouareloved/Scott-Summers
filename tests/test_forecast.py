@@ -208,6 +208,19 @@ def test_whole_path_on_synthetic_history():
     assert none["companies"] == {} and all("left_out" in v for v in none["variables"].values())
 
 
+def test_a_measure_without_data_is_left_out_and_the_others_go_on():
+    history, sector_of = synthetic_history()
+    for c in history["companies"].values():
+        c["series"]["net_margin"] = [None] * len(c["series"]["year_ends"])      # nobody
+    for c in list(history["companies"].values())[5:]:
+        c["series"]["roe"] = [None] * len(c["series"]["year_ends"])             # five companies
+    kw = dict(fit_kw=dict(draws=60, burn=40), test_kw=dict(draws=60, burn=40), max_rhat=99)
+    out = app.build(history, sector_of, **kw)
+    assert "left_out" in out["variables"]["net_margin"] and "left_out" in out["variables"]["roe"]
+    assert "evaluation" in out["variables"]["sales_growth"]
+    assert all("roe" not in c for c in out["companies"].values())
+
+
 def test_nothing_is_written_while_the_committed_history_is_too_short(tmp_path, monkeypatch, capsys):
     history = {"schema": 1, "companies": {"7203": {"series": {"year_ends": ["2026-03-31"]}, "filings": []}}}
     path = tmp_path / "history.json"
