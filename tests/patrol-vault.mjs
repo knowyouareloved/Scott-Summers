@@ -230,6 +230,21 @@ scenario('lock while the save it waits for finds the vault erased', async ({ ope
   check('"Lock" does not throw away the only copy of a ledger that was erased meanwhile', after.dashboard && /no longer on this device/.test(after.notice), after);
 });
 
+scenario('a page brought back from memory', async ({ open }) => {
+  // Playwright switches the browsers' back/forward cache off, so the two events are given by hand.
+  const page = await open();
+  await openDemo(page);
+  await keep(page);
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+  const away = await page.evaluate(() => getComputedStyle(document.querySelector('#kpis')).visibility);
+  await page.goto(home);   // without "?demo" a reload has no sample to show
+  await unlock(page);
+  await page.evaluate(() => { dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+  await card(page).catch(() => {});
+  const back = await shown(page);
+  check('an open ledger that the browser put away and brings back with "Back" comes back locked', away === 'hidden' && back.card && !back.dashboard, { away, back });
+});
+
 // ---------- main ----------
 
 for (engine of ENGINES) {

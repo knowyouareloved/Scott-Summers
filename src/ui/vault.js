@@ -504,6 +504,18 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     location.replace(url);
   }
 
+  // A browser may keep a page it has left in memory and bring it back whole with "Back": also
+  // one with the ledger open, after the vault was locked on the page that followed it. Such a
+  // page forgets the key as it is put away, and loads afresh, locked, if it comes back.
+  let putAway = false;
+  addEventListener('pagehide', event => {
+    if (!event.persisted || (mode !== 'unlocked' && mode !== 'stale')) return;
+    putAway = true;
+    vault.lock();
+    document.documentElement.style.visibility = 'hidden';
+  });
+  addEventListener('pageshow', () => { if (putAway) location.reload(); });
+
   function changeFlow(from) {
     return ask({
       title: 'Change the passphrase',
