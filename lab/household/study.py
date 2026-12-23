@@ -273,6 +273,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("ledgers", type=Path, help="households exported by lab/household/export.mjs")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--sparse-households", type=int, default=600, help="households whose merchants are studied for HQ2")
+    parser.add_argument("--rows", type=Path, help="also write every row behind the two judgements (gzipped JSON), to recompute them")
     args = parser.parse_args(argv)
     totals, sparse = [], []
     for h in households(args.ledgers):
@@ -286,6 +287,10 @@ def main(argv: list[str] | None = None) -> int:
               "input_sha256": hashlib.sha256(args.ledgers.read_bytes()).hexdigest(), "config_sha256": config.config_hash(households=True),
               "hq1": judge_hq1(totals), "hq2": judge_hq2(sparse)}
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    if args.rows:
+        import gzip
+        with open(args.rows, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, filename="") as packed:
+            packed.write(json.dumps({"simulation": True, "hq1": totals, "hq2": sparse}, sort_keys=True, default=float).encode("utf-8"))
     args.out.write_text(json.dumps(result, indent=1, sort_keys=True, default=float) + "\n", encoding="utf-8", newline="\n")
     for name, candidate in result["hq1"]["candidates"].items():      # type: ignore[index]
         print(f"HQ1 {name}: {100 * candidate['relative_gain_everyday']:+.1f}% on the everyday kinds, worst kind "
