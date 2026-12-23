@@ -172,11 +172,14 @@ The page has a section on the next fiscal year. The full protocol, with its hypo
 
 - **What is forecast.** Sales, operating margin and operating profit, one and two fiscal years ahead. Net profit and
   depreciation are not, so there is no forward P/E and no forward EV/EBITDA. Share prices are never forecast.
-- **What the range means.** "8 times in 10" is a promise about many forecasts, not about this one: if the method is
-  honest, about 8 of 10 outcomes land inside ranges made this way, and 2 do not.
+- **What the range means.** It is built to hold 8 times in 10. That is about many forecasts, not about this one: if it
+  worked as built, 8 of 10 outcomes would land inside ranges made this way, and 2 would not.
 - **How the promise is checked.** Go back to the day an old annual report was filed. Use only what had been filed by
   then, make the forecast, and look up what the next report said. Do this for every company and year there is, and
-  count. That count is printed under every range. If it is far from 8 in 10, no range is shown.
+  count. That count is printed under every range. If it is under 7 or over 9 in 10, no range is shown.
+- **What came out in December 2026.** The ranges held about 7 times in 10, not 8, so the page calls them somewhat too
+  narrow. For next year's sales it was just under 7, so the page gives no range there. And no model could be shown to beat simple rules
+  such as "next year is like this year" over seven or eight years of tests, which could only have seen a large edge.
 - **Why so many companies prove so little.** All of them live through the same year. If the yen moves, all forecasts
   miss together. Forty companies over four years are closer to four tests than to a hundred and sixty, so the page
   prints the years as well.
