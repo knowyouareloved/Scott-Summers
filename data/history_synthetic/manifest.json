@@ -1,0 +1,45 @@
+{
+ "schema": "tokyo-comps/panel@1",
+ "parser": 1,
+ "synthetic": true,
+ "generated_at": "2026-12-01T00:00:00Z",
+ "source": "SYNTHETIC: invented companies and numbers in the layout of the real files. Not data.",
+ "counts": {
+  "companies": 44,
+  "filings": 417,
+  "facts": 28133,
+  "fiscal_years": 594
+ },
+ "files": {
+  "companies.csv": {
+   "sha256": "a50945288c4437219a1f8d872a5859c7871679e525e0228f6a8e3ed064bcb7cd",
+   "rows": 44
+  },
+  "facts.csv": {
+   "sha256": "284ddf5b1793fbe496a97959c0a27cc38a955bb09bca6cc11e64d364e6177f61",
+   "rows": 28133
+  },
+  "panel.csv": {
+   "sha256": "796e368f74724b7f8f0a9c46974f2d8c0f15c62e2784f4cf646cc481fbe443b2",
+   "rows": 7912
+  },
+  "prices.csv": {
+   "sha256": "4ed66bff3c7b60b3f739e684e04455b55e6fb75a46a0b5c6993b7a993ecaa032",
+   "rows": 5519
+  },
+  "splits.csv": {
+   "sha256": "400b112a7ad34a2c0163cdd998f317804f369a534553add6359325befd1b6fb9",
+   "rows": 3
+  },
+  "truth.json": {
+   "sha256": "75169d20571149bc0a6abf6a6e057423a8eba2de67f481e067c3c41baf8b2cec",
+   "rows": 2093
+  },
+  "universe.json": {
+   "sha256": "c054603d479949e48e40a2a43ef9d1461553a2a6528e0c56b947fe98c886f0e8",
+   "rows": 228
+  }
+ },
+ "unreadable": [],
+ "seed": 20261223
+}

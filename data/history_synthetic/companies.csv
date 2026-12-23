@@ -1,0 +1,45 @@
+code,edinet_code,name_en,name_ja,sector,sector_en,sector_ja,fye_month,standard_latest,first_fye,last_fye,listed_from,n_docs
+0101,E90101,Synthetic retail 01,シンセティック0101株式会社,retail,Synthetic retail,シンセティック（retail）,2,IFRS,2013-02-28,2026-02-28,2017-05-24,10
+0102,E90102,Synthetic retail 02,シンセティック0102株式会社,retail,Synthetic retail,シンセティック（retail）,2,JGAAP,2013-02-28,2026-02-28,2017-05-22,10
+0103,E90103,Synthetic retail 03,シンセティック0103株式会社,retail,Synthetic retail,シンセティック（retail）,8,JGAAP,2013-08-31,2026-08-31,2017-11-27,10
+0104,E90104,Synthetic retail 04,シンセティック0104株式会社,retail,Synthetic retail,シンセティック（retail）,3,JGAAP,2013-03-31,2026-03-31,2017-06-23,10
+0105,E90105,Synthetic retail 05,シンセティック0105株式会社,retail,Synthetic retail,シンセティック（retail）,2,JGAAP,2013-02-28,2026-02-28,2017-05-29,10
+0106,E90106,Synthetic retail 06,シンセティック0106株式会社,retail,Synthetic retail,シンセティック（retail）,2,JGAAP,2015-02-28,2026-02-28,2019-05-30,8
+0107,E90107,Synthetic retail 07,シンセティック0107株式会社,retail,Synthetic retail,シンセティック（retail）,8,JGAAP,2013-08-31,2026-08-31,2017-11-17,10
+0201,E90201,Synthetic restaurants 01,シンセティック0201株式会社,restaurants,Synthetic restaurants,シンセティック（restaurants）,3,JGAAP,2013-03-31,2026-03-31,2017-06-22,10
+0202,E90202,Synthetic restaurants 02,シンセティック0202株式会社,restaurants,Synthetic restaurants,シンセティック（restaurants）,12,JGAAP,2012-12-31,2025-12-31,2017-04-03,10
+0203,E90203,Synthetic restaurants 03,シンセティック0203株式会社,restaurants,Synthetic restaurants,シンセティック（restaurants）,2,JGAAP,2013-02-28,2026-02-28,2017-05-17,11
+0204,E90204,Synthetic restaurants 04,シンセティック0204株式会社,restaurants,Synthetic restaurants,シンセティック（restaurants）,8,JGAAP,2017-08-31,2026-08-31,2021-11-26,6
+0205,E90205,Synthetic restaurants 05,シンセティック0205株式会社,restaurants,Synthetic restaurants,シンセティック（restaurants）,12,JGAAP,2013-03-31,2025-12-31,2017-06-20,10
+0206,E90206,Synthetic restaurants 06,シンセティック0206株式会社,restaurants,Synthetic restaurants,シンセティック（restaurants）,12,JGAAP,2012-12-31,2021-12-31,2017-03-24,6
+0301,E90301,Synthetic telecom 01,シンセティック0301株式会社,telecom,Synthetic telecom,シンセティック（telecom）,3,JGAAP,2013-03-31,2026-03-31,2017-06-26,10
+0302,E90302,Synthetic telecom 02,シンセティック0302株式会社,telecom,Synthetic telecom,シンセティック（telecom）,3,JGAAP,2013-03-31,2026-03-31,2017-06-21,10
+0303,E90303,Synthetic telecom 03,シンセティック0303株式会社,telecom,Synthetic telecom,シンセティック（telecom）,3,JGAAP,2013-03-31,2026-03-31,2017-06-22,11
+0304,E90304,Synthetic telecom 04,シンセティック0304株式会社,telecom,Synthetic telecom,シンセティック（telecom）,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,9
+0401,E90401,Synthetic railways 01,シンセティック0401株式会社,railways,Synthetic railways,シンセティック（railways）,3,IFRS,2013-03-31,2026-03-31,2017-06-20,10
+0402,E90402,Synthetic railways 02,シンセティック0402株式会社,railways,Synthetic railways,シンセティック（railways）,3,JGAAP,2013-03-31,2026-03-31,2017-06-27,10
+0403,E90403,Synthetic railways 03,シンセティック0403株式会社,railways,Synthetic railways,シンセティック（railways）,3,JGAAP,2013-03-31,2026-03-31,2017-06-19,10
+0404,E90404,Synthetic railways 04,シンセティック0404株式会社,railways,Synthetic railways,シンセティック（railways）,3,IFRS,2013-03-31,2026-03-31,2017-06-21,10
+0405,E90405,Synthetic railways 05,シンセティック0405株式会社,railways,Synthetic railways,シンセティック（railways）,3,JGAAP,2013-03-31,2026-03-31,2017-06-26,10
+0501,E90501,Synthetic utilities 01,シンセティック0501株式会社,utilities,Synthetic utilities,シンセティック（utilities）,3,JGAAP,2013-03-31,2026-03-31,2017-06-22,10
+0502,E90502,Synthetic utilities 02,シンセティック0502株式会社,utilities,Synthetic utilities,シンセティック（utilities）,3,JGAAP,2013-03-31,2026-03-31,2017-06-26,10
+0503,E90503,Synthetic utilities 03,シンセティック0503株式会社,utilities,Synthetic utilities,シンセティック（utilities）,3,JGAAP,2013-03-31,2026-03-31,2017-06-26,10
+0504,E90504,Synthetic utilities 04,シンセティック0504株式会社,utilities,Synthetic utilities,シンセティック（utilities）,3,JGAAP,2013-03-31,2026-03-31,2017-06-21,8
+0505,E90505,Synthetic utilities 05,シンセティック0505株式会社,utilities,Synthetic utilities,シンセティック（utilities）,3,JGAAP,2013-03-31,2026-03-31,2017-06-28,10
+0601,E90601,Synthetic e-commerce 01,シンセティック0601株式会社,ecommerce,Synthetic e-commerce,シンセティック（ecommerce）,12,JGAAP,2012-12-31,2025-12-31,2017-03-22,10
+0602,E90602,Synthetic e-commerce 02,シンセティック0602株式会社,ecommerce,Synthetic e-commerce,シンセティック（ecommerce）,3,IFRS,2013-03-31,2026-03-31,2017-06-26,10
+0603,E90603,Synthetic e-commerce 03,シンセティック0603株式会社,ecommerce,Synthetic e-commerce,シンセティック（ecommerce）,6,JGAAP,2013-06-30,2026-06-30,2017-09-18,10
+0604,E90604,Synthetic e-commerce 04,シンセティック0604株式会社,ecommerce,Synthetic e-commerce,シンセティック（ecommerce）,12,JGAAP,2012-12-31,2025-12-31,2017-03-23,11
+0605,E90605,Synthetic e-commerce 05,シンセティック0605株式会社,ecommerce,Synthetic e-commerce,シンセティック（ecommerce）,3,JGAAP,2016-03-31,2026-03-31,2020-06-22,7
+0606,E90606,Synthetic e-commerce 06,シンセティック0606株式会社,ecommerce,Synthetic e-commerce,シンセティック（ecommerce）,6,JGAAP,2019-06-30,2026-06-30,2023-09-26,4
+0701,E90701,Synthetic electronics 01,シンセティック0701株式会社,electronics,Synthetic electronics,シンセティック（electronics）,3,IFRS,2013-03-31,2026-03-31,2017-06-28,10
+0702,E90702,Synthetic electronics 02,シンセティック0702株式会社,electronics,Synthetic electronics,シンセティック（electronics）,3,IFRS,2013-03-31,2026-03-31,2017-06-19,10
+0703,E90703,Synthetic electronics 03,シンセティック0703株式会社,electronics,Synthetic electronics,シンセティック（electronics）,3,IFRS,2013-03-31,2026-03-31,2017-06-19,10
+0704,E90704,Synthetic electronics 04,シンセティック0704株式会社,electronics,Synthetic electronics,シンセティック（electronics）,3,JGAAP,2013-03-31,2026-03-31,2017-06-22,10
+0705,E90705,Synthetic electronics 05,シンセティック0705株式会社,electronics,Synthetic electronics,シンセティック（electronics）,3,JGAAP,2013-03-31,2023-03-31,2017-06-19,7
+0706,E90706,Synthetic electronics 06,シンセティック0706株式会社,electronics,Synthetic electronics,シンセティック（electronics）,3,JGAAP,2013-03-31,2026-03-31,2017-06-29,10
+0801,E90801,Synthetic food and drink 01,シンセティック0801株式会社,food,Synthetic food and drink,シンセティック（food）,12,IFRS,2012-12-31,2025-12-31,2017-04-03,10
+0802,E90802,Synthetic food and drink 02,シンセティック0802株式会社,food,Synthetic food and drink,シンセティック（food）,3,JGAAP,2013-03-31,2026-03-31,2017-06-30,10
+0803,E90803,Synthetic food and drink 03,シンセティック0803株式会社,food,Synthetic food and drink,シンセティック（food）,12,IFRS,2012-12-31,2025-12-31,2017-03-24,10
+0804,E90804,Synthetic food and drink 04,シンセティック0804株式会社,food,Synthetic food and drink,シンセティック（food）,3,JGAAP,2013-03-31,2026-03-31,2017-06-20,10
+0805,E90805,Synthetic food and drink 05,シンセティック0805株式会社,food,Synthetic food and drink,シンセティック（food）,12,JGAAP,2012-12-31,2025-12-31,2017-03-29,9
