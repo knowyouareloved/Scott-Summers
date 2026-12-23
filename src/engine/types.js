@@ -370,7 +370,7 @@ export {};
 /**
  * One file as the engine takes it. `decoded` says how its bytes became `text` (decode.js); it
  * is absent when the caller had text to begin with.
- * @typedef {{ name: string, text: string, decoded?: { encoding: string, marked: boolean, malformed: number } }} FileInput
+ * @typedef {{ name: string, text?: string, unreadable?: string, decoded?: { encoding: string, marked: boolean, malformed: number } }} FileInput
  */
 
 /**

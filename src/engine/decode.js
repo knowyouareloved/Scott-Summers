@@ -163,15 +163,21 @@ export function encodingNote(decoded) {
   return '';
 }
 
+const UNREADABLE = 'The browser could not read it. It may be a folder, or have been moved, changed or deleted since it was chosen.';
+
 /**
  * What the engine is given for one imported file. A File or Blob is read and decoded here;
- * anything else ({ name, text } already) is handed back as it is.
+ * anything else ({ name, text } already) is handed back as it is. A file the browser cannot read
+ * (a dropped folder, a file deleted since) comes back without a text and with the reason, so that
+ * it gets its line on the receipt and the files beside it still load.
  * @param {any} file
- * @returns {Promise<{ name: string, text: string, decoded?: Pick<Decoded, 'encoding' | 'marked' | 'malformed'> }>}
+ * @returns {Promise<{ name: string, text?: string, unreadable?: string, decoded?: Pick<Decoded, 'encoding' | 'marked' | 'malformed'> }>}
  */
 export async function readInput(file) {
   if (typeof file?.arrayBuffer === 'function') {
-    const { text, encoding, marked, malformed } = decodeBytes(new Uint8Array(await file.arrayBuffer()));
+    let bytes;
+    try { bytes = new Uint8Array(await file.arrayBuffer()); } catch { return { name: file.name, unreadable: UNREADABLE }; }
+    const { text, encoding, marked, malformed } = decodeBytes(bytes);
     return { name: file.name, text, decoded: { encoding, marked, malformed } };
   }
   if (typeof file?.text === 'function') return { name: file.name, text: await file.text() };

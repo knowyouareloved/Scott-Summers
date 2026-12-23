@@ -330,7 +330,7 @@ export function createEngine(options) {
     const name = String(input?.name ?? 'untitled');
     const text = input?.text;
     try {
-      if (typeof text !== 'string') throw new Error('The file could not be read as text.');
+      if (typeof text !== 'string') throw new Error(input?.unreadable ?? 'The file could not be read as text.');
       const id = contentId(name, text);
       if (!known.has(id)) {
         const scan = scanFile(name, text, { ...scanOptions, encodingNote: encodingNote(input.decoded) });

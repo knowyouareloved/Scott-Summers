@@ -335,6 +335,18 @@ test('the in-process engine that does not load at first is still told everything
   client.close();
 }));
 
+test('a file the browser cannot read (a folder, a deleted file) gets its line on the receipt and the others load', () => withWorkers(async () => {
+  for (const client of [workerClient().client, createClient({ forceSync: true, loadEngine: async () => newEngine() })]) {
+    const folder = diskFile('exports');
+    folder.gone = true;
+    const { run } = await client.ingest([folder, csvFile('ok.csv', '2026-01-20,COFFEE,-5')]);
+    eq([run.ledger.rows, run.files.map(file => file.loaded)], [1, [0, 1]]);
+    ok(/could not read it/.test(run.files[0].error), run.files[0].error);
+    ok(/could not read it/.test(await failure(client.ingest([folder]))), 'alone it is an error in the same words');
+    client.close();
+  }
+}));
+
 test('close() with the engine in the page: a call that waits is refused, not answered by a new, empty engine', async () => {
   const client = createClient({ forceSync: true, loadEngine: async () => newEngine() });
   await client.ingest([csvFile('jan.csv', '2026-01-20,COFFEE,-5')]);
