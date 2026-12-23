@@ -41,6 +41,7 @@ test("ranges that held too rarely, or suspiciously often, are not shown, and the
   const at = (inside) => { Object.assign(file.record.all.revenue["1"], { n: 40, inside }); return forecastFor(file, "7203", "autos", "revenue"); };
   assert.deepEqual([27, 28, 36, 37].map((k) => at(k).ok), [false, true, true, false]);
   assert.deepEqual([at(27).reason, at(27).record.inside], ["range_failed", 27]);
+  assert.deepEqual([28, 29, 30, 31].map((k) => at(k).steps[0].record.low), [true, true, false, false], "well under the aim is shown and said");
   // a sector's own bad luck is printed, and doesn't decide
   Object.assign(file.record.autos.revenue["1"], { n: 24, inside: 14 });
   const kept = at(32).steps[0].record;

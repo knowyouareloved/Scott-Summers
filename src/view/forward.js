@@ -62,7 +62,7 @@ export function recordText(ctx, target, r, view) {
   const { L } = ctx, off = (v) => (target === "operating_margin" ? L("fw_points", { v: (v * 100).toFixed(1) }) : L("fw_of_sales", { v: ctx.pct(v) }));
   const who = L(r.own ? "fw_who_sector" : "fw_who_all");
   return [
-    L("fw_rec_held", { inside: r.inside, n: r.n, who, aim: timesInTen(view.level) }) + (r.own && r.overall.n > r.n ? gap(ctx) + L("fw_rec_all", { inside: r.overall.inside, n: r.overall.n }) : ""),
+    L("fw_rec_held", { inside: r.inside, n: r.n, who, aim: timesInTen(view.level) }) + (r.own && r.overall.n > r.n ? gap(ctx) + L("fw_rec_all", { inside: r.overall.inside, n: r.overall.n }) : "") + (r.low ? gap(ctx) + L("fw_rec_low") : ""),
     isNum(r.miss) && isNum(r.baselineMiss) && `${L("fw_rec_miss", { miss: off(r.miss), base: off(r.baselineMiss) })}${gap(ctx)}${L(view.targets[target].kept ? "fw_rec_better" : "fw_rec_worse")}`,
     isNum(r.years) && L("fw_rec_years", { years: r.years }),
   ].filter(Boolean);
@@ -81,7 +81,7 @@ function plotBox(ctx, view, target) {
   return h("figure", { class: "fw-box" },
     h("figcaption", null, h("b", null, L(`fw_t_${target}`)), h("span", null, last && show(ctx, target, last.value), next && [" → ", span(ctx, show(ctx, target, next.q10), show(ctx, target, next.q90))])),
     figure,
-    !f.ok && h("p", { class: "note" }, L("fw_none"), gap(ctx), why(ctx, f.reason, target, f.record)));
+    !f.ok && h("p", { class: "note" }, f.record ? null : [L("fw_none"), gap(ctx)], why(ctx, f.reason, target, f.record)));
 }
 
 let pen = null;
@@ -144,7 +144,7 @@ function multiples(ctx, view) {
   const mid = (st) => (st.n >= 2 ? ctx.x(st.median) : "—");
   const cells = ({ method, own, peers }) => (own.ok
     ? [own.now ? ctx.x(own.now) : L("nm"), opens(ctx, { kind: "forward", method }, own.hi ? span(ctx, ctx.x(own.lo), ctx.x(own.hi)) : L("fw_from", { x: ctx.x(own.lo) }), `fw-${method}`), mid(peers.now), h("span", null, mid(peers.next), peers.next.n >= 2 && h("small", null, L("fw_of_n", { n: peers.next.n })))].map((v) => h("td", null, v))
-    : h("td", { colspan: "4", class: "why" }, why(ctx, own.reason, FORWARD[method], own.record)));
+    : h("td", { colspan: "4", class: "why" }, own.record ? L("fw_no_part") : why(ctx, own.reason, FORWARD[method])));
   return h("div", { class: "fw-mult" }, h("h3", null, L("fw_mult_title")), h("p", null, L("fw_mult_sub")),
     h("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": L("fw_mult_title") }, h("table", null,
       h("thead", null, h("tr", null, ["th_measure", "fw_th_now", "fw_th_next", "fw_th_peer_now", "fw_th_peer_next"].map((k) => h("th", { scope: "col" }, L(k))))),
@@ -174,6 +174,6 @@ function prices(ctx, view, sectorOf) {
       s("line", { class: "g", x1: 0, x2: 100, y1: 5, y2: 5 }), s("rect", { class: kind === "peers" ? "by-peers" : "by-forecast", x: at(r[kind].low), y: 1, width: Math.max(0.6, at(r[kind].high) - at(r[kind].low)), height: 8 }), isNum(today) && ["now-edge", "now"].map((c) => s("line", { class: c, x1: at(today), x2: at(today), y1: 0, y2: 10 }))),
     h("span", { class: "fw-row-v" }, span(ctx, ctx.price(r[kind].low), ctx.price(r[kind].high))));
   return h("div", { class: "fw-prices" }, h("h3", null, L("fw_price_title")), h("p", null, L("fw_price_sub", { name: ctx.short(code) })),
-    rows.map((r) => h("div", { class: "fw-measure" }, h("p", null, h("b", null, L(r.method)), r.ok ? ` ${L("fw_price_n", { n: r.n })}` : ` ${why(ctx, r.reason, FORWARD[r.method], r.record)}`), r.ok && [bar(r, "peers"), bar(r, "forecast"), h("p", { class: "fw-row-says" }, bigger(ctx, r))])),
+    rows.map((r) => h("div", { class: "fw-measure" }, h("p", null, h("b", null, L(r.method)), r.ok ? ` ${L("fw_price_n", { n: r.n })}` : ` ${r.record ? L("fw_no_part") : why(ctx, r.reason, FORWARD[r.method])}`), r.ok && [bar(r, "peers"), bar(r, "forecast"), h("p", { class: "fw-row-says" }, bigger(ctx, r))])),
     h("p", { class: "note" }, isNum(today) && [L("fw_price_today", { v: ctx.price(today) }), gap(ctx)], L("fw_price_note")));
 }

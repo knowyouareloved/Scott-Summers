@@ -5,9 +5,9 @@ import { addWords } from "./i18n.js";
 addWords({
   en: {
     fw_t_revenue: "Sales", fw_t_operating_margin: "Operating margin", fw_t_operating_income: "Operating profit", fw_year: "year to {date}", fw_forecast: "forecast",
-    fw_odds: "It should land in this range {odds} times in 10. The middle is {mid}.", fw_last: "The last reported figure is {v}, for the year to {date}.",
+    fw_odds: "The range is built so that {odds} in 10 like it should hold. The middle is {mid}.", fw_last: "The last reported figure is {v}, for the year to {date}.",
     fw_rec_title: "Were ranges like this right before?",
-    fw_rec_held: "Of {n} earlier forecasts for {who}, {inside} landed inside their range. The aim is {aim} in 10.", fw_rec_all: "For all the companies tested it was {inside} of {n}.", fw_who_sector: "this sector", fw_who_all: "all the companies tested, because this sector alone is too few to judge by",
+    fw_rec_held: "Of {n} earlier forecasts for {who}, {inside} landed inside their range. The aim is {aim} in 10.", fw_rec_low: "That is fewer than aimed at, so take the range as somewhat too narrow.", fw_no_part: "Without a range for that figure there is none here.", fw_rec_all: "For all the companies tested it was {inside} of {n}.", fw_who_sector: "this sector", fw_who_all: "all the companies tested, because this sector alone is too few to judge by",
     fw_rec_miss: "The middle missed by {miss} on average. Simply repeating last year would have missed by {base}.", fw_of_sales: "{v} of sales",
     fw_rec_better: "In the tests this method beat every simple rule it was set against.", fw_rec_worse: "No method tested clearly beat the simple rules, so take the range from this forecast, not the middle.", fw_points: "{v} points",
     fw_rec_years: "Years tested: {years}. All companies share the same economy, so a few years are a small test, however many companies there are.",
@@ -31,9 +31,9 @@ addWords({
 
   ja: {
     fw_t_revenue: "売上高", fw_t_operating_margin: "営業利益率", fw_t_operating_income: "営業利益", fw_year: "{date}までの1年", fw_forecast: "予測",
-    fw_odds: "10回のうち{odds}回はこの幅に入る見込みです。真ん中は{mid}です。", fw_last: "報告済みの直近の値は{v}（{date}までの1年）です。",
+    fw_odds: "こうした幅の10件中{odds}件に実際の値が入ることを目指しています。真ん中は{mid}です。", fw_last: "報告済みの直近の値は{v}（{date}までの1年）です。",
     fw_rec_title: "同じ方法の幅は、過去に当たったか",
-    fw_rec_held: "{who}についての過去の予測{n}件のうち、幅に入ったのは{inside}件です。目標は10件中{aim}件です。", fw_rec_all: "検証した全社では{n}件中{inside}件です。", fw_who_sector: "この業種", fw_who_all: "検証した全社（この業種だけでは件数が少なすぎるため）",
+    fw_rec_held: "{who}についての過去の予測{n}件のうち、幅に入ったのは{inside}件です。目標は10件中{aim}件です。", fw_rec_low: "目標より少ないため、実際の幅はもう少し広いと見てください。", fw_no_part: "もとの数字に幅がないため、ここでも示しません。", fw_rec_all: "検証した全社では{n}件中{inside}件です。", fw_who_sector: "この業種", fw_who_all: "検証した全社（この業種だけでは件数が少なすぎるため）",
     fw_rec_miss: "真ん中の値のずれは平均で{miss}でした。前期の値をそのまま使うと{base}です。", fw_of_sales: "売上高の{v}",
     fw_rec_better: "この方法は、検証で比べたすべての単純なルールを上回りました。", fw_rec_worse: "単純なルールをはっきり上回る方法はありませんでした。この予測からは、真ん中の値ではなく幅を読み取ってください。", fw_points: "{v}ポイント",
     fw_rec_years: "検証した年数：{years}年。景気は全社に共通なので、会社の数が多くても、数年分では小さな検証です。",

@@ -29,6 +29,8 @@ export const OWN_RECORD = { n: 20, years: 4 };
  *  (docs/RESEARCH.md). A sector's own count is printed but doesn't decide: with 24 forecasts even a
  *  perfect range leaves that band by luck one time in five. */
 export const SLACK = 0.1;
+/** Below this share over all companies the range is shown, with a warning that it is too narrow. */
+export const LOW = 0.05;
 /** A forecast is shown until the report on its year is due: three months after the year's end. */
 const DUE_MONTHS = 3;
 const due = (fy) => { const [y, m] = fy.split("-").map(Number); return new Date(Date.UTC(y, m + DUE_MONTHS, 1)).toISOString().slice(0, 10); };
@@ -44,6 +46,7 @@ export const hasForward = (file) => file?.schema === SCHEMA && Object.keys(file.
  * → { n, inside, companies, years, miss, baselineMiss, own, holds, beats }
  *   own     true: this sector's record; false: that of all companies, because the sector has too few
  *   overall { n, inside } of all companies, which decides whether a range is shown: `holds`
+ *   low     it is shown, but clearly fewer held than aimed at: the page says so
  */
 export function recordFor(file, sector, target, h = 1) {
   const read = (group) => { const r = file?.record?.[group]?.[target]?.[String(h)]; return r && isNum(r.n) && r.n > 0 && isNum(r.inside) ? r : null; };
@@ -52,7 +55,7 @@ export function recordFor(file, sector, target, h = 1) {
   if (!r) return null;
   return {
     n: r.n, inside: r.inside, companies: r.companies ?? null, years: r.years ?? null, miss: r.miss ?? null, baselineMiss: r.baseline_miss ?? null, own,
-    overall: { n: judge.n, inside: judge.inside }, holds: Math.abs(judge.inside / judge.n - (file.level ?? 0.8)) <= SLACK + 1e-9,
+    overall: { n: judge.n, inside: judge.inside }, low: (file.level ?? 0.8) - judge.inside / judge.n > LOW + 1e-9, holds: Math.abs(judge.inside / judge.n - (file.level ?? 0.8)) <= SLACK + 1e-9,
   };
 }
 

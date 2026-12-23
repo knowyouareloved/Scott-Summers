@@ -75,8 +75,8 @@ async function open(browser, { width = 1280, lang = "en", dark = false, wide = f
   await page.goto(`${origin}${BASE}#${code}`);
   await page.waitForSelector(".forward");
   if (stay) return { page, errors, away, asked };
-  await page.locator(".forward").scrollIntoViewIfNeeded(); // it is fetched when a reader gets near it
-  await page.waitForFunction((has) => !!document.querySelector(has ? ".forward .fw-big, .forward .fw-none a" : ".fw-none"), !!served);
+  // it is fetched when a reader gets near it; asked again while the page is still drawing itself
+  await page.waitForFunction((has) => { document.querySelector(".forward").scrollIntoView(); return !!document.querySelector(has ? ".forward .fw-big, .forward .fw-none a" : ".fw-none a"); }, !!served);
   await page.evaluate(() => { dispatchEvent(new Event("resize")); return document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))); });
   return { page, errors, away };
 }
