@@ -242,6 +242,36 @@ def show(result: dict) -> None:
             print(f"   CONFIRMATORY: {block['confirmatory']}")
 
 
+def markdown(result: dict) -> str:
+    """The tables of Part II of docs/RESEARCH.md, from this recomputation."""
+    lines = []
+    for key, block in result.items():
+        lines += ["", f"**{key}**: {block['n']} scored forecasts, {block['companies']} companies, "
+                      f"{len(block['cohorts'])} cohorts (FY{block['cohorts'][0]} to FY{block['cohorts'][-1]})", "",
+                  "| Method | CRPS | Skill vs no change | Mean abs. error | 50% held | 80% held | 90% held |",
+                  "|---|---:|---:|---:|---:|---:|---:|"]
+        for m, row in sorted(block["methods"].items(), key=lambda kv: kv[1]["crps"]):
+            lines.append(f"| `{m}` | {row['crps']:.4f} | {row['skill']:+.1%} | {row['mae']:.4f} | {row['cover50']:.0%} | "
+                         f"{row['cover80']:.0%} ({row['inside80']} of {block['n']}) | {row['cover90']:.0%} |")
+        if block["pool_against"]:
+            lines += ["", "| `pool` against | Mean CRPS saved | As a share | 95% interval over years | p | 95% interval over companies | "
+                          "Cohorts ahead | Smallest edge the year test finds 8 times in 10 |", "|---|---:|---:|---|---:|---|---:|---:|"]
+            for b, a in block["pool_against"].items():
+                years = f"{a['lo']:+.4f} to {a['hi']:+.4f}" if "lo" in a else "too few years"
+                p = f"{a['p']:.2f}" if "p" in a else ""
+                det = f"{a['detectable']:.4f}" if "detectable" in a else ""
+                lines.append(f"| `{b}` | {a['mean']:+.4f} | {a['share_of_baseline']:+.1%} | {years} | {p} | "
+                             f"{a['company_lo']:+.4f} to {a['company_hi']:+.4f} | {a['wins']} of {a['cohorts']} | {det} |")
+        if "confirmatory" in block:
+            c = block["confirmatory"]
+            lines += ["", f"Confirmatory verdict: **{c['verdict']}** (largest of the four p-values {c['p_largest_of_four']:.2f})."]
+        lines += ["", "| Cohort | n | `rw` | `sector` | `pool` | `simple` | `simple` 80% held |", "|---|---:|---:|---:|---:|---:|---:|"]
+        for c, row in block["by_cohort"].items():
+            lines.append(f"| FY{c} | {row['n']} | " + " | ".join(f"{row.get('crps_' + m, float('nan')):.4f}" for m in ("rw", "sector", "pool", "simple"))
+                         + f" | {row.get('simple_cover80', float('nan')):.0%} |")
+    return "\n".join(lines) + "\n"
+
+
 def truth_from_filings(folds: pd.DataFrame, facts_path: str) -> None:
     """Growth into the target year, from the first annual report's five-year table, with pandas alone."""
     facts = pd.read_csv(facts_path, dtype={"code": str, "doc_type": str}, keep_default_na=False)
@@ -278,6 +308,7 @@ def main() -> int:
     ap.add_argument("folds")
     ap.add_argument("--facts")
     ap.add_argument("--json")
+    ap.add_argument("--markdown", help="write the tables of the paper here")
     ap.add_argument("--drop-cohort", type=int, action="append", default=[],
                     help="leave a target cohort out of the scores (the protocol's row without FY2020)")
     args = ap.parse_args()
@@ -300,6 +331,9 @@ def main() -> int:
     if args.json:
         with open(args.json, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=1, sort_keys=True)
+    if args.markdown:
+        with open(args.markdown, "w", encoding="utf-8") as handle:
+            handle.write(markdown(result))
     return 1 if problems else 0
 
 
