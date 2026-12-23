@@ -195,7 +195,7 @@ class Filing:
                 return name, t
         return None, ""
 
-    def total_assets(self):
+    def total_assets(self) -> tuple[str | None, float | None]:
         return self.first(r"^LiabilitiesAndEquityIFRS$", r"^LiabilitiesAndNetAssets$")
 
 
@@ -220,15 +220,16 @@ def yen_ja(v: float) -> str:
     return f"{v / 1e12:,.2f}兆円" if abs(v) >= 1e12 else f"{v / 1e8:,.0f}億円"
 
 
-def compare(cid, metric, actual, expected, evidence, warn, error, en="", ja="") -> Check:
+def compare(cid: str, metric: str, actual: float | None, expected: float | None, evidence: list,
+            warn: float, error: float, en: str = "", ja: str = "") -> Check:
     """Pass within `warn`, warn within `error`, error beyond. Both are fractions."""
     if actual is None or expected is None:
         return Check(cid, metric, "skip", "The filing facts we hold do not contain the second route.",
                      "照合に必要な開示値が手元のデータにありません。")
-    diff = (actual / expected - 1) if expected else (0.0 if not actual else float("inf"))
-    status = "pass" if abs(diff) <= warn else "warn" if abs(diff) <= error else "error"
-    if diff == float("inf"):
-        diff = None
+    diff: float | None = (actual / expected - 1) if expected else (0.0 if not actual else None)
+    # None: the second route says zero and we do not, so there is no percentage to give
+    status = ("error" if diff is None else
+              "pass" if abs(diff) <= warn else "warn" if abs(diff) <= error else "error")
     if status == "pass":
         en, ja = f"{yen(actual)} agrees with {yen(expected)}.", f"{yen_ja(actual)}は{yen_ja(expected)}と一致します。"
         if metric == "shares_outstanding":
@@ -290,9 +291,9 @@ def printed(value: float, label: str, texts: dict[str, str]) -> bool | None:
     return False if seen else None
 
 
-def text_check(cid: str, metric: str, value, label: str, texts: dict) -> Check:
+def text_check(cid: str, metric: str, value: float | None, label: str, texts: dict) -> Check:
     hit = printed(value, label, texts) if value else None
-    if hit is None:
+    if not value or hit is None:
         return Check(cid, metric, "skip", "The text we hold does not discuss it.", "手元の本文に記載がありません。")
     if hit:
         return Check(cid, metric, "pass", f"{yen(value)} is printed in the report's text.",
@@ -482,7 +483,7 @@ def check_company(rec: dict, facts: list[Fact], as_of: str | None = None,
     return out
 
 
-def debt_checks(f: Filing, fin: dict, prov: dict, liab, liab_el) -> list[Check]:
+def debt_checks(f: Filing, fin: dict, prov: dict, liab: float | None, liab_el: str | None) -> list[Check]:
     out: list[Check] = []
     debt = fin.get("total_debt")
     if debt is None:
@@ -524,12 +525,12 @@ def debt_checks(f: Filing, fin: dict, prov: dict, liab, liab_el) -> list[Check]:
         debt + missing if loose else None, debt, None, [e for e, _ in loose]))
 
     # 2. the company's own borrowings table (Japanese GAAP) or debt note (IFRS)
-    name, t = f.text(r"DetailedScheduleOfBorrowings")
-    total = amounts(t, "合計")
+    schedule, table = f.text(r"DetailedScheduleOfBorrowings")
+    total = amounts(table, "合計")
     if total:
         bonds = sum(f.cur[n][1] for n in ("CurrentPortionOfBonds", "BondsPayable") if n in f.cur)
         out.append(compare("debt_schedule", "total_debt", debt, total[0] + bonds,
-                           [name, "CurrentPortionOfBonds", "BondsPayable"], 0.01, 0.05,
+                           [schedule, "CurrentPortionOfBonds", "BondsPayable"], 0.01, 0.05,
                            "Overseas operating leases or instalment payables are the usual reason.",
                            "海外のオペレーティング・リースや割賦未払金が主な理由です。"))
     else:
@@ -598,11 +599,11 @@ def debt_checks(f: Filing, fin: dict, prov: dict, liab, liab_el) -> list[Check]:
     repaid = [(e, -v) for n, (e, v) in f.cur.items()
               if v and v < 0 and re.search(r"^(Repayment|Payment|Redemption).*(Debt|Loan|Borrowing|Bond).*FinCF", n)]
     if repaid:
-        total = sum(v for _, v in repaid)
-        ok = total <= 5 * debt
+        repaid_total = sum(v for _, v in repaid)
+        ok = repaid_total <= 5 * debt
         out.append(Check("debt_scale", "total_debt", "pass" if ok else "error",
-                         f"{yen(total)} was repaid in the year; debt is {yen(debt)}.",
-                         f"当期の返済額は{yen_ja(total)}、有利子負債は{yen_ja(debt)}です。", None, debt, None,
+                         f"{yen(repaid_total)} was repaid in the year; debt is {yen(debt)}.",
+                         f"当期の返済額は{yen_ja(repaid_total)}、有利子負債は{yen_ja(debt)}です。", None, debt, None,
                          [e for e, _ in repaid[:3]]))
     else:
         out.append(Check("debt_scale", "total_debt", "skip", "No repayment line.", "返済の項目がありません。"))
@@ -724,7 +725,8 @@ def run(comps: dict, universe: dict, data: Path = DATA) -> dict:
     filings = json.loads(p.read_text(encoding="utf-8")).get("filings", {}) if p.exists() else {}
     p = data / "quotes.json"
     quotes = json.loads(p.read_text(encoding="utf-8")).get("quotes", {}) if p.exists() else {}
-    companies, tally = {}, {"pass": 0, "warn": 0, "error": 0, "skip": 0}
+    companies: dict[str, dict] = {}
+    tally = {"pass": 0, "warn": 0, "error": 0, "skip": 0}
     for sec in universe["sectors"].values():
         for code in sec["companies"]:
             rec = comps.get("companies", {}).get(code)
@@ -752,14 +754,13 @@ def run(comps: dict, universe: dict, data: Path = DATA) -> dict:
     }
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     from .quality_report import markdown   # only the report needs it
     ap = argparse.ArgumentParser(description="Reconcile data/comps.json with the filings behind it.")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any check ends in error")
     ap.add_argument("--data", type=Path, default=DATA)
     args = ap.parse_args(argv)
-    load = lambda n: json.loads((args.data / n).read_text(encoding="utf-8"))
-    comps, universe = load("comps.json"), load("universe.json")
+    comps, universe = (json.loads((args.data / n).read_text(encoding="utf-8")) for n in ("comps.json", "universe.json"))
     q = run(comps, universe, args.data)
     measured = args.data / "checks_measured.json"      # written by pipeline.checks_experiment
     q["measurement"] = json.loads(measured.read_text(encoding="utf-8")) if measured.exists() else None
