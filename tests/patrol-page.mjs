@@ -93,4 +93,13 @@ export async function checkPage(cdp, origin, { check, checkClean }) {
     const kept = await page.evaluate(`[...document.querySelectorAll('#dashActions select, #dashboard input[type=search], #dashboard select')].filter(c => c.autocomplete !== 'off').length`);
     check(`${label}: no search text and no category is left for the browser to write to its session file`, kept === 0, `${kept} controls`);
   });
+
+  // A mistyped year: said in a line above the totals, and not a mark for each of 63,000 days.
+  const typo = [...manyRows(60), '2199-03-04,LIDL,-10.00'];
+  await step('a mistyped year', [['typo.csv', csv(typo)]], async page => {
+    const seen = await page.evaluate(`({ notice: document.querySelector('#notice').textContent, info: document.querySelector('#notice').classList.contains('is-info'),
+      days: document.querySelectorAll('#heatmap rect.heat').length, note: document.querySelector('#rhythmNote').textContent })`);
+    check(`${label}: a row dated 2199 is named in a notice, and the calendar draws the last 20 years (${seen.days} days)`,
+      seen.info && seen.notice.includes('The newest row is dated 2199-03-04') && seen.days === 7306 && seen.note === 'Only the last 20 years · ', JSON.stringify(seen));
+  });
 }

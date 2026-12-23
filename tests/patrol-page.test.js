@@ -5,9 +5,9 @@ import { parseFile } from '../src/engine/ingest.js';
 import { createEngine } from '../src/engine/engine.js';
 import { stripModel } from '../src/ui/strip.js';
 import { forecastView, monthsList } from '../src/ui/forecast.js';
-import { recurringTrace, regularityText, monthYear } from '../src/ui/traces.js';
+import { recurringTrace, regularityText, monthYear, kpiCards } from '../src/ui/traces.js';
 import { formatMoney } from '../src/ui/money.js';
-import { merchantName, merchantTitle, insightText, insightMerchants, shortMonth, longMonth } from '../src/ui/helpers.js';
+import { merchantName, merchantTitle, insightText, insightMerchants, shortMonth, longMonth, monthLabels, futureNotice } from '../src/ui/helpers.js';
 
 
 test('receipt: a note about one row says "1 row has", not "1 rows have"', () => {
@@ -132,7 +132,7 @@ test('forecast: the parts printed on a tile add up to the figure above them', ()
 test('forecast: a ledger of a few euros a month is forecast in cents, an axis never prints a rounded tick', () => {
   const tiny = lines => lines.map(line => line.replace(/-100$/, '-0.20'));
   const [tile] = cardOf(tiny(eightMonths(() => []))).view.tiles;
-  eq([tile.value, tile.band.startsWith('likely €0.')], ['€0.40', true]);
+  eq([tile.value, tile.band.startsWith('likely €0.'), tile.trace.note.includes('Likely between €0.')], ['€0.40', true, true]);
   const tick = amount => formatMoney(amount, 'tick', 'EUR').replace(/[^\d]/g, '');
   eq([0, 2.5, 5, 7.5, 10, 62.5, 1250].map(tick), ['0', '250', '5', '750', '10', '6250', '1250']);
 });
@@ -150,4 +150,23 @@ test('months: a month of the ledger has its Gregorian name, also where the local
   const thai = month => longMonth(month, 'th-TH-u-ca-islamic');
   eq(months.map(thai), months.map(month => longMonth(month, 'th-TH')));
   eq(monthYear('2026-03', 'en-GB'), 'March 2026');
+});
+
+test('kpis: without income there is no savings rate, not one of 0%', () => {
+  const net = lines => kpiCards(cardOf(lines).summary, [], money)[2];
+  eq([net(['2026-01-05,LIDL,-5']).value, net(['2026-01-05,LIDL,-5']).sub], ['€-5.00', 'no income to save from']);
+  eq(net(['2026-01-05,LIDL,-5', '2026-01-06,PAYROLL,10']).sub, '50.0% savings rate');
+});
+
+test('notice: a newest row that is still to come is said, because "today" is that row', () => {
+  const run = to => ({ ledger: { to } });
+  const now = new Date(2026, 11, 31, 23, 50);
+  ok(futureNotice(run('2062-03-04'), now).startsWith('The newest row is dated 2062-03-04, which is still to come.'));
+  ok(futureNotice(run('2027-01-02'), now) !== '');
+  eq(['2026-12-31', '2027-01-01', '1999-01-01', null].map(to => futureNotice(run(to), now)), ['', '', '', ''], 'today, tomorrow somewhere else, long ago, no rows');
+});
+
+test('charts: two months of one name are told apart by their year, others are not given one', () => {
+  const label = monthLabels(['2026-01', '2026-02', '2026-03', '2027-03'], 'en');
+  eq(['2026-01', '2026-03', '2027-03'].map(label), ['Jan', 'Mar ’26', 'Mar ’27']);
 });
