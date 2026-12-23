@@ -43,11 +43,13 @@ test("data can't become markup: nothing writes HTML from a string", () => {
   for (const f of js) assert.doesNotMatch(text(f), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|\beval\(|new Function/, f);
 });
 
-test("a first visit stays under 160 KB compressed", () => {
+test("a first visit stays light: page under 130 KB compressed, data under 60 KB", () => {
   const gz = (f) => gzipSync(read(f), { level: 9 }).length;
-  const parts = { html: gz("index.html"), css: gz("styles.css"), js: js.concat("theme.js").reduce((n, f) => n + gz(f), 0), font: read("fonts/archivo.woff2").length, data: gz("data/universe.json") + gz("data/comps.json") };
-  const total = Object.values(parts).reduce((a, b) => a + b, 0);
-  assert.ok(total < 160_000, `${total} bytes: ${JSON.stringify(parts)}`);
+  const parts = { html: gz("index.html"), css: gz("styles.css"), js: js.concat("theme.js").reduce((n, f) => n + gz(f), 0), font: read("fonts/archivo.woff2").length };
+  const page = Object.values(parts).reduce((x, y) => x + y, 0);
+  assert.ok(page < 130_000, `${page} bytes: ${JSON.stringify(parts)}`);
+  // counted apart, because the monthly refresh changes it and more companies are coming
+  assert.ok(gz("data/universe.json") + gz("data/comps.json") < 60_000);
 });
 
 test("the page without JavaScript is up to date with the data", () => {

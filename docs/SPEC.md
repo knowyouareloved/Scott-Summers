@@ -216,7 +216,7 @@ only place that creates elements, and data goes in as text.
 - `data/static.html` is the page without JavaScript. Run `node tools/static.mjs` after every
   rebuild of `data/comps.json`; a test fails when it is out of date.
 - `share.png` is the link preview, drawn by `tools/share.html` with the site's own chart.
-- A first visit must stay under 160 KB compressed (tested).
+- A first visit must stay under 130 KB compressed plus 60 KB of data (tested).
 
 If data/comps.json is missing or empty, the site must show a clear
 "data not generated yet" state (not broken UI). Never ship sample numbers in the site.
