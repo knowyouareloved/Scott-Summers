@@ -1,0 +1,198 @@
+{
+ "generated_at": "2026-12-05T23:58:45Z",
+ "note": "Prices of the last run. split_factor_since_year_end was taken back from comps.json by pipeline/recover.py: the dates of those splits were not recorded.",
+ "quotes": {
+  "7203": {
+   "price": 3474.0,
+   "price_date": "2026-12-04",
+   "high_52w": 4000.0,
+   "low_52w": 2686.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "7267": {
+   "price": 1834.0,
+   "price_date": "2026-12-04",
+   "high_52w": 1946.5,
+   "low_52w": 1238.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "7201": {
+   "price": 241.0,
+   "price_date": "2026-12-04",
+   "high_52w": 466.0,
+   "low_52w": 240.1999969482422,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "7269": {
+   "price": 2137.0,
+   "price_date": "2026-12-04",
+   "high_52w": 2439.0,
+   "low_52w": 1670.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "7270": {
+   "price": 2799.0,
+   "price_date": "2026-12-04",
+   "high_52w": 3642.0,
+   "low_52w": 2247.5,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "7261": {
+   "price": 1034.5,
+   "price_date": "2026-12-04",
+   "high_52w": 1395.0,
+   "low_52w": 978.5,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "8058": {
+   "price": 5335.0,
+   "price_date": "2026-12-04",
+   "high_52w": 6012.0,
+   "low_52w": 3507.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "8031": {
+   "price": 4770.0,
+   "price_date": "2026-12-04",
+   "high_52w": 6675.0,
+   "low_52w": 4126.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "8001": {
+   "price": 2356.0,
+   "price_date": "2026-12-04",
+   "high_52w": 2435.5,
+   "low_52w": 1802.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "8053": {
+   "price": 1648.0,
+   "price_date": "2026-12-04",
+   "high_52w": 1943.75,
+   "low_52w": 1220.25,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 4.0
+  },
+  "8002": {
+   "price": 4781.0,
+   "price_date": "2026-12-04",
+   "high_52w": 6328.0,
+   "low_52w": 4131.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "6758": {
+   "price": 4247.0,
+   "price_date": "2026-12-04",
+   "high_52w": 4563.0,
+   "low_52w": 3043.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "6501": {
+   "price": 5682.0,
+   "price_date": "2026-12-04",
+   "high_52w": 6039.0,
+   "low_52w": 4301.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "6752": {
+   "price": 3169.0,
+   "price_date": "2026-12-04",
+   "high_52w": 4982.0,
+   "low_52w": 1828.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "6503": {
+   "price": 5009.0,
+   "price_date": "2026-12-04",
+   "high_52w": 6686.0,
+   "low_52w": 4310.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "6702": {
+   "price": 3931.0,
+   "price_date": "2026-12-04",
+   "high_52w": 4668.0,
+   "low_52w": 3016.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "9432": {
+   "price": 173.5,
+   "price_date": "2026-12-04",
+   "high_52w": 181.3000030517578,
+   "low_52w": 142.60000610351562,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "9433": {
+   "price": 2802.0,
+   "price_date": "2026-12-04",
+   "high_52w": 3121.0,
+   "low_52w": 2493.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "9434": {
+   "price": 240.8000030517578,
+   "price_date": "2026-12-04",
+   "high_52w": 252.89999389648438,
+   "low_52w": 202.60000610351562,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "9983": {
+   "price": 78890.0,
+   "price_date": "2026-12-04",
+   "high_52w": 88690.0,
+   "low_52w": 55290.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "3382": {
+   "price": 2216.0,
+   "price_date": "2026-12-04",
+   "high_52w": 2417.0,
+   "low_52w": 1811.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "8267": {
+   "price": 1170.0,
+   "price_date": "2026-12-04",
+   "high_52w": 2652.0,
+   "low_52w": 1101.0,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "7532": {
+   "price": 792.4000244140625,
+   "price_date": "2026-12-04",
+   "high_52w": 1067.0,
+   "low_52w": 673.0999755859375,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 1.0
+  },
+  "3099": {
+   "price": 1830.5,
+   "price_date": "2026-12-04",
+   "high_52w": 2096.0,
+   "low_52w": 1137.5,
+   "provider": "Yahoo Finance (yfinance)",
+   "split_factor_since_year_end": 2.0
+  }
+ }
+}
