@@ -21,4 +21,5 @@ export const SUITES = [
   'patrol-page.test.js',
   'patrol-vault.test.js',
   'snapshot.test.js',
+  'upstream.test.js',
 ];

@@ -251,7 +251,7 @@ const empty = () => ({ total: 0, sum: 0, rowsScanned: 0, rows: [] });
  * @param {import('./types.js').RowPage | null} [page]
  * @returns {import('./types.js').RowsResult}
  */
-export function queryRows(batch, query = {}, page = {}) {
+export function queryRows(batch, query = {}, page = {}, only = {}) {
   const { n, cents, cat, merchant, desc, day } = batch;
   // A missing or junk page falls back to the defaults instead of silently returning no rows.
   const offset = wholeOr(page?.offset, 0), limit = wholeOr(page?.limit, 50);
@@ -316,7 +316,9 @@ export function queryRows(batch, query = {}, page = {}) {
     (catCode === -1 || cat[i] === catCode) &&
     (merchantCode === -1 || merchant[i] === merchantCode) &&
     (sign === 0 || (sign < 0 ? cents[i] < 0 : cents[i] > 0)) &&
-    (descMatch === null || descMatch[desc[i]] === 1);
+    (descMatch === null || descMatch[desc[i]] === 1) &&
+    (!only.descMask || only.descMask[desc[i]] === 1) &&
+    (!only.merchantMask || only.merchantMask[merchant[i]] === 1);
 
   // 3. Candidates: an explicit id list, or every row of the ranges.
   const to = offset + limit;

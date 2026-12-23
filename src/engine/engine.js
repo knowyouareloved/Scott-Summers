@@ -54,6 +54,7 @@ import {
 } from './kernels.js';
 import { kDetectRecurring, kDetectAnomalies, kBuildInsights, completeMonths } from './detect.js';
 import { forecastSpend } from './forecast.js';
+import { readSnapshot, cleanChoices, matchDescriptions, upstream, rowMask, explainMerchant } from './upstream.js';
 
 const QUARANTINE_SAMPLE = 100;
 const now = () => performance.now();
@@ -82,8 +83,32 @@ function insightsOf(batch, { summary, recurring, anomalies, monthly }, currency)
 /**
  * What aggregate() keeps of one batch's rows between calls.
  * @typedef {import('./detect.js').DetectMemo & { summary?: import('./types.js').Summary, daily?: Record<string, number>,
- *   footers?: import('./types.js').Footer[], forecast?: import('./types.js').ForecastResult }} AggregateMemo
+ *   footers?: import('./types.js').Footer[], forecast?: import('./types.js').ForecastResult,
+ *   matches?: ReturnType<typeof matchDescriptions>, upstream?: import('./types.js').Upstream }} AggregateMemo
  */
+
+/** What the engine knows about listed companies: the snapshot as read (or why it was refused;
+ *  null while none was handed in) and the user's own answers, merchant → code or null.
+ *  @typedef {{ file: ReturnType<typeof readSnapshot> | null, choices: Record<string, string | null> }} CompanyState */
+
+const NO_COMPANY_FILE = deepFreeze({ status: 'unavailable', reason: 'No company file has been loaded.' });
+
+/**
+ * Where the money went, by listed company (upstream.js). It reads descriptions, amounts and
+ * the user's answers, never a category, so it is kept in the memo like the forecast; without
+ * a snapshot it is one constant and costs nothing.
+ * @param {import('./types.js').Batch} batch
+ * @param {CompanyState} companies
+ * @param {AggregateMemo} memo
+ * @returns {import('./types.js').Upstream}
+ */
+function upstreamOf(batch, companies, memo) {
+  const { file } = companies;
+  if (file === null) return NO_COMPANY_FILE;
+  if (file.ok === false) return { status: 'unavailable', reason: file.reason };
+  memo.matches ??= matchDescriptions(batch, file.byCode);
+  return memo.upstream ??= upstream(batch, file, companies.choices, memo.matches);
+}
 
 /**
  * Every dashboard number, from the columns, and the forecast made from them.
@@ -95,9 +120,10 @@ function insightsOf(batch, { summary, recurring, anomalies, monthly }, currency)
  * @param {import('./types.js').Batch} batch
  * @param {string} currency
  * @param {AggregateMemo} [memo]
+ * @param {CompanyState} [companies]
  * @returns {import('./types.js').Results}
  */
-function aggregate(batch, currency, memo = {}) {
+function aggregate(batch, currency, memo = {}, companies = { file: null, choices: {} }) {
   memo.summary ??= kSummarize(batch);
   memo.daily ??= kDailySpend(batch);
   memo.footers ??= buildFooters(batch);
@@ -116,6 +142,8 @@ function aggregate(batch, currency, memo = {}) {
     usedCategories: kUsedCategories(batch),
     // Where spending is heading, with its own backtest.
     forecast: memo.forecast,
+    // Where the money went, by listed company; 'unavailable' until a snapshot is handed in.
+    upstream: upstreamOf(batch, companies, memo),
   };
   results.insights = insightsOf(batch, results, currency);
   return results;
@@ -246,6 +274,10 @@ export function createEngine(options) {
   /** @type {{ read: ReturnType<typeof readTexts>, model: ReturnType<typeof learnFrom>['model'] | null } | null} */
   let learned = null;
   let currency = 'EUR';                               // of the insight sentences; survives reset
+  // The company snapshot and the user's answers about companies: the user's, like the
+  // overrides, so they survive reset. Neither changes a row, a category or any other result.
+  /** @type {CompanyState} */
+  const companies = { file: null, choices: {} };
   let last;                                           // { op, stages, reread, totalMs } of the last call
 
   /**
@@ -271,7 +303,7 @@ export function createEngine(options) {
     batch = buildBatch(ledger, overrides);
     learned = null;
     memo = {};
-    results = deepFreeze(aggregate(batch, currency, memo));
+    results = deepFreeze(aggregate(batch, currency, memo, companies));
     files = [];
     entries = [];
     contents = new Map();
@@ -310,6 +342,9 @@ export function createEngine(options) {
         // Learning: is it on, how many corrections it has to learn from, and how many
         // merchants and rows (money out) it has filed differently from the word list.
         learning: { on: learning, corrections: Object.keys(overrides).length, ...countLearned(batch) },
+        // Companies: how old the snapshot in use is (null: none, or one that was refused) and the
+        // user's answers, merchant → code or null, for the page to keep where it keeps corrections.
+        upstream: { asOf: companies.file?.ok ? companies.file.snapshot.as_of : null, choices: deepFreeze(cleanChoices(companies.choices)) },
         // Earlier imports that the last call read again: `count` receipts, and the names of
         // the files whose date order, decimal mark or sign rule changed with it.
         reread: last.reread,
@@ -447,7 +482,7 @@ export function createEngine(options) {
       return [built, learning && Object.keys(overrides).length ? categorise(built) : null];
     });
     const nextMemo = nothingNew ? memo : {};
-    const [nextResults, aggregateMs] = timed(() => (nothingNew ? results : aggregate(nextBatch, currency, nextMemo)));
+    const [nextResults, aggregateMs] = timed(() => (nothingNew ? results : aggregate(nextBatch, currency, nextMemo, companies)));
 
     const sum = (xs, f) => xs.reduce((a, x) => a + f(x), 0);
     const accepted = sum(good, e => resultOf(e).n);
@@ -473,7 +508,7 @@ export function createEngine(options) {
   function recategorised(op, recategorise, distinct) {
     const start = now();
     const [, categoriseMs] = timed(recategorise);
-    const [nextResults, aggregateMs] = timed(() => aggregate(batch, currency, memo));
+    const [nextResults, aggregateMs] = timed(() => aggregate(batch, currency, memo, companies));
     results = deepFreeze(nextResults);
     last = {
       op,
@@ -568,12 +603,80 @@ export function createEngine(options) {
     return state();
   }
 
+  /**
+   * The upstream part of the results again, after the snapshot or an answer changed: no row
+   * and no other result is touched, and the stages of the last call stand, as for setCurrency.
+   */
+  function reupstream(op, forgetMatches) {
+    memo.upstream = undefined;
+    if (forgetMatches) memo.matches = undefined;
+    results = deepFreeze({ ...results, upstream: upstreamOf(batch, companies, memo) });
+    last = { ...last, op };
+    return state();
+  }
+
+  /**
+   * Hand in the company snapshot (the parsed data/companies.json, or its text), or null to
+   * take it away. A file that cannot be used is refused whole: results.upstream then says
+   * 'unavailable' and why, and nothing else changes.
+   */
+  function setSnapshot(input) {
+    companies.file = input === null || input === undefined ? null : readSnapshot(input);
+    return reupstream('setSnapshot', true);
+  }
+
+  /**
+   * The user's answer for one merchant: a code = "it is this company", null = "none of
+   * them", undefined = the answer is taken back and the names decide again.
+   */
+  function setCompany(merchant, code) {
+    if (typeof merchant !== 'string') throw new Error('setCompany: merchant must be a string.');
+    if (code === undefined) delete companies.choices[merchant];
+    else {
+      const [[, clean] = []] = Object.entries(cleanChoices({ m: code }));
+      if (clean === undefined) throw new Error(`setCompany: expected a securities code like "3382", null or undefined, got "${String(code)}".`);
+      companies.choices[merchant] = clean;
+    }
+    return reupstream('setCompany', false);
+  }
+
+  /** Replace every answer at once (a restore). Entries that are neither a code nor null are dropped. */
+  function setCompanies(map) {
+    companies.choices = cleanChoices(map);
+    return reupstream('setCompanies', false);
+  }
+
+  /** Why each description of a merchant is put with a company, or is not (upstream.js explainMerchant). */
+  function explainCompany(merchant) {
+    const { file } = companies;
+    if (!file?.ok || typeof merchant !== 'string') return [];
+    memo.matches ??= matchDescriptions(batch, file.byCode);
+    return deepFreeze(explainMerchant(batch, file, companies.choices, memo.matches, merchant));
+  }
+
   /** One page of rows matching a query, see queryRows(). A missing, null or junk query or
    *  page means "no filter" and "the first 50, newest first". The one thing that throws is
-   *  a `sign` that is neither 'in' nor 'out', on an empty ledger as on a full one. */
+   *  a `sign` that is neither 'in' nor 'out', on an empty ledger as on a full one.
+   *  Two filters are the engine's own: `company` (a code: the rows counted for it in
+   *  results.upstream) and `merchants` (a list of merchant keys). */
   function rows(query, page) {
     const isObject = value => value !== null && typeof value === 'object';
-    return queryRows(batch, isObject(query) ? query : {}, isObject(page) ? page : {});
+    const q = isObject(query) ? query : {};
+    /** @type {{ descMask?: Uint8Array, merchantMask?: Uint8Array }} */
+    const only = {};
+    if (typeof q.company === 'string') {
+      const { file } = companies;
+      if (file?.ok) memo.matches ??= matchDescriptions(batch, file.byCode);
+      only.descMask = file?.ok && memo.matches ? rowMask(batch, file, companies.choices, memo.matches, q.company) : new Uint8Array(batch.dict.length);
+    }
+    if (Array.isArray(q.merchants)) {
+      only.merchantMask = new Uint8Array(batch.merchants.length);
+      for (const merchant of q.merchants) {
+        const code = batch.merchantIndex.get(merchant);
+        if (code !== undefined) only.merchantMask[code] = 1;
+      }
+    }
+    return queryRows(batch, q, isObject(page) ? page : {}, only);
   }
 
   /** One page of the rows that were refused, in import order. */
@@ -586,7 +689,10 @@ export function createEngine(options) {
    *  that changes the data. The override map and the learning switch are the user's and are kept. */
   function reset() { clear(); return state(); }
 
-  const ops = { ingest, setOverrides, setOverride, setLearning, setCurrency, rows, explain, quarantine, reset, state };
+  const ops = {
+    ingest, setOverrides, setOverride, setLearning, setCurrency, setSnapshot, setCompany, setCompanies,
+    rows, explain, explainCompany, quarantine, reset, state,
+  };
 
   /**
    * Message form for the worker: never throws, always answers with the request's id.
