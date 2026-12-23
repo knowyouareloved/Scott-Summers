@@ -233,8 +233,30 @@ debt_notes:
 # Any balance-sheet line that looks like debt but isn't used above is reported
 # (debt_unmapped_line), and total debt is withheld if it is more than 1%.
 debt_like:
-  match: "Borrowings|LoansPayable|Bonds?(Payable|Issued|And)|(Long|Short)TermDebt|InterestBearing|CommercialPaper|^Financ(ing|ial)Liabilities|LeaseLiabilit|LeaseObligation|CallMoney|Payable.*(Railway|Shinkansen)"
+  match: "Borrowings|LoansPayable|Bonds?(Payable|Issued|And)|OfBonds|(Long|Short)TermDebt|InterestBearing|CommercialPaper|^Financ(ing|ial)Liabilities|LeaseLiabilit|LeaseObligation|CallMoney|Payable.*(Railway|Shinkansen)"
   ignore: "CA(IFRS)?$|TextBlock$|SummaryOfBusinessResults$|^Segment|^OtherFinancialLiabilities|Accumulated|Collateral|DA$|^Notes"
+
+# A second place in the same filing that gives the same number. If they differ
+# by more than `tolerance`, <metric>_differs_from_<name> is flagged. The
+# tolerances leave room for real differences: Honda's summary counts cash inside
+# assets held for sale (1%), Suzuki's segment note leaves out 7% of D&A.
+cross_checks:
+  revenue:
+    name: summary
+    tolerance: 0.005
+    match: "^(NetSales|(Total|Operating|Net|Sales)*Revenues?1?|SalesAndFinancialServicesRevenue)(IFRS|USGAAP)?(SummaryOfBusinessResults|KeyFinancialData)$"
+  net_income:
+    name: summary
+    tolerance: 0.005
+    match: "^(ProfitLoss|NetIncomeLoss)AttributableToOwnersOfParent(IFRS|USGAAP)?SummaryOfBusinessResults$"
+  cash:
+    name: summary
+    tolerance: 0.02
+    match: "^CashAndCashEquivalents(IFRS|USGAAP)?SummaryOfBusinessResults$"
+  d_and_a:
+    name: segment_note
+    tolerance: 0.1
+    match: "^(DepreciationAndAmortizationOperatingExpensesIFRS|DepreciationSegmentInformation)$"
 
 goodwill_amortization:
   own_line: jppfs_cor:AmortizationOfGoodwillOpeCF
