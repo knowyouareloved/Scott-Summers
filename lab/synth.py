@@ -26,7 +26,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .facts import AMENDMENT, ANNUAL, OPERATING_INCOME, REVENUE, Document, Facts, add_value
+from .facts import AMENDMENT, ANNUAL, OPERATING_INCOME, REVENUE, STATEMENT, SUMMARY, Document, Facts, Value, add_value
 
 
 @dataclass(frozen=True)
@@ -106,17 +106,19 @@ def make(world: World = World(), seed: int = 1) -> tuple[Facts, dict[str, np.nda
                 # A first IFRS report gives the year before under IFRS too; older years stay Japanese GAAP.
                 basis = standard if back <= 1 or past >= ifrs_from[i] else "JGAAP"
                 scale = rescale if back else 1.0
-                add_value(document, REVENUE, year_end(past), basis, "consolidated", revenue(past, basis) * scale,
-                          from_statement=back <= 1)
-                if back <= 1 and not (world.no_margin_sector and sector[i] == world.sectors - 1):
-                    add_value(document, OPERATING_INCOME, year_end(past), basis, "consolidated",
-                              revenue(past, basis) * scale * float(m[i, past - world.first_cohort]))
+                add_value(document, REVENUE, year_end(past), basis, "consolidated", SUMMARY, revenue(past, basis) * scale)
+                if back <= 1:
+                    add_value(document, REVENUE, year_end(past), basis, "consolidated", STATEMENT, revenue(past, basis) * scale)
+                    if not (world.no_margin_sector and sector[i] == world.sectors - 1):
+                        add_value(document, OPERATING_INCOME, year_end(past), basis, "consolidated", STATEMENT,
+                                  revenue(past, basis) * scale * float(m[i, past - world.first_cohort]))
             documents.append(document)
             if rng.random() < world.amend:
                 amended = Document(f"S{i:03d}{cohort}A", code, AMENDMENT, filed + dt.timedelta(days=int(rng.integers(0, 40))),
                                    year_end(cohort), dict(document.values))
-                key = (REVENUE, year_end(cohort), standard, "consolidated")
-                amended.values[key] = type(document.values[key])(document.values[key].value * 1.01, 12, True)
+                for source in (SUMMARY, STATEMENT):
+                    key = (REVENUE, year_end(cohort), standard, "consolidated", source)
+                    amended.values[key] = Value(document.values[key].value * 1.01)
                 documents.append(amended)
     truth = {"level_g": level_g, "level_m": level_m, "year_g": year_g, "year_m": year_m, "g": g, "m": m,
              "sector": sector, "month": month}

@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import backtest, config, facts as fx, methods, qreg, synth
+from lab import backtest, config, facts as fx, fade, methods, qreg, synth
 from lab.facts import AMENDMENT, REVENUE, Document, Facts
 
 POINTS = {**methods.BASELINES, "pool": methods.pool, "qreg": qreg.median}
@@ -37,18 +37,18 @@ def planted(facts: Facts, day: dt.date) -> Facts:
     for document in documents:
         if document.filed_on > day:
             for key, value in document.values.items():
-                document.values[key] = fx.Value(value.value * 1000.0 + 7.0, value.months, value.from_statement)
+                document.values[key] = fx.Value(value.value * 1000.0 + 7.0, value.regular)
     for code in facts.codes:
         # A later amendment to the last report filed by `day`, restating every year in it.
         earlier = [d for d in documents if d.code == code and d.filed_on <= day]
         if earlier:
             source = earlier[-1]
             extra.append(Document(source.doc_id + "Z", code, AMENDMENT, day + dt.timedelta(days=1), source.fiscal_year_end,
-                                  {key: fx.Value(value.value * 0.001, value.months, value.from_statement)
+                                  {key: fx.Value(value.value * 0.001, value.regular)
                                    for key, value in source.values.items()}))
     newcomer = Document("NEW1", "0999", "120", day + dt.timedelta(days=2), dt.date(day.year, 3, 31))
     for back in range(5):
-        fx.add_value(newcomer, REVENUE, dt.date(day.year - back, 3, 31), "IFRS", "consolidated", 10.0 ** (12 - back))
+        fx.add_value(newcomer, REVENUE, dt.date(day.year - back, 3, 31), "IFRS", "consolidated", fx.SUMMARY, 10.0 ** (12 - back))
     return Facts(documents + extra + [newcomer], {**facts.sector, "0999": facts.sector[facts.codes[0]]}, synthetic=True)
 
 
@@ -72,11 +72,14 @@ def test_no_forecast_moves_when_the_future_is_replaced(world):
 
 
 def test_a_forecast_day_only_needs_the_panel_of_that_day(world):
+    """Every method, the sampled one included (it is too slow for the whole replay above, not for one day)."""
     facts, _, day = world
     filing = [(code, year_end) for filed, code, year_end in backtest.origins(facts) if filed == day]
     assert filing
-    whole = backtest.forecast_day(facts.as_of(day), day, filing, POINTS, NATIVE)
-    cut = backtest.forecast_day(planted(facts, day).as_of(day), day, filing, POINTS, NATIVE)
+    points, native = {**POINTS, "fade": fade.median}, {**NATIVE, "fade": fade.native}
+    whole = backtest.forecast_day(facts.as_of(day), day, filing, points, native)
+    cut = backtest.forecast_day(planted(facts, day).as_of(day), day, filing, points, native)
+    assert any("fade" in c.native for c in whole)
     assert [(c.code, c.target, c.horizon, c.status, c.points) for c in whole] == \
            [(c.code, c.target, c.horizon, c.status, c.points) for c in cut]
     for a, b in zip(whole, cut):
@@ -88,7 +91,7 @@ def test_control_a_value_planted_in_the_past_does_move_the_forecasts(world):
     documents = copy.deepcopy(facts.documents())
     target = next(d for d in documents if d.filed_on < day - dt.timedelta(days=400))
     for key, value in target.values.items():
-        target.values[key] = fx.Value(value.value * 3.0, value.months, value.from_statement)
+        target.values[key] = fx.Value(value.value * 3.0, value.regular)
     again = backtest.run(Facts(documents, facts.sector, True), POINTS, NATIVE)
     assert made_by(table, day)["point"].to_numpy().tobytes() != made_by(again, day)["point"].to_numpy().tobytes()
 

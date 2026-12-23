@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 from . import config, methods, ranges, scores
-from .facts import NO_REPORT, Facts, cohort_of, truth
+from .facts import STATEMENT, Facts, cohort_of, truth
 
 TARGETS = ("G", "M", "P")
 QCOLS = [f"q{int(round(q * 100)):02d}" for q in config.QUANTILES]
@@ -77,7 +77,7 @@ def forecast_day(panel: Facts, day: dt.date, filing: Sequence[tuple[str, dt.date
     base = {code: cohort_of(year_end) for code, year_end in filing}
     year_ends = dict(filing)
     for code, year_end in filing:
-        known = panel.revenue_known(code, year_end)
+        known = panel.revenue_known(code, year_end, STATEMENT)      # what the profit ratio P divides by (A13)
         for target in TARGETS:
             for h in config.HORIZONS:
                 cells[(code, target, h)] = Cell(day, code, panel.sector_of(code), target, h, year_end,
@@ -206,5 +206,11 @@ def layer(cells: Sequence[Cell]) -> pd.DataFrame:
                                         "status", "truth", "truth_status", "truth_filed_on", "method", "point", "n_errors",
                                         *QCOLS, "scored", "chosen"])
     table["scored"] = table["scored"].fillna(False).astype(bool)
+    # A cohort with only a handful of scored forecasts (early filers of the first season) is not a year (A8).
+    counted = table[table.scored & (table.method == "rw")].groupby(["target", "h", "target_cohort"]).size()
+    thin = {key for key, count in counted.items() if count < config.MIN_COHORT_CELLS}
+    if thin:
+        keys = pd.MultiIndex.from_frame(table[["target", "h", "target_cohort"]])
+        table.loc[keys.isin(thin), "scored"] = False
     table["chosen"] = table["chosen"].fillna("")
     return table.sort_values(["target", "h", "origin", "code", "method"], kind="stable").reset_index(drop=True)

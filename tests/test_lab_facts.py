@@ -5,7 +5,7 @@ import math
 import pytest
 
 from lab import facts as fx
-from lab.facts import AMENDMENT, ANNUAL, OPERATING_INCOME, REVENUE, Document, Facts, add_value
+from lab.facts import AMENDMENT, ANNUAL, OPERATING_INCOME, REVENUE, STATEMENT, SUMMARY, Document, Facts, add_value
 
 D = dt.date
 
@@ -16,10 +16,12 @@ def report(doc_id, code, year, filed, revenue, income=None, standard="JGAAP", do
     document = Document(doc_id, code, doc_type, filed, end(year))
     for back, value in enumerate(revenue):
         if value is not None:
-            add_value(document, REVENUE, end(year - back), standard, scope, value, from_statement=back <= 1)
+            add_value(document, REVENUE, end(year - back), standard, scope, SUMMARY, value)
+            if back <= 1:
+                add_value(document, REVENUE, end(year - back), standard, scope, STATEMENT, value)
     for back, value in enumerate(income or []):
         if value is not None:
-            add_value(document, OPERATING_INCOME, end(year - back), standard, scope, value)
+            add_value(document, OPERATING_INCOME, end(year - back), standard, scope, STATEMENT, value)
     return document
 
 
@@ -39,12 +41,12 @@ def test_growth_is_measured_inside_one_document_and_a_restatement_stays_in_its_t
     facts = panel(first, second)
     before = facts.as_of(D(2019, 6, 20))
     assert [round(o.value, 6) for o in before.growth_history("0001")] == [round(math.log(100 / 90), 6), round(math.log(1.1), 6)]
-    assert before.revenue_known("0001", D(2018, 3, 31)) == (110, "A")
+    assert before.revenue_known("0001", D(2018, 3, 31), SUMMARY) == (110, "A")
     after = facts.as_of(D(2019, 6, 21))
     # Every year now comes from the newest document that holds it and the year before: one basis, no fake fall of 20%.
     assert [round(math.exp(o.value), 6) for o in after.growth_history("0001")] == [round(80 / 72, 6), 1.1, 1.1]
     assert [o.doc_id for o in after.growth_history("0001")] == ["B", "B", "B"]
-    assert after.revenue_known("0001", D(2018, 3, 31)) == (88, "B")
+    assert after.revenue_known("0001", D(2018, 3, 31), STATEMENT) == (88, "B")
     assert [round(o.value, 6) for o in after.margin_history("0001")] == [0.09, 0.1, 0.1]      # 2017 is only in the old report
     assert [round(o.value, 6) for o in before.margin_history("0001")] == [0.09, 0.1]
 
@@ -58,8 +60,8 @@ def test_the_truth_is_the_first_report_and_an_amendment_is_not():
     value, document = fx.truth(facts, "0001", D(2018, 3, 31), "G", 1)
     assert document.doc_id == "B" and value == pytest.approx(math.log(1.1))
     # ... while a forecaster on that day already sees the amendment filed with it.
-    assert facts.as_of(D(2019, 6, 21)).revenue_known("0001", D(2019, 3, 31)) == (500, "C")
-    assert facts.as_of(D(2019, 6, 20)).revenue_known("0001", D(2019, 3, 31)) is None
+    assert facts.as_of(D(2019, 6, 21)).revenue_known("0001", D(2019, 3, 31), SUMMARY) == (500, "C")
+    assert facts.as_of(D(2019, 6, 20)).revenue_known("0001", D(2019, 3, 31), SUMMARY) is None
     # Two years ahead: both ends from the 2020 report (133.1 / 100), not from what 2018 looked like at the origin.
     value, document = fx.truth(facts, "0001", D(2018, 3, 31), "G", 2)
     assert document.doc_id == "E" and value == pytest.approx(math.log(1.331))
@@ -83,7 +85,8 @@ def test_pairs_that_cannot_be_compared_are_no_observation():
                           {"0001": "s"}), "0001", D(2021, 3, 31), "G", 1) == fx.NOT_COMPARABLE
     # A year that is not twelve months, a missing year, and revenue that is not positive.
     short = report("S", "0004", 2019, D(2019, 6, 20), [100, 90, 80])
-    short.values[(REVENUE, D(2018, 3, 31), "JGAAP", "consolidated")] = fx.Value(90, 9, True)
+    for source in (SUMMARY, STATEMENT):          # the pipeline marks every row about a short year
+        short.values[(REVENUE, D(2018, 3, 31), "JGAAP", "consolidated", source)] = fx.Value(90, regular=False)
     assert panel(short).growth_history("0004") == []
     gap = report("G", "0005", 2019, D(2019, 6, 20), [100, None, 80, 70])
     assert [o.year_end.year for o in panel(gap).growth_history("0005")] == [2017]
@@ -94,36 +97,67 @@ def test_pairs_that_cannot_be_compared_are_no_observation():
 def test_a_move_to_ifrs_never_pairs_two_standards():
     old = report("A", "0001", 2018, D(2018, 6, 20), [100, 90, 80])
     new = report("B", "0001", 2019, D(2019, 6, 20), [150, 140], standard="IFRS")
-    add_value(new, REVENUE, D(2017, 3, 31), "JGAAP", "consolidated", 90, from_statement=False)
+    add_value(new, REVENUE, D(2017, 3, 31), "JGAAP", "consolidated", SUMMARY, 90)
     history = panel(old, new).growth_history("0001")
     assert [(o.year_end.year, o.standard, round(math.exp(o.value), 4)) for o in history] == [
         (2017, "JGAAP", 1.125), (2018, "JGAAP", round(100 / 90, 4)), (2019, "IFRS", round(150 / 140, 4))]
 
 
-def test_consolidated_figures_win_and_statements_win_over_the_summary():
+def test_consolidated_figures_win_and_parent_only_companies_are_taken_as_they_are():
     document = report("A", "0001", 2019, D(2019, 6, 20), [100, 90])
-    add_value(document, REVENUE, D(2019, 3, 31), "JGAAP", "nonconsolidated", 40)
-    add_value(document, REVENUE, D(2018, 3, 31), "JGAAP", "nonconsolidated", 20)
+    add_value(document, REVENUE, D(2019, 3, 31), "JGAAP", "nonconsolidated", SUMMARY, 40)
+    add_value(document, REVENUE, D(2018, 3, 31), "JGAAP", "nonconsolidated", SUMMARY, 20)
     assert math.exp(panel(document).growth_history("0001")[0].value) == pytest.approx(100 / 90)
-    add_value(document, REVENUE, D(2019, 3, 31), "JGAAP", "consolidated", 999, from_statement=False)      # the summary does not overwrite
-    assert document.get(REVENUE, D(2019, 3, 31), "JGAAP", "consolidated").value == 100
+    parent_only = report("B", "0002", 2019, D(2019, 6, 20), [40, 20], [4, 1], scope="nonconsolidated")
+    assert math.exp(panel(parent_only).growth_history("0002")[0].value) == pytest.approx(2.0)
+    assert [o.value for o in panel(parent_only).margin_history("0002")] == pytest.approx([0.05, 0.1])
+
+
+def test_the_table_and_the_statements_are_never_mixed():
+    # A retailer: the table prints net sales (100, 90), the statements operating revenue (130, 115).
+    document = Document("A", "0001", ANNUAL, D(2019, 6, 20), D(2019, 3, 31))
+    for year, table, statement, income in ((2019, 100, 130, 13), (2018, 90, 115, 11.5)):
+        add_value(document, REVENUE, D(year, 3, 31), "JGAAP", "consolidated", SUMMARY, table)
+        add_value(document, REVENUE, D(year, 3, 31), "JGAAP", "consolidated", STATEMENT, statement)
+        add_value(document, OPERATING_INCOME, D(year, 3, 31), "JGAAP", "consolidated", STATEMENT, income)
+    facts = panel(document)
+    assert math.exp(facts.growth_history("0001")[0].value) == pytest.approx(100 / 90)          # growth: the table
+    assert [o.value for o in facts.margin_history("0001")] == pytest.approx([0.1, 0.1])        # margin: the statements
+    assert facts.revenue_known("0001", D(2019, 3, 31), STATEMENT) == (130, "A")
+    assert facts.revenue_known("0001", D(2019, 3, 31), SUMMARY) == (100, "A")
+    # The pipeline's own ratio, when it is in the file, is used as it is.
+    add_value(document, fx.OPERATING_MARGIN, D(2019, 3, 31), "JGAAP", "consolidated", STATEMENT, 0.123)
+    assert panel(document).margin_history("0001")[-1].value == 0.123
+
+
+def test_a_late_amendment_to_an_old_report_does_not_override_a_newer_report():
+    old = report("A", "0001", 2018, D(2018, 6, 20), [100, 90, 80])
+    new = report("B", "0001", 2019, D(2019, 6, 20), [121, 110, 99, 88])
+    late = report("C", "0001", 2018, D(2019, 9, 1), [555, 90, 80], doc_type=AMENDMENT)
+    facts = panel(old, new, late)
+    assert facts.revenue_known("0001", D(2018, 3, 31), SUMMARY) == (110, "B")
+    assert [round(math.exp(o.value), 4) for o in facts.growth_history("0001")] == [1.125, 1.1111, 1.1]
+    # Before the newer report existed, an amendment to the old one would have been the latest word.
+    early = report("E", "0001", 2018, D(2018, 9, 1), [555, 90, 80], doc_type=AMENDMENT)
+    assert panel(old, early).as_of(D(2018, 12, 31)).revenue_known("0001", D(2018, 3, 31), SUMMARY) == (555, "E")
 
 
 def test_reading_the_pipelines_files(tmp_path):
     (tmp_path / "companies.csv").write_text("code,sector,name_en\n0001,retail,Synthetic One\n", encoding="utf-8")
     header = ("code,fiscal_year_end,metric,value,unit,scope,standard,doc_id,doc_type,filed_on,doc_fiscal_year_end,rel_year,"
-              "source,element,context,period_months,flags\n")
+              "source,primary,element,context,period_months,flags\n")
     rows = [
-        "0001,2019-03-31,revenue,100,JPY,consolidated,JGAAP,S1,120,2019-06-20,2019-03-31,0,summary,e,c,12,",
-        "0001,2019-03-31,revenue,101,JPY,consolidated,JGAAP,S1,120,2019-06-20,2019-03-31,0,statement,e,c,12,",
-        "0001,2018-03-31,revenue,90,JPY,consolidated,JGAAP,S1,120,2019-06-20,2019-03-31,1,summary,e,c,12,",
-        "0001,2019-03-31,operating_income,10.1,JPY,consolidated,JGAAP,S1,120,2019-06-20,2019-03-31,0,statement,e,c,12,",
-        "0001,2019-03-31,employees,7,persons,consolidated,JGAAP,S1,120,2019-06-20,2019-03-31,0,summary,e,c,,",
+        "0001,2019-03-31,revenue,100,JPY,consolidated,JGAAP,S1,120,2019-06-20,2019-03-31,0,summary,1,e,c,12,",
+        "0001,2019-03-31,revenue,101,JPY,consolidated,JGAAP,S1,120,2019-06-20,2019-03-31,0,statement,0,e,c,12,",
+        "0001,2018-03-31,revenue,90,JPY,consolidated,JGAAP,S1,120,2019-06-20,2019-03-31,1,summary,1,e,c,,",
+        "0001,2017-03-31,revenue,60,JPY,consolidated,JGAAP,S1,120,2019-06-20,2019-03-31,2,summary,1,e,c,,irregular_period;unit_scaled",
+        "0001,2019-03-31,operating_income,10.1,JPY,consolidated,JGAAP,S1,120,2019-06-20,2019-03-31,0,statement,1,e,c,12,",
+        "0001,2019-03-31,employees,7,persons,consolidated,JGAAP,S1,120,2019-06-20,2019-03-31,0,summary,1,e,c,,",
     ]
     (tmp_path / "facts.csv").write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
     (tmp_path / "manifest.json").write_text('{"synthetic": true}', encoding="utf-8")
     facts = fx.read(tmp_path)
     assert facts.synthetic and facts.codes == ["0001"] and facts.sector_of("0001") == "retail"
-    assert math.exp(facts.growth_history("0001")[0].value) == pytest.approx(101 / 90)
+    assert [math.exp(o.value) for o in facts.growth_history("0001")] == pytest.approx([100 / 90])    # 2017 was a short year
     assert facts.margin_history("0001")[0].value == pytest.approx(0.1)
     assert facts.first_report("0001", D(2019, 3, 31)).doc_id == "S1"
