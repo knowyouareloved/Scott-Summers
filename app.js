@@ -19,10 +19,12 @@ import { trust } from "./src/view/trust.js";
 import { method, footer } from "./src/view/method.js";
 import { openTrace } from "./src/view/tracepanel.js";
 
-// The first company a visitor sees. Fast Retailing (Uniqlo) is widely known, all
-// four measures work for it, and it costs far more than its peers, so the page has
-// something to explain. If it isn't in the data, the first company that is.
-const FIRST = "9983";
+// The first company a visitor sees. For Mitsubishi Electric all four measures work,
+// with today's price in the middle of them, and none of its own figures needs a
+// footnote. A company far from its peers makes a poor first example: read backwards,
+// Fast Retailing's price asks for a 64% return on equity, which looks like a fault.
+// If it isn't in the data, the first company that is.
+const FIRST = "6503";
 const SORT = { key: "market_cap", dir: -1 };
 
 const $ = (sel) => document.querySelector(sel);

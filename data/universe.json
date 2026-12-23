@@ -34,7 +34,7 @@
         "6758": {"name_en": "Sony Group", "name_ja": "ソニーグループ", "short_en": "Sony", "short_ja": "ソニーG"},
         "6501": {"name_en": "Hitachi", "name_ja": "日立製作所"},
         "6752": {"name_en": "Panasonic Holdings", "name_ja": "パナソニック ホールディングス", "short_en": "Panasonic", "short_ja": "パナソニックHD"},
-        "6503": {"name_en": "Mitsubishi Electric", "name_ja": "三菱電機", "short_en": "Mitsubishi Elec."},
+        "6503": {"name_en": "Mitsubishi Electric", "name_ja": "三菱電機", "short_en": "Mitsubishi Electric"},
         "6702": {"name_en": "Fujitsu", "name_ja": "富士通"},
         "6701": {"name_en": "NEC", "name_ja": "日本電気", "short_ja": "NEC", "added": "2026-12-23"},
         "6504": {"name_en": "Fuji Electric", "name_ja": "富士電機", "added": "2026-12-23"},

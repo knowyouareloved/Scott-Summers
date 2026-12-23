@@ -133,20 +133,19 @@ export function premium(price, implied) {
 
 // ---------- formatting ----------
 
-const trim = (s) => s.replace(/\.0$/, "");
-
-/** Large yen amounts: EN ¥1.2tn / ¥345bn / ¥12m, JA 1.2兆円 / 3,450億円. */
+/** Large yen amounts: EN ¥1.2tn / ¥345bn / ¥12m, JA 1.2兆円 / 3,450億円. The
+ * decimal stays when it is zero, so a column that adds up on the page looks it. */
 export function formatYenBig(v, lang = "en") {
   if (!isNum(v)) return "—";
   const sign = v < 0 ? "−" : "";
   const a = Math.abs(v);
   if (lang === "ja") {
-    if (a >= 1e12) return `${sign}${trim((a / 1e12).toFixed(a >= 1e14 ? 0 : 1))}兆円`;
+    if (a >= 1e12) return `${sign}${(a / 1e12).toFixed(a >= 1e14 ? 0 : 1)}兆円`;
     if (a >= 1e8) return `${sign}${Math.round(a / 1e8).toLocaleString("ja-JP")}億円`;
     if (a >= 1e4) return `${sign}${Math.round(a / 1e4).toLocaleString("ja-JP")}万円`;
     return `${sign}${Math.round(a).toLocaleString("ja-JP")}円`;
   }
-  if (a >= 1e12) return `${sign}¥${trim((a / 1e12).toFixed(a >= 1e14 ? 0 : 1))}tn`;
+  if (a >= 1e12) return `${sign}¥${(a / 1e12).toFixed(a >= 1e14 ? 0 : 1)}tn`;
   if (a >= 1e9) return `${sign}¥${Math.round(a / 1e9).toLocaleString("en-US")}bn`;
   if (a >= 1e6) return `${sign}¥${Math.round(a / 1e6).toLocaleString("en-US")}m`;
   return `${sign}¥${Math.round(a).toLocaleString("en-US")}`;

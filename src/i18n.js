@@ -54,7 +54,7 @@ export const STRINGS = {
     ev_switch: "Count EV", view_simple: "all debt, less cash", view_adjusted: "core business only", view_industrial: "core, no finance arm",
     view_simple_note: "Market value plus debt and minority owners, less cash. The quick way, and what most tables show.",
     view_adjusted_note: "Operating profit leaves out what part-owned companies earn, so their value comes out of EV too. Pension shortfalls are owed like debt, and short-term investments are nearly cash. The chart, the table and every peer follow.",
-    view_industrial_note: "A finance arm borrows to lend to customers. Its debt, equity, sales and profit come out of both sides, which leaves the business that makes things. The chart, the table and every peer follow.",
+    view_industrial_note: "A finance arm borrows to lend to customers. Its debt, equity, sales and profit come out of both sides, which leaves the main business. The chart, the table and every peer follow.",
     gap_no_arm: "{name} reports no separate finance arm, so nothing more comes out.",
     gap_finance_cash: "The report doesn't say how much of the cash sits in {name}'s finance arm, so all of it is counted.",
     gap_finance_equity: "The report doesn't give the equity of {name}'s finance arm, so it is still inside this EV.",
@@ -66,7 +66,7 @@ export const STRINGS = {
     br_peer_mid: "middle peer {x}",
     br_missing: "EV can't be worked out: a figure is missing.",
     care_do: "Take the finance arm out of every EV",
-    care_autos: "Carmakers lend money to people who buy cars. The debt behind those loans is in this EV, so EV multiples run high for carmakers and say little about making cars. P/E and P/B are easier to read here.",
+    care_autos: "Carmakers lend money to people who buy cars. The debt behind those loans is in this EV, although its interest already came off the profit, so the same cost counts twice. EV multiples run high and say little about making cars. P/E and P/B are easier to read here.",
     care_trading: "Trading houses hold large stakes in other companies and trade on borrowed money, and most report no operating income. EV multiples are hard to read here. P/E and P/B are easier.",
 
     // scatter
@@ -118,10 +118,11 @@ export const STRINGS = {
     // method
     me_title: "How it's worked out",
     me_items: [
-      ["Enterprise value (EV)", "market cap + debt + minority interests − cash. Market cap is the share price times the shares outstanding, without the ones the company holds itself, adjusted for splits since the report."],
-      ["EBITDA", "operating profit + depreciation and amortisation, from the cash-flow statement."],
+      ["Enterprise value (EV)", "market cap + debt + minority interests + bond-like class shares − cash. Market cap is the share price times the shares outstanding, without the ones the company holds itself, adjusted for splits since the report."],
+      ["Debt", "loans, bonds, commercial paper and leases. A lease stays out when its rent is already deducted before EBITDA, as with US operating leases: counting it again would charge the company twice. Bank deposits aren't counted, although the cash behind them is, so EV runs low for groups that own a bank."],
+      ["EBITDA", "operating profit + depreciation and amortisation, cars leased to customers included. Goodwill amortisation, a cost only Japanese GAAP has, is added back where the report shows it on a line of its own."],
       ["P/E and P/B", "on the profit and the equity that belong to the parent company's shareholders."],
-      ["Price at a multiple", "the peer's multiple times this company's own figure. For the EV measures, debt and minority interests come off and cash goes on before dividing by the shares."],
+      ["Price at a multiple", "the peer's multiple times this company's own figure. For the EV measures, what was added to reach EV comes off again, and what was taken off goes back on, before dividing by the shares."],
       ["Middle, quarters", "median, 25th and 75th percentile of the ticked peers, interpolated in a straight line."],
       ["n/m", "not meaningful: the figure to divide by is zero, negative or missing."],
     ],
@@ -207,7 +208,7 @@ export const STRINGS = {
     ev_switch: "EVの数え方", view_simple: "負債をすべて含む", view_adjusted: "本業のみ", view_industrial: "本業のみ、金融事業を除く",
     view_simple_note: "時価総額に負債と非支配株主の持分を足し、現金を引きます。手早い方法で、多くの比較表はこの数え方です。",
     view_adjusted_note: "営業利益には持分法適用会社の利益が入らないため、その価値もEVから引きます。年金の積立不足は負債と同じく返すべきもの、短期投資は現金に近いものとして扱います。図、表、すべての比較会社に反映されます。",
-    view_industrial_note: "金融事業は顧客に貸すためにお金を借ります。その負債、資本、売上高、利益を両側から除くと、ものづくりの事業が残ります。図、表、すべての比較会社に反映されます。",
+    view_industrial_note: "金融事業は顧客に貸すためにお金を借ります。その負債、資本、売上高、利益を両側から除くと、本業だけが残ります。図、表、すべての比較会社に反映されます。",
     gap_no_arm: "{name}は金融事業を区分して開示していないため、これ以上除くものはありません。",
     gap_finance_cash: "{name}の金融事業が持つ現金は報告書からわからないため、すべて含めています。",
     gap_finance_equity: "{name}の金融事業の資本は報告書からわからないため、このEVに含まれたままです。",
@@ -219,7 +220,7 @@ export const STRINGS = {
     br_peer_mid: "比較会社の真ん中は{x}",
     br_missing: "数値が足りないため、EVを計算できません。",
     care_do: "すべてのEVから金融事業を除く",
-    care_autos: "自動車メーカーは車を買う人にお金を貸しています。その元手となる負債もこのEVに入るため、EVの倍率は高めに出て、車づくりの実力をあまり表しません。ここではPERとPBRの方が読みやすい指標です。",
+    care_autos: "自動車メーカーは車を買う人にお金を貸しています。その元手となる負債の利息はすでに利益から引かれているのに、負債もこのEVに入るため、同じ費用を二重に数えることになります。EVの倍率は高めに出て、車づくりの実力をあまり表しません。ここではPERとPBRの方が読みやすい指標です。",
     care_trading: "総合商社は他社の株式を多く持ち、借入で取引を行い、多くは営業利益を開示していません。EVの倍率は読みにくく、ここではPERとPBRの方が読みやすい指標です。",
 
     sc_title: "高く評価される会社があるのはなぜか",
@@ -267,10 +268,11 @@ export const STRINGS = {
 
     me_title: "計算のしかた",
     me_items: [
-      ["企業価値（EV）", "時価総額＋有利子負債＋非支配株主持分−現金。時価総額は株価×発行済株式数（自己株式を除き、報告書以降の株式分割を反映）。"],
-      ["EBITDA", "営業利益＋減価償却費（キャッシュ・フロー計算書の数字）。"],
+      ["企業価値（EV）", "時価総額＋有利子負債＋非支配株主持分＋社債に近い種類株式−現金。時価総額は株価×発行済株式数（自己株式を除き、報告書以降の株式分割を反映）。"],
+      ["有利子負債", "借入金、社債、コマーシャル・ペーパー、リース負債の合計です。米国のオペレーティング・リースのように、賃料がEBITDAの計算前に引かれているリースは、二重計上になるため含めません。銀行の預金は負債に数えませんが、それに見合う現金はEVから引かれるため、銀行を傘下に持つ企業のEVは低めに出ます。"],
+      ["EBITDA", "営業利益＋減価償却費。顧客にリースしている車両の償却費も含みます。日本基準だけの費用であるのれん償却額は、報告書に独立した項目がある場合に足し戻します。"],
       ["PERとPBR", "親会社の株主に帰属する利益と持分で計算します。"],
-      ["倍率を当てはめた株価", "比較会社の倍率×この会社の数字。EVの指標では、負債と非支配株主持分を引き、現金を足してから株式数で割ります。"],
+      ["倍率を当てはめた株価", "比較会社の倍率×この会社の数字。EVの指標では、EVを求めるときに足したものを引き、引いたものを足し戻してから、株式数で割ります。"],
       ["中央値と25%点", "チェックした比較会社の中央値、25パーセンタイル、75パーセンタイル。間は直線で補間します。"],
       ["n/m", "割る数がゼロ、マイナス、または欠けているため算出しないことを示します。"],
     ],
