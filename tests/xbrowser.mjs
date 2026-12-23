@@ -319,12 +319,12 @@ async function checkUpload(browser, origin, dir) {
       await page.locator('#fileInput').setInputFiles(paths['first.csv']);
     }
     await dashboardReady(page);
-    await sleep(400);
-    const again = await receipt(page);
-    const bars = await page.evaluate(() => {
+    // The redraw waits for a frame, which a busy machine can take more than a second to give WebKit.
+    const bars = await page.waitForFunction(() => {
       const box = document.querySelector('#monthlyChart');
       return Math.abs(box.querySelector('svg').viewBox.baseVal.width - Math.min(760, box.clientWidth)) <= 1;
-    });
+    }, null, { timeout: TIMEOUT }).then(() => true, () => false);
+    const again = await receipt(page);
     check(`${label}: "New file" then an import at once gives one ledger, bars as wide as their card and no page error`,
       again.rowsRead === 21 && again.loaded === 20 && bars && !rec.errors.some(e => /ResizeObserver/.test(e)),
       JSON.stringify({ again, bars, errors: rec.errors }));
