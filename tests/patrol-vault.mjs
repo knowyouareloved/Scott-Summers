@@ -227,7 +227,7 @@ scenario('lock while the save it waits for finds the vault erased', async ({ ope
   await tone(page, 'off').catch(() => {});
   await sleep(300);
   const after = await shown(page);
-  check('"Lock" does not throw away the only copy of a ledger that was erased meanwhile', after.dashboard && /no longer on this device/.test(after.notice), after);
+  check('"Lock" does not throw away the only copy of a ledger that was erased meanwhile', after.dashboard && /^No longer kept: it was erased in another tab/.test(after.status), after);
 });
 
 scenario('a page brought back from memory', async ({ open }) => {
@@ -441,7 +441,7 @@ scenario('a vault erased in one tab while the other is unlocking it', async ({ o
   await tone(second, 'off').catch(() => {});
   const after = await shown(second);
   check('a tab that was unlocking while another erased the vault does not go on saying that the ledger is kept',
-    after.loaded === 379 && /^Not kept/.test(after.status) && /no longer on this device/.test(after.notice), after);
+    after.loaded === 379 && /^No longer kept/.test(after.status) && /no longer on this device/.test(after.notice), after);
 });
 
 scenario('a change in one tab while the other is unlocking', async ({ open }) => {

@@ -77,6 +77,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   let verified = null;         // did the last restore give the saved ledger? null: none yet
   let persisted = null;        // has the browser agreed not to evict the storage?
   let restoring = false;       // host.restore is running on our behalf
+  let goneElsewhere = false;   // the vault this tab had open is no longer there, and not by its doing
   let leaving = false;         // "Lock" is loading the page afresh
   let landingNote = null;      // { text, tone } shown on the landing page
   let saveInFlight = Promise.resolve();   // settles when the save in flight, if any, has ended
@@ -286,7 +287,10 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       text = 'Not kept. This browser will not store data for this page here; a snapshot file still works.';
       buttons = [snapshot];
     } else {
-      text = 'Not kept: closing this tab forgets this ledger.';
+      // Said here as well: the notice that says it goes away with the next redraw of the page.
+      text = goneElsewhere
+        ? 'No longer kept: it was erased in another tab, or the browser cleared it. Closing this tab forgets this ledger.'
+        : 'Not kept: closing this tab forgets this ledger.';
       buttons = [small('Keep on this device', turnOn), snapshot];
     }
     const dot = h('span', `keep-dot is-${tone}`);
@@ -365,7 +369,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       announce();
     } catch (error) {
       if (error?.code === 'conflict') mode = 'stale';
-      else if (error?.code === 'gone') mode = 'off';
+      else if (error?.code === 'gone') { mode = 'off'; goneElsewhere = true; }
       else problem = explain(error);
       if (mode !== 'unlocked') problem = '';
       tell(explain(error), 'error');
@@ -430,6 +434,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     forgetPlainSettings();
     announce();
     mode = 'unlocked';
+    goneElsewhere = false;
     lastSaved = new Date();
     problem = '';
     verified = null;
@@ -490,7 +495,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     // save must never drop a source because of how this version read it.
     imports = files.map(file => ({ name: file.name, blob: file }));
     facts = run ? ledgerFacts(run) : NO_LEDGER;
-    if (source === 'vault') mode = 'unlocked';
+    if (source === 'vault') { mode = 'unlocked'; goneElsewhere = false; }
     if (mode === 'unlocked') navigator.storage?.persisted?.().then(yes => { persisted = yes; }, () => {});
     lastSaved = new Date(saved.savedAt);
     if (Number.isNaN(lastSaved.getTime())) lastSaved = null;
@@ -715,7 +720,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
         const now = await vault.check();
         if (busy()) { missed = true; return; }
         if (now === 'same' || mode !== 'unlocked') return;
-        if (now === 'gone') vault.lock();
+        if (now === 'gone') { vault.lock(); goneElsewhere = true; }
         mode = now === 'gone' ? 'off' : 'stale';
         tell(explain(new VaultError(now === 'gone' ? 'gone' : 'conflict', '')), 'error');
       } else if (mode === 'off' || mode === 'locked') {
@@ -778,6 +783,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       imports = [];
       facts = NO_LEDGER;
       verified = null;
+      goneElsewhere = false;
       if (mode === 'unlocked') queueSave(); else render();
     },
 
