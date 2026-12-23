@@ -99,6 +99,9 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     // The event arrives a moment after close() returns. If the next question is already on
     // screen, this event belongs to the one before it: leave the new one alone.
     if (dialog.open) return;
+    // Chrome lets a second Escape close a dialog whose "cancel" was refused. What the form is
+    // doing goes on, and the page has to hear how it ends: the question comes back on screen.
+    if (working) { dialog.showModal(); return; }
     const done = settle, back = opener;
     settle = opener = null;
     dialog.replaceChildren();   // typed passphrases do not stay in the document
@@ -735,8 +738,20 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       return true;
     },
 
-    /** Files chosen or dropped: a snapshot among them is opened here, not imported. */
+    /**
+     * Files chosen or dropped: is this module dealing with them, so that they are not imported?
+     * A snapshot among them is opened here. While a question about the vault is on screen or
+     * being carried out nothing is taken in: an import behind it would change the ledger the
+     * question is about, and a snapshot would replace the question.
+     */
     takes(list) {
+      if (restoring) return false;   // the restore itself hands its files to the page
+      if (dialog.open || working) {
+        const text = `Nothing was opened or imported. ${working ? 'Wait until this is done' : 'Answer or close this question'}, then drop the ${plural(list.length, 'file')} again.`;
+        const place = dialog.querySelector('.vault-msg');
+        if (dialog.open && place) { place.textContent = text; place.hidden = false; } else tell(text, 'error');
+        return true;
+      }
       const snapshots = list.filter(item => isSnapshotName(item?.name));
       if (!snapshots.length) return false;
       if (!canEncrypt) tell(explain(new VaultError('unavailable', '')), 'error');

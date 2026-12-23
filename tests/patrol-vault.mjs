@@ -245,6 +245,45 @@ scenario('a page brought back from memory', async ({ open }) => {
   check('an open ledger that the browser put away and brings back with "Back" comes back locked', away === 'hidden' && back.card && !back.dashboard, { away, back });
 });
 
+scenario('files dropped on an open question', async ({ open }) => {
+  const page = await open();
+  await openDemo(page);
+  await press(page, '#keep', 'Keep on this device');
+  await drop(page, [['late.csv', ROW]]);
+  await sleep(600);
+  const csv = await shown(page);
+  await drop(page, [['old.spendscape', ROW]]);
+  await sleep(200);
+  const snapshot = await shown(page);
+  check(`files dropped while a question is open are refused, in the question ("${csv.message}")`,
+    csv.loaded === 379 && /^Nothing was opened or imported/.test(csv.message) && snapshot.question === 'Keep this ledger on this device', { csv, snapshot });
+  await press(page, SHEET, 'Cancel');
+  await drop(page, [['late.csv', ROW]]);
+  await page.waitForFunction(() => document.querySelector('#period .run-identity [data-k=loaded]').textContent.includes('380'));
+  check('after the question is closed the same file is imported', true);
+});
+
+scenario('a question that is being carried out', async ({ open }) => {
+  const page = await open();
+  await openDemo(page);
+  // Hold the key derivation, so that the form is at work for as long as this takes.
+  await page.evaluate(() => {
+    const { deriveKey } = SubtleCrypto.prototype;
+    SubtleCrypto.prototype.deriveKey = async function (...args) { await new Promise(resolve => { window.__go = resolve; }); SubtleCrypto.prototype.deriveKey = deriveKey; return deriveKey.apply(this, args); };
+  });
+  await startKeeping(page);
+  await page.waitForFunction(() => window.__go);
+  for (let i = 0; i < 4; i++) { await page.keyboard.press('Escape'); await sleep(60); }
+  await drop(page, [['snapshot.spendscape', ROW]]);
+  await sleep(200);
+  const during = await shown(page);
+  await page.evaluate(() => window.__go());
+  await tone(page, 'good').catch(() => {});
+  const after = await shown(page);
+  check('Escape, twice and more, and a dropped snapshot do not take the question away while it is carried out, and the page knows how it ended',
+    during.question === 'Keep this ledger on this device' && /^Kept on this device/.test(after.status) && after.local.length === 0, { during, after });
+});
+
 // ---------- main ----------
 
 for (engine of ENGINES) {
