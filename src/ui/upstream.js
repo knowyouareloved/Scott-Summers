@@ -79,7 +79,7 @@ function recordOf(record, sector, figure, ahead) {
 function companyFigure([key, name, print], info, snapshot, today) {
   const value = info.facts?.[key], forecast = info.forecast?.[key];
   const figure = { name, last: value == null ? 'not reported' : print(value), next: null, none: '' };
-  const refuse = reason => ({ ...figure, none: `No forecast: ${NO_FORECAST[reason] ?? 'none has been made for it'}.` });
+  const refuse = reason => ({ ...figure, none: `No forecast: ${NO_FORECAST[reason] ?? 'none has been made for it yet'}.` });
   if (forecast?.status !== 'ok') return refuse(forecast?.reason);
   const step = [...forecast.horizons].sort((a, b) => a.h - b.h).find(s => today <= shownUntil(s.fy_end));
   if (!step) return refuse('stale');
