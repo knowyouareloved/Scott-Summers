@@ -100,8 +100,8 @@
    "notes": [
     {
      "id": "size",
-     "en": "Toyota Motor sells 11 times as much as Subaru.",
-     "ja": "トヨタ自動車の売上高はSUBARUの11倍です。"
+     "en": "Toyota sells 11 times as much as Subaru.",
+     "ja": "トヨタの売上高はSUBARUの11倍です。"
     },
     {
      "id": "margin",
@@ -115,8 +115,8 @@
     },
     {
      "id": "accounting",
-     "en": "Two or more accounting standards: IFRS for Toyota Motor, Honda, Suzuki Motor, Subaru; Japanese GAAP for Nissan, Mazda Motor.",
-     "ja": "会計基準が混在しています：IFRSはトヨタ自動車・ホンダ・スズキ・SUBARU、日本基準は日産自動車・マツダ。"
+     "en": "Two or more accounting standards: IFRS for Toyota, Honda, Suzuki Motor, Subaru; Japanese GAAP for Nissan, Mazda Motor.",
+     "ja": "会計基準が混在しています：IFRSはトヨタ・ホンダ・スズキ・SUBARU、日本基準は日産自動車・マツダ。"
     }
    ]
   },

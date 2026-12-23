@@ -2,7 +2,7 @@
 (hypothesis). Every filing here is SYNTHETIC."""
 import random
 
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from pipeline import build, notes
@@ -121,6 +121,7 @@ def test_a_table_is_refused_when_its_layout_is_not_the_expected_one():
 # -- storage and splits -----------------------------------------------------------
 @given(st.lists(st.tuples(st.sampled_from(["jppfs_cor:NetSales", "x:Y"]), st.sampled_from([NOW, FLOW]),
                           st.text(st.characters(exclude_categories=["Cs"]), max_size=12))))
+@example([("x:Y", NOW, "NAN"), ("x:Y", FLOW, "1_000")])
 def test_facts_survive_being_written_down(rows):
     facts = [F(e, c, "円", v) for e, c, v in rows]
     back = fs.from_tsv(fs.to_tsv(facts))

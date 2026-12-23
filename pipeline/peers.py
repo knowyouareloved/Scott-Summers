@@ -34,7 +34,7 @@ MEASURES = {
 LOG = {"revenue", "debt_to_equity"}
 
 
-def ratio(a, b):
+def ratio(a: float | None, b: float | None) -> float | None:
     return a / b if a is not None and b else None
 
 
@@ -51,7 +51,7 @@ def measures(rec: dict) -> dict:
     }
 
 
-def scaled(name: str, v):
+def scaled(name: str, v: float | None) -> float | None:
     if v is None or name in LOG and v <= 0:
         return None
     return math.log(v) if name in LOG else v
@@ -71,21 +71,25 @@ def build(comps: dict, universe: dict) -> dict:
         xs = [x for x in (scaled(k, m[c][k]) for c in m) if x is not None]
         span[k] = max(xs) - min(xs) if len(xs) > 1 else 0
 
-    def distance(a, b):
-        d = [abs(scaled(k, m[a][k]) - scaled(k, m[b][k])) / span[k] for k in MEASURES
-             if span[k] and scaled(k, m[a][k]) is not None and scaled(k, m[b][k]) is not None]
+    def distance(a: str, b: str) -> float | None:
+        d = []
+        for k in MEASURES:
+            x, y = scaled(k, m[a][k]), scaled(k, m[b][k])
+            if span[k] and x is not None and y is not None:
+                d.append(abs(x - y) / span[k])
         return round(sum(d) / len(d), 3) if d else None
 
-    sectors, companies = {}, {}
+    sectors: dict[str, dict] = {}
+    companies: dict[str, dict] = {}
     for sid, sec in universe["sectors"].items():
         codes = [c for c in sec["companies"] if c in got]
         stats = {}
         for k in MEASURES:
-            xs = {c: m[c][k] for c in codes if m[c][k] is not None}
-            if xs:
-                lo, hi = min(xs, key=xs.get), max(xs, key=xs.get)
-                stats[k] = {"n": len(xs), "min": xs[lo], "median": statistics.median(xs.values()),
-                            "max": xs[hi], "min_code": lo, "max_code": hi}
+            by_code = {c: m[c][k] for c in codes if m[c][k] is not None}
+            if by_code:
+                lo, hi = min(by_code, key=lambda c: by_code[c]), max(by_code, key=lambda c: by_code[c])
+                stats[k] = {"n": len(by_code), "min": by_code[lo], "median": statistics.median(by_code.values()),
+                            "max": by_code[hi], "min_code": lo, "max_code": hi}
         ends = {c: got[c]["fiscal_year_end"] for c in codes if got[c].get("fiscal_year_end")}
         gaap: dict[str, list] = {}
         for c in codes:
@@ -111,7 +115,7 @@ def notes(sec: dict, stats: dict, ends: dict, gaap: dict) -> list[dict]:
     """The facts a reader should have before trusting the group, as sentences."""
     out = []
 
-    def name(c, lang):
+    def name(c: str, lang: str) -> str:
         x = sec["companies"][c]
         return x.get(f"short_{lang}") or x[f"name_{lang}"]
 
@@ -151,8 +155,8 @@ def notes(sec: dict, stats: dict, ends: dict, gaap: dict) -> list[dict]:
 
 
 def main() -> None:
-    load = lambda n: json.loads((DATA / n).read_text(encoding="utf-8"))
-    p = build(load("comps.json"), load("universe.json"))
+    comps, universe = (json.loads((DATA / n).read_text(encoding="utf-8")) for n in ("comps.json", "universe.json"))
+    p = build(comps, universe)
     (DATA / "peers.json").write_text(json.dumps(p, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for sid, s in p["sectors"].items():
         print(f"{sid}: {s['n']} companies, {len(s['not_fetched'])} not fetched yet")
