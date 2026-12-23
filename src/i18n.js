@@ -130,7 +130,7 @@ export const STRINGS = {
     limits: [
       "It says where a company trades against others. It doesn't say what the company is worth, or what its price will do.",
       "The multiples use last year's figures only, while the market prices the years ahead.",
-      "Fiscal years end in different months, and companies report under different standards.",
+      "Fiscal years end in different months, and companies report under different standards. Under Japanese GAAP most shop rents aren't debt; under IFRS they are.",
       "Banks and insurers are left out on purpose. Their debt is what they work with, so EV doesn't describe them.",
       "The peer groups were picked by hand. A different group gives a different answer, which is why you can change it.",
     ],
@@ -280,7 +280,7 @@ export const STRINGS = {
     limits: [
       "他社と比べてどの水準で取引されているかを示すもので、会社の本当の価値や今後の株価を示すものではありません。",
       "倍率には直近の決算期の実績だけを使います。一方、市場は将来を見て値段を付けます。",
-      "決算期末の月も会計基準も会社によって異なります。",
+      "決算期末の月も会計基準も会社によって異なります。たとえば店舗の賃借は、日本基準では多くが負債になりませんが、IFRSでは負債になります。",
       "銀行と保険会社は意図して外しています。負債そのものが事業の材料なので、EVでは表せません。",
       "比較会社は手作業で選んでいます。相手を変えれば答えも変わるので、自由に入れ替えられるようにしました。",
     ],

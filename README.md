@@ -1,8 +1,8 @@
 # tokyo comps 東京コンプス
 
-**Trading comparables and a football-field valuation for Japanese listed companies, built straight from EDINET filings.**
+**Trading comparables and a football field for Japanese listed companies, built straight from EDINET filings.**
 
-Pick a Tokyo-listed company, choose its peers, and see where it trades against them on EV/Sales, EV/EBITDA, P/E and P/B, plus the share price each peer multiple implies. In English or Japanese.
+Pick a Tokyo-listed company, choose its peers, and see where it trades against them on EV/Sales, EV/EBITDA, P/E and P/B, how much of that rests on who you compare it with, and which line of which annual report each number came from. In English and Japanese.
 
 🔗 **Live:** https://hiroyukisen.com/tokyo-comps/
 
@@ -10,73 +10,96 @@ Pick a Tokyo-listed company, choose its peers, and see where it trades against t
 
 Comps are the first thing an analyst builds on a deal, and for Japanese companies the source of truth is EDINET, the Financial Services Agency's filing system (Japan's EDGAR). Most comps tools are paywalled and English-only. I wanted to see how far a student could get with public filings, a bit of Python and careful definitions, and to make every number traceable back to the exact line of the annual report it came from.
 
+## What the page does
+
+1. **The idea in four lines**, worked through with the company's own numbers.
+2. **The football field.** One row per measure, one mark per peer, the price today as the yellow line. A bracket shows where the middle goes if one peer is left out.
+3. **How much rests on the peers.** It tries every possible peer set and says in words whether the answer holds. Tick companies on and off, or add one from another sector.
+4. **From market cap to EV**, step by step, with a switch for how EV is counted. Toyota is at 12.5x EBITDA with everything in, and at 6.5x without its finance arm and its stakes in other companies.
+5. **P/B against ROE** for every company.
+6. **What the price takes for granted.** Three sliders read the share price backwards: which long-run return on equity would it need? Range forecasts of sales, margins and ROE follow once five years of history are in.
+7. **The comps table**, which sorts, exports to CSV and fits a phone.
+8. **How far off the method usually is**, and how old and how solid the numbers are.
+
+Underlined numbers open their source: the formula, the XBRL element, the raw value and the filing. A link holds the whole view, for example [`#7203&ev=industrial`](https://hiroyukisen.com/tokyo-comps/#7203&ev=industrial).
+
 ## How it works
 
 ```
-EDINET API v2 ──► find latest 有価証券報告書 per company ──► XBRL→CSV (UTF-16 TSV)
-                                                                   │
-price feed ──► latest close + 52-week range                        ▼
-        │                                          parse.py: pick consolidated,
-        └──────────────► build.py ◄──────────────  current-year values by XBRL element
-                           │                        (JGAAP / IFRS / US GAAP fallbacks)
-                           ▼
-                    data/comps.json ──► static site: comps table + football field
+EDINET ─► which report ─► data/facts/<code>.tsv ─┐
+price feed ───────────► data/quotes.json ────────┤
+                        pipeline/elements.yaml ──┴─► data/comps.json ─► the page
+                                                     data/provenance/<code>.json
 ```
 
-- **Monthly refresh.** A GitHub Actions workflow runs the pipeline on the 3rd of every month (or on demand), scanning only the days since the last run, and commits the new `data/comps.json`. The site itself is static and has no backend.
-- **Traceable numbers.** Every figure in `comps.json` records the XBRL element ID it came from (`provenance`), and anything estimated or missing is flagged and shown as `n/m` with the reason.
-- **Three accounting standards.** Element mappings live in `pipeline/elements.yaml` with ordered fallbacks for Japanese GAAP, IFRS and US GAAP filers.
+- **Two halves.** The left half needs a key and a network. The right half is a pure function of committed files, so every number can be rebuilt from its commit with `python -m pipeline.build --from-facts`. CI checks that on every push.
+- **Monthly refresh.** A GitHub Actions workflow reads the new filings and prices on the 3rd of each month, or on demand. If a company loses a number or something jumps more than a year can explain, it publishes nothing, and the page keeps the data it had.
+- **Checked against itself.** An annual report states most figures twice. `python -m pipeline.checks` compares the two places for every number; the result is in [data/QUALITY.md](data/QUALITY.md).
+- **Three accounting standards.** The element mappings in `pipeline/elements.yaml` cover Japanese GAAP, IFRS and US GAAP. A missing number stays missing, with the reason. A debt-like line that no mapping knows blocks the debt figure instead of making it too small.
+- **The page is static:** no build step, no dependencies, no requests to other servers, and [a plain version](https://hiroyukisen.com/tokyo-comps/data/static.html) without JavaScript.
 
 ## Definitions
 
 | | |
 |---|---|
-| Enterprise value | market cap + total debt + non-controlling interests − cash |
-| Total debt | short- and long-term borrowings, bonds, commercial paper, and lease liabilities (leases included for every standard so EV and EBITDA match) |
-| EBITDA | operating income + depreciation & amortisation (cash-flow statement) |
-| P/E, P/B | on profit and equity attributable to owners of the parent |
-| Implied price | peer multiple × target metric, bridged from EV to equity for EV multiples, divided by shares outstanding (issued less treasury) |
-| Range | 25th–75th percentile of peers, median marked; linear interpolation |
+| Enterprise value | market cap + total debt + non-controlling interests + bond-like class shares − cash |
+| Total debt | loans, bonds, commercial paper and leases. A lease stays out when its rent is already deducted before EBITDA, as with US operating leases; otherwise it would count twice |
+| EBITDA | operating income + depreciation & amortisation. Cars leased to customers are included for every maker; Japanese GAAP goodwill amortisation is added back where the report shows it as its own cash-flow line; impairment is not in it |
+| P/E, P/B | on the profit and equity of the parent's ordinary shareholders. Class shares are taken out of equity |
+| Shares | issued less the company's own, adjusted for splits since the year end |
+| Price at a multiple | peer multiple × the company's figure; for EV measures the steps from market cap to EV are undone first; divided by the shares |
+| Range | 25th to 75th percentile of the peers, median marked, linear interpolation |
+
+Two more ways to count EV are one click away: *core business* (associates out, pension shortfall in) and *core, no finance arm*.
 
 **Why no banks or insurers:** their debt is raw material, not financing, so enterprise-value multiples don't describe them. They're valued on P/B against ROE instead.
 
-**Read with care:** automakers and trading houses carry large captive-finance and trading balance sheets, which inflate "debt" and therefore EV. The maths is right, but their EV multiples are not comparable to an industrial company's, which is exactly the kind of judgment a real comps exercise has to make.
+## Read with care
 
-**Limitations:** trailing annual figures only (no forecasts or calendarisation), fiscal year-ends differ (most March, retail often February or August), and line items aren't perfectly comparable across standards.
+- **Carmakers.** The usual EV carries the debt of their finance arms, although the interest on it is already deducted from operating income. EV multiples run high and say little about making cars. Only Toyota publishes a full split.
+- **Trading houses** and Hitachi don't report an operating income, so they have no EV/EBITDA here.
+- **Groups with a bank** (NTT, KDDI, SoftBank Corp., AEON). Deposits aren't counted as debt but the bank's cash is netted, so their EV runs low by an amount the filings don't show.
+- **Shop rents.** Under Japanese GAAP most of them never reach the balance sheet; under IFRS they are debt. AEON's uncounted rent commitments are about 15% of its EV.
+- **Last year's figures only**, with year ends from February to August. Sony's and Fujitsu's profit includes businesses they have left.
+- **It doesn't say what a company is worth.** It says where it trades against a handful of others.
+
+The reasoning, the tests of the method and its limits are in [docs/METHODS.md](docs/METHODS.md), the forecasts in [docs/FORECASTS.md](docs/FORECASTS.md), the data format in [docs/SPEC.md](docs/SPEC.md).
 
 ## Coverage
 
-24 companies across autos, trading houses, electronics, telecom and retail (`data/universe.json`). Adding a company is one line.
+58 companies in 8 sectors are listed in `data/universe.json`: autos, trading houses, electronics, telecom, retail, chip-making equipment, pharmaceuticals and railways. The first 24, in the first five sectors, have data. The other 34 show as "not fetched yet" until the next refresh.
 
-To add one, put its TSE code under a sector in `data/universe.json`:
+To add a company, put its TSE code under a sector:
 
 ```json
 "7203": {"name_en": "Toyota Motor", "name_ja": "トヨタ自動車"}
 ```
 
-Codes are 4 characters. Most are digits, but since 2024 new listings can get alphanumeric codes such as `509A`, so treat codes as strings, never numbers. The pipeline adds the trailing `0` that EDINET uses itself (`7203` → `72030`, `509A` → `509A0`), and a malformed code fails the tests and the EDINET scan instead of being skipped silently.
-
-Every company has its own link: `#` plus its code, e.g. [hiroyukisen.com/tokyo-comps/#7203](https://hiroyukisen.com/tokyo-comps/#7203). Codes are case-insensitive.
+Then run `python -m pipeline.build --from-facts && node tools/static.mjs` and commit; the next refresh looks through the past 400 days for its report. Codes are 4 characters and can hold letters since 2024 (`509A`), so treat them as strings. A malformed code fails the tests.
 
 ## Run it yourself
 
 ```bash
-pip install -r requirements.txt
-export EDINET_API_KEY=...        # free from https://api.edinet-fsa.go.jp/
-python -m pipeline.build --report
-python3 -m http.server 8000      # open http://localhost:8000
-```
+pip install -r requirements-dev.txt
+python -m pipeline.build --from-facts   # rebuild the numbers: no key, no network
+python -m http.server 8000              # open http://localhost:8000
 
-Tests (synthetic fixtures only, no network):
-
-```bash
-pytest
+python -m pytest                        # tests use synthetic fixtures or the committed facts
 node --test tests/*.test.mjs
 ```
 
+A real refresh needs a free key from [EDINET](https://api.edinet-fsa.go.jp/):
+
+```bash
+export EDINET_API_KEY=...
+python -m pipeline.build --report
+```
+
+On GitHub the key is the repository secret `EDINET_API_KEY`, and the job is **Actions → Refresh comps data → Run workflow**.
+
 ## Data and credits
 
-出典：EDINET（金融庁）. Source: EDINET, Financial Services Agency of Japan, used under the Public Data License (PDL) 1.0. Processed by this project. Prices from a public quote feed, noted in `comps.json`.
+出典：EDINET（金融庁）. Source: EDINET, Financial Services Agency of Japan, used under the Public Data License (PDL) 1.0. Processed by this project. Prices from a public quote feed, noted in `comps.json`. The font is Archivo, under the SIL Open Font License (`fonts/OFL.txt`).
 
 For education only. Not investment advice.
 
