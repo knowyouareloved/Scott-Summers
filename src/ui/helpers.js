@@ -1,7 +1,7 @@
 // Pure helpers behind the page (src/app.js): the text of the two CSV downloads and of the
 // import messages, what stored settings are worth, and small reshapings of the engine's `run`.
 // No DOM, so they run in Node and are tested in tests/ui.test.js.
-import { merchantLabel } from '../categorize.js';
+import { titleCase } from '../analyze.js';
 
 export const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
 
@@ -20,12 +20,30 @@ export const DECIMAL_TEXT = { ',': 'decimal comma', '.': 'decimal point' };
 
 // ---------- names for things that have none ----------
 
+const DIRECTION_CONTROLS = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+// Hebrew, Arabic and their neighbours: such a name is isolated (U+2068 … U+2069), so that it
+// reads right to left and the sentence or the sum it stands in does not.
+const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+
 /**
  * A bank row may have an empty description, and a description of digits only has an empty
  * merchant key. Both are loaded (the amount is real), so both need something to be called by.
  */
 export const descriptionText = description => (String(description ?? '').trim() ? description : '(no description)');
-export const merchantName = key => merchantLabel(key) || '(no merchant name)';
+export const merchantName = key => {
+  const name = merchantTitle(key);
+  if (!name) return '(no merchant name)';
+  return RIGHT_TO_LEFT.test(name) ? `\u2068${name}\u2069` : name;
+};
+
+/**
+ * A merchant key with its words capitalised: "perfumería ana" → "Perfumería Ana". The first
+ * version's titleCase() takes an accented letter for the end of a word ("PerfumeríA Ana").
+ * Characters that only steer the direction of text are dropped: a bank row may hold one that
+ * would turn round everything after the name, amounts included.
+ */
+export const merchantTitle = key => key.replace(DIRECTION_CONTROLS, '')
+  .replace(/(^|[^\p{L}\p{M}\p{N}_])(\p{L})/gu, (_, before, letter) => before + letter.toUpperCase());
 
 // One formatter per style and locale. toLocaleString() builds a new one on every call, and the
 // charts ask for a month's name a few hundred times per drawing: in a profile of the demo's
@@ -45,12 +63,24 @@ export const shortMonth = (month, locale) => monthText(month, 'short', locale);
 export const longMonth = (month, locale) => monthText(month, 'long', locale);
 
 /**
- * The engine words its insights like the first version does, plural included ("1 active
- * recurring charges add up to"). The page fixes the one sentence that can be singular.
+ * The engine words its insights like the first version does, to the letter. The page corrects
+ * what that gets wrong: "1 active recurring charges", "You kept -0%", and the merchants' names,
+ * which are said here as everywhere else on the page. `merchants` are the keys a sentence may
+ * name (see insightMerchants).
  */
-export function insightText(text) {
-  return text.replace(/^1 active recurring charges add up to /, '1 active recurring charge adds up to ');
+export function insightText(text, merchants = []) {
+  for (const key of merchants) {
+    const before = titleCase(key), name = merchantName(key);
+    if (text.startsWith(`${before} has gone up by `)) return name + text.slice(before.length);
+    const at = ` at ${before} on `;
+    if (text.startsWith('Unusual: ') && text.includes(at)) return text.replace(at, () => ` at ${name} on `);
+  }
+  return text.replace(/^1 active recurring charges add up to /, '1 active recurring charge adds up to ')
+    .replace(/^You kept -0% /, 'You kept 0% ');
 }
+
+/** The merchants the engine's insights can name: the recurring charges, and the most unusual charge. */
+export const insightMerchants = ({ recurring, anomalies }) => [...recurring, ...anomalies.slice(0, 1)].map(entry => entry.merchant);
 
 /**
  * The class that sets a headline figure a size smaller when it is long: the KPI cards are a

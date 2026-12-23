@@ -21,8 +21,8 @@ import { h, button, closeButton, download, unseen } from './ui/dom.js';
 import { formatMoney as fmtMoney, setCurrency, validCurrency } from './ui/money.js';
 import {
   ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
-  withQuarantine, storedOverrides, storedLearning, withOverride, descriptionText, merchantName, shortMonth, longMonth, insightText,
-  figureSizeClass,
+  withQuarantine, storedOverrides, storedLearning, withOverride, descriptionText, merchantName, merchantTitle,
+  shortMonth, longMonth, insightText, insightMerchants, figureSizeClass,
 } from './ui/helpers.js';
 import {
   kpiCards, monthTrace, segmentTrace, categoryTrace, merchantTrace, dayTrace, recurringTrace, anomalyTrace,
@@ -386,7 +386,7 @@ async function exportAll() {
   }
   // Text cells are guarded against being run as spreadsheet formulas; amounts get two decimals.
   // The file keeps an empty merchant empty: "(no merchant name)" is the page's wording, not data.
-  const labelled = rows.map(t => ({ ...t, merchant: t.merchant && merchantName(t.merchant) }));
+  const labelled = rows.map(t => ({ ...t, merchant: merchantTitle(t.merchant) }));
   download('spendscape-categorised.csv', ledgerCSV(labelled, EXPORT_COLUMNS));
 }
 
@@ -447,7 +447,7 @@ function render() {
   wireMerchantTraces(merchants, topMerchants);
   renderCalendar(daily, summary);
 
-  renderInsights(insights);
+  renderInsights(insights, insightMerchants(state.results));
   renderRecurring(recurring);
   renderAnomalies(anomalies);
   renderCategoryFilter();
@@ -566,8 +566,8 @@ function highlight(category) {
   });
 }
 
-function renderInsights(insights) {
-  const items = insights.map(insight => h('li', insight.tone, insightText(insight.text)));
+function renderInsights(insights, merchants) {
+  const items = insights.map(insight => h('li', insight.tone, insightText(insight.text, merchants)));
   const none = h('li', 'empty',
     'Nothing to point out yet. Insights need income, recurring charges or a few months of spending.');
   $('#insights').replaceChildren(...(items.length ? items : [none]));
