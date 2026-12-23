@@ -180,7 +180,8 @@ The page has a section on the next fiscal year. The full protocol, with its hypo
 - **Which count decides.** The one over all companies, by a rule set before the test. A sector's own count is printed
   beside it when the sector has at least 20 earlier forecasts over 4 years, but it does not decide: with a few dozen
   forecasts a sound range can look bad, or a poor one good, by luck. So a sector that held 47 of 49 still carries the
-  warning that ranges ran somewhat too narrow.
+  warning that ranges ran somewhat too narrow. And a sector whose own count is under 7 in 10 (railways: 40 of 84)
+  still gets its range, with the sentence that for this sector it should not be read as 8 in 10.
 - **What came out in December 2026.** The ranges held about 7 times in 10, not 8, so the page calls them somewhat too
   narrow. For next year's sales it was just under 7, so the page gives no range there. And no model could be shown to beat simple rules
   such as "next year is like this year" over seven or eight years of tests, which could only have seen a large edge.

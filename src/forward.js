@@ -52,6 +52,8 @@ export const hasForward = (file) => file?.schema === SCHEMA && Object.keys(file.
  *   own     true: this sector's record; false: that of all companies, because the sector has too few
  *   overall { n, inside } of all companies, which decides whether a range is shown: `holds`
  *   low     it is shown, but clearly fewer held than aimed at: the page says so
+ *   far     the sector's own count, which is printed, is under the floor that all companies' passed:
+ *           the page says that in plain words instead of "somewhat too narrow"
  */
 export function recordFor(file, sector, target, h = 1) {
   const read = (group) => { const r = file?.record?.[group]?.[target]?.[String(h)]; return r && isNum(r.n) && r.n > 0 && isNum(r.inside) ? r : null; };
@@ -60,6 +62,8 @@ export function recordFor(file, sector, target, h = 1) {
   if (!r) return null;
   return {
     n: r.n, inside: r.inside, companies: r.companies ?? null, years: r.years ?? null, miss: r.miss ?? null, baselineMiss: r.baseline_miss ?? null, own,
+    // the sector's own printed count is under the floor, though all companies' (which decides) is not
+    far: own && !!all && all.n > mine.n && mine.inside / mine.n < (file.level ?? 0.8) - SLACK - 1e-9,
     overall: { n: judge.n, inside: judge.inside }, low: (file.level ?? 0.8) - judge.inside / judge.n > LOW + 1e-9, holds: Math.abs(judge.inside / judge.n - (file.level ?? 0.8)) <= SLACK + 1e-9,
   };
 }
