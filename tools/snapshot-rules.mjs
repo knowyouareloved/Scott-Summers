@@ -79,7 +79,12 @@ export function problems(text, { today = new Date().toISOString().slice(0, 10) }
     if (!isWhole(f.revenue) || f.revenue <= 0) { say(at, 'revenue must be whole yen above zero'); return; }
     if (f.operating_income !== null && !isWhole(f.operating_income)) say(at, 'operating_income must be whole yen or null');
     if ((f.operating_income === null) !== (f.operating_margin === null)) say(at, 'profit and margin must be there together');
-    else if (f.operating_margin !== null && !(Math.abs(f.operating_margin - f.operating_income / f.revenue) < 1e-4)) say(at, 'the margin is not profit / revenue');
+    // The margin is the income statement's own, on a revenue that can be narrower than the summary
+    // table's (a few shops), so it has to be near profit / revenue, not equal to it.
+    else if (f.operating_margin !== null && f.operating_income !== 0) {
+      const ratio = f.operating_margin / (f.operating_income / f.revenue);
+      if (!(ratio > 0.5 && ratio < 2) && Math.abs(f.operating_margin) > 1e-4) say(at, 'the margin is far from profit / revenue');
+    }
   }
   function checkForecast(at, f, base) {
     if (f?.status === 'none') {

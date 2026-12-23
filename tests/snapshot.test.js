@@ -42,7 +42,7 @@ test('each broken rule is named, and nothing else is', () => {
     [s => { s.companies[0].filed = '2026-02-01'; }, /filed after the year has ended/],
     [s => { s.companies[0].filed = '2027-01-01'; s.as_of = '2027-01-01'; }, /filed in the future/],
     [s => { s.companies[0].facts.revenue = 10.5; }, /whole yen above zero/],
-    [s => { s.companies[0].facts.operating_margin = 0.5; }, /not profit \/ revenue/],
+    [s => { s.companies[0].facts.operating_margin = 0.5; }, /far from profit \/ revenue/],
     [s => { s.companies[0].facts.operating_margin = null; }, /there together/],
     [s => { s.companies[0].forecast.revenue.horizons[0].q = { ...q, q50: 9 }; }, /out of order/],
     [s => { s.companies[0].forecast.revenue.horizons[0].q = { ...q, q50: null }; }, /not a number/],
@@ -54,6 +54,10 @@ test('each broken rule is named, and nothing else is', () => {
     const found = after(change);
     ok(found.length === 1 && expected.test(found[0]), `${expected}: ${JSON.stringify(found)}`);
   }
+});
+
+test('a margin on the statement\'s own revenue is accepted', () => {
+  eq(after(s => { s.companies[0].facts.operating_margin = 0.056; }), []);
 });
 
 test('a damaged file gives a complaint, never an exception', () => {
