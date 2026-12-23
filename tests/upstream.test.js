@@ -382,6 +382,13 @@ test('upstream: an import that adds nothing computes nothing, and what stands is
   eq(swapped.outside.map(o => [o.code, o.alias, o.count > 0]), [['8267', 'イオンスタイル', true], ['8267', 'AEON FOOD STYLE', true]]);
   eq(swapped.total - swapped.matched > sum(swapped.outside.map(o => o.spent)), true);
   eq(engine.rows({ company: '8267' }).total + engine.rows({ asked: '8267' }).total, 0, 'in no sum and behind no question');
+  const elsewhere = engine.rows({ outside: '*', sign: 'out' });
+  eq([elsewhere.total, -elsewhere.sum], [sum(swapped.outside.map(o => o.count)), sum(swapped.outside.map(o => o.spent))], 'outside "*" is exactly those rows');
+  for (const o of swapped.outside) eq(engine.rows({ outside: o.code, merchants: [o.merchant], sign: 'out' }).total, o.count);
+  eq(engine.rows({ outside: '3382' }).total + engine.rows({ outside: '*', company: '*' }).total, 0);
+  engine.setCompany(swapped.outside[0].merchant, '3382');                      // an answer takes the line out of it
+  eq(engine.rows({ outside: '*', sign: 'out' }).total, swapped.outside[1].count);
+  engine.setCompany(swapped.outside[0].merchant, undefined);
   eq(engine.explainCompany(swapped.outside[0].merchant).map(w => [w.counted, w.inFile, w.name.code]), [[false, false, '8267']]);
 });
 

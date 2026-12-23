@@ -660,13 +660,14 @@ export function createEngine(options) {
    *  a `sign` that is neither 'in' nor 'out', on an empty ledger as on a full one.
    *  Three filters are the engine's own: `company` (a code: the rows counted for it in
    *  results.upstream; '*': for any company), `asked` (a code or '*': the rows of the
-   *  questions in results.upstream.maybe) and `merchants` (a list of merchant keys). */
+   *  questions in results.upstream.maybe), `outside` (a code or '*': the rows of
+   *  results.upstream.outside) and `merchants` (a list of merchant keys). */
   function rows(query, page) {
     const isObject = value => value !== null && typeof value === 'object';
     const q = isObject(query) ? query : {};
     /** @type {{ descMask?: Uint8Array, merchantMask?: Uint8Array }} */
     const only = {};
-    if (typeof q.company === 'string' || typeof q.asked === 'string') {
+    if (typeof q.company === 'string' || typeof q.asked === 'string' || typeof q.outside === 'string') {
       const { file } = companies;
       const mask = only.descMask = new Uint8Array(batch.dict.length);
       if (file?.ok) {
@@ -674,8 +675,9 @@ export function createEngine(options) {
         const of = (code, asked) => rowMask(batch, file, companies.choices, matches, code, asked);
         const counted = typeof q.company === 'string' ? of(q.company, false) : null;
         const questions = typeof q.asked === 'string' ? of(q.asked, true) : null;
-        // both given: no row is counted and asked about at once, so the answer is empty, as it should be
-        for (let d = 0; d < mask.length; d++) mask[d] = (counted ? counted[d] : 1) & (questions ? questions[d] : 1);
+        const elsewhere = typeof q.outside === 'string' ? rowMask(batch, file, companies.choices, matches, q.outside, false, true) : null;
+        // two of them given: no row is in two of these groups at once, so the answer is empty, as it should be
+        for (let d = 0; d < mask.length; d++) mask[d] = (counted ? counted[d] : 1) & (questions ? questions[d] : 1) & (elsewhere ? elsewhere[d] : 1);
       }
     }
     if (Array.isArray(q.merchants)) {

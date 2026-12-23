@@ -414,10 +414,10 @@ function ownSpending(batch, isMine) {
 /**
  * Which descriptions are behind a sum of the answer, for rows(): those counted for the
  * company `code` ('*': for any company), or, with `asked`, those of the questions about
- * `code` ('*': any). By description and not by merchant, because one merchant key can hold
+ * `code` ('*': any), or, with `outside`, those of results.upstream.outside. By description and not by merchant, because one merchant key can hold
  * lines of two companies ("jr") or a question beside an unrelated line ("atm").
  */
-export function rowMask(batch, read, choices, matches, code, asked = false) {
+export function rowMask(batch, read, choices, matches, code, asked = false, outside = false) {
   const { dict, merchants, merchantOfDesc } = batch;
   const mask = new Uint8Array(dict.length);
   const wanted = found => code === '*' || found === code;
@@ -425,8 +425,9 @@ export function rowMask(batch, read, choices, matches, code, asked = false) {
     const merchant = merchants[merchantOfDesc[d]], match = matches[d];
     if (Object.hasOwn(choices, merchant)) {
       const chosen = choices[merchant];
-      mask[d] = !asked && chosen !== null && read.byCode.has(chosen) && wanted(chosen) ? 1 : 0;
-    } else if (match && read.byCode.has(match.code)) mask[d] = (match.level === 'sure') !== asked && wanted(match.code) ? 1 : 0;
+      mask[d] = !asked && !outside && chosen !== null && read.byCode.has(chosen) && wanted(chosen) ? 1 : 0;
+    } else if (match && outside) mask[d] = !read.byCode.has(match.code) && match.level === 'sure' && wanted(match.code) ? 1 : 0;
+    else if (match && read.byCode.has(match.code)) mask[d] = (match.level === 'sure') !== asked && wanted(match.code) ? 1 : 0;
   }
   return mask;
 }
