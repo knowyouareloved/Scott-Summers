@@ -115,7 +115,11 @@ test('upstream: a company forecast stands beside its record, or it is not shown 
   eq(companyFacts(STORES, short, TODAY).notes.at(-1), 'Over all the companies tested it was sales 71 of 100 (71.0%). By a rule set before the test that count decides, because one sector is too few to tell a sound range from a lucky run: so take this range as somewhat too narrow.');
   eq(one.none, ['No forecast of operating profit and operating margin: too few comparable years in its reports.'], 'a shared reason is said once');
   // 90 of 150 held where 8 in 10 should have
-  ok(facts({ operating_income: ranged(1, 2) }).none.some(t => t.includes('did not hold often enough')));
+  eq(facts({ operating_income: ranged(1, 2) }).none[0], 'No forecast of operating profit: ranges made this way did not hold often enough when they were tested on past years (90 of 150 held, 60.0%).');
+  // the file itself may say so: the count is given when the file has it and it is a failing one, otherwise the sentence stands alone
+  const said = { operating_income: { status: 'none', reason: 'range_failed' }, operating_margin: { status: 'none', reason: 'range_failed' } };
+  eq(facts(said).none, ['No forecast of operating profit: ranges made this way did not hold often enough when they were tested on past years (90 of 150 held, 60.0%).',
+    'No forecast of operating margin: ranges made this way did not hold often enough when they were tested on past years.']);
   const bare = companyFacts(STORES, { ...SNAPSHOT, record: {} }, TODAY);
   eq([bare.figures[0].next, bare.notes.length], [null, 0], 'no record, no range');
   ok(bare.none[0].includes('no test'), bare.none[0]);
@@ -164,6 +168,15 @@ test('upstream: on the real file, no printed sector count under 70% stands besid
   ok(far > 0, 'the file of today has such sectors (railways: 40 of 84)');
   const rail = companyFacts(real.companies.find(c => c.sector === 'railways' && c.forecast?.operating_margin?.status === 'ok'), real, real.as_of);
   ok(!rail.notes.join(' ').includes('somewhat'), rail.notes.join(' | '));
+});
+
+test('upstream: on the real file, "no forecast of sales" comes with the count that failed', async () => {
+  if (typeof process === 'undefined') return;   // the file is read from disk: Node only
+  const { readFileSync } = await import('node:fs');
+  const real = JSON.parse(readFileSync(new URL('../data/companies.json', import.meta.url), 'utf8'));
+  const { n, inside } = real.record.all.revenue[1];
+  const sentence = `No forecast of sales: ranges made this way did not hold often enough when they were tested on past years (${inside} of ${n} held, ${(inside / n * 100).toFixed(1)}%).`;
+  for (const info of real.companies) ok(companyFacts(info, real, real.as_of).none.includes(sentence), `${info.code}: ${companyFacts(info, real, real.as_of).none.join(' | ')}`);
 });
 
 test('upstream: a company forecast expires when the report on its year is due', () => {

@@ -82,12 +82,18 @@ function companyFigure([key, name, print], info, snapshot, today) {
   const value = info.facts?.[key], forecast = info.forecast?.[key];
   const figure = { name, last: value == null ? 'not reported' : print(value), next: null, none: '' };
   const refuse = reason => ({ ...figure, none: NO_FORECAST[reason] ?? 'none has been made yet' });
-  if (forecast?.status !== 'ok') return refuse(forecast?.reason);
+  // "did not hold often enough" with the count that says so, when the file carries it
+  const failed = judge => ({ ...figure, none: `${NO_FORECAST.range_failed} (${judge.inside} of ${judge.n} held, ${(judge.inside / judge.n * 100).toFixed(1)}%)` });
+  if (forecast?.status !== 'ok') {
+    const tested = forecast?.reason === 'range_failed' ? recordOf(snapshot.record, info.sector, key, 1) : null;
+    return tested && LEVEL - tested.held > BAND + 1e-9 ? failed(tested.judge) : refuse(forecast?.reason);
+  }
   const step = [...forecast.horizons].sort((a, b) => a.h - b.h).find(s => today <= shownUntil(s.fy_end));
   if (!step) return refuse('stale');
   const record = recordOf(snapshot.record, info.sector, key, step.h);
   if (!record) return refuse('no_record');
-  if (Math.abs(record.held - LEVEL) > BAND + 1e-9) return refuse('range_failed');
+  if (LEVEL - record.held > BAND + 1e-9) return failed(record.judge);
+  if (record.held - LEVEL > BAND + 1e-9) return refuse('range_failed');
   const over = record.years ? ` over ${record.years} ${plural(record.years, 'year')}` : '';
   return {
     ...figure,
