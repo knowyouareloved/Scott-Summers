@@ -28,7 +28,7 @@ export const gaapName = (g, lang) => ({ JGAAP: lang === "ja" ? "日本基準" : 
 function person(ctx, code, months, max, quality) {
   const { L } = ctx, c = ctx.company(code);
   const { notes, tech } = describeFlags(c.flags, ctx.lang);
-  const failed = (quality?.checks || []).filter((k) => k.status === "warn" || k.status === "error").map((k) => k[ctx.lang] || k.en).filter(Boolean);
+  const failed = (quality?.checks || []).filter((k) => k.status === "warn" || k.status === "error").map((k) => [k[ctx.lang] || k.en, k.note?.[ctx.lang] || k.note?.en].filter(Boolean).join(" ")).filter(Boolean);
   const all = [...failed, ...notes], n = all.length + tech.length;
   return h("details", { class: `age${code === ctx.code ? " this" : ""}`, "data-k": `age-${code}`, open: code === ctx.code && all.length > 0 },
     h("summary", null,

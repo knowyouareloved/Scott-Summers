@@ -168,8 +168,17 @@ function fragility(ctx, rows) {
   return h("div", { class: "fragile" },
     h("h3", null, L("fr_title")),
     said.size > 0 && h("dl", null, [...said].map(([text, methods]) => h("div", null, h("dt", null, methods.join(ctx.lang === "ja" ? "、" : ", ")), h("dd", null, text)))),
+    alike(ctx),
     care && ctx.state.ev !== "industrial" && h("p", { class: "care" }, L(care), " ",
       usefulViews(ctx).includes("industrial") && h("button", { type: "button", class: "n", "data-k": "care-ev", on: { click: () => ctx.actions.ev("industrial") } }, L("care_do"))));
+}
+
+/** How different the default peers are in size, margins and debt (data/peers.json). */
+function alike(ctx) {
+  const { state, L } = ctx;
+  if (state.peers.some((c) => !state.defaults.includes(c))) return null; // the notes are about the default group
+  const notes = (state.likeness?.sectors?.[state.sector]?.notes || []).map((n) => n[ctx.lang] || n.en).filter(Boolean);
+  return notes.length ? h("div", { class: "alike" }, h("h3", null, L("alike_title")), h("ul", null, notes.map((n) => h("li", null, n)))) : null;
 }
 
 function asTable(ctx, rows) {

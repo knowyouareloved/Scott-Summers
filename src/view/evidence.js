@@ -5,7 +5,7 @@ import { h } from "./dom.js";
 
 export function evidence(ctx) {
   const { L } = ctx;
-  const result = whichMultiple(Object.keys(ctx.state.comps.companies).filter((c) => ctx.state.index[c]).map(ctx.company));
+  const result = whichMultiple(Object.keys(ctx.state.comps.companies).filter((c) => ctx.state.index[c]).map(ctx.company).filter(Boolean));
   // best first; a sample under six says too little to put a number on
   const rows = Object.entries(result.summary).filter(([, r]) => r.n >= 6 && isNum(r.median) && Number.isFinite(r.median)).sort((a, b) => a[1].median - b[1].median);
   if (!rows.length) return null;

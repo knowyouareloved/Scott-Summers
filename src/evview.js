@@ -50,6 +50,7 @@ export function inView(company, view, extra = null) {
     financials: { ...f, revenue: b.metrics.ev_sales, ebitda: b.metrics.ev_ebitda, total_debt: b.ev - company.market.market_cap, non_controlling_interests: 0, cash: 0 },
     market: { ...company.market, enterprise_value: b.ev },
     multiples: { ...company.multiples, ev_sales: b.multiples.ev_sales, ev_ebitda: b.multiples.ev_ebitda },
+    bridge: { ...company.bridge, preferred_equity: 0 }, // folded into total_debt with the rest
     recipes, original: company, view, reasons: b.reasons, incomplete: b.incomplete,
   };
 }

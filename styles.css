@@ -155,6 +155,7 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex: none; accen
 .fragile dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 72px; }
 .fragile dl > div { border-top: 1px solid var(--yard); padding: 12px 0 16px; }
 .fragile dt { font-weight: 650; } .fragile dd { font-size: 16px; }
+.alike { margin: 22px 0 26px; } .alike ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 72px; } .alike li { font-size: 16px; padding: 9px 0; border-top: 1px solid var(--yard); }
 .pitch .care { border-color: var(--yard); max-width: 80ch; }
 .twin { margin-top: 18px; }
 summary { cursor: pointer; padding: 8px 0; }
@@ -306,6 +307,7 @@ code { font: inherit; overflow-wrap: anywhere; }
   .open { padding-block: 20px 40px; } .lead { font-size: 17px; }
   .picker { margin: 20px 0 18px; } .picker select { flex: 1; }
   .ledger dd { font-size: 20px; }
+  .alike ul { grid-template-columns: minmax(0, 1fr); }
   .fragile dl { grid-template-columns: minmax(0, 1fr); }
   .pitch { --l: 0px; --r: 0px; padding-block: 40px 44px; }
   .roster { gap: 0 18px; }

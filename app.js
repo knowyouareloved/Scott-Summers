@@ -3,6 +3,7 @@
 import { fieldRows } from "./src/fieldmodel.js";
 import { t } from "./src/i18n.js";
 import { parseHash, buildHash } from "./src/url.js";
+import { hasNumbers } from "./src/trace.js";
 import { VIEWS } from "./src/evview.js";
 import { h, remember, slideFrom } from "./src/view/dom.js";
 import { makeContext } from "./src/view/context.js";
@@ -31,7 +32,7 @@ const homeLang = store.get("tc-lang") || ((navigator.language || "").startsWith(
 
 const state = {
   lang: homeLang, code: null, sector: null, peers: [], defaults: [], sort: { ...SORT }, ev: "simple", group: "multiples",
-  universe: null, comps: null, quality: null, extra: null, index: {}, problem: null,
+  universe: null, comps: null, quality: null, likeness: null, extra: null, index: {}, problem: null,
 };
 
 // ---------- loading ----------
@@ -57,16 +58,14 @@ async function boot() {
   readHash(true);
   render();
   addEventListener("hashchange", () => { if (readHash()) { render(); if (scrollY > 400) $("#h1").scrollIntoView(); } });
-  // Two smaller files that add to the page: what the EV views need, and what the
-  // automatic checks said. Everything above works without them.
-  [state.extra, state.quality] = await Promise.all([
-    json("data/research/bridge.json", true),
-    state.comps.schema_version >= 2 ? json("data/quality.json", true) : null,
-  ]);
-  if (state.extra || state.quality) render();
+  // Smaller files that add to the page: what the EV views need, what the automatic
+  // checks said, how alike the peers are. Everything above works without them.
+  const more = state.comps.schema_version >= 2 ? ["research/bridge", "quality", "peers"] : [];
+  [state.extra, state.quality, state.likeness] = await Promise.all(more.map((f) => json(`data/${f}.json`, true)));
+  if (state.extra || state.quality || state.likeness) render();
 }
 
-const known = (code) => !!state.comps?.companies?.[code]?.financials && !!state.index[code];
+const known = (code) => hasNumbers(state.comps?.companies?.[code]) && !!state.index[code];
 const sectorPeers = (code) => Object.keys(state.universe.sectors[state.index[code].sector].companies).filter((c) => c !== code && known(c));
 
 /** Take the view from the address. Returns whether there is anything new to draw. */

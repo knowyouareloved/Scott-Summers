@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { METHODS, isNum, stats, footballField, formatYenBig, formatPrice } from "../src/valuation.js";
-import { valueOf } from "../src/trace.js";
+import { valueOf, hasNumbers } from "../src/trace.js";
 import { STRINGS, formatDate } from "../src/i18n.js";
 
 const ROOT = new URL("../", import.meta.url);
@@ -19,7 +19,7 @@ const both = (key) => esc(E[key]) + (J[key] === E[key] ? "" : ` <span lang="ja">
 
 export function staticPage(universe, comps) {
   const sectors = Object.values(universe.sectors).map((sector) => {
-    const list = Object.keys(sector.companies).map((c) => comps.companies[c]).filter((c) => c?.financials);
+    const list = Object.keys(sector.companies).map((c) => comps.companies[c]).filter(hasNumbers);
     if (!list.length) return "";
     const rows = list.map((c) => {
       const field = Object.fromEntries(footballField(c, list.filter((p) => p !== c)).map((r) => [r.method, r]));

@@ -3,7 +3,7 @@
 import { t, formatDate } from "../i18n.js";
 import { isNum, formatYenBig, formatPrice } from "../valuation.js";
 import { longName, shortName } from "../names.js";
-import { valueOf, unitOf } from "../trace.js";
+import { valueOf, unitOf, hasNumbers } from "../trace.js";
 import { inView } from "../evview.js";
 import { h } from "./dom.js";
 
@@ -21,10 +21,10 @@ export function makeContext(state, actions) {
   const extra = (code) => state.extra?.companies?.[code] || null;
   // every company as the chosen EV view sees it, so no section can mix two views
   const company = (code) => {
-    if (!seen.has(code)) seen.set(code, inView(state.comps?.companies?.[code] || null, state.ev, extra(code)));
+    if (!seen.has(code)) seen.set(code, hasNumbers(state.comps?.companies?.[code]) ? inView(state.comps.companies[code], state.ev, extra(code)) : null);
     return seen.get(code);
   };
-  const entry = (code) => ({ ...(state.index[code] || {}), ...(company(code)?.name_en ? { name_en: company(code).name_en, name_ja: company(code).name_ja } : {}) });
+  const entry = (code) => state.index[code] || state.comps?.companies?.[code] || {};
   const everyName = Object.keys(state.index).map((c) => longName(entry(c), c, lang));
   const L = (key, vars) => t(lang, key, vars);
 

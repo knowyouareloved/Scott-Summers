@@ -5,7 +5,7 @@ import { h, segmented } from "./dom.js";
 
 /** The views that change anything for the companies on the page. */
 export function usefulViews(ctx) {
-  const all = [ctx.code, ...ctx.peerCodes].map((c) => [ctx.state.comps.companies[c], ctx.extra(c)]).filter(([c]) => c);
+  const all = [ctx.code, ...ctx.peerCodes].filter(ctx.company).map((c) => [ctx.state.comps.companies[c], ctx.extra(c)]);
   return VIEWS.filter((v) => v === "simple" || v === ctx.state.ev || all.some(([c, x]) => {
     const b = evSteps(c, v, x);
     return v === "industrial" ? b.applies : b.missing.length < 3;

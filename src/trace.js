@@ -31,6 +31,9 @@ const UNIT = {
 };
 export const unitOf = (key) => UNIT[key] || "yen";
 
+/** A company can be listed before its first filing is read: then every number is null. */
+export const hasNumbers = (company) => company?.status !== "not_fetched" && (isNum(company?.market?.price) || isNum(company?.financials?.revenue));
+
 /** The value of `key` for a company, wherever comps.json keeps it. */
 export function valueOf(company, key) {
   const f = company?.financials || {}, m = company?.market || {};

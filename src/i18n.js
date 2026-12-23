@@ -41,6 +41,7 @@ export const STRINGS = {
     skip_target_inputs_missing: "{name}'s debt, cash or share count is missing from the data.",
     skip_implied_equity_negative: "At the middle peer's multiple the business would be worth less than its debt, so nothing is left for the shares. Common when a company lends money to its customers.",
     fr_title: "How much rests on who you compare with",
+    alike_title: "How alike this group is",
     as_table: "This chart as a table",
     th_measure: "Measure", th_n: "Peers", th_mid_multiple: "Middle multiple", th_low: "Lower quarter", th_mid: "Middle", th_high: "Upper quarter", th_loo: "Leaving one out",
 
@@ -184,6 +185,7 @@ export const STRINGS = {
     skip_target_inputs_missing: "{name}の負債、現金、または株式数がデータにありません。",
     skip_implied_equity_negative: "真ん中の倍率では事業の値段が負債を下回り、株主の取り分が残りません。顧客にお金を貸す会社でよく起こります。",
     fr_title: "比べる相手にどれだけ左右されるか",
+    alike_title: "この会社どうしはどれくらい似ているか",
     as_table: "この図を表で見る",
     th_measure: "指標", th_n: "社数", th_mid_multiple: "倍率の中央値", th_low: "下位25%", th_mid: "中央値", th_high: "上位25%", th_loo: "1社を除いた場合",
 
