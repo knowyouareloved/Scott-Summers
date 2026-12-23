@@ -20,6 +20,7 @@ import copy
 import json
 import re
 from collections.abc import Iterator
+from pathlib import Path
 
 from .checks import DATA, DURATION, INSTANT, Filing, check_company, load_facts, parts
 
@@ -63,14 +64,14 @@ def mistakes(rec: dict, facts: list) -> Iterator[tuple[str, str, dict]]:
     """(kind, what exactly, the record with that one mistake in it)"""
     f, fin = Filing(facts), rec["financials"]
 
-    def plant(metric, value, element=None):
+    def plant(metric: str, value: float, element: str | None = None) -> dict:
         r = copy.deepcopy(rec)
         r["financials"][metric] = value
         if element:
             r["provenance"][metric] = element
         return recompute(r)
 
-    def differs(metric, v):
+    def differs(metric: str, v: float | None) -> bool:
         return v is not None and fin.get(metric) is not None and abs(v - fin[metric]) > 1e-6 * abs(fin[metric])
 
     # debt: drop each line in turn, or count the leases again
@@ -108,19 +109,21 @@ def mistakes(rec: dict, facts: list) -> Iterator[tuple[str, str, dict]]:
             base, _, member = x.context.partition("_")
             if base not in (DURATION, INSTANT) or not member:
                 continue
-            v = x.number()
+            n = x.number()
+            if n is None:
+                continue
             if member == "NonConsolidatedMember" and x.local in own + jgaap and "parent" not in done \
-                    and differs(metric, v):
+                    and differs(metric, n):
                 done.add("parent")
-                yield "parent_only", f"{metric} of the parent company", plant(metric, v)
+                yield "parent_only", f"{metric} of the parent company", plant(metric, n)
             elif "Segment" in member and not re.search("ReportableSegmentsMember|NotIncluded|Total", member) \
                     and x.local in own + ["DepreciationAndAmortizationOperatingExpensesIFRS",
                                           "DepreciationSegmentInformation", "RevenuesFromExternalCustomers",
                                           "RevenueFromExternalCustomersIFRS"] \
-                    and "segment" not in done and v and differs(metric, v) \
+                    and "segment" not in done and n and differs(metric, n) \
                     and (("Depreciation" in x.local) == (metric == "d_and_a")) and metric in ("revenue", "d_and_a"):
                 done.add("segment")
-                yield "segment", f"{metric} of one segment", plant(metric, v)
+                yield "segment", f"{metric} of one segment", plant(metric, n)
 
     for metric in ("revenue", "operating_income", "d_and_a", "net_income", "cash", "total_equity", "total_debt"):
         if fin.get(metric):
@@ -135,23 +138,23 @@ def mistakes(rec: dict, facts: list) -> Iterator[tuple[str, str, dict]]:
         if fin.get("total_equity") is not None:
             yield "equity_with_nci", "equity includes minorities", plant("total_equity", fin["total_equity"] + nci)
         yield "nci_zero", "minorities missed", plant("non_controlling_interests", 0.0)
-    v = f.first(r"^ProfitLossAttributableToNonControllingInterests(IFRS)?$")[1]
-    if v and fin.get("net_income") is not None:
-        yield "ni_with_nci", "profit includes minorities", plant("net_income", fin["net_income"] + v)
-    el, v = f.first(r"^Depreciation(AndAmortization)?SGA(IFRS)?$")
-    if v and differs("d_and_a", v):
-        yield "da_sga", "depreciation in overheads only", plant("d_and_a", v, el)
-    v = f.first(r"^AmortizationOfGoodwillOpeCF$")[1]
-    if v and any("Goodwill" in p for p in parts(rec["provenance"].get("d_and_a"))):
+    minority = f.first(r"^ProfitLossAttributableToNonControllingInterests(IFRS)?$")[1]
+    if minority and fin.get("net_income") is not None:
+        yield "ni_with_nci", "profit includes minorities", plant("net_income", fin["net_income"] + minority)
+    sga_el, sga = f.first(r"^Depreciation(AndAmortization)?SGA(IFRS)?$")
+    if sga and differs("d_and_a", sga):
+        yield "da_sga", "depreciation in overheads only", plant("d_and_a", sga, sga_el)
+    goodwill = f.first(r"^AmortizationOfGoodwillOpeCF$")[1]
+    if goodwill and any("Goodwill" in p for p in parts(rec["provenance"].get("d_and_a"))):
         yield "da_goodwill", "no goodwill amortisation", plant(
-            "d_and_a", fin["d_and_a"] - v,
+            "d_and_a", fin["d_and_a"] - goodwill,
             " + ".join(p for p in rec["provenance"]["d_and_a"].split(" + ") if "Goodwill" not in p))
-    v = f.first(r"^CashAndDeposits$")[1]
-    if differs("cash", v):
-        yield "cash_deposits", "cash and deposits", plant("cash", v, "jppfs_cor:CashAndDeposits")
-    v = f.first(r"^GrossProfit(IFRS)?$")[1]
-    if v and fin.get("operating_income") is not None:
-        yield "gross_profit", "gross profit", plant("operating_income", v)
+    deposits = f.first(r"^CashAndDeposits$")[1]
+    if deposits is not None and differs("cash", deposits):
+        yield "cash_deposits", "cash and deposits", plant("cash", deposits, "jppfs_cor:CashAndDeposits")
+    gross = f.first(r"^GrossProfit(IFRS)?$")[1]
+    if gross and fin.get("operating_income") is not None:
+        yield "gross_profit", "gross profit", plant("operating_income", gross)
     for x in facts:
         if x.local == "TotalNumberOfSharesHeldTreasurySharesEtc" and x.context == INSTANT and x.number():
             yield "treasury", "treasury shares kept in", plant(
@@ -170,9 +173,8 @@ NOT_EVIDENCE = {"last_year": {"operating_income_text", "net_income_text", "debt_
 RANK = {"skip": 0, "pass": 0, "warn": 1, "error": 2}
 
 
-def measure(comps: dict, data=DATA) -> dict:
-    by = {k: {"en": en, "ja": ja, "planted": 0, "caught": 0, "material": 0, "material_caught": 0}
-          for k, (en, ja) in KINDS.items()}
+def measure(comps: dict, data: Path = DATA) -> dict:
+    by = {k: {"planted": 0, "caught": 0, "material": 0, "material_caught": 0} for k in KINDS}
     missed = []
     as_of = comps["generated_at"][:10]
     for code, rec in comps["companies"].items():
@@ -198,7 +200,8 @@ def measure(comps: dict, data=DATA) -> dict:
             if moved and not caught:
                 missed.append(f"{code} {rec['name_en']}: {what} ({', '.join(moved)})")
     tot = {k: sum(t[k] for t in by.values()) for k in ("planted", "caught", "material", "material_caught")}
-    return {**tot, "by_type": by, "missed_material": missed}
+    by_type = {k: {"en": en, "ja": ja, **by[k]} for k, (en, ja) in KINDS.items()}
+    return {**tot, "by_type": by_type, "missed_material": missed}
 
 
 HOW = ("`python -m pipeline.checks_experiment` plants one mistake at a time in the real, hand-verified "
