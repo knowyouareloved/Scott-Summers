@@ -84,6 +84,7 @@ export const longMonth = (month, locale) => monthText(month, 'long', locale);
  * name (see insightMerchants).
  */
 export function insightText(text, merchants = []) {
+  text = text.replaceAll('JP¥', '¥');   // as formatMoney() writes it
   for (const key of merchants) {
     const before = titleCase(key), name = merchantName(key);
     if (text.startsWith(`${before} has gone up by `)) return name + text.slice(before.length);

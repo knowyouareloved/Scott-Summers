@@ -277,6 +277,7 @@ async function importFiles(list) {
   showPage('dashboard');
   showImportNotice(before, next.run, list.length);
   vault.imported(list, next.run);
+  loadSnapshot();
   if (!wasOnDashboard) {
     window.scrollTo({ top: 0 });
     showNewestDays();   // the calendar was drawn while the dashboard was hidden and had no size
@@ -403,6 +404,25 @@ function changeCategory(merchant, category) {
   store.set('spendscape.overrides', state.overrides);
   apply(client.setOverride(merchant, category))
     .catch(err => showNotice(`Could not change the category: ${err.message}`));
+}
+
+/**
+ * Hand the company figures (data/companies.json, a file of this site) to the engine, once, when there is
+ * a ledger to match them with. Without them, or with a file it refuses, the card says so.
+ */
+let snapshotAsked = false;
+async function loadSnapshot() {
+  if (snapshotAsked) return;
+  snapshotAsked = true;
+  const snapshot = await fetch('data/companies.json').then(reply => (reply.ok ? reply.json() : null)).catch(() => null);
+  // Not through apply(): that takes away the notice of the import that has just ended, and an open sheet.
+  const mine = ++seq.issued, era = seq.epoch;
+  const next = await client.setSnapshot(snapshot).catch(() => null);
+  if (!next || era !== seq.epoch || mine < seq.drawn || !hasRows(next.run)) return;
+  seq.drawn = mine;
+  state.run = next.run;
+  state.results = next.results;
+  renderUpstream(next.results.upstream);
 }
 
 /** What the engine is told of the company corrections: { merchant: code | null }. */
