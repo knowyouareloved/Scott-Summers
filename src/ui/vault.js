@@ -743,7 +743,11 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   const announce = () => channel?.postMessage('changed');
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); });
   // Ask before the tab closes on a change that is not saved, or on a vault being made.
-  addEventListener('beforeunload', e => { if (!leaving && (saving > 0 || problem || (working && mode === 'off'))) e.preventDefault(); });
+  // A browser shows no such question on a page nobody has touched, and Chrome logs an error there.
+  addEventListener('beforeunload', e => {
+    const unsaved = saving > 0 || problem || (working && mode === 'off');
+    if (unsaved && !leaving && navigator.userActivation?.hasBeenActive !== false) e.preventDefault();
+  });
 
   // ---------- start ----------
 
