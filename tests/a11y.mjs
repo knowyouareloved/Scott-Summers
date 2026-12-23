@@ -263,6 +263,7 @@ async function auditUpstream(viewport, scheme) {
   const page = await openAt(`${origin}${PREFIX}?demo=tokyo`, viewport, scheme);
   try {
     await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#upstream .up-company').length > 5`, `${where}: the Upstream card`);
+    await page.evaluate(`document.querySelector('[data-k="toggle-3382"]').click()`);
     await page.evaluate(`(() => { const s = document.querySelector('#up-3382 .up-why select'); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await page.waitFor(`document.querySelectorAll('.up-yours li').length === 1`, `${where}: a correction`);
     await page.evaluate(`document.querySelectorAll('.up-toggle').forEach((b, i) => i < 3 && b.click())`);

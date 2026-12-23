@@ -45,7 +45,7 @@ export function monthsList(months) {
 }
 
 /** The sum of amounts, to the cent. */
-const sumOf = amounts => amounts.reduce((sum, amount) => sum + Math.round(amount * 100), 0) / 100;
+export const sumOf = amounts => amounts.reduce((sum, amount) => sum + Math.round(amount * 100), 0) / 100;
 
 /**
  * Bills, one per line, for a trace's "computed as".

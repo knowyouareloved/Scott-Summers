@@ -54,15 +54,24 @@ test('upstream: every sum opens the rows it is a sum of', () => {
   eq(v.maybe[0].trace.query, { asked: '0001', merchants: ['atm'], sign: 'out' });
 });
 
+test('upstream: names that are known but have no company figures are said, with their sum and its rows', () => {
+  const line = (code, alias, spent) => ({ merchant: alias.toLowerCase(), example: `${alias} 1`, spent, count: 1, code, alias });
+  const v = view({ outside: [line('2651', 'ローソン', 30), line('8028', 'FAMILYMART', 20.5), line('2651', 'LAWSON', 9), line('9843', 'ニトリ', 5), line('9999', 'X', 1)] });
+  eq([v.beyond.value, v.beyond.names], ['65.5', 'ローソン, FAMILYMART, ニトリ and 1 more']);
+  eq(v.beyond.trace.query, { outside: '*', sign: 'out' });
+  eq(view({ outside: [line('2651', 'ローソン', 30), line('9843', 'ニトリ', 5)] }).beyond.names, 'ローソン and ニトリ');
+  eq(view().beyond, null);
+});
+
 test('upstream: two companies under one merchant key: every sum still opens exactly its own rows', () => {
   const snapshot = syntheticSnapshot(), engine = createEngine(), east = snapshot.companies.find(c => c.code === '9020');
   snapshot.companies.push({ ...east, code: '9021', name_en: 'West Japan Railway', name_ja: '西日本旅客鉄道' });
   engine.setSnapshot(snapshot);
   const { results } = engine.ingest([{ name: 'a.csv', text: ['Date,Description,Amount', '2026-01-02,JR東日本 えきねっと,-100', '2026-01-03,JR西日本 e5489,-30',
-    '2026-01-04,JR謎 その他,-7', '2026-01-05,イオン銀行 ATM手数料,-5', '2026-01-05,別の銀行 ATM手数料,-9'].join('\n') }]);
+    '2026-01-04,JR謎 その他,-7', '2026-01-05,イオン銀行 ATM手数料,-5', '2026-01-05,別の銀行 ATM手数料,-9', '2026-01-06,JR九州 切符,-11', '2026-01-07,ローソン 赤坂,-2'].join('\n') }]);
   const v = upstreamView(results.upstream, { today: TODAY, companies: snapshot.companies });
-  const traces = [v.lead.trace, ...v.maybe.map(m => m.trace), ...v.sectors.flatMap(s => s.companies).flatMap(c => [c.trace, ...c.merchants.map(m => m.trace)])];
-  eq(traces.map(t => t.value), [130, 5, 100, 100, 30, 30]);
+  const traces = [v.lead.trace, v.beyond.trace, ...v.maybe.map(m => m.trace), ...v.sectors.flatMap(s => s.companies).flatMap(c => [c.trace, ...c.merchants.map(m => m.trace)])];
+  eq(traces.map(t => t.value), [130, 13, 5, 100, 100, 30, 30]);
   eq(traces.map(t => -engine.rows(t.query, {}).sum), traces.map(t => t.value));
 });
 

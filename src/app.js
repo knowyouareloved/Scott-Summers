@@ -638,7 +638,7 @@ function renderForecast(forecast) {
 function renderUpstream(upstream) {
   const box = $('#upstream');
   const focused = /** @type {HTMLElement | null} */ (box.contains(document.activeElement) ? document.activeElement : null)?.dataset.k;
-  const view = upstreamView(upstream, { fmt: fmtMoney, corrections: state.companies, companies: state.snapshot?.companies, today: new Date().toISOString().slice(0, 10) });
+  const view = upstreamView(upstream, { fmt: fmtMoney, corrections: state.companies, companies: state.snapshot?.companies, demo: state.tokyo !== null, today: new Date().toISOString().slice(0, 10) });
   $('#upstreamCard').hidden = !upstream;
   $('#upstreamAsOf').textContent = view.asOf ? `annual reports filed up to ${view.asOf}` : '';
   $('#tokyoNote').hidden = !state.tokyo;

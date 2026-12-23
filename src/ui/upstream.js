@@ -14,7 +14,7 @@
 import { h, button, chevron, unseen } from './dom.js';
 import { plural, merchantName } from './helpers.js';
 import { monthYear } from './traces.js';
-import { aheadTrace, percentText, likelyOdds } from './forecast.js';
+import { aheadTrace, percentText, likelyOdds, sumOf } from './forecast.js';
 
 const EDINET = 'https://disclosure2.edinet-fsa.go.jp/';
 const LEVEL = 0.8;                // what q10 to q90 promises
@@ -114,9 +114,16 @@ export function companyFacts(info, snapshot, today) {
 
 // ---------- your own side ----------
 
-/** The name of a merchant on this card. A key keeps Latin letters only, so 「イオン銀行 ATM手数料」 has the key
- *  "atm": where the statement's own words say more, `example`, one of its descriptions, is shown. */
-const shown = m => (m.example && /[^\u0000-\u024f]/.test(m.example) ? m.example : merchantName(m.merchant));
+/** The name of a merchant on this card: the statement's own words, one of its descriptions. The key keeps
+ *  Latin letters only, and 「イオン銀行 ATM手数料」 has the key "atm". */
+const shown = m => m.example || merchantName(m.merchant);
+
+/** "ローソン, ニトリ and 2 more": the known names there are no figures for, one per company, largest first. */
+function outsideNames(outside) {
+  const names = outside.filter((m, i) => outside.findIndex(other => other.code === m.code) === i).map(m => m.alias);
+  const listed = names.slice(0, 3), more = names.length - listed.length;
+  return more ? `${listed.join(', ')} and ${more} more` : listed.join(', ').replace(/, ([^,]*)$/, ' and $1');
+}
 
 /** Merchants, one per line, for a trace's "computed as". */
 function merchantLines(merchants, fmt) {
@@ -131,7 +138,7 @@ function merchantLines(merchants, fmt) {
  * @param {string} label
  * @param {number} value
  * @param {any[]} merchants
- * @param {{ company: string, merchants?: string[] } | { asked: string, merchants: string[] }} rows
+ * @param {{ company: string, merchants?: string[] } | { asked: string, merchants: string[] } | { outside: string }} rows
  * @param {(amount: number) => string} fmt
  */
 function spentTrace(label, value, merchants, rows, fmt) {
@@ -172,16 +179,17 @@ export const reasonText = m => (m.by === 'you' ? 'You said so.' : `The name has 
  *   upstream      results.upstream of the engine (src/engine/types.js)
  *   fmt           money as the page prints it
  *   corrections   { merchant: { code | null, name } }, in the order they were made
+ *   demo          the Tokyo demo is open: corrections last as long as it does
  *   companies     every company of the snapshot, for "it is another one"
  *   today         ISO date, for figures that have expired
  * → { ok: false, reason, corrected } or { ok: true, lead, rest, bar, sectors, maybe, corrected, asOf, synthetic, choices }
  * @param {any} upstream
- * @param {{ fmt?: (amount: number, style?: string) => string, corrections?: Record<string, { code: string | null, name: string }>, companies?: { code: string, name_en: string, name_ja: string }[], today?: string }} [options]
+ * @param {{ fmt?: (amount: number, style?: string) => string, corrections?: Record<string, { code: string | null, name: string }>, companies?: { code: string, name_en: string, name_ja: string }[], demo?: boolean, today?: string }} [options]
  */
-export function upstreamView(upstream, { fmt = String, corrections = {}, companies: known = [], today = '' } = {}) {
+export function upstreamView(upstream, { fmt = String, corrections = {}, companies: known = [], demo = false, today = '' } = {}) {
   const snapshot = upstream?.snapshot;
   if (!upstream || upstream.status === 'unavailable' || !snapshot) {
-    return { ok: false, reason: upstream?.reason ?? 'The file with the company figures could not be read.', corrected: [], maybe: [], choices: [], asOf: null, synthetic: false };
+    return { ok: false, reason: upstream?.reason ?? 'The file with the company figures could not be read.', corrected: [], maybe: [], choices: [], beyond: null, remembered: '', asOf: null, synthetic: false };
   }
   const names = new Map(known.map(c => [c.code, c]));
   const nameOf = code => names.get(code)?.name_en ?? code;
@@ -191,7 +199,12 @@ export function upstreamView(upstream, { fmt = String, corrections = {}, compani
     spent: fmt(m.spent, 'tick'), trace: spentTrace(shown(m), m.spent, [m], { asked: m.code, merchants: [m.merchant] }, fmt),
   }));
   const choices = known.map(c => ({ code: c.code, name: c.name_en, local: c.name_ja })).sort((a, b) => (a.name < b.name ? -1 : 1));
-  const about = { corrected, maybe, choices, asOf: snapshot.as_of, synthetic: snapshot.synthetic === true };
+  const outside = upstream.outside ?? [], outsideSum = sumOf(outside.map(m => m.spent));
+  const beyond = outside.length ? {
+    value: fmt(outsideSum, 'tick'), names: outsideNames(outside),
+    trace: spentTrace('Known names without company figures', outsideSum, outside, { outside: '*' }, fmt),
+  } : null;
+  const about = { beyond, remembered: demo ? 'Kept while this demo is open.' : 'Remembered with your category corrections.', corrected, maybe, choices, asOf: snapshot.as_of, synthetic: snapshot.synthetic === true };
   if (!upstream.companies.length) {
     return { ok: false, reason: 'No name in this ledger is one of the companies on the Tokyo Stock Exchange that this page knows.', ...about };
   }
@@ -250,20 +263,8 @@ function figuresTable(facts) {
   return table;
 }
 
-function companyLine(c, { traceButton, onCorrect, choices }) {
-  const id = `up-${c.code}`, panel = h('div', 'up-more');
-  panel.id = id;
-  const toggle = button(h('span', 'up-toggle-text', 'Details'), 'up-toggle', () => {
-    if (open.has(c.code)) open.delete(c.code); else open.add(c.code);
-    show();
-  });
-  toggle.append(unseen(` of ${c.name}`), chevron());
-  toggle.setAttribute('aria-controls', id);
-  toggle.dataset.k = `toggle-${c.code}`;
-  const show = () => { panel.hidden = !open.has(c.code); toggle.setAttribute('aria-expanded', String(open.has(c.code))); };
-
-  const local = h('span', 'up-local', c.local);
-  local.lang = 'ja';
+/** What an opened line holds: the reasons with the menu that corrects them, your next month, the company. */
+function companyDetails(c, { traceButton, onCorrect, choices }) {
   const why = h('ul', 'up-why', ...c.merchants.map(m => {
     const name = h('span', 'up-merchant', m.name);
     name.dir = 'auto';
@@ -281,12 +282,36 @@ function companyLine(c, { traceButton, onCorrect, choices }) {
   const link = h('a', '', 'Search on EDINET');
   link.href = EDINET;
   link.rel = 'noopener noreferrer';
-  panel.append(
+  return [
     h('section', '', h('h4', '', 'Why these payments'), why),
     h('section', '', h('h4', '', 'Your next month there'), own),
     h('section', '', h('h4', '', 'The company'), h('div', 'up-scroll', figuresTable(c.facts)),
       ...c.facts.notes.map(text => h('p', 'muted small', text)), ...c.facts.none.map(text => h('p', 'muted small', text)),
-      h('p', 'muted small', `${c.facts.source}. `, link)));
+      h('p', 'muted small', `${c.facts.source}. `, link)),
+  ];
+}
+
+function companyLine(c, options) {
+  const { traceButton } = options;
+  const id = `up-${c.code}`, panel = h('div', 'up-more');
+  panel.id = id;
+  const toggle = button(h('span', 'up-toggle-text', 'Details'), 'up-toggle', () => {
+    if (open.has(c.code)) open.delete(c.code); else open.add(c.code);
+    show();
+  });
+  toggle.append(unseen(` of ${c.name}`), chevron());
+  toggle.setAttribute('aria-controls', id);
+  toggle.dataset.k = `toggle-${c.code}`;
+  // Built when it is first opened: with a hundred companies in every menu, a card of closed lines would
+  // carry thousands of options nobody asked for.
+  const show = () => {
+    if (open.has(c.code) && !panel.childElementCount) panel.append(...companyDetails(c, options));
+    panel.hidden = !open.has(c.code);
+    toggle.setAttribute('aria-expanded', String(open.has(c.code)));
+  };
+
+  const local = h('span', 'up-local', c.local);
+  local.lang = 'ja';
   show();
   return h('li', 'up-company',
     h('div', 'up-name', h('strong', '', c.name), ' ', local),
@@ -301,10 +326,12 @@ function companyLine(c, { traceButton, onCorrect, choices }) {
  */
 export function upstreamCard(view, { traceButton, onCorrect }) {
   const node = h('div', 'up');
+  const beyond = view.beyond && h('p', 'up-rest muted', 'Of that, ', traceButton(view.beyond.value, 'Known names without company figures', () => view.beyond.trace),
+    ` went to names this page knows but has no company figures for: ${view.beyond.names}.`);
   if (view.synthetic) node.append(h('p', 'up-flag', h('strong', '', 'Test data. '), 'The company figures below are made up.'));
-  if (!view.ok) node.append(h('p', 'up-none', h('strong', '', 'No listed company found. '), view.reason));
+  if (!view.ok) node.append(h('p', 'up-none', h('strong', '', 'No listed company found. '), view.reason), ...(beyond ? [beyond] : []));
   else {
-    node.append(h('p', 'up-lead', traceButton(view.lead.value, 'Spending at listed companies', () => view.lead.trace), ` ${view.lead.text}`), h('p', 'up-rest muted', view.rest));
+    node.append(h('p', 'up-lead', traceButton(view.lead.value, 'Spending at listed companies', () => view.lead.trace), ` ${view.lead.text}`), h('p', 'up-rest muted', view.rest), ...(beyond ? [beyond] : []));
     const bar = h('div', 'up-bar', ...view.bar.map(part => {
       const piece = h('span', part.step === null ? 'is-rest' : `is-${part.step % 5}`);
       piece.style.flexGrow = String(part.share);
@@ -330,7 +357,7 @@ export function upstreamCard(view, { traceButton, onCorrect }) {
     }
   }
   if (view.corrected.length) {
-    node.append(h('section', 'up-yours', h('h3', '', 'What you told this card'), h('p', 'muted small', 'Remembered with your category corrections.'),
+    node.append(h('section', 'up-yours', h('h3', '', 'What you told this card'), h('p', 'muted small', view.remembered),
       h('ul', '', ...view.corrected.map(c => {
         const undo = button('Undo', 'btn ghost small', () => onCorrect(c.merchant, undefined));
         undo.append(unseen(`: ${c.name}`));
