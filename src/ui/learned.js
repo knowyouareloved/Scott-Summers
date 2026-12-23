@@ -1,14 +1,14 @@
 // What the page says about categories learned from corrections: the line beside the switch, and
 // the part of the trace sheet that answers "why is this Groceries?". The reasons come from the
 // engine's explain(); this module words and draws them.
-import { h } from './dom.js';
-import { plural, merchantName } from './helpers.js';
+import { h, button } from './dom.js';
+import { plural, countText, merchantName } from './helpers.js';
 
 /** Corrections listed on each side before the rest is only counted. */
 const LISTED = 5;
 
 /** The line beside the switch, from run.learning. */
-export function learningText({ on, corrections, merchants, rows }, fmtCount = n => Number(n).toLocaleString()) {
+export function learningText({ on, corrections, merchants, rows }, fmtCount = countText) {
   if (!on) return 'Off: a correction changes that merchant only.';
   if (!corrections) return 'Nothing to learn from yet: when you correct a category, merchants with similar names follow.';
   const yours = corrections === 1 ? 'your correction' : `your ${fmtCount(corrections)} corrections`;
@@ -32,7 +32,7 @@ function correctionList(corrections, swatch) {
     h('span', 'pill', swatch(category), category),
     h('span', 'why-shared', `shares ${sharedWords(words)} · ${alikeText(likeness)}`)));
   const rest = corrections.length - items.length;
-  if (rest > 0) items.push(h('li', 'why-item why-shared', `and ${rest.toLocaleString()} more, less alike`));
+  if (rest > 0) items.push(h('li', 'why-item why-shared', `and ${countText(rest)} more, less alike`));
   return h('ul', 'why-list', ...items);
 }
 
@@ -49,9 +49,7 @@ export function explanation(why, { categories, swatch, onChoose }) {
   const text = h('p', 'why-text', ...pieces.map(({ text: part, hit }) => (hit ? h('mark', '', part) : part)));
   text.dir = 'auto';
 
-  const keep = h('button', 'btn ghost small', `Keep ${row.category}`);
-  keep.type = 'button';
-  keep.addEventListener('click', () => onChoose(row.category));
+  const keep = button(`Keep ${row.category}`, 'btn ghost small', () => onChoose(row.category));
   const select = h('select');
   select.append(new Option('Another category…', ''), ...categories.filter(c => c !== row.category).map(c => new Option(c, c)));
   select.setAttribute('aria-label', `Another category for ${merchantName(row.merchant)}`);
@@ -60,9 +58,9 @@ export function explanation(why, { categories, swatch, onChoose }) {
   return h('section', 'why',
     h('h3', 'trace-h', `Why ${row.category}`),
     text,
-    h('p', 'why-lead', `You have not corrected this merchant. Its name is like ${agree.length === 1 ? 'one' : agree.length.toLocaleString()} you corrected to ${row.category}:`),
+    h('p', 'why-lead', `You have not corrected this merchant. Its name is like ${agree.length === 1 ? 'one' : countText(agree.length)} you corrected to ${row.category}:`),
     correctionList(agree, swatch),
-    differ.length > 0 && h('p', 'why-lead', `${differ.length === 1 ? 'One correction points' : `${differ.length.toLocaleString()} corrections point`} elsewhere and counted against it:`),
+    differ.length > 0 && h('p', 'why-lead', `${differ.length === 1 ? 'One correction points' : `${countText(differ.length)} corrections point`} elsewhere and counted against it:`),
     differ.length > 0 && correctionList(differ, swatch),
     h('p', 'why-lead', `Without learning it would be ${withoutLearning}.`),
     h('div', 'why-actions', keep, select),

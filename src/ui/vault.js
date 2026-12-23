@@ -20,7 +20,8 @@
 //   unlocked   the vault mirrors this tab: every import, correction, currency change and
 //              turn of the learning switch is saved. The data key is a non-extractable CryptoKey in memory.
 //   stale      another tab saved after this one read the vault. This tab stops saving.
-import { h, download, closeMark } from './dom.js';
+import { h, button, closeButton, download } from './dom.js';
+import { plural, countText as count } from './helpers.js';
 import { VaultError } from '../vault/container.js';
 import { idbStore } from '../vault/store.js';
 import { createVault, writeSnapshot, openSnapshot, compareLedger, ledgerFacts } from '../vault/vault.js';
@@ -34,19 +35,10 @@ const NO_LEDGER = Object.freeze({ rows: 0, checksum: '', totals: { rowsRead: 0, 
 const NO_RECOVERY = 'There is no recovery. The passphrase is not stored anywhere and nobody can reset it: if it is forgotten, what it protects cannot be opened by you or by anyone.';
 /** What a vault and a snapshot hold, in the same words wherever the page says it. */
 const SAVED = 'the imported files, your category corrections, the currency and the learning switch';
-const count = n => Number(n).toLocaleString();
-const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
 const isSnapshotName = name => String(name ?? '').toLowerCase().endsWith(SNAPSHOT_SUFFIX);
 /** 2026-12-21, by the reader's own calendar (toISOString would give the UTC day). */
 const localDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const clock = time => time.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-
-function button(label, className, onClick) {
-  const b = h('button', className, ...[label].flat());
-  b.type = 'button';
-  if (onClick) b.addEventListener('click', () => onClick(b));
-  return b;
-}
 
 /** A button of the status line; `title` says more than its one or two words do. */
 function small(label, onClick, title = '') {
@@ -214,7 +206,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       const { form, focus } = formOf({ ...spec, onCancel: () => dialog.close(), onDone: finish });
       const title = h('h2', 'vault-title', spec.title);
       title.id = 'vault-title';
-      const close = button(closeMark('Close'), 'vault-close', () => { if (!working) dialog.close(); });
+      const close = closeButton('Close', () => { if (!working) dialog.close(); });
       dialog.replaceChildren(h('div', 'vault-panel', h('header', 'vault-head', title, close), form));
       settle = resolve;
       opener = from ?? document.activeElement;
@@ -230,7 +222,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     settle = null;
     const title = h('h2', 'vault-title', titleText);
     title.id = 'vault-title';
-    const close = button(closeMark('Close'), 'vault-close', () => dialog.close());
+    const close = closeButton('Close', () => dialog.close());
     const list = h('ul', 'vault-choices', ...choices.filter(Boolean).map(([label, description, action, options]) => {
       const b = button(label, `btn ${options?.danger ? 'danger-ghost' : 'ghost'}`, () => { const back = opener; dialog.close(); action(back); });
       b.disabled = Boolean(options?.disabled);

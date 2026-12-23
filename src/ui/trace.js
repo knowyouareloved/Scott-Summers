@@ -3,12 +3,11 @@
 // Esc for free. The rows arrive page by page through the fetchRows callback, so this
 // module never holds more rows than it shows.
 
-import { h, closeMark } from './dom.js';
-import { plural, descriptionText } from './helpers.js';
+import { h, button, closeButton } from './dom.js';
+import { plural, countText, descriptionText } from './helpers.js';
 
 const PAGE = 50;
 const cents = v => Math.round(v * 100);
-const defaultCount = n => Number(n).toLocaleString();
 
 /** `card-2026.csv:212`, the line a row was first read from. */
 export const rowSource = row => `${row.file}:${row.line}`;
@@ -26,7 +25,7 @@ export const rowSource = row => `${row.file}:${row.line}`;
  * @param {number} value
  * @param {{ fmtMoney?: (amount: number) => string, fmtCount?: (n: number) => string, note?: string, totalRows?: number }} [options]
  */
-export function traceSummary(result, value, { fmtMoney = String, fmtCount = defaultCount, note, totalRows } = {}) {
+export function traceSummary(result, value, { fmtMoney = String, fmtCount = countText, note, totalRows } = {}) {
   const { total, sum, rowsScanned } = result;
   const count = `${fmtCount(total)} ${plural(total, 'row')}`;
   // "scanned 94 of 1,198", or "scanned 94 rows" when the caller did not say how big the table is.
@@ -56,7 +55,7 @@ function checkOf({ total, sum, sumText, value, note, fmtMoney, fmtCount }) {
 }
 
 /** "Show 50 more · 50 of 240 shown", or '' when everything is on screen. */
-export function moreLabel(shown, total, page = PAGE, fmtCount = defaultCount) {
+export function moreLabel(shown, total, page = PAGE, fmtCount = countText) {
   if (shown >= total) return '';
   return `Show ${fmtCount(Math.min(page, total - shown))} more · ${fmtCount(shown)} of ${fmtCount(total)} shown`;
 }
@@ -81,8 +80,7 @@ let trigger = null;    // element to hand focus back to
 function build() {
   const dialog = h('dialog', 'trace-sheet');
   dialog.setAttribute('aria-labelledby', 'trace-title');
-  const close = h('button', 'trace-close', ...closeMark('Close trace'));
-  close.type = 'button';
+  const close = closeButton('Close trace', () => dialog.close());
   const title = h('h2', 'trace-title');
   title.id = 'trace-title';
   const parts = {
@@ -94,12 +92,10 @@ function build() {
     check: h('p', 'trace-check'),
     status: h('p', 'trace-status'),
     rows: h('ol', 'trace-rows'),
-    more: h('button', 'btn ghost small trace-more'),
-    retry: h('button', 'btn ghost small', 'Try again'),
+    more: button('', 'btn ghost small trace-more'),
+    retry: button('Try again', 'btn ghost small'),
   };
   parts.status.setAttribute('role', 'status');
-  parts.more.type = 'button';
-  parts.retry.type = 'button';
   parts.rows.setAttribute('aria-label', 'Rows behind this number');
   // The panel fills the dialog, so a click that lands on the dialog itself is on the backdrop.
   const panel = h('div', 'trace-panel',
@@ -110,7 +106,6 @@ function build() {
     h('h3', 'trace-h', 'Rows'), parts.rows, parts.status,
     h('div', 'trace-foot', parts.more, parts.retry));
   dialog.append(panel);
-  close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => {
     if (e.target === dialog) dialog.close();
   });
@@ -165,7 +160,7 @@ function rowItem(row, fmtMoney) {
  *               does not focus a button on a mouse click.
  */
 export function openTrace(spec, options) {
-  const { fetchRows, fmtMoney = String, fmtCount = defaultCount, totalRows, pageSize = PAGE, opener } = options;
+  const { fetchRows, fmtMoney = String, fmtCount = countText, totalRows, pageSize = PAGE, opener } = options;
   sheet ??= build();
   const { dialog, title, value, extra, code, scan, check, status, rows, more, retry } = sheet;
   const my = ++token;

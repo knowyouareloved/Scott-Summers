@@ -17,11 +17,21 @@ export function h(tag, className, ...children) {
  */
 export const unseen = text => h('span', 'sr-only', text);
 
-/** A close button's content: the cross for the eye, the word for the name. */
-export function closeMark(word) {
+/** A button that submits nothing. `onClick` gets the button: what the focus goes back to later. */
+export function button(label, className, onClick) {
+  const b = h('button', className, label);
+  b.type = 'button';
+  if (onClick) b.addEventListener('click', () => onClick(b));
+  return b;
+}
+
+/** The button that closes a message, a sheet or a dialog: a cross for the eye, `word` for the name. */
+export function closeButton(word, onClick) {
   const cross = h('span', '', '✕');
   cross.setAttribute('aria-hidden', 'true');
-  return [cross, unseen(word)];
+  const b = button(cross, 'close', onClick);
+  b.append(unseen(word));
+  return b;
 }
 
 /** The arrow at the end of a <summary>; it turns when its <details> is open. */

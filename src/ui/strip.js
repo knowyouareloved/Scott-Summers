@@ -5,8 +5,8 @@
 // stripModel() turns `run` into the exact labels, counts and flags the strip shows, so
 // the wording and the balance check are testable without a DOM; renderStrip() lays it out.
 
-import { h, download, unseen, chevron } from './dom.js';
-import { guardFormula, plural, DATE_ORDER_TEXT, DECIMAL_TEXT } from './helpers.js';
+import { h, button, download, unseen, chevron } from './dom.js';
+import { guardFormula, plural, countText, DATE_ORDER_TEXT, DECIMAL_TEXT } from './helpers.js';
 // The sentences for the quarantine reason codes are the engine's own, so the receipt cannot
 // drift from what the parser means by a code.
 import { REASONS } from '../engine/ingest.js';
@@ -19,8 +19,6 @@ const LAYOUT_TEXT = {
   'amount-type': 'amount column signed by a type column',
 };
 const ENGINE_PLACE = { worker: 'in a worker', 'in-process': 'in-process' };
-
-const defaultCount = n => Number(n).toLocaleString();
 
 /** 0.4 ms · 7.3 ms · 41 ms · 1.24 s */
 export function fmtMs(ms) {
@@ -171,7 +169,7 @@ function ledgerFacts(ledger, fmtCount) {
  * @param {import('../engine/types.js').Run} run
  * @param {{ fmtCount?: (n: number) => string, mode?: string }} [options]
  */
-export function stripModel(run, { fmtCount = defaultCount, mode } = {}) {
+export function stripModel(run, { fmtCount = countText, mode } = {}) {
   const files = run.files.map(file => fileModel(file, fmtCount));
   const balance = balanceOf(run.totals, fmtCount);
   const place = ['on this device', ENGINE_PLACE[mode]].filter(Boolean);
@@ -208,14 +206,6 @@ export function quarantineCSV(sample) {
 // The receipt stays as the user left it, open or closed, when the strip is drawn again
 // (a currency change, a category correction).
 let keepOpen = false;
-
-/** A button that does not submit anything. */
-function button(className, text, onClick) {
-  const node = h('button', className, text);
-  node.type = 'button';
-  node.addEventListener('click', onClick);
-  return node;
-}
 
 /** "New file" starts over: the next ledger's receipt starts closed again. */
 export function resetStrip() {
@@ -369,11 +359,11 @@ function quarantineBlock(m, run, fmtCount, onShowQuarantine) {
   if (partial) {
     actions.append(h('span', 'run-h-sub', `Showing the first ${fmtCount(q.shown)} of ${fmtCount(q.total)}.`));
   }
-  if (partial) actions.append(button('btn ghost small', `Show all ${fmtCount(q.total)}`, onShowQuarantine));
+  if (partial) actions.append(button(`Show all ${fmtCount(q.total)}`, 'btn ghost small', onShowQuarantine));
   if (q.rows.length) {
     const label = partial ? `Download these ${fmtCount(q.shown)} rows (CSV)` : 'Download quarantined rows (CSV)';
     const save = () => download('spendscape-quarantined-rows.csv', quarantineCSV(run.quarantine.sample));
-    actions.append(button('btn ghost small', label, save));
+    actions.append(button(label, 'btn ghost small', save));
   }
   if (actions.childNodes.length) box.append(actions);
   return box;
@@ -412,7 +402,7 @@ function ledgerBlock(m) {
  * @param {import('../engine/types.js').Run} run
  * @param {{ fmtCount?: (n: number) => string, mode?: string, onShowQuarantine?: () => void }} [options]
  */
-export function renderStrip(run, { fmtCount = defaultCount, mode, onShowQuarantine } = {}) {
+export function renderStrip(run, { fmtCount = countText, mode, onShowQuarantine } = {}) {
   const m = stripModel(run, { fmtCount, mode });
   const root = h('section', 'run');
   root.setAttribute('aria-label', 'Import pipeline');

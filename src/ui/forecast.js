@@ -11,17 +11,12 @@
 // including the trace spec behind each number, so the wording is tested in Node
 // (tests/forecast.test.js). forecastCard() is the only function that touches `document`.
 import { h, chevron } from './dom.js';
-import { plural, merchantName } from './helpers.js';
+import { plural, ordinal, merchantName } from './helpers.js';
 import { monthYear } from './traces.js';
 
 const REPLAY_COLUMNS = 12;   // replayed months drawn, newest last: sixteen columns still fit a 360px phone
 const LISTED_CHARGES = 10;   // bills a trace names before "and N more"
 const FEW_CHECKS = 6;        // fewer replayed months than this, and the card says the range is mostly assumption
-
-const ordinal = n => {
-  const suffixes = ['th', 'st', 'nd', 'rd'], v = n % 100;
-  return n + (suffixes[(v - 20) % 10] || suffixes[v] || suffixes[0]);
-};
 
 /** 0.0614 → "6.1%", 0.234 → "23%". */
 export const percentText = share => `${(share * 100).toFixed(share < 0.0995 ? 1 : 0)}%`;

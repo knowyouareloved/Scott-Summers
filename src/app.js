@@ -17,7 +17,7 @@ import { rangeChart } from './ui/range.js';
 import { forecastView, forecastCard } from './ui/forecast.js';
 import { installTooltip } from './ui/tooltip.js';
 import { installVault } from './ui/vault.js';
-import { h, download, unseen, closeMark } from './ui/dom.js';
+import { h, button, closeButton, download, unseen } from './ui/dom.js';
 import { formatMoney as fmtMoney, setCurrency, validCurrency } from './ui/money.js';
 import {
   ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
@@ -35,7 +35,6 @@ const $ = sel => document.querySelector(sel);
 const html = document.documentElement;
 const params = new URLSearchParams(location.search);
 const COLORS = Object.fromEntries(Object.entries(CATEGORIES).map(([name, c]) => [name, c.color]));
-const fmtCount = n => Number(n).toLocaleString();
 
 const PAGE = 50;                 // rows per page of the transactions table
 const EXPORT_PAGE = 5000;        // rows per request while exporting
@@ -127,10 +126,8 @@ let readingTimer = 0;
 function setMessage(node, msg, after) {
   node.hidden = !msg;
   if (!msg) return node.replaceChildren();
-  const close = h('button', 'msg-close', ...closeMark('Dismiss this message'));
-  close.type = 'button';
+  const close = closeButton('Dismiss this message', () => { setMessage(node, ''); after?.(); });
   close.title = 'Dismiss';
-  close.addEventListener('click', () => { setMessage(node, ''); after?.(); });
   node.replaceChildren(h('span', 'msg-text', msg), close);
 }
 
@@ -275,7 +272,7 @@ async function load(files) {
 function showImportNotice(before, run, fileCount) {
   // Only the receipts this call added are looked at, not earlier files of the same name.
   const failed = failedNotice(run, fileCount);
-  const addedNothing = addedNothingNotice(run, fileCount, fmtCount);
+  const addedNothing = addedNothingNotice(run, fileCount);
   const info = [addedNothing, rereadNotice(before, run, fileCount)].filter(Boolean).join(' ');
   if (failed) showNotice([failed, info].filter(Boolean).join(' '));
   else showNotice(info, 'info');
@@ -404,15 +401,14 @@ function showNothingLoaded(run, fileCount) {
   showNotice('');
   showPage('landing');
   delete html.dataset.engine;
-  showLandingError(emptyImportMessage(run, fileCount, fmtCount));
+  showLandingError(emptyImportMessage(run, fileCount));
   renderLandingRun();
   if (!$('#landing').contains(document.activeElement)) dz.focus({ preventScroll: true });
 }
 
 /** The run strip for a run, with every quarantined row once the user has asked for them. */
 function stripFor(run) {
-  const options = { fmtCount, mode: client.mode, onShowQuarantine: showAllQuarantined };
-  return renderStrip(withQuarantine(run, state.quarantineAll), options);
+  return renderStrip(withQuarantine(run, state.quarantineAll), { mode: client.mode, onShowQuarantine: showAllQuarantined });
 }
 
 /** The receipt of an import that loaded nothing: the dashboard's receipt without the ledger facts. */
@@ -455,7 +451,7 @@ function render() {
   renderRecurring(recurring);
   renderAnomalies(anomalies);
   renderCategoryFilter();
-  $('#learnStatus').textContent = learningText(state.run.learning, fmtCount);
+  $('#learnStatus').textContent = learningText(state.run.learning);
   refreshTransactions();
 }
 
@@ -732,12 +728,10 @@ function categorySelect(t) {
 
 /** Beside a category the engine learned: opens the reasons. */
 function learnedButton(t) {
-  const b = h('button', 'learned-btn', 'learned');
-  b.type = 'button';
+  const b = button('learned', 'learned-btn', () => showLearned(t.id, b));
   b.dataset.id = t.id;
   b.title = 'This category follows your corrections of similar merchants. Show why.';
   b.setAttribute('aria-label', `${t.category} was learned from your corrections, for ${descriptionText(t.description)}. Show why.`);
-  b.addEventListener('click', () => showLearned(t.id, b));
   return b;
 }
 
@@ -792,7 +786,7 @@ function drawTransactions() {
 function trace(spec, opener) {
   openTrace(spec, {
     fetchRows: (query, page) => client.rows(query, page),
-    fmtMoney, fmtCount, opener,
+    fmtMoney, opener,
     totalRows: state.results.summary.count,
   });
 }
@@ -802,10 +796,8 @@ function trace(spec, opener) {
  * `spec` is a function, so the trace is built from the data on screen at the time of the click.
  */
 function traceButton(text, label, spec) {
-  const b = h('button', 'trace-btn', text);
-  b.type = 'button';
+  const b = button(text, 'trace-btn', () => trace(spec(), b));
   b.setAttribute('aria-label', triggerLabel(label, text));
-  b.addEventListener('click', () => trace(spec(), b));
   return b;
 }
 
@@ -832,12 +824,12 @@ function wireMerchantTraces(list, topMerchants) {
     const merchant = byKey.get(li.dataset.merchant);
     const spec = () => merchantTrace(merchant);
     const value = li.querySelector('.barlist-value');
-    const button = traceButton(value.textContent, merchantName(merchant.merchant), spec);
+    const figure = traceButton(value.textContent, merchantName(merchant.merchant), spec);
     // The click would also reach the line's own listener below and open the sheet twice.
-    button.addEventListener('click', e => e.stopPropagation());
-    value.replaceChildren(button);
+    figure.addEventListener('click', e => e.stopPropagation());
+    value.replaceChildren(figure);
     li.classList.add('trace-mark');
-    li.addEventListener('click', () => trace(spec(), button));
+    li.addEventListener('click', () => trace(spec(), figure));
   }
 }
 

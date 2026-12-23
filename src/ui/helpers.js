@@ -5,6 +5,15 @@ import { merchantLabel } from '../categorize.js';
 
 export const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
 
+/** 1234 → "1,234", in the reader's locale. The default of every `fmtCount` option on the page. */
+export const countText = n => Number(n).toLocaleString();
+
+/** 1 → "1st", 12 → "12th", 23 → "23rd". */
+export function ordinal(n) {
+  const suffixes = ['th', 'st', 'nd', 'rd'], v = n % 100;
+  return n + (suffixes[(v - 20) % 10] || suffixes[v] || suffixes[0]);
+}
+
 /** How a date order and a decimal mark are named wherever the page prints them. */
 export const DATE_ORDER_TEXT = { ymd: 'year-month-day', dmy: 'day/month/year', mdy: 'month/day/year' };
 export const DECIMAL_TEXT = { ',': 'decimal comma', '.': 'decimal point' };
@@ -189,7 +198,7 @@ export function rereadNotice(before, after, n) {
  * On the landing page the same import gets a full message (emptyImportMessage); on an open
  * dashboard nothing visible changes, so this sentence is the only sign the file arrived.
  */
-export function addedNothingNotice(run, n, fmtCount = v => Number(v).toLocaleString()) {
+export function addedNothingNotice(run, n, fmtCount = countText) {
   const why = file => {
     const rows = `${fmtCount(file.rowsRead)} ${plural(file.rowsRead, 'row')}`;
     if (!file.rowsRead) return 'it has a header row but no transactions under it';
@@ -216,7 +225,7 @@ export const hasRows = run => run.ledger.rows > 0;
  * What the landing page says when an import ends with an empty ledger. It names the files,
  * says how many rows were read and why none of them could be loaded, and never invents a number.
  */
-export function emptyImportMessage(run, n, fmtCount = v => Number(v).toLocaleString()) {
+export function emptyImportMessage(run, n, fmtCount = countText) {
   const receipts = receiptsOfCall(run, n);
   const read = receipts.filter(f => !f.error);
   const names = read.map(f => f.name).join(', ');

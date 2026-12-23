@@ -6,6 +6,9 @@
 // Geometry and wording live in pure helpers (ridgePaths, ridgeFacts, rangeCaption) so they
 // can be tested in Node; rangeChart() is the only function that touches `document`.
 
+import { h, button, unseen } from './dom.js';
+import { countText, ordinal } from './helpers.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 const DAYS = 31;
 
@@ -15,15 +18,8 @@ function svgEl(tag, attrs = {}, children = []) {
   for (const c of children) node.append(c);
   return node;
 }
-function htmlEl(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text != null) node.textContent = text;
-  return node;
-}
 
 const r1 = v => Math.round(v * 10) / 10;
-const defaultCount = n => Number(n).toLocaleString();
 const byMonth = (a, b) => (a.month < b.month ? -1 : a.month > b.month ? 1 : 0);
 
 /** Calendar length of a 'YYYY-MM' month, so February's ridge ends on the 28th, not the 31st. */
@@ -101,13 +97,8 @@ export function ridgePaths(footers, { width = 720, height = 140 } = {}) {
   return { width, height, amp: r1(amp), pitch: r1(pitch), yMax, ridges };
 }
 
-const ordinal = n => {
-  const s = ['th', 'st', 'nd', 'rd'], v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
-};
-
 /** The facts one footer can state about its month, as the tooltip, readout and aria-label say them. */
-export function ridgeFacts(footer, { fmt = String, labelFor = m => m, fmtCount = defaultCount } = {}) {
+export function ridgeFacts(footer, { fmt = String, labelFor = m => m, fmtCount = countText } = {}) {
   const year = String(footer.month).slice(0, 4);
   const name = labelFor(footer.month);
   const title = String(name).includes(year) ? name : `${name} ${year}`;
@@ -169,15 +160,15 @@ export function rangeChart(options) {
   const n = geo.ridges.length;
   const byKey = new Map((footers ?? []).map(f => [f.month, f]));
 
-  const figure = htmlEl('figure', n > 12 ? 'range has-years' : 'range');
-  const caption = htmlEl('p', 'range-caption', rangeCaption(n));
+  const figure = h('figure', n > 12 ? 'range has-years' : 'range');
+  const caption = h('p', 'range-caption', rangeCaption(n));
   if (!n) {
-    figure.append(htmlEl('p', 'range-empty', 'No months to draw yet.'), caption);
+    figure.append(h('p', 'range-empty', 'No months to draw yet.'), caption);
     return figure;
   }
 
   const idle = 'One ridge per month, oldest at the back. Its height is what was spent that day (square-root scale).';
-  const readout = htmlEl('p', 'range-readout', idle);
+  const readout = h('p', 'range-readout', idle);
 
   // SVG: decoration for assistive tech (the buttons carry the meaning), stretched to the
   // plot box; strokes keep their width because of vector-effect in the stylesheet.
@@ -186,7 +177,7 @@ export function rangeChart(options) {
     'aria-hidden': 'true', focusable: 'false',
   });
 
-  const months = htmlEl('ol', 'range-months');
+  const months = h('ol', 'range-months');
   const step = labelStep(geo.pitch);
   const groups = [], buttons = [];
 
@@ -219,12 +210,11 @@ export function rangeChart(options) {
     svg.append(g);                                 // append order = paint order = back to front
     groups.push(g);
 
-    const li = htmlEl('li', 'range-month');
+    const li = h('li', 'range-month');
     li.style.top = `${(ridge.baseline / height) * 100}%`;
     // "Sep" is what is shown and where the name begins; the month's facts follow, unseen.
-    const b = htmlEl('button', 'range-label', rangeLabel(ridge.month, { shortLabelFor, count: n }));
-    b.append(htmlEl('span', 'sr-only', `: ${facts.text}. Show this month's rows.`));
-    b.type = 'button';
+    const b = button(rangeLabel(ridge.month, { shortLabelFor, count: n }), 'range-label', () => select(i));
+    b.append(unseen(`: ${facts.text}. Show this month's rows.`));
     // One tab stop for the whole list (the newest month, at the front); arrow keys move it.
     b.tabIndex = i === n - 1 ? 0 : -1;
     if ((n - 1 - i) % step !== 0) b.classList.add('is-quiet');   // still focusable, shown on hover/focus
@@ -235,7 +225,6 @@ export function rangeChart(options) {
     b.addEventListener('blur', () => setActive(null));
     b.addEventListener('pointerenter', () => setActive(i));
     b.addEventListener('pointerleave', () => { if (document.activeElement !== b) setActive(null); });
-    b.addEventListener('click', () => select(i));
     b.addEventListener('keydown', e => {
       const to = rangeMove(i, e.key, n);           // Enter and Space stay the button's own click
       if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') e.preventDefault();
@@ -249,22 +238,22 @@ export function rangeChart(options) {
     buttons.push(b);
   });
 
-  const plot = htmlEl('div', 'range-plot');
+  const plot = h('div', 'range-plot');
   plot.style.height = `${height}px`;
   plot.append(svg);
   months.style.height = `${height}px`;
 
-  const axis = htmlEl('div', 'range-axis');
+  const axis = h('div', 'range-axis');
   axis.setAttribute('aria-hidden', 'true');
   for (const d of [1, 8, 15, 22, 29]) {
-    const tick = htmlEl('span', 'range-tick', String(d));
+    const tick = h('span', 'range-tick', String(d));
     tick.style.left = `${((d - 0.5) / DAYS) * 100}%`;
     axis.append(tick);
   }
 
-  const stage = htmlEl('div', 'range-stage');
-  stage.append(months, plot, htmlEl('span', 'range-axis-name', 'day'), axis);
-  const foot = htmlEl('figcaption', 'range-foot');
+  const stage = h('div', 'range-stage');
+  stage.append(months, plot, h('span', 'range-axis-name', 'day'), axis);
+  const foot = h('figcaption', 'range-foot');
   foot.append(readout, caption);
   figure.append(stage, foot);
   return figure;
