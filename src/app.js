@@ -499,7 +499,7 @@ function renderRun() {
   $('#period').replaceChildren(stripFor(state.run));
 }
 
-/** The Range is drawn from the monthly rollup footers only; a month opens the rows its footer summarises. */
+/** The ridge chart is drawn from the monthly rollup footers only; a month opens the rows its footer summarises. */
 function renderRange(footers) {
   const byMonth = new Map(footers.map(f => [f.month, f]));
   $('#range').replaceChildren(rangeChart({

@@ -61,7 +61,7 @@ export function kpiCards(summary, recurring, fmtMoney) {
 
 // ---------- one spec per kind of trigger ----------
 
-/** A month of the Range. The value is the footer's own; the sheet re-reads the rows and compares. */
+/** A month of the ridge chart. The value is the footer's own; the sheet re-reads the rows and compares. */
 export function monthTrace(month, footer) {
   return {
     label: `Spending in ${monthYear(month)}`,

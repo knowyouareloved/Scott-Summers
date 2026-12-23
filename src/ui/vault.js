@@ -14,11 +14,12 @@
 //
 // Modes:
 //   off        nothing is kept. Corrections, currency and the learning switch (while it is
-//              off) live in localStorage, as before.
+//              off) live in localStorage.
 //   locked     a vault exists and this tab has not opened it. The tab works, saves nothing,
 //              and writes nothing to localStorage either.
-//   unlocked   the vault mirrors this tab: every import, correction, currency change and
-//              turn of the learning switch is saved. The data key is a non-extractable CryptoKey in memory.
+//   unlocked   the vault mirrors this tab: every import, correction, currency change and turn
+//              of the learning switch is saved. The data key is a non-extractable CryptoKey in
+//              memory.
 //   stale      another tab saved after this one read the vault. This tab stops saving.
 import { h, button, closeButton, download } from './dom.js';
 import { plural, countText as count } from './helpers.js';

@@ -207,7 +207,7 @@ dialog::backdrop { background: rgba(15, 17, 22, .34); }
   .trace-value { font-size: 24px; }
 }
 
-/* ---------- The Range ---------- */
+/* ---------- The ridge chart: every month, day by day ---------- */
 
 .range { margin: 0; }
 .range-stage { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); column-gap: 8px; }
