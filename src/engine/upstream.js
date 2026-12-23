@@ -35,6 +35,9 @@ const MAX_SNAPSHOT_COMPANIES = 5000;
 
 const SMALL = 'ァィゥェォッャュョヮヵヶ', LARGE = 'アイウエオツヤユヨワカケ';
 const DASHES = /[\u2010-\u2015\u2212\uFF0D\uFE63\u30A0-]/g;
+// What a reader cannot see must not separate two letters: zero-width and direction marks, the soft hyphen,
+// a byte-order mark in the middle of a file, control characters. (Tab and line breaks are spaces, below.)
+const UNSEEN = /[\p{Cf}\u0000-\u0008\u000E-\u001F\u007F-\u0084\u0086-\u009F]/gu;
 const isKatakana = c => c >= '\u30A1' && c <= '\u30FC';
 const isHiragana = c => c >= '\u3041' && c <= '\u3096';
 const isKanji = c => (c >= '\u4E00' && c <= '\u9FFF') || c === '々' || (c >= '\u3400' && c <= '\u4DBF');
@@ -44,13 +47,13 @@ const kind = c => (c === undefined ? ' ' : isKatakana(c) ? 'K' : isLatin(c) ? 'L
 
 /**
  * A description or a name as it is compared: full-width Latin and half-width katakana in
- * their usual form (NFKC), upper case, small katakana as large (old systems print ｼﾖﾂﾌﾟ),
+ * their usual form (NFKC), invisible characters gone, upper case, small katakana as large (old systems print ｼﾖﾂﾌﾟ),
  * the middle dot gone, every kind of dash as one, and a dash after katakana as the long
  * vowel mark it stands for (ﾛ-ｿﾝ). Folding twice changes nothing more.
  * @param {string} text
  */
 export function fold(text) {
-  const wide = String(text).normalize('NFKC').toUpperCase().replace(DASHES, '-').replace(/[・･]/g, '').replace(/\s+/g, ' ');
+  const wide = String(text).normalize('NFKC').replace(UNSEEN, '').toUpperCase().replace(DASHES, '-').replace(/[・･]/g, '').replace(/\s+/g, ' ');
   let large = '';
   for (const c of wide) {
     const small = SMALL.indexOf(c);
