@@ -492,6 +492,33 @@ scenario('a refusal while the passphrase field has the focus', async ({ open }) 
   check('a message on the unlock page appears also while a passphrase is being typed, and leaves it alone', /opened on its own/.test(after.notice) && typed === 'half typed', { after, typed });
 });
 
+scenario('a tab closed in the middle of a save', async ({ open }) => {
+  // Eight visits: unlock, import a file of several records, change a setting, and close the tab
+  // after a time that sweeps over the save. Every next visit must open a ledger that verifies.
+  const big = month => `Date,Description,Amount\n${Array.from({ length: 60_000 }, (_, i) => `2025-${String(month).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')},SHOP ${i} WITH A NAME OF SOME LENGTH,-${1 + (i % 400)}.${10 + (i % 89)}`).join('\n')}\n`;
+  let page = await open();
+  await openDemo(page);
+  await keep(page);
+  await page.close();
+  let least = 379, broken = '';
+  const seen = [];
+  for (let visit = 0; visit < 8 && !broken; visit++) {
+    page = await open();
+    await page.goto(home);
+    await unlock(page);
+    const now = await shown(page);
+    if (!/identical to what was saved/.test(now.notice) || now.loaded < least) broken = JSON.stringify(now);
+    least = now.loaded;
+    seen.push(now.loaded);
+    await page.evaluate(() => { window.__writes = 0; const { put } = IDBObjectStore.prototype; IDBObjectStore.prototype.put = function (...args) { window.__writes++; return put.apply(this, args); }; });
+    await drop(page, [[`month-${visit}.csv`, big(visit + 1)]]);
+    await page.waitForFunction(() => window.__writes > 0);
+    await sleep(visit * 12);
+    await page.close();
+  }
+  check(`eight tabs closed in the middle of a save: every next visit verifies, and no row that was kept is lost (rows seen: ${seen.join(', ')})`, !broken && seen.length === 8, broken);
+});
+
 // ---------- main ----------
 
 for (engine of ENGINES) {
