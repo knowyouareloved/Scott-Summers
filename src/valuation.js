@@ -39,20 +39,38 @@ export function stats(values) {
 }
 
 /**
+ * Shares outstanding on the same basis as the share price. The annual report
+ * counts shares at the fiscal year end; if the stock split since, today's price
+ * is per NEW share, so dividing by the old count would overstate every implied
+ * price by the split ratio. Market cap and price are already consistent with
+ * each other, so their ratio is the count to use.
+ */
+export function currentShares(company) {
+  const m = company?.market || {};
+  if (isNum(m.market_cap) && isNum(m.price) && m.market_cap > 0 && m.price > 0) return m.market_cap / m.price;
+  const s = company?.financials?.shares_outstanding;
+  if (!isNum(s)) return null;
+  return s * (isNum(m.split_adjustment) && m.split_adjustment > 0 ? m.split_adjustment : 1);
+}
+
+/**
  * Implied share price for `company` if it traded at `multiple` for `method`.
  * EV multiples bridge from enterprise value to equity:
- *   equity = multiple * metric − debt − NCI + cash
+ *   equity = multiple * metric − debt − NCI − preferred + cash
+ * Preferred equity (bond-like class shares, today only SoftBank Corp.) is in EV
+ * but does not belong to ordinary shareholders. Older data files lack it: zero.
  * Returns null when inputs are missing or shares are not positive.
  */
 export function impliedPrice(method, multiple, company) {
   const f = company?.financials || {};
-  const shares = f.shares_outstanding;
+  const shares = currentShares(company);
   const metric = f[METRIC_FOR[method]];
   if (!isNum(multiple) || !isNum(metric) || !isNum(shares) || shares <= 0) return null;
   if (method === "ev_sales" || method === "ev_ebitda") {
     const debt = f.total_debt, cash = f.cash, nci = f.non_controlling_interests ?? 0;
+    const preferred = company.bridge?.preferred_equity ?? 0;
     if (!isNum(debt) || !isNum(cash) || !isNum(nci)) return null;
-    return (multiple * metric - debt - nci + cash) / shares;
+    return (multiple * metric - debt - nci - preferred + cash) / shares;
   }
   return (multiple * metric) / shares;
 }
