@@ -110,7 +110,7 @@ person's year at real shops.
   which reads them from filings with Japan's financial regulator. They are a file in this repository, checked and
   copied before publishing. The page asks no other site, and nobody learns where you shop.
 - **A shop is matched by name**, from a list written by hand, in Japanese and Latin script. A name that is not
-  certain becomes a question and is in no sum until you say yes. Each match shows the words it rests on, and you
+  certain becomes a question and is in no sum until you say yes. So does every name in a ledger without any Japanese in it: abroad the same name can be another company's. Each match shows the words it rests on, and you
   can change it.
 - **How often is that right?** On 103 lines written after the rules were fixed, 58 were counted for the
   right company, 6 were missed and 2 were counted wrongly. The other 37 were rightly left out or asked about,

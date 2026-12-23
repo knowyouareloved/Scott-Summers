@@ -29,3 +29,34 @@ test('patrol: a character nobody can see does not cut a word in two (ラ + zero 
   eq(sure('ラ イオン'), '8267', 'a space that can be seen still separates');
   eq(fold(fold('ラ\u200Bイ\u00ADオン')), fold('ラ\u200Bイ\u00ADオン'), 'folding twice changes nothing more');
 });
+
+const listed = (snapshot, ...codes) => ({ ...snapshot, companies: [...snapshot.companies, ...codes.map((code, k) => ({ ...snapshot.companies[0], code, name_en: `Company ${code}`, doc_id: `S100PT${k}` }))] });
+
+test('patrol: in a ledger without one Japanese line, a Latin name is asked about and not counted (a McDonald\'s in Madrid is not McDonald\'s Japan)', () => {
+  const snapshot = listed(syntheticSnapshot(), '2702', '7564', '3197', '4689', '3086');
+  const spanish = [['2026-01-02', 'MCDONALDS MADRID', -9.5], ['2026-01-03', 'CARD PAYMENT MCDONALDS GRANADA REF 725450713', -7.2], ['2026-01-04', 'J WORKMAN PLUMBING', -120],
+    ['2026-01-05', 'THE SKYLARK PUB', -31], ['2026-01-06', 'YAHOO SMALL BUSINESS', -12], ['2026-01-07', 'HOTEL PARCO DEI PRINCIPI', -210], ['2026-01-08', 'UNIQLO GRAN VIA', -39.9],
+    ['2026-01-09', 'MERCADONA', -55], ['2026-01-10', 'PELUQUERIA ANA', -18]];
+  const abroad = engineWith(spanish, snapshot), u = abroad.results.upstream;
+  eq([u.matched, u.companies.length], [0, 0], `counted in a Spanish ledger: ${u.companies.map(c => `${c.info.name_en} ${c.spent} (${c.merchants.map(m => m.example)})`).join(', ')}`);
+  eq(u.maybe.map(m => [m.example, m.code, m.rule]).sort(), [
+    ['CARD PAYMENT MCDONALDS GRANADA REF 725450713', '2702', 'abroad'], ['HOTEL PARCO DEI PRINCIPI', '3086', 'abroad'], ['J WORKMAN PLUMBING', '7564', 'abroad'],
+    ['MCDONALDS MADRID', '2702', 'abroad'], ['THE SKYLARK PUB', '3197', 'abroad'], ['UNIQLO GRAN VIA', '9983', 'abroad'], ['YAHOO SMALL BUSINESS', '4689', 'abroad'],
+  ], 'each is a question; the hairdresser called Ana has no company in this file and is not asked about');
+  eq(u.maybe[0].why, 'no line of this ledger is in Japanese, and outside Japan the name can be another company\'s');
+  ok(u.maybe.every(m => m.score < 0.9 && m.score >= 0.5), 'below the line for counting');
+  eq(abroad.engine.explainCompany('mcdonalds madrid')[0].counted, false);
+  eq(-abroad.engine.rows({ asked: '*', sign: 'out' }, {}).sum, 429.6, 'the rows of the questions');
+  eq(abroad.engine.rows({ company: '*' }, {}).total, 0);
+  // a yes counts it, as for any question
+  eq(abroad.engine.setCompany('uniqlo gran via', '9983').results.upstream.matched, 39.9);
+
+  // one line in Japanese and the ledger is taken to be from Japan: names count as they did
+  for (const line of ['家賃 コーポ高円寺203', 'ｶ)ｻﾝﾌﾟﾙｼﾖｳｼﾞ', 'ひらがな', 'ＪＲ 切符 東京']) {
+    const japan = engineWith([...spanish, ['2026-01-11', line, -1]], snapshot).results.upstream;
+    eq(japan.companies.map(c => c.code).sort(), ['2702', '3086', '3197', '4689', '7564', '9983'], line);
+  }
+  // and nothing else moves: a question stays the question it was, with its own reason
+  const both = engineWith([['2026-01-02', 'AEON BANK ATM', -3], ['2026-01-03', 'GU', -5]]).results.upstream;
+  eq(both.maybe.map(m => [m.example, m.rule]).sort(), [['AEON BANK ATM', 'money'], ['GU', 'shared']]);
+});

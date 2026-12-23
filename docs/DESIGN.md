@@ -1063,7 +1063,8 @@ nearly 「イオン」, it is another company.
 a line that names two companies and a top-up of a travel card (what it is spent on is not seen) are shown under
 "Is this the same company?" and are in no sum until somebody says yes. A wrong match that is counted is worse than
 a right one that is asked about, because nobody looks for it. Every counted match shows the words it rests on,
-and one menu changes or removes it. The corrections are kept like the category corrections: in the vault when
+and one menu changes or removes it. The names are those of shops in Japan, so in a ledger without a single line in Japanese nothing is counted by name alone:
+a McDonald's in Madrid is not McDonald's Holdings Japan, and "Workman" may be a plumber. There every name that would have counted is a question. The corrections are kept like the category corrections: in the vault when
 there is one, otherwise in the browser's storage.
 
 **Why is the unmatched part in the headline?** "¥751,540 went to 13 companies" reads like all of it. The card

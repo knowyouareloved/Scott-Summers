@@ -27,7 +27,7 @@ import { forecastSpend, FORECAST } from './forecast.js';
 export const SNAPSHOT_SCHEMA = 'upstream-snapshot@1';
 /** A match scoring at least SURE_AT is counted; at least MAYBE_AT, asked about; below, dropped. */
 export const SURE_AT = 0.9, MAYBE_AT = 0.5;
-const SCORE = { name: 1, place: 0.95, cut: 0.5, shared: 0.7, money: 0.6, two: 0.55 };
+const SCORE = { name: 1, place: 0.95, cut: 0.5, shared: 0.7, money: 0.6, abroad: 0.6, two: 0.55 };
 const CUT_MIN = 5, CUT_SHARE = 0.7;   // a name cut short needs this many characters and this share of it
 const MAX_SNAPSHOT_COMPANIES = 5000;
 
@@ -64,6 +64,9 @@ export function fold(text) {
   for (const c of large) out += c === '-' && out && isKatakana(out[out.length - 1]) ? 'ー' : c;
   return out.trim();
 }
+
+/** Kana or kanji anywhere in it, in any width. */
+const inJapanese = text => { for (const c of String(text).normalize('NFKC')) { const k = kind(c); if (k === 'K' || k === 'H' || k === 'C') return true; } return false; };
 
 const toKatakana = text => [...text].map(c => (isHiragana(c) ? String.fromCharCode(c.charCodeAt(0) + 0x60) : c)).join('');
 
@@ -124,7 +127,7 @@ function moneyBeside(text, from, to) {
  * @property {string} code      the company
  * @property {'sure' | 'maybe'} level
  * @property {string} alias     the name that was found, as the table writes it
- * @property {string} rule      'name' | 'place' | 'shared' | 'money' | 'two' | 'cut'
+ * @property {string} rule      'name' | 'place' | 'shared' | 'money' | 'two' | 'cut' | 'abroad' (matchDescriptions)
  * @property {string} why       the rule in words ('' for a plain name)
  * @property {number} score
  * @property {[number, number]} span   where in the folded text
@@ -245,7 +248,14 @@ export function cleanChoices(map) {
  * but has no figures here (a company that left the exchange) can be told from no name at all.
  */
 export function matchDescriptions(batch) {
-  return batch.dict.map(description => matchCompany(description));
+  const matches = batch.dict.map(description => matchCompany(description));
+  // The names are those of shops in Japan. A ledger without one line in Japanese is, as far as can be
+  // seen from here, not from Japan, and there MCDONALDS is another company and WORKMAN a plumber: a
+  // name that would be counted is asked about instead. One Japanese line anywhere and names count.
+  if (batch.dict.some(inJapanese)) return matches;
+  return matches.map(match => (match?.level === 'sure'
+    ? { ...match, level: /** @type {const} */ ('maybe'), rule: 'abroad', why: 'no line of this ledger is in Japanese, and outside Japan the name can be another company\'s', score: SCORE.abroad }
+    : match));
 }
 
 const units = cents => cents / 100;
