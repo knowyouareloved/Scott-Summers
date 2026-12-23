@@ -23,10 +23,15 @@ def test_keep_takes_two_years_of_numbers_and_drops_the_rest():
         F("jppfs_cor:LeaseObligationsCL", "CurrentYearInstant", "円", "－"),          # "the line is empty"
         F("jpigp_cor:RevenueIFRS", "CurrentYearDuration_X-000FinanceReportableSegmentMember", "円", "7"),
         F("jpdei_cor:AccountingStandardsDEI", "FilingDateInstant", "", "IFRS"),
+        F("jpcrp_cor:NetSalesSummaryOfBusinessResults", "Prior4YearDuration", "円", "5"),   # five-year history
+        F("x-000:OperatingRevenuesIFRSKeyFinancialData", "Prior3YearDuration", "円", "4"),
+        F("jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc", "CurrentYearInstant_Row1Member", "", "5"),
+        F("jpigp_cor:NotesLeasesConsolidatedFinancialStatementsIFRSTextBlock", "CurrentYearDuration", "", "リース負債"),
     ]
     dropped = [
         F("jpigp_cor:BorrowingsCLIFRS", "Prior2YearInstant", "円", "20"),
-        F("jpcrp_cor:NotesLeasesTextBlock", "CurrentYearDuration", "", "long text"),
+        F("jpcrp_cor:NotesLeasesTextBlock", "Prior1YearDuration", "", "last year's text"),
+        F("jpcrp_cor:NotesInventoriesTextBlock", "CurrentYearDuration", "", "a note nobody reads"),
         F("jpcrp_cor:NameMajorShareholders", "CurrentYearInstant_No1MajorShareholdersMember", "", "someone"),
         F("jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc", "CurrentYearInstant_Row2Member", "", "5"),
         F("jpcrp_cor:Address", "FilingDateInstant", "", "東京都"),
@@ -103,3 +108,14 @@ def test_full_facts_replace_the_keyword_dump_and_its_recovered_rows(tmp_path):
     store.save()
     assert not dump.exists()
     assert [f.element for f in fs.FactStore(root).get("9999").facts] == ["x:C"]
+
+
+def test_keep_loses_nothing_the_parser_needs():
+    """Push every committed filing through keep(), as a refresh would, and
+    parse it again: the numbers must not move."""
+    store, cfg = fs.FactStore(ROOT / "data" / "facts"), ps.load_elements()
+    for code in store.manifest:
+        facts = store.get(code).facts
+        before = ps.parse_facts(facts, cfg, code)
+        after = ps.parse_facts(fs.from_tsv(fs.to_tsv(f for f in facts if fs.keep(f))), cfg, code)
+        assert after == before, code
