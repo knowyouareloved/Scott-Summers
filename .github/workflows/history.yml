@@ -1,0 +1,67 @@
+name: Fetch filing history
+
+# Runs only from the branch weave-data, and commits only to it: the older annual
+# reports are fetched and looked at there before anything reaches main.
+on:
+  push:
+    branches: [weave-data]
+    paths: [".github/workflows/history.yml", "pipeline/**", "tools/probe_edinet.py", "data/universe.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: history
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/weave-data'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Restore EDINET cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: edinet-history-${{ github.run_id }}
+          restore-keys: edinet-history-
+
+      - name: Ask EDINET how far back it goes
+        if: hashFiles('data/history/probe.json') == ''
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+        run: python -m tools.probe_edinet
+
+      # Even after a failure: what was downloaded is good, and the next run
+      # starts from it instead of asking EDINET again.
+      - name: Save EDINET cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: edinet-history-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Commit what was fetched
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d data/history ] || exit 0
+          git add data/history
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+          else
+            git commit -m "Fetch filing history ($(date -u +%Y-%m-%dT%H:%MZ))"
+            git push origin HEAD:weave-data
+          fi
