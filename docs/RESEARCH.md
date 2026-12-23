@@ -453,7 +453,7 @@ all of the last six months.
 |---|---|
 | Companies | 136 in 17 sectors: the 58 of the comps page and 78 consumer-facing companies, every code confirmed against EDINET's own filer names |
 | Annual reports | 1,332 (each a forecast origin), plus amendments: 1,612 filings, 109,627 facts, 394 distinct filing days, filed 2017 to 2026 |
-| Depth | revenue for 14 fiscal years for 115 companies (5 to 15 overall); operating margin for 9 to 15 years for 123; none for 7 (six trading houses and FamilyMart present no operating income) |
+| Depth | revenue for 14 fiscal years for 116 companies (6 to 15 overall); operating margin for 9 to 15 years for 118 and for 2 to 8 years for 11; none for 7 (six trading houses and FamilyMart present no operating income) |
 | Stopped reporting inside the window | three, kept until their last report: FamilyMart (last year February 2020), Lawson (February 2024) and Welcia (February 2025); none has filed an annual report since. Why they stopped was not looked up here |
 
 What became of the 1,332 origins, one year ahead:
