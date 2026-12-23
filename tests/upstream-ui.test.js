@@ -41,7 +41,8 @@ test('upstream: the answer names the share, and the part that is not accounted f
   const v = view();
   eq(v.lead.value, '400');
   eq(v.lead.text, 'of 1000 went to 2 listed companies, 40% of your spending.');
-  ok(v.rest.startsWith('The other 60% went to'), v.rest);
+  ok(v.rest.startsWith('The other 60% went to') && v.rest.endsWith('What is asked about below is in it too.'), v.rest);
+  ok(!view({ maybe: [] }).rest.includes('asked about'));
   eq(v.bar.map(b => b.share), [0.3, 0.1, 0.6]);
   eq(v.sectors.map(s => [s.name, s.spent, s.companies.length]), [['Retail', '300', 1], ['Railways', '100', 1]], 'largest sector first');
 });

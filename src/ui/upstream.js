@@ -231,7 +231,7 @@ export function upstreamView(upstream, { fmt = String, corrections = {}, compani
   return {
     ok: true, ...about,
     lead: { value: fmt(matched, 'tick'), text: `of ${fmt(total, 'tick')} went to ${companies.length} listed ${plural(companies.length, 'company', 'companies')}, ${percentText(part)} of your spending.`, trace: spentTrace('Spending at listed companies', matched, merchants, { company: '*' }, fmt) },
-    rest: `The other ${percentText(1 - part)} went to people, public bodies, companies listed elsewhere or not at all, and names this page does not recognise.`,
+    rest: `The other ${percentText(1 - part)} went to people, public bodies, companies listed elsewhere or not at all, and names this page does not recognise.${maybe.length ? ' What is asked about below is in it too.' : ''}`,
     bar: [...bySize.map((s, k) => ({ name: s.name, share: total > 0 ? s.spent / total : 0, step: k })), { name: 'Everything else', share: 1 - part, step: null }],
     sectors: bySize.map((s, k) => ({ ...s, step: k, spent: fmt(s.spent, 'tick') })),
   };
