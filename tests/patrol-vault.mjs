@@ -191,9 +191,10 @@ scenario('lock with a change that is not saved', async ({ open }) => {
   await page.waitForSelector(`${SHEET}[open]`, { timeout: 3000 }).catch(() => {});
   const asked = await shown(page);
   check(`"Lock" with an unsaved change asks first ("${asked.question}")`, asked.question === 'Lock without saving?' && asked.dashboard, asked);
-  await press(page, SHEET, 'Cancel');
+  await page.keyboard.press('Enter');   // the question starts on Cancel, so a second Enter loses nothing
+  await page.waitForFunction(() => !document.querySelector('dialog.vault-sheet').open);
   const stayed = await shown(page);
-  check('"Cancel" leaves the ledger open and says it is not saved', stayed.dashboard && stayed.currency === 'GBP' && /^Not saved\./.test(stayed.status), stayed);
+  check('Enter on the question is "Cancel", which leaves the ledger open and says it is not saved', stayed.dashboard && stayed.currency === 'GBP' && /^Not saved\./.test(stayed.status), stayed);
   const question = page.waitForEvent('dialog', { timeout: 3000 }).then(async dialog => { const type = dialog.type(); await dialog.dismiss(); return type; }, () => 'none');
   await page.close({ runBeforeUnload: true });
   check('closing the tab on an unsaved change is asked about too', await question === 'beforeunload' && !page.isClosed());

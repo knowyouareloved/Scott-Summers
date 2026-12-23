@@ -157,7 +157,8 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     const go = h('button', `btn ${danger ? 'danger' : 'primary'}`, submit);
     go.type = 'submit';
     const actions = h('div', 'vault-actions', go);
-    if (onCancel) actions.prepend(button('Cancel', 'btn ghost', onCancel));
+    const cancel = onCancel && button('Cancel', 'btn ghost', onCancel);
+    if (cancel) actions.prepend(cancel);
     let box = null, show = null;
     if (understand) {
       box = h('input');
@@ -210,7 +211,8 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       // Not at once: a restore starts with this answer, and looks again itself when it is done.
       setTimeout(lookAgain, 0);
     });
-    return { form, focus: () => (inputs[0]?.input ?? go).focus() };
+    // A question that deletes something starts on Cancel: Enter pressed twice must not answer it.
+    return { form, focus: () => (inputs[0]?.input ?? (danger && cancel ? cancel : go)).focus() };
   }
 
   /** Ask one question in the dialog. Resolves with run()'s value, or undefined if it was closed. */
@@ -566,7 +568,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
   function changeFlow(from) {
     return ask({
       title: 'Change the passphrase',
-      lead: ['The kept files are not encrypted again: only the key that opens them is locked under the new passphrase.', h('p', 'vault-lead vault-warning', NO_RECOVERY)],
+      lead: ['The kept files are not encrypted again: only the key that opens them is locked under the new passphrase. Copies made before, such as a backup or an exported snapshot, still open with the old one.', h('p', 'vault-lead vault-warning', NO_RECOVERY)],
       fields: [
         { name: 'current', label: 'Current passphrase', autocomplete: 'current-password' },
         { name: 'passphrase', label: `New passphrase (${MIN_PASSPHRASE} characters or more)`, autocomplete: 'new-password' },
