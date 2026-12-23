@@ -66,7 +66,8 @@ const MAX_RECORD_ID = 2 ** 48 - 1;
 /**
  * Every failure this module and its callers report has a code, so the page can say something
  * exact: 'wrong-passphrase', 'damaged', 'newer', 'not-a-snapshot', 'unavailable', and from the
- * vault and its stores 'conflict', 'gone', 'exists', 'full', 'locked', 'unreadable'.
+ * vault and its stores 'conflict', 'gone', 'exists', 'full', 'locked', 'unreadable'. One stays inside the
+ * vault, which answers it by saving again: 'swept' (store.js).
  */
 export class VaultError extends Error {
   constructor(code, message, detail = {}) {

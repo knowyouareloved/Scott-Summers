@@ -18,4 +18,5 @@ export const SUITES = [
   'decode.test.js',
   'patrol-engine.test.js',
   'patrol-page.test.js',
+  'patrol-vault.test.js',
 ];

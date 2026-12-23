@@ -7,10 +7,12 @@
 //   get(id)           → one record's bytes, or undefined
 //   put(id, bytes)    → write one data record; it means nothing until a commit names it
 //   commit(change)    → atomically: check that nobody else committed since `change.expect`
-//                       (a tag from meta() or an earlier commit; null = "nothing is saved yet"),
-//                       then write change.header and change.manifest if given and delete
-//                       change.remove. Returns the new tag. Throws 'conflict', 'gone', 'exists'.
-//   discard(ids)      → delete records no manifest names (what an interrupted save left)
+//                       (a tag from meta() or an earlier commit; null = "nothing is saved yet")
+//                       and that every record in change.names is present, then write
+//                       change.header and change.manifest if given and delete change.remove.
+//                       Returns the new tag. Throws 'conflict', 'gone', 'exists', 'swept'.
+//   discard(ids, expect) → delete records no manifest names (what an interrupted save left);
+//                       with `expect`, only if nobody committed since that tag
 //   erase()           → delete everything
 //
 // Nothing here encrypts or decrypts. What a store holds is what container.js produced: the
@@ -23,6 +25,8 @@ const newTag = () => Array.from(randomBytes(8), b => b.toString(16).padStart(2, 
 const conflict = () => new VaultError('conflict', 'The saved ledger was changed somewhere else since this tab last read it.');
 const gone = () => new VaultError('gone', 'Nothing is saved here any more.');
 const exists = () => new VaultError('exists', 'A ledger is already saved here.');
+
+const swept = () => new VaultError('swept', 'Another tab cleared away part of this save before it was finished.');
 
 /** Throw unless `found` (the tag in storage, or undefined) is what the caller last saw. */
 function checkTag(expect, found) {
@@ -54,8 +58,9 @@ export function memoryStore({ limit = Infinity } = {}) {
       if (used() + bytes.length > limit) throw full();
       records.set(id, bytes);
     },
-    async commit({ expect, header: nextHeader, manifest, remove = [] }) {
+    async commit({ expect, header: nextHeader, manifest, names = [], remove = [] }) {
       checkTag(expect, tag);
+      if (names.some(id => !records.has(id))) throw swept();
       const freed = remove.reduce((sum, id) => sum + (records.get(id)?.length ?? 0), 0) + (records.get(MANIFEST_ID)?.length ?? 0);
       if (manifest && used() - freed + manifest.length > limit) throw full();
       if (nextHeader) header = nextHeader;
@@ -63,7 +68,10 @@ export function memoryStore({ limit = Infinity } = {}) {
       for (const id of remove) records.delete(id);
       return (tag = newTag());
     },
-    async discard(ids) { for (const id of ids) records.delete(id); },
+    async discard(ids, expect) {
+      if (expect !== undefined && expect !== tag) return;
+      for (const id of ids) records.delete(id);
+    },
     async erase() { header = null; tag = undefined; records.clear(); },
   };
 }
@@ -194,8 +202,12 @@ export function idbStore({ name = VAULT_DB, indexedDB = globalThis.indexedDB } =
 
     put: (id, bytes) => transact('readwrite', false, records => done(records.put(bytes, id)), () => { throw gone(); }),
 
-    commit: ({ expect, header, manifest, remove = [] }) => transact('readwrite', expect === null, async records => {
+    commit: ({ expect, header, manifest, names = [], remove = [] }) => transact('readwrite', expect === null, async records => {
       checkTag(expect, await done(records.get('tag')));
+      if (names.length) {
+        const present = new Set(await done(records.getAllKeys()));
+        if (names.some(id => !present.has(id))) throw swept();
+      }
       const tag = newTag();
       if (header) records.put(header, 'header');
       if (manifest) records.put(manifest, MANIFEST_ID);
@@ -204,7 +216,10 @@ export function idbStore({ name = VAULT_DB, indexedDB = globalThis.indexedDB } =
       return tag;
     }, () => { throw gone(); }),
 
-    discard: ids => transact('readwrite', false, records => { for (const id of ids) records.delete(id); }, () => {}),
+    discard: (ids, expect) => transact('readwrite', false, async records => {
+      if (expect !== undefined && expect !== await done(records.get('tag'))) return;
+      for (const id of ids) records.delete(id);
+    }, () => {}),
 
     /** Empty the object store, then delete the database itself, so not even its name is left. */
     async erase() {

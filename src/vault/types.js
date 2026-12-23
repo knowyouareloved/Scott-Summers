@@ -28,8 +28,8 @@ export {};
  * @property {() => Promise<number[]>} ids
  * @property {(id: number) => Promise<Bytes | undefined>} get
  * @property {(id: number, bytes: Bytes) => Promise<void>} put
- * @property {(change: { expect: string | null, header?: Bytes, manifest?: Bytes, remove?: number[] }) => Promise<string>} commit
- * @property {(ids: number[]) => Promise<void>} discard
+ * @property {(change: { expect: string | null, header?: Bytes, manifest?: Bytes, names?: number[], remove?: number[] }) => Promise<string>} commit
+ * @property {(ids: number[], expect?: string) => Promise<void>} discard
  * @property {() => Promise<void>} erase
  * @property {boolean} [readOnly]   a snapshot file: nothing may be written or discarded
  */

@@ -19,6 +19,9 @@
 // reused, and a data record is written once and never changed, so the only record that is
 // ever replaced is the manifest, in the same atomic commit that drops the records it stopped
 // naming. A save that dies half-way leaves unnamed records, which the next unlock deletes.
+// To that unlock, what another tab is in the middle of saving looks the same. So a commit goes
+// through only if every record it names is still there (if not, the save writes them again), and
+// an unlock deletes nothing once another tab has committed.
 import {
   VaultError, MANIFEST_ID, ITERATIONS, createHeader, openHeader, rewrapHeader, sealRecord, openRecord, newRecordId,
 } from './container.js';
@@ -31,6 +34,8 @@ export const MANIFEST_FORMAT = 1;
  * millisecond or two (docs/DESIGN.md, section 9, has the measurements).
  */
 export const CHUNK_BYTES = 1024 * 1024;
+/** How often a save or an unlock starts again because another tab got in its way. */
+const TRIES = 5;
 
 /**
  * Let the page run between two chunks: input, painting, timers. Awaiting WebCrypto alone
@@ -50,6 +55,7 @@ function pause() {
 
 const damaged = what => new VaultError('damaged', `The saved data is damaged: ${what}.`);
 const locked = () => new VaultError('locked', 'The vault is locked.');
+const changedMeanwhile = () => new VaultError('conflict', 'The saved ledger was changed while it was being read.');
 const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isCount = value => Number.isInteger(value) && value >= 0;
@@ -163,12 +169,29 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
    * @param {import('./types.js').VaultState} state
    */
   async function sync(state) {
+    for (let attempt = 1; ; attempt++) {
+      try { return await write(state, attempt > 1); } catch (error) {
+        if (error?.code !== 'swept' || attempt === TRIES) throw error;
+      }
+    }
+  }
+
+  /**
+   * One attempt at sync(). `again` is true after another tab deleted records of the attempt
+   * before: then the store is asked what it still holds instead of believing the manifest.
+   * @param {import('./types.js').VaultState} state
+   * @param {boolean} again
+   */
+  async function write(state, again) {
     if (!key || !manifest) throw locked();
     // The key this save started under. lock() or erase() while it runs must end it as
     // 'locked', not as a file that "can no longer be read" or a commit against a forgotten tag.
     const using = key, before = manifest;
     const stillOpen = () => { if (key !== using) throw locked(); };
-    const held = new Map(before.contents.map(content => [content.digest, content]));
+    const present = again ? new Set(await store.ids()) : null;
+    const held = new Map(before.contents
+      .filter(content => !present || content.records.every(id => present.has(id)))
+      .map(content => [content.digest, content]));
     const contents = [], indexOf = new Map(), imports = [], written = [];
     const known = digest => held.has(digest) || indexOf.has(digest);
     try {
@@ -207,7 +230,7 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
       const remove = recordIds(before).filter(id => !keep.has(id));
       const sealed = await sealManifest(using, next);
       stillOpen();
-      tag = await store.commit({ expect: tag, manifest: sealed, remove });
+      tag = await store.commit({ expect: tag, manifest: sealed, names: [...keep], remove });
       manifest = next;
     } catch (error) {
       // Nothing was committed: the store still holds the last save. Take back what this one wrote.
@@ -236,6 +259,44 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
   }
 
   /**
+   * Something did not open. If the store was committed to since `asOf`, that is why, and the
+   * page must not say "damaged" (its advice then is to erase): throw 'conflict' or 'gone'
+   * instead of `error`.
+   * @returns {Promise<never>}
+   */
+  async function notMoved(asOf, error) {
+    const meta = await store.meta();
+    if (!meta) throw new VaultError('gone', 'Nothing is saved here any more.');
+    if (meta.tag !== asOf) throw changedMeanwhile();
+    throw error;
+  }
+
+  /**
+   * One reading of the store under a passphrase: the key, the manifest and the tag they were
+   * read at. Throws 'conflict' when another tab committed while this one read: the parts may
+   * then belong to different saves.
+   */
+  async function read(passphrase) {
+    const meta = await store.meta();
+    if (!meta) throw new VaultError('gone', 'Nothing is saved here.');
+    const opened = await openHeader(meta.header, passphrase);
+    let found, unnamed;
+    try {
+      found = parseManifest(await openRecord(opened, MANIFEST_ID, await store.get(MANIFEST_ID)));
+      const named = new Set(recordIds(found)), present = new Set(await store.ids());
+      for (const id of named) if (!present.has(id)) throw damaged('a record the manifest names is missing');
+      unnamed = [...present].filter(id => id !== MANIFEST_ID && !named.has(id));
+      // A snapshot is exactly its manifest's records. In a vault, leftovers are a save that died.
+      if (unnamed.length && store.readOnly) throw damaged('it holds records its manifest does not name');
+    } catch (error) {
+      return notMoved(meta.tag, error);
+    }
+    if ((await store.meta())?.tag !== meta.tag) return notMoved(meta.tag, changedMeanwhile());
+    if (unnamed.length) await store.discard(unnamed, meta.tag).catch(() => {});
+    return { opened, found, at: meta.tag };
+  }
+
+  /**
    * What an unlocked vault or an opened snapshot hands back.
    * @returns {import('./types.js').Restored}
    */
@@ -244,7 +305,7 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
     // What is handed back belongs to the vault as it is now: its key and its manifest. A later
     // save, lock or erase replaces the vault's own, and file() must not then read a content
     // index against a newer manifest, or find none at all.
-    const using = key, held = manifest;
+    const using = key, held = manifest, asOf = tag;
     if (!using || !held) throw locked();
     /** @param {import('./types.js').Manifest['contents'][number]} content */
     const decrypt = async content => {
@@ -252,7 +313,7 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
       // it from all chunks at once copies the whole file on the calling thread (50 to 80 ms at 48 MB).
       let blob = new Blob([]), bytes = 0;
       for (const id of content.records) {
-        const part = await openRecord(using, id, await store.get(id));
+        const part = await openRecord(using, id, await store.get(id)).catch(error => notMoved(asOf, error));
         bytes += part.length;
         blob = new Blob([blob, part]);
         await pause();
@@ -308,17 +369,15 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
      * imports: [{ name, bytes, file() }] }. Throws 'gone', 'wrong-passphrase', 'damaged', 'newer'.
      */
     async unlock(passphrase) {
-      const meta = await store.meta();
-      if (!meta) throw new VaultError('gone', 'Nothing is saved here.');
-      const opened = await openHeader(meta.header, passphrase);
-      const read = parseManifest(await openRecord(opened, MANIFEST_ID, await store.get(MANIFEST_ID)));
-      const named = new Set(recordIds(read)), present = new Set(await store.ids());
-      for (const id of named) if (!present.has(id)) throw damaged('a record the manifest names is missing');
-      const unnamed = [...present].filter(id => id !== MANIFEST_ID && !named.has(id));
-      // A snapshot is exactly its manifest's records. In a vault, leftovers are a save that died.
-      if (unnamed.length && store.readOnly) throw damaged('it holds records its manifest does not name');
-      if (unnamed.length) await store.discard(unnamed).catch(() => {});
-      key = opened; tag = meta.tag; manifest = read;
+      for (let attempt = 1; ; attempt++) {
+        try {
+          const { opened, found, at } = await read(passphrase);
+          key = opened; tag = at; manifest = found;
+          break;
+        } catch (error) {
+          if (error?.code !== 'conflict' || attempt === TRIES) throw error;
+        }
+      }
       return saved();
     },
 
