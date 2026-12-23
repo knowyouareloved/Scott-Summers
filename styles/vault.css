@@ -1,6 +1,6 @@
 /* Keeping the ledger: the status line (.keep), the unlock card on the landing page
    (.vault-card) and the dialog every vault and snapshot question is asked in (.vault-sheet).
-   Link after styles/v2.css. Only new classes; the tokens are the existing ones. */
+   Link after styles/evidence.css. */
 
 /* ---------- Status line: is this ledger kept, and the buttons that change that ---------- */
 
@@ -19,7 +19,6 @@
 .keep.is-bad .keep-text { color: var(--bad); font-weight: 500; }
 .keep-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
 .keep-part { white-space: nowrap; }
-.vault-sheet .btn:focus-visible, .vault-card .btn:focus-visible { outline: none; box-shadow: var(--focus); }
 
 /* ---------- Landing page ---------- */
 
@@ -35,7 +34,6 @@
 .vault-links { margin: 14px 0 0; font-size: 14px; }
 /* a button that reads as a link: it opens something on this page, it does not go anywhere */
 .vault-link { all: unset; cursor: pointer; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; border-radius: 4px; }
-.vault-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---------- Dialog ---------- */
 
@@ -44,13 +42,10 @@
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
   box-shadow: 0 12px 48px rgba(20, 24, 40, .18); font-size: 14px;
 }
-.vault-sheet::backdrop { background: rgba(15, 17, 22, .34); }
 .vault-panel { padding: 18px 20px 20px; }
 .vault-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .vault-title { margin: 0; font-size: 17px; line-height: 1.3; }
-.vault-close { all: unset; cursor: pointer; flex: none; padding: 2px 8px; border-radius: 6px; color: var(--muted); font-size: 14px; }
-.vault-close:hover { background: var(--surface-2); color: var(--text); }
-.vault-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.vault-head .close { margin: -4px -8px -4px 0; }
 
 .vault-form { display: grid; gap: 12px; }
 .vault-lead { margin: 0; color: var(--muted); }
@@ -63,7 +58,6 @@
   width: 100%; font: inherit; font-size: 15px; color: var(--text); background: var(--bg);
   border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
 }
-.vault-field input:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
 .vault-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
 .vault-check input { margin: 3px 0 0; accent-color: var(--accent); }
 .vault-msg { margin: 0; color: var(--bad); font-weight: 500; }

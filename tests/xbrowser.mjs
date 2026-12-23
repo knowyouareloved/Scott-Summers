@@ -203,7 +203,7 @@ async function checkDemo(browser, origin, truth) {
     const monthTrace = await traceRead(page);
     check(`${label}: clicking the Range label of ${month} opens that month, and its footer equals its rows`,
       monthTrace.check.startsWith('✓') && monthTrace.code.includes(month), JSON.stringify(monthTrace));
-    await page.locator('.trace-close').click();
+    await page.locator('.trace-sheet .close').click();
     await traceClosed(page);
     check(`${label}: closing with ✕ returns the focus to the month's label`, await page.evaluate(m => document.activeElement?.dataset?.month === m, month));
 

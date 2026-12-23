@@ -185,7 +185,7 @@ export function rangeChart(options) {
     groups.forEach((g, k) => g.classList.toggle('is-active', k === i));
     buttons.forEach((b, k) => {
       b.classList.toggle('is-active', k === i);
-      b.parentNode?.classList.toggle('is-active', k === i);   // the list item is what stacks (styles/v2.css)
+      b.parentNode?.classList.toggle('is-active', k === i);   // the list item is what stacks (styles/evidence.css)
     });
     figure.classList.toggle('has-active', i != null);
     readout.textContent = i == null ? idle : groups[i].dataset.tip;

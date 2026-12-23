@@ -260,7 +260,7 @@ What is not read correctly yet is listed under
 ## Project structure
 
 ```
-index.html, styles.css, styles/         UI shell and styles (v2.css, vault.css, forecast.css, learn.css)
+index.html, styles.css, styles/         UI shell and styles (evidence.css, vault.css, forecast.css, learn.css)
 src/app.js           page state, rendering, trace triggers
 src/client.js        promise RPC to the engine: worker first, in-process fallback
 src/worker.js        thin shell around engine.handle
