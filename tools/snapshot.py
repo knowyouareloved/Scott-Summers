@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "upstream-snapshot@1"
 BUDGET = 150_000
 TARGETS = ("revenue", "operating_margin", "operating_income")
-QUANTILES = ("q05", "q10", "q25", "q50", "q75", "q90", "q95")
+QUANTILES = ("q10", "q50", "q90")  # what the card shows; all seven are in data/forecasts.json
 SOURCE = "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan"
 LICENCE = "Public Data License (PDL) 1.0"
 NOTICE = ("Figures were extracted and processed by the project tokyo-comps; forecasts are its own. "
@@ -88,6 +88,12 @@ def forecast_of(entry: dict[str, Any] | None, fy_end: str) -> dict[str, Any]:
     return out
 
 
+def record_of(record: dict[str, Any]) -> dict[str, Any]:
+    """The counts a reader is shown ("589 of 820 over 7 years"); the scores stay in data/forecasts.json."""
+    return {group: {t: {h: {k: r[k] for k in ("n", "companies", "years", "inside")} for h, r in steps.items()}
+                    for t, steps in targets.items()} for group, targets in record.items()}
+
+
 def build(panel: list[dict[str, str]], companies: list[dict[str, str]], forecasts: dict[str, Any],
           synthetic: bool, inputs: dict[str, str]) -> dict[str, Any]:
     if bool(forecasts.get("synthetic", False)) != synthetic:
@@ -120,7 +126,7 @@ def build(panel: list[dict[str, str]], companies: list[dict[str, str]], forecast
     return {
         "schema": SCHEMA, "synthetic": synthetic, "as_of": max(str(c["filed"]) for c in out), "inputs": inputs,
         "source": SOURCE, "licence": LICENCE, "notice": NOTICE,
-        "sectors": dict(sorted(sectors.items())), "record": forecasts.get("record", {}), "companies": out,
+        "sectors": dict(sorted(sectors.items())), "record": record_of(forecasts.get("record", {})), "companies": out,
     }
 
 

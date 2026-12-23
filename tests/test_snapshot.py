@@ -7,6 +7,7 @@ import pytest
 from tools import snapshot as sn
 
 Q = {q: 1_234_567.0 * k for k, q in enumerate(sn.QUANTILES, 1)}
+PAST = {"n": 40, "companies": 9, "years": 4, "inside": 31, "miss": 0.05, "method": "simple"}
 PANEL = [
     ("0101", "2025-03-31", "revenue", "900", "D1", "2025-06-20"),
     ("0101", "2026-03-31", "revenue", "1000", "D2", "2026-06-20"),
@@ -26,7 +27,7 @@ def panel():
 
 def forecasts(base="2026-03-31"):
     ok = {"status": "ok", "method": "rw", "horizons": [{"h": 1, "fy_end": "2027-03-31", **Q}]}
-    return {"synthetic": True, "record": {"all": {}}, "companies": {
+    return {"synthetic": True, "record": {"all": {"revenue": {"1": PAST}}}, "companies": {
         "0101": {"base_fy": base, "forecasts": {
             "revenue": ok, "operating_margin": {"status": "none", "reason": "short_history"}}}}}
 
@@ -62,7 +63,8 @@ def test_the_margin_is_the_statement_s_own():
 
 def test_every_target_has_a_forecast_or_a_reason():
     a, b = build()["companies"]
-    assert a["forecast"]["revenue"]["horizons"][0]["q"]["q05"] == 1_235_000
+    assert a["forecast"]["revenue"]["horizons"][0]["q"] == {
+        "q10": 1_235_000, "q50": 2_469_000, "q90": 3_704_000}
     assert a["forecast"]["operating_margin"] == {"status": "none", "reason": "short_history"}
     assert a["forecast"]["operating_income"] == {"status": "none", "reason": "not_forecast"}
     assert {f["reason"] for f in b["forecast"].values()} == {"not_forecast"}
@@ -81,6 +83,10 @@ def test_figures_without_forecasts(tmp_path):
     s = json.loads((tmp_path / "data" / "snapshot" / "companies.json").read_text())
     assert set(s["inputs"]) == {"panel", "companies"} and s["record"] == {}
     assert {f["reason"] for c in s["companies"] for f in c["forecast"].values()} == {"not_forecast"}
+
+
+def test_the_record_keeps_its_counts_only():
+    assert build()["record"] == {"all": {"revenue": {"1": {"n": 40, "companies": 9, "years": 4, "inside": 31}}}}
 
 
 def test_a_forecast_from_an_older_year_is_dropped():

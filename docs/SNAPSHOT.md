@@ -21,7 +21,7 @@ data/history/ + data/forecasts.json ──► python -m tools.snapshot ──►
 | `inputs` | SHA-256 of the files it was computed from. Same inputs, same bytes |
 | `source`, `licence`, `notice` | the credit EDINET's licence asks for, that the figures were processed, and that this is not advice |
 | `sectors` | `{key: {en, ja}}` |
-| `record` | how such forecasts did in the past: `record[sector or "all"][target][h]` with `n` forecasts over `years` years, `inside` of them within the 80% range. Every forecast has one, in its sector or under `all` |
+| `record` | how such forecasts did in the past: `record[sector or "all"][target][h]` with `n` forecasts of `companies` companies over `years` years, `inside` of them within the 80% range. Every forecast has one under `all`, which decides whether a range may be shown; a sector's own is extra |
 | `companies[]` | sorted by code, one line each |
 
 One company:
@@ -31,7 +31,7 @@ One company:
 | `code`, `name_en`, `name_ja`, `sector` | `code` is a string, `509A` exists |
 | `fy_end`, `filed`, `doc_id`, `standard` | the annual report the figures come from |
 | `facts` | `revenue`, `operating_income` in whole yen, `operating_margin` as a fraction. `null` = the report does not present it. The margin is the income statement's own; a few shops print a wider revenue in their summary table, so it need not be exactly one divided by the other |
-| `forecast` | `{revenue, operating_margin, operating_income}`, each `{status: "ok", method, horizons: [{h, fy_end, q}]}` or `{status: "none", reason}`. `q` holds `q05 q10 q25 q50 q75 q90 q95` |
+| `forecast` | `{revenue, operating_margin, operating_income}`, each `{status: "ok", method, horizons: [{h, fy_end, q}]}` or `{status: "none", reason}`. `q` holds `q10 q50 q90`: the 80% range and its middle. `data/forecasts.json` has more |
 
 Amounts in forecasts are rounded to four significant digits: more would claim a precision that is not there.
 
