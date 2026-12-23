@@ -63,6 +63,8 @@ jobs:
         run: mypy --config-file lab/mypy.ini
       - name: Tests, the leak test among them
         run: python -m pytest -q tests/test_lab_*.py
+      - name: The study on made-up companies gives the committed result, byte for byte
+        run: python -m lab.study --smoke --check
 
   # The page in Chromium, Firefox and WebKit at three widths. The only job with Playwright: it is
   # installed here and is not a dependency.
