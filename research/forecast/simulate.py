@@ -1,6 +1,6 @@
 """Does the method work at all? Test it where the truth is known.
 
-    python -m research.forecast.simulate            # everything, about 20 minutes on one core
+    python -m research.forecast.simulate            # everything, about half an hour on a shared core
     python -m research.forecast.simulate --quick    # a taste, about a minute
 
 Fake panels of exactly the size the real one will have (58 companies in 8

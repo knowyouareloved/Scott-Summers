@@ -4,7 +4,7 @@
     python -m research.forecast --force    # recompute even if nothing changed
 
 Reads data/history.json (pipeline/history.py) and the sectors in
-data/universe.json. No network, no key, numpy only, about two minutes. Same
+data/universe.json. No network, no key, numpy only, two to three minutes. Same
 input and same numpy, same bytes. When neither the history nor the method
 changed the old file is left alone, so a monthly run without new annual reports
 doesn't touch it.
