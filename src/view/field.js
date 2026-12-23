@@ -44,10 +44,10 @@ function roster(ctx) {
         h("input", { type: "checkbox", checked: has && state.peers.includes(c), disabled: !has, "data-k": `peer-${c}`, on: { change: () => ctx.actions.toggle(c) } }),
         h("span", null, ctx.short(c), has ? null : ` (${L("not_fetched")})`));
     }),
-    h("label", { class: "adder" }, h("span", null, L("add_peer")),
+    h("div", { class: "roster-more" }, h("label", { class: "adder" }, h("span", null, L("add_peer")),
       h("select", { "data-k": "adder", on: { change: (e) => e.target.value && ctx.actions.toggle(e.target.value) } }, h("option", { value: "" }, L("add_peer_none")), others)),
-    evSelect(ctx),
-    changed && h("button", { type: "button", class: "plain", "data-k": "reset", on: { click: () => ctx.actions.resetPeers() } }, L("reset_peers")),
+      evSelect(ctx),
+      changed && h("button", { type: "button", class: "plain", "data-k": "reset", on: { click: () => ctx.actions.resetPeers() } }, L("reset_peers"))),
     h("p", { class: "hint" }, L("peers_hint")));
 }
 
@@ -159,10 +159,15 @@ function legend(ctx) {
 const CARE = { autos: "care_autos", trading: "care_trading" };
 function fragility(ctx, rows) {
   const { L } = ctx, care = CARE[ctx.state.sector];
-  const usable = rows.filter((r) => r.fragile);
+  // measures with the same answer share a line
+  const said = new Map();
+  for (const r of rows.filter((x) => x.fragile)) {
+    const text = fragilityText(r.fragile, ctx.lang, ctx.short);
+    said.set(text, [...(said.get(text) || []), L(r.method)]);
+  }
   return h("div", { class: "fragile" },
     h("h3", null, L("fr_title")),
-    usable.length > 0 && h("dl", null, usable.map((r) => h("div", null, h("dt", null, L(r.method)), h("dd", null, fragilityText(r.fragile, ctx.lang, ctx.short))))),
+    said.size > 0 && h("dl", null, [...said].map(([text, methods]) => h("div", null, h("dt", null, methods.join(ctx.lang === "ja" ? "、" : ", ")), h("dd", null, text)))),
     care && ctx.state.ev !== "industrial" && h("p", { class: "care" }, L(care), " ",
       usefulViews(ctx).includes("industrial") && h("button", { type: "button", class: "n", "data-k": "care-ev", on: { click: () => ctx.actions.ev("industrial") } }, L("care_do"))));
 }

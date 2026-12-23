@@ -23,6 +23,34 @@ export const FLAG_TEXT = {
     debt_zero_for_large_company: "No debt found for a large company: treat EV with care.",
     filing_not_found: "No annual report was found on EDINET in the last 400 days.",
     parse_failed: "The filing couldn't be read.",
+    operating_income_derived: "Operating income was worked out from other lines of the income statement, because the filing has no line for it.",
+    goodwill_amortization_added: "Goodwill amortisation, a cost under Japanese GAAP only, is added back in EBITDA so it compares with IFRS companies.",
+    goodwill_amortization_not_added: "Goodwill amortisation isn't added back in EBITDA, because the filing already counts it inside depreciation or doesn't show it separately.",
+    operating_leases_excluded: "Lease debt leaves out foreign operating leases: their rent is still a cost in EBITDA, so counting them as debt too would count them twice.",
+    leases_from_note: "Lease debt was read from the notes to the accounts, because the balance sheet doesn't show it as a line.",
+    leases_inside_debt_line: "Lease debt is inside the company's own debt line and isn't shown apart.",
+    leases_not_found: "No lease debt was found in the filing, so debt may be a little low.",
+    debt_from_note: "Part of the debt was read from the notes to the accounts.",
+    debt_unmapped_line: "The balance sheet has a debt-like line that isn't counted yet: treat EV with care.",
+    debt_incomplete: "A debt line worth more than 1% of the total couldn't be placed, so EV isn't shown.",
+    debt_possible_double_count: "One debt line may include another: treat EV with care.",
+    debt_alias_skipped: "The filing gives one debt line under two names; it is counted once.",
+    discontinued_operations_present: "The year includes a business that was sold or spun off, so net profit isn't the profit of what is left.",
+    class_shares_present: "The company also has bond-like class shares. They are counted in EV, not in the share count.",
+    equity_excludes_class_shares: "Equity leaves out what belongs to class shareholders, so P/B compares ordinary shares with ordinary equity.",
+    short_term_investments_from_note: "Short-term investments were read from the notes to the accounts.",
+    nci_assumed_zero: "The filing shows no minority interests, so they count as zero.",
+    facts_conflict: "The filing gives one of these figures twice with different values: treat with care.",
+    parent_only_accounts: "The company files parent-only accounts, not consolidated ones.",
+    shares_missing: "The share count wasn't found, so market cap isn't available.",
+    treasury_shares_missing: "The company's own holding of its shares wasn't found, so the share count may be a little high.",
+    net_income_missing: "Net profit wasn't found in the filing.",
+    total_equity_missing: "Equity wasn't found in the filing.",
+    cash_missing: "Cash wasn't found in the filing, so EV isn't available.",
+    summed: "{what} is the sum of several lines in the filing.",
+    from_summary: "{what} taken from the filing's five-year summary table.",
+    rejected: "A table in the notes didn't match the balance sheet, so it wasn't used.",
+    extras: "Some extra figures used only for the adjusted views (such as goodwill or one-off items) aren't in the data yet.",
     via_pattern: "{what} mapped from a company-specific XBRL element.",
   },
   ja: {
@@ -45,6 +73,34 @@ export const FLAG_TEXT = {
     debt_zero_for_large_company: "大企業にもかかわらず有利子負債が見つかりません。EVに注意してください。",
     filing_not_found: "直近400日間にEDINET上の有価証券報告書が見つかりませんでした。",
     parse_failed: "書類を読み取れませんでした。",
+    operating_income_derived: "書類に営業利益の行がないため、損益計算書の他の行から計算しました。",
+    goodwill_amortization_added: "のれん償却は日本基準だけの費用なので、IFRSの会社と比べられるようEBITDAに足し戻しています。",
+    goodwill_amortization_not_added: "のれん償却はEBITDAに足し戻していません。書類で減価償却費に含まれているか、区分されていないためです。",
+    operating_leases_excluded: "海外のオペレーティング・リースは負債に含めていません。賃料がEBITDAの費用に残っているため、負債にも入れると二重になります。",
+    leases_from_note: "貸借対照表に行がないため、リース負債は注記から読み取りました。",
+    leases_inside_debt_line: "リース負債は会社の有利子負債の行に含まれ、区分されていません。",
+    leases_not_found: "書類にリース負債が見つからず、負債はやや少なめの可能性があります。",
+    debt_from_note: "負債の一部は注記から読み取りました。",
+    debt_unmapped_line: "貸借対照表に、まだ集計していない負債らしい行があります。EVに注意してください。",
+    debt_incomplete: "全体の1%を超える負債の行を分類できなかったため、EVを表示していません。",
+    debt_possible_double_count: "ある負債の行が別の行を含んでいる可能性があります。EVに注意してください。",
+    debt_alias_skipped: "同じ負債が2つの名前で記載されているため、1回だけ数えています。",
+    discontinued_operations_present: "売却または分離した事業がこの期に含まれるため、純利益は残った事業の利益とは異なります。",
+    class_shares_present: "社債に近い種類株式も発行しています。株式数ではなくEVに含めています。",
+    equity_excludes_class_shares: "種類株主の持分を除いた自己資本を使い、PBRを普通株式どうしで計算しています。",
+    short_term_investments_from_note: "短期投資は注記から読み取りました。",
+    nci_assumed_zero: "書類に非支配株主持分がないため、ゼロとしています。",
+    facts_conflict: "書類の中で同じ項目に異なる値があります。注意してください。",
+    parent_only_accounts: "連結ではなく単体の財務諸表です。",
+    shares_missing: "株式数が取得できず、時価総額を算出できません。",
+    treasury_shares_missing: "自己株式数が取得できず、株式数はやや多めの可能性があります。",
+    net_income_missing: "書類から純利益が取得できませんでした。",
+    total_equity_missing: "書類から自己資本が取得できませんでした。",
+    cash_missing: "書類から現金が取得できず、EVを算出できません。",
+    summed: "{what}は書類の複数の行の合計です。",
+    from_summary: "{what}は「主要な経営指標等の推移」から取得しました。",
+    rejected: "注記の表が貸借対照表と一致しなかったため、使っていません。",
+    extras: "調整後の数え方だけに使う追加項目（のれんや一時的な損益など）の一部は、まだデータにありません。",
     via_pattern: "{what}は企業独自のXBRL要素から取得。",
   },
 };
@@ -62,8 +118,14 @@ const NOTE = new Set([
   "d_and_a_includes_impairment", "d_and_a_missing", "debt_leases_only", "debt_missing",
   "ev_non_positive", "ev_ebitda_outlier", "ev_sales_outlier", "amendment_used", "price_missing",
   "shares_outstanding_suspicious", "debt_zero_for_large_company", "filing_not_found", "parse_failed",
-  "revenue_missing",
+  "revenue_missing", "goodwill_amortization_added", "goodwill_amortization_not_added", "operating_leases_excluded",
+  "leases_not_found", "debt_unmapped_line", "debt_incomplete", "debt_possible_double_count", "discontinued_operations_present",
+  "class_shares_present", "facts_conflict", "parent_only_accounts", "shares_missing", "net_income_missing",
+  "total_equity_missing", "cash_missing", "operating_income_derived",
 ]);
+
+// Families of flags that share one sentence: suffix -> text key.
+const FAMILY = [["_summed", "summed"], ["_from_summary", "from_summary"], ["_rejected", "rejected"], ["_not_tagged", "extras"], ["_not_in_committed_facts", "extras"]];
 
 function patternWhat(flag) {
   // e.g. revenue_via_pattern, debt_short_term_borrowings_via_pattern
@@ -79,6 +141,8 @@ export function describeFlags(flags, lang = "en") {
   const set = new Set(flags || []);
   // "not presented" already explains the missing operating income
   if (set.has("operating_income_not_presented")) set.delete("operating_income_missing");
+  if (set.has("debt_incomplete")) set.delete("debt_unmapped_line");
+  if (set.has("class_shares_present")) set.delete("equity_excludes_class_shares");
   // a missing debt line explains missing EV
   if (set.has("debt_missing")) { set.delete("ev_missing"); set.delete("debt_zero_for_large_company"); }
   const notes = [], tech = [], seenWhat = new Set();
@@ -88,6 +152,11 @@ export function describeFlags(flags, lang = "en") {
       if (seenWhat.has(w)) continue;
       seenWhat.add(w);
       tech.push(T.via_pattern.replace("{what}", W[w] || w));
+    } else if (!T[f] && FAMILY.some(([end]) => f.endsWith(end))) {
+      // one sentence however many figures it is about
+      const [end, key] = FAMILY.find(([e]) => f.endsWith(e)), base = f.slice(0, -end.length);
+      const line = T[key].replace("{what}", W[base] || base);
+      if (!tech.includes(line)) tech.push(line);
     } else if (T[f]) {
       (NOTE.has(f) ? notes : tech).push(T[f]);
     } else {
@@ -102,8 +171,8 @@ export function nmFlagReason(flags, multiple, lang = "en") {
   const T = FLAG_TEXT[lang] || FLAG_TEXT.en;
   const set = new Set(flags || []);
   const order = {
-    ev_ebitda: ["operating_income_not_presented", "operating_income_missing", "d_and_a_missing", "debt_missing", "ev_missing", "ev_non_positive", "price_missing"],
-    ev_sales: ["revenue_missing", "debt_missing", "ev_missing", "ev_non_positive", "price_missing"],
+    ev_ebitda: ["operating_income_not_presented", "operating_income_missing", "d_and_a_missing", "debt_missing", "debt_incomplete", "cash_missing", "ev_missing", "ev_non_positive", "price_missing"],
+    ev_sales: ["revenue_missing", "debt_missing", "debt_incomplete", "cash_missing", "ev_missing", "ev_non_positive", "price_missing"],
     pe: ["price_missing"],
     pb: ["price_missing"],
   }[multiple] || [];

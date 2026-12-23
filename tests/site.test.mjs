@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { build } from "../tools/static.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (f) => readFileSync(new URL(f, ROOT));
@@ -47,6 +48,11 @@ test("a first visit stays under 160 KB compressed", () => {
   const parts = { html: gz("index.html"), css: gz("styles.css"), js: js.concat("theme.js").reduce((n, f) => n + gz(f), 0), font: read("fonts/archivo.woff2").length, data: gz("data/universe.json") + gz("data/comps.json") };
   const total = Object.values(parts).reduce((a, b) => a + b, 0);
   assert.ok(total < 160_000, `${total} bytes: ${JSON.stringify(parts)}`);
+});
+
+test("the page without JavaScript is up to date with the data", () => {
+  assert.equal(text("data/static.html"), build(), "run: node tools/static.mjs");
+  assert.doesNotMatch(build(), /<script|NaN|undefined|null/);
 });
 
 test("phones, screen readers, link previews", () => {

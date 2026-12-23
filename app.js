@@ -11,6 +11,7 @@ import { field, placeLabels } from "./src/view/field.js";
 import { bridge } from "./src/view/bridge.js";
 import { scatter } from "./src/view/scatter.js";
 import { table, SORT_KEYS } from "./src/view/table.js";
+import { evidence } from "./src/view/evidence.js";
 import { trust } from "./src/view/trust.js";
 import { method, footer } from "./src/view/method.js";
 import { openTrace } from "./src/view/tracepanel.js";
@@ -136,7 +137,7 @@ function render() {
   resizers.clear();
   ctx = makeContext(state, actions);
   const rows = fieldRows(ctx.target, ctx.peers);
-  app.replaceChildren(opening(ctx, rows), field(ctx, rows), bridge(ctx), scatter(ctx), table(ctx), trust(ctx), method(ctx));
+  app.replaceChildren(opening(ctx, rows), field(ctx, rows), bridge(ctx), scatter(ctx), table(ctx), evidence(ctx), trust(ctx), method(ctx));
   opened.forEach((isOpen, k) => { const d = app.querySelector(`details[data-k="${CSS.escape(k)}"]`); if (d) d.open = isOpen; });
   if (focus) app.querySelector(`[data-k="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
   slideFrom(app, before);

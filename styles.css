@@ -99,9 +99,10 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex: none; accen
 .player, .adder { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
 .player:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .pitch input[type="checkbox"] { accent-color: var(--chalk); }
-.pitch select { background: var(--pitch); border-color: var(--chalk-2); min-height: 40px; padding: 5px 8px; max-width: 190px; }
+.pitch select { background: var(--pitch); border-color: var(--chalk-2); min-height: 40px; padding: 5px 8px; max-width: 300px; }
 .pitch option, .pitch optgroup { background: var(--panel); color: var(--ink); }
 :root[data-theme="light"] .pitch option { color: #12251e; }
+.roster-more { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; }
 .roster .hint { flex-basis: 100%; }
 
 .grid { position: relative; padding: 34px 0 34px; margin-top: 10px; }
@@ -233,6 +234,10 @@ tr.out > * { color: var(--muted); } tr.out .co { text-decoration: line-through; 
 .seg-o input:checked + span { color: var(--ink); border-color: var(--ink); font-weight: 600; }
 .seg-o input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
 
+.misses table { font-size: 17px; } .misses td:first-of-type { min-width: 9em; }
+.misses td { white-space: normal; }
+.split-main + .note, .misses + .note { margin-top: 12px; }
+
 /* age */
 .ages { margin-top: 20px; }
 .age { border-top: 1px solid var(--rule); } .age:last-child { border-bottom: 1px solid var(--rule); }
@@ -253,6 +258,12 @@ tr.out > * { color: var(--muted); } tr.out .co { text-decoration: line-through; 
 .foot p + p { margin-top: 8px; } .foot a + a { margin-left: 24px; }
 .problem { min-height: 50vh; }
 .problem h1 { font-size: 44px; margin-bottom: 14px; }
+
+/* data/static.html, the page without JavaScript */
+.plain-page main > section + section { padding-top: 56px; } .plain-page h1 { font-size: 44px; margin: 12px 0 18px; } .plain-page .limits, .plain-page ul { list-style: disc; padding-left: 1.1em; }
+.plain-page thead [lang="ja"] { display: block; font-weight: 400; }
+.plain-page th { white-space: nowrap; } .plain-page th[scope="colgroup"] { text-align: center; border-bottom: 1px solid var(--rule); } .plain-page tr.med > * { font-weight: 650; }
+.plain-page thead tr:first-child td { border: 0; }
 
 /* where a number comes from */
 dialog { border: 0; background: var(--panel); color: var(--ink); width: min(560px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 22px 28px 40px; overflow-y: auto; overscroll-behavior: contain; }

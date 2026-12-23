@@ -59,7 +59,7 @@ export const STRINGS = {
     gap_finance_equity: "The report doesn't give the equity of {name}'s finance arm, so it is still inside this EV.",
     gap_finance_equity_estimated: "The equity of {name}'s finance arm is a rough estimate: loans and leased cars less the debt behind them.",
     gap_missing: "Not in the data for {name}, so not adjusted: {list}.", gap_word_associates: "part-owned companies", gap_word_pension: "pensions", gap_word_short_term_investments: "short-term investments",
-    b_industrial_debt: "Debt without the finance arm", b_industrial_cash: "Cash without the finance arm", b_finance_equity: "The finance arm itself, at book value", b_equity_method_investments: "Part-owned companies, at book value", b_pension_net: "Pension shortfall", b_short_term_investments: "Short-term investments",
+    b_industrial_debt: "Debt without the finance arm", b_industrial_cash: "Cash without the finance arm", b_finance_equity: "The finance arm itself, at book value", b_equity_method_investments: "Part-owned companies, at book value", b_pension_net: "Pension shortfall", b_preferred_equity: "Class shares that work like bonds", b_short_term_investments: "Short-term investments",
     why_ev_inputs_missing: "Debt, cash or market value is missing.", why_metric_missing: "The report doesn't give enough to separate the finance arm.", why_metric_nonpositive: "Without the finance arm the figure is zero or negative.", why_metric_near_zero: "Without the finance arm EBITDA is under 1% of sales, so a multiple of it means nothing.", why_ev_nonpositive: "In this view EV is zero or negative.",
     br_result: "What that EV means", br_x_ev_ebitda: "{x} times operating profit before depreciation", br_x_ev_sales: "{x} times sales",
     br_peer_mid: "middle peer {x}",
@@ -74,7 +74,14 @@ export const STRINGS = {
     sc_x: "Return on equity (ROE)", sc_y: "P/B", sc_line: "P/E {x}",
     lg_this: "{name}", lg_peers: "its peers", lg_others: "other companies on this site",
     sc_read: "{name} earned {roe} on its owners' money and costs {pb} its net assets.", sc_read_peers: "Its peers' middle is {roe} and {pb}.",
+    sc_fit: "Across the {n} companies, differences in ROE go along with {r2} of the differences in P/B. Leave out one company and that share is anywhere from {lo} to {hi}.",
     roe: "ROE",
+
+    // how well it works
+    ev_title: "How far off this usually is",
+    ev_sub: "Every company here already has a market price, so the method can be tested. Price each one from the others in its sector, then compare with what it really costs.",
+    ev_miss: "Typical miss", ev_near: "Within 25% of the real price", ev_times: "{x} times too high or too low", ev_count: "{a} of {n}",
+    ev_note: "“Typical” is the middle company: half are closer than this, half are further off. A company whose debt swallows the whole result counts as a miss.",
 
     // table
     tb_title: "The comps table",
@@ -129,7 +136,7 @@ export const STRINGS = {
     k_stat: "Middle peer's {method}", k_implied: "One share at the middle peer's {method}",
     k_industrial_debt: "Debt without the finance arm", k_industrial_cash: "Cash without the finance arm", k_finance_equity: "Finance arm's equity", k_equity_method_investments: "Investments in associates (equity method)", k_pension_net: "Pension liability, net of plan assets", k_short_term_investments: "Short-term investments",
     k_revenue_group: "Group sales", k_ebitda_group: "Group EBITDA", k_finance_revenue: "Finance arm's sales", k_finance_operating_income: "Finance arm's operating income", k_finance_d_and_a: "Finance arm's depreciation", k_finance_goodwill_amortization: "Finance arm's goodwill amortisation",
-    k_goodwill_amortization: "Goodwill amortisation",
+    k_goodwill_amortization: "Goodwill amortisation", k_preferred_equity: "Class shares that work like bonds",
 
     // states and footer
     empty_title: "There are no numbers yet", empty_body: "The monthly run that reads the annual reports hasn't finished yet. The page fills in when it has.",
@@ -194,7 +201,7 @@ export const STRINGS = {
     gap_finance_equity: "{name}の金融事業の資本は報告書からわからないため、このEVに含まれたままです。",
     gap_finance_equity_estimated: "{name}の金融事業の資本は大まかな推計です（貸付金とリース車両から、その元手の負債を引いた額）。",
     gap_missing: "{name}のデータにないため調整していない項目：{list}。", gap_word_associates: "持分法適用会社", gap_word_pension: "年金", gap_word_short_term_investments: "短期投資",
-    b_industrial_debt: "金融事業を除く負債", b_industrial_cash: "金融事業を除く現金", b_finance_equity: "金融事業そのもの（簿価）", b_equity_method_investments: "持分法適用会社（簿価）", b_pension_net: "年金の積立不足", b_short_term_investments: "短期投資",
+    b_industrial_debt: "金融事業を除く負債", b_industrial_cash: "金融事業を除く現金", b_finance_equity: "金融事業そのもの（簿価）", b_equity_method_investments: "持分法適用会社（簿価）", b_pension_net: "年金の積立不足", b_preferred_equity: "社債に近い種類株式", b_short_term_investments: "短期投資",
     why_ev_inputs_missing: "負債、現金、または時価総額がありません。", why_metric_missing: "金融事業を分けるための数値が報告書に足りません。", why_metric_nonpositive: "金融事業を除くと、この数値はゼロ以下です。", why_metric_near_zero: "金融事業を除くとEBITDAは売上高の1%未満で、倍率に意味がありません。", why_ev_nonpositive: "この数え方ではEVがゼロ以下です。",
     br_result: "このEVの意味", br_x_ev_ebitda: "償却前営業利益の{x}", br_x_ev_sales: "売上高の{x}",
     br_peer_mid: "比較会社の真ん中は{x}",
@@ -208,7 +215,14 @@ export const STRINGS = {
     sc_x: "自己資本利益率（ROE）", sc_y: "PBR", sc_line: "PER {x}",
     lg_this: "{name}", lg_peers: "比較会社", lg_others: "このサイトの他の会社",
     sc_read: "{name}のROEは{roe}、PBRは{pb}です。", sc_read_peers: "比較会社の真ん中はROE {roe}、PBR {pb}です。",
+    sc_fit: "{n}社全体では、PBRの差のうちROEの差と連動しているのは{r2}です。1社を除くだけで、この割合は{lo}から{hi}まで変わります。",
     roe: "ROE",
+
+    // how well it works
+    ev_title: "この方法はどれくらい外れるか",
+    ev_sub: "ここにある会社にはすでに市場の株価があるので、方法そのものを試せます。各社を同じ業種の他社から値付けし、実際の株価と比べました。",
+    ev_miss: "典型的なずれ", ev_near: "実際の株価の±25%以内", ev_times: "実際の{x}倍、または{x}分の1", ev_count: "{n}社中{a}社",
+    ev_note: "「典型的」は真ん中の会社のことで、半分はこれより近く、半分はこれより外れています。負債が大きく株式の値段が残らない会社も、外れとして数えています。",
 
     tb_title: "比較表",
     tb_sub: "一番上が{name}で、統計には入りません。チェックを外した比較会社は統計から除かれます。",
@@ -259,7 +273,7 @@ export const STRINGS = {
     k_stat: "真ん中の比較会社の{method}", k_implied: "真ん中の比較会社の{method}で見た1株",
     k_industrial_debt: "金融事業を除く負債", k_industrial_cash: "金融事業を除く現金", k_finance_equity: "金融事業の資本", k_equity_method_investments: "持分法で会計処理されている投資", k_pension_net: "退職給付に係る負債（純額）", k_short_term_investments: "短期投資",
     k_revenue_group: "連結売上高", k_ebitda_group: "連結EBITDA", k_finance_revenue: "金融事業の売上高", k_finance_operating_income: "金融事業の営業利益", k_finance_d_and_a: "金融事業の減価償却費", k_finance_goodwill_amortization: "金融事業ののれん償却額",
-    k_goodwill_amortization: "のれん償却額",
+    k_goodwill_amortization: "のれん償却額", k_preferred_equity: "社債に近い種類株式",
 
     empty_title: "まだ数字がありません", empty_body: "有価証券報告書を読み取る毎月の処理がまだ終わっていません。終わるとこのページに表示されます。",
     error_title: "データを読み込めませんでした", error_body: "接続を確認してページを再読み込みしてください。元のファイルは data/comps.json です。",

@@ -2,6 +2,7 @@
 // with the same P/E sit on one straight line through the origin.
 import { isNum, niceTicks, percentile } from "../valuation.js";
 import { valueOf } from "../trace.js";
+import { fitWithSensitivity } from "../evidence.js";
 import { h, s } from "./dom.js";
 
 export function scatterPoints(ctx) {
@@ -15,6 +16,7 @@ export function scatter(ctx) {
   const mine = points.find((p) => p.code === code);
   const peers = points.filter((p) => p.role === "peer");
   const mid = (k) => percentile(peers.map((p) => p[k]), 0.5);
+  const fit = fitWithSensitivity(points.map((p) => ({ x: p.roe, y: p.pb, code: p.code, sector: ctx.state.index[p.code]?.sector })));
   const host = h("div", { class: "scatter" });
   const draw = () => host.isConnected && host.replaceChildren(plot(ctx, points, Math.max(300, host.clientWidth)));
   requestAnimationFrame(draw);
@@ -24,6 +26,7 @@ export function scatter(ctx) {
       h("h2", { id: "sc-h" }, L("sc_title")),
       h("p", null, L("sc_sub")),
       mine && h("p", { class: "read" }, L("sc_read", { name: ctx.short(code), roe: ctx.pct(mine.roe), pb: ctx.x(mine.pb) }), " ", peers.length > 1 && L("sc_read_peers", { roe: ctx.pct(mid("roe")), pb: ctx.x(mid("pb")) })),
+      fit?.withoutCompany && h("p", null, L("sc_fit", { n: fit.n, r2: ctx.pct(fit.r2, 0), lo: ctx.pct(fit.withoutCompany.r2lo, 0), hi: ctx.pct(fit.withoutCompany.r2hi, 0) })),
       h("ul", { class: "legend" },
         h("li", null, h("i", { class: "key s-this" }), L("lg_this", { name: ctx.short(code) })),
         h("li", null, h("i", { class: "key s-peer" }), L("lg_peers")),

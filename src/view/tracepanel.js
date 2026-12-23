@@ -9,7 +9,7 @@ import { h } from "./dom.js";
 const cache = new Map();
 async function loadFacts(code) {
   if (!cache.has(code)) {
-    cache.set(code, fetch(`data/provenance/${code}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+    cache.set(code, fetch(`data/provenance/${code}.json`).then((r) => (r.ok ? r.json() : null)).then((d) => d?.sources || null).catch(() => null));
   }
   return cache.get(code);
 }
@@ -71,7 +71,7 @@ function source(ctx, node) {
   if (src.kind === "price") return h("p", { class: "tr-src" }, L("t_price_src", { provider: src.provider || "—", date: ctx.date(src.date) }));
   if (src.facts.length) {
     return h("ul", { class: "tr-src" }, src.facts.map((f) => h("li", null,
-      h("code", null, breakable(f.element)), h("span", { class: "tr-raw" }, `${f.sign < 0 ? "− " : src.facts.length > 1 ? "+ " : ""}${raw(ctx, f.value, node.unit)}`), f.context && h("span", { class: "tr-ctx" }, breakable(f.context)))));
+      h("code", null, breakable(f.element), f.row && `: ${f.row}`), h("span", { class: "tr-raw" }, `${f.sign < 0 ? "− " : src.facts.length > 1 ? "+ " : ""}${raw(ctx, f.value, node.unit)}`), f.context && h("span", { class: "tr-ctx" }, breakable(f.context)))));
   }
   if (!src.elements.length) return h("p", { class: "tr-src" }, L("t_missing"));
   return h("ul", { class: "tr-src" }, src.elements.map((e) => h("li", null, h("code", null, e.op && `${e.op} `, breakable(e.element)), /^jpcrp\d{6}/.test(e.element) && h("span", { class: "tr-ctx" }, L("t_custom")))));

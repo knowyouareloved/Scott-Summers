@@ -56,8 +56,11 @@ export function splitProvenance(text) {
 
 /** The formula behind `key`, or null if it is read straight from a source. */
 export function formulaOf(company, key) {
+  if (key === "enterprise_value" && company?.bridge?.preferred_equity) {
+    return [...FORMULA.enterprise_value, ["+", "preferred_equity"]]; // class shares that work like bonds
+  }
   if (FORMULA[key]) return FORMULA[key];
-  if (key === "shares_now") return isNum(company?.market?.split_adjustment) ? [["", "shares_outstanding"], ["×", "split_adjustment"]] : [["", "shares_outstanding"]];
+  if (key === "shares_now") return [["", "shares_outstanding"], ["×", "split_adjustment"]];
   // ebitda's recipe can differ by company, so believe what the pipeline wrote down
   if (key === "ebitda") {
     const parts = splitProvenance(company?.provenance?.ebitda);
@@ -73,6 +76,8 @@ export function formulaOf(company, key) {
  * the raw facts behind each number, keyed "financials.total_debt" and so on.
  */
 export function trace(company, key, facts = null, depth = 0) {
+  // no split since the report: the year-end count is the count, so skip a line
+  if (key === "shares_now" && !isNum(company?.market?.split_adjustment)) return trace(company, "shares_outstanding", facts, depth);
   const node = { key, value: valueOf(company, key), unit: unitOf(key) };
   // a company shown in another EV view (src/evview.js) brings the parts with it
   const recipe = company?.recipes?.[key];

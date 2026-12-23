@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { trace, valueOf, splitProvenance, formulaOf } from "../src/trace.js";
 
-const companies = JSON.parse(readFileSync(new URL("../data/comps.json", import.meta.url), "utf8")).companies;
+const json = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"));
+const companies = json("comps.json").companies;
+const factsFor = (code) => { try { return json(`provenance/${code}.json`).sources; } catch { return null; } };
 
 function redo(node) {
   return node.formula.reduce((acc, [op], i) => {
@@ -31,12 +33,16 @@ test("every formula shown gives the number shown", () => {
 test("every leaf names its source", () => {
   const leaves = (n) => (n.parts ? n.parts.flatMap(leaves) : [n]);
   for (const [code, c] of Object.entries(companies)) {
+    const facts = factsFor(code);
     for (const key of ["enterprise_value", "revenue", "ebitda", "net_income", "total_equity"]) {
-      for (const leaf of leaves(trace(c, key))) {
+      for (const leaf of leaves(trace(c, key, facts))) {
         if (leaf.value === null) continue;
         if (leaf.source.kind === "price") assert.ok(leaf.source.provider && leaf.source.date, `${code} ${leaf.key}`);
         // NCI is written as 0 without an element when a filing reports none
-        else if (leaf.value !== 0) assert.ok(leaf.source.elements.length && leaf.source.doc_id, `${code} ${leaf.key}`);
+        else if (leaf.value !== 0) assert.ok((leaf.source.elements.length || leaf.source.facts.length) && leaf.source.doc_id, `${code} ${leaf.key}`);
+        // and the raw facts listed under a number add up to it
+        const raw = leaf.source.facts || [];
+        if (raw.length) assert.ok(Math.abs(raw.reduce((a, f) => a + (f.sign ?? 1) * f.value, 0) - leaf.value) < 1, `${code} ${leaf.key} raw facts`);
       }
     }
   }

@@ -11,7 +11,7 @@ import { isNum } from "./valuation.js";
 export { VIEWS };
 
 // step id in bridge.js -> the key it has in comps.json, for labels and sources
-const KEY = { debt: "total_debt", nci: "non_controlling_interests", associates: "equity_method_investments", pension: "pension_net" };
+const KEY = { debt: "total_debt", nci: "non_controlling_interests", associates: "equity_method_investments", pension: "pension_net", preferred: "preferred_equity" };
 // ... and where data/research/bridge.json says it was read
 const READ_AT = {
   equity_method_investments: "equity_method_investments", pension_net: "pension_liability", short_term_investments: "short_term_investments",
