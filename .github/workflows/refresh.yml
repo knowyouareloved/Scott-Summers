@@ -41,6 +41,7 @@ jobs:
         run: |
           if [ -z "$EDINET_API_KEY" ]; then
             echo "::error::Repository secret EDINET_API_KEY is missing. Add it under Settings > Secrets and variables > Actions."
+            echo "**The secret EDINET_API_KEY is missing.** Add it under Settings > Secrets and variables > Actions." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
 
@@ -86,8 +87,17 @@ jobs:
           run_if_present pipeline/peers.py python -m pipeline.peers
           run_if_present research/bridge_items.py python -m research.bridge_items
           run_if_present pipeline/history.py python -m pipeline.history
-          run_if_present research/forecast/__main__.py python -m research.forecast
           run_if_present tools/static.mjs node tools/static.mjs
+
+      # The forecasts are an extra. If they fail, the numbers are still good, so
+      # the last forecasts stay and the run goes on with a warning.
+      - name: Update the forecasts
+        run: |
+          if ! python -m research.forecast; then
+            git checkout -- data/forecast.json
+            echo "::warning::The forecasts could not be updated. The last ones stay."
+            echo "- The forecasts could not be updated. The last ones stay on the site." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: The published numbers must follow from the committed facts
         run: python -m pipeline.build --from-facts --check
@@ -103,3 +113,16 @@ jobs:
             git commit -m "Refresh comps data ($(date -u +%Y-%m-%d))"
             git push
           fi
+
+      # Last, so it shows whichever step went wrong.
+      - name: Say what a failure means
+        if: failure()
+        run: |
+          {
+            echo
+            echo "### This run failed, and that is safe"
+            echo
+            echo "Nothing was committed: the site still shows the data it had before."
+            echo "If the reason isn't above, open the step with the red cross. A busy EDINET"
+            echo "or price feed usually works again the next day: press *Re-run all jobs*."
+          } >> "$GITHUB_STEP_SUMMARY"

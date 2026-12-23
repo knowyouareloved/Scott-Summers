@@ -255,8 +255,10 @@ def test_a_quote_without_splits_keeps_the_ones_we_know():
 # -- the gate ----------------------------------------------------------------------
 def test_accept_wants_a_reason():
     assert gate.parse_accept(["7203: spin-off"]) == {"7203": "spin-off"}
-    with pytest.raises(ValueError):
-        gate.parse_accept(["7203"])
+    assert gate.parse_accept(["7203: spin-off; 9432: merger;"]) == {"7203": "spin-off", "9432": "merger"}
+    for vague in ("7203", "7203:", "7203: spin-off; 9432"):
+        with pytest.raises(ValueError):
+            gate.parse_accept([vague])
 
 
 def test_a_problem_of_the_whole_file_cannot_be_accepted():
@@ -284,3 +286,32 @@ def test_the_workflow_page_gets_a_summary(world, tmp_path, monkeypatch):
     assert world.run() == 0
     text = page.read_text()
     assert "ok: 1" in text and "not_fetched: 1 (3333)" in text
+
+
+def test_a_stopped_run_says_what_to_type(world, tmp_path, monkeypatch):
+    assert world.run() == 0
+    page = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(page))
+    world.file("1111", "S2", world.today.isoformat(),
+               {**BASE, ("jppfs_cor:NetSales", "CurrentYearDuration"): 5_000}, "2027-03-31")
+    assert world.run() == 3
+    text = page.read_text()
+    assert "Nothing was published" in text and "`1111: your reason`" in text
+
+
+def test_a_refused_key_is_named_on_the_page_without_showing_it(world, tmp_path, monkeypatch):
+    page = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(page))
+    world.get = lambda *a, **k: Response({"StatusCode": 401, "message": "invalid subscription key " + KEY})
+    assert world.run() == 2
+    assert "invalid subscription key ***" in page.read_text() and KEY not in page.read_text()
+
+
+def test_an_edinet_that_lists_nothing_at_all_is_not_believed(world, capfd):
+    """Otherwise every new company would count as searched for, and never be looked for again."""
+    hidden, world.days = world.days, {}
+    assert world.run() == 2
+    assert set(world.files()) == {"universe.json"}
+    assert "can't be right" in capfd.readouterr().err
+    world.days = hidden                          # and the empty lists were not cached
+    assert world.run() == 0 and world.comps()["companies"]["1111"]["status"] == "ok"
