@@ -5,7 +5,7 @@
 const NONE = new Set(["9433"]), SWITCHED = new Set(["7203", "6503", "9432"]); // one company without a forecast, three that changed standard
 const wave = (i, k) => Math.sin(i * 2.3 + k * 1.7); // fixed, so every run gives the same file
 
-export function syntheticForecasts(universe, comps, { synthetic = true } = {}) {
+export function syntheticForecasts(universe, comps, { synthetic = true, failing = false } = {}) {
   const companies = {}, sectorOf = {};
   for (const [id, s] of Object.entries(universe.sectors)) for (const c of Object.keys(s.companies)) sectorOf[c] = id;
   Object.values(comps.companies).filter((c) => c.financials?.revenue).forEach((c, k) => {
@@ -26,7 +26,8 @@ export function syntheticForecasts(universe, comps, { synthetic = true } = {}) {
   });
   const record = (n, inside, miss, base) => ({ 1: { method: "pooled", n, companies: Math.ceil(n / 4), years: 4, inside, miss, baseline: "last_year", baseline_miss: base }, 2: { method: "pooled", n: n - 10, companies: Math.ceil(n / 4), years: 3, inside: Math.round((n - 10) * 0.76), miss: miss * 1.5, baseline: "last_year", baseline_miss: base * 1.5 } });
   const all = { revenue: record(160, 131, 0.052, 0.061), operating_margin: record(150, 117, 0.0121, 0.0119), operating_income: record(150, 118, 0.0128, 0.0131) };
+  if (failing) all.revenue = record(160, 96, 0.052, 0.061);
   return { schema: "tokyo-comps/forecasts@1", synthetic, generated_at: "2026-12-23T00:00:00Z", level: 0.8,
     methods: { pooled: { name_en: "Pooled growth and margin", name_ja: "業種でまとめた推定", note_en: "Made-up method note for tests.", note_ja: "テスト用の説明文です。", kept: false } },
-    companies, record: { all, autos: { revenue: record(24, 19, 0.07, 0.066), operating_margin: record(24, 20, 0.011, 0.013), operating_income: record(24, 20, 0.012, 0.014) }, electronics: { revenue: record(24, 14, 0.07, 0.066) }, retail: { revenue: record(12, 10, 0.03, 0.04) } } };
+    companies, record: { all, autos: { revenue: record(24, 19, 0.07, 0.066), operating_margin: record(24, 20, 0.011, 0.013), operating_income: record(24, 20, 0.012, 0.014) }, retail: { revenue: record(12, 10, 0.03, 0.04) } } };
 }

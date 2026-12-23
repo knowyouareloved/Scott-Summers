@@ -25,7 +25,7 @@ try { playwright = require(process.env.PLAYWRIGHT || "playwright"); } catch { co
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png" };
 const json = async (f) => JSON.parse(await readFile(path.join(ROOT, "data", f), "utf8"));
-const forecasts = syntheticForecasts(await json("universe.json"), await json("comps.json"));
+const made = [await json("universe.json"), await json("comps.json")], forecasts = syntheticForecasts(...made), failing = syntheticForecasts(...made, { failing: true });
 let served = forecasts; // null: the file does not exist
 const server = http.createServer(async (req, res) => {
   const { pathname } = new URL(req.url, "http://x"), send = (code, body, type = "text/plain") => { res.writeHead(code, { "content-type": type }); res.end(body); };
@@ -113,7 +113,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   if (shots) await page.screenshot({ path: path.join(shots, `${engine}-trace.png`) });
   await page.close();
 
-  for (const [name, file, code, words] of [["no file", null, "7203", /No forecast yet/], ["a company without a forecast", forecasts, "9433", /changed its accounting standard/], ["no operating profit", forecasts, "8058", /doesn't report an operating profit/], ["ranges that failed", forecasts, "6503", /The middle estimate is ¥[\d.]+tn, without a range.*of 24 earlier ones, 14 came true/]]) {
+  for (const [name, file, code, words] of [["no file", null, "7203", /No forecast yet/], ["a company without a forecast", forecasts, "9433", /changed its accounting standard/], ["no operating profit", forecasts, "8058", /doesn't report an operating profit/], ["ranges that failed", failing, "6503", /The middle estimate is ¥[\d.]+tn, without a range.*of 160 earlier ones, 96 came true/]]) {
     served = file;
     for (const width of [390, 1280]) {
       const { page: p, errors } = await open(browser, { code, width });

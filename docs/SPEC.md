@@ -224,8 +224,8 @@ only place that creates elements, and data goes in as text.
   `src/forecast.js`. When `data/forecast.json` has companies in it, a fan chart appears under it with its
   backtest beside it.
 - "What next year may bring" (`src/view/forward.js`, rules in `src/forward.js`) reads `data/forecasts.json`, written by
-  the lab. A range is drawn only beside its own record, and only when that record held between 70% and 90% of the
-  time; otherwise the section says why not. Forward EV/sales and EV/operating profit divide the EV of `comps.json` by
+  the lab. A range is drawn only beside its own record, and only when such ranges held between 70% and 90% of the
+  time over all companies; otherwise the section says why not. Forward EV/sales and EV/operating profit divide the EV of `comps.json` by
   the forecast. The two bars per measure show what a peer's multiple would give, with the doubt about the peer and
   the doubt about the year kept apart: no middle price, no percentage against today, no price forecast.
   Synthetic forecasts exist in tests only (`tests/fixtures/forecasts.mjs`), and a test refuses them in `data/`.

@@ -38,9 +38,13 @@ test("a sector's own record needs enough forecasts, else all companies' is used 
 
 test("ranges that held too rarely, or suspiciously often, are not shown, and the reason has the count", () => {
   const file = made();
-  const at = (inside) => { Object.assign(file.record.autos.revenue["1"], { n: 40, inside }); return forecastFor(file, "7203", "autos", "revenue"); };
+  const at = (inside) => { Object.assign(file.record.all.revenue["1"], { n: 40, inside }); return forecastFor(file, "7203", "autos", "revenue"); };
   assert.deepEqual([27, 28, 36, 37].map((k) => at(k).ok), [false, true, true, false]);
   assert.deepEqual([at(27).reason, at(27).record.inside], ["range_failed", 27]);
+  // a sector's own bad luck is printed, and doesn't decide
+  Object.assign(file.record.autos.revenue["1"], { n: 24, inside: 14 });
+  const kept = at(32).steps[0].record;
+  assert.deepEqual([kept.own, kept.inside, kept.overall], [true, 14, { n: 40, inside: 32 }]);
 });
 
 test("a method counts as better only when the study kept it", () => {
@@ -100,7 +104,6 @@ test("a forward multiple is EV over the forecast: more profit, lower multiple; a
 test("a peer priced at its own multiple gives back its own price", () => {
   // forecast = last year's figure and all peers at the target's multiple: the implied price must be today's
   const file = made(), code = "6503", me = comps.companies[code], peers = ["6501", "6752"], alike = structuredClone(comps), own = me.market.enterprise_value / me.financials.revenue;
-  delete file.record.electronics; // made to fail in the fixture
   for (const c of [code, ...peers]) {
     const last = comps.companies[c].financials.revenue;
     alike.companies[c].market.enterprise_value = c === code ? me.market.enterprise_value : own * last;

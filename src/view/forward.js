@@ -60,7 +60,7 @@ export function recordText(ctx, target, r, view) {
   const { L } = ctx, off = (v) => (target === "operating_margin" ? L("fw_points", { v: (v * 100).toFixed(1) }) : L("fw_of_sales", { v: ctx.pct(v) }));
   const who = L(r.own ? "fw_who_sector" : "fw_who_all");
   return [
-    L("fw_rec_held", { inside: r.inside, n: r.n, who, aim: timesInTen(view.level) }),
+    L("fw_rec_held", { inside: r.inside, n: r.n, who, aim: timesInTen(view.level) }) + (r.own && r.overall.n > r.n ? gap(ctx) + L("fw_rec_all", { inside: r.overall.inside, n: r.overall.n }) : ""),
     isNum(r.miss) && isNum(r.baselineMiss) && `${L("fw_rec_miss", { miss: off(r.miss), base: off(r.baselineMiss) })}${gap(ctx)}${L(view.targets[target].kept ? "fw_rec_better" : "fw_rec_worse")}`,
     isNum(r.years) && L("fw_rec_years", { years: r.years }),
   ].filter(Boolean);
