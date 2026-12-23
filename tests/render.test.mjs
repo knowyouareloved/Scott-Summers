@@ -104,3 +104,10 @@ test("a company with almost nothing filled in draws, and says what is missing", 
   check(parts, "bare");
   assert.match(parts.map((p) => p.textContent).join(" "), /can't be worked out/);
 });
+
+test("one company far from the rest doesn't squash the P/B chart", async () => {
+  const { reach } = await import("../src/view/scatter.js");
+  const usual = [0.2, 0.7, 1.1, 1.4, 1.5, 1.8, 2.1, 2.3, 2.5, 3.1, 3.4, 3.9, 4.4, 8.5];
+  assert.deepEqual(reach(usual), [0.2, 8.5]);
+  assert.deepEqual(reach([...usual, 40]), [0.2, 8.5]);
+});

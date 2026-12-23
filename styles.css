@@ -78,7 +78,8 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex: none; accen
 .picker { display: flex; align-items: center; gap: 12px; margin: 26px 0 24px; }
 .picker select { font-weight: 600; font-size: 18px; min-height: 48px; border-width: 2px; border-color: var(--ink); flex: 0 1 380px; min-width: 0; }
 .lead { font-size: 19px; max-width: 58ch; }
-.lead + .lead { margin-top: 12px; }
+.lead + .lead { margin-top: 12px; } h1 + .lead { margin-top: 18px; } .lead + noscript p { margin-top: 12px; }
+html:not([data-js]) .top-tools { display: none; }
 .ledger > div { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--rule); }
 .ledger dd { font-size: 23px; font-stretch: 88%; font-weight: 600; white-space: nowrap; }
 .ledger .total { border-bottom: 0; }
@@ -111,7 +112,7 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex: none; accen
 .turf i { position: absolute; top: 24px; bottom: 26px; }
 .stripe { background: var(--pitch-2); }
 .yard { width: 1px; background: var(--yard); }
-.yard-n { position: absolute; bottom: 0; translate: -50% 0; font-size: 14px; color: var(--chalk-2); font-variant-numeric: tabular-nums; }
+.yard-n { position: absolute; bottom: 0; white-space: nowrap; translate: -50% 0; font-size: 14px; color: var(--chalk-2); font-variant-numeric: tabular-nums; }
 .yard-n.first { translate: 0 0; } .yard-n.last { translate: -100% 0; }
 .today-line { position: absolute; top: 24px; bottom: 26px; width: 3px; margin-left: -1.5px; background: var(--today); }
 .today-line span { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; white-space: nowrap; background: var(--today); color: var(--on-today); font-weight: 650; font-size: 15px; line-height: 1; padding: 5px 8px; }
@@ -348,4 +349,9 @@ code { font: inherit; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .bar, .mid, .mark, .yard, .today-line, .year, .fall-bar i, .age-bar i, .key { forced-color-adjust: none; } }
-@media print { .top-tools, .picker, .roster, .tools, .narrow-only { display: none; } .pitch { print-color-adjust: exact; } }
+@media print {
+  .top-tools, .picker, .roster, .tools, .narrow-only { display: none; }
+  .pitch, .ledger, .falls, .age, .legend, table, svg { print-color-adjust: exact; }
+  .grid, .ledger-box, .falls, .fade, .scatter, tr, .defs > div, .limits li { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
