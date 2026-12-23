@@ -54,6 +54,18 @@ DEFINITIONS = {
     "operating_income_summary": (
         "Operating income agrees with the summary table",
         "営業利益が「主要な経営指標等の推移」と一致する"),
+    "operating_income_gross": (
+        "Operating income is smaller than gross profit",
+        "営業利益が売上総利益より小さい"),
+    "operating_income_text": (
+        "The operating income is the one management discusses in the report's text",
+        "営業利益が、経営者による分析の本文に記載された金額と一致する"),
+    "net_income_text": (
+        "The net income is the one management discusses in the report's text",
+        "純利益が、経営者による分析の本文に記載された金額と一致する"),
+    "net_income_split": (
+        "Net income plus the minority share gives the total profit",
+        "親会社の純利益と非支配株主の利益の合計が、当期利益と一致する"),
     "cash_summary": (
         "Cash agrees with the summary table",
         "現金及び現金同等物が「主要な経営指標等の推移」と一致する"),
@@ -96,12 +108,18 @@ DEFINITIONS = {
     "debt_cash_flows": (
         "If bonds or loans were repaid or raised, debt contains more than leases",
         "社債・借入金の返済や調達がある場合、リース以外の負債も計上されている"),
+    "debt_scale": (
+        "The loans repaid in the year are not many times larger than the debt",
+        "1年間の借入返済額が有利子負債を大きく超えていない"),
     "debt_limit": (
         "Debt is smaller than total liabilities",
         "有利子負債が負債合計を超えていない"),
     "arithmetic": (
         "Market value, enterprise value and multiples recompute from their parts",
         "時価総額・企業価値・各倍率が構成要素から再計算できる"),
+    "splits": (
+        "Every share split since the fiscal year end is reflected in the share count",
+        "決算期末後の株式分割が株式数に反映されている"),
     "price_range": (
         "The price lies inside its 52-week range",
         "株価が52週の高値・安値の範囲内にある"),
@@ -236,15 +254,68 @@ def amounts(text: str, label: str) -> list[float]:
     return out
 
 
+def printed(value: float, label: str, texts: dict[str, str]) -> bool | None:
+    """Is `value` printed within 150 characters after `label` anywhere in the text?
+    None if the label never appears. Looks for millions (1,706,221), hundreds of
+    millions (17,062) and 1兆7,062億. A loss must carry △ or the word 損失.
+
+    Last year's figure stands right beside this year's in most tables, so this
+    cannot tell the two apart. It is evidence on unit, sign and line, not on year."""
+    a = abs(value)
+    m, forms = round(a / 1e6), []
+    for oku in {int(a / 1e8), round(a / 1e8)}:
+        forms += [f"{oku // 10000}兆{oku % 10000:,}億"] if oku >= 10000 else [f"{oku:,}億"]
+        if oku >= 1000:
+            forms.append(f"{oku:,}")
+    if m >= 1000:
+        forms.append(f"{m:,}")
+    seen = False
+    for t in texts.values():
+        for hit in re.finditer(label, t):
+            seen = True
+            window = unicodedata.normalize("NFKC", t[hit.end():hit.end() + 150]).replace(" ", "")
+            for form in forms:
+                i = window.find(form)
+                while i >= 0:
+                    before, after = window[max(0, i - 1):i], window[i + len(form):i + len(form) + 2]
+                    # "38億" inside "8,538億", or "3,766" inside "3,766,216", is another number.
+                    # Longer forms may touch a digit: tables run "6,839" and "7,019" together.
+                    if re.match(r",\d", after) or len(form) <= 4 and re.match(r"[\d,]", before):
+                        i = window.find(form, i + 1)
+                        continue
+                    loss = window[max(0, i - 1):i] in ("△", "▲") or "損失" in hit.group() + window[:i + 40]
+                    if value < 0 and loss or value > 0 and window[max(0, i - 1):i] not in ("△", "▲"):
+                        return True
+                    i = window.find(form, i + 1)
+    return False if seen else None
+
+
+def text_check(cid: str, metric: str, value, label: str, texts: dict) -> Check:
+    hit = printed(value, label, texts) if value else None
+    if hit is None:
+        return Check(cid, metric, "skip", "The text we hold does not discuss it.", "手元の本文に記載がありません。")
+    if hit:
+        return Check(cid, metric, "pass", f"{yen(value)} is printed in the report's text.",
+                     f"{yen_ja(value)}は報告書の本文に記載されています。", None, value)
+    return Check(cid, metric, "warn", f"The text discusses this figure, but never as {yen(value)}.",
+                 f"本文に記載はありますが、{yen_ja(value)}という金額は見当たりません。", None, value)
+
+
 def parts(prov: str | None) -> list[str]:
-    """'a:B + c:D' -> ['B', 'D'] (local names in a provenance string)."""
-    return [p.strip().split(":", 1)[-1] for p in re.split(r"\s[+-]\s", prov or "") if p.strip()]
+    """'a:B + c:D [row]' -> ['B', 'D'] (local names in a provenance string)."""
+    prov = re.sub(r"\s\[[^\]]*\]", "", prov or "")
+    return [p.strip().split(":", 1)[-1] for p in re.split(r"\s[+-]\s", prov) if p.strip()]
 
 
 # -- the checks ----------------------------------------------------------------
-def check_company(rec: dict, facts: list[Fact], as_of: str | None = None) -> list[Check]:
-    """All checks for one company of comps.json against the raw facts of its filing."""
+def check_company(rec: dict, facts: list[Fact], as_of: str | None = None,
+                  quote: dict | None = None) -> list[Check]:
+    """All checks for one company of comps.json against the raw facts of its filing
+    and, if given, its entry in quotes.json."""
     f, fin, prov = Filing(facts), rec["financials"], rec.get("provenance") or {}
+    # comps.json counts common equity only; the filing's own totals include class shares
+    preferred = (rec.get("bridge") or {}).get("preferred_equity") or 0
+    owners = fin["total_equity"] + preferred if fin.get("total_equity") is not None else None
     out: list[Check] = []
     add = out.append
     assets_el, assets = f.total_assets()
@@ -264,6 +335,18 @@ def check_company(rec: dict, facts: list[Fact], as_of: str | None = None) -> lis
     el, v = f.first(r"^Operating(Profit|Income)(Loss)?(IFRS|USGAAP)?(SummaryOfBusinessResults|KeyFinancialData)$")
     add(compare("operating_income_summary", "operating_income", fin.get("operating_income"), v, [el], 0.001, 0.005))
 
+    el, gross = f.first(r"^OperatingGrossProfit$", r"^GrossProfit(IFRS)?$")
+    oi = fin.get("operating_income")
+    if oi is not None and gross:
+        ok = oi < 0.999 * gross
+        add(Check("operating_income_gross", "operating_income", "pass" if ok else "error",
+                  f"{yen(oi)} against a gross profit of {yen(gross)}.",
+                  f"営業利益{yen_ja(oi)}、売上総利益{yen_ja(gross)}。", gross, oi, None, [el]))
+    else:
+        add(compare("operating_income_gross", "operating_income", None, None, [], 0, 0))
+    mdna = {n: t for n, t in f.texts.items() if n.startswith("ManagementAnalysis")}
+    add(text_check("operating_income_text", "operating_income", oi, r"営業(利益|損失)", mdna))
+
     # cash ----------------------------------------------------------------------
     el, v = f.first(r"^CashAndCashEquivalents(IFRS|USGAAP)?SummaryOfBusinessResults$")
     add(compare("cash_summary", "cash", fin.get("cash"), v, [el], 0.001, 0.02,
@@ -276,12 +359,12 @@ def check_company(rec: dict, facts: list[Fact], as_of: str | None = None) -> lis
     if ratio and assets:
         # the ratio is printed to 0.1%: 0.396 can be anything from 0.3955 to 0.3965
         slack = 0.00051 / ratio
-        add(compare("equity_ratio", "total_equity", fin.get("total_equity"), ratio * assets,
+        add(compare("equity_ratio", "total_equity", owners, ratio * assets,
                     [el, assets_el], slack, max(0.02, 2 * slack)))
     else:
         add(compare("equity_ratio", "total_equity", None, None, [], 0, 0))
-    if assets and liab and fin.get("total_equity") is not None:
-        rest = assets - liab - fin["total_equity"]
+    if assets and liab and owners is not None:
+        rest = assets - liab - owners
         nci = fin.get("non_controlling_interests") or 0
         rights = f.first(r"^SubscriptionRightsToShares$")[1] or 0
         gap = nci - (rest - rights)
@@ -303,8 +386,7 @@ def check_company(rec: dict, facts: list[Fact], as_of: str | None = None) -> lis
                       r"^EquityToAssetRatioIFRSSummaryOfBusinessResults$")   # the IFRS tag's name is
     # misleading: its Japanese label, and its value, are book value PER SHARE
     eq = fin.get("total_equity")
-    preferred = (rec.get("bridge") or {}).get("preferred_equity") or 0   # belongs to other shareholders
-    add(compare("shares_bps", "shares_outstanding", sh, (eq - preferred) / bps if eq and bps and bps > 1 else None,
+    add(compare("shares_bps", "shares_outstanding", sh, eq / bps if eq and bps and bps > 1 else None,
                 [el], 0.01, 0.10,
                 "Shares held by affiliates or a staff share trust explain a small gap; "
                 "preferred shares inside equity explain a large one.",
@@ -321,17 +403,24 @@ def check_company(rec: dict, facts: list[Fact], as_of: str | None = None) -> lis
         # ROE divides by AVERAGE equity. With E1 = year end and ROE = NI / ((E0+E1)/2),
         # the opening equity it implies is E0 = 2 NI/ROE - E1. It should be plausible:
         # between half and one and a half times the year-end figure.
-        e0 = 2 * ni / roe - eq
-        r = e0 / eq
+        e0 = 2 * ni / roe - owners
+        r = e0 / owners
         st = "pass" if 0.70 <= r <= 1.30 else "warn" if 0.5 <= r <= 1.6 else "error"
         add(Check("net_income_roe", "net_income", st,
                   f"Stated ROE {roe:.1%} implies equity a year earlier of {yen(e0)}, "
                   f"{r:.0%} of today's: {'plausible' if st == 'pass' else 'a large move, look closer'}.",
                   f"開示ROE {roe:.1%}から逆算した前期末の自己資本は{yen_ja(e0)}（当期末の{r:.0%}）で、"
                   f"{'妥当な水準です' if st == 'pass' else '変動が大きいため確認が必要です'}。",
-                  roe, ni / eq, None, [el]))
+                  roe, ni / owners, None, [el]))
     else:
         add(compare("net_income_roe", "net_income", None, None, [], 0, 0))
+
+    label = r"(親会社(の所有者|株主)|当社株主|当社)に帰属する当期(純)?(利益|損失)"
+    add(text_check("net_income_text", "net_income", ni, label, mdna))
+    minority = f.first(r"^ProfitLossAttributableToNonControllingInterests(IFRS)?$")[1]
+    el, whole = f.first(r"^ProfitLoss(IFRS)?$")          # not in the 2026 keyword dump
+    add(compare("net_income_split", "net_income", ni,
+                whole - minority if whole is not None and minority is not None else None, [el], 0.001, 0.005))
 
     # discontinued operations ------------------------------------------------------------
     disc = [(e, v) for n, (e, v) in f.cur.items()
@@ -364,8 +453,8 @@ def check_company(rec: dict, facts: list[Fact], as_of: str | None = None) -> lis
         bad = [p for p in da_parts if re.search(r"Impairment|SGA|SellingGeneral", p)]
         others = {n: e for n, (e, v) in f.cur.items() if v and re.search(r"^(Depreciation|Amorti[sz]ation).*OpeCF", n)
                   and "Goodwill" not in n and n not in da_parts}
-        if any("Excluding" in p for p in da_parts) and not others:
-            bad += [p for p in da_parts if "Excluding" in p]
+        if len(da_parts) == 1 and "Excluding" in da_parts[0]:
+            bad += da_parts
         left = sum(f.cur[n][1] for n in others) if any("OpeCF" in p for p in da_parts) else 0
         if left > 0.02 * abs(da):
             bad += list(others)
@@ -389,7 +478,7 @@ def check_company(rec: dict, facts: list[Fact], as_of: str | None = None) -> lis
                   "のれん償却額の独立した開示はありません。"))
 
     out += debt_checks(f, fin, prov, liab, liab_el)
-    out += market_checks(rec, as_of)
+    out += market_checks(rec, as_of, quote)
     return out
 
 
@@ -399,18 +488,23 @@ def debt_checks(f: Filing, fin: dict, prov: dict, liab, liab_el) -> list[Check]:
     if debt is None:
         return [Check("debt_unmapped", "total_debt", "error", "No debt line was found at all.",
                       "有利子負債の項目が1つも見つかりませんでした。")]
-    used = parts(prov.get("total_debt"))
-    excluded = parts(prov.get("debt_excluded"))      # the parser left these out on purpose
+    source = prov.get("total_debt") or ""
+    used = parts(source)
+    # Read from a note instead of a tag: "...:NotesLeases...TextBlock [リース負債]".
+    from_note = " ".join(re.findall(r"TextBlock \[(.*?)\]", source))
+    lease_note = "リース" in from_note
     # a line that already contains leases, e.g. BondsBorrowingsAndLeaseLiabilitiesCLIFRS
-    has_lease = any("Lease" in u for u in used)
+    has_lease = lease_note or any("Lease" in u and "TextBlock" not in u for u in used)
 
     # 1. every liability line whose name says "borrowed money" must be used
     loose = []
     for name, (el, v) in f.cur.items():
         if name not in f.balance or el.startswith("jpcrp_cor:"):
             continue                              # a flow, or the summary table
-        if not v or v <= 0 or name in used or name in excluded:
+        if not v or v <= 0 or name in used:
             continue
+        if lease_note and "Lease" in name or "有利子負債" in from_note and name.startswith("FinancialLiab"):
+            continue                              # the note's figure replaces this line; check 2 tests it
         if NOT_DEBT.search(name) or not DEBT_NAME.search(name):
             continue
         ifrs = name.endswith("IFRS")
@@ -501,6 +595,17 @@ def debt_checks(f: Filing, fin: dict, prov: dict, liab, liab_el) -> list[Check]:
                       "skip": "キャッシュ・フロー計算書に借入の増減がありません。"}[st],
                      None, debt, None, [e for e, _ in flows[:3]] if st == "warn" else []))
 
+    repaid = [(e, -v) for n, (e, v) in f.cur.items()
+              if v and v < 0 and re.search(r"^(Repayment|Payment|Redemption).*(Debt|Loan|Borrowing|Bond).*FinCF", n)]
+    if repaid:
+        total = sum(v for _, v in repaid)
+        ok = total <= 5 * debt
+        out.append(Check("debt_scale", "total_debt", "pass" if ok else "error",
+                         f"{yen(total)} was repaid in the year; debt is {yen(debt)}.",
+                         f"当期の返済額は{yen_ja(total)}、有利子負債は{yen_ja(debt)}です。", None, debt, None,
+                         [e for e, _ in repaid[:3]]))
+    else:
+        out.append(Check("debt_scale", "total_debt", "skip", "No repayment line.", "返済の項目がありません。"))
     if liab:
         ok = debt <= liab
         out.append(Check("debt_limit", "total_debt", "pass" if ok else "error",
@@ -509,7 +614,7 @@ def debt_checks(f: Filing, fin: dict, prov: dict, liab, liab_el) -> list[Check]:
     return out
 
 
-def market_checks(rec: dict, as_of: str | None) -> list[Check]:
+def market_checks(rec: dict, as_of: str | None, quote: dict | None) -> list[Check]:
     fin, m, mult = rec["financials"], rec.get("market") or {}, rec.get("multiples") or {}
     out = []
     price, sh = m.get("price"), fin.get("shares_outstanding")
@@ -519,6 +624,7 @@ def market_checks(rec: dict, as_of: str | None) -> list[Check]:
         ev = None
         if fin.get("total_debt") is not None and fin.get("cash") is not None:
             ev = mc + fin["total_debt"] + (fin.get("non_controlling_interests") or 0) - fin["cash"]
+            ev += (rec.get("bridge") or {}).get("preferred_equity") or 0
         eb = (fin["operating_income"] + fin["d_and_a"]
               if fin.get("operating_income") is not None and fin.get("d_and_a") is not None else None)
         for key, want, got in [("market_cap", mc, m["market_cap"]), ("enterprise_value", ev, m.get("enterprise_value")),
@@ -545,6 +651,18 @@ def market_checks(rec: dict, as_of: str | None) -> list[Check]:
                          f"{price:,.1f} against a range of {lo:,.1f} to {hi:,.1f}.",
                          f"株価{price:,.1f}円、52週レンジ{lo:,.1f}～{hi:,.1f}円。"))
     fy = rec.get("fiscal_year_end")
+    if quote and "splits" in quote and fy:       # the 2026 quotes were saved without split dates
+        want = 1.0
+        for day, factor in quote["splits"] or []:
+            if day > fy and factor > 0:
+                want *= factor
+        got = m.get("split_adjustment") or 1
+        ok = abs(got / want - 1) < 1e-6
+        out.append(Check("splits", "shares_outstanding", "pass" if ok else "error",
+                         f"The price feed lists splits of {want:g} to 1 since the year end; we applied {got:g}.",
+                         f"決算期末後の分割は1株→{want:g}株、適用した調整は{got:g}倍です。", want, got))
+    else:
+        out.append(Check("splits", "shares_outstanding", "skip", "No split data.", "分割データがありません。"))
     ref = as_of or m.get("price_date")
     if fy and ref:
         days = (dt.date.fromisoformat(ref[:10]) - dt.date.fromisoformat(fy)).days
@@ -586,9 +704,26 @@ def load_facts(code: str, data: Path = DATA) -> list[Fact] | None:
     return read_tsv(p) if p.exists() else None
 
 
+def explained(code: str, doc_id: str, checks: list[Check], notes: dict) -> list[dict]:
+    """Attach the written explanation of a warning, if it was written for this very filing."""
+    mine = notes.get("companies", {}).get(code, {})
+    mine = mine.get("checks", {}) if mine.get("doc_id") == doc_id else {}
+    out = []
+    for c in checks:
+        d = c.as_dict()
+        if c.status in ("warn", "error") and c.id in mine:
+            d["note"] = mine[c.id]
+        out.append(d)
+    return out
+
+
 def run(comps: dict, universe: dict, data: Path = DATA) -> dict:
+    p = data / "quality_notes.json"
+    notes = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     p = data / "filings.json"
     filings = json.loads(p.read_text(encoding="utf-8")).get("filings", {}) if p.exists() else {}
+    p = data / "quotes.json"
+    quotes = json.loads(p.read_text(encoding="utf-8")).get("quotes", {}) if p.exists() else {}
     companies, tally = {}, {"pass": 0, "warn": 0, "error": 0, "skip": 0}
     for sec in universe["sectors"].values():
         for code in sec["companies"]:
@@ -598,10 +733,10 @@ def run(comps: dict, universe: dict, data: Path = DATA) -> dict:
                 companies[code] = {"verdict": "not_fetched", "checks": []}
                 continue
             cs = [identity(rec, (filings.get(code) or {}).get("filer_name"))]
-            cs += check_company(rec, facts, (comps.get("generated_at") or "")[:10] or None)
+            cs += check_company(rec, facts, (comps.get("generated_at") or "")[:10] or None, quotes.get(code))
             for c in cs:
                 tally[c.status] += 1
-            companies[code] = {"verdict": verdict(cs), "checks": [c.as_dict() for c in cs]}
+            companies[code] = {"verdict": verdict(cs), "checks": explained(code, rec["doc_id"], cs, notes)}
     checked = [c for c in companies.values() if c["verdict"] != "not_fetched"]
     return {
         "schema": 1, "comps_generated_at": comps.get("generated_at"),

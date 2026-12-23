@@ -107,7 +107,7 @@ test("comparable earnings: goodwill for J-GAAP only, discontinued for anyone", (
 });
 
 test("age of the accounts", () => {
-  assert.equal(accountsAgeMonths(maker), 9);
+  assert.equal(accountsAgeMonths(maker), 8); // 31 March to 4 December
   assert.equal(accountsAgeMonths({}), null);
 });
 
