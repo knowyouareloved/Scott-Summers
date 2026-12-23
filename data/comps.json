@@ -2,6 +2,7 @@
  "generated_at": "2026-12-05T23:58:45Z",
  "source_note": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan. Prices: Yahoo Finance (yfinance)",
  "currency": "JPY",
+ "schema_version": 2,
  "companies": {
   "7203": {
    "code": "7203",
@@ -24,40 +25,97 @@
     "cash": 12659622000000.0,
     "total_debt": 43205469000000.0,
     "non_controlling_interests": 1101214000000.0,
-    "shares_outstanding": 13009058960.0
+    "shares_outstanding": 13033932060.0
    },
    "market": {
     "price": 3474.0,
     "price_date": "2026-12-04",
     "high_52w": 4000.0,
     "low_52w": 2686.0,
-    "market_cap": 45193470827040.0,
-    "enterprise_value": 76840531827040.0,
+    "market_cap": 45279879976440.0,
+    "enterprise_value": 76926940976440.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 1.516,
-    "ev_ebitda": 12.4767,
-    "pe": 11.7444,
-    "pb": 1.1321
+    "ev_sales": 1.5177,
+    "ev_ebitda": 12.4907,
+    "pe": 11.7668,
+    "pb": 1.1343
    },
    "flags": [
-    "revenue_via_pattern"
+    "revenue_via_pattern",
+    "leases_inside_debt_line",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "lease_liabilities_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpcrp030000-asr_E02144-000:SalesRevenuesIFRS",
     "operating_income": "jpigp_cor:OperatingProfitLossIFRS",
     "d_and_a": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
-    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "total_debt": "jpigp_cor:InterestBearingLiabilitiesCLIFRS + jpigp_cor:InterestBearingLiabilitiesNCLIFRS",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 5342548000000.0,
+    "equity_method_income": 552742000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 1022483000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": null,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": {
+    "segment": "Financial services",
+    "member": "FinancialServicesReportableSegmentMember",
+    "revenue": 4857115000000.0,
+    "revenue_external": 4819003000000.0,
+    "operating_income": 851722000000.0,
+    "d_and_a": 920432000000.0,
+    "assets": null,
+    "liabilities": null,
+    "debt": null,
+    "equity_method_investments": 124393000000.0,
+    "capex": 3511937000000.0
+   },
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "7267": {
    "code": "7267",
@@ -73,50 +131,104 @@
    "financials": {
     "revenue": 21796610000000.0,
     "operating_income": -414346000000.0,
-    "d_and_a": 1303263000000.0,
-    "ebitda": 888917000000.0,
+    "d_and_a": 1650545000000.0,
+    "ebitda": 1236199000000.0,
     "net_income": -423941000000.0,
     "total_equity": 11817512000000.0,
     "cash": 5066828000000.0,
-    "total_debt": 13479863000000.0,
+    "total_debt": 13806807000000.0,
     "non_controlling_interests": 330560000000.0,
-    "shares_outstanding": 3889841800.0
+    "shares_outstanding": 3898001900.0
    },
    "market": {
     "price": 1834.0,
     "price_date": "2026-12-04",
     "high_52w": 1946.5,
     "low_52w": 1238.0,
-    "market_cap": 7133969861200.0,
-    "enterprise_value": 15877564861200.0,
+    "market_cap": 7148935484600.0,
+    "enterprise_value": 16219474484600.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 0.7284,
-    "ev_ebitda": 17.8617,
+    "ev_sales": 0.7441,
+    "ev_ebitda": 13.1204,
     "pe": null,
-    "pb": 0.6037
+    "pb": 0.6049
    },
    "flags": [
-    "d_and_a_via_pattern",
-    "d_and_a_includes_impairment",
     "debt_financing_liabilities_current_via_pattern",
-    "debt_financing_liabilities_noncurrent_via_pattern"
+    "debt_financing_liabilities_noncurrent_via_pattern",
+    "leases_from_note",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpigp_cor:RevenueIFRS",
     "operating_income": "jpigp_cor:OperatingProfitLossIFRS",
-    "d_and_a": "jpcrp030000-asr_E02166-000:DepreciationAmortizationAndImpairmentLossesExcludingEquipmentOnOperatingLeasesOpeCFIFRS",
+    "d_and_a": "jpigp_cor:DepreciationAndAmortizationOperatingExpensesIFRS",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
+    "total_debt": "jpcrp030000-asr_E02166-000:FinancingLiabilitiesCLIFRS + jpcrp030000-asr_E02166-000:FinancingLiabilitiesNCLIFRS + jpigp_cor:NotesOtherFinancialLiabilitiesConsolidatedFinancialStatementsIFRSTextBlock [リース負債]",
     "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
-    "total_debt": "jpcrp030000-asr_E02166-000:FinancingLiabilitiesCLIFRS + jpcrp030000-asr_E02166-000:FinancingLiabilitiesNCLIFRS",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 1128118000000.0,
+    "equity_method_income": -162080000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 309885000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 326944000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": {
+    "segment": "Financial services",
+    "member": "FinancialServicesBusinessReportableSegmentMember",
+    "revenue": 3532743000000.0,
+    "revenue_external": 3529484000000.0,
+    "operating_income": 275532000000.0,
+    "d_and_a": 958880000000.0,
+    "assets": null,
+    "liabilities": null,
+    "debt": null,
+    "equity_method_investments": null,
+    "capex": 2766150000000.0
+   },
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "7201": {
    "code": "7201",
@@ -132,47 +244,101 @@
    "financials": {
     "revenue": 12007888000000.0,
     "operating_income": 58005000000.0,
-    "d_and_a": 263650000000.0,
-    "ebitda": 321655000000.0,
+    "d_and_a": 628285000000.0,
+    "ebitda": 686290000000.0,
     "net_income": -533095000000.0,
     "total_equity": 4798981000000.0,
     "cash": 2264801000000.0,
     "total_debt": 8920122000000.0,
     "non_controlling_interests": 442687000000.0,
-    "shares_outstanding": 3698643112.0
+    "shares_outstanding": 3698753612.0
    },
    "market": {
     "price": 241.0,
     "price_date": "2026-12-04",
     "high_52w": 466.0,
     "low_52w": 240.1999969482422,
-    "market_cap": 891372989992.0,
-    "enterprise_value": 7989380989992.0,
+    "market_cap": 891399620492.0,
+    "enterprise_value": 7989407620492.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
     "ev_sales": 0.6653,
-    "ev_ebitda": 24.8384,
+    "ev_ebitda": 11.6414,
     "pe": null,
     "pb": 0.1857
    },
    "flags": [
-    "d_and_a_via_pattern"
+    "d_and_a_summed",
+    "goodwill_amortization_not_added",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jppfs_cor:NetSales",
     "operating_income": "jppfs_cor:OperatingIncome",
-    "d_and_a": "jpcrp030000-asr_E02142-000:DepreciationAndAmortizationForFixedAssetsExcludingLeasedVehiclesOpeCF",
+    "d_and_a": "jpcrp030000-asr_E02142-000:DepreciationAndAmortizationForFixedAssetsExcludingLeasedVehiclesOpeCF + jpcrp030000-asr_E02142-000:DepreciationAndAmortizationForLeasedVehiclesOpeCF + jpcrp030000-asr_E02142-000:AmortizationLongTermPrepaidExpensesOpeCF",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jppfs_cor:ProfitLossAttributableToOwnersOfParent",
+    "total_equity": "jppfs_cor:NetAssets - jppfs_cor:NonControllingInterests",
     "cash": "jppfs_cor:CashAndCashEquivalents",
-    "non_controlling_interests": "jppfs_cor:NonControllingInterests",
-    "total_equity": "jppfs_cor:NetAssets - jppfs_cor:NonControllingInterests - jppfs_cor:SubscriptionRightsToShares",
     "total_debt": "jppfs_cor:ShortTermLoansPayable + jppfs_cor:CommercialPapersLiabilities + jppfs_cor:CurrentPortionOfBonds + jppfs_cor:CurrentPortionOfLongTermLoansPayable + jppfs_cor:LongTermLoansPayable + jppfs_cor:BondsPayable + jppfs_cor:LeaseObligationsCL + jppfs_cor:LeaseObligationsNCL",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "non_controlling_interests": "jppfs_cor:NonControllingInterests",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 1399072000000.0,
+    "equity_method_income": -2639000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 150066000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": 311872000000.0,
+    "net_income_continuing": null,
+    "goodwill_amortization": 660000000.0,
+    "lease_liabilities": 167871000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": {
+    "segment": "Sales financing",
+    "member": "SalesFinancingReportableSegmentMember",
+    "revenue": 1318002000000.0,
+    "revenue_external": 1247590000000.0,
+    "operating_income": 297942000000.0,
+    "d_and_a": 380333000000.0,
+    "assets": null,
+    "liabilities": null,
+    "debt": null,
+    "equity_method_investments": null,
+    "capex": null
+   },
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": 127338000000.0
+   },
+   "per_share": {
+    "eps_basic": -152.58,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "7269": {
    "code": "7269",
@@ -193,40 +359,85 @@
     "net_income": 439267000000.0,
     "total_equity": 3382083000000.0,
     "cash": 973291000000.0,
-    "total_debt": 748623000000.0,
+    "total_debt": 788047000000.0,
     "non_controlling_interests": 771025000000.0,
-    "shares_outstanding": 1929047900.0
+    "shares_outstanding": 1929636800.0
    },
    "market": {
     "price": 2137.0,
     "price_date": "2026-12-04",
     "high_52w": 2439.0,
     "low_52w": 1670.0,
-    "market_cap": 4122375362300.0,
-    "enterprise_value": 4668732362300.0,
+    "market_cap": 4123633841600.0,
+    "enterprise_value": 4709414841600.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 0.7419,
-    "ev_ebitda": 5.1835,
-    "pe": 9.3847,
-    "pb": 1.2189
+    "ev_sales": 0.7484,
+    "ev_ebitda": 5.2287,
+    "pe": 9.3875,
+    "pb": 1.2193
    },
-   "flags": [],
+   "flags": [
+    "leases_from_note",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
+   ],
    "provenance": {
     "revenue": "jpigp_cor:RevenueIFRS",
     "operating_income": "jpigp_cor:OperatingProfitLossIFRS",
     "d_and_a": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
+    "total_debt": "jpigp_cor:BondsAndBorrowingsCLIFRS + jpigp_cor:BondsAndBorrowingsNCLIFRS + jpigp_cor:NotesOtherFinancialLiabilitiesConsolidatedFinancialStatementsIFRSTextBlock [リース負債]",
     "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
-    "total_debt": "jpigp_cor:BondsAndBorrowingsCLIFRS + jpigp_cor:BondsAndBorrowingsNCLIFRS",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 141790000000.0,
+    "equity_method_income": 7504000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 49608000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 39424000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "7270": {
    "code": "7270",
@@ -247,43 +458,88 @@
     "net_income": 90842000000.0,
     "total_equity": 2780407000000.0,
     "cash": 1005334000000.0,
-    "total_debt": 384500000000.0,
+    "total_debt": 550482000000.0,
     "non_controlling_interests": 1254000000.0,
-    "shares_outstanding": 715428473.0
+    "shares_outstanding": 715828473.0
    },
    "market": {
     "price": 2799.0,
     "price_date": "2026-12-04",
     "high_52w": 3642.0,
     "low_52w": 2247.5,
-    "market_cap": 2002484295927.0,
-    "enterprise_value": 1382904295927.0,
+    "market_cap": 2003603895927.0,
+    "enterprise_value": 1550005895927.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 0.289,
-    "ev_ebitda": 4.4434,
-    "pe": 22.0436,
-    "pb": 0.7202
+    "ev_sales": 0.3239,
+    "ev_ebitda": 4.9803,
+    "pe": 22.0559,
+    "pb": 0.7206
    },
    "flags": [
     "debt_financing_liabilities_current_via_pattern",
-    "debt_financing_liabilities_noncurrent_via_pattern"
+    "debt_financing_liabilities_noncurrent_via_pattern",
+    "leases_from_note",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_liability_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpigp_cor:RevenueIFRS",
     "operating_income": "jpigp_cor:OperatingProfitLossIFRS",
     "d_and_a": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
+    "total_debt": "jpcrp030000-asr_E02152-000:FinancingLiabilitiesCLIFRS + jpcrp030000-asr_E02152-000:FinancingLiabilitiesNCLIFRS + jpigp_cor:NotesOtherFinancialLiabilitiesConsolidatedFinancialStatementsIFRSTextBlock [リース負債（流動）] + jpigp_cor:NotesOtherFinancialLiabilitiesConsolidatedFinancialStatementsIFRSTextBlock [リース負債（非流動）]",
     "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
-    "total_debt": "jpcrp030000-asr_E02152-000:FinancingLiabilitiesCLIFRS + jpcrp030000-asr_E02152-000:FinancingLiabilitiesNCLIFRS",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 5617000000.0,
+    "equity_method_income": 166000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": null,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 165982000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "7261": {
    "code": "7261",
@@ -304,40 +560,81 @@
     "net_income": 35086000000.0,
     "total_equity": 1905559000000.0,
     "cash": 1293162000000.0,
-    "total_debt": 869529000000.0,
+    "total_debt": 849884000000.0,
     "non_controlling_interests": 19051000000.0,
-    "shares_outstanding": 630743879.0
+    "shares_outstanding": 630786779.0
    },
    "market": {
     "price": 1034.5,
     "price_date": "2026-12-04",
     "high_52w": 1395.0,
     "low_52w": 978.5,
-    "market_cap": 652504542825.5,
-    "enterprise_value": 247922542825.5,
+    "market_cap": 652548922875.5,
+    "enterprise_value": 228321922875.5,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 0.0504,
-    "ev_ebitda": 1.4361,
-    "pe": 18.5973,
+    "ev_sales": 0.0464,
+    "ev_ebitda": 1.3226,
+    "pe": 18.5986,
     "pb": 0.3424
    },
-   "flags": [],
+   "flags": [
+    "operating_leases_excluded",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts"
+   ],
    "provenance": {
     "revenue": "jppfs_cor:NetSales",
     "operating_income": "jppfs_cor:OperatingIncome",
     "d_and_a": "jppfs_cor:DepreciationAndAmortizationOpeCF",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jppfs_cor:ProfitLossAttributableToOwnersOfParent",
-    "cash": "jppfs_cor:CashAndCashEquivalents",
-    "non_controlling_interests": "jppfs_cor:NonControllingInterests",
     "total_equity": "jppfs_cor:NetAssets - jppfs_cor:NonControllingInterests - jppfs_cor:SubscriptionRightsToShares",
-    "total_debt": "jppfs_cor:ShortTermLoansPayable + jppfs_cor:CurrentPortionOfBonds + jppfs_cor:CurrentPortionOfLongTermLoansPayable + jppfs_cor:LongTermLoansPayable + jppfs_cor:BondsPayable + jppfs_cor:LeaseObligationsCL + jppfs_cor:LeaseObligationsNCL",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "cash": "jppfs_cor:CashAndCashEquivalents",
+    "total_debt": "jppfs_cor:ShortTermLoansPayable + jppfs_cor:CurrentPortionOfBonds + jppfs_cor:CurrentPortionOfLongTermLoansPayable + jppfs_cor:LongTermLoansPayable + jppfs_cor:BondsPayable + jpcrp_cor:AnnexedConsolidatedDetailedScheduleOfBorrowingsTextBlock [返済予定のリース債務] + jpcrp_cor:AnnexedConsolidatedDetailedScheduleOfBorrowingsTextBlock [リース債務(１年以内返済予定のものを除く)]",
+    "non_controlling_interests": "jppfs_cor:NonControllingInterests",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 166014000000.0,
+    "equity_method_income": 16885000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 58613000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": 340000000.0,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 16139000000.0,
+    "operating_lease_liabilities": 19645000000.0,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": 413000000.0
+   },
+   "per_share": {
+    "eps_basic": 55.64,
+    "eps_diluted": 55.6,
+    "dilution": 0.000719
+   },
+   "prior_year": null
   },
   "8058": {
    "code": "8058",
@@ -360,28 +657,40 @@
     "cash": 1841464000000.0,
     "total_debt": 6507851000000.0,
     "non_controlling_interests": 810007000000.0,
-    "shares_outstanding": 3687741453.0
+    "shares_outstanding": 3687885453.0
    },
    "market": {
     "price": 5335.0,
     "price_date": "2026-12-04",
     "high_52w": 6012.0,
     "low_52w": 3507.0,
-    "market_cap": 19674100651755.0,
-    "enterprise_value": 25150494651755.0,
+    "market_cap": 19674868891755.0,
+    "enterprise_value": 25151262891755.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
     "ev_sales": 1.3296,
     "ev_ebitda": null,
-    "pe": 24.5785,
-    "pb": 2.084
+    "pe": 24.5795,
+    "pb": 2.0841
    },
    "flags": [
     "revenue_from_summary",
     "d_and_a_via_pattern",
     "operating_income_missing",
-    "operating_income_not_presented"
+    "operating_income_not_presented",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
@@ -389,12 +698,43 @@
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
-    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "total_debt": "jpigp_cor:BondsAndBorrowingsCLIFRS + jpigp_cor:BondsAndBorrowingsNCLIFRS + jpigp_cor:LeaseLiabilitiesCLIFRS + jpigp_cor:LeaseLiabilitiesNCLIFRS",
+    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
+    "shares_outstanding": "shares_issued - treasury_shares",
     "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
-    "shares_outstanding": "shares_issued - treasury_shares"
-   }
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 5213027000000.0,
+    "equity_method_income": 467941000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 113032000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 760908000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "8031": {
    "code": "8031",
@@ -417,30 +757,44 @@
     "cash": 982722000000.0,
     "total_debt": 5707766000000.0,
     "non_controlling_interests": 250177000000.0,
-    "shares_outstanding": 2847386976.0
+    "shares_outstanding": 2847628476.0
    },
    "market": {
     "price": 4770.0,
     "price_date": "2026-12-04",
     "high_52w": 6675.0,
     "low_52w": 4126.0,
-    "market_cap": 13582035875520.0,
-    "enterprise_value": 18557256875520.0,
+    "market_cap": 13583187830520.0,
+    "enterprise_value": 18558408830520.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 1.326,
+    "ev_sales": 1.3261,
     "ev_ebitda": null,
-    "pe": 16.286,
-    "pb": 1.5491
+    "pe": 16.2874,
+    "pb": 1.5492
    },
    "flags": [
     "revenue_from_summary",
     "d_and_a_via_pattern",
     "debt_short_term_borrowings_via_pattern",
     "debt_current_long_term_borrowings_via_pattern",
+    "leases_inside_debt_line",
     "operating_income_missing",
-    "operating_income_not_presented"
+    "operating_income_not_presented",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "lease_liabilities_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
@@ -448,12 +802,43 @@
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
-    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "total_debt": "jpcrp030000-asr_E02513-000:ShortTermDebtCLIFRS + jpcrp030000-asr_E02513-000:CurrentPortionOfLongTermDebtCLIFRS + jpigp_cor:LongTermDebtNCLIFRS",
+    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
+    "shares_outstanding": "shares_issued - treasury_shares",
     "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
-    "shares_outstanding": "shares_issued - treasury_shares"
-   }
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 5560536000000.0,
+    "equity_method_income": 447442000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 45897000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": null,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "8001": {
    "code": "8001",
@@ -497,7 +882,19 @@
     "revenue_from_summary",
     "d_and_a_via_pattern",
     "operating_income_missing",
-    "operating_income_not_presented"
+    "operating_income_not_presented",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
@@ -505,12 +902,43 @@
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
-    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "total_debt": "jpigp_cor:BondsAndBorrowingsCLIFRS + jpigp_cor:BondsAndBorrowingsNCLIFRS + jpigp_cor:LeaseLiabilitiesCLIFRS + jpigp_cor:LeaseLiabilitiesNCLIFRS",
+    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
+    "shares_outstanding": "shares_issued - treasury_shares",
     "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
-    "shares_outstanding": "shares_issued - treasury_shares"
-   }
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 4104790000000.0,
+    "equity_method_income": 323514000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 87785000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 1085360000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "8053": {
    "code": "8053",
@@ -556,6 +984,18 @@
     "d_and_a_via_pattern",
     "operating_income_missing",
     "operating_income_not_presented",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts",
     "shares_split_adjusted"
    ],
    "provenance": {
@@ -564,12 +1004,43 @@
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
-    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "total_debt": "jpigp_cor:BondsAndBorrowingsCLIFRS + jpigp_cor:BondsAndBorrowingsNCLIFRS + jpigp_cor:LeaseLiabilitiesCLIFRS + jpigp_cor:LeaseLiabilitiesNCLIFRS",
+    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
+    "shares_outstanding": "shares_issued - treasury_shares",
     "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
-    "shares_outstanding": "shares_issued - treasury_shares"
-   }
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 3286754000000.0,
+    "equity_method_income": 266672000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 21478000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 529530000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "8002": {
    "code": "8002",
@@ -590,7 +1061,7 @@
     "net_income": 543852000000.0,
     "total_equity": 4363719000000.0,
     "cash": 551064000000.0,
-    "total_debt": 2409977000000.0,
+    "total_debt": 2656351000000.0,
     "non_controlling_interests": 150079000000.0,
     "shares_outstanding": 1638480261.0
    },
@@ -600,11 +1071,11 @@
     "high_52w": 6328.0,
     "low_52w": 4131.0,
     "market_cap": 7833574127841.0,
-    "enterprise_value": 9842566127841.0,
+    "enterprise_value": 10088940127841.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 1.1908,
+    "ev_sales": 1.2206,
     "ev_ebitda": null,
     "pe": 14.4039,
     "pb": 1.7952
@@ -612,8 +1083,21 @@
    "flags": [
     "revenue_from_summary",
     "d_and_a_via_pattern",
+    "leases_from_note",
     "operating_income_missing",
-    "operating_income_not_presented"
+    "operating_income_not_presented",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
@@ -621,12 +1105,43 @@
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
+    "total_debt": "jpigp_cor:BondsAndBorrowingsCLIFRS + jpigp_cor:BondsAndBorrowingsNCLIFRS + jpigp_cor:NotesLeasesConsolidatedFinancialStatementsIFRSTextBlock [リース負債（流動）] + jpigp_cor:NotesLeasesConsolidatedFinancialStatementsIFRSTextBlock [リース負債（非流動）]",
     "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
-    "total_debt": "jpigp_cor:BondsAndBorrowingsCLIFRS + jpigp_cor:BondsAndBorrowingsNCLIFRS",
+    "shares_outstanding": "shares_issued - treasury_shares",
     "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
-    "shares_outstanding": "shares_issued - treasury_shares"
-   }
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 3504176000000.0,
+    "equity_method_income": 338300000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 26656000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 246374000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "6758": {
    "code": "6758",
@@ -647,7 +1162,7 @@
     "net_income": -326865000000.0,
     "total_equity": 8119011000000.0,
     "cash": 2208879000000.0,
-    "total_debt": 845276000000.0,
+    "total_debt": 1669669000000.0,
     "non_controlling_interests": 394578000000.0,
     "shares_outstanding": 5907667345.0
    },
@@ -657,32 +1172,77 @@
     "high_52w": 4563.0,
     "low_52w": 3043.0,
     "market_cap": 25089863214215.0,
-    "enterprise_value": 24120838214215.0,
+    "enterprise_value": 24945231214215.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 1.9328,
-    "ev_ebitda": 9.1778,
+    "ev_sales": 1.9989,
+    "ev_ebitda": 9.4915,
     "pe": null,
     "pb": 3.0903
    },
    "flags": [
-    "debt_current_long_term_borrowings_via_pattern"
+    "debt_current_long_term_borrowings_via_pattern",
+    "debt_long_term_borrowings_via_pattern",
+    "discontinued_operations_present",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpigp_cor:NetSalesIFRS",
     "operating_income": "jpigp_cor:OperatingProfitLossIFRS",
     "d_and_a": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
+    "total_debt": "jpigp_cor:BorrowingsCLIFRS + jpcrp030000-asr_E01777-000:CurrentPortionOfLongTermDebtCLIFRS + jpcrp030000-asr_E01777-000:LongTermDebt2NCLIFRS + jpigp_cor:LeaseLiabilitiesCLIFRS + jpigp_cor:LeaseLiabilitiesNCLIFRS",
     "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
-    "total_debt": "jpigp_cor:BorrowingsCLIFRS + jpcrp030000-asr_E01777-000:CurrentPortionOfLongTermDebtCLIFRS + jpigp_cor:LeaseLiabilitiesCLIFRS + jpigp_cor:LeaseLiabilitiesNCLIFRS",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 483709000000.0,
+    "equity_method_income": -64194000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 165017000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 627683000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "6501": {
    "code": "6501",
@@ -705,28 +1265,42 @@
     "cash": 1323480000000.0,
     "total_debt": 1009037000000.0,
     "non_controlling_interests": 204238000000.0,
-    "shares_outstanding": 4499747185.0
+    "shares_outstanding": 4499762185.0
    },
    "market": {
     "price": 5682.0,
     "price_date": "2026-12-04",
     "high_52w": 6039.0,
     "low_52w": 4301.0,
-    "market_cap": 25567563505170.0,
-    "enterprise_value": 25457358505170.0,
+    "market_cap": 25567648735170.0,
+    "enterprise_value": 25457443735170.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
     "ev_sales": 2.4046,
     "ev_ebitda": null,
-    "pe": 31.8651,
+    "pe": 31.8652,
     "pb": 3.8925
    },
    "flags": [
     "d_and_a_via_pattern",
     "debt_current_long_term_borrowings_via_pattern",
+    "leases_inside_debt_line",
     "operating_income_missing",
-    "operating_income_not_presented"
+    "operating_income_not_presented",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "lease_liabilities_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpigp_cor:RevenueIFRS",
@@ -734,12 +1308,43 @@
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
-    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "total_debt": "jpigp_cor:BorrowingsCLIFRS + jpcrp030000-asr_E01737-000:CurrentPortionOfLongTermDebtCLIFRS + jpigp_cor:LongTermDebtNCLIFRS",
+    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
+    "shares_outstanding": "shares_issued - treasury_shares",
     "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
-    "shares_outstanding": "shares_issued - treasury_shares"
-   }
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 612142000000.0,
+    "equity_method_income": 44116000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 235675000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": null,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "6752": {
    "code": "6752",
@@ -760,40 +1365,85 @@
     "net_income": 189540000000.0,
     "total_equity": 5211272000000.0,
     "cash": 770179000000.0,
-    "total_debt": 1417378000000.0,
+    "total_debt": 1603197000000.0,
     "non_controlling_interests": 170683000000.0,
-    "shares_outstanding": 2319874497.0
+    "shares_outstanding": 2334702797.0
    },
    "market": {
     "price": 3169.0,
     "price_date": "2026-12-04",
     "high_52w": 4982.0,
     "low_52w": 1828.0,
-    "market_cap": 7351682280993.0,
-    "enterprise_value": 8169564280993.0,
+    "market_cap": 7398673163693.0,
+    "enterprise_value": 8402374163693.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 1.015,
-    "ev_ebitda": 12.75,
-    "pe": 38.787,
-    "pb": 1.4107
+    "ev_sales": 1.0439,
+    "ev_ebitda": 13.1134,
+    "pe": 39.0349,
+    "pb": 1.4197
    },
-   "flags": [],
+   "flags": [
+    "debt_short_term_borrowings_via_pattern",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
+   ],
    "provenance": {
     "revenue": "jpigp_cor:NetSalesIFRS",
     "operating_income": "jpigp_cor:OperatingProfitLossIFRS",
     "d_and_a": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
+    "total_debt": "jpcrp030000-asr_E01772-000:ShortTermDebtIncludingCurrentPortionOfLongTermDebtCLIFRS + jpigp_cor:LongTermDebtNCLIFRS + jpigp_cor:LeaseLiabilitiesCLIFRS + jpigp_cor:LeaseLiabilitiesNCLIFRS",
     "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
-    "total_debt": "jpigp_cor:LongTermDebtNCLIFRS + jpigp_cor:LeaseLiabilitiesCLIFRS + jpigp_cor:LeaseLiabilitiesNCLIFRS",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 567487000000.0,
+    "equity_method_income": 26444000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 36823000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 254814000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "6503": {
    "code": "6503",
@@ -835,22 +1485,67 @@
    },
    "flags": [
     "debt_combined_incl_leases_current_via_pattern",
-    "debt_combined_incl_leases_noncurrent_via_pattern"
+    "debt_combined_incl_leases_noncurrent_via_pattern",
+    "leases_inside_debt_line",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "lease_liabilities_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpigp_cor:NetSalesIFRS",
     "operating_income": "jpigp_cor:OperatingProfitLossIFRS",
     "d_and_a": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
-    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "total_debt": "jpcrp030000-asr_E01739-000:BondsBorrowingsAndLeaseLiabilitiesCLIFRS + jpcrp030000-asr_E01739-000:BondsBorrowingsAndLeaseLiabilitiesNCLIFRS",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 342963000000.0,
+    "equity_method_income": 69631000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 133587000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": null,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "6702": {
    "code": "6702",
@@ -866,50 +1561,92 @@
    "financials": {
     "revenue": 3502971000000.0,
     "operating_income": 348329000000.0,
-    "d_and_a": 141227000000.0,
-    "ebitda": 489556000000.0,
+    "d_and_a": 129639000000.0,
+    "ebitda": 477968000000.0,
     "net_income": 449408000000.0,
     "total_equity": 2024915000000.0,
     "cash": 450366000000.0,
     "total_debt": 133094000000.0,
     "non_controlling_interests": 19672000000.0,
-    "shares_outstanding": 1734496365.0
+    "shares_outstanding": 1734777365.0
    },
    "market": {
     "price": 3931.0,
     "price_date": "2026-12-04",
     "high_52w": 4668.0,
     "low_52w": 3016.0,
-    "market_cap": 6818305210815.0,
-    "enterprise_value": 6520705210815.0,
+    "market_cap": 6819409821815.0,
+    "enterprise_value": 6521809821815.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 1.8615,
-    "ev_ebitda": 13.3196,
-    "pe": 15.1717,
-    "pb": 3.3672
+    "ev_sales": 1.8618,
+    "ev_ebitda": 13.6449,
+    "pe": 15.1742,
+    "pb": 3.3678
    },
    "flags": [
-    "d_and_a_via_pattern",
-    "d_and_a_includes_impairment",
     "debt_combined_incl_leases_current_via_pattern",
-    "debt_combined_incl_leases_noncurrent_via_pattern"
+    "debt_combined_incl_leases_noncurrent_via_pattern",
+    "leases_inside_debt_line",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "lease_liabilities_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpigp_cor:RevenueIFRS",
     "operating_income": "jpigp_cor:OperatingProfitLossIFRS",
-    "d_and_a": "jpcrp030000-asr_E01766-000:DepreciationAmortizationAndImpairmentLossOpeCFIFRS",
+    "d_and_a": "jpigp_cor:DepreciationAndAmortizationOperatingExpensesIFRS",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
-    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "total_debt": "jpcrp030000-asr_E01766-000:ShortTermBorrowingsCurrentPortionOfLongTermDebtAndLeaseLiabilitiesIFRS + jpcrp030000-asr_E01766-000:LongTermDebtAndLeaseObligationsNCLIFRS",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 84551000000.0,
+    "equity_method_income": 50316000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 92171000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": null,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": 142534000000.0,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "9432": {
    "code": "9432",
@@ -930,7 +1667,7 @@
     "net_income": 1037032000000.0,
     "total_equity": 9727623000000.0,
     "cash": 1921882000000.0,
-    "total_debt": 5603580000000.0,
+    "total_debt": 16919540000000.0,
     "non_controlling_interests": 489910000000.0,
     "shares_outstanding": 81486970200.0
    },
@@ -940,34 +1677,77 @@
     "high_52w": 181.3000030517578,
     "low_52w": 142.60000610351562,
     "market_cap": 14137989329700.0,
-    "enterprise_value": 18309597329700.0,
+    "enterprise_value": 29625557329700.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 1.2707,
-    "ev_ebitda": 5.2355,
+    "ev_sales": 2.056,
+    "ev_ebitda": 8.4712,
     "pe": 13.6331,
     "pb": 1.4534
    },
    "flags": [
     "revenue_via_pattern",
     "d_and_a_via_pattern",
-    "debt_short_term_borrowings_via_pattern"
+    "debt_short_term_borrowings_via_pattern",
+    "debt_long_term_borrowings_via_pattern",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpcrp030000-asr_E04430-000:OperatingRevenuesIFRS",
     "operating_income": "jpigp_cor:OperatingProfitLossIFRS",
     "d_and_a": "jpigp_cor:DepreciationExpenseOpeCFIFRS",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
+    "total_debt": "jpcrp030000-asr_E04430-000:ShortTermDebtCLIFRS + jpcrp030000-asr_E04430-000:LongTermDebtIFRSNCLIFRS + jpigp_cor:LeaseLiabilitiesCLIFRS + jpigp_cor:LeaseLiabilitiesNCLIFRS",
     "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
-    "total_debt": "jpcrp030000-asr_E04430-000:ShortTermDebtCLIFRS + jpigp_cor:LeaseLiabilitiesCLIFRS + jpigp_cor:LeaseLiabilitiesNCLIFRS",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 542777000000.0,
+    "equity_method_income": 41265000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 714718000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 1207932000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": 133584000000.0,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "9433": {
    "code": "9433",
@@ -1007,21 +1787,65 @@
     "pe": 15.0859,
     "pb": 2.1012
    },
-   "flags": [],
+   "flags": [
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
+   ],
    "provenance": {
     "revenue": "jpigp_cor:NetSalesIFRS",
     "operating_income": "jpigp_cor:OperatingProfitLossIFRS",
     "d_and_a": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
-    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "total_debt": "jpigp_cor:BondsAndBorrowingsCLIFRS + jpigp_cor:BondsAndBorrowingsNCLIFRS + jpigp_cor:LeaseLiabilitiesCLIFRS + jpigp_cor:LeaseLiabilitiesNCLIFRS",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 715022000000.0,
+    "equity_method_income": 39890000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 12509000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 507295000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "9434": {
    "code": "9434",
@@ -1040,42 +1864,103 @@
     "d_and_a": 785278000000.0,
     "ebitda": 1827854000000.0,
     "net_income": 550759000000.0,
-    "total_equity": 2957859000000.0,
+    "total_equity": 2637859000000.0,
     "cash": 1438799000000.0,
     "total_debt": 6484582000000.0,
     "non_controlling_interests": 1710596000000.0,
-    "shares_outstanding": 47856264900.0
+    "shares_outstanding": 47801264900.0
    },
    "market": {
     "price": 240.8000030517578,
     "price_date": "2026-12-04",
     "high_52w": 252.89999389648438,
     "low_52w": 202.60000610351562,
-    "market_cap": 11523788733965.73,
-    "enterprise_value": 18280167733965.73,
+    "market_cap": 11510544733797.883,
+    "enterprise_value": 18586923733797.883,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 2.5971,
-    "ev_ebitda": 10.0009,
-    "pe": 20.9235,
-    "pb": 3.896
+    "ev_sales": 2.6407,
+    "ev_ebitda": 10.1687,
+    "pe": 20.8994,
+    "pb": 4.3636
    },
-   "flags": [],
+   "flags": [
+    "class_shares_present",
+    "equity_excludes_class_shares",
+    "leases_inside_debt_line",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_liability_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "lease_liabilities_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
+   ],
    "provenance": {
     "revenue": "jpigp_cor:RevenueIFRS",
     "operating_income": "jpigp_cor:OperatingProfitLossIFRS",
     "d_and_a": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
-    "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
+    "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS - jpcrp030000-asr_E04426-000:TotalNumberOfIssuedSharesSeries1NonConvertiblePreferredStockSummaryOfBusinessResults [30,000,000 shares x ¥4,000 issue price] - jpcrp030000-asr_E04426-000:TotalNumberOfIssuedSharesSeries2NonConvertiblePreferredStockSummaryOfBusinessResults [25,000,000 shares x ¥8,000 issue price]",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
-    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "total_debt": "jpigp_cor:InterestBearingLiabilitiesCLIFRS + jpigp_cor:InterestBearingLiabilitiesNCLIFRS",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 205823000000.0,
+    "equity_method_income": -7803000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": null,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": null,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": 320000000000.0
+   },
+   "captive_finance": {
+    "segment": "Financial services",
+    "member": "FinancialReportableSegmentMember",
+    "revenue": 404491000000.0,
+    "revenue_external": 379312000000.0,
+    "operating_income": null,
+    "d_and_a": 32303000000.0,
+    "assets": null,
+    "liabilities": null,
+    "debt": null,
+    "equity_method_investments": null,
+    "capex": null
+   },
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "9983": {
    "code": "9983",
@@ -1096,7 +1981,7 @@
     "net_income": 542516000000.0,
     "total_equity": 2845897000000.0,
     "cash": 1007586000000.0,
-    "total_debt": 588358000000.0,
+    "total_debt": 728420000000.0,
     "non_controlling_interests": 66256000000.0,
     "shares_outstanding": 306859568.0
    },
@@ -1106,32 +1991,76 @@
     "high_52w": 88690.0,
     "low_52w": 55290.0,
     "market_cap": 24208151319520.0,
-    "enterprise_value": 23855179319520.0,
+    "enterprise_value": 23995241319520.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 6.0189,
-    "ev_ebitda": 24.3326,
+    "ev_sales": 6.0542,
+    "ev_ebitda": 24.4755,
     "pe": 44.622,
     "pb": 8.5063
    },
    "flags": [
-    "debt_leases_only"
+    "debt_from_note",
+    "short_term_investments_from_note",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_liability_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts",
+    "gain_on_sale_of_fixed_assets_not_in_committed_facts",
+    "eps_basic_not_in_committed_facts",
+    "eps_diluted_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jpigp_cor:RevenueIFRS",
     "operating_income": "jpigp_cor:OperatingProfitLossIFRS",
     "d_and_a": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
     "total_equity": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
     "cash": "jpigp_cor:CashAndCashEquivalentsIFRS",
+    "total_debt": "jpigp_cor:NotesOtherFinancialAssetsAndOtherFinancialLiabilitiesConsolidatedFinancialStatementsIFRSTextBlock [有利子負債] + jpigp_cor:LeaseLiabilitiesCLIFRS + jpigp_cor:LeaseLiabilitiesNCLIFRS",
     "non_controlling_interests": "jpigp_cor:NonControllingInterestsIFRS",
-    "total_debt": "jpigp_cor:LeaseLiabilitiesCLIFRS + jpigp_cor:LeaseLiabilitiesNCLIFRS",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 36456000000.0,
+    "equity_method_income": 780000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": null,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 588358000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": 809827000000.0,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": null
+   },
+   "per_share": {
+    "eps_basic": null,
+    "eps_diluted": null,
+    "dilution": null
+   },
+   "prior_year": null
   },
   "3382": {
    "code": "3382",
@@ -1145,14 +2074,14 @@
    "accounting": "JGAAP",
    "units": "JPY",
    "financials": {
-    "revenue": 8893693000000.0,
+    "revenue": 10430269000000.0,
     "operating_income": 422993000000.0,
-    "d_and_a": 382009000000.0,
-    "ebitda": 805002000000.0,
+    "d_and_a": 519899000000.0,
+    "ebitda": 942892000000.0,
     "net_income": 292760000000.0,
     "total_equity": 3620452000000.0,
     "cash": 426146000000.0,
-    "total_debt": 3793778000000.0,
+    "total_debt": 2274464000000.0,
     "non_controlling_interests": 27743000000.0,
     "shares_outstanding": 2314772549.0
    },
@@ -1162,30 +2091,85 @@
     "high_52w": 2417.0,
     "low_52w": 1811.0,
     "market_cap": 5129535968584.0,
-    "enterprise_value": 8524910968584.0,
+    "enterprise_value": 7005596968584.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 0.9585,
-    "ev_ebitda": 10.5899,
+    "ev_sales": 0.6717,
+    "ev_ebitda": 7.4299,
     "pe": 17.5213,
     "pb": 1.4168
    },
-   "flags": [],
+   "flags": [
+    "goodwill_amortization_added",
+    "operating_leases_excluded",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "subscription_rights_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts"
+   ],
    "provenance": {
-    "revenue": "jppfs_cor:NetSales",
+    "revenue": "jppfs_cor:OperatingRevenue1",
     "operating_income": "jppfs_cor:OperatingIncome",
-    "d_and_a": "jppfs_cor:DepreciationAndAmortizationOpeCF",
+    "d_and_a": "jppfs_cor:DepreciationAndAmortizationOpeCF + jppfs_cor:AmortizationOfGoodwillOpeCF",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jppfs_cor:ProfitLossAttributableToOwnersOfParent",
+    "total_equity": "jppfs_cor:NetAssets - jppfs_cor:NonControllingInterests",
     "cash": "jppfs_cor:CashAndCashEquivalents",
+    "total_debt": "jppfs_cor:ShortTermLoansPayable + jppfs_cor:CurrentPortionOfBonds + jppfs_cor:CurrentPortionOfLongTermLoansPayable + jppfs_cor:LongTermLoansPayable + jppfs_cor:BondsPayable + jpcrp_cor:AnnexedConsolidatedDetailedScheduleOfBorrowingsTextBlock [返済予定のリース債務] + jpcrp_cor:AnnexedConsolidatedDetailedScheduleOfBorrowingsTextBlock [リース債務（1年以内に返済予定のものを除く。）]",
     "non_controlling_interests": "jppfs_cor:NonControllingInterests",
-    "total_equity": "jppfs_cor:NetAssets - jppfs_cor:NonControllingInterests - jppfs_cor:SubscriptionRightsToShares",
-    "total_debt": "jppfs_cor:ShortTermLoansPayable + jppfs_cor:CurrentPortionOfBonds + jppfs_cor:CurrentPortionOfLongTermLoansPayable + jppfs_cor:LongTermLoansPayable + jppfs_cor:BondsPayable + jppfs_cor:LeaseObligationsCL + jppfs_cor:LeaseObligationsNCL",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 214388000000.0,
+    "equity_method_income": -5304000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 16566000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": null,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": 137890000000.0,
+    "lease_liabilities": 44448000000.0,
+    "operating_lease_liabilities": 1519314000000.0,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": {
+    "segment": "Financial services",
+    "member": "FinancialServicesReportableSegmentsMember",
+    "revenue": 137197000000.0,
+    "revenue_external": 121815000000.0,
+    "operating_income": 20970000000.0,
+    "d_and_a": 24361000000.0,
+    "assets": null,
+    "liabilities": 190302000000.0,
+    "debt": null,
+    "equity_method_investments": 95874000000.0,
+    "capex": null
+   },
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": 94599000000.0
+   },
+   "per_share": {
+    "eps_basic": 118.81,
+    "eps_diluted": 118.8,
+    "dilution": 8.4e-05
+   },
+   "prior_year": null
   },
   "8267": {
    "code": "8267",
@@ -1199,47 +2183,99 @@
    "accounting": "JGAAP",
    "units": "JPY",
    "financials": {
-    "revenue": 9355439000000.0,
+    "revenue": 10715342000000.0,
     "operating_income": 270459000000.0,
-    "d_and_a": 362945000000.0,
-    "ebitda": 633404000000.0,
+    "d_and_a": 382499000000.0,
+    "ebitda": 652958000000.0,
     "net_income": 72677000000.0,
     "total_equity": 1218422000000.0,
     "cash": 1263123000000.0,
     "total_debt": 4449206000000.0,
     "non_controlling_interests": 984094000000.0,
-    "shares_outstanding": 2765768421.0
+    "shares_outstanding": 2769191221.0
    },
    "market": {
     "price": 1170.0,
     "price_date": "2026-12-04",
     "high_52w": 2652.0,
     "low_52w": 1101.0,
-    "market_cap": 3235949052570.0,
-    "enterprise_value": 7406126052570.0,
+    "market_cap": 3239953728570.0,
+    "enterprise_value": 7410130728570.0,
     "provider": "Yahoo Finance (yfinance)"
    },
    "multiples": {
-    "ev_sales": 0.7916,
-    "ev_ebitda": 11.6926,
-    "pe": 44.5251,
-    "pb": 2.6559
+    "ev_sales": 0.6915,
+    "ev_ebitda": 11.3486,
+    "pe": 44.5802,
+    "pb": 2.6591
    },
-   "flags": [],
+   "flags": [
+    "goodwill_amortization_added",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts"
+   ],
    "provenance": {
-    "revenue": "jppfs_cor:NetSales",
+    "revenue": "jppfs_cor:OperatingRevenue1",
     "operating_income": "jppfs_cor:OperatingIncome",
-    "d_and_a": "jppfs_cor:DepreciationAndAmortizationOpeCF",
+    "d_and_a": "jppfs_cor:DepreciationAndAmortizationOpeCF + jppfs_cor:AmortizationOfGoodwillOpeCF",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jppfs_cor:ProfitLossAttributableToOwnersOfParent",
-    "cash": "jppfs_cor:CashAndCashEquivalents",
-    "non_controlling_interests": "jppfs_cor:NonControllingInterests",
     "total_equity": "jppfs_cor:NetAssets - jppfs_cor:NonControllingInterests - jppfs_cor:SubscriptionRightsToShares",
+    "cash": "jppfs_cor:CashAndCashEquivalents",
     "total_debt": "jppfs_cor:ShortTermLoansPayable + jppfs_cor:CommercialPapersLiabilities + jppfs_cor:CurrentPortionOfBonds + jppfs_cor:CurrentPortionOfLongTermLoansPayable + jppfs_cor:LongTermLoansPayable + jppfs_cor:BondsPayable + jppfs_cor:LeaseObligationsCL + jppfs_cor:LeaseObligationsNCL",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "non_controlling_interests": "jppfs_cor:NonControllingInterests",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 76379000000.0,
+    "equity_method_income": 9143000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 19346000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": 1751000000.0,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": 19554000000.0,
+    "lease_liabilities": 481638000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": {
+    "segment": "Financial services",
+    "member": "FinancialServicesReportableSegmentMember",
+    "revenue": 567544000000.0,
+    "revenue_external": 486237000000.0,
+    "operating_income": 60871000000.0,
+    "d_and_a": 42307000000.0,
+    "assets": null,
+    "liabilities": null,
+    "debt": 1439403000000.0,
+    "equity_method_investments": null,
+    "capex": null
+   },
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": 16024000000.0,
+    "gain_on_sale_of_fixed_assets": 1272000000.0
+   },
+   "per_share": {
+    "eps_basic": 26.87,
+    "eps_diluted": 26.85,
+    "dilution": 0.000744
+   },
+   "prior_year": null
   },
   "7532": {
    "code": "7532",
@@ -1280,22 +2316,64 @@
     "pb": 3.3606
    },
    "flags": [
-    "d_and_a_via_pattern"
+    "d_and_a_via_pattern",
+    "goodwill_amortization_not_added",
+    "equity_method_investments_not_in_committed_facts",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_liability_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
+    "gain_on_sale_of_businesses_not_in_committed_facts"
    ],
    "provenance": {
     "revenue": "jppfs_cor:NetSales",
     "operating_income": "jppfs_cor:OperatingIncome",
     "d_and_a": "jppfs_cor:DepreciationAndOtherAmortizationOpeCF",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jppfs_cor:ProfitLossAttributableToOwnersOfParent",
-    "cash": "jppfs_cor:CashAndCashEquivalents",
-    "non_controlling_interests": "jppfs_cor:NonControllingInterests",
     "total_equity": "jppfs_cor:NetAssets - jppfs_cor:NonControllingInterests - jppfs_cor:SubscriptionRightsToShares",
+    "cash": "jppfs_cor:CashAndCashEquivalents",
     "total_debt": "jppfs_cor:CurrentPortionOfBonds + jppfs_cor:CurrentPortionOfLongTermLoansPayable + jppfs_cor:LongTermLoansPayable + jppfs_cor:BondsPayable + jppfs_cor:LeaseObligationsCL + jppfs_cor:LeaseObligationsNCL",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "non_controlling_interests": "jppfs_cor:NonControllingInterests",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": null,
+    "equity_method_income": 347000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": null,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": 1834000000.0,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": 6201000000.0,
+    "lease_liabilities": 40775000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": null,
+    "gain_on_sale_of_fixed_assets": 688000000.0
+   },
+   "per_share": {
+    "eps_basic": 36.84,
+    "eps_diluted": 36.71,
+    "dilution": 0.003529
+   },
+   "prior_year": null
   },
   "3099": {
    "code": "3099",
@@ -1316,7 +2394,7 @@
     "net_income": 76096000000.0,
     "total_equity": 618933000000.0,
     "cash": 77343000000.0,
-    "total_debt": 68233000000.0,
+    "total_debt": 75819000000.0,
     "non_controlling_interests": 937000000.0,
     "shares_outstanding": 351552254.0
    },
@@ -1326,33 +2404,72 @@
     "high_52w": 2096.0,
     "low_52w": 1137.5,
     "market_cap": 1287032801894.0,
-    "enterprise_value": 1278859801894.0,
+    "enterprise_value": 1286445801894.0,
     "provider": "Yahoo Finance (yfinance)",
     "split_adjustment": 2.0
    },
    "multiples": {
-    "ev_sales": 2.3438,
-    "ev_ebitda": 12.2438,
+    "ev_sales": 2.3577,
+    "ev_ebitda": 12.3164,
     "pe": 16.9133,
     "pb": 2.0794
    },
    "flags": [
+    "leases_from_note",
+    "other_financial_assets_current_not_in_committed_facts",
+    "pension_asset_not_in_committed_facts",
+    "goodwill_not_in_committed_facts",
+    "net_income_continuing_not_in_committed_facts",
+    "short_term_investments_not_in_committed_facts",
+    "impairment_not_in_committed_facts",
+    "discontinued_operations_not_in_committed_facts",
     "shares_split_adjusted"
    ],
    "provenance": {
     "revenue": "jppfs_cor:NetSales",
     "operating_income": "jppfs_cor:OperatingIncome",
     "d_and_a": "jppfs_cor:DepreciationAndAmortizationOpeCF",
+    "ebitda": "operating_income + d_and_a",
     "net_income": "jppfs_cor:ProfitLossAttributableToOwnersOfParent",
-    "cash": "jppfs_cor:CashAndCashEquivalents",
-    "non_controlling_interests": "jppfs_cor:NonControllingInterests",
     "total_equity": "jppfs_cor:NetAssets - jppfs_cor:NonControllingInterests - jppfs_cor:SubscriptionRightsToShares",
-    "total_debt": "jppfs_cor:ShortTermLoansPayable + jppfs_cor:LongTermLoansPayable + jppfs_cor:BondsPayable",
-    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
-    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "cash": "jppfs_cor:CashAndCashEquivalents",
+    "total_debt": "jppfs_cor:ShortTermLoansPayable + jppfs_cor:LongTermLoansPayable + jppfs_cor:BondsPayable + jpcrp_cor:AnnexedConsolidatedDetailedScheduleOfBorrowingsTextBlock [返済予定のリース債務] + jpcrp_cor:AnnexedConsolidatedDetailedScheduleOfBorrowingsTextBlock [リース債務(１年以内に返済予定のものを除く)]",
+    "non_controlling_interests": "jppfs_cor:NonControllingInterests",
     "shares_outstanding": "shares_issued - treasury_shares",
-    "ebitda": "operating_income + d_and_a"
-   }
+    "shares_issued": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "treasury_shares": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc"
+   },
+   "status": "ok",
+   "bridge": {
+    "equity_method_investments": 70608000000.0,
+    "equity_method_income": 6292000000.0,
+    "other_financial_assets_current": null,
+    "pension_liability": 25567000000.0,
+    "pension_asset": null,
+    "goodwill": null,
+    "subscription_rights": 286000000.0,
+    "customer_deposits": null,
+    "leased_vehicle_depreciation": null,
+    "net_income_continuing": null,
+    "goodwill_amortization": null,
+    "lease_liabilities": 7586000000.0,
+    "operating_lease_liabilities": null,
+    "short_term_investments": null,
+    "preferred_equity": null
+   },
+   "captive_finance": null,
+   "one_offs": {
+    "impairment": null,
+    "discontinued_operations": null,
+    "gain_on_sale_of_businesses": 10646000000.0,
+    "gain_on_sale_of_fixed_assets": 322000000.0
+   },
+   "per_share": {
+    "eps_basic": 213.96,
+    "eps_diluted": 213.79,
+    "dilution": 0.000795
+   },
+   "prior_year": null
   }
  }
 }
