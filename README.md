@@ -115,7 +115,8 @@ person's year at real shops.
   for one needless question. The person who wrote the list wrote the lines too, and no real statement was
   available, so expect worse on yours.
 - **Two forecasts that do not touch.** One is yours, at that company, from your rows. The other is the company's,
-  from its reports. Whether one says anything about the other was not tested, so the card claims nothing. It
+  from its reports: a range that comes with its record. Such ranges held about 7 times in 10 where they were built to
+  hold 8, so read them as somewhat too narrow. Whether one says anything about the other was not tested, so the card claims nothing. It
   shows no share prices and gives no advice.
 
 How it works and what was rejected: [docs/DESIGN.md](docs/DESIGN.md#15-upstream-from-a-merchant-to-the-company-behind-it).
