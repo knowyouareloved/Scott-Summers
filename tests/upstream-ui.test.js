@@ -122,6 +122,50 @@ test('upstream: a company forecast stands beside its record, or it is not shown 
   ok(companyFacts(RAIL, SNAPSHOT, TODAY).notes[0].includes('all the companies tested'), '12 past forecasts are too few for a sector to stand alone');
 });
 
+test('upstream: a sector whose own printed count is under 7 in 10 is told plainly, not as "somewhat too narrow"', () => {
+  // all companies pass the rule (71%, 72%), so both ranges are shown; this sector's own record is 40 of 84 and 20 of 24
+  const snapshot = { ...SNAPSHOT, record: { all: { revenue: record(100, 71), operating_margin: record(100, 72) }, shops: { revenue: record(84, 40, 7), operating_margin: record(24, 20) } } };
+  const both = companyFacts(company('0001', 'S', 'shops', { operating_margin: ranged(0.01, 0.03) }), snapshot, TODAY);
+  eq(both.figures.map(f => Boolean(f.next)), [true, false, true], 'the rule is untouched: all companies decide what is shown');
+  eq(both.notes, [
+    'How often such ranges held before, for this sector over 7 years: sales 40 of 84. The aim is 8 in 10.',
+    'How often such ranges held before, for this sector over 5 years: operating margin 20 of 24. The aim is 8 in 10.',
+    'For this sector the ranges held far less often than intended: sales 40 of 84 (47.6%), where the aim is 8 in 10. Over all the companies tested it was sales 71 of 100 (71.0%). '
+      + 'By a rule set before the test that count decides whether a range is shown, because one sector is too few to tell a sound range from a lucky run: so the range is shown, but for this sector do not read it as 8 in 10.',
+    'Over all the companies tested it was operating margin 72 of 100 (72.0%). By a rule set before the test that count decides, because one sector is too few to tell a sound range from a lucky run: so take this range as somewhat too narrow.',
+  ]);
+  // also when all companies' record is not low at all: the sector's own is still far off
+  snapshot.record.all.revenue = record(100, 80);
+  const fine = companyFacts(STORES, snapshot, TODAY);
+  ok(fine.notes.at(-1).startsWith('For this sector the ranges held far less often than intended: sales 40 of 84 (47.6%)'), fine.notes.at(-1));
+  ok(!fine.notes.join(' ').includes('somewhat'), 'nothing calls 40 of 84 somewhat narrow');
+  // exactly 7 in 10 is inside the band, and a sector too small to be printed has no sentence of its own
+  snapshot.record.shops.revenue = record(20, 14);
+  ok(!companyFacts(STORES, snapshot, TODAY).notes.join(' ').includes('far less'));
+  snapshot.record.shops.revenue = record(19, 2);
+  ok(!companyFacts(STORES, snapshot, TODAY).notes.join(' ').includes('far less'), 'all companies are printed then, and they held');
+});
+
+test('upstream: on the real file, no printed sector count under 70% stands beside "somewhat too narrow"', async () => {
+  if (typeof process === 'undefined') return;   // the file is read from disk: Node only
+  const { readFileSync } = await import('node:fs');
+  const real = JSON.parse(readFileSync(new URL('../data/companies.json', import.meta.url), 'utf8'));
+  let far = 0;
+  for (const info of real.companies) {
+    const facts = companyFacts(info, real, real.as_of);
+    for (const note of facts.notes) {
+      const printed = [...note.matchAll(/(\d+) of (\d+)/g)].map(m => Number(m[1]) / Number(m[2]));
+      if (note.startsWith('How often') && note.includes('this sector') && printed.some(share => share < 0.7)) {
+        far++;
+        ok(facts.notes.some(n => n.startsWith('For this sector the ranges held far less often than intended')), `${info.code}: ${facts.notes.join(' | ')}`);
+      }
+    }
+  }
+  ok(far > 0, 'the file of today has such sectors (railways: 40 of 84)');
+  const rail = companyFacts(real.companies.find(c => c.sector === 'railways' && c.forecast?.operating_margin?.status === 'ok'), real, real.as_of);
+  ok(!rail.notes.join(' ').includes('somewhat'), rail.notes.join(' | '));
+});
+
 test('upstream: a company forecast expires when the report on its year is due', () => {
   eq(['2027-02-28', '2027-03-31', '2026-12-31', '2027-08-31'].map(shownUntil), ['2027-05-31', '2027-06-30', '2027-03-31', '2027-11-30']);
   const next = today => companyFacts(STORES, SNAPSHOT, today);

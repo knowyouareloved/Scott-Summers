@@ -95,21 +95,38 @@ function companyFigure([key, name, print], info, snapshot, today) {
       range: [print(step.q.q10), print(step.q.q90)], year: step.fy_end,
       record: `${name.toLowerCase()} ${record.inside} of ${record.n}`, basis: `${record.who}${over}`, low: LEVEL - record.held > LOW + 1e-9,
       overall: record.own ? `${name.toLowerCase()} ${record.judge.inside} of ${record.judge.n} (${(record.held * 100).toFixed(1)}%)` : '',
+      // the sector's own count is the one printed, and by itself it would not have passed
+      far: record.own && LEVEL - record.inside / record.n > BAND + 1e-9 ? `${name.toLowerCase()} ${record.inside} of ${record.n} (${(record.inside / record.n * 100).toFixed(1)}%)` : '',
     },
   };
 }
 
 const listText = names => (names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
-/** What to make of ranges that held less often than aimed at, over all companies: a list of one sentence or none. */
+/**
+ * What to make of ranges that held less often than aimed at: a list of sentences, mostly one or none.
+ * Over all companies they ran somewhat short (about 7 in 10 for 8). A sector whose own count is printed
+ * and is itself under the 7 in 10 that a range needs to be shown is not "somewhat": the rule set before
+ * the test still shows the range, and the card says plainly how far off it was there.
+ */
 function lowText(figures) {
-  if (!figures.length) return [];
-  const overall = figures.map(f => f.next.overall).filter(Boolean);
-  const take = `so take ${figures.length > 1 ? 'these ranges' : 'this range'} as somewhat too narrow.`;
-  // A sector's own count may look fine, or far worse, beside the warning: say which count decides, and why.
-  return [overall.length
-    ? `Over all the companies tested it was ${listText(overall)}. By a rule set before the test that count decides, because one sector is too few to tell a sound range from a lucky run: ${take}`
-    : `Fewer held than aimed at, ${take}`];
+  const far = figures.filter(f => f.next.far), low = figures.filter(f => f.next.low && !f.next.far);
+  const these = list => (list.length > 1 ? 'these ranges' : 'this range');
+  const out = [];
+  if (far.length) {
+    out.push(`For this sector the ranges held far less often than intended: ${listText(far.map(f => f.next.far))}, where the aim is 8 in 10. `
+      + `Over all the companies tested it was ${listText(far.map(f => f.next.overall))}. By a rule set before the test that count decides whether a range is shown, `
+      + `because one sector is too few to tell a sound range from a lucky run: so ${far.length > 1 ? 'the ranges are' : 'the range is'} shown, but for this sector do not read ${far.length > 1 ? 'them' : 'it'} as 8 in 10.`);
+  }
+  if (low.length) {
+    const overall = low.map(f => f.next.overall).filter(Boolean);
+    const take = `so take ${these(low)} as somewhat too narrow.`;
+    // A sector's own count may look fine beside the warning: say which count decides, and why.
+    out.push(overall.length
+      ? `Over all the companies tested it was ${listText(overall)}. By a rule set before the test that count decides, because one sector is too few to tell a sound range from a lucky run: ${take}`
+      : `Fewer held than aimed at, ${take}`);
+  }
+  return out;
 }
 
 /** Everything the opened line says about the company. */
@@ -122,7 +139,7 @@ export function companyFacts(info, snapshot, today) {
     // "…held, for this sector over 6 years: sales 31 of 40, operating margin 30 of 40": one sentence per group tested
     notes: once(figures.map(f => f.next?.basis)).map(basis => `How often such ranges held before, for ${basis}: `
       + `${figures.filter(f => f.next?.basis === basis).map(f => f.next.record).join(', ')}. The aim is 8 in 10.`)
-      .concat(lowText(figures.filter(f => f.next?.low))),
+      .concat(lowText(figures.filter(f => f.next))),
     none: once(figures.map(f => f.none)).map(reason => `No forecast of ${listText(figures.filter(f => f.none === reason).map(f => f.name.toLowerCase()))}: ${reason}.`),
     source: `Annual report ${info.doc_id}, filed ${info.filed}, ${info.standard}`,
   };
