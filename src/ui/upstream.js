@@ -53,6 +53,7 @@ const NO_FORECAST = {
   range_failed: 'ranges made this way did not hold often enough when they were tested on past years',
   not_comparable: 'its last years cannot be compared with each other',
   no_base_year: 'its last annual report gives no usable operating margin',
+  range_too_wide: 'ranges made this way held more often than they claim when they were tested on past years, so they are wider than they say',
   no_range: 'too few earlier forecasts of this kind to build a range from',
   no_record: 'there is no test of how such a forecast did in the past',
 };
@@ -83,7 +84,7 @@ function companyFigure([key, name, print], info, snapshot, today) {
   const figure = { name, last: value == null ? 'not reported' : print(value), next: null, none: '' };
   const refuse = reason => ({ ...figure, none: NO_FORECAST[reason] ?? 'none has been made yet' });
   // "did not hold often enough" with the count that says so, when the file carries it
-  const failed = judge => ({ ...figure, none: `${NO_FORECAST.range_failed} (${judge.inside} of ${judge.n} held, ${(judge.inside / judge.n * 100).toFixed(1)}%)` });
+  const failed = (judge, reason = 'range_failed') => ({ ...figure, none: `${NO_FORECAST[reason]} (${judge.inside} of ${judge.n} held, ${(judge.inside / judge.n * 100).toFixed(1)}%)` });
   if (forecast?.status !== 'ok') {
     const tested = forecast?.reason === 'range_failed' ? recordOf(snapshot.record, info.sector, key, 1) : null;
     return tested && LEVEL - tested.held > BAND + 1e-9 ? failed(tested.judge) : refuse(forecast?.reason);
@@ -93,7 +94,7 @@ function companyFigure([key, name, print], info, snapshot, today) {
   const record = recordOf(snapshot.record, info.sector, key, step.h);
   if (!record) return refuse('no_record');
   if (LEVEL - record.held > BAND + 1e-9) return failed(record.judge);
-  if (record.held - LEVEL > BAND + 1e-9) return refuse('range_failed');
+  if (record.held - LEVEL > BAND + 1e-9) return failed(record.judge, 'range_too_wide');
   const over = record.years ? ` over ${record.years} ${plural(record.years, 'year')}` : '';
   return {
     ...figure,

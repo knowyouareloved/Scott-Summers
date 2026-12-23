@@ -179,6 +179,13 @@ test('upstream: on the real file, "no forecast of sales" comes with the count th
   for (const info of real.companies) ok(companyFacts(info, real, real.as_of).none.includes(sentence), `${info.code}: ${companyFacts(info, real, real.as_of).none.join(' | ')}`);
 });
 
+test('upstream: a range refused because it held too often is not said to have held too seldom', () => {
+  const wide = { ...SNAPSHOT, record: { all: { revenue: record(100, 97) } } };
+  const facts = companyFacts(STORES, wide, TODAY);
+  eq(facts.figures[0].next, null, 'more than 9 in 10 is outside the band too');
+  eq(facts.none[0], 'No forecast of sales: ranges made this way held more often than they claim when they were tested on past years, so they are wider than they say (97 of 100 held, 97.0%).');
+});
+
 test('upstream: a company forecast expires when the report on its year is due', () => {
   eq(['2027-02-28', '2027-03-31', '2026-12-31', '2027-08-31'].map(shownUntil), ['2027-05-31', '2027-06-30', '2027-03-31', '2027-11-30']);
   const next = today => companyFacts(STORES, SNAPSHOT, today);
