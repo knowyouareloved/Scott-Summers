@@ -63,17 +63,19 @@ const fits = () => {
   return bad;
 };
 
-async function open(browser, { width = 1280, lang = "en", dark = false, wide = false, code = "7203" } = {}) {
+async function open(browser, { width = 1280, lang = "en", dark = false, wide = false, code = "7203", stay = false } = {}) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: dark ? "dark" : "light", reducedMotion: "reduce", locale: lang === "ja" ? "ja-JP" : "en-GB" });
-  const errors = [], away = [];
+  const errors = [], away = [], asked = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   // the optional forecast file may be missing on purpose
   page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errors.push(m.text()); });
-  page.on("request", (r) => { if (!r.url().startsWith(origin) && !r.url().startsWith("data:")) away.push(r.url()); });
+  page.on("request", (r) => { asked.push(new URL(r.url()).pathname.replace(BASE, "")); if (!r.url().startsWith(origin) && !r.url().startsWith("data:")) away.push(r.url()); });
   // a system font a quarter wider than Archivo, as when the page's own does not load (the policy allows no style of ours)
   if (wide) await page.route("**/styles.css", async (r) => r.fulfill({ contentType: "text/css", body: (await readFile(path.join(ROOT, "styles.css"), "utf8")).replace(/--latin:[^;]+;/, '--latin: "DejaVu Sans", Verdana;') }));
   await page.goto(`${origin}${BASE}#${code}`);
   await page.waitForSelector(".forward");
+  if (stay) return { page, errors, away, asked };
+  await page.locator(".forward").scrollIntoViewIfNeeded(); // it is fetched when a reader gets near it
   await page.waitForFunction((has) => !!document.querySelector(has ? ".forward .fw-big, .forward .fw-none a" : ".fw-none"), !!served);
   await page.evaluate(() => { dispatchEvent(new Event("resize")); return document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))); });
   return { page, errors, away };
@@ -91,6 +93,24 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     check(`${name}: no errors, no request to another site`, !errors.length && !away.length, [...errors, ...away].join("\n    "));
     await shoot(page, name);
     await page.close();
+  }
+
+  // the first visit fetches nothing of the section; its button does, and says so when that fails
+  {
+    const { page: p, asked } = await open(browser, { stay: true });
+    await p.waitForTimeout(400);
+    const early = asked.filter((f) => /forward|forecasts\.json/.test(f));
+    let broken = true;
+    await p.route("**/data/forecasts.json", (r) => (broken ? r.fulfill({ status: 503, body: "" }) : r.continue()));
+    await p.evaluate(() => { globalThis.IntersectionObserver = undefined; document.querySelector(".forward .plain").focus({ preventScroll: true }); });
+    await p.keyboard.press("Enter");
+    const lost = await p.waitForFunction(() => /didn't load/.test(document.querySelector(".forward").textContent)).then(() => true, () => false);
+    broken = false;
+    await p.locator(".forward .plain").focus();
+    await p.keyboard.press("Enter");
+    const got = await p.waitForSelector(".forward .fw-big").then(() => p.evaluate(() => !!document.activeElement.closest(".forward")), () => false);
+    check(`${engine}: the forecasts are fetched on demand, a failure is said and can be tried again, and the focus stays`, !early.length && lost && got, JSON.stringify({ early, lost, got }));
+    await p.close();
   }
 
   // the keyboard alone: every number of the section can be reached, opened, closed, and gets the focus back

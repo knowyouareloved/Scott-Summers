@@ -223,7 +223,8 @@ only place that creates elements, and data goes in as text.
 - "What the price takes for granted" (`src/view/outlook.js`) reads P/B backwards with
   `src/forecast.js`. When `data/forecast.json` has companies in it, a fan chart appears under it with its
   backtest beside it.
-- "What next year may bring" (`src/view/forward.js`, rules in `src/forward.js`) reads `data/forecasts.json`, written by
+- "What next year may bring" is fetched when a reader gets near it or presses its button (`src/view/ahead.js`):
+  code, words (`src/words-forward.js`) and data. The section itself (`src/view/forward.js`, rules in `src/forward.js`) reads `data/forecasts.json`, written by
   the lab. A range is drawn only beside its own record, and only when such ranges held between 70% and 90% of the
   time over all companies; otherwise the section says why not. Forward EV/sales and EV/operating profit divide the EV of `comps.json` by
   the forecast. The two bars per measure show what a peer's multiple would give, with the doubt about the peer and
@@ -234,7 +235,7 @@ only place that creates elements, and data goes in as text.
 - `data/static.html` is the page without JavaScript. Run `node tools/static.mjs` after every
   rebuild of `data/comps.json`; a test fails when it is out of date.
 - `share.png` is the link preview, drawn by `tools/share.html` with the site's own chart.
-- A first visit must stay under 140 KB compressed plus 60 KB of data (tested).
+- A first visit must stay under 130 KB compressed plus 60 KB of data (tested).
 
 If data/comps.json is missing or empty, the site must show a clear
 "data not generated yet" state (not broken UI). Never ship sample numbers in the site.

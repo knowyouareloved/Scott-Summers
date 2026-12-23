@@ -5,11 +5,13 @@ import { isNum, niceTicks } from "../valuation.js";
 import { FORWARD, TARGETS, MEASURES, forwardView, pastOf, forwardMultiple, peerForward, forwardPrices, timesInTen } from "../forward.js";
 import { valueOf } from "../trace.js";
 import { h, s } from "./dom.js";
+import "../words-forward.js";
+import "./forwardtrace.js";
 
 const RESEARCH = "https://github.com/knowyouareloved/tokyo-comps/blob/main/docs/RESEARCH.md";
 export const show = (ctx, target, v) => (target === "operating_margin" ? ctx.pct(v) : ctx.yen(v));
 export const methodName = (ctx, id) => { const m = ctx.state.forward?.methods?.[id]; return m ? (ctx.lang === "ja" ? m.name_ja : m.name_en) : id; };
-/** A number that opens where it comes from (src/view/tracepanel.js). */
+/** A number that opens where it comes from (src/view/forwardtrace.js). */
 const opens = (ctx, spec, text, k) => h("button", { type: "button", class: "n", "data-k": k, "aria-haspopup": "dialog", on: { click: () => ctx.actions.trace(spec) } }, text);
 /** Why there is no forecast. A reason this page has no words for gets the general one. */
 const why = (ctx, reason, target, record) => { const key = `fw_no_${reason}`, text = ctx.L(key, { name: ctx.short(ctx.code), n: record?.n, inside: record?.inside, mid: record && show(ctx, target, record.mid) }); return text === key ? ctx.L("fw_no_not_covered", { name: ctx.short(ctx.code) }) : text; };

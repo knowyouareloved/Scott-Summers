@@ -12,7 +12,7 @@ import { field, placeLabels } from "./src/view/field.js";
 import { bridge } from "./src/view/bridge.js";
 import { scatter } from "./src/view/scatter.js";
 import { table, SORT_KEYS } from "./src/view/table.js";
-import { forward } from "./src/view/forward.js";
+import { ahead } from "./src/view/ahead.js";
 import { outlook } from "./src/view/outlook.js";
 import { LIMITS } from "./src/forecast.js";
 import { evidence } from "./src/view/evidence.js";
@@ -64,11 +64,11 @@ async function boot() {
   render();
   addEventListener("hashchange", () => { if (readHash()) { render(); if (scrollY > 400) $("#h1").scrollIntoView(); } });
   // Smaller files that add to the page: what the EV views need, what the automatic
-  // checks said, how alike the peers are, the return forecasts (forecast.json) and the
-  // forecasts of sales and profit (forecasts.json), each there once it could be tested. All optional.
-  const more = state.comps.schema_version >= 2 ? ["research/bridge", "quality", "peers", "forecast", "forecasts"] : [];
-  [state.extra, state.quality, state.likeness, state.forecast, state.forward] = await Promise.all(more.map((f) => json(`data/${f}.json`, true)));
-  if (state.extra || state.quality || state.likeness || state.forward) render();
+  // checks said, how alike the peers are, and the return forecasts (forecast.json) once they could
+  // be tested. All optional. The forecasts of sales and profit come with src/view/ahead.js.
+  const more = state.comps.schema_version >= 2 ? ["research/bridge", "quality", "peers", "forecast"] : [];
+  [state.extra, state.quality, state.likeness, state.forecast] = await Promise.all(more.map((f) => json(`data/${f}.json`, true)));
+  if (state.extra || state.quality || state.likeness) render();
 }
 
 const known = (code) => hasNumbers(state.comps?.companies?.[code]) && !!state.index[code];
@@ -146,7 +146,7 @@ function render() {
   resizers.clear();
   ctx = makeContext(state, actions);
   const rows = fieldRows(ctx.target, ctx.peers);
-  app.replaceChildren(opening(ctx, rows), field(ctx, rows), bridge(ctx), scatter(ctx), forward(ctx), outlook(ctx), table(ctx), evidence(ctx), trust(ctx), method(ctx));
+  app.replaceChildren(opening(ctx, rows), field(ctx, rows), bridge(ctx), scatter(ctx), ahead(ctx), outlook(ctx), table(ctx), evidence(ctx), trust(ctx), method(ctx));
   opened.forEach((isOpen, k) => { const d = app.querySelector(`details[data-k="${CSS.escape(k)}"]`); if (d) d.open = isOpen; });
   // the same number can be on the page twice, once inside a closed table
   if (focus) [...app.querySelectorAll(`[data-k="${CSS.escape(focus)}"]`)].find((el) => el.checkVisibility?.() ?? true)?.focus({ preventScroll: true });

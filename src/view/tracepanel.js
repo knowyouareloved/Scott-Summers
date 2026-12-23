@@ -4,9 +4,10 @@
 import { METRIC_FOR, isNum, impliedPrice, stats } from "../valuation.js";
 import { trace, valueOf, unitOf } from "../trace.js";
 import { evSteps } from "../evview.js";
-import { FORWARD, forwardView, forwardMultiple, pastOf } from "../forward.js";
-import { now, show as amount, methodName, recordText } from "./forward.js";
 import { h } from "./dom.js";
+
+/** Kinds of number that parts of the page loaded later bring along: { kind: (ctx, spec) => { title, value, body } }. */
+export const MORE = {};
 
 const cache = new Map();
 async function loadFacts(code) {
@@ -20,7 +21,7 @@ export function openTrace(ctx, spec) {
   const dialog = document.getElementById("trace");
   dialog.dataset.spec = JSON.stringify(spec);
   const show = (facts) => {
-    const { title, value, body } = spec.kind === "company" ? companyTrace(ctx, spec, facts) : spec.kind === "stat" ? statTrace(ctx, spec) : spec.kind === "implied" ? impliedTrace(ctx, spec) : spec.kind === "step" ? stepTrace(ctx, spec, facts) : FROM_FORECASTS[spec.kind] ? FROM_FORECASTS[spec.kind](ctx, spec) : missingTrace(ctx, spec);
+    const { title, value, body } = spec.kind === "company" ? companyTrace(ctx, spec, facts) : spec.kind === "stat" ? statTrace(ctx, spec) : spec.kind === "implied" ? impliedTrace(ctx, spec) : spec.kind === "step" ? stepTrace(ctx, spec, facts) : MORE[spec.kind] ? MORE[spec.kind](ctx, spec) : missingTrace(ctx, spec);
     dialog.replaceChildren(
       h("div", { class: "tr-top" }, h("h2", { id: "trace-h" }, title), h("button", { type: "button", class: "plain", autofocus: true, on: { click: () => dialog.close() } }, ctx.L("t_close"))),
       h("p", { class: "tr-value" }, value), body);
@@ -33,7 +34,7 @@ export function openTrace(ctx, spec) {
 }
 
 const heading = (ctx, key, code) => ctx.L("t_of", { what: ctx.L(`k_${key}`), name: ctx.name(code) });
-const raw = (ctx, v, unit) => {
+export const raw = (ctx, v, unit) => {
   if (!isNum(v)) return ctx.L("t_missing");
   if (unit === "price") return ctx.lang === "ja" ? `${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}円` : `¥${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
   if (unit === "x") return `${v.toFixed(2)}${ctx.lang === "ja" ? "倍" : "x"}`;
@@ -80,7 +81,7 @@ function source(ctx, node) {
 }
 
 /** Long element names may break after ":" and before a capital, not off the panel. */
-const breakable = (text) => String(text).split(/(?<=[:_])|(?<=[a-z])(?=[A-Z])/).flatMap((p, i) => (i ? [h("wbr"), p] : [p]));
+export const breakable = (text) => String(text).split(/(?<=[:_])|(?<=[a-z])(?=[A-Z])/).flatMap((p, i) => (i ? [h("wbr"), p] : [p]));
 
 function filing(ctx, c) {
   const { L } = ctx;
@@ -126,38 +127,3 @@ function impliedTrace(ctx, { method }) {
 function missingTrace(ctx, { code, key, why }) {
   return { title: heading(ctx, key, code), value: ctx.L("nm"), body: h("div", null, h("p", null, why), sum(ctx, trace(ctx.company(code), key)), filing(ctx, ctx.company(code))) };
 }
-
-// ---------- the year ahead: data/forecasts.json ----------
-const viewOf = (ctx) => forwardView(ctx.state.forward, ctx.code, ctx.state.sector, ctx.target?.fiscal_year_end, now(ctx));
-const report = (ctx, doc, end) => h("div", { class: "tr-filing" }, h("h3", null, ctx.L("t_report")),
-  h("p", null, ctx.L("t_doc", { id: doc || "—" }), end && [h("br"), end]), h("p", { class: "tr-links" }, h("a", { href: "https://disclosure2.edinet-fsa.go.jp/", rel: "noopener" }, ctx.L("t_edinet"))));
-const figure = (name, value, total) => h("div", { class: `tr-line${total ? " tr-total" : ""}` }, h("span", { class: "op" }, total ? "=" : ""), h("span", { class: "tr-name" }, name), h("span", { class: "tr-raw" }, value));
-
-const FROM_FORECASTS = {
-  /** A forecast range: its quantiles, the method, its record, and the report it starts from. */
-  forecast(ctx, { target, h: ahead }) {
-    const { L } = ctx, view = viewOf(ctx), f = view.targets[target], step = f.steps.find((x) => x.h === ahead), m = ctx.state.forward.methods?.[f.method];
-    const note = m && (ctx.lang === "ja" ? m.note_ja : m.note_en);
-    return { title: L("t_of", { what: `${L(`fw_t_${target}`)} (${L("fw_forecast")}, ${ctx.date(step.fy_end)})`, name: ctx.name(ctx.code) }), value: `${amount(ctx, target, step.q10)} – ${amount(ctx, target, step.q90)}`,
-      body: h("div", null,
-        h("div", { class: "tr-sum" }, h("h3", null, L("fw_tr_spread")), [["q10", 10], ["q25", 25], ["q50", 50], ["q75", 75], ["q90", 90]].map(([q, below]) => figure(L("fw_tr_below", { n: below }), amount(ctx, target, step[q])))),
-        h("div", { class: "tr-sum" }, h("h3", null, L("fw_rec_title")), recordText(ctx, target, step.record, view).map((text) => h("p", null, text))),
-        h("div", { class: "tr-sum" }, h("h3", null, `${L("fw_tr_method")}: ${methodName(ctx, f.method)}`), note && h("p", null, note)),
-        report(ctx, view.doc, L("fw_tr_made", { date: ctx.date(view.asOf), fy: ctx.date(view.base) }))) };
-  },
-  /** A year that has been reported. */
-  past(ctx, { target, fy }) {
-    const { L } = ctx, p = pastOf(viewOf(ctx), target).find((x) => x.fy_end === fy);
-    return { title: L("t_of", { what: `${L(`fw_t_${target}`)} (${ctx.date(fy)})`, name: ctx.name(ctx.code) }), value: amount(ctx, target, p.value),
-      body: h("div", null, h("p", { class: "tr-raw-one" }, raw(ctx, p.value, target === "operating_margin" ? "pct" : "yen")),
-        h("p", { class: "tr-src" }, p.element ? h("code", null, breakable(p.element)) : L(target === "operating_margin" ? "fw_tr_margin" : "t_missing")),
-        p.restated && h("p", null, L("fw_tr_restated")), report(ctx, p.doc_id, `${L("col_acct")}: ${p.standard}`)) };
-  },
-  /** EV over next year's figure, at both ends and the middle of the forecast. */
-  forward(ctx, { method }) {
-    const { L, code } = ctx, own = forwardMultiple(ctx.state.forward, ctx.state.comps, code, ctx.state.sector, method, now(ctx)), t = FORWARD[method];
-    const line = (q, x) => h("div", { class: "tr-sum" }, figure(L("fw_tr_below", { n: +q.slice(1) }), amount(ctx, t, own.next[q])), figure(L(method), x ? raw(ctx, x, "x") : L("nm"), true));
-    return { title: L("t_of", { what: `${L(method)} (${L("fw_forecast")}, ${ctx.date(own.next.fy_end)})`, name: ctx.name(code) }), value: own.hi ? `${ctx.x(own.lo)} – ${ctx.x(own.hi)}` : L("fw_from", { x: ctx.x(own.lo) }),
-      body: h("div", null, h("p", null, L("fw_tr_ev", { ev: ctx.yen(own.ev), what: L(`fw_t_${t}`) })), line("q10", own.hi), line("q50", own.mid), line("q90", own.lo), report(ctx, viewOf(ctx).doc)) };
-  },
-};
