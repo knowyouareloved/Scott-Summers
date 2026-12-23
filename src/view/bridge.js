@@ -41,7 +41,7 @@ function waterfall(ctx, view) {
   const line = (it, cls, a, b, sign) => h("div", { class: `fall ${cls}` },
     h("dt", null, L(`b_${it.key}`)),
     h("dd", null,
-      h("span", { class: "fall-bar", "aria-hidden": "true" }, h("i", { "data-flip": `fall-${it.key}`, "data-stretch": "1", css: { left: pc(a), width: `max(2px, ${pc(lo + b - a)})` } })),
+      h("span", { class: "fall-bar", "aria-hidden": "true" }, lo < 0 && h("i", { class: "zero", css: { left: pc(0) } }), h("i", { "data-flip": `fall-${it.key}`, "data-stretch": "1", css: { left: pc(a), width: `max(2px, ${pc(lo + b - a)})` } })),
       h("span", { class: "fall-v" }, sign && `${sign} `, ctx.step(code, it, ctx.yen(it.value)))));
   return h("dl", { class: "falls" },
     steps.map((it, i) => line(it, i === 0 ? "start" : it.sign > 0 ? "plus" : "minus", it.a, it.b, i === 0 ? "" : it.sign > 0 ? "+" : "−")),

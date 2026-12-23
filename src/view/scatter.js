@@ -68,14 +68,15 @@ function plot(ctx, points, W) {
   }
   // names: this company, its peers, then anyone far from the crowd, where they fit
   const wants = dots.filter((d) => d.role !== "other").reverse().concat(dots.filter((d) => d.role === "other").sort((a, b) => b.pb - a.pb));
-  // a peer always gets its name, even if that means printing over a stranger's dot
+  // a peer's name may cover the dot of a company outside the comparison
   const strangers = new Set(taken.slice(-dots.length).filter((_, i) => dots[i].role === "other"));
   for (const d of wants) {
     const name = ctx.short(d.code), w = textWidth(name, d.role === "this" ? 14 : 12.5);
-    const spots = [[d.x + d.r + 4, d.y + 4, "start"], [d.x - d.r - 4, d.y + 4, "end"], [d.x, d.y - d.r - 5, "middle"], [d.x, d.y + d.r + 14, "middle"]];
+    const spots = [[d.x + d.r + 4, d.y + 4, "start"], [d.x - d.r - 4, d.y + 4, "end"], [d.x, d.y - d.r - 5, "middle"], [d.x, d.y + d.r + 14, "middle"],
+      [d.x + 3, d.y - d.r - 4, "start"], [d.x - 3, d.y - d.r - 4, "end"], [d.x + 3, d.y + d.r + 12, "start"], [d.x - 3, d.y + d.r + 12, "end"]];
     const passes = d.role === "other" ? [taken] : [taken, null];
     placing: for (const only of passes) for (const [x, y, anchor] of spots) {
-      const left = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2, box = [left, y - 11, left + w, y + 3];
+      const left = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2, box = [left, y - 9.5, left + w, y + 2];
       if (box[0] < m.l || box[2] > W || box[1] < 0 || box[3] > H - m.b + 2) continue;
       if ((only || taken.filter((t) => !strangers.has(t))).some((t) => box[0] < t[2] + 2 && box[2] > t[0] - 2 && box[1] < t[3] && box[3] > t[1])) continue;
       taken.push(box);

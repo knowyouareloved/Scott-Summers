@@ -45,12 +45,16 @@ export function inView(company, view, extra = null) {
     recipes.revenue = less("revenue", [{ key: "finance_revenue", value: fin.revenue }]);
     recipes.ebitda = less("ebitda", [{ key: "finance_operating_income", value: fin.operating_income }, { key: "finance_d_and_a", value: fin.d_and_a }, { key: "finance_goodwill_amortization", value: fin.goodwill_amortization }]);
   }
+  // Why a multiple is missing. Only the split itself and a negative EV are this
+  // view's doing; anything else is already explained by the company's flags.
+  const split = view === "industrial" && b.applies;
+  const reasons = Object.fromEntries(Object.entries(b.reasons).filter(([, why]) => split || why === "ev_nonpositive"));
   return {
     ...company,
     financials: { ...f, revenue: b.metrics.ev_sales, ebitda: b.metrics.ev_ebitda, total_debt: b.ev - company.market.market_cap, non_controlling_interests: 0, cash: 0 },
     market: { ...company.market, enterprise_value: b.ev },
     multiples: { ...company.multiples, ev_sales: b.multiples.ev_sales, ev_ebitda: b.multiples.ev_ebitda },
     bridge: { ...company.bridge, preferred_equity: 0 }, // folded into total_debt with the rest
-    recipes, original: company, view, reasons: b.reasons, incomplete: b.incomplete,
+    recipes, original: company, view, reasons, incomplete: b.incomplete,
   };
 }
