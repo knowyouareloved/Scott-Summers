@@ -55,7 +55,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 OUT = DATA / "history"
 SCHEMA = "tokyo-comps/panel@1"
-PARSER = 2  # raise when the same filings would give different rows
+PARSER = 3  # raise when the same filings would give different rows
 
 FACT_COLUMNS = ["code", "fiscal_year_end", "metric", "value", "unit", "scope", "standard", "doc_id",
                 "doc_type", "filed_on", "doc_fiscal_year_end", "rel_year", "source", "primary",
@@ -309,6 +309,8 @@ def filing_rows(code: str, facts: list[ps.Fact], meta: dict[str, Any], cfg: dict
             "period_months": months, "flags": sorted(set(flags)), "_doc_standard": doc_standard,
         })
     _mark_differences(out)
+    _mark_other_standard(out)
+    _mark_suspect_periods(out)
     _mark_primary(out)
     return out
 
@@ -323,6 +325,44 @@ def _mark_differences(rows: list[Row]) -> None:
         if len(group) > 1 and any(differs(group[0]["value"], r["value"], r["metric"]) for r in group[1:]):
             for r in group:
                 r["flags"] = sorted({*r["flags"], "statement_summary_differ"})
+
+
+def _mark_other_standard(rows: list[Row]) -> None:
+    """In the year a company moves to IFRS its report states last year twice.
+    The row under the standard the report is NOT written in is marked, so a
+    reader of one source never takes the old statement for the new."""
+    own = {(r["fiscal_year_end"], r["metric"], r["scope"], r["source"]) for r in rows
+           if r["standard"] == r["_doc_standard"]}
+    for r in rows:
+        if r["standard"] != r["_doc_standard"] and \
+                (r["fiscal_year_end"], r["metric"], r["scope"], r["source"]) in own:
+            r["flags"] = sorted({*r["flags"], "other_standard"})
+
+
+def _mark_suspect_periods(rows: list[Row]) -> None:
+    """EDINET's files date only this year and last year. An older column of
+    the five-year table whose sales are under 60% or over 170% of BOTH its
+    neighbours in the same table is more likely a part-year (a company formed
+    by a carve-out, a moved year end before we hold reports) than a business
+    that halved and doubled back. Marked `suspect_period`; nothing is dropped,
+    and a year whose length is known is never marked."""
+    tables: dict[tuple[str, str], list[Row]] = {}
+    for r in rows:
+        if r["metric"] == "revenue" and r["source"] == "summary":
+            tables.setdefault((r["scope"], r["standard"]), []).append(r)
+    suspects = set()
+    for table in tables.values():
+        table.sort(key=lambda r: r["fiscal_year_end"])
+        for before, row, after in zip(table, table[1:], table[2:]):
+            if row["period_months"] is not None or min(before["value"], row["value"], after["value"]) <= 0:
+                continue
+            low = row["value"] < 0.6 * min(before["value"], after["value"])
+            high = row["value"] > 1.7 * max(before["value"], after["value"])
+            if low or high:
+                suspects.add(row["fiscal_year_end"])
+    for r in rows:
+        if r["fiscal_year_end"] in suspects and r["period_months"] is None:
+            r["flags"] = sorted({*r["flags"], "suspect_period"})
 
 
 def _mark_primary(rows: list[Row]) -> None:
@@ -440,12 +480,25 @@ def build_facts(filings: Iterable[tuple[str, list[ps.Fact], dict[str, Any]]], cf
     return rows
 
 
-def as_of(rows: Iterable[Row], day: str | None = None) -> dict[tuple[str, str, str, str], Row]:
+def as_of(rows: Iterable[Row], day: str | None = None,
+          source: str | None = None) -> dict[tuple[str, str, str, str], Row]:
     """What was known on `day` (ISO date; None = everything held):
-    {(code, fiscal_year_end, metric, scope): row}."""
+    {(code, fiscal_year_end, metric, scope): row}.
+
+    Without `source` this is the figure the panel shows: of each filing the
+    row that speaks for it (`primary`: the five-year table for sales, the
+    statement for operating income). With source="statement" or "summary" it
+    is the newest figure from that place only, under the filing's own
+    standard where it states the year twice. The research protocol reads
+    the statement's sales for one of its targets, which the default hides
+    wherever the table speaks."""
     best: dict[tuple[str, str, str, str], Row] = {}
     for r in rows:
-        if not int(r["primary"]) or (day is not None and r["filed_on"] > day):
+        if day is not None and r["filed_on"] > day:
+            continue
+        if source is None and not int(r["primary"]):
+            continue
+        if source is not None and (r["source"] != source or "other_standard" in r["flags"]):
             continue
         key = (r["code"], r["fiscal_year_end"], r["metric"], r["scope"])
         if key not in best or vintage(r) > vintage(best[key]):

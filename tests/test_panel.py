@@ -217,6 +217,50 @@ def test_a_restatement_is_invisible_until_the_day_it_is_filed():
     assert pn.as_of(rows)[("9999", "2022-03-31", "revenue", "consolidated")]["doc_id"] == "S1"
 
 
+def test_as_of_can_be_asked_for_one_source_which_the_default_view_hides():
+    # a retailer: the table says 146 (goods), the statement's total is 200 and no line reconciles them
+    old = (filing(table("NetSales", [100, 110, 121, 133, 146]) + [
+        ("jppfs_cor:OperatingRevenue1", "CurrentYearDuration", "200"),
+        ("jppfs_cor:OperatingIncome", "CurrentYearDuration", "14.6")]), meta("S1", "2026-06-20"))
+    new = (filing(table("NetSales", [110, 121, 133, 140, 150]) + [
+        ("jppfs_cor:OperatingRevenue1", "CurrentYearDuration", "210"), ("jppfs_cor:OperatingRevenue1", "Prior1YearDuration", "190"),
+        ("jppfs_cor:OperatingIncome", "CurrentYearDuration", "15")], end="2027-03-31"), meta("S2", "2027-06-18", "2027-03-31"))
+    rows = rows_of(old, new)
+    key = ("9999", "2026-03-31", "revenue", "consolidated")
+    assert pn.as_of(rows, "2026-12-31")[key]["value"] == 146 * M                       # what the panel shows
+    assert pn.as_of(rows, "2026-12-31", source="statement")[key]["value"] == 200 * M
+    assert pn.as_of(rows, source="statement")[key]["value"] == 190 * M                 # restated in the next report
+    assert pn.as_of(rows, source="summary")[key]["value"] == 140 * M
+    assert ("9999", "2025-03-31", "revenue", "consolidated") not in pn.as_of(rows, "2026-12-31", source="statement")
+
+
+def test_one_source_never_returns_the_old_standard_of_a_year_stated_twice():
+    facts = filing(table("NetSales", [100, 110, 120, None, None]) + table("RevenueIFRS", [None, None, 90, 95, 99]),
+                   standard="IFRS")
+    rows = rows_of((facts, meta()))
+    year = ("9999", "2024-03-31", "revenue", "consolidated")
+    assert pn.as_of(rows, source="summary")[year]["standard"] == "IFRS"
+    assert ["other_standard"] == [f for r in pick(rows, fiscal_year_end="2024-03-31", standard="JGAAP") for f in r["flags"]
+                                  if f == "other_standard"]
+    assert pn.as_of(rows, source="summary")[("9999", "2023-03-31", "revenue", "consolidated")]["standard"] == "JGAAP"
+
+
+def test_an_undated_column_far_from_both_neighbours_is_marked_suspect_and_kept():
+    rows = rows_of((filing(table("RevenueIFRS", [126, 68, 178, 245, 246]), standard="IFRS",
+                           dei=[("CurrentFiscalYearStartDateDEI", "2025-04-01"), ("PreviousFiscalYearStartDateDEI", "2024-04-01"),
+                                ("PreviousFiscalYearEndDateDEI", "2025-03-31")]), meta()))
+    marked = {r["fiscal_year_end"] for r in rows if "suspect_period" in r["flags"]}
+    assert marked == {"2023-03-31"} and len(pick(rows, metric="revenue")) == 5
+    # a fall like a pandemic year, followed by a normal year, is not marked: only one neighbour is far
+    calm = rows_of((filing(table("RevenueIFRS", [100, 45, 51, 90, 100]), standard="IFRS"), meta()))
+    assert not any("suspect_period" in r["flags"] for r in calm)
+    # and a year whose length the filing states is never marked, whatever its size
+    dated = rows_of((filing(table("RevenueIFRS", [100, 100, 100, 30, 100]), standard="IFRS",
+                            dei=[("PreviousFiscalYearStartDateDEI", "2024-04-01"), ("PreviousFiscalYearEndDateDEI", "2025-03-31")]),
+                     meta()))
+    assert not any("suspect_period" in r["flags"] for r in dated)
+
+
 def test_panel_view_keeps_what_was_first_said():
     r, = pick(pn.build_panel(rows_of(OLD, NEW)), metric="revenue", fiscal_year_end="2026-03-31")
     assert (r["value"], r["first_value"], r["first_filed_on"], r["n_reports"], r["restated"]) == \
