@@ -1,10 +1,14 @@
 # Upstream: can a company's next year be forecast better than "like this year"?
 
-*Research protocol for the forecasting lab (`lab/`), written by Claude for the owner to review.*
+*Research protocol and results of the forecasting lab (`lab/`), written by Claude for the owner to review.*
 
-**Status: PROTOCOL ONLY. Registered on 23 December 2026, before any forecast had been scored on real data and
-before the multi-year panel existed.** Part I below is frozen from the commit that added this file. Results,
-when they exist, are appended as Part II; anything done differently from Part I is listed there under
+**The answer, in short: it cannot be shown to.** Over seven or eight years of tests no model was clearly ahead of
+"no change", and the 80% ranges held about 7 times in 10. The results, their limits and what went against
+expectations are in [Part II](#part-ii-results).
+
+**Status: the protocol was registered on 23 December 2026, before any forecast had been scored on real data and
+before the multi-year panel existed; the study was then run once.** Part I below is frozen from the commit that
+added this file. Results are appended as Part II; anything done differently from Part I is listed there under
 "Deviations", never edited into Part I. The only numbers in Part I come from a simulation with assumed
 parameters (`lab/analysis/power.py`, output in `lab/analysis/power.out`), run to decide how the study is judged.
 
@@ -545,7 +549,8 @@ ranges held 70% to 74%. P(2), 570 forecasts: `own` +12.4%, `pool` +8.7%, `simple
 
 ## 4. Results: the ranges (H2)
 
-**H2 is refuted for growth and survives by a hair for margin.** The shared range layer was built to hold 80%
+**One year ahead, H2 is refuted for growth and survives by a hair for margin; two years ahead it is the other
+way round.** The shared range layer was built to hold 80%
 of outcomes. For the rule that ships it held:
 
 | Target | 80% range held | Registered band 70–90% | On the page |
