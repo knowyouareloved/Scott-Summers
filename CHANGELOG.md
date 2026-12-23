@@ -12,8 +12,8 @@ The page can now say something about next year, and it says how often such state
 - **A forecasting study**, planned in writing before any result was seen ([docs/RESEARCH.md](docs/RESEARCH.md)). No
   model could be shown to beat the simple rules, so the page uses a simple rule. The ranges, built to hold 8 times
   in 10, held about 7 in 10; those below 70% are not shown.
-- **A section on next year** in English and Japanese: sales, margin and operating profit, each range with its record,
-  and forward EV/sales and EV/operating profit. No forecast of the share price.
+- **A section on next year** in English and Japanese: for now ranges for margin and operating profit, each with its
+  record, and the reason why sales has none. No forecast of the share price.
 - **A file for [Spendscape](https://github.com/knowyouareloved/spendscape)** in a [fixed format](docs/SNAPSHOT.md).
 - **Workflows.** The monthly refresh extends the history and the forecasts; if that part fails, the old files stay.
   CI also runs the study on made-up companies and the page in three browsers.

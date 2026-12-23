@@ -18,7 +18,7 @@ Comps are the first thing an analyst builds on a deal, and for Japanese companie
 4. **From market cap to EV**, step by step, with a switch for how EV is counted. Toyota is at 12.5x EBITDA with everything in, and at 6.5x without its finance arm and its stakes in other companies.
 5. **P/B against ROE** for every company.
 6. **What the price takes for granted.** Three sliders read the share price backwards: which long-run return on equity would it need?
-7. **What next year may bring.** Sales, margin and operating profit, as a range, with the record of earlier ranges next to it, and forward EV/sales and EV/operating profit. Where the record is bad, no range is shown, and the page says why. It does not forecast the share price.
+7. **What next year may bring.** Margin and operating profit as a range, with the record of earlier ranges next to it, and EV over next year's operating profit. Sales, and EV over them, have no range for now because the record was too poor; the page says so. It does not forecast the share price.
 8. **The comps table**, which sorts, exports to CSV and fits a phone.
 9. **How far off the method usually is**, and how old and how solid the numbers are.
 
@@ -39,7 +39,7 @@ I tested that before putting a forecast on the page. The question, the methods a
 
 - **That is not proof that models don't work.** With seven or eight years the test could only have seen an edge of about a tenth of the error.
 - **So the page uses a simple rule,** the one with the best record on the day of the forecast. That choice did slightly worse than always saying "nothing changes" (3.9% for sales, 5.1% for margin). It stays because the plan said so beforehand.
-- **The ranges ran too narrow.** They were built to hold 8 times in 10 and held about 7 in 10, and 35% in the pandemic year for sales. Three of the six fell below the limit of 70% set in advance, sales one year ahead among them, and those are not shown. The three that are shown come with a warning.
+- **The ranges ran too narrow.** They were built to hold 8 times in 10 and held about 7 in 10, and 35% in the pandemic year for sales. Four of the six kinds are not shown: three fell below the limit of 70% set in advance, sales one year ahead among them, and sales two years ahead would make no sense without the first year. Margin and operating profit one year ahead are shown, with a warning.
 
 ## How it works
 
