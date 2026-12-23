@@ -1,4 +1,8 @@
-"""Read the committed raw facts of each filing (data/debug/<code>.tsv).
+"""Read the committed raw facts of each filing.
+
+The pipeline's manifest (data/facts/manifest.json) says which file holds a
+company's facts and which filing they came from. Without it, the first keyword
+dump in data/debug is used.
 
 Deliberately independent of pipeline/parse.py: the point of research/ is to
 reach the same numbers by a second route. Standard library only.
@@ -15,6 +19,16 @@ DEBUG = ROOT / "data" / "debug"
 YEAR, END, FILED = "CurrentYearDuration", "CurrentYearInstant", "FilingDateInstant"
 
 
+def source(code: str) -> tuple[Path, str | None]:
+    """The facts file of a company and the filing (doc_id) it was made from."""
+    manifest = ROOT / "data" / "facts" / "manifest.json"
+    if manifest.exists():
+        entry = json.loads(manifest.read_text(encoding="utf-8")).get(code)
+        if entry:
+            return (manifest.parent / entry["file"]).resolve(), entry.get("doc_id")
+    return DEBUG / f"{code}.tsv", None
+
+
 def to_number(raw: str) -> float | None:
     raw = raw.strip().replace(",", "")
     if raw in ("", "-", "－", "―", "—"):
@@ -28,10 +42,11 @@ def to_number(raw: str) -> float | None:
 class Filing:
     """All facts of one annual report, looked up by (element, context)."""
 
-    def __init__(self, code: str, folder: Path = DEBUG):
+    def __init__(self, code: str, path: Path | None = None):
         self.code = code
+        path = path or source(code)[0]
         self.facts: dict[tuple[str, str], str] = {}
-        for line in (folder / f"{code}.tsv").read_text(encoding="utf-8").split("\n")[1:]:
+        for line in path.read_text(encoding="utf-8").split("\n")[1:]:
             cells = line.split("\t")
             if len(cells) >= 5:
                 self.facts.setdefault((cells[0], cells[2]), cells[4])

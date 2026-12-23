@@ -1,5 +1,5 @@
 {
- "note": "Items for the enterprise-value bridge, read from data/debug by research/bridge_items.py. Yen. null = not in the committed facts.",
+ "note": "Items for the enterprise-value bridge, read from the committed filing facts by research/bridge_items.py. Yen. null = not in the committed facts.",
  "companies": {
   "7203": {
    "doc_id": "S100Y8NY",

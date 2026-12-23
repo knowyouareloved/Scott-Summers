@@ -2,8 +2,7 @@
 
     python -m research.bridge_items        # writes data/research/bridge.json
 
-Every value is read from the committed filing facts in data/debug, never typed
-by hand, and carries the element or the sentence it came from. An item the
+Every value is read from the committed filing facts, never typed by hand, and carries the element or the sentence it came from. An item the
 filing facts don't contain is null: the site then says "not available".
 
 Two sources:
@@ -18,7 +17,7 @@ import json
 import re
 import sys
 
-from .facts import DEBUG, END, ROOT, YEAR, Filing, load_comps, table_numbers, yen_words
+from .facts import END, ROOT, YEAR, Filing, load_comps, source, table_numbers, yen_words
 
 OUT = ROOT / "data" / "research" / "bridge.json"
 MDA = "ManagementAnalysisOfFinancialPositionOperatingResultsAndCashFlowsTextBlock"
@@ -203,8 +202,8 @@ def finance_arm(filing: Filing) -> tuple[dict, dict]:
     return out, prov
 
 
-def company_items(code: str, folder=DEBUG, net_income: float | None = None) -> dict:
-    filing = Filing(code, folder)
+def company_items(code: str, net_income: float | None = None) -> dict:
+    filing = Filing(code)
     out: dict = {}
     prov: dict = {}
     for key, options in ITEMS.items():
@@ -231,12 +230,13 @@ def build() -> dict:
     comps = load_comps()
     companies = {}
     for code, c in comps.items():
-        if not (DEBUG / f"{code}.tsv").exists():
+        path, doc_id = source(code)
+        if not path.exists():
             continue
         # The site drops an entry whose doc_id is no longer the filing in
         # comps.json, so stale items never mix with a newer year.
-        companies[code] = {"doc_id": c.get("doc_id"), **company_items(code, net_income=c["financials"].get("net_income"))}
-    return {"note": "Items for the enterprise-value bridge, read from data/debug by research/bridge_items.py. "
+        companies[code] = {"doc_id": doc_id or c.get("doc_id"), **company_items(code, net_income=c["financials"].get("net_income"))}
+    return {"note": "Items for the enterprise-value bridge, read from the committed filing facts by research/bridge_items.py. "
                     "Yen. null = not in the committed facts.", "companies": companies}
 
 
