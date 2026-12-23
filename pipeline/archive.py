@@ -129,6 +129,9 @@ class Archive:
     def mark_scanned(self, day: dt.date) -> None:
         self._scanned.add(day.isoformat())
 
+    def has_scanned(self) -> bool:
+        return bool(self._scanned)
+
     def forget_scanned(self) -> None:
         self._scanned.clear()
 
@@ -256,8 +259,9 @@ def discover(client: Any, archive: Archive, codes: list[str], years: float, year
     `codes` to the index. Stops at `deadline` or after `max_days` days.
     Returns the days still to do."""
     wanted = {ed.sec_code(c): c for c in codes}
-    new = sorted(set(codes) - set(archive.index.get("searched", codes)))
-    if new:
+    # An index without the list (written before it existed) has searched for nobody we can name.
+    new = sorted(set(codes) - set(archive.index.get("searched", [])))
+    if new and archive.has_scanned():
         # their reports lie in days already walked (the lists themselves are in
         # the client's cache, so this costs time, not requests, while that lasts)
         log(f"  {len(new)} new companies: walking the whole window again for {', '.join(new)}")

@@ -396,6 +396,18 @@ def test_a_company_added_later_sends_the_search_through_the_window_again(world, 
     assert all(archive.index["filings"][d] == r for d, r in held.items()), "what was found before is untouched"
 
 
+def test_an_index_from_before_the_list_of_searched_codes_has_searched_for_nobody(world, tmp_path):
+    w = small_world(world, ("0101", "0102"))
+    archive, client = ar.Archive(tmp_path), sy.FakeEdinet(w, tmp_path)
+    ar.discover(client, archive, ["0101"], 10.0, {3: 1}, log=lambda *a: None)
+    del archive.index["searched"]                       # as the first real run left it
+    archive.save()
+    archive, said = ar.Archive(tmp_path), []
+    ar.discover(client, archive, ["0101", "0102"], 10.0, {3: 1}, log=lambda *a: said.append(a[0]))
+    assert {r["code"] for r in archive.index["filings"].values()} == {"0101", "0102"}
+    assert "walking the whole window again" in said[0] and archive.index["searched"] == ["0101", "0102"]
+
+
 def test_a_short_run_brings_reports_home_not_only_a_list_of_them(world, tmp_path):
     w = small_world(world)
     ticks = iter(range(10**6))
