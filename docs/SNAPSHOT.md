@@ -31,7 +31,7 @@ One company:
 | `code`, `name_en`, `name_ja`, `sector` | `code` is a string, `509A` exists |
 | `fy_end`, `filed`, `doc_id`, `standard` | the annual report the figures come from |
 | `facts` | `revenue`, `operating_income` in whole yen, `operating_margin` as a fraction. `null` = the report does not present it. The margin is the income statement's own; a few shops print a wider revenue in their summary table, so it need not be exactly one divided by the other |
-| `forecast` | `{revenue, operating_margin, operating_income}`, each `{status: "ok", method, horizons: [{h, fy_end, q}]}` or `{status: "none", reason}`. `q` holds `q10 q50 q90`: the 80% range and its middle. `data/forecasts.json` has more |
+| `forecast` | `{revenue, operating_margin, operating_income}`, each `{status: "ok", method, horizons: [{h, fy_end, q}]}` or `{status: "none", reason}`. `q` holds `q10 q50 q90`: the 80% range and its middle. `method` is the rule that made the first horizon; the simple rule is chosen for each horizon apart, and `data/forecasts.json` names it on every one. `data/forecasts.json` has more |
 
 Amounts in forecasts are rounded to four significant digits: more would claim a precision that is not there.
 

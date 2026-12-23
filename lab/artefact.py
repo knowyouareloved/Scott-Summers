@@ -2,7 +2,8 @@
 
 Per company: the forecast made on the day of its newest annual report, by the method that
 ships (lab/report.py decides which: the simple rule chosen on the record so far, unless the
-pooled model earned its place), as seven quantiles per horizon, in the units a reader thinks in:
+pooled model earned its place), as seven quantiles per horizon (each horizon with the `method` that made it: the simple rule is
+chosen per horizon, and a target's own `method` is that of its first), in the units a reader thinks in:
 
     revenue            yen: the revenue just reported (five-year table) x exp(growth quantile)
     operating_margin   a fraction
@@ -53,6 +54,30 @@ METHODS = {
              "A level per company, pulled towards its sector where the company's own years are few, and a fade towards it.",
              "会社ごとの水準を、年数が少ないほど業種の水準に寄せて推定し、そこへ戻る速さを加えた方法です。"),
 }
+
+
+def relabel(forecasts: dict[str, Any], table: pd.DataFrame) -> dict[str, Any]:
+    """A copy of a forecast file in which every horizon names the rule that made it, read from the fold table.
+
+    For a run written before steps carried a `method` (the first real run, lab/out/real, which is never rewritten):
+    its file gave a target the rule of its LAST horizon. No number changes here, only the names."""
+    label = {name: target for target, name in TARGETS.items()}
+    rows = table[table.method != ""]
+    made = {(r.code, r.base_year_end, r.target, int(r.h), r.method): (r.chosen if isinstance(r.chosen, str) and r.chosen else r.method)
+            for r in rows[["code", "base_year_end", "target", "h", "method", "chosen"]].itertuples()}
+    companies: dict[str, Any] = {}
+    for code, company in forecasts["companies"].items():
+        targets = {}
+        for name, forecast in company["forecasts"].items():
+            if forecast["status"] != "ok":
+                targets[name] = forecast
+                continue
+            shipped = forecasts["record"]["all"][name]
+            steps = [{**step, "method": made[(code, company["base_fy"], label[name], step["h"], shipped[str(step["h"])]["method"])]}
+                     for step in forecast["horizons"]]
+            targets[name] = {**forecast, "method": steps[0]["method"], "horizons": steps}
+        companies[code] = {**company, "forecasts": targets}
+    return {**forecasts, "companies": companies}
 
 
 def _later(year_end: dt.date, years: int) -> str:
@@ -114,8 +139,9 @@ def build(table: pd.DataFrame, facts: Facts, ships: dict[str, Any], record: dict
                     quantiles = {q: scale * math.exp(v) for q, v in quantiles.items()}
                 elif target == "P":
                     quantiles = {q: scale * v for q, v in quantiles.items()}
-                method = row.chosen or row.method
-                steps.append({"h": h, "fy_end": _later(base, h), **quantiles})
+                # The simple rule is chosen per horizon, so each step names its own; the target's is that of its first.
+                steps.append({"h": h, "fy_end": _later(base, h), "method": row.chosen or row.method, **quantiles})
+                method = steps[0]["method"]
             if target != "G" and not facts.margin_history(code):
                 reason = "no_operating_income"
             forecasts[label] = {"status": "ok", "method": method, "horizons": steps} if steps else {"status": "none", "reason": reason}

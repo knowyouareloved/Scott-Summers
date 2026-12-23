@@ -7,7 +7,7 @@
 //     methods:   { id: { name_en, name_ja, note_en, note_ja, kept } },   // kept: it beat every simple rule
 //     companies: { "7203": { base_fy, as_of, doc_id,
 //       history:   [{ fy_end, revenue, operating_income, operating_margin, standard, doc_id, element: { revenue, … } }],
-//       forecasts: { revenue: { status: "ok", method, horizons: [{ h, fy_end, q05, q10, q25, q50, q75, q90, q95 }] }
+//       forecasts: { revenue: { status: "ok", method, horizons: [{ h, fy_end, method, q05, q10, q25, q50, q75, q90, q95 }] }
 //                             | { status: "none", reason } } } },
 //     record:    { sector | "all": { target: { "1": { method, n, companies, years, inside, miss, baseline_miss } } } } }
 //
@@ -61,7 +61,7 @@ export function recordFor(file, sector, target, h = 1) {
 
 /**
  * The forecasts of one target for one company.
- * → { ok: true, steps: [{ h, fy_end, q10…q90, record }], method } or { ok: false, reason }
+ * → { ok: true, steps: [{ h, fy_end, method, q10…q90, record }], method (of the first step) } or { ok: false, reason }
  * The first year without a record, or whose record is bad, ends the list; if that is the first one,
  * the answer is no, with that record and the middle estimate, which may be said without a range.
  *   today   ISO date: a year whose report should be out by now is no longer forecast
@@ -77,9 +77,11 @@ export function forecastFor(file, code, sector, target, today = "") {
     if (due(step.fy_end) <= today) { why = "stale"; continue; }
     if (!record || !ascending(step)) { why = "no_record"; break; }
     if (!record.holds) { why = "range_failed"; failed = { ...record.overall, mid: step.q50 }; break; }
-    steps.push({ ...step, record });
+    // the simple rule is chosen for each year apart, so each year names its own
+    steps.push({ ...step, method: step.method ?? f.method, record });
   }
-  return steps.length ? { ok: true, steps, method: f.method, kept: file.methods?.[f.method]?.kept === true } : { ok: false, reason: why, ...(failed && { record: failed }) };
+  const method = steps[0]?.method;
+  return steps.length ? { ok: true, steps, method, kept: file.methods?.[method]?.kept === true } : { ok: false, reason: why, ...(failed && { record: failed }) };
 }
 
 /**
