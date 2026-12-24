@@ -71,7 +71,8 @@ PARSER = 1  # raise when the same filings would give different rows
 
 FACT_COLUMNS = ["code", "fiscal_year_end", "period", "period_start", "period_end", "months", "metric", "basis",
                 "single_months", "value", "unit", "scope", "standard", "doc_id", "doc_type", "doc_kind",
-                "amendment", "filed_on", "doc_period_end", "doc_fiscal_year_end", "rel_year", "source", "primary",
+                "amendment", "filed_on", "doc_period", "doc_period_end", "doc_fiscal_year_end", "rel_year", "source",
+                "primary",
                 "element", "context", "flags"]
 PANEL_COLUMNS = ["code", "fiscal_year_end", "period", "period_end", "months", "metric", "ytd", "single",
                  "single_months", "single_how", "unit", "scope", "standard", "regime", "doc_id", "doc_type",
@@ -307,7 +308,8 @@ def filing_rows(code: str, facts: list[ps.Fact], meta: dict[str, Any], cfg: dict
             "basis": r["basis"], "single_months": single_months, "value": r["value"], "unit": r["unit"],
             "scope": scope, "standard": r["standard"] or doc_standard, "doc_id": meta["doc_id"],
             "doc_type": doc_type, "doc_kind": kind, "amendment": amendment, "filed_on": meta["filing_date"],
-            "doc_period_end": span["end"], "doc_fiscal_year_end": span["fy_end"], "rel_year": k,
+            "doc_period": span["period"], "doc_period_end": span["end"], "doc_fiscal_year_end": span["fy_end"],
+            "rel_year": k,
             "source": r["source"], "primary": 0, "element": r["element"], "context": r["context"],
             "flags": sorted(flags), "_doc_standard": doc_standard,
         })
@@ -359,7 +361,8 @@ def fy_rows(annual: Iterable[Row]) -> list[Row]:
             "months": months, "metric": r["metric"], "basis": "ytd", "single_months": None, "value": r["value"],
             "unit": r["unit"], "scope": r["scope"], "standard": r["standard"], "doc_id": r["doc_id"],
             "doc_type": str(r["doc_type"]), "doc_kind": kind, "amendment": amendment, "filed_on": r["filed_on"],
-            "doc_period_end": r["doc_fiscal_year_end"], "doc_fiscal_year_end": r["doc_fiscal_year_end"],
+            "doc_period": "FY", "doc_period_end": r["doc_fiscal_year_end"],
+            "doc_fiscal_year_end": r["doc_fiscal_year_end"],
             "rel_year": r["rel_year"], "source": r["source"], "primary": int(r["primary"]), "element": r["element"],
             "context": r["context"], "flags": list(r["flags"]),
         })
@@ -711,6 +714,11 @@ def coverage(rows: list[Row], index: dict[str, Any], universe: dict[str, Any], t
     totals: dict[str, int] = {}
     cohorts: dict[str, dict[str, dict[str, int]]] = {}
     points = information_points(rows)
+    # the days annual reports were filed, by the day AFTER the year they are about ends: the next year's start
+    annual_days: dict[tuple[str, str], list[str]] = {}
+    for (code_, fye_), got_ in points.items():
+        if "FY" in got_:
+            annual_days.setdefault((code_, day_after(fye_)), []).append(got_["FY"])
     for sector, sec in universe["sectors"].items():
         for code in sec["companies"]:
             ends = sorted({fye for (c, fye) in held if c == code})
@@ -748,6 +756,9 @@ def coverage(rows: list[Row], index: dict[str, Any], universe: dict[str, Any], t
                     filed = points.get((code, fye), {}).get(period)
                     if state == "held" and filed and filed > due_day(end, period):
                         cell["held_late"] = cell.get("held_late", 0) + 1
+                    if state == "held" and filed and period != "FY" and \
+                            not any(day <= filed for day in annual_days.get((code, start), [])):
+                        cell["held_no_base_year"] = cell.get("held_no_base_year", 0) + 1
                 for period in sorted(got - set(states)):
                     states[period] = "held"  # a period of an irregular year
                 years_out[fye] = states
@@ -756,7 +767,9 @@ def coverage(rows: list[Row], index: dict[str, Any], universe: dict[str, Any], t
             "cohorts": {y: {p: dict(sorted(c.items())) for p, c in sorted(ps_.items(), key=lambda kv: ORDER[kv[0]])}
                         for y, ps_ in sorted(cohorts.items())},
             "cohorts_note": "cohort Y = fiscal years ending April to December of Y or January to March of Y+1, as in "
-                            "docs/NOWCAST.md. held_late (a subset of held): first filed "
+                            "docs/NOWCAST.md. held_no_base_year (a subset of held): the annual report of the year before was "
+                            "not filed by the report's day or lies outside the window, so nothing can be said "
+                            "about a change from last year. held_late (a subset of held): first filed "
                             "after the due day (45 days after a quarter or half year, three months after a year, moved "
                             "to the next weekday; public holidays are not known here, so a report filed on the day "
                             "after one counts as late).",

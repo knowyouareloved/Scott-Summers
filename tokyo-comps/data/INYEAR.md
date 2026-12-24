@@ -49,7 +49,7 @@ python -m pipeline.inyear --frozen                        # exit 1 if panel or p
 | `doc_id`, `doc_type` | EDINET's document id and type: 140 quarterly report, 150 its amendment, 160 half-year report, 170 its amendment, 120 annual report, 130 its amendment |
 | `doc_kind`, `amendment` | `quarterly`, `half_year` or `annual`; 1 for an amendment |
 | `filed_on` | the day the document was submitted |
-| `doc_period_end`, `doc_fiscal_year_end` | the period and fiscal year the **document** is about |
+| `doc_period`, `doc_period_end`, `doc_fiscal_year_end` | the period (`Q1`, `H1`, `Q3`, `FY`), its last day and the fiscal year the **document** is about |
 | `rel_year` | 0: the document's own year. 1: the same period one year earlier, as this document states it again (its comparative column). For `FY` rows up to 4, as in the annual panel |
 | `source` | `statement` (income statement) or `summary` (the table of key figures at the front of the report) |
 | `primary` | 1 on the one row that speaks for a document, fiscal year, period, metric, basis and scope: the summary table for sales (its columns share one definition), the statement for operating income |
@@ -135,8 +135,10 @@ EDINET serves); `before_listing` (due before the company's first document that w
 `empty`, `wanted` (EDINET lists a report; it is not held, for that reason); `not_found`.
 
 `cohorts[Y][period]` counts those states per cohort (fiscal years ending April to December of Y or January
-to March of Y+1, as in `docs/NOWCAST.md`), and `held_late`: reports first filed after their due day. A late
-or missing report is not missing at random.
+to March of Y+1, as in `docs/NOWCAST.md`), and two subsets of `held`: `held_late`, reports first filed after
+their due day (a late or missing report is not missing at random), and `held_no_base_year`, reports filed
+when no annual report of the year before was on file (the first year of the window: nothing can be said
+there about a change from last year).
 
 ## `checks.json`: the panel against itself
 

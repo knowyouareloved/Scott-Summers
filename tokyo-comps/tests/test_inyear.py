@@ -86,6 +86,7 @@ def test_a_second_quarter_report_gives_year_to_date_this_year_and_last_with_wher
     assert (now["doc_id"], now["doc_type"], now["doc_kind"], now["amendment"], now["filed_on"]) == \
         ("Q2DOC", "140", "quarterly", 0, "2022-11-10")
     assert now["doc_period_end"] == "2022-09-30" and now["doc_fiscal_year_end"] == "2023-03-31"
+    assert {r["doc_period"] for r in rows} == {"H1"}  # the period the DOCUMENT is about, on its comparatives too
     before = one(rows, metric="revenue", basis="ytd", rel_year=1, source="statement")
     assert (before["fiscal_year_end"], before["period"], before["period_end"], before["value"]) == \
         ("2022-03-31", "H1", "2021-09-30", 500 * M)
@@ -289,8 +290,12 @@ def test_late_and_missing_reports_are_counted_per_cohort(small):
                     for r in small if r["doc_id"] == "B2" and r["rel_year"] == 0]
     late = [r for r in late if r["doc_id"] != "B2"]
     got = iy.coverage(late, {"filings": {}}, universe, dt.date(2024, 12, 1), 3.0)
-    assert got["cohorts"]["2022"] == {"Q1": {"held": 1}, "H1": {"held": 1}, "Q3": {"held": 1}, "FY": {"held": 1}}
+    assert {p: c["held"] for p, c in got["cohorts"]["2022"].items()} == {"Q1": 1, "H1": 1, "Q3": 1, "FY": 1}
     assert got["cohorts"]["2023"]["H1"] == {"held": 1, "held_late": 1}
+    # the first year held has no annual report of the year before: its in-year reports cannot speak of a change
+    assert iy.coverage(small, {"filings": {}}, universe, dt.date(2024, 12, 1), 3.0)["cohorts"]["2022"]["Q1"] == {
+        "held": 1, "held_no_base_year": 1}
+    assert "held_no_base_year" not in got["cohorts"]["2023"]["Q1"]
     assert got["cohorts"]["2023"]["Q3"] == {"not_found": 1}
     assert got["companies"]["9999"]["years"]["2025-03-31"] == {
         "Q1": "not_filed_regime", "H1": "not_found", "Q3": "not_filed_regime", "FY": "not_due"}
@@ -374,6 +379,7 @@ def test_where_a_report_gives_sales_but_no_operating_income_is_counted(small):
 
 def test_the_full_year_rows_are_the_annual_panels_rows(small):
     fy = [r for r in small if r["period"] == "FY"]
+    assert {r["doc_period"] for r in fy} == {"FY"}
     assert {(r["doc_id"], r["fiscal_year_end"], r["value"], r["rel_year"]) for r in fy} == {
         ("AR23", "2023-03-31", 1250 * M, 0), ("AR24", "2023-03-31", 1240 * M, 1), ("AR24", "2024-03-31", 1400 * M, 0)}
     r = one(fy, doc_id="AR23")
