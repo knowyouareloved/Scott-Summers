@@ -1,10 +1,10 @@
 // This year so far: what a company has reported since its year began, where the full year is
-// likely to land, how the range narrowed with each report, and beside every range how often ranges
-// made AT THAT POINT of earlier years held. Answer first, its record right after it, then one small
-// picture per figure and the same as a list, then the part of the narrowing that is only the calendar.
+// likely to land, and beside every range how often ranges made AT THAT POINT of earlier years held.
+// Answer first, then its record, a picture and a list per figure, and what is only the calendar.
 // src/nowcast.js decides what may be shown at all. Loaded when a reader gets here (src/view/ahead.js).
 import { isNum, niceTicks } from "../valuation.js";
 import { TARGETS, SLACK, ENOUGH, LEVEL, STUDY_H1, nowView, narrowing, timesInTen } from "../nowcast.js";
+import { FLAG_TEXT } from "../flags.js";
 import { MORE, raw, breakable } from "./tracepanel.js";
 import { h, s } from "./dom.js";
 import "../words-nowcast.js";
@@ -35,6 +35,9 @@ function methodOf(ctx, id) {
   const m = ctx.state.nowcast?.methods?.[id], key = `nc_m_${id}`, ja = ctx.lang === "ja" && ctx.L(key) !== key;
   return { name: (ja ? ctx.L(key) : typeof m?.name_en === "string" && m.name_en) || id || "—", note: ja ? ctx.L(`nc_n_${id}`) : typeof m?.note_en === "string" ? m.note_en : null };
 }
+
+/** Said where a profit is one line of the report less another (the pipeline names both elements). */
+const derived = (ctx, v) => (typeof v?.element === "string" && v.element.includes(" - ") ? FLAG_TEXT[ctx.lang].operating_income_derived : null);
 
 /** Why there is no range. A reason this page has no words for gets the general one. */
 function why(ctx, reason, view, record) {
@@ -117,10 +120,11 @@ function box(ctx, view, target) {
     figure,
     h("ol", { class: "nc-points" }, view.rows.map((row) => line(ctx, view, target, row))),
     !f.points.length && h("p", { class: "note" }, why(ctx, f.reason, view, f.record)),
+    derived(ctx, view.lastYear?.[target]) && h("p", { class: "note" }, derived(ctx, view.lastYear[target])),
     target === "operating_income" && view.reports.length > 0 && f.points.length > 0 && h("p", { class: "note" }, L("nc_profit_floor")));
 }
 
-/** A figure that a later filing of the same report states again: the range on its row was made from the first. */
+/** What a later filing of the same report states: the range on its row was made from the first. */
 function later(ctx, view, period, target, first) {
   const v = view.later(period, target);
   return !v ? ctx.L("nc_restated") : v.value === first ? ctx.L("nc_later_same") : ctx.L("nc_later", { v: Y(ctx, v.value) });
@@ -256,6 +260,7 @@ Object.assign(MORE, {
     return { title: title(ctx, `${L(`nc_t_${target}`)} (${r.period_end ? L("nc_tr_ytd", { months: r.months, date: ctx.date(r.period_end) }) : L("nc_tr_ytd_short", { months: r.months })})`), value: Y(ctx, v.value),
       body: h("div", null, h("p", { class: "tr-raw-one" }, raw(ctx, v.value, "yen")),
         h("ul", { class: "tr-src" }, h("li", null, h("code", null, typeof v.element === "string" ? breakable(v.element) : L("t_missing")), typeof v.context === "string" && h("span", { class: "tr-ctx" }, breakable(v.context)))),
+        derived(ctx, v) && h("p", null, derived(ctx, v)),
         filing(ctx, docName(ctx, r, period), r.doc_id, L("nc_filed", { date: ctx.date(r.filed) })),
         // a later filing of the same report: its figure, its document, its day, kept apart from the first
         r.restated && h("div", { class: "tr-filing" }, h("h3", null, L("nc_tr_later_title")), h("p", null, late ? [L(late.value === v.value ? "nc_tr_later_same" : "nc_tr_later", { v: raw(ctx, late.value, "yen"), date: ctx.date(late.filed) }), h("br"), L("t_doc", { id: late.doc || "—" })] : L("nc_tr_restated")))) };
@@ -266,6 +271,7 @@ Object.assign(MORE, {
     return { title: title(ctx, `${L(`nc_t_${target}`)} (${L("nc_year", { date: ctx.date(y.fy_end) })})`), value: Y(ctx, v.value),
       body: h("div", null, h("p", { class: "tr-raw-one" }, raw(ctx, v.value, "yen")),
         h("ul", { class: "tr-src" }, h("li", null, h("code", null, v.element ? breakable(v.element) : L("t_missing")), v.context && h("span", { class: "tr-ctx" }, breakable(v.context)))),
+        derived(ctx, v) && h("p", null, derived(ctx, v)),
         filing(ctx, L("t_report"), y.doc_id, y.filed && L("nc_filed", { date: ctx.date(y.filed) }))) };
   },
 });

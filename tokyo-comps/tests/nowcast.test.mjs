@@ -204,6 +204,22 @@ test("the published file: every company on the page draws in both languages, say
   assert.ok(ranges > 150 && middles > 150, `${ranges} ranges, ${middles} middles`);
 });
 
+test("a profit worked out from two other lines of the report says so, beside the figure and in its source", () => {
+  for (const [lang, words] of [["en", /worked out from other lines of the income statement, because the filing has no line for it/], ["ja", /書類に営業利益の行がないため、損益計算書の他の行から計算しました/]]) {
+    const { text, traces, specs } = draw("6501", lang, real);
+    assert.match(text, words);
+    for (const kind of ["nclast", "ncytd"]) assert.match(traces[specs.findIndex((s) => s.kind === kind && s.target === "operating_income")], words);
+    assert.doesNotMatch(traces[specs.findIndex((s) => s.kind === "nclast" && s.target === "revenue")], words);
+    assert.doesNotMatch(draw("6503", lang, real).text, words);
+  }
+});
+
+test("the published file: last year's figures are the page's own, to the yen", () => {
+  let same = 0;
+  for (const [code, c] of Object.entries(comps.companies)) for (const t of ["revenue", "operating_income"]) if (typeof c.financials?.[t] === "number") { assert.equal(real.companies[code].last_year[t].value, c.financials[t], `${code} ${t}`); same++; }
+  assert.ok(same > 35, String(same));
+});
+
 test("what the page says the study measured is what the study's files hold", () => {
   const { points, company_years } = JSON.parse(readFileSync(new URL("../nowcast/out/real/results.json", import.meta.url), "utf8")).narrowing.R.start_and_H1;
   assert.equal(company_years, STUDY_H1.n);
