@@ -225,3 +225,6 @@ jobs:
     - uses: actions/checkout@v4
     - name: The two copies are the same file, byte for byte
       run: cmp tokyo-comps/data/snapshot/companies.json spendscape/data/companies.json
+    # Test names, this file's own permissions, prototypes kept out of what ships, synthetic data named as such.
+    - name: The rules that hold across both folders
+      run: tools/land-check.sh
