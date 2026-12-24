@@ -1,0 +1,150 @@
+name: Refresh comps data
+
+on:
+  schedule:
+    - cron: "17 2 3 * *"   # 3rd of each month, 02:17 UTC (11:17 JST)
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: 'Publish a change the gate stopped, e.g. "7203: spun off its finance arm"'
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - run: pip install -r requirements.txt
+
+      - name: Check EDINET key
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+        run: |
+          if [ -z "$EDINET_API_KEY" ]; then
+            echo "::error::Repository secret EDINET_API_KEY is missing. Add it under Settings > Secrets and variables > Actions."
+            echo "**The secret EDINET_API_KEY is missing.** Add it under Settings > Secrets and variables > Actions." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Restore EDINET cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: edinet-${{ github.run_id }}
+          restore-keys: edinet-
+
+      # Writes data/ only when the whole build has succeeded and the result
+      # passes pipeline/gate.py. Exit code 3 = stopped by the gate: the reasons
+      # are on this run's summary page, and the site keeps last month's data.
+      - name: Build data/comps.json
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+          ACCEPT: ${{ inputs.accept }}
+        run: |
+          if [ -n "$ACCEPT" ]; then
+            python -m pipeline.build --report --accept "$ACCEPT"
+          else
+            python -m pipeline.build --report
+          fi
+
+      # Even after a failure: the filing lists already downloaded are good, and
+      # the next try starts from them instead of asking EDINET again.
+      - name: Save EDINET cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: edinet-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # Everything below is computed from the files the build just wrote. A
+      # failure here ends the job before the commit, so nothing partial is
+      # ever published.
+      - name: Update what is derived from the data
+        run: |
+          run_if_present() {   # run_if_present <file> <command...>
+            if [ -e "$1" ]; then shift; echo "== $*"; "$@"; fi
+          }
+          run_if_present pipeline/checks.py python -m pipeline.checks
+          run_if_present pipeline/peers.py python -m pipeline.peers
+          run_if_present research/bridge_items.py python -m research.bridge_items
+          run_if_present pipeline/history.py python -m pipeline.history
+          run_if_present tools/static.mjs node tools/static.mjs
+
+      # The forecasts are an extra. If they fail, the numbers are still good, so
+      # the last forecasts stay and the run goes on with a warning.
+      - name: Update the forecasts
+        run: |
+          if ! python -m research.forecast; then
+            git checkout -- data/forecast.json
+            echo "::warning::The forecasts could not be updated. The last ones stay."
+            echo "- The forecasts could not be updated. The last ones stay on the site." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Reports filed since last month join the long history, and the ranges for next year and
+      # their record are worked out again under the same fixed rules. Also an extra: if any part
+      # fails, all four files stay as they were, together, and the comps are still published.
+      # The study's own results (lab/out/real), which the paper quotes, are not touched.
+      - name: Extend the history and the forward view
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+        run: |
+          forward_view() {
+            pip install -q -r lab/requirements.txt &&
+            python -m pipeline.archive --years 1 --budget-minutes 15 &&
+            python -m pipeline.panel &&
+            python -m lab.study --no-fade --publish --out "$RUNNER_TEMP/lab" &&
+            python -m tools.snapshot
+          }
+          if ! forward_view; then
+            rm -rf data/history data/forecasts.json data/snapshot
+            git ls-files -z data/history data/forecasts.json data/snapshot | xargs -0 git checkout --
+            echo "::warning::The history and the forward view could not be updated. The last ones stay."
+            echo "- The history and the forward view could not be updated. The last ones stay on the site." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: The published numbers must follow from the committed facts
+        run: python -m pipeline.build --from-facts --check
+
+      - name: Commit data if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data
+          if git diff --cached --quiet; then
+            echo "No data changes."
+          else
+            git commit -m "Refresh comps data ($(date -u +%Y-%m-%d))"
+            git push
+          fi
+
+      # Last, so it shows whichever step went wrong.
+      - name: Say what a failure means
+        if: failure()
+        run: |
+          {
+            echo
+            echo "### This run failed, and that is safe"
+            echo
+            echo "Nothing was committed: the site still shows the data it had before."
+            echo "If the reason isn't above, open the step with the red cross. A busy EDINET"
+            echo "or price feed usually works again the next day: press *Re-run all jobs*."
+          } >> "$GITHUB_STEP_SUMMARY"

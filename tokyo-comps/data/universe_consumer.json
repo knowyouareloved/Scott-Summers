@@ -1,0 +1,417 @@
+{
+ "note": "Companies ordinary people pay, for the panel and for Spendscape's Upstream card. NOT part of the comps page. Every code and name here was typed from memory: a company enters the panel only when EDINET's own filing lists give this securities code to a filer whose name matches (pipeline/archive.py check_names). `also` = earlier names of the same company. Companies that left the exchange inside the window are kept on purpose, so the panel is not made of survivors only.",
+ "sectors": {
+  "daily_retail": {
+   "name_en": "Convenience stores, supermarkets and drugstores",
+   "name_ja": "コンビニ・スーパー・ドラッグストア",
+   "companies": {
+    "2651": {
+     "name_en": "Lawson",
+     "name_ja": "ローソン",
+     "note": "taken private in 2024: reports end there"
+    },
+    "8028": {
+     "name_en": "FamilyMart",
+     "name_ja": "ファミリーマート",
+     "also": [
+      "ユニー・ファミリーマートホールディングス"
+     ],
+     "note": "taken private in 2020: reports end there"
+    },
+    "8194": {
+     "name_en": "Life Corporation",
+     "name_ja": "ライフコーポレーション"
+    },
+    "3038": {
+     "name_en": "Kobe Bussan",
+     "name_ja": "神戸物産"
+    },
+    "3088": {
+     "name_en": "MatsukiyoCocokara & Co.",
+     "name_ja": "マツキヨココカラ＆カンパニー",
+     "also": [
+      "マツモトキヨシホールディングス"
+     ]
+    },
+    "3141": {
+     "name_en": "Welcia Holdings",
+     "name_ja": "ウエルシアホールディングス"
+    },
+    "3391": {
+     "name_en": "Tsuruha Holdings",
+     "name_ja": "ツルハホールディングス"
+    },
+    "9989": {
+     "name_en": "Sundrug",
+     "name_ja": "サンドラッグ"
+    },
+    "3349": {
+     "name_en": "Cosmos Pharmaceutical",
+     "name_ja": "コスモス薬品"
+    },
+    "7649": {
+     "name_en": "Sugi Holdings",
+     "name_ja": "スギホールディングス"
+    }
+   }
+  },
+  "specialty_retail": {
+   "name_en": "Clothing, electronics and home stores",
+   "name_ja": "専門店",
+   "companies": {
+    "8227": {
+     "name_en": "Shimamura",
+     "name_ja": "しまむら"
+    },
+    "7564": {
+     "name_en": "Workman",
+     "name_ja": "ワークマン"
+    },
+    "2670": {
+     "name_en": "ABC-Mart",
+     "name_ja": "エービーシー・マート"
+    },
+    "9831": {
+     "name_en": "Yamada Holdings",
+     "name_ja": "ヤマダホールディングス",
+     "also": [
+      "ヤマダ電機"
+     ]
+    },
+    "3048": {
+     "name_en": "Bic Camera",
+     "name_ja": "ビックカメラ"
+    },
+    "8282": {
+     "name_en": "K's Holdings",
+     "name_ja": "ケーズホールディングス"
+    },
+    "2782": {
+     "name_en": "Seria",
+     "name_ja": "セリア"
+    }
+   }
+  },
+  "restaurants": {
+   "name_en": "Restaurants and cafes",
+   "name_ja": "外食",
+   "companies": {
+    "7550": {
+     "name_en": "Zensho Holdings",
+     "name_ja": "ゼンショーホールディングス"
+    },
+    "3197": {
+     "name_en": "Skylark Holdings",
+     "name_ja": "すかいらーくホールディングス",
+     "also": [
+      "すかいらーく"
+     ]
+    },
+    "2702": {
+     "name_en": "McDonald's Holdings Japan",
+     "name_ja": "日本マクドナルドホールディングス"
+    },
+    "3563": {
+     "name_en": "Food & Life Companies",
+     "name_ja": "FOOD & LIFE COMPANIES",
+     "also": [
+      "スシローグローバルホールディングス"
+     ]
+    },
+    "9861": {
+     "name_en": "Yoshinoya Holdings",
+     "name_ja": "吉野家ホールディングス"
+    },
+    "7581": {
+     "name_en": "Saizeriya",
+     "name_ja": "サイゼリヤ"
+    },
+    "3397": {
+     "name_en": "Toridoll Holdings",
+     "name_ja": "トリドールホールディングス"
+    },
+    "2695": {
+     "name_en": "Kura Sushi",
+     "name_ja": "くら寿司",
+     "also": [
+      "くらコーポレーション"
+     ]
+    },
+    "3543": {
+     "name_en": "Komeda Holdings",
+     "name_ja": "コメダホールディングス"
+    },
+    "3087": {
+     "name_en": "Doutor Nichires Holdings",
+     "name_ja": "ドトール・日レスホールディングス"
+    },
+    "9936": {
+     "name_en": "Ohsho Food Service",
+     "name_ja": "王将フードサービス"
+    },
+    "8153": {
+     "name_en": "Mos Food Services",
+     "name_ja": "モスフードサービス"
+    },
+    "7611": {
+     "name_en": "Hiday Hidaka",
+     "name_ja": "ハイデイ日高"
+    }
+   }
+  },
+  "utilities": {
+   "name_en": "Electricity and gas",
+   "name_ja": "電力・ガス",
+   "companies": {
+    "9501": {
+     "name_en": "Tokyo Electric Power Company Holdings",
+     "name_ja": "東京電力ホールディングス",
+     "also": [
+      "東京電力"
+     ]
+    },
+    "9503": {
+     "name_en": "Kansai Electric Power",
+     "name_ja": "関西電力"
+    },
+    "9502": {
+     "name_en": "Chubu Electric Power",
+     "name_ja": "中部電力"
+    },
+    "9506": {
+     "name_en": "Tohoku Electric Power",
+     "name_ja": "東北電力"
+    },
+    "9508": {
+     "name_en": "Kyushu Electric Power",
+     "name_ja": "九州電力"
+    },
+    "9531": {
+     "name_en": "Tokyo Gas",
+     "name_ja": "東京ガス",
+     "also": [
+      "東京瓦斯"
+     ]
+    },
+    "9532": {
+     "name_en": "Osaka Gas",
+     "name_ja": "大阪ガス",
+     "also": [
+      "大阪瓦斯"
+     ]
+    }
+   }
+  },
+  "internet": {
+   "name_en": "Online shopping and internet services",
+   "name_ja": "ネットサービス",
+   "companies": {
+    "4755": {
+     "name_en": "Rakuten Group",
+     "name_ja": "楽天グループ",
+     "also": [
+      "楽天"
+     ]
+    },
+    "4385": {
+     "name_en": "Mercari",
+     "name_ja": "メルカリ"
+    },
+    "3092": {
+     "name_en": "ZOZO",
+     "name_ja": "ZOZO",
+     "also": [
+      "スタートトゥデイ"
+     ]
+    },
+    "4689": {
+     "name_en": "LY Corporation",
+     "name_ja": "LINEヤフー",
+     "also": [
+      "Zホールディングス",
+      "ヤフー"
+     ]
+    },
+    "3064": {
+     "name_en": "MonotaRO",
+     "name_ja": "MonotaRO"
+    },
+    "2371": {
+     "name_en": "Kakaku.com",
+     "name_ja": "カカクコム"
+    },
+    "4751": {
+     "name_en": "CyberAgent",
+     "name_ja": "サイバーエージェント"
+    },
+    "2432": {
+     "name_en": "DeNA",
+     "name_ja": "ディー・エヌ・エー"
+    }
+   }
+  },
+  "transport": {
+   "name_en": "Airlines and parcel delivery",
+   "name_ja": "空運・宅配",
+   "companies": {
+    "9202": {
+     "name_en": "ANA Holdings",
+     "name_ja": "ANAホールディングス"
+    },
+    "9201": {
+     "name_en": "Japan Airlines",
+     "name_ja": "日本航空"
+    },
+    "9064": {
+     "name_en": "Yamato Holdings",
+     "name_ja": "ヤマトホールディングス"
+    },
+    "9143": {
+     "name_en": "SG Holdings",
+     "name_ja": "SGホールディングス"
+    }
+   }
+  },
+  "railways": {
+   "name_en": "Railways",
+   "name_ja": "鉄道",
+   "companies": {
+    "9001": {
+     "name_en": "Tobu Railway",
+     "name_ja": "東武鉄道"
+    },
+    "9007": {
+     "name_en": "Odakyu Electric Railway",
+     "name_ja": "小田急電鉄"
+    },
+    "9008": {
+     "name_en": "Keio Corporation",
+     "name_ja": "京王電鉄"
+    },
+    "9009": {
+     "name_en": "Keisei Electric Railway",
+     "name_ja": "京成電鉄"
+    },
+    "9041": {
+     "name_en": "Kintetsu Group Holdings",
+     "name_ja": "近鉄グループホールディングス"
+    },
+    "9048": {
+     "name_en": "Nagoya Railroad",
+     "name_ja": "名古屋鉄道"
+    },
+    "9023": {
+     "name_en": "Tokyo Metro",
+     "name_ja": "東京地下鉄",
+     "note": "listed in October 2024"
+    }
+   }
+  },
+  "food_drink": {
+   "name_en": "Food, drink and tobacco",
+   "name_ja": "食品・飲料",
+   "companies": {
+    "2503": {
+     "name_en": "Kirin Holdings",
+     "name_ja": "キリンホールディングス"
+    },
+    "2502": {
+     "name_en": "Asahi Group Holdings",
+     "name_ja": "アサヒグループホールディングス"
+    },
+    "2587": {
+     "name_en": "Suntory Beverage & Food",
+     "name_ja": "サントリー食品インターナショナル"
+    },
+    "2802": {
+     "name_en": "Ajinomoto",
+     "name_ja": "味の素"
+    },
+    "2897": {
+     "name_en": "Nissin Foods Holdings",
+     "name_ja": "日清食品ホールディングス"
+    },
+    "2269": {
+     "name_en": "Meiji Holdings",
+     "name_ja": "明治ホールディングス"
+    },
+    "2914": {
+     "name_en": "Japan Tobacco",
+     "name_ja": "日本たばこ産業"
+    },
+    "2801": {
+     "name_en": "Kikkoman",
+     "name_ja": "キッコーマン"
+    },
+    "2267": {
+     "name_en": "Yakult Honsha",
+     "name_ja": "ヤクルト本社"
+    },
+    "2212": {
+     "name_en": "Yamazaki Baking",
+     "name_ja": "山崎製パン"
+    },
+    "2229": {
+     "name_en": "Calbee",
+     "name_ja": "カルビー"
+    },
+    "2593": {
+     "name_en": "Ito En",
+     "name_ja": "伊藤園"
+    }
+   }
+  },
+  "leisure": {
+   "name_en": "Leisure and games",
+   "name_ja": "レジャー・ゲーム",
+   "companies": {
+    "4661": {
+     "name_en": "Oriental Land",
+     "name_ja": "オリエンタルランド"
+    },
+    "7974": {
+     "name_en": "Nintendo",
+     "name_ja": "任天堂"
+    },
+    "9602": {
+     "name_en": "Toho",
+     "name_ja": "東宝"
+    },
+    "4680": {
+     "name_en": "Round One",
+     "name_ja": "ラウンドワン"
+    },
+    "9603": {
+     "name_en": "H.I.S.",
+     "name_ja": "エイチ・アイ・エス"
+    }
+   }
+  },
+  "household_goods": {
+   "name_en": "Household and personal goods",
+   "name_ja": "日用品・化粧品",
+   "companies": {
+    "4452": {
+     "name_en": "Kao",
+     "name_ja": "花王"
+    },
+    "4911": {
+     "name_en": "Shiseido",
+     "name_ja": "資生堂"
+    },
+    "8113": {
+     "name_en": "Unicharm",
+     "name_ja": "ユニ・チャーム"
+    },
+    "4912": {
+     "name_en": "Lion",
+     "name_ja": "ライオン"
+    },
+    "7956": {
+     "name_en": "Pigeon",
+     "name_ja": "ピジョン"
+    }
+   }
+  }
+ }
+}

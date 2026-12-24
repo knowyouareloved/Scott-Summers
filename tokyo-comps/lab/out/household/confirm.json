@@ -1,0 +1,171 @@
+{
+ "config_sha256": "80a2494b01d434f5544f5bb9d55920b5a39165f2883ff09b97d4ddee89438fbf",
+ "hq1": {
+  "candidates": {
+   "bottom_up": {
+    "clears_the_bar_on_points": false,
+    "interval": [
+     -0.03131704823705247,
+     0.010548245162904573
+    ],
+    "miss_everyday": 0.1370771377703414,
+    "miss_hard": 0.1739446570499501,
+    "relative_gain_by_kind": {
+     "big shift": 0.03301003361706634,
+     "lumpy": -0.022221326081170556,
+     "mixed": 0.018611037659938212,
+     "seasonal": 0.004138609293955153,
+     "shift": 0.007097783364617194,
+     "steady": -0.024806766722280216,
+     "strong season": 0.044211582403970495,
+     "strong trend": -0.016223955002564683,
+     "trend": -0.04498128602793483
+    },
+    "relative_gain_everyday": -0.010014830852680439,
+    "worst_kind": "trend"
+   },
+   "last": {
+    "clears_the_bar_on_points": false,
+    "interval": [
+     -0.5434450001615361,
+     -0.3844550416021775
+    ],
+    "miss_everyday": 0.19882739045875117,
+    "miss_hard": 0.207558275649762,
+    "relative_gain_by_kind": {
+     "big shift": 0.019495433317272548,
+     "lumpy": -0.40268162846530653,
+     "mixed": -0.44969946830033725,
+     "seasonal": -0.3919425004374042,
+     "shift": -0.3323133742959685,
+     "steady": -0.6839135654991344,
+     "strong season": -0.3748657080453264,
+     "strong trend": -0.20781949569040514,
+     "trend": -0.6127740394285908
+    },
+    "relative_gain_everyday": -0.4650044231265338,
+    "worst_kind": "steady"
+   },
+   "mint": {
+    "clears_the_bar_on_points": false,
+    "interval": [
+     -0.005680713732438921,
+     0.02037716685935442
+    ],
+    "miss_everyday": 0.1347360173226756,
+    "miss_hard": 0.17498338205234235,
+    "relative_gain_by_kind": {
+     "big shift": 0.02210568700977167,
+     "lumpy": -0.0072401309601533015,
+     "mixed": 0.01934763773508541,
+     "seasonal": 0.02371515782086009,
+     "shift": 0.018560919189990144,
+     "steady": 0.00865301998328849,
+     "strong season": 0.02569568543995482,
+     "strong trend": 0.0006869486226154242,
+     "trend": -0.013354665120951958
+    },
+    "relative_gain_everyday": 0.0072350651651117695,
+    "worst_kind": "trend"
+   },
+   "tsb": {
+    "clears_the_bar_on_points": false,
+    "interval": [
+     -0.08457989871712601,
+     -0.015813848608835647
+    ],
+    "miss_everyday": 0.14255748665255208,
+    "miss_hard": 0.18725256306322985,
+    "relative_gain_by_kind": {
+     "big shift": 0.025817042558948455,
+     "lumpy": -0.11788781600805476,
+     "mixed": -0.07213305897137356,
+     "seasonal": 0.005046227874963782,
+     "shift": 0.015439006258480048,
+     "steady": -0.08261457902367386,
+     "strong season": -0.03579514767377456,
+     "strong trend": -0.1898137555799304,
+     "trend": 0.006264944786022575
+    },
+    "relative_gain_everyday": -0.050395259998738375,
+    "worst_kind": "strong trend"
+   }
+  },
+  "households": 1800,
+  "shipped": {
+   "by_kind": {
+    "big shift": 0.22303711638130239,
+    "lumpy": 0.20926693944342603,
+    "mixed": 0.15130199824197915,
+    "seasonal": 0.1314083856331707,
+    "shift": 0.1068545738787587,
+    "steady": 0.10256735214270592,
+    "strong season": 0.16788756717073255,
+    "strong trend": 0.1433683240793305,
+    "trend": 0.11290842367472527
+   },
+   "miss_everyday": 0.13571794550246097,
+   "miss_hard": 0.17809766921045514,
+   "range80_everyday": 0.8508333333333333,
+   "range80_hard": 0.83
+  }
+ },
+ "hq2": {
+  "groups": {
+   "0-1": {
+    "forecast_shown": 0,
+    "merchants": 687
+   },
+   "2-3": {
+    "above": 426,
+    "below": 53,
+    "forecast_shown": 1263,
+    "inside": 784,
+    "merchants": 2259,
+    "miss_last": 1.6722364236413214,
+    "miss_shipped": 1.4303856698126036,
+    "miss_tsb": 1.415138961709727,
+    "range80": 0.620744259699129,
+    "range80_with_five_replays": 0.6363636363636364,
+    "range_passes": false,
+    "truth_zero_share": 0.391132224861441,
+    "with_five_replays": 1144
+   },
+   "4-5": {
+    "above": 515,
+    "below": 715,
+    "forecast_shown": 4346,
+    "inside": 3116,
+    "merchants": 4402,
+    "miss_last": 1.075413450496668,
+    "miss_shipped": 0.873751188010791,
+    "miss_tsb": 0.8734191886666844,
+    "range80": 0.7169811320754716,
+    "range80_with_five_replays": 0.7345509131848886,
+    "range_passes": true,
+    "truth_zero_share": 0.2786470317533364,
+    "with_five_replays": 3997
+   },
+   "6": {
+    "above": 253,
+    "below": 479,
+    "forecast_shown": 5444,
+    "inside": 4712,
+    "merchants": 5444,
+    "miss_last": 0.2880681388111078,
+    "miss_shipped": 0.24443716205063093,
+    "miss_tsb": 0.24268249624765575,
+    "range80": 0.8655400440852314,
+    "range80_with_five_replays": 0.8676585747846516,
+    "range_passes": true,
+    "truth_zero_share": 0.06080088170462895,
+    "with_five_replays": 5108
+   }
+  },
+  "merchants": 12792
+ },
+ "input_sha256": "cc501a35b9f8515be3eb8755f7da6c302b267aa7dff791090bfbb93a9008351a",
+ "note": "Simulated households from Spendscape's own simulator. No real bank statement exists in either repository.",
+ "schema": "tokyo-comps/household-study@1",
+ "simulation": true
+}

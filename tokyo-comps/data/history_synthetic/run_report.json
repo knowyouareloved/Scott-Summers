@@ -1,0 +1,689 @@
+{
+ "window": {
+  "from": "2016-12-01",
+  "to": "2026-12-01",
+  "days": 3650,
+  "days_not_scanned": 0
+ },
+ "reports": {
+  "held": 417,
+  "wanted": 0,
+  "failed": 0,
+  "no_csv": 4,
+  "empty": 0
+ },
+ "companies": {
+  "0101": {
+   "name_en": "Synthetic retail 01",
+   "sector": "retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "0102": {
+   "name_en": "Synthetic retail 02",
+   "sector": "retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "0103": {
+   "name_en": "Synthetic retail 03",
+   "sector": "retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-08-31",
+   "last_year": "2026-08-31",
+   "missing": []
+  },
+  "0104": {
+   "name_en": "Synthetic retail 04",
+   "sector": "retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0105": {
+   "name_en": "Synthetic retail 05",
+   "sector": "retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "0106": {
+   "name_en": "Synthetic retail 06",
+   "sector": "retail",
+   "reports": {
+    "held": 8
+   },
+   "years": {
+    "revenue": 12,
+    "operating_income": 9,
+    "net_income": 12
+   },
+   "first_year": "2015-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "0107": {
+   "name_en": "Synthetic retail 07",
+   "sector": "retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-08-31",
+   "last_year": "2026-08-31",
+   "missing": []
+  },
+  "0201": {
+   "name_en": "Synthetic restaurants 01",
+   "sector": "restaurants",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0202": {
+   "name_en": "Synthetic restaurants 02",
+   "sector": "restaurants",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "0203": {
+   "name_en": "Synthetic restaurants 03",
+   "sector": "restaurants",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "0204": {
+   "name_en": "Synthetic restaurants 04",
+   "sector": "restaurants",
+   "reports": {
+    "held": 6
+   },
+   "years": {
+    "revenue": 10,
+    "operating_income": 7,
+    "net_income": 10
+   },
+   "first_year": "2017-08-31",
+   "last_year": "2026-08-31",
+   "missing": []
+  },
+  "0205": {
+   "name_en": "Synthetic restaurants 05",
+   "sector": "restaurants",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2025-12-31",
+   "missing": [
+    "no figures for the year before 2022-12-31"
+   ]
+  },
+  "0206": {
+   "name_en": "Synthetic restaurants 06",
+   "sector": "restaurants",
+   "reports": {
+    "held": 6
+   },
+   "years": {
+    "revenue": 10,
+    "operating_income": 7,
+    "net_income": 10
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2021-12-31",
+   "missing": []
+  },
+  "0301": {
+   "name_en": "Synthetic telecom 01",
+   "sector": "telecom",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0302": {
+   "name_en": "Synthetic telecom 02",
+   "sector": "telecom",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0303": {
+   "name_en": "Synthetic telecom 03",
+   "sector": "telecom",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0304": {
+   "name_en": "Synthetic telecom 04",
+   "sector": "telecom",
+   "reports": {
+    "held": 9,
+    "no_csv": 1
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": [
+    "SYN00154 (2018-06-25): no_csv"
+   ]
+  },
+  "0401": {
+   "name_en": "Synthetic railways 01",
+   "sector": "railways",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0402": {
+   "name_en": "Synthetic railways 02",
+   "sector": "railways",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0403": {
+   "name_en": "Synthetic railways 03",
+   "sector": "railways",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0404": {
+   "name_en": "Synthetic railways 04",
+   "sector": "railways",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 0,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0405": {
+   "name_en": "Synthetic railways 05",
+   "sector": "railways",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0501": {
+   "name_en": "Synthetic utilities 01",
+   "sector": "utilities",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0502": {
+   "name_en": "Synthetic utilities 02",
+   "sector": "utilities",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0503": {
+   "name_en": "Synthetic utilities 03",
+   "sector": "utilities",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0504": {
+   "name_en": "Synthetic utilities 04",
+   "sector": "utilities",
+   "reports": {
+    "held": 8,
+    "no_csv": 2
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 10,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": [
+    "SYN00245 (2019-06-26): no_csv",
+    "SYN00246 (2020-06-17): no_csv"
+   ]
+  },
+  "0505": {
+   "name_en": "Synthetic utilities 05",
+   "sector": "utilities",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0601": {
+   "name_en": "Synthetic e-commerce 01",
+   "sector": "ecommerce",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "0602": {
+   "name_en": "Synthetic e-commerce 02",
+   "sector": "ecommerce",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0603": {
+   "name_en": "Synthetic e-commerce 03",
+   "sector": "ecommerce",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-06-30",
+   "last_year": "2026-06-30",
+   "missing": []
+  },
+  "0604": {
+   "name_en": "Synthetic e-commerce 04",
+   "sector": "ecommerce",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "0605": {
+   "name_en": "Synthetic e-commerce 05",
+   "sector": "ecommerce",
+   "reports": {
+    "held": 7
+   },
+   "years": {
+    "revenue": 11,
+    "operating_income": 8,
+    "net_income": 11
+   },
+   "first_year": "2016-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0606": {
+   "name_en": "Synthetic e-commerce 06",
+   "sector": "ecommerce",
+   "reports": {
+    "held": 4
+   },
+   "years": {
+    "revenue": 8,
+    "operating_income": 5,
+    "net_income": 8
+   },
+   "first_year": "2019-06-30",
+   "last_year": "2026-06-30",
+   "missing": []
+  },
+  "0701": {
+   "name_en": "Synthetic electronics 01",
+   "sector": "electronics",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 14,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0702": {
+   "name_en": "Synthetic electronics 02",
+   "sector": "electronics",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 10,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0703": {
+   "name_en": "Synthetic electronics 03",
+   "sector": "electronics",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0704": {
+   "name_en": "Synthetic electronics 04",
+   "sector": "electronics",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0705": {
+   "name_en": "Synthetic electronics 05",
+   "sector": "electronics",
+   "reports": {
+    "held": 7
+   },
+   "years": {
+    "revenue": 11,
+    "operating_income": 8,
+    "net_income": 11
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2023-03-31",
+   "missing": []
+  },
+  "0706": {
+   "name_en": "Synthetic electronics 06",
+   "sector": "electronics",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0801": {
+   "name_en": "Synthetic food and drink 01",
+   "sector": "food",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "0802": {
+   "name_en": "Synthetic food and drink 02",
+   "sector": "food",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0803": {
+   "name_en": "Synthetic food and drink 03",
+   "sector": "food",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 0,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "0804": {
+   "name_en": "Synthetic food and drink 04",
+   "sector": "food",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "0805": {
+   "name_en": "Synthetic food and drink 05",
+   "sector": "food",
+   "reports": {
+    "held": 9,
+    "no_csv": 1
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": [
+    "SYN00418 (2023-03-22): no_csv"
+   ]
+  }
+ }
+}

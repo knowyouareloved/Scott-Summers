@@ -1,0 +1,2069 @@
+{
+ "window": {
+  "from": "2016-12-24",
+  "to": "2026-12-24",
+  "days": 3650,
+  "days_not_scanned": 0
+ },
+ "reports": {
+  "held": 1612,
+  "wanted": 0,
+  "failed": 0,
+  "no_csv": 0,
+  "empty": 0
+ },
+ "companies": {
+  "7203": {
+   "name_en": "Toyota Motor",
+   "sector": "autos",
+   "reports": {
+    "held": 13
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 7,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "7267": {
+   "name_en": "Honda Motor",
+   "sector": "autos",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 14,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "7201": {
+   "name_en": "Nissan Motor",
+   "sector": "autos",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "7269": {
+   "name_en": "Suzuki Motor",
+   "sector": "autos",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "7270": {
+   "name_en": "Subaru",
+   "sector": "autos",
+   "reports": {
+    "held": 15
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "7261": {
+   "name_en": "Mazda Motor",
+   "sector": "autos",
+   "reports": {
+    "held": 15
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "7211": {
+   "name_en": "Mitsubishi Motors",
+   "sector": "autos",
+   "reports": {
+    "held": 14
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "7202": {
+   "name_en": "Isuzu Motors",
+   "sector": "autos",
+   "reports": {
+    "held": 13
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "7272": {
+   "name_en": "Yamaha Motor",
+   "sector": "autos",
+   "reports": {
+    "held": 20
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "8058": {
+   "name_en": "Mitsubishi Corporation",
+   "sector": "trading",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 0,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "8031": {
+   "name_en": "Mitsui & Co.",
+   "sector": "trading",
+   "reports": {
+    "held": 15
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 0,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "8001": {
+   "name_en": "ITOCHU",
+   "sector": "trading",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 0,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "8053": {
+   "name_en": "Sumitomo Corporation",
+   "sector": "trading",
+   "reports": {
+    "held": 14
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 0,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "8002": {
+   "name_en": "Marubeni",
+   "sector": "trading",
+   "reports": {
+    "held": 15
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 0,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "8015": {
+   "name_en": "Toyota Tsusho",
+   "sector": "trading",
+   "reports": {
+    "held": 14
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 9,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "2768": {
+   "name_en": "Sojitz",
+   "sector": "trading",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 0,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "6758": {
+   "name_en": "Sony Group",
+   "sector": "electronics",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 14,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "6501": {
+   "name_en": "Hitachi",
+   "sector": "electronics",
+   "reports": {
+    "held": 19
+   },
+   "years": {
+    "revenue": 13,
+    "operating_income": 9,
+    "net_income": 13
+   },
+   "first_year": "2014-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "6752": {
+   "name_en": "Panasonic Holdings",
+   "sector": "electronics",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 9,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "6503": {
+   "name_en": "Mitsubishi Electric",
+   "sector": "electronics",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 9,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "6702": {
+   "name_en": "Fujitsu",
+   "sector": "electronics",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 13,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "6701": {
+   "name_en": "NEC",
+   "sector": "electronics",
+   "reports": {
+    "held": 13
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 9,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "6504": {
+   "name_en": "Fuji Electric",
+   "sector": "electronics",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "6753": {
+   "name_en": "Sharp",
+   "sector": "electronics",
+   "reports": {
+    "held": 18
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9432": {
+   "name_en": "NTT",
+   "sector": "telecom",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 9,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9433": {
+   "name_en": "KDDI",
+   "sector": "telecom",
+   "reports": {
+    "held": 13
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 9,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9434": {
+   "name_en": "SoftBank Corp.",
+   "sector": "telecom",
+   "reports": {
+    "held": 9
+   },
+   "years": {
+    "revenue": 11,
+    "operating_income": 11,
+    "net_income": 11
+   },
+   "first_year": "2016-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "3774": {
+   "name_en": "Internet Initiative Japan",
+   "sector": "telecom",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 14,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9436": {
+   "name_en": "Okinawa Cellular Telephone",
+   "sector": "telecom",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9983": {
+   "name_en": "Fast Retailing",
+   "sector": "retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 14,
+    "net_income": 14
+   },
+   "first_year": "2013-08-31",
+   "last_year": "2026-08-31",
+   "missing": []
+  },
+  "3382": {
+   "name_en": "Seven & i Holdings",
+   "sector": "retail",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "8267": {
+   "name_en": "AEON",
+   "sector": "retail",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "7532": {
+   "name_en": "Pan Pacific International",
+   "sector": "retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-06-30",
+   "last_year": "2026-06-30",
+   "missing": []
+  },
+  "3099": {
+   "name_en": "Isetan Mitsukoshi Holdings",
+   "sector": "retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9843": {
+   "name_en": "Nitori Holdings",
+   "sector": "retail",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-20",
+   "last_year": "2026-03-31",
+   "missing": [
+    "no figures for the year before 2023-03-31"
+   ]
+  },
+  "7453": {
+   "name_en": "Ryohin Keikaku",
+   "sector": "retail",
+   "reports": {
+    "held": 17
+   },
+   "years": {
+    "revenue": 15,
+    "operating_income": 12,
+    "net_income": 15
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-08-31",
+   "missing": [
+    "no figures for the year before 2020-08-31"
+   ]
+  },
+  "8233": {
+   "name_en": "Takashimaya",
+   "sector": "retail",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": [
+    "kept, but check the name: EDINET files this code under 株式会社髙島屋, we wrote 高島屋"
+   ]
+  },
+  "3086": {
+   "name_en": "J. Front Retailing",
+   "sector": "retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 10,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "8035": {
+   "name_en": "Tokyo Electron",
+   "sector": "chip_equipment",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "6857": {
+   "name_en": "Advantest",
+   "sector": "chip_equipment",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 9,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "6146": {
+   "name_en": "Disco",
+   "sector": "chip_equipment",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "6920": {
+   "name_en": "Lasertec",
+   "sector": "chip_equipment",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-06-30",
+   "last_year": "2026-06-30",
+   "missing": []
+  },
+  "7735": {
+   "name_en": "SCREEN Holdings",
+   "sector": "chip_equipment",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "6525": {
+   "name_en": "Kokusai Electric",
+   "sector": "chip_equipment",
+   "reports": {
+    "held": 3
+   },
+   "years": {
+    "revenue": 8,
+    "operating_income": 4,
+    "net_income": 8
+   },
+   "first_year": "2019-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "7729": {
+   "name_en": "Tokyo Seimitsu",
+   "sector": "chip_equipment",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "4502": {
+   "name_en": "Takeda Pharmaceutical",
+   "sector": "pharma",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 9,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "4519": {
+   "name_en": "Chugai Pharmaceutical",
+   "sector": "pharma",
+   "reports": {
+    "held": 19
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 8,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "4568": {
+   "name_en": "Daiichi Sankyo",
+   "sector": "pharma",
+   "reports": {
+    "held": 13
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 9,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "4503": {
+   "name_en": "Astellas Pharma",
+   "sector": "pharma",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 9,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "4578": {
+   "name_en": "Otsuka Holdings",
+   "sector": "pharma",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 15,
+    "operating_income": 8,
+    "net_income": 15
+   },
+   "first_year": "2011-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "4523": {
+   "name_en": "Eisai",
+   "sector": "pharma",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 14,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "4507": {
+   "name_en": "Shionogi",
+   "sector": "pharma",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9020": {
+   "name_en": "East Japan Railway",
+   "sector": "railways",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9022": {
+   "name_en": "Central Japan Railway",
+   "sector": "railways",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9021": {
+   "name_en": "West Japan Railway",
+   "sector": "railways",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9142": {
+   "name_en": "Kyushu Railway",
+   "sector": "railways",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 12,
+    "operating_income": 11,
+    "net_income": 12
+   },
+   "first_year": "2015-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9005": {
+   "name_en": "Tokyu",
+   "sector": "railways",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9042": {
+   "name_en": "Hankyu Hanshin Holdings",
+   "sector": "railways",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9001": {
+   "name_en": "Tobu Railway",
+   "sector": "railways",
+   "reports": {
+    "held": 13
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9007": {
+   "name_en": "Odakyu Electric Railway",
+   "sector": "railways",
+   "reports": {
+    "held": 19
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9008": {
+   "name_en": "Keio Corporation",
+   "sector": "railways",
+   "reports": {
+    "held": 15
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9009": {
+   "name_en": "Keisei Electric Railway",
+   "sector": "railways",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9041": {
+   "name_en": "Kintetsu Group Holdings",
+   "sector": "railways",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9048": {
+   "name_en": "Nagoya Railroad",
+   "sector": "railways",
+   "reports": {
+    "held": 14
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9023": {
+   "name_en": "Tokyo Metro",
+   "sector": "railways",
+   "reports": {
+    "held": 3
+   },
+   "years": {
+    "revenue": 6,
+    "operating_income": 3,
+    "net_income": 6
+   },
+   "first_year": "2021-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "2651": {
+   "name_en": "Lawson",
+   "sector": "daily_retail",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 12,
+    "operating_income": 7,
+    "net_income": 12
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2024-02-29",
+   "missing": []
+  },
+  "8028": {
+   "name_en": "FamilyMart",
+   "sector": "daily_retail",
+   "reports": {
+    "held": 3
+   },
+   "years": {
+    "revenue": 7,
+    "operating_income": 0,
+    "net_income": 7
+   },
+   "first_year": "2014-02-28",
+   "last_year": "2020-02-29",
+   "missing": []
+  },
+  "8194": {
+   "name_en": "Life Corporation",
+   "sector": "daily_retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 13,
+    "operating_income": 10,
+    "net_income": 13
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": [
+    "no figures for the year before 2017-02-28"
+   ]
+  },
+  "3038": {
+   "name_en": "Kobe Bussan",
+   "sector": "daily_retail",
+   "reports": {
+    "held": 15
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2012-10-31",
+   "last_year": "2025-10-31",
+   "missing": []
+  },
+  "3088": {
+   "name_en": "MatsukiyoCocokara & Co.",
+   "sector": "daily_retail",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "3141": {
+   "name_en": "Welcia Holdings",
+   "sector": "daily_retail",
+   "reports": {
+    "held": 17
+   },
+   "years": {
+    "revenue": 13,
+    "operating_income": 10,
+    "net_income": 13
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2025-02-28",
+   "missing": []
+  },
+  "3391": {
+   "name_en": "Tsuruha Holdings",
+   "sector": "daily_retail",
+   "reports": {
+    "held": 13
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-05-15",
+   "last_year": "2026-02-28",
+   "missing": [
+    "no figures for the year before 2025-02-28"
+   ]
+  },
+  "9989": {
+   "name_en": "Sundrug",
+   "sector": "daily_retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "3349": {
+   "name_en": "Cosmos Pharmaceutical",
+   "sector": "daily_retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-05-31",
+   "last_year": "2026-05-31",
+   "missing": []
+  },
+  "7649": {
+   "name_en": "Sugi Holdings",
+   "sector": "daily_retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "8227": {
+   "name_en": "Shimamura",
+   "sector": "specialty_retail",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-20",
+   "last_year": "2026-02-20",
+   "missing": []
+  },
+  "7564": {
+   "name_en": "Workman",
+   "sector": "specialty_retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "2670": {
+   "name_en": "ABC-Mart",
+   "sector": "specialty_retail",
+   "reports": {
+    "held": 14
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "9831": {
+   "name_en": "Yamada Holdings",
+   "sector": "specialty_retail",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "3048": {
+   "name_en": "Bic Camera",
+   "sector": "specialty_retail",
+   "reports": {
+    "held": 14
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-08-31",
+   "last_year": "2026-08-31",
+   "missing": []
+  },
+  "8282": {
+   "name_en": "K's Holdings",
+   "sector": "specialty_retail",
+   "reports": {
+    "held": 17
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "2782": {
+   "name_en": "Seria",
+   "sector": "specialty_retail",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "7550": {
+   "name_en": "Zensho Holdings",
+   "sector": "restaurants",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "3197": {
+   "name_en": "Skylark Holdings",
+   "sector": "restaurants",
+   "reports": {
+    "held": 14
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 14,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "2702": {
+   "name_en": "McDonald's Holdings Japan",
+   "sector": "restaurants",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "3563": {
+   "name_en": "Food & Life Companies",
+   "sector": "restaurants",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 12,
+    "operating_income": 12,
+    "net_income": 12
+   },
+   "first_year": "2015-09-30",
+   "last_year": "2026-09-30",
+   "missing": []
+  },
+  "9861": {
+   "name_en": "Yoshinoya Holdings",
+   "sector": "restaurants",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "7581": {
+   "name_en": "Saizeriya",
+   "sector": "restaurants",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-08-31",
+   "last_year": "2026-08-31",
+   "missing": []
+  },
+  "3397": {
+   "name_en": "Toridoll Holdings",
+   "sector": "restaurants",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 9,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "2695": {
+   "name_en": "Kura Sushi",
+   "sector": "restaurants",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 13,
+    "operating_income": 11,
+    "net_income": 13
+   },
+   "first_year": "2013-10-31",
+   "last_year": "2025-10-31",
+   "missing": []
+  },
+  "3543": {
+   "name_en": "Komeda Holdings",
+   "sector": "restaurants",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 12,
+    "operating_income": 12,
+    "net_income": 12
+   },
+   "first_year": "2015-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "3087": {
+   "name_en": "Doutor Nichires Holdings",
+   "sector": "restaurants",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "9936": {
+   "name_en": "Ohsho Food Service",
+   "sector": "restaurants",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 12
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "8153": {
+   "name_en": "Mos Food Services",
+   "sector": "restaurants",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "7611": {
+   "name_en": "Hiday Hidaka",
+   "sector": "restaurants",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "9501": {
+   "name_en": "Tokyo Electric Power Company Holdings",
+   "sector": "utilities",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9503": {
+   "name_en": "Kansai Electric Power",
+   "sector": "utilities",
+   "reports": {
+    "held": 18
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9502": {
+   "name_en": "Chubu Electric Power",
+   "sector": "utilities",
+   "reports": {
+    "held": 13
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9506": {
+   "name_en": "Tohoku Electric Power",
+   "sector": "utilities",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9508": {
+   "name_en": "Kyushu Electric Power",
+   "sector": "utilities",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9531": {
+   "name_en": "Tokyo Gas",
+   "sector": "utilities",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9532": {
+   "name_en": "Osaka Gas",
+   "sector": "utilities",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "4755": {
+   "name_en": "Rakuten Group",
+   "sector": "internet",
+   "reports": {
+    "held": 15
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 8,
+    "net_income": 9
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "4385": {
+   "name_en": "Mercari",
+   "sector": "internet",
+   "reports": {
+    "held": 13
+   },
+   "years": {
+    "revenue": 11,
+    "operating_income": 10,
+    "net_income": 11
+   },
+   "first_year": "2016-06-30",
+   "last_year": "2026-06-30",
+   "missing": []
+  },
+  "3092": {
+   "name_en": "ZOZO",
+   "sector": "internet",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "4689": {
+   "name_en": "LY Corporation",
+   "sector": "internet",
+   "reports": {
+    "held": 16
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 13,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "3064": {
+   "name_en": "MonotaRO",
+   "sector": "internet",
+   "reports": {
+    "held": 14
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "2371": {
+   "name_en": "Kakaku.com",
+   "sector": "internet",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "4751": {
+   "name_en": "CyberAgent",
+   "sector": "internet",
+   "reports": {
+    "held": 22
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-09-30",
+   "last_year": "2026-09-30",
+   "missing": []
+  },
+  "2432": {
+   "name_en": "DeNA",
+   "sector": "internet",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 14,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9202": {
+   "name_en": "ANA Holdings",
+   "sector": "transport",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9201": {
+   "name_en": "Japan Airlines",
+   "sector": "transport",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9064": {
+   "name_en": "Yamato Holdings",
+   "sector": "transport",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9143": {
+   "name_en": "SG Holdings",
+   "sector": "transport",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 11,
+    "operating_income": 10,
+    "net_income": 11
+   },
+   "first_year": "2016-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "2503": {
+   "name_en": "Kirin Holdings",
+   "sector": "food_drink",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 10,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "2502": {
+   "name_en": "Asahi Group Holdings",
+   "sector": "food_drink",
+   "reports": {
+    "held": 13
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 8,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "2587": {
+   "name_en": "Suntory Beverage & Food",
+   "sector": "food_drink",
+   "reports": {
+    "held": 14
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 10,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "2802": {
+   "name_en": "Ajinomoto",
+   "sector": "food_drink",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 9,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "2897": {
+   "name_en": "Nissin Foods Holdings",
+   "sector": "food_drink",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "2269": {
+   "name_en": "Meiji Holdings",
+   "sector": "food_drink",
+   "reports": {
+    "held": 20
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "2914": {
+   "name_en": "Japan Tobacco",
+   "sector": "food_drink",
+   "reports": {
+    "held": 13
+   },
+   "years": {
+    "revenue": 15,
+    "operating_income": 8,
+    "net_income": 15
+   },
+   "first_year": "2011-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "2801": {
+   "name_en": "Kikkoman",
+   "sector": "food_drink",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "2267": {
+   "name_en": "Yakult Honsha",
+   "sector": "food_drink",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "2212": {
+   "name_en": "Yamazaki Baking",
+   "sector": "food_drink",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "2229": {
+   "name_en": "Calbee",
+   "sector": "food_drink",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "2593": {
+   "name_en": "Ito En",
+   "sector": "food_drink",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-04-30",
+   "last_year": "2026-04-30",
+   "missing": []
+  },
+  "4661": {
+   "name_en": "Oriental Land",
+   "sector": "leisure",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "7974": {
+   "name_en": "Nintendo",
+   "sector": "leisure",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9602": {
+   "name_en": "Toho",
+   "sector": "leisure",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-02-28",
+   "last_year": "2026-02-28",
+   "missing": []
+  },
+  "4680": {
+   "name_en": "Round One",
+   "sector": "leisure",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-03-31",
+   "last_year": "2026-03-31",
+   "missing": []
+  },
+  "9603": {
+   "name_en": "H.I.S.",
+   "sector": "leisure",
+   "reports": {
+    "held": 20
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2012-10-31",
+   "last_year": "2025-10-31",
+   "missing": []
+  },
+  "4452": {
+   "name_en": "Kao",
+   "sector": "household_goods",
+   "reports": {
+    "held": 11
+   },
+   "years": {
+    "revenue": 15,
+    "operating_income": 8,
+    "net_income": 15
+   },
+   "first_year": "2011-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "4911": {
+   "name_en": "Shiseido",
+   "sector": "household_goods",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 15,
+    "operating_income": 15,
+    "net_income": 15
+   },
+   "first_year": "2011-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "8113": {
+   "name_en": "Unicharm",
+   "sector": "household_goods",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 2,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "4912": {
+   "name_en": "Lion",
+   "sector": "household_goods",
+   "reports": {
+    "held": 10
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2012-12-31",
+   "last_year": "2025-12-31",
+   "missing": []
+  },
+  "7956": {
+   "name_en": "Pigeon",
+   "sector": "household_goods",
+   "reports": {
+    "held": 12
+   },
+   "years": {
+    "revenue": 14,
+    "operating_income": 11,
+    "net_income": 14
+   },
+   "first_year": "2013-01-31",
+   "last_year": "2025-12-31",
+   "missing": [
+    "no figures for the year before 2019-12-31"
+   ]
+  }
+ }
+}

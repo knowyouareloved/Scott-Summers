@@ -1,0 +1,239 @@
+{
+ "asked_on": "2026-12-23",
+ "years": [
+  {
+   "year": 2026,
+   "day": "2026-06-24",
+   "filings": 1628,
+   "annual_listed": 379,
+   "with_csv": 379,
+   "with_xbrl": 379,
+   "doc_id": "S100YH8N",
+   "facts": 1315,
+   "summary_facts": 160,
+   "contexts": [
+    "CurrentYearDuration",
+    "CurrentYearInstant",
+    "Prior1YearDuration",
+    "Prior1YearInstant",
+    "Prior2YearDuration",
+    "Prior2YearInstant",
+    "Prior3YearDuration",
+    "Prior3YearInstant",
+    "Prior4YearDuration",
+    "Prior4YearInstant"
+   ]
+  },
+  {
+   "year": 2025,
+   "day": "2025-06-25",
+   "filings": 1807,
+   "annual_listed": 414,
+   "with_csv": 414,
+   "with_xbrl": 414,
+   "doc_id": "S100W3UN",
+   "facts": 1582,
+   "summary_facts": 160,
+   "contexts": [
+    "CurrentYearDuration",
+    "CurrentYearInstant",
+    "Prior1YearDuration",
+    "Prior1YearInstant",
+    "Prior2YearDuration",
+    "Prior2YearInstant",
+    "Prior3YearDuration",
+    "Prior3YearInstant",
+    "Prior4YearDuration",
+    "Prior4YearInstant"
+   ]
+  },
+  {
+   "year": 2024,
+   "day": "2024-06-26",
+   "filings": 1847,
+   "annual_listed": 442,
+   "with_csv": 442,
+   "with_xbrl": 442,
+   "doc_id": "S100TPHU",
+   "facts": 1257,
+   "summary_facts": 160,
+   "contexts": [
+    "CurrentYearDuration",
+    "CurrentYearInstant",
+    "Prior1YearDuration",
+    "Prior1YearInstant",
+    "Prior2YearDuration",
+    "Prior2YearInstant",
+    "Prior3YearDuration",
+    "Prior3YearInstant",
+    "Prior4YearDuration",
+    "Prior4YearInstant"
+   ]
+  },
+  {
+   "year": 2023,
+   "day": "2023-06-21",
+   "filings": 542,
+   "annual_listed": 85,
+   "with_csv": 85,
+   "with_xbrl": 85,
+   "doc_id": "S100QWSI",
+   "facts": 1581,
+   "summary_facts": 160,
+   "contexts": [
+    "CurrentYearDuration",
+    "CurrentYearInstant",
+    "Prior1YearDuration",
+    "Prior1YearInstant",
+    "Prior2YearDuration",
+    "Prior2YearInstant",
+    "Prior3YearDuration",
+    "Prior3YearInstant",
+    "Prior4YearDuration",
+    "Prior4YearInstant"
+   ]
+  },
+  {
+   "year": 2022,
+   "day": "2022-06-22",
+   "filings": 781,
+   "annual_listed": 126,
+   "with_csv": 126,
+   "with_xbrl": 126,
+   "doc_id": "S100OAOK",
+   "facts": 1683,
+   "summary_facts": 160,
+   "contexts": [
+    "CurrentYearDuration",
+    "CurrentYearInstant",
+    "Prior1YearDuration",
+    "Prior1YearInstant",
+    "Prior2YearDuration",
+    "Prior2YearInstant",
+    "Prior3YearDuration",
+    "Prior3YearInstant",
+    "Prior4YearDuration",
+    "Prior4YearInstant"
+   ]
+  },
+  {
+   "year": 2021,
+   "day": "2021-06-23",
+   "filings": 907,
+   "annual_listed": 178,
+   "with_csv": 178,
+   "with_xbrl": 178,
+   "doc_id": "S100LM6K",
+   "facts": 935,
+   "summary_facts": 120,
+   "contexts": []
+  },
+  {
+   "year": 2020,
+   "day": "2020-06-24",
+   "filings": 1084,
+   "annual_listed": 228,
+   "with_csv": 228,
+   "with_xbrl": 228,
+   "doc_id": "S100IUE5",
+   "facts": 1554,
+   "summary_facts": 160,
+   "contexts": [
+    "CurrentYearDuration",
+    "CurrentYearInstant",
+    "Prior1YearDuration",
+    "Prior1YearInstant",
+    "Prior2YearDuration",
+    "Prior2YearInstant",
+    "Prior3YearDuration",
+    "Prior3YearInstant",
+    "Prior4YearDuration",
+    "Prior4YearInstant"
+   ]
+  },
+  {
+   "year": 2019,
+   "day": "2019-06-26",
+   "filings": 1926,
+   "annual_listed": 445,
+   "with_csv": 445,
+   "with_xbrl": 445,
+   "doc_id": "S100FZI2",
+   "facts": 1779,
+   "summary_facts": 170,
+   "contexts": [
+    "CurrentYearDuration",
+    "CurrentYearInstant",
+    "Prior1YearDuration",
+    "Prior1YearInstant",
+    "Prior2YearDuration",
+    "Prior2YearInstant",
+    "Prior3YearDuration",
+    "Prior3YearInstant",
+    "Prior4YearDuration",
+    "Prior4YearInstant"
+   ]
+  },
+  {
+   "year": 2018,
+   "day": "2018-06-20",
+   "filings": 504,
+   "annual_listed": 71,
+   "with_csv": 71,
+   "with_xbrl": 71,
+   "doc_id": "S100D2BE",
+   "facts": 889,
+   "summary_facts": 197,
+   "contexts": [
+    "CurrentYearDuration",
+    "CurrentYearInstant",
+    "Prior1YearDuration",
+    "Prior1YearInstant",
+    "Prior2YearDuration",
+    "Prior2YearInstant",
+    "Prior3YearDuration",
+    "Prior3YearInstant",
+    "Prior4YearDuration",
+    "Prior4YearInstant"
+   ]
+  },
+  {
+   "year": 2017,
+   "day": "2017-06-21",
+   "filings": 596,
+   "annual_listed": 73,
+   "with_csv": 73,
+   "with_xbrl": 73,
+   "doc_id": "S100AFRL",
+   "facts": 1303,
+   "summary_facts": 160,
+   "contexts": [
+    "CurrentYearDuration",
+    "CurrentYearInstant",
+    "Prior1YearDuration",
+    "Prior1YearInstant",
+    "Prior2YearDuration",
+    "Prior2YearInstant",
+    "Prior3YearDuration",
+    "Prior3YearInstant",
+    "Prior4YearDuration",
+    "Prior4YearInstant"
+   ]
+  },
+  {
+   "year": 2016,
+   "day": "2016-06-22",
+   "error": "EDINET list error 404: Not Found"
+  },
+  {
+   "year": 2015,
+   "day": "2015-06-24",
+   "error": "EDINET list error 404: Not Found"
+  },
+  {
+   "year": 2014,
+   "day": "2014-06-25",
+   "error": "EDINET list error 404: Not Found"
+  }
+ ]
+}

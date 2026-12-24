@@ -1,0 +1,104 @@
+{
+  "note": "Peer sets by sector, keyed by 4-character TSE code. Banks and insurers are excluded on purpose: EV multiples don't describe balance-sheet businesses. A company listed here before the pipeline has downloaded its annual report shows as 'not fetched yet'.",
+  "sources": {"2026-12-23": "Codes, English and Japanese names of the companies marked added=2026-12-23: Nikkei 500 Stock Average component lists, https://indexes.nikkei.co.jp/en/nkave/index/component?idx=nk500av (updated 2026-12-22) and https://indexes.nikkei.co.jp/nkave/index/component?idx=nk500av (updated 2026-12-23). 9436 is not in that index: code and name from the Tokyo Stock Exchange's disclosure file for 94360 (www2.jpx.co.jp) and quote pages. The names here drop the legal form (Co., Ltd., 株式会社)."},
+  "sectors": {
+    "autos": {
+      "name_en": "Automakers", "name_ja": "自動車",
+      "companies": {
+        "7203": {"name_en": "Toyota Motor", "name_ja": "トヨタ自動車", "short_en": "Toyota", "short_ja": "トヨタ"},
+        "7267": {"name_en": "Honda Motor", "name_ja": "本田技研工業", "short_en": "Honda", "short_ja": "ホンダ"},
+        "7201": {"name_en": "Nissan Motor", "name_ja": "日産自動車", "short_en": "Nissan"},
+        "7269": {"name_en": "Suzuki Motor", "name_ja": "スズキ"},
+        "7270": {"name_en": "Subaru", "name_ja": "SUBARU"},
+        "7261": {"name_en": "Mazda Motor", "name_ja": "マツダ"},
+        "7211": {"name_en": "Mitsubishi Motors", "name_ja": "三菱自動車工業", "short_ja": "三菱自動車", "added": "2026-12-23"},
+        "7202": {"name_en": "Isuzu Motors", "name_ja": "いすゞ自動車", "short_en": "Isuzu", "added": "2026-12-23"},
+        "7272": {"name_en": "Yamaha Motor", "name_ja": "ヤマハ発動機", "added": "2026-12-23"}
+      }
+    },
+    "trading": {
+      "name_en": "Trading houses (sogo shosha)", "name_ja": "総合商社",
+      "companies": {
+        "8058": {"name_en": "Mitsubishi Corporation", "name_ja": "三菱商事", "short_en": "Mitsubishi Corp."},
+        "8031": {"name_en": "Mitsui & Co.", "name_ja": "三井物産"},
+        "8001": {"name_en": "ITOCHU", "name_ja": "伊藤忠商事"},
+        "8053": {"name_en": "Sumitomo Corporation", "name_ja": "住友商事", "short_en": "Sumitomo Corp."},
+        "8002": {"name_en": "Marubeni", "name_ja": "丸紅"},
+        "8015": {"name_en": "Toyota Tsusho", "name_ja": "豊田通商", "added": "2026-12-23"},
+        "2768": {"name_en": "Sojitz", "name_ja": "双日", "added": "2026-12-23"}
+      }
+    },
+    "electronics": {
+      "name_en": "Electronics & industrials", "name_ja": "電機",
+      "companies": {
+        "6758": {"name_en": "Sony Group", "name_ja": "ソニーグループ", "short_en": "Sony", "short_ja": "ソニーG"},
+        "6501": {"name_en": "Hitachi", "name_ja": "日立製作所"},
+        "6752": {"name_en": "Panasonic Holdings", "name_ja": "パナソニック ホールディングス", "short_en": "Panasonic", "short_ja": "パナソニックHD"},
+        "6503": {"name_en": "Mitsubishi Electric", "name_ja": "三菱電機", "short_en": "Mitsubishi Electric"},
+        "6702": {"name_en": "Fujitsu", "name_ja": "富士通"},
+        "6701": {"name_en": "NEC", "name_ja": "日本電気", "short_ja": "NEC", "added": "2026-12-23"},
+        "6504": {"name_en": "Fuji Electric", "name_ja": "富士電機", "added": "2026-12-23"},
+        "6753": {"name_en": "Sharp", "name_ja": "シャープ", "added": "2026-12-23"}
+      }
+    },
+    "telecom": {
+      "name_en": "Telecom", "name_ja": "通信",
+      "companies": {
+        "9432": {"name_en": "NTT", "name_ja": "NTT"},
+        "9433": {"name_en": "KDDI", "name_ja": "KDDI"},
+        "9434": {"name_en": "SoftBank Corp.", "name_ja": "ソフトバンク"},
+        "3774": {"name_en": "Internet Initiative Japan", "name_ja": "インターネットイニシアティブ", "short_en": "IIJ", "short_ja": "IIJ", "added": "2026-12-23"},
+        "9436": {"name_en": "Okinawa Cellular Telephone", "name_ja": "沖縄セルラー電話", "short_en": "Okinawa Cellular", "short_ja": "沖縄セルラー", "added": "2026-12-23"}
+      }
+    },
+    "retail": {
+      "name_en": "Retail", "name_ja": "小売",
+      "companies": {
+        "9983": {"name_en": "Fast Retailing", "name_ja": "ファーストリテイリング", "short_en": "Fast Retailing", "short_ja": "ファーストリテイリング"},
+        "3382": {"name_en": "Seven & i Holdings", "name_ja": "セブン＆アイ・ホールディングス", "short_en": "Seven & i", "short_ja": "セブン＆アイ"},
+        "8267": {"name_en": "AEON", "name_ja": "イオン"},
+        "7532": {"name_en": "Pan Pacific International", "name_ja": "パン・パシフィック・インターナショナルホールディングス", "short_en": "Pan Pacific", "short_ja": "PPIH"},
+        "3099": {"name_en": "Isetan Mitsukoshi Holdings", "name_ja": "三越伊勢丹ホールディングス", "short_en": "Isetan Mitsukoshi", "short_ja": "三越伊勢丹"},
+        "9843": {"name_en": "Nitori Holdings", "name_ja": "ニトリホールディングス", "short_en": "Nitori", "short_ja": "ニトリ", "added": "2026-12-23"},
+        "7453": {"name_en": "Ryohin Keikaku", "name_ja": "良品計画", "added": "2026-12-23"},
+        "8233": {"name_en": "Takashimaya", "name_ja": "高島屋", "added": "2026-12-23"},
+        "3086": {"name_en": "J. Front Retailing", "name_ja": "Ｊ．フロント リテイリング", "short_en": "J. Front", "short_ja": "Jフロント", "added": "2026-12-23"}
+      }
+    },
+    "chip_equipment": {
+      "name_en": "Chip-making equipment", "name_ja": "半導体製造装置",
+      "companies": {
+        "8035": {"name_en": "Tokyo Electron", "name_ja": "東京エレクトロン", "added": "2026-12-23"},
+        "6857": {"name_en": "Advantest", "name_ja": "アドバンテスト", "added": "2026-12-23"},
+        "6146": {"name_en": "Disco", "name_ja": "ディスコ", "added": "2026-12-23"},
+        "6920": {"name_en": "Lasertec", "name_ja": "レーザーテック", "added": "2026-12-23"},
+        "7735": {"name_en": "SCREEN Holdings", "name_ja": "SCREENホールディングス", "short_en": "SCREEN", "short_ja": "SCREEN", "added": "2026-12-23"},
+        "6525": {"name_en": "Kokusai Electric", "name_ja": "KOKUSAI ELECTRIC", "added": "2026-12-23"},
+        "7729": {"name_en": "Tokyo Seimitsu", "name_ja": "東京精密", "added": "2026-12-23"}
+      }
+    },
+    "pharma": {
+      "name_en": "Pharmaceuticals", "name_ja": "医薬品",
+      "companies": {
+        "4502": {"name_en": "Takeda Pharmaceutical", "name_ja": "武田薬品工業", "short_en": "Takeda", "short_ja": "武田薬品", "added": "2026-12-23"},
+        "4519": {"name_en": "Chugai Pharmaceutical", "name_ja": "中外製薬", "short_en": "Chugai", "added": "2026-12-23"},
+        "4568": {"name_en": "Daiichi Sankyo", "name_ja": "第一三共", "added": "2026-12-23"},
+        "4503": {"name_en": "Astellas Pharma", "name_ja": "アステラス製薬", "short_en": "Astellas", "added": "2026-12-23"},
+        "4578": {"name_en": "Otsuka Holdings", "name_ja": "大塚ホールディングス", "short_en": "Otsuka", "short_ja": "大塚HD", "added": "2026-12-23"},
+        "4523": {"name_en": "Eisai", "name_ja": "エーザイ", "added": "2026-12-23"},
+        "4507": {"name_en": "Shionogi", "name_ja": "塩野義製薬", "added": "2026-12-23"}
+      }
+    },
+    "railways": {
+      "name_en": "Railways", "name_ja": "鉄道",
+      "companies": {
+        "9020": {"name_en": "East Japan Railway", "name_ja": "東日本旅客鉄道", "short_en": "JR East", "short_ja": "JR東日本", "added": "2026-12-23"},
+        "9022": {"name_en": "Central Japan Railway", "name_ja": "東海旅客鉄道", "short_en": "JR Central", "short_ja": "JR東海", "added": "2026-12-23"},
+        "9021": {"name_en": "West Japan Railway", "name_ja": "西日本旅客鉄道", "short_en": "JR West", "short_ja": "JR西日本", "added": "2026-12-23"},
+        "9142": {"name_en": "Kyushu Railway", "name_ja": "九州旅客鉄道", "short_en": "JR Kyushu", "short_ja": "JR九州", "added": "2026-12-23"},
+        "9005": {"name_en": "Tokyu", "name_ja": "東急", "added": "2026-12-23"},
+        "9042": {"name_en": "Hankyu Hanshin Holdings", "name_ja": "阪急阪神ホールディングス", "short_en": "Hankyu Hanshin", "short_ja": "阪急阪神HD", "added": "2026-12-23"}
+      }
+    }
+  }
+}

@@ -1,0 +1,1977 @@
+{
+ "schema": 1,
+ "source": "EDINET annual reports, five-year summary (主要な経営指標等の推移). Written by pipeline/history.py.",
+ "companies": {
+  "3099": {
+   "series": {
+    "standard": "JGAAP",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     545626000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     76096000000.0
+    ],
+    "equity": [
+     null
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     90655000000.0
+    ],
+    "net_margin": [
+     0.13946549467950575
+    ],
+    "roe": [
+     0.125
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     213.96
+    ],
+    "bps": [
+     1764.68
+    ],
+    "opening_equity": null,
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YD7C",
+     "filing_date": "2026-06-17",
+     "period_end": "2026-03-31",
+     "elements": {
+      "JGAAP": {
+       "sales": "jpcrp_cor:NetSalesSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:NetAssetsPerShareSummaryOfBusinessResults",
+       "eps": "jpcrp_cor:BasicEarningsLossPerShareSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:EquityToAssetRatioSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquitySummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:NetCashProvidedByUsedInOperatingActivitiesSummaryOfBusinessResults",
+       "net_income": "jppfs_cor:ProfitLossAttributableToOwnersOfParent"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "JGAAP",
+       "sales": 545626000000.0,
+       "bps": 1764.68,
+       "eps": 213.96,
+       "equity_ratio": 0.508,
+       "equity_ratio_decimals": 3,
+       "roe": 0.125,
+       "roe_decimals": 3,
+       "operating_cash_flow": 90655000000.0,
+       "net_income": 76096000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "3382": {
+   "series": {
+    "standard": "JGAAP",
+    "year_ends": [
+     "2026-02-28"
+    ],
+    "sales": [
+     10430269000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     292760000000.0
+    ],
+    "equity": [
+     null
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     666736000000.0
+    ],
+    "net_margin": [
+     0.028068307730126616
+    ],
+    "roe": [
+     0.076
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     118.81
+    ],
+    "bps": [
+     1566.06
+    ],
+    "opening_equity": null,
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100Y4VB",
+     "filing_date": "2026-05-20",
+     "period_end": "2026-02-28",
+     "elements": {
+      "JGAAP": {
+       "sales": "jpcrp_cor:OperatingRevenue1SummaryOfBusinessResults",
+       "bps": "jpcrp_cor:NetAssetsPerShareSummaryOfBusinessResults",
+       "eps": "jpcrp_cor:BasicEarningsLossPerShareSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:EquityToAssetRatioSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquitySummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:NetCashProvidedByUsedInOperatingActivitiesSummaryOfBusinessResults",
+       "net_income": "jppfs_cor:ProfitLossAttributableToOwnersOfParent"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-02-28",
+       "back": 0,
+       "standard": "JGAAP",
+       "sales": 10430269000000.0,
+       "bps": 1566.06,
+       "eps": 118.81,
+       "equity_ratio": 0.396,
+       "equity_ratio_decimals": 3,
+       "roe": 0.076,
+       "roe_decimals": 3,
+       "operating_cash_flow": 666736000000.0,
+       "net_income": 292760000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "6501": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     10586781000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     802368000000.0
+    ],
+    "equity": [
+     6568369000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     1668061000000.0
+    ],
+    "net_margin": [
+     0.0757896097028927
+    ],
+    "roe": [
+     0.129
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     1459.71
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 5823414783784,
+     "high": 5919848898833
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YGBO",
+     "filing_date": "2026-06-22",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 10586781000000.0,
+       "equity": 6568369000000.0,
+       "bps": 1459.71,
+       "equity_ratio": 0.437,
+       "equity_ratio_decimals": 3,
+       "roe": 0.129,
+       "roe_decimals": 3,
+       "operating_cash_flow": 1668061000000.0,
+       "net_income": 802368000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "6503": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     5894747000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     407758000000.0
+    ],
+    "equity": [
+     4484266000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     575993000000.0
+    ],
+    "net_margin": [
+     0.06917311294276074
+    ],
+    "roe": [
+     0.097
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     2191.26
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 3880000666667,
+     "high": 3966677005181
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YD3V",
+     "filing_date": "2026-06-19",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 5894747000000.0,
+       "equity": 4484266000000.0,
+       "bps": 2191.26,
+       "equity_ratio": 0.609,
+       "equity_ratio_decimals": 3,
+       "roe": 0.097,
+       "roe_decimals": 3,
+       "operating_cash_flow": 575993000000.0,
+       "net_income": 407758000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "6702": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     3502971000000.0
+    ],
+    "operating_income": [
+     348329000000.0
+    ],
+    "net_income": [
+     449408000000.0
+    ],
+    "equity": [
+     2024915000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     338130000000.0
+    ],
+    "net_margin": [
+     0.128293382959779
+    ],
+    "roe": [
+     0.239
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     1167.25
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 1727970177453,
+     "high": 1743705545073
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YM3K",
+     "filing_date": "2026-06-26",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "operating_income": "jpcrp030000-asr_E01766-000:OperatingProfitIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 3502971000000.0,
+       "operating_income": 348329000000.0,
+       "bps": 1167.25,
+       "equity": 2024915000000.0,
+       "equity_ratio": 0.596,
+       "equity_ratio_decimals": 3,
+       "roe": 0.239,
+       "roe_decimals": 3,
+       "operating_cash_flow": 338130000000.0,
+       "net_income": 449408000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "6752": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     8048722000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     189540000000.0
+    ],
+    "equity": [
+     5211272000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     624289000000.0
+    ],
+    "net_margin": [
+     0.023549080214225315
+    ],
+    "roe": [
+     0.038
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     2232.09
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 4634961766234,
+     "high": 4897528000000
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YETA",
+     "filing_date": "2026-06-19",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 8048722000000.0,
+       "equity": 5211272000000.0,
+       "bps": 2232.09,
+       "equity_ratio": 0.512,
+       "equity_ratio_decimals": 3,
+       "roe": 0.038,
+       "roe_decimals": 3,
+       "operating_cash_flow": 624289000000.0,
+       "net_income": 189540000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "6758": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     12479620000000.0
+    ],
+    "operating_income": [
+     1447507000000.0
+    ],
+    "net_income": [
+     -326865000000.0
+    ],
+    "equity": [
+     8119011000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     1945617000000.0
+    ],
+    "net_margin": [
+     -0.026191903279106254
+    ],
+    "roe": [
+     null
+    ],
+    "roe_source": [
+     null
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     1374.32
+    ],
+    "opening_equity": null,
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YE2C",
+     "filing_date": "2026-06-18",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp030000-asr_E01777-000:SalesAndFinancialServicesRevenueIFRSKeyFinancialData",
+       "operating_income": "jpcrp030000-asr_E01777-000:OperatingProfitLossIFRSKeyFinancialData",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 12479620000000.0,
+       "operating_income": 1447507000000.0,
+       "equity": 8119011000000.0,
+       "bps": 1374.32,
+       "equity_ratio": 0.518,
+       "equity_ratio_decimals": 3,
+       "operating_cash_flow": 1945617000000.0,
+       "net_income": -326865000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "7201": {
+   "series": {
+    "standard": "JGAAP",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     12007888000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     -533095000000.0
+    ],
+    "equity": [
+     null
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     794674000000.0
+    ],
+    "net_margin": [
+     -0.04439540075656935
+    ],
+    "roe": [
+     -0.109
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     -152.58
+    ],
+    "bps": [
+     1372.56
+    ],
+    "opening_equity": null,
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YH2B",
+     "filing_date": "2026-06-22",
+     "period_end": "2026-03-31",
+     "elements": {
+      "JGAAP": {
+       "sales": "jpcrp_cor:NetSalesSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:NetAssetsPerShareSummaryOfBusinessResults",
+       "eps": "jpcrp_cor:BasicEarningsLossPerShareSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:EquityToAssetRatioSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquitySummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:NetCashProvidedByUsedInOperatingActivitiesSummaryOfBusinessResults",
+       "net_income": "jppfs_cor:ProfitLossAttributableToOwnersOfParent"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "JGAAP",
+       "sales": 12007888000000.0,
+       "bps": 1372.56,
+       "eps": -152.58,
+       "equity_ratio": 0.242,
+       "equity_ratio_decimals": 3,
+       "roe": -0.109,
+       "roe_decimals": 3,
+       "operating_cash_flow": 794674000000.0,
+       "net_income": -533095000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "7203": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     50684952000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     3848098000000.0
+    ],
+    "equity": [
+     39918854000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     5472920000000.0
+    ],
+    "net_margin": [
+     0.07592190281644146
+    ],
+    "roe": [
+     0.101
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     3062.82
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 35905737133005,
+     "high": 36660210676617
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100Y8NY",
+     "filing_date": "2026-06-10",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp030000-asr_E02144-000:OperatingRevenuesIFRSKeyFinancialData",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 50684952000000.0,
+       "equity": 39918854000000.0,
+       "bps": 3062.82,
+       "equity_ratio": 0.378,
+       "equity_ratio_decimals": 3,
+       "roe": 0.101,
+       "roe_decimals": 3,
+       "operating_cash_flow": 5472920000000.0,
+       "net_income": 3848098000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "7261": {
+   "series": {
+    "standard": "JGAAP",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     4918172000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     35086000000.0
+    ],
+    "equity": [
+     null
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     223000000.0
+    ],
+    "net_margin": [
+     0.0071339513949491805
+    ],
+    "roe": [
+     0.019
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     55.64
+    ],
+    "bps": [
+     3020.96
+    ],
+    "opening_equity": null,
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YDZ1",
+     "filing_date": "2026-06-23",
+     "period_end": "2026-03-31",
+     "elements": {
+      "JGAAP": {
+       "sales": "jpcrp_cor:NetSalesSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:NetAssetsPerShareSummaryOfBusinessResults",
+       "eps": "jpcrp_cor:BasicEarningsLossPerShareSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:EquityToAssetRatioSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquitySummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:NetCashProvidedByUsedInOperatingActivitiesSummaryOfBusinessResults",
+       "net_income": "jppfs_cor:ProfitLossAttributableToOwnersOfParent"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "JGAAP",
+       "sales": 4918172000000.0,
+       "bps": 3020.96,
+       "eps": 55.64,
+       "equity_ratio": 0.425,
+       "equity_ratio_decimals": 3,
+       "roe": 0.019,
+       "roe_decimals": 3,
+       "operating_cash_flow": 223000000.0,
+       "net_income": 35086000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "7267": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     21796610000000.0
+    ],
+    "operating_income": [
+     -414346000000.0
+    ],
+    "net_income": [
+     -423941000000.0
+    ],
+    "equity": [
+     11817512000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     1135261000000.0
+    ],
+    "net_margin": [
+     -0.0194498594047423
+    ],
+    "roe": [
+     -0.035
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     3035.91
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 12066488000000,
+     "high": 12758777855072
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YDD9",
+     "filing_date": "2026-06-18",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "operating_income": "jpcrp030000-asr_E02166-000:OperatingProfitLossIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 21796610000000.0,
+       "operating_income": -414346000000.0,
+       "equity": 11817512000000.0,
+       "bps": 3035.91,
+       "equity_ratio": 0.353,
+       "equity_ratio_decimals": 3,
+       "roe": -0.035,
+       "roe_decimals": 3,
+       "operating_cash_flow": 1135261000000.0,
+       "net_income": -423941000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "7269": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     6292967000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     439267000000.0
+    ],
+    "equity": [
+     3382083000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     717535000000.0
+    ],
+    "net_margin": [
+     0.06980284498552114
+    ],
+    "roe": [
+     0.138
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     1753.03
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 2961122776173,
+     "high": 3007255181818
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YFG2",
+     "filing_date": "2026-06-23",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 6292967000000.0,
+       "equity": 3382083000000.0,
+       "bps": 1753.03,
+       "equity_ratio": 0.51,
+       "equity_ratio_decimals": 3,
+       "roe": 0.138,
+       "roe_decimals": 3,
+       "operating_cash_flow": 717535000000.0,
+       "net_income": 439267000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "7270": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     4784965000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     90842000000.0
+    ],
+    "equity": [
+     2780407000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     358227000000.0
+    ],
+    "net_margin": [
+     0.01898488285703239
+    ],
+    "roe": [
+     0.033
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     3886.35
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 2642995985075,
+     "high": 2809869923077
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YFKZ",
+     "filing_date": "2026-06-22",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 4784965000000.0,
+       "equity": 2780407000000.0,
+       "bps": 3886.35,
+       "equity_ratio": 0.506,
+       "equity_ratio_decimals": 3,
+       "roe": 0.033,
+       "roe_decimals": 3,
+       "operating_cash_flow": 358227000000.0,
+       "net_income": 90842000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "7532": {
+   "series": {
+    "standard": "JGAAP",
+    "year_ends": [
+     "2026-06-30"
+    ],
+    "sales": [
+     2445260000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     110088000000.0
+    ],
+    "equity": [
+     null
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     160939000000.0
+    ],
+    "net_margin": [
+     0.045020979364157596
+    ],
+    "roe": [
+     0.168
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     36.84
+    ],
+    "bps": [
+     235.79
+    ],
+    "opening_equity": null,
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100Z42G",
+     "filing_date": "2026-09-25",
+     "period_end": "2026-06-30",
+     "elements": {
+      "JGAAP": {
+       "sales": "jpcrp_cor:NetSalesSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:NetAssetsPerShareSummaryOfBusinessResults",
+       "eps": "jpcrp_cor:BasicEarningsLossPerShareSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:EquityToAssetRatioSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquitySummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:NetCashProvidedByUsedInOperatingActivitiesSummaryOfBusinessResults",
+       "net_income": "jppfs_cor:ProfitLossAttributableToOwnersOfParent"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-06-30",
+       "back": 0,
+       "standard": "JGAAP",
+       "sales": 2445260000000.0,
+       "bps": 235.79,
+       "eps": 36.84,
+       "equity_ratio": 0.44,
+       "equity_ratio_decimals": 3,
+       "roe": 0.168,
+       "roe_decimals": 3,
+       "operating_cash_flow": 160939000000.0,
+       "net_income": 110088000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "8001": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     14823087000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     900283000000.0
+    ],
+    "equity": [
+     6589966000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     1131837000000.0
+    ],
+    "net_margin": [
+     0.06073518964032256
+    ],
+    "roe": [
+     0.1459
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     942.78
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 5746902790682,
+     "high": 5755361391155
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YA6H",
+     "filing_date": "2026-06-12",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 14823087000000.0,
+       "equity": 6589966000000.0,
+       "bps": 942.78,
+       "equity_ratio": 0.3938,
+       "equity_ratio_decimals": 4,
+       "roe": 0.1459,
+       "roe_decimals": 4,
+       "operating_cash_flow": 1131837000000.0,
+       "net_income": 900283000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "8002": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     8265841000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     543852000000.0
+    ],
+    "equity": [
+     4363719000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     535398000000.0
+    ],
+    "net_margin": [
+     0.06579511994000369
+    ],
+    "roe": [
+     0.1361
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     2663.18
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 3625293118986,
+     "high": 3631165233738
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YAY4",
+     "filing_date": "2026-06-12",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 8265841000000.0,
+       "equity": 4363719000000.0,
+       "bps": 2663.18,
+       "equity_ratio": 0.4143,
+       "equity_ratio_decimals": 4,
+       "roe": 0.1361,
+       "roe_decimals": 4,
+       "operating_cash_flow": 535398000000.0,
+       "net_income": 543852000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "8031": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     13995222000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     833971000000.0
+    ],
+    "equity": [
+     8767744000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     952912000000.0
+    ],
+    "net_margin": [
+     0.059589694254224765
+    ],
+    "roe": [
+     0.1022
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     3093.56
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 7544647198044,
+     "high": 7560616254528
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YAVT",
+     "filing_date": "2026-06-12",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 13995222000000.0,
+       "equity": 8767744000000.0,
+       "bps": 3093.56,
+       "equity_ratio": 0.4211,
+       "equity_ratio_decimals": 4,
+       "roe": 0.1022,
+       "roe_decimals": 4,
+       "operating_cash_flow": 952912000000.0,
+       "net_income": 833971000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "8053": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     7337259000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     600334000000.0
+    ],
+    "equity": [
+     4628555000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     813456000000.0
+    ],
+    "net_margin": [
+     0.0818199275778598
+    ],
+    "roe": [
+     0.129
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     3880.87
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 4643012567568,
+     "high": 4715164844358
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YARD",
+     "filing_date": "2026-06-12",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 7337259000000.0,
+       "equity": 4628555000000.0,
+       "bps": 3880.87,
+       "equity_ratio": 0.339,
+       "equity_ratio_decimals": 3,
+       "roe": 0.129,
+       "roe_decimals": 3,
+       "operating_cash_flow": 813456000000.0,
+       "net_income": 600334000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "8058": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     18915995000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     800460000000.0
+    ],
+    "equity": [
+     9440567000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     1490041000000.0
+    ],
+    "net_margin": [
+     0.04231656859710525
+    ],
+    "roe": [
+     0.085
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     2578.33
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 9283643526316,
+     "high": 9505231816568
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YB25",
+     "filing_date": "2026-06-12",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 18915995000000.0,
+       "equity": 9440567000000.0,
+       "bps": 2578.33,
+       "equity_ratio": 0.391,
+       "equity_ratio_decimals": 3,
+       "roe": 0.085,
+       "roe_decimals": 3,
+       "operating_cash_flow": 1490041000000.0,
+       "net_income": 800460000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "8267": {
+   "series": {
+    "standard": "JGAAP",
+    "year_ends": [
+     "2026-02-28"
+    ],
+    "sales": [
+     10715342000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     72677000000.0
+    ],
+    "equity": [
+     null
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     1126589000000.0
+    ],
+    "net_margin": [
+     0.006782518000825358
+    ],
+    "roe": [
+     0.064
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     26.87
+    ],
+    "bps": [
+     440.4
+    ],
+    "opening_equity": null,
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100Y5VH",
+     "filing_date": "2026-05-25",
+     "period_end": "2026-02-28",
+     "elements": {
+      "JGAAP": {
+       "sales": "jpcrp_cor:OperatingRevenue1SummaryOfBusinessResults",
+       "bps": "jpcrp_cor:NetAssetsPerShareSummaryOfBusinessResults",
+       "eps": "jpcrp_cor:BasicEarningsLossPerShareSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:EquityToAssetRatioSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquitySummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:NetCashProvidedByUsedInOperatingActivitiesSummaryOfBusinessResults",
+       "net_income": "jppfs_cor:ProfitLossAttributableToOwnersOfParent"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-02-28",
+       "back": 0,
+       "standard": "JGAAP",
+       "sales": 10715342000000.0,
+       "bps": 440.4,
+       "eps": 26.87,
+       "equity_ratio": 0.079,
+       "equity_ratio_decimals": 3,
+       "roe": 0.064,
+       "roe_decimals": 3,
+       "operating_cash_flow": 1126589000000.0,
+       "net_income": 72677000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "9432": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     14409121000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     1037032000000.0
+    ],
+    "equity": [
+     9727623000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     1485190000000.0
+    ],
+    "net_margin": [
+     0.07197052478079682
+    ],
+    "roe": [
+     0.104
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     119.47
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 10119879392344,
+     "high": 10311642700483
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YCP3",
+     "filing_date": "2026-06-16",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 14409121000000.0,
+       "equity": 9727623000000.0,
+       "bps": 119.47,
+       "equity_ratio": 0.208,
+       "equity_ratio_decimals": 3,
+       "roe": 0.104,
+       "roe_decimals": 3,
+       "operating_cash_flow": 1485190000000.0,
+       "net_income": 1037032000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "9433": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     6071915000000.0
+    ],
+    "operating_income": [
+     null
+    ],
+    "net_income": [
+     707112000000.0
+    ],
+    "equity": [
+     5076738000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     1788853000000.0
+    ],
+    "net_margin": [
+     0.11645617568757138
+    ],
+    "roe": [
+     0.14
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     1333.5
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 4988913245552,
+     "high": 5061068451613
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YKG2",
+     "filing_date": "2026-06-25",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 6071915000000.0,
+       "equity": 5076738000000.0,
+       "bps": 1333.5,
+       "equity_ratio": 0.266,
+       "equity_ratio_decimals": 3,
+       "roe": 0.14,
+       "roe_decimals": 3,
+       "operating_cash_flow": 1788853000000.0,
+       "net_income": 707112000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "9434": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-03-31"
+    ],
+    "sales": [
+     7038680000000.0
+    ],
+    "operating_income": [
+     1042576000000.0
+    ],
+    "net_income": [
+     550759000000.0
+    ],
+    "equity": [
+     2957859000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     1393760000000.0
+    ],
+    "net_margin": [
+     0.07824748390323186
+    ],
+    "roe": [
+     0.193
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     55.13
+    ],
+    "opening_equity": {
+     "year_end": "2025-03-31",
+     "low": 2734740483204,
+     "high": 2764312428571
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100YE76",
+     "filing_date": "2026-06-19",
+     "period_end": "2026-03-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp030000-asr_E04426-000:NetSalesIFRSSummaryOfBusinessResults",
+       "operating_income": "jpcrp030000-asr_E04426-000:OperatingProfitLossIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-03-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 7038680000000.0,
+       "operating_income": 1042576000000.0,
+       "equity": 2957859000000.0,
+       "bps": 55.13,
+       "equity_ratio": 0.16,
+       "equity_ratio_decimals": 3,
+       "roe": 0.193,
+       "roe_decimals": 3,
+       "operating_cash_flow": 1393760000000.0,
+       "net_income": 550759000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  },
+  "9983": {
+   "series": {
+    "standard": "IFRS",
+    "year_ends": [
+     "2026-08-31"
+    ],
+    "sales": [
+     3963389000000.0
+    ],
+    "operating_income": [
+     743128000000.0
+    ],
+    "net_income": [
+     542516000000.0
+    ],
+    "equity": [
+     2845897000000.0
+    ],
+    "total_assets": [
+     null
+    ],
+    "operating_cash_flow": [
+     788587000000.0
+    ],
+    "net_margin": [
+     0.13688184530965797
+    ],
+    "roe": [
+     0.212
+    ],
+    "roe_source": [
+     "reported"
+    ],
+    "eps": [
+     null
+    ],
+    "bps": [
+     9274.27
+    ],
+    "opening_equity": {
+     "year_end": "2025-08-31",
+     "low": 2260135941176,
+     "high": 2284277940898
+    },
+    "breaks": {},
+    "notes": []
+   },
+   "filings": [
+    {
+     "doc_id": "S100ZKET",
+     "filing_date": "2026-11-27",
+     "period_end": "2026-08-31",
+     "elements": {
+      "IFRS": {
+       "sales": "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults",
+       "operating_income": "jpcrp030000-asr_E03217-000:OperatingIncomeIFRSSummaryOfBusinessResults",
+       "equity": "jpcrp_cor:EquityAttributableToOwnersOfParentIFRSSummaryOfBusinessResults",
+       "bps": "jpcrp_cor:EquityToAssetRatioIFRSSummaryOfBusinessResults",
+       "equity_ratio": "jpcrp_cor:RatioOfOwnersEquityToGrossAssetsIFRSSummaryOfBusinessResults",
+       "roe": "jpcrp_cor:RateOfReturnOnEquityIFRSSummaryOfBusinessResults",
+       "operating_cash_flow": "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+       "net_income": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS"
+      }
+     },
+     "rows": [
+      {
+       "year_end": "2026-08-31",
+       "back": 0,
+       "standard": "IFRS",
+       "sales": 3963389000000.0,
+       "operating_income": 743128000000.0,
+       "equity": 2845897000000.0,
+       "bps": 9274.27,
+       "equity_ratio": 0.626,
+       "equity_ratio_decimals": 3,
+       "roe": 0.212,
+       "roe_decimals": 3,
+       "operating_cash_flow": 788587000000.0,
+       "net_income": 542516000000.0
+      }
+     ],
+     "scope": "keyword"
+    }
+   ]
+  }
+ }
+}

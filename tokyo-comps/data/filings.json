@@ -1,0 +1,496 @@
+{
+  "amendments": {
+    "7261": {
+      "csv": true,
+      "doc_id": "S100ZIEK",
+      "doc_type": "130",
+      "edinet_code": "E02163",
+      "filer_name": "マツダ株式会社",
+      "filing_date": "2026-12-04",
+      "period_end": null
+    },
+    "7269": {
+      "csv": true,
+      "doc_id": "S100YYB1",
+      "doc_type": "130",
+      "edinet_code": "E02167",
+      "filer_name": "スズキ株式会社",
+      "filing_date": "2026-08-25",
+      "period_end": null
+    },
+    "7270": {
+      "csv": true,
+      "doc_id": "S100YF9D",
+      "doc_type": "130",
+      "edinet_code": "E02152",
+      "filer_name": "株式会社ＳＵＢＡＲＵ",
+      "filing_date": "2026-06-22",
+      "period_end": null
+    },
+    "8058": {
+      "csv": true,
+      "doc_id": "S100YDK3",
+      "doc_type": "130",
+      "edinet_code": "E02529",
+      "filer_name": "三菱商事株式会社",
+      "filing_date": "2026-06-18",
+      "period_end": null
+    },
+    "8267": {
+      "csv": true,
+      "doc_id": "S100YQ6Y",
+      "doc_type": "130",
+      "edinet_code": "E03061",
+      "filer_name": "イオン株式会社",
+      "filing_date": "2026-07-21",
+      "period_end": null
+    },
+    "9433": {
+      "csv": true,
+      "doc_id": "S100XVWE",
+      "doc_type": "130",
+      "edinet_code": "E04425",
+      "filer_name": "ＫＤＤＩ株式会社",
+      "filing_date": "2026-03-31",
+      "period_end": null
+    }
+  },
+  "filings": {
+    "3099": {
+      "csv": true,
+      "doc_id": "S100YD7C",
+      "doc_type": "120",
+      "edinet_code": "E03521",
+      "filer_name": "株式会社三越伊勢丹ホールディングス",
+      "filing_date": "2026-06-17",
+      "period_end": "2026-03-31"
+    },
+    "3382": {
+      "csv": true,
+      "doc_id": "S100Y4VB",
+      "doc_type": "120",
+      "edinet_code": "E03462",
+      "filer_name": "株式会社セブン＆アイ・ホールディングス",
+      "filing_date": "2026-05-20",
+      "period_end": "2026-02-28"
+    },
+    "6501": {
+      "csv": true,
+      "doc_id": "S100YGBO",
+      "doc_type": "120",
+      "edinet_code": "E01737",
+      "filer_name": "株式会社日立製作所",
+      "filing_date": "2026-06-22",
+      "period_end": "2026-03-31"
+    },
+    "6503": {
+      "csv": true,
+      "doc_id": "S100YD3V",
+      "doc_type": "120",
+      "edinet_code": "E01739",
+      "filer_name": "三菱電機株式会社",
+      "filing_date": "2026-06-19",
+      "period_end": "2026-03-31"
+    },
+    "6702": {
+      "csv": true,
+      "doc_id": "S100YM3K",
+      "doc_type": "120",
+      "edinet_code": "E01766",
+      "filer_name": "富士通株式会社",
+      "filing_date": "2026-06-26",
+      "period_end": "2026-03-31"
+    },
+    "6752": {
+      "csv": true,
+      "doc_id": "S100YETA",
+      "doc_type": "120",
+      "edinet_code": "E01772",
+      "filer_name": "パナソニックホールディングス株式会社",
+      "filing_date": "2026-06-19",
+      "period_end": "2026-03-31"
+    },
+    "6758": {
+      "csv": true,
+      "doc_id": "S100YE2C",
+      "doc_type": "120",
+      "edinet_code": "E01777",
+      "filer_name": "ソニーグループ株式会社",
+      "filing_date": "2026-06-18",
+      "period_end": "2026-03-31"
+    },
+    "7201": {
+      "csv": true,
+      "doc_id": "S100YH2B",
+      "doc_type": "120",
+      "edinet_code": "E02142",
+      "filer_name": "日産自動車株式会社",
+      "filing_date": "2026-06-22",
+      "period_end": "2026-03-31"
+    },
+    "7203": {
+      "csv": true,
+      "doc_id": "S100Y8NY",
+      "doc_type": "120",
+      "edinet_code": "E02144",
+      "filer_name": "トヨタ自動車株式会社",
+      "filing_date": "2026-06-10",
+      "period_end": "2026-03-31"
+    },
+    "7261": {
+      "csv": true,
+      "doc_id": "S100YDZ1",
+      "doc_type": "120",
+      "edinet_code": "E02163",
+      "filer_name": "マツダ株式会社",
+      "filing_date": "2026-06-23",
+      "period_end": "2026-03-31"
+    },
+    "7267": {
+      "csv": true,
+      "doc_id": "S100YDD9",
+      "doc_type": "120",
+      "edinet_code": "E02166",
+      "filer_name": "本田技研工業株式会社",
+      "filing_date": "2026-06-18",
+      "period_end": "2026-03-31"
+    },
+    "7269": {
+      "csv": true,
+      "doc_id": "S100YFG2",
+      "doc_type": "120",
+      "edinet_code": "E02167",
+      "filer_name": "スズキ株式会社",
+      "filing_date": "2026-06-23",
+      "period_end": "2026-03-31"
+    },
+    "7270": {
+      "csv": true,
+      "doc_id": "S100YFKZ",
+      "doc_type": "120",
+      "edinet_code": "E02152",
+      "filer_name": "株式会社ＳＵＢＡＲＵ",
+      "filing_date": "2026-06-22",
+      "period_end": "2026-03-31"
+    },
+    "7532": {
+      "csv": true,
+      "doc_id": "S100Z42G",
+      "doc_type": "120",
+      "edinet_code": "E03280",
+      "filer_name": "株式会社パン・パシフィック・インターナショナルホールディングス",
+      "filing_date": "2026-09-25",
+      "period_end": "2026-06-30"
+    },
+    "8001": {
+      "csv": true,
+      "doc_id": "S100YA6H",
+      "doc_type": "120",
+      "edinet_code": "E02497",
+      "filer_name": "伊藤忠商事株式会社",
+      "filing_date": "2026-06-12",
+      "period_end": "2026-03-31"
+    },
+    "8002": {
+      "csv": true,
+      "doc_id": "S100YAY4",
+      "doc_type": "120",
+      "edinet_code": "E02498",
+      "filer_name": "丸紅株式会社",
+      "filing_date": "2026-06-12",
+      "period_end": "2026-03-31"
+    },
+    "8031": {
+      "csv": true,
+      "doc_id": "S100YAVT",
+      "doc_type": "120",
+      "edinet_code": "E02513",
+      "filer_name": "三井物産株式会社",
+      "filing_date": "2026-06-12",
+      "period_end": "2026-03-31"
+    },
+    "8053": {
+      "csv": true,
+      "doc_id": "S100YARD",
+      "doc_type": "120",
+      "edinet_code": "E02528",
+      "filer_name": "住友商事株式会社",
+      "filing_date": "2026-06-12",
+      "period_end": "2026-03-31"
+    },
+    "8058": {
+      "csv": true,
+      "doc_id": "S100YB25",
+      "doc_type": "120",
+      "edinet_code": "E02529",
+      "filer_name": "三菱商事株式会社",
+      "filing_date": "2026-06-12",
+      "period_end": "2026-03-31"
+    },
+    "8267": {
+      "csv": true,
+      "doc_id": "S100Y5VH",
+      "doc_type": "120",
+      "edinet_code": "E03061",
+      "filer_name": "イオン株式会社",
+      "filing_date": "2026-05-25",
+      "period_end": "2026-02-28"
+    },
+    "9432": {
+      "csv": true,
+      "doc_id": "S100YCP3",
+      "doc_type": "120",
+      "edinet_code": "E04430",
+      "filer_name": "ＮＴＴ株式会社",
+      "filing_date": "2026-06-16",
+      "period_end": "2026-03-31"
+    },
+    "9433": {
+      "csv": true,
+      "doc_id": "S100YKG2",
+      "doc_type": "120",
+      "edinet_code": "E04425",
+      "filer_name": "ＫＤＤＩ株式会社",
+      "filing_date": "2026-06-25",
+      "period_end": "2026-03-31"
+    },
+    "9434": {
+      "csv": true,
+      "doc_id": "S100YE76",
+      "doc_type": "120",
+      "edinet_code": "E04426",
+      "filer_name": "ソフトバンク株式会社",
+      "filing_date": "2026-06-19",
+      "period_end": "2026-03-31"
+    },
+    "9983": {
+      "csv": true,
+      "doc_id": "S100ZKET",
+      "doc_type": "120",
+      "edinet_code": "E03217",
+      "filer_name": "株式会社ファーストリテイリング",
+      "filing_date": "2026-11-27",
+      "period_end": "2026-08-31"
+    }
+  },
+  "originals": {
+    "3099": {
+      "csv": true,
+      "doc_id": "S100YD7C",
+      "doc_type": "120",
+      "edinet_code": "E03521",
+      "filer_name": "株式会社三越伊勢丹ホールディングス",
+      "filing_date": "2026-06-17",
+      "period_end": "2026-03-31"
+    },
+    "3382": {
+      "csv": true,
+      "doc_id": "S100Y4VB",
+      "doc_type": "120",
+      "edinet_code": "E03462",
+      "filer_name": "株式会社セブン＆アイ・ホールディングス",
+      "filing_date": "2026-05-20",
+      "period_end": "2026-02-28"
+    },
+    "6501": {
+      "csv": true,
+      "doc_id": "S100YGBO",
+      "doc_type": "120",
+      "edinet_code": "E01737",
+      "filer_name": "株式会社日立製作所",
+      "filing_date": "2026-06-22",
+      "period_end": "2026-03-31"
+    },
+    "6503": {
+      "csv": true,
+      "doc_id": "S100YD3V",
+      "doc_type": "120",
+      "edinet_code": "E01739",
+      "filer_name": "三菱電機株式会社",
+      "filing_date": "2026-06-19",
+      "period_end": "2026-03-31"
+    },
+    "6702": {
+      "csv": true,
+      "doc_id": "S100YM3K",
+      "doc_type": "120",
+      "edinet_code": "E01766",
+      "filer_name": "富士通株式会社",
+      "filing_date": "2026-06-26",
+      "period_end": "2026-03-31"
+    },
+    "6752": {
+      "csv": true,
+      "doc_id": "S100YETA",
+      "doc_type": "120",
+      "edinet_code": "E01772",
+      "filer_name": "パナソニックホールディングス株式会社",
+      "filing_date": "2026-06-19",
+      "period_end": "2026-03-31"
+    },
+    "6758": {
+      "csv": true,
+      "doc_id": "S100YE2C",
+      "doc_type": "120",
+      "edinet_code": "E01777",
+      "filer_name": "ソニーグループ株式会社",
+      "filing_date": "2026-06-18",
+      "period_end": "2026-03-31"
+    },
+    "7201": {
+      "csv": true,
+      "doc_id": "S100YH2B",
+      "doc_type": "120",
+      "edinet_code": "E02142",
+      "filer_name": "日産自動車株式会社",
+      "filing_date": "2026-06-22",
+      "period_end": "2026-03-31"
+    },
+    "7203": {
+      "csv": true,
+      "doc_id": "S100Y8NY",
+      "doc_type": "120",
+      "edinet_code": "E02144",
+      "filer_name": "トヨタ自動車株式会社",
+      "filing_date": "2026-06-10",
+      "period_end": "2026-03-31"
+    },
+    "7261": {
+      "csv": true,
+      "doc_id": "S100YDZ1",
+      "doc_type": "120",
+      "edinet_code": "E02163",
+      "filer_name": "マツダ株式会社",
+      "filing_date": "2026-06-23",
+      "period_end": "2026-03-31"
+    },
+    "7267": {
+      "csv": true,
+      "doc_id": "S100YDD9",
+      "doc_type": "120",
+      "edinet_code": "E02166",
+      "filer_name": "本田技研工業株式会社",
+      "filing_date": "2026-06-18",
+      "period_end": "2026-03-31"
+    },
+    "7269": {
+      "csv": true,
+      "doc_id": "S100YFG2",
+      "doc_type": "120",
+      "edinet_code": "E02167",
+      "filer_name": "スズキ株式会社",
+      "filing_date": "2026-06-23",
+      "period_end": "2026-03-31"
+    },
+    "7270": {
+      "csv": true,
+      "doc_id": "S100YFKZ",
+      "doc_type": "120",
+      "edinet_code": "E02152",
+      "filer_name": "株式会社ＳＵＢＡＲＵ",
+      "filing_date": "2026-06-22",
+      "period_end": "2026-03-31"
+    },
+    "7532": {
+      "csv": true,
+      "doc_id": "S100Z42G",
+      "doc_type": "120",
+      "edinet_code": "E03280",
+      "filer_name": "株式会社パン・パシフィック・インターナショナルホールディングス",
+      "filing_date": "2026-09-25",
+      "period_end": "2026-06-30"
+    },
+    "8001": {
+      "csv": true,
+      "doc_id": "S100YA6H",
+      "doc_type": "120",
+      "edinet_code": "E02497",
+      "filer_name": "伊藤忠商事株式会社",
+      "filing_date": "2026-06-12",
+      "period_end": "2026-03-31"
+    },
+    "8002": {
+      "csv": true,
+      "doc_id": "S100YAY4",
+      "doc_type": "120",
+      "edinet_code": "E02498",
+      "filer_name": "丸紅株式会社",
+      "filing_date": "2026-06-12",
+      "period_end": "2026-03-31"
+    },
+    "8031": {
+      "csv": true,
+      "doc_id": "S100YAVT",
+      "doc_type": "120",
+      "edinet_code": "E02513",
+      "filer_name": "三井物産株式会社",
+      "filing_date": "2026-06-12",
+      "period_end": "2026-03-31"
+    },
+    "8053": {
+      "csv": true,
+      "doc_id": "S100YARD",
+      "doc_type": "120",
+      "edinet_code": "E02528",
+      "filer_name": "住友商事株式会社",
+      "filing_date": "2026-06-12",
+      "period_end": "2026-03-31"
+    },
+    "8058": {
+      "csv": true,
+      "doc_id": "S100YB25",
+      "doc_type": "120",
+      "edinet_code": "E02529",
+      "filer_name": "三菱商事株式会社",
+      "filing_date": "2026-06-12",
+      "period_end": "2026-03-31"
+    },
+    "8267": {
+      "csv": true,
+      "doc_id": "S100Y5VH",
+      "doc_type": "120",
+      "edinet_code": "E03061",
+      "filer_name": "イオン株式会社",
+      "filing_date": "2026-05-25",
+      "period_end": "2026-02-28"
+    },
+    "9432": {
+      "csv": true,
+      "doc_id": "S100YCP3",
+      "doc_type": "120",
+      "edinet_code": "E04430",
+      "filer_name": "ＮＴＴ株式会社",
+      "filing_date": "2026-06-16",
+      "period_end": "2026-03-31"
+    },
+    "9433": {
+      "csv": true,
+      "doc_id": "S100YKG2",
+      "doc_type": "120",
+      "edinet_code": "E04425",
+      "filer_name": "ＫＤＤＩ株式会社",
+      "filing_date": "2026-06-25",
+      "period_end": "2026-03-31"
+    },
+    "9434": {
+      "csv": true,
+      "doc_id": "S100YE76",
+      "doc_type": "120",
+      "edinet_code": "E04426",
+      "filer_name": "ソフトバンク株式会社",
+      "filing_date": "2026-06-19",
+      "period_end": "2026-03-31"
+    },
+    "9983": {
+      "csv": true,
+      "doc_id": "S100ZKET",
+      "doc_type": "120",
+      "edinet_code": "E03217",
+      "filer_name": "株式会社ファーストリテイリング",
+      "filing_date": "2026-11-27",
+      "period_end": "2026-08-31"
+    }
+  },
+  "scanned_through": "2026-12-05",
+  "schema": 2
+}
