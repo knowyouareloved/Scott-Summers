@@ -7,7 +7,8 @@
 //   SHOTS=dir                                     also save every state as a picture
 //
 // The forecasts here are SYNTHETIC (tests/fixtures/forecasts.mjs), handed to the page in place of
-// data/forecasts.json. Checked, in English and Japanese, light and dark, at 320, 390 and 1280 px, and
+// data/forecasts.json; so is the year in progress (tests/fixtures/nowcast.mjs, in place of data/nowcast.json),
+// with the browser's clock set to the day that fixture was written for. Checked, in English and Japanese, light and dark, at 320, 390 and 1280 px, and
 // once more in a font a quarter wider than the page's own: nothing runs off the page or over its
 // box, no number is torn from its unit, everything can be reached and opened from the keyboard, and
 // the page asks no other site for anything.
@@ -17,6 +18,7 @@ import { readFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { syntheticForecasts } from "./fixtures/forecasts.mjs";
+import { syntheticNowcast, TODAY } from "./fixtures/nowcast.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url)), BASE = "/tokyo-comps/";
 const require = createRequire(import.meta.url);
@@ -30,11 +32,14 @@ const made = [await json("universe.json"), await json("comps.json")], forecasts 
 const damaged = structuredClone(forecasts);
 delete damaged.companies["7203"].forecasts.operating_income.horizons[0].fy_end;
 let served = forecasts; // null: the file does not exist
+const year = syntheticNowcast(...made);
+let servedYear = year; // null: no such file; a string: sent as it is
 const server = http.createServer(async (req, res) => {
   const { pathname } = new URL(req.url, "http://x"), send = (code, body, type = "text/plain") => { res.writeHead(code, { "content-type": type }); res.end(body); };
   if (!pathname.startsWith(BASE)) return send(404, "");
   const rel = pathname.slice(BASE.length) || "index.html", file = path.resolve(ROOT, rel);
   if (rel === "data/forecasts.json") return served ? send(200, JSON.stringify(served), TYPES[".json"]) : send(404, "");
+  if (rel === "data/nowcast.json") return servedYear ? send(200, typeof servedYear === "string" ? servedYear : JSON.stringify(servedYear), TYPES[".json"]) : send(404, "");
   if (!file.startsWith(ROOT)) return send(404, "");
   try { send(200, await readFile(file), TYPES[path.extname(file)] ?? "application/octet-stream"); } catch { send(404, ""); }
 });
@@ -46,10 +51,10 @@ const results = [];
 const check = (name, ok, detail = "") => { results.push(!!ok); if (!ok || process.env.VERBOSE) console.log(`${ok ? "✓" : "✗"} ${name}${!ok && detail ? `\n    ${detail}` : ""}`); };
 
 /** Runs in the page: everything in the section that is wider than it may be, or broken where it may not. */
-const fits = () => {
+const fits = (part = ".forward") => {
   const bad = [], root = document.documentElement;
   if (root.scrollWidth > root.clientWidth) bad.push(`the page is ${root.scrollWidth} wide on a ${root.clientWidth} screen`);
-  const section = document.querySelector(".forward");
+  const section = document.querySelector(part);
   for (const el of section.querySelectorAll("*")) {
     if (el.closest(".scroll, details:not([open])")) continue; // a table may scroll in its own box
     const b = el.getBoundingClientRect();
@@ -58,7 +63,7 @@ const fits = () => {
   // each end of a range is one word: "¥3.6" on one line and "tn" on the next would be two numbers
   for (const el of section.querySelectorAll(".fw-span > span")) if (new Set([...el.getClientRects()].map((b) => Math.round(b.top))).size > 1) bad.push(`"${el.textContent}" is torn over two lines`);
   // words in the plots: inside the picture (Firefox counts the 2 px halo round the letters) and not on top of each other
-  for (const svg of section.querySelectorAll(".fw-plot svg")) {
+  for (const svg of section.querySelectorAll(".fw-plot svg, .nc-plot svg")) {
     const box = svg.getBoundingClientRect(), words = [...svg.querySelectorAll("text")].map((t) => [t.textContent, t.getBoundingClientRect()]);
     for (const [text, b] of words) if (b.left < box.left - 2 || b.right > box.right + 2 || b.top < box.top - 2 || b.bottom > box.bottom + 2) bad.push(`"${text}" leaves its plot`);
     words.forEach(([a, x], i) => words.slice(i + 1).forEach(([b, y]) => { if (x.left < y.right - 1 && y.left < x.right - 1 && x.top + 3 < y.bottom - 3 && y.top + 3 < x.bottom - 3) bad.push(`"${a}" lies on "${b}"`); }));
@@ -75,11 +80,14 @@ async function open(browser, { width = 1280, lang = "en", dark = false, wide = f
   page.on("request", (r) => { asked.push(new URL(r.url()).pathname.replace(BASE, "")); if (!r.url().startsWith(origin) && !r.url().startsWith("data:")) away.push(r.url()); });
   // a system font a quarter wider than Archivo, as when the page's own does not load (the policy allows no style of ours)
   if (wide) await page.route("**/styles.css", async (r) => r.fulfill({ contentType: "text/css", body: (await readFile(path.join(ROOT, "styles.css"), "utf8")).replace(/--latin:[^;]+;/, '--latin: "DejaVu Sans", Verdana;') }));
+  await page.clock.setFixedTime(new Date(`${TODAY}T09:00:00Z`));
   await page.goto(`${origin}${BASE}#${code}`);
   await page.waitForSelector(".forward");
   if (stay) return { page, errors, away, asked };
   // it is fetched when a reader gets near it; asked again while the page is still drawing itself
   await page.waitForFunction((has) => { document.querySelector(".forward").scrollIntoView(); return !!document.querySelector(has ? ".forward .fw-big, .forward .fw-none a" : ".fw-none a"); }, !!served);
+  // the same for the year so far: there once its last line or its reason stands
+  await page.waitForFunction(() => { if (!document.querySelector(".nowcast .nc-end")) document.querySelector(".nowcast").scrollIntoView(); return !!document.querySelector(".nowcast .nc-end"); });
   await page.evaluate(() => { dispatchEvent(new Event("resize")); return document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))); });
   return { page, errors, away };
 }
@@ -93,8 +101,11 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     const { page, errors, away } = await open(browser, { width, lang, dark, wide });
     const bad = await page.evaluate(fits);
     check(`${name}: everything fits, no number is torn`, bad.length === 0, bad.slice(0, 6).join("\n    "));
+    const badYear = await page.evaluate(fits, ".nowcast");
+    check(`${name}: this year so far: everything fits, no number is torn, no word in a picture lies on another`, badYear.length === 0, badYear.slice(0, 6).join("\n    "));
     check(`${name}: no errors, no request to another site`, !errors.length && !away.length, [...errors, ...away].join("\n    "));
     await shoot(page, name);
+    await shoot(page, `${name}-year`, ".nowcast");
     await page.close();
   }
 
@@ -102,7 +113,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   {
     const { page: p, asked } = await open(browser, { stay: true });
     await p.waitForTimeout(400);
-    const early = asked.filter((f) => /forward|forecasts\.json/.test(f));
+    const early = asked.filter((f) => /forward|forecasts\.json|nowcast/.test(f));
     let broken = true;
     await p.route("**/data/forecasts.json", (r) => (broken ? r.fulfill({ status: 503, body: "" }) : r.continue()));
     await p.evaluate(() => { globalThis.IntersectionObserver = undefined; document.querySelector(".forward .plain").focus({ preventScroll: true }); });
@@ -159,6 +170,91 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     check(`${engine}: a damaged forecast file: the spoiled figure says so, and the page still follows company and language`, /entry for .* is damaged/.test(text) && !/NaN|undefined|Invalid/.test(text) && follows && !errors.length, [text.slice(0, 300), `follows: ${follows}`, ...errors].join("\n    "));
     await p.close();
     served = forecasts;
+  }
+  // ---------- this year so far ----------
+  const sofar = async (options = {}) => {
+    const got = await open(browser, { ...options, stay: true });
+    await got.page.waitForFunction(() => { document.querySelector(".nowcast").scrollIntoView(); return !!document.querySelector(".nowcast .nc-end, .nowcast .fw-none"); });
+    await got.page.evaluate(() => { dispatchEvent(new Event("resize")); return document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); });
+    return got;
+  };
+  // the first visit fetches nothing of it; its button does, says so when that fails, can be tried again, and the focus stays
+  {
+    const { page: p, asked } = await open(browser, { stay: true });
+    await p.waitForTimeout(400);
+    const early = asked.filter((f) => /nowcast/.test(f));
+    let broken = true;
+    await p.route("**/data/nowcast.json", (r) => (broken ? r.fulfill({ status: 503, body: "" }) : r.continue()));
+    await p.evaluate(() => { globalThis.IntersectionObserver = undefined; document.querySelector(".nowcast .plain").focus({ preventScroll: true }); });
+    await p.keyboard.press("Enter");
+    const lost = await p.waitForFunction(() => /didn't load/.test(document.querySelector(".nowcast").textContent)).then(() => true, () => false);
+    broken = false;
+    await p.locator(".nowcast .plain").focus();
+    await p.keyboard.press("Enter");
+    const got = await p.waitForSelector(".nowcast .fw-big").then(() => p.evaluate(() => !!document.activeElement.closest(".nowcast")), () => false);
+    const styled = await p.evaluate(() => getComputedStyle(document.querySelector(".nc-boxes")).display === "grid");
+    const late = asked.filter((f) => /nowcast/.test(f)).sort().join(" ");
+    check(`${engine}: this year so far is fetched on demand (code, words, data, stylesheet), a failure is said and can be tried again, and the focus stays`, !early.length && lost && got && styled && /data\/nowcast\.json.*nowcast\.css.*src\/nowcast\.js.*src\/view\/nowcast\.js.*src\/words-nowcast\.js/.test(late), JSON.stringify({ early, lost, got, styled, late }));
+    await p.close();
+  }
+  // the keyboard alone: every number of the section can be reached, opened, closed, and gets the focus back
+  for (const code of ["7203", "6503"]) {
+    const { page: p } = await sofar({ code });
+    const numbers = await p.locator(".nowcast .n").count();
+    for (let i = 0; i < numbers; i++) {
+      const n = p.locator(".nowcast .n").nth(i);
+      await n.focus();
+      await p.keyboard.press("Enter");
+      const text = await p.locator("#trace[open]").innerText({ timeout: 2000 }).catch(() => "");
+      const said = /S100|SYNTH/.test(text) && !/undefined|NaN|null/.test(text);
+      await p.keyboard.press("Escape");
+      const back = await p.evaluate((k) => document.activeElement?.dataset.k === k && !document.querySelector("#trace").open, await n.getAttribute("data-k"));
+      if (!said || !back) check(`${engine}: ${code}: this year's number ${i} opens its source from the keyboard and gets the focus back`, false, text.slice(0, 200));
+    }
+    check(`${engine}: ${code}: all ${numbers} numbers of this year so far open from the keyboard`, numbers >= (code === "7203" ? 12 : 8));
+    // a range's panel carries its record at that point and the plain sum beside it
+    await p.locator('.nowcast .n[data-k="nc-lead"]').click();
+    const panel = await p.locator("#trace[open]").innerText();
+    check(`${engine}: ${code}: the range's source has its five steps, its record at that point, the plain sum and the report it stands on`, /10 in 100 fall below[\s\S]*held[\s\S]*plain sum[\s\S]*Document SYNTH[\s\S]*13 Nov 2026/.test(panel), panel.slice(0, 300));
+    if (shots) await p.screenshot({ path: path.join(shots, `${engine}-year-trace-${code}.png`) });
+    await p.close();
+  }
+  // every state says what it is, fits, and throws nothing
+  const garbage = "{ this is not JSON", other = { ...year, schema: "tokyo-comps/nowcast@9" }, thin = syntheticNowcast(...made, { thin: true }), failingYear = syntheticNowcast(...made, { failing: true });
+  const hurt = structuredClone(year);
+  delete hurt.companies["7203"].nowcast.revenue.points[1].made;
+  hurt.companies["7203"].reports[1].ytd = "lost";
+  for (const [name, file, code, words] of [
+    ["no file", null, "7203", /haven't been read and tested yet/], ["a file that is not JSON", garbage, "7203", /file can't be read/], ["a file of another version", other, "7203", /file can't be read/],
+    ["a damaged entry", hurt, "7203", /From its filed reports:\s+operating profit[\s\S]*Sales has no range here\.\s+The entry for Toyota in this section's file is damaged/],
+    ["too few years", thin, "6503", /No range for the full year[\s\S]*only 156 earlier ranges from 3 fiscal years[\s\S]*This is addition, not a tested forecast/], ["ranges that failed", failingYear, "6503", /held too rarely: 96 of 156 earlier ones \(61\.5%\)/],
+    ["a changed year end", year, "9433", /moved the end of its fiscal year/], ["the annual report is due", year, "7270", /its annual report is due/], ["the year is reported", year, "7269", /is out, so that year is no longer a guess/],
+    ["a report that was not found", year, "9432", /After the third-quarter report\s+not found in EDINET's lists/], ["nothing filed yet", year, "7267", /No report of this year has been filed yet, so nothing has narrowed/], ["after the third quarter", year, "6758", /After the third-quarter report\s+filed 13 Nov 2026\s+now/],
+    ["a quarter with a loss", year, "7201", /Profit reported so far is not a floor/], ["no operating profit", year, "8058", /doesn't report an operating profit/]]) {
+    servedYear = file;
+    for (const width of [320, 1280]) {
+      const { page: p, errors, away } = await sofar({ code, width });
+      const text = await p.locator(".nowcast").innerText(), bad = await p.evaluate(fits, ".nowcast");
+      // the rest of the page does not depend on this file: the section above still has its answer
+      const rest = await p.evaluate(() => !!document.querySelector(".pitch, .grid") && !!document.querySelector(".forward .fw-big, .forward .fw-none"));
+      const loud = errors.filter((e) => !/nowcast\.json/.test(e)); // the browser itself reports the missing file
+      check(`${engine} ${width}: this year so far, ${name}: says so, fits, and the page around it stands`, words.test(text) && !/NaN|undefined|null\b|Invalid/.test(text) && !bad.length && !loud.length && !away.length && rest, [text.slice(0, 300).replace(/\n+/g, " / "), ...bad, ...loud, `rest: ${rest}`].join("\n    "));
+      await shoot(p, `${engine}-${width}-year-${name.replaceAll(" ", "-")}`, ".nowcast");
+      await p.close();
+    }
+    servedYear = year;
+  }
+  // a file that is not JSON: the page still follows the reader to another company and language, and says the same there
+  {
+    servedYear = garbage;
+    const { page: p, errors } = await sofar({ code: "7203" });
+    await p.evaluate(() => { location.hash = "#7267"; });
+    await p.waitForFunction(() => /Honda/.test(document.querySelector("#h1")?.textContent ?? ""), null, { timeout: 3000 }).catch(() => {});
+    await p.locator('#lang button[data-lang="ja"]').click();
+    const follows = await p.waitForFunction(() => document.documentElement.lang === "ja" && /読み取れません/.test(document.querySelector(".nowcast")?.textContent ?? "") && /来期/.test(document.querySelector(".forward")?.textContent ?? ""), null, { timeout: 3000 }).then(() => true, () => false);
+    check(`${engine}: a nowcast file that is not JSON: the page still follows company and language, and nothing throws`, follows && !errors.length, [`follows: ${follows}`, ...errors].join("\n    "));
+    await p.close();
+    servedYear = year;
   }
   await browser.close();
 }
