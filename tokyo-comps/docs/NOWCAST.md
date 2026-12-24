@@ -808,7 +808,7 @@ not data.
 # Part II. Results
 
 *Written on 24 December 2026 after the first and only run of the registered study on real data
-(`nowcast/out/real`, run at commit 5df3da4 on the panel frozen at 5c27b4e: in-year panel 946b719c…, round 1's
+(`nowcast/out/real`, run on the files of commit 9350033 and the panel frozen at 5c27b4e: in-year panel 946b719c…, round 1's
 fold table 8aa9b32f…, constants 243d3ca4… as fixed at c5d1e51 before the panel was built, freeze record
 332522ba… with no deviation). The numbers below were recomputed from the fold table by a second program,
 `nowcast/analysis/check.py`, which shares no code with the package, and the text was checked against its output;
