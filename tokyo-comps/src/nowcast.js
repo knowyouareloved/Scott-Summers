@@ -2,10 +2,7 @@
 // "information point": the day last year's annual report was filed ("start") and the day of each in-year report.
 // Pure functions, no DOM: src/view/nowcast.js only draws what comes out of here.
 //
-// Two rules run through all of it. A range is only handed out together with its record AT THE SAME
-// POINT OF THE YEAR: a range made after the half-year report is judged by ranges made after earlier
-// half-year reports, never by all ranges together. And the part of a narrow range that is only
-// "most of the year has been reported" is worked out here, by subtraction, so the page can say it.
+// A range is only handed out with its record AT THE SAME POINT OF THE YEAR (docs/METHODS.md, "This year so far").
 import { isNum } from "./valuation.js";
 
 export const SCHEMA = "tokyo-comps/nowcast@1";
@@ -68,10 +65,8 @@ export function recordAt(file, sector, target, point) {
   };
 }
 
-/** One in-year report as the page can read it. The months are the report's own where the file gives them.
- *  `first` is the report as first filed: the figures every range on its row was made from, with THEIR document and
- *  day. `latest` is there only when the report was filed again (an amendment): its figures, its document, its day.
- *  Figure, document and day always come from one version. */
+/** One in-year report. `first` is the report as first filed, which every range on its row was made from; `latest` is
+ *  there only when it was filed again. Figure, document and day always come from one version. */
 const MONTHS = { Q1: 3, H1: 6, Q3: 9 };
 const version = (v) => (isObj(v) && isDay(v.filed) ? { doc: typeof v.doc_id === "string" && v.doc_id ? v.doc_id : null, filed: v.filed, ytd: isObj(v.ytd) ? v.ytd : {} } : null);
 function report(r) {
@@ -84,8 +79,7 @@ function report(r) {
 const ytdOf = (r, target) => { const v = r?.ytd?.[target]; return isObj(v) && isNum(v.value) ? v : null; };
 
 /**
- * One figure of one company through its year: every information point that has happened, each with
- * its range (or the reason there is none) and its record at that point.
+ * One figure of one company at every information point that has happened.
  * → { ok, reason, points: [{ point, made, doc, rule, range: { q10…q90 } | null, why, middle, record, ytd, baseline, sum }], now }
  *   now   the newest point that has a range; ok is false when none has
  */
@@ -120,8 +114,7 @@ export function nowcastFor(file, code, sector, target) {
 }
 
 /**
- * How much of a range's narrowness is only that months have been reported. Sales only: profit
- * reported so far is no part of the answer that can be relied on, because a later quarter can lose money.
+ * How much of a range's narrowness is only that months have been reported. Sales only: later months can lose money.
  * → null, or { start, now, reported, share, open, ofYearNow, ofOpenNow, mechanical, calendar, rest }
  *   start / now   width of the range (q90 − q10) then and now; start is null where no range may be shown at the
  *                 start (then `why` and `record` say so, and the last three are absent)

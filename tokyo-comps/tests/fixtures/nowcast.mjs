@@ -96,5 +96,5 @@ export function syntheticNowcast(universe, comps, { synthetic = true, era = "now
     companies, record: { all, ...(weak && { autos: own(24, 14), electronics: own(24, 21) }), retail: own(12, 10) } };
 }
 
-/** comps.json as it would have stood in the past world: only the fiscal year ends move, which is all the section reads of it. */
-export const compsThen = (comps) => ({ ...comps, companies: Object.fromEntries(Object.entries(comps.companies).map(([code, c]) => [code, c.fiscal_year_end ? { ...c, fiscal_year_end: years(c.fiscal_year_end, -PAST.years) } : c])) });
+/** comps.json as it would have stood in the past world: the fiscal year ends and the filing days move, which is all the section reads of it. */
+export const compsThen = (comps) => ({ ...comps, companies: Object.fromEntries(Object.entries(comps.companies).map(([code, c]) => [code, c.fiscal_year_end ? { ...c, fiscal_year_end: years(c.fiscal_year_end, -PAST.years), filing_date: years(c.filing_date, -PAST.years) } : c])) });

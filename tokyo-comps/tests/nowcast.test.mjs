@@ -22,7 +22,7 @@ const { SCHEMA, ENOUGH, STUDY_H1, recordAt, nowcastFor, nowView, narrowing, hasN
 const { nowcast, yen } = await import("../src/view/nowcast.js");
 const { openTrace } = await import("../src/view/tracepanel.js");
 const { makeContext } = await import("../src/view/context.js");
-const { STRINGS } = await import("../src/i18n.js");
+const { STRINGS, formatDate } = await import("../src/i18n.js");
 const { syntheticNowcast, compsThen, TODAY, PAST } = await import("./fixtures/nowcast.mjs");
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"));
@@ -428,4 +428,16 @@ test("a start-of-year range names its rule and is told apart from the range in t
   assert.match(sony.text, /rule: No change\s+The earlier study had no figure for this company/);
   assert.ok(sony.traces.some((x) => /Method: Start-of-year forecast, held[\s\S]*The earlier study had no figure for this company/.test(x)));
   assert.doesNotMatch(text, /earlier study had no figure/);
+});
+
+// ---------- found by use of the page on real companies ----------
+test("the published file: every document a panel names was filed on the day the panel says", () => {
+  const archive = { ...json("history/filings.json").filings, ...json("inyear/filings.json").filings };
+  let pairs = 0;
+  for (const code of Object.keys(real.companies).filter((c) => comps.companies[c]?.financials?.revenue)) for (const panel of draw(code, "en", real).traces) {
+    const [, doc, day] = /Document (S100\w+)[\s\S]*?filed (?:by )?(\d+ \w+ \d{4})/.exec(panel);
+    assert.equal(day, formatDate(archive[doc].filing_date, "en"), `${code}: ${doc}`);
+    pairs++;
+  }
+  assert.ok(pairs > 150, String(pairs));
 });

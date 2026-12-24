@@ -28,7 +28,12 @@ const span = (ctx, a, b) => h("span", { class: "fw-span" }, h("span", null, Y(ct
 const opens = (ctx, spec, text, k) => h("button", { type: "button", class: "n", "data-k": k, "aria-haspopup": "dialog", on: { click: () => ctx.actions.trace(spec) } }, text);
 /** Today in UTC; the tests pin it. */
 const today = (ctx) => ctx.state.today ?? new Date().toISOString().slice(0, 10);
-const viewOf = (ctx) => nowView(ctx.state.nowcast, ctx.code, ctx.state.sector, ctx.target?.fiscal_year_end, today(ctx));
+function viewOf(ctx) {
+  const c = ctx.target, v = nowView(ctx.state.nowcast, ctx.code, ctx.state.sector, c?.fiscal_year_end, today(ctx)), y = v.lastYear;
+  // the annual report the page itself reads: the file can name a later correction beside the first one's day
+  if (c?.doc_id && y?.fy_end === c.fiscal_year_end) Object.assign(y, { doc_id: c.doc_id, filed: c.filing_date });
+  return v;
+}
 /** A rule's name and note: the file's own in English, this page's in Japanese; a rule the page has no word for keeps the file's. */
 function methodOf(ctx, id) {
   const m = ctx.state.nowcast?.methods?.[id], key = `nc_m_${id}`, ja = ctx.lang === "ja" && ctx.L(key) !== key;
