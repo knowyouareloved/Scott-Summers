@@ -83,7 +83,7 @@ test("a year as a reader meets it has two rows; three years earlier it had four"
   // nothing filed yet: the regime is not in the file, the list of what is missing says which reports this kind of year has
   const none = Object.keys(file.companies).find((c) => file.companies[c].regime === "" && file.companies[c].missing.some((m) => m.reason === "not_due"));
   assert.deepEqual(view(none).rows.map((r) => [r.point, r.state]), [["start", "made"], ["H1", "ahead"]]);
-  assert.match(draw(none, "en").text, /After the half-year report\s+not filed yet[\s\S]*No report of this year has been filed yet, so nothing has narrowed/);
+  assert.match(draw(none, "en").text, /After the half-year report\s+not filed by 30 Nov 2026[\s\S]*No report of this year is in yet, so nothing has narrowed/);
   assert.match(draw("6503", "en").text, /has one in-year report in EDINET, the half-year report\. No quarterly report has been filed with EDINET for quarters starting on or after 1 April 2024/);
   assert.doesNotMatch(draw("7203", "en", old).text, /has one in-year report in EDINET/);
 });
@@ -128,7 +128,7 @@ test("where no range may be shown for the start of the year, the sum is done for
   assert.equal(n.ofOpenNow, (f.now.range.q90 - f.now.range.q10) / (f.now.range.q50 - f.now.ytd));
   const { text, specs } = draw("6503", "en", f0);
   assert.match(text, /Start of the year[\s\S]*No range\.\s+Ranges made at this point of the year held too rarely: 110 of 160 earlier ones \(68\.8%\)/);
-  assert.match(text, /The range is ¥[\d.]+bn wide: [\d.]+% of its middle, and [\d.]+% of the ¥[\d.]+tn still to come\.[\s\S]*The start of the year has no range here to compare it with\.\s+The range above is plain addition/);
+  assert.match(text, /The range is ¥[\d.]+bn wide: [\d.]+% of its middle, and [\d.]+% of the ¥[\d.]+tn not reported yet\.[\s\S]*The start of the year has no range here to compare it with\.\s+The range above is plain addition/);
   assert.doesNotMatch(text, /For sales it can be taken out by subtraction/);
   assert.ok(!specs.some((s) => s.kind === "ncrange" && s.point === "start"), "and no start range opens");
   assert.match(draw("6503", "ja", f0).text, /期初には、比べられる幅がありません/);
@@ -157,7 +157,7 @@ test("with no report yet and no range for the start, the middle estimate is the 
   assert.deepEqual([v.ok, v.reason], [false, "range_failed"]);
   assert.match(en.text, /No range for the full year\.\s+year to [\s\S]*The middle estimate for full-year sales is ¥[\d.]+[tb]n, without a range\.\s+Ranges made at this point of the year held too rarely/);
   assert.match(en.text, /so this figure has not been compared with the company's own and does not stand for it/);
-  assert.match(en.text, /After the half-year report\s+not filed yet/);
+  assert.match(en.text, /After the half-year report\s+not filed by 30 Nov 2026/);
   assert.doesNotMatch(en.text, /Nothing to show|reported so far, from zero|built to hold/, "and the legend names only marks that are drawn");
   assert.match(ja.text, /真ん中の見込みは[\d.,]+[兆億]円で、幅は付けていません[\s\S]*この数字は会社の予想と比べたものではなく/);
   assert.ok(en.traces.length >= 4 && en.traces.every((x) => /S100/.test(x)));
@@ -497,4 +497,15 @@ test("a download that breaks off is a lost connection that can be tried again; o
     await ahead.load(ctx);
     assert.deepEqual(ctx.state.forward, { unreadable: true });
   } finally { globalThis.fetch = fetched; console.warn = warn; }
+});
+
+test("months later, before the file is refreshed, no sentence says what the page cannot know", () => {
+  // 20 May 2027: the year to March 2027 is over but not reported, and Fast Retailing's half-year report was due in April
+  const later = (code, lang) => { const ctx = contextFor(code, lang, real); ctx.state.today = "2027-05-20"; return nowcast(ctx).textContent; };
+  assert.match(later("7203", "en"), /last brought up to date with reports filed by 24 Dec 2026/);
+  assert.doesNotMatch(later("7203", "en") + STRINGS.en.nc_sub, /still to come|already running/, "the year is over: what is missing is a report");
+  assert.match(later("7203", "en"), /of the ¥[\d.]+tn not reported yet\./);
+  assert.match(later("9983", "en"), /After the half-year report\s+not filed by 24 Dec 2026/);
+  assert.match(later("9983", "ja"), /半期の報告後\s+2026年12月24日の時点で未提出/);
+  assert.doesNotMatch(later("9983", "en") + later("9983", "ja"), /not filed yet|まだ提出されていません/);
 });

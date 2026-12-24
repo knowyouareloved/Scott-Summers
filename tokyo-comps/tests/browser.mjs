@@ -265,7 +265,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     ["too few years", thin, "6503", /No range for the full year[\s\S]*only 156 earlier ranges from 3 fiscal years[\s\S]*This is addition, not a tested forecast/], ["ranges that failed", failingYear, "6503", /held too rarely: 96 of 156 earlier ones \(61\.5%\)/],
     ["no range at the start", noStart, "6503", /Start of the year[\s\S]*No range\.[\s\S]*The start of the year has no range here to compare it with/],
     ["a changed year end", year, "9433", /a moved year end/], ["the annual report is due", year, "7270", /its annual report is due/], ["the year is reported", year, "7269", /is out, so that year is no longer a guess/],
-    ["a report that was not found", year, "9432", /After the half-year report\s+not found in EDINET's lists/], ["a company that stopped filing", year, "7267", /has filed nothing with EDINET for a long time/], ["nothing filed yet", year, waiting, /After the half-year report\s+not filed yet[\s\S]*No report of this year has been filed yet, so nothing has narrowed/],
+    ["a report that was not found", year, "9432", /After the half-year report\s+not found in EDINET's lists/], ["a company that stopped filing", year, "7267", /has filed nothing with EDINET for a long time/], ["nothing filed yet", year, waiting, /After the half-year report\s+not filed by 30 Nov 2026[\s\S]*No report of this year is in yet, so nothing has narrowed/],
     ["a report filed again", year, "7203", /a later filing states ¥[\d.]+tn/], ["a loss so far", year, "7201", /Reported for the first 6 months:\s+−¥[\d.]+bn[\s\S]*Profit reported so far is not a floor/], ["no operating profit", year, "8058", /reports have no line for operating profit/],
     ["nothing filed yet and no range at the start", noStart, waiting, /No range for the full year[\s\S]*The middle estimate for full-year sales is ¥[\d.]+[tb]n, without a range[\s\S]*this figure has not been compared/]]) {
     servedYear = file;
@@ -305,7 +305,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   // three years earlier a year had three quarterly reports and the section four rows: still drawn, still fits
   {
     pastWorld = true; servedYear = yearThen;
-    for (const width of [320, 390, 1280]) for (const lang of ["en", "ja"]) for (const [code, words] of [["7203", /After the third-quarter report\s+not filed yet|第3四半期の報告後\s*まだ提出されていません/], ["6758", /After the third-quarter report\s+filed 13 Nov 2023\s+now|第3四半期の報告後\s*2023年11月13日提出\s*現在/], ["9432", /After the third-quarter report\s+not found in EDINET's lists|EDINETの一覧に見つからない/]]) {
+    for (const width of [320, 390, 1280]) for (const lang of ["en", "ja"]) for (const [code, words] of [["7203", /After the third-quarter report\s+not filed by 30 Nov 2023|第3四半期の報告後\s*2023年11月30日の時点で未提出/], ["6758", /After the third-quarter report\s+filed 13 Nov 2023\s+now|第3四半期の報告後\s*2023年11月13日提出\s*現在/], ["9432", /After the third-quarter report\s+not found in EDINET's lists|EDINETの一覧に見つからない/]]) {
       if (code !== "7203" && lang === "ja" && width !== 320) continue;
       const { page: p, errors, away } = await sofar({ code, width, lang });
       const text = await p.locator(".nowcast").innerText(), bad = await p.evaluate(fits, ".nowcast"), rows = await p.locator(".nowcast .nc-box").first().locator(".nc-points > li").count();

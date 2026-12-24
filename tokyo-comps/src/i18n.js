@@ -95,7 +95,7 @@ export const STRINGS = {
 
     // the year ahead: the rest of its words are in words-forward.js, loaded with the section
     nc_title: "This year so far",
-    nc_sub: "The year after the last annual report is already running, and the company files reports during it. Each one turns part of the year from a guess into a reported figure. Here is what is reported, what that suggests for the full year, and how often ranges made at the same point of earlier years held.",
+    nc_sub: "The year after the last annual report has begun, and the company files reports during it. Each one turns part of the year from a guess into a reported figure. Here is what is reported, what that suggests for the full year, and how often ranges made at the same point of earlier years held.",
     nc_open: "Show this year so far", nc_wait: "Loading this year's reports.", nc_lost: "This year's figures didn't load. Check the connection and try again.", nc_broken: "This year so far can't be shown: the file it comes in is damaged. The rest of this page doesn't use it.",
     fw_title: "What next year may bring",
     fw_sub: "Next year's sales and profit aren't in any report yet, so nobody can look them up. What can be given is a range, and how often ranges made the same way were right before. The second matters as much as the first.",

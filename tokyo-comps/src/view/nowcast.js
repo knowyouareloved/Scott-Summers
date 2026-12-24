@@ -87,7 +87,6 @@ const pointName = (ctx, point) => ctx.L(`nc_p_${point}`);
 function answer(ctx, view) {
   const { L } = ctx, t = view.lead, f = view.targets[t], now = f.now, other = TARGETS.find((x) => x !== t), o = view.targets[other];
   return h("div", null,
-    // whose arithmetic this is comes first: a yen range alone reads like the company's own forecast
     h("p", { class: "fw-say" }, L("nc_from"), " ", h("span", { class: "nc-keep" }, L(`nc_say_${t}`)), h("small", null, L("nc_year", { date: ctx.date(view.fyEnd) }))),
     h("p", { class: "fw-big" }, opens(ctx, { kind: "ncrange", target: t, point: now.point }, span(ctx, now.range.q10, now.range.q90), "nc-lead")),
     h("p", { class: "nc-guide" }, L("nc_guidance")),
@@ -143,7 +142,7 @@ const missing = (ctx, reason) => { const key = `nc_miss_${reason}`, text = ctx.L
 /** One point of the year: when, the range and its record at that point, and what was reported by then. */
 function line(ctx, view, target, row) {
   const { L } = ctx, f = view.targets[target], p = f.points.find((x) => x.point === row.point), y = row.report && view.ytd(row.point, target), now = f.ok && p === f.now;
-  const when = row.state === "made" ? (row.report ? L("nc_filed", { date: ctx.date(row.report.filed) }) : p ? ctx.date(p.made) : "") : row.state === "missing" ? missing(ctx, row.reason) : L("nc_ahead");
+  const when = row.state === "made" ? (row.report ? L("nc_filed", { date: ctx.date(row.report.filed) }) : p ? ctx.date(p.made) : "") : row.state === "missing" ? missing(ctx, row.reason) : view.upTo ? L("nc_ahead", { date: ctx.date(view.upTo) }) : L("nc_miss");
   const name = h("p", { class: "nc-when" }, h("b", null, L(`nc_c_${row.point}`)), " ", h("span", null, when), now && [" ", h("span", { class: "nc-now" }, L("nc_now"))]);
   if (row.state !== "made") return h("li", { class: "nc-off" }, name);
   const k = `nc-${target}-${row.point}`;
@@ -152,14 +151,12 @@ function line(ctx, view, target, row) {
     p?.range ? h("p", null, L("nc_range"), " ", opens(ctx, { kind: "ncrange", target, point: p.point }, span(ctx, p.range.q10, p.range.q90), k), h("span", { class: "nc-held" }, L("nc_held", { inside: p.record.inside, n: p.record.n }), " · ", L("nc_by", { method: methodOf(ctx, p.fellBack ? "rw" : p.rule).name }), p.fellBack && [gap(ctx), L("nc_fell_back")]),
         // the opening warns of a weak sector for the lead figure only
         p.record.far && target !== view.lead && h("p", { class: "nc-why" }, L("nc_held_far", { ...p.record.sector, pct: held(p.record.sector), aim: timesInTen(view.level) })),
-        // the section above shows a range for the same year, counted another way: the two are told apart here
         row.point === "start" && h("span", { class: "nc-held" }, L("nc_start_note")))
       : p ? [isNum(p.middle) && p.middle !== p.sum && middleLine(ctx, view, target, p, k), h("p", { class: "nc-why" }, L("nc_range_none"), gap(ctx), why(ctx, p.why, view, p.record), view.ok && target === "operating_income" && p.point === "start" && [gap(ctx), twin(ctx, view)]), isNum(p.sum) && h("p", { class: "nc-why" }, L("nc_sum", { v: Y(ctx, p.sum) }))] : null,
     row.point === "H1" && view.halfOnly && target === "revenue" && h("p", { class: "nc-why" }, L("nc_regime_half")));
 }
 
-/** The section above can show a profit range for this very year where this one may not: their records lie on
- *  either side of the limit (docs/METHODS.md, "The start of the year"). Said only where that is so. */
+/** The section above can show a profit range for this very year where this one may not (docs/METHODS.md). */
 function twin(ctx, view) {
   const p = view.targets?.operating_income.points[0], f = forecastFor(ctx.state.forward, ctx.code, ctx.state.sector, "operating_income", today(ctx)), up = f.ok && f.steps[0].fy_end === view.fyEnd && f.steps[0].record.overall;
   const near = (r) => Math.abs(r.inside / r.n - LEVEL + SLACK) < 0.03;
@@ -279,7 +276,6 @@ Object.assign(MORE, {
         h("ul", { class: "tr-src" }, h("li", null, h("code", null, typeof v.element === "string" ? breakable(v.element) : L("t_missing")), typeof v.context === "string" && h("span", { class: "tr-ctx" }, breakable(v.context)))),
         derived(ctx, v) && h("p", null, derived(ctx, v)),
         filing(ctx, docName(ctx, r, period), r.doc_id, L("nc_filed", { date: ctx.date(r.filed) })),
-        // a later filing of the same report: its figure, its document, its day, kept apart from the first
         r.restated && h("div", { class: "tr-filing" }, h("h3", null, L("nc_tr_later_title")), h("p", null, late ? [L(late.value === v.value ? "nc_tr_later_same" : "nc_tr_later", { v: raw(ctx, late.value, "yen"), date: ctx.date(late.filed) }), h("br"), L("t_doc", { id: late.doc || "—" })] : L("nc_tr_restated")))) };
   },
   /** Last year's full-year figure, from the annual report. */
