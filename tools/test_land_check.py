@@ -90,7 +90,8 @@ class Rules(unittest.TestCase):
 
     # rule 2
     def test_a_secret_in_any_spelling(self) -> None:
-        for use in ("${{ secrets.EDINET_API_KEY }}", "${{ secrets['EDINET_API_KEY'] }}", "${{ toJSON(secrets) }}"):
+        for use in ("${{ secrets.EDINET_API_KEY }}", "${{ secrets['EDINET_API_KEY'] }}", "${{ toJSON(secrets) }}",
+                    "${{ SECRETS.EDINET_API_KEY }}", '"key # ${{ secrets.EDINET_API_KEY }}"'):
             with self.subTest(use=use):
                 self.caught(".github/workflows/ci.yml", CI + f"env:\n  K: {use}\n", "uses a secret")
 
@@ -98,9 +99,19 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.plant(".github/workflows/ci.yml", "# uses no secrets and cannot write\n" + CI), [])
 
     def test_a_write_permission_in_any_spelling(self) -> None:
-        for perm in ("permissions: write-all\n", "permissions:\n  contents: write\n", "permissions:\n  contents: 'write'\n"):
+        for perm in ("permissions: write-all\n", "permissions:\n  contents: write\n", "permissions:\n  contents: 'write'\n",
+                     "permissions: {contents: write}\n", "permissions: { issues: write, contents: read }\n", "permissions:\n  contents:\n    write\n"):
             with self.subTest(perm=perm):
                 self.caught(".github/workflows/ci.yml", CI.replace("permissions:\n  contents: read\n", perm), "write permission")
+
+    def test_a_workflow_that_does_not_say_it_only_reads(self) -> None:
+        # without the line GitHub gives the workflow the repository's default rights, which can include writing
+        job = "jobs:\n  a:\n    permissions:\n      contents: read\n"
+        for perm in ("", "permissions:\n  contents: read\n  packages: something\n", "permissions: ${{ inputs.p }}\n"):
+            with self.subTest(perm=perm):
+                self.caught(".github/workflows/ci.yml", CI.replace("permissions:\n  contents: read\n", perm), "does not say")
+        self.caught(".github/workflows/ci.yml", CI.replace("permissions:\n  contents: read\n", "").replace("jobs: {}\n", job), "does not say")
+        self.assertEqual(self.plant(".github/workflows/ci.yml", CI.replace("jobs: {}\n", job)), [])
 
     def test_pull_request_target(self) -> None:
         self.caught(".github/workflows/ci.yml", CI.replace("pull_request:", "pull_request_target:"), "pull_request_target")

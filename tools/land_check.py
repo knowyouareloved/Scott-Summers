@@ -10,7 +10,7 @@ second or two. `tools/test_land_check.py` plants a fault for every rule and expe
    versions are installed: such a file under tokyo-comps/tests must be named test_lab_*.py or
    test_nowcast_*.py (the plain test job skips both patterns). Any import form, anywhere in the file,
    in any subfolder, conftest.py included.
-2. The workflow that runs here only reads: one file, no secret, no write permission.
+2. The workflow that runs here only reads: one file, no secret, no write permission, and it says so itself.
 3. Spendscape ships nothing that loads a test file or a prototype.
 4. The two copies of the company file are one file.
 5. Synthetic data cannot pass for data: a folder of tokyo-comps/data that holds a panel has a manifest,
@@ -64,6 +64,11 @@ def without_yaml_comments(text: str) -> str:
     return "\n".join(re.sub(r"(^|\s)#.*$", "", line) for line in text.splitlines())
 
 
+EXPRESSION = r"\$\{\{((?:(?!\}\}).)*)\}\}"
+WRITE = r""":\s*['"]?write(-all)?['"]?\s*(?=[,}\n]|$)"""
+READS = r"^( *)permissions: *\n\1 +contents: read *(?=\n(?!\1 +\S)|\Z)"
+
+
 def rule_workflow(root: Path) -> list[str]:
     folder = root / ".github" / "workflows"
     files = sorted(p.name for p in folder.iterdir()) if folder.is_dir() else []
@@ -71,11 +76,17 @@ def rule_workflow(root: Path) -> list[str]:
     if files != ["ci.yml"]:
         out.append(f".github/workflows holds {files}: this round only ci.yml may run on main")
     for name in files:
-        text = without_yaml_comments((folder / name).read_text(encoding="utf-8"))
-        if re.search(r"\bsecrets\b", text):
+        whole = (folder / name).read_text(encoding="utf-8")
+        text = without_yaml_comments(whole)
+        # an expression is filled in wherever it stands, also after a "#" inside a string, and in any case of letters
+        if re.search(r"\bsecrets\b", " ".join([text, *re.findall(EXPRESSION, whole, re.S)]), re.I):
             out.append(f".github/workflows/{name} uses a secret")
-        if re.search(r":\s*['\"]?write(-all)?['\"]?\s*$", text, re.M):
+        reads = re.findall(READS, text, re.M)
+        if re.search(WRITE, text):
             out.append(f".github/workflows/{name} asks for a write permission")
+        elif "" not in reads or len(reads) != len(re.findall(r"\bpermissions\b", text)):
+            out.append(f".github/workflows/{name} does not say 'permissions: contents: read' at its top, and nothing wider "
+                       "(without it GitHub's default rights apply, which can include writing)")
         if re.search(r"\bpull_request_target\b", text):
             out.append(f".github/workflows/{name} runs on pull_request_target (it would run a stranger's code with this repository's rights)")
     return out
