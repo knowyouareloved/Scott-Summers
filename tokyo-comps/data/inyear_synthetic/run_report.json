@@ -2,12 +2,13 @@
  "today": "2026-12-01",
  "window_from": "2016-12-01",
  "periods": {
+  "after_last_filing": 3,
   "before_listing": 3,
   "held": 1461,
   "no_csv": 1,
   "not_due": 47,
   "not_filed_regime": 240,
-  "not_found": 9,
+  "not_found": 6,
   "outside_window": 82
  },
  "cohorts": {
@@ -127,16 +128,18 @@
     "held": 43
    },
    "H1": {
-    "held": 42,
-    "not_found": 1
+    "after_last_filing": 1,
+    "held": 42
    },
    "Q3": {
+    "after_last_filing": 1,
     "held": 40,
-    "not_found": 2
+    "not_found": 1
    },
    "FY": {
+    "after_last_filing": 1,
     "held": 41,
-    "not_found": 2
+    "not_found": 1
    }
   },
   "2023": {
@@ -1075,9 +1078,9 @@
     },
     "2022-12-31": {
      "Q1": "held",
-     "H1": "not_found",
-     "Q3": "not_found",
-     "FY": "not_found"
+     "H1": "after_last_filing",
+     "Q3": "after_last_filing",
+     "FY": "after_last_filing"
     }
    }
   },

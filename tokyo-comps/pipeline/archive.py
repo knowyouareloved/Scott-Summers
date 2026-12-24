@@ -276,11 +276,22 @@ def discover(client: Any, archive: Archive, codes: list[str], years: float, year
              deadline: float | None = None, clock: Callable[[], float] = time.monotonic,
              log: Callable[..., None] = print, save_every: int = 100, max_days: int | None = None,
              doc_types: tuple[str, ...] = (ed.ANNUAL_REPORT, ed.ANNUAL_REPORT_AMENDED),
-             weight: Weight = season_weight) -> int:
+             weight: Weight = season_weight, filers: dict[str, str] | None = None) -> int:
     """Walk unscanned days and add every annual report (and amendment) of
     `codes` to the index; with other `doc_types`, those kinds of report.
-    Stops at `deadline` or after `max_days` days. Returns the days still to do."""
+    Stops at `deadline` or after `max_days` days. Returns the days still to do.
+
+    `filers` = {EDINET code: our code}: a document whose list entry carries
+    no securities code at all is also taken when its filer is one of these
+    (the entry is marked `matched_by: edinet_code`). An entry with somebody
+    else's securities code is never taken."""
     wanted = {ed.sec_code(c): c for c in codes}
+    filers = filers or {}
+    if filers and not archive.index.get("by_edinet_code") and archive.has_scanned():
+        log("  searching by EDINET code as well: walking the whole window again")
+        archive.forget_scanned()
+    if filers:
+        archive.index["by_edinet_code"] = True
     # An index without the list (written before it existed) has searched for nobody we can name.
     new = sorted(set(codes) - set(archive.index.get("searched", [])))
     if new and archive.has_scanned():
@@ -299,11 +310,14 @@ def discover(client: Any, archive: Archive, codes: list[str], years: float, year
             return len(days) - i
         for doc in client.documents(day):
             sec = (doc.get("secCode") or "").strip().upper()
-            if sec not in wanted or doc.get("docTypeCode") not in doc_types:
+            code = wanted.get(sec) or ("" if sec else filers.get((doc.get("edinetCode") or "").strip(), ""))
+            if not code or doc.get("docTypeCode") not in doc_types:
                 continue
             if str(doc.get("withdrawalStatus", "0")) != "0":
                 continue
-            rec = record(doc, wanted[sec], day)
+            rec = record(doc, code, day)
+            if sec not in wanted:
+                rec["matched_by"] = "edinet_code"
             old = archive.index["filings"].get(rec["doc_id"])
             if old is None or old["status"] in ("wanted", "no_csv"):
                 archive.index["filings"][rec["doc_id"]] = {**(old or {}), **rec}
@@ -352,14 +366,14 @@ def collect(client: Any, archive: Archive, codes: list[str], years: float, month
             universe: dict[str, Any], deadline: float | None = None, clock: Callable[[], float] = time.monotonic,
             log: Callable[..., None] = print, keep_zips: bool = False, step: int = 150,
             doc_types: tuple[str, ...] = (ed.ANNUAL_REPORT, ed.ANNUAL_REPORT_AMENDED),
-            weight: Weight = season_weight) -> tuple[int, int]:
+            weight: Weight = season_weight, filers: dict[str, str] | None = None) -> tuple[int, int]:
     """Search and fetch in turns: `step` days of lists, then every report
     found so far, and again. The likeliest days come first, so a run that
     is cut short has already brought home most of what there is, instead of
     a complete list of reports and none of them. Returns (days, reports) left."""
     while True:
         left = discover(client, archive, codes, years, months, deadline, clock, log, max_days=step,
-                        doc_types=doc_types, weight=weight)
+                        doc_types=doc_types, weight=weight, filers=filers)
         check_names(archive, universe)
         archive.save()
         wanted = fetch(client, archive, deadline, clock, log, keep_zips=keep_zips)
@@ -488,6 +502,10 @@ def in_year_main(args: argparse.Namespace) -> int:
     if args.reparse:
         print(f"{mark_for_reparse(archive)} reports will be read again")
         archive.save()
+    # who files under each of our codes, as the annual reports' lists named them
+    annual = Archive(DATA / "history")
+    filers = {f["edinet_code"]: code for code, f in annual.filers().items()
+              if f.get("edinet_code") and code not in annual.rejected()} if args.by_edinet_code else None
     if not args.report:
         try:
             client = ed.Edinet(cache_dir=args.cache)
@@ -499,7 +517,7 @@ def in_year_main(args: argparse.Namespace) -> int:
             print(f"looking for in-year reports of {len(codes)} companies, {args.years:g} years back…")
             left, wanted = collect(client, archive, codes, args.years, year_end_months(DATA, Archive(DATA / "history")),
                                    universe, deadline, keep_zips=args.keep_zips, doc_types=ed.IN_YEAR_REPORTS,
-                                   weight=in_year_weight)
+                                   weight=in_year_weight, filers=filers)
         except ed.EdinetError as e:
             archive.save()
             print(f"error: {e}", file=sys.stderr)
@@ -528,6 +546,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--reparse", action="store_true",
                     help="with --inyear: read every held report again from the kept downloads (after a change "
                          "to what is kept of a report); EDINET is asked only for what the cache lacks")
+    ap.add_argument("--by-edinet-code", action="store_true",
+                    help="with --inyear: also take a list entry that has no securities code when its filer is one "
+                         "of ours (walks the window again once; the lists come from the cache)")
     ap.add_argument("--inyear", action="store_true",
                     help="quarterly and half-year reports instead, into data/inyear (then: python -m pipeline.inyear)")
     args = ap.parse_args(argv)

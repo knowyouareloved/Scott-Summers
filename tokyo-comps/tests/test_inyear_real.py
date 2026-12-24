@@ -31,12 +31,15 @@ def test_the_committed_panel_follows_from_the_reports_held():
 
 def test_full_year_rows_are_the_annual_panels_rows_cell_for_cell(rows):
     annual = {(r["doc_id"], r["fiscal_year_end"], r["metric"], r["scope"], r["standard"], r["source"], r["element"],
-               r["context"]): r for r in pn.read_csv(ROOT / "data" / "history" / "facts.csv") if r["metric"] in iy.METRICS}
+               r["context"], r["rel_year"], r["primary"]): r
+              for r in pn.read_csv(ROOT / "data" / "history" / "facts.csv") if r["metric"] in iy.METRICS}
+    # (the annual panel holds six net-income rows twice, once as the row that speaks and once not: one company's
+    # statement line is read by two mappings. Equal values; `primary` tells them apart.)
     ours = [r for r in rows if r["period"] == "FY"]
     assert len(ours) == len(annual) > 0
     for r in ours:
         t = annual[(r["doc_id"], r["fiscal_year_end"], r["metric"], r["scope"], r["standard"], r["source"],
-                    r["element"], r["context"])]
+                    r["element"], r["context"], r["rel_year"], r["primary"])]
         assert (t["value"], t["filed_on"], t["primary"]) == (r["value"], r["filed_on"], r["primary"])
     manifest = json.loads((OUT / "manifest.json").read_text(encoding="utf-8"))
     theirs = json.loads((ROOT / "data" / "history" / "manifest.json").read_text(encoding="utf-8"))

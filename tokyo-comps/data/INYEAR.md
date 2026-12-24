@@ -84,7 +84,10 @@ both of its figures from the same place.
 Other doors, so that nobody has to derive them again:
 
 - `first_reported(rows)`: each figure as the original report about its period first stated it.
-- `information_points(rows)`: per company and fiscal year, the day the first report about each period was filed.
+- `information_points(rows)`: per company and fiscal year, the day the first report about each period was
+  filed. Raw days only: whoever builds a "start of year" from the day last year's annual report was filed must
+  drop a point that falls on or after the day of its own year's annual report (a late annual report for an old
+  year would otherwise be a forecast of a year already known).
 - `latest_period(rows, code, fiscal_year_end, day)`: the furthest period of that year reported by `day`.
 - `single(rows, day)`: the latest stretch of each period on its own. `reported` where the report prints it;
   otherwise the year to date minus the year to date of the period before it that is known (`difference`:
@@ -112,12 +115,22 @@ Other doors, so that nobody has to derive them again:
   dates the report states itself.
 - **Amendments** are complete re-filings and are read like originals.
 - **Units.** Every value seen is in yen.
+- **A document can stand in EDINET's lists more than once** (a later entry says its listing was edited). The
+  first day counts. What was edited is not visible: every file held is the one EDINET served on the day of the
+  fetch, not on the day of filing.
+- **Reader's rules that came from real files** (each with a fixture in `tests/test_inyear.py`): a "quarter"
+  column that repeats the year to date of a longer period is a wrong context name and is dropped; a statement
+  that shows sales in parts does not give the company's sales; a moved year end does not make the year before
+  it irregular.
 
 ## Flags
 
 | Flag | Meaning |
 |---|---|
 | `irregular_period` | the fiscal year is not twelve months long, or the span is not 3, 6 or 9 months: a moved year end. On every row about that fiscal year |
+| `fye_moved_during_year` | the company moved its year end during this year: its early reports named the old end and are filed here under the year the later reports name. No value or day moves; the year is `irregular_period` on every row |
+| `comparative_span_differs` | a comparative column that covers another span than the document's own (after a moved year end) |
+| `statement_sales_in_parts` | (on the summary table's sales) the statement of the same report shows sales on several lines and none equals this total: the statement's line is not kept as revenue |
 | `restates_earlier` | the value differs from what the document before it (in the order above) said for the same key |
 | `asbj29_first_year`, `ifrs15_first_year` | first fiscal year under a new revenue standard, by date: not comparable with the year before |
 | `other_standard` | the row is under a standard the document is not written in (the year a company moves to IFRS) |
@@ -132,7 +145,8 @@ Other doors, so that nobody has to derive them again:
 `companies[code].years[fiscal_year_end][period]` is one of: `held`; `not_filed_regime`; `not_due` (the period
 is not over, or its report is not due yet on the panel's day); `outside_window` (due before the ten years
 EDINET serves); `before_listing` (due before the company's first document that we hold); `no_csv`, `failed`,
-`empty`, `wanted` (EDINET lists a report; it is not held, for that reason); `not_found`.
+`empty`, `wanted` (EDINET lists a report; it is not held, for that reason); `after_last_filing` (due after the
+company's last document of any kind, which is more than 250 days old: taken over or merged); `not_found`.
 
 `cohorts[Y][period]` counts those states per cohort (fiscal years ending April to December of Y or January
 to March of Y+1, as in `docs/NOWCAST.md`), and two subsets of `held`: `held_late`, reports first filed after
