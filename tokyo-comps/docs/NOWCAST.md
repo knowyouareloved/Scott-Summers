@@ -551,6 +551,18 @@ None was prompted by a result.
 | A9 | §3: the parser is frozen with the panel | The freeze covers, by hash stored in the run's output, the panel **and** the pipeline's code that makes it (`pipeline/inyear.py`, `panel.py`, `parse.py`, `history.py`, `archive.py`, `elements.yaml`) | A silent edit that reproduces today's panel could change tomorrow's |
 | A10 | Part H, H2: `median6`, the median of the last six complete months | The start-of-month rule is **the shipped next-month forecast made at the end of the month before, held through the month** (it knows the bills; it ignores the rows so far). H5 and H6 read "`last`, `pace`" as before; this entry is reported beside them | Proposed by the package's author before anything was run; it is the harder and the truer "start of month" |
 
+**Added the same day after the protocol's author had used the package's output on the synthetic panel**
+(`nowcast/analysis/check.py`, which shares no code with the package, rebuilt every point forecast of the
+simple rules and of the candidate and 14,207 ranges from the synthetic fold table: none differed). Still
+before any real in-year value existed.
+
+| # | Part I said | Agreed instead | Why |
+|---|---|---|---|
+| A11 | §4: `start` is round 1's shipped rule for the company-year | Where round 1's rule made no forecast for the company-year (fewer than three usable past observations), `start` gives the `rw` forecast, is scored under its own name and counted. **It never removes a cell.** The rule "no fallback" (§5) is for the candidate only | Round 1 could forecast margins only from fiscal 2019. Dropping every earlier company-year for the sake of a baseline that is far behind would have left operating profit with three scored cohorts at Q1 and Q3, below the minimum of four, for no reason of substance. Round 1's own precedent: a rule without a number is scored as "no change" under its name |
+| A12 | §6: one scored set on which **every** entry has a forecast and a range | The scored set is defined by the entries a verdict rests on: the five baselines and the candidate (at the start: `rw` and `start`). An exploratory entry is scored where it has a range; every figure for it is on that subset, against `rest` on the same subset, with its n | An exploratory entry that needs more history must not shrink the set the confirmatory comparison is made on |
+| A13 | §5: for profit, y and r are scaled by S, last year's revenue as at the start point | The package scales them by last year's revenue as known on D. The forecast is the same number either way (the scale cancels: of the yen change so far, b × (1 − s) ÷ s carries); only the weight of a restated company-year in the fit of b moves, by the size of its restatement. Accepted as implemented | No effect on any forecast |
+| A14 | §5: how b is fitted is the package's choice, fixed in the config | Recorded here so that it is in the paper: least squares without intercept, a sector's b shrunk to the all-company b, a training row whose y or r lies more than 8 pooled median absolute deviations out is pulled in to that distance, and a point is fitted only from 30 completed company-years. Part II reports how many rows were pulled in | A choice made before data, visible to the reader |
+
 ---
 
 # Part R. The FY2026 confirmation test (registered 24 December 2026; to be run in July 2027)
