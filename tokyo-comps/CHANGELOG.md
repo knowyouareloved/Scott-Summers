@@ -14,7 +14,9 @@ nothing could be shown to beat arithmetic.
   the full year be predicted better than by arithmetic on the reports filed so far? The protocol was written on
   counts of documents alone, reviewed twice, and the run was made once. Both verdicts are "no clear difference".
   The tested rule saved 24% of the plain sum's error for revenue at the half year (interval over years 11 to 39%)
-  and was level with dividing by the company's own usual share of the year, so it did not earn its place.
+  and was level with dividing by the company's own usual share of the year, so it did not earn its place. The page
+  shows the plain sum, fixed in advance, although for revenue the usual-share rule came closer (error 23% smaller at
+  the half year).
 - **`nowcast/`**, the package that ran it: five obvious rules, one candidate, three exploratory entries, ranges
   per point of the year, tests that plant later values and check that no earlier forecast moves. One command,
   `python -m nowcast.study`; CI repeats it on a made-up panel.
@@ -22,10 +24,10 @@ nothing could be shown to beat arithmetic.
   range only where earlier ranges held 70 to 90% at that point of the year (at the start of the
   year: no, 69.3% and 69.4%; after the first quarter: no; after the half-year report: yes; after the third quarter:
   profit yes, by one forecast of 600; revenue no). Where there is none it shows the middle estimate, the count and
-  the reason. It also says how much of the year is already reported, what the study measured of the narrowing that
-  is only the calendar, and that nothing was compared with the company's own forecast.
+  the reason. It also says how much of the year is already reported, that most of a range's narrowing is only the
+  calendar, and that nothing was compared with the company's own forecast.
 - **The household twin of the question** (a month in progress, on Spendscape's simulator) failed its bar on both
-  runs. Nothing was built from it; the result is Part H of the paper.
+  runs. Nothing was built from it; the bar is Part H of the paper, the result its section 7a.
 - **The probe** (`tools/probe_inyear.py`) counts what EDINET lists before anything is fetched. It is how the
   study's size was known before its protocol was registered, and how 38 reports listed with no securities code
   were found.
