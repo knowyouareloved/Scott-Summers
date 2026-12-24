@@ -3,7 +3,7 @@
 ## Nowcast, December 2026
 
 The page can now say where a company's year in progress stands, and the study behind it says plainly that
-nothing beat arithmetic.
+nothing could be shown to beat arithmetic.
 
 - **Every quarterly and half-year report of ten years.** 3,459 documents of the 136 companies (quarterly 2,979,
   half-year 388, amendments 92), read from EDINET into `data/inyear/`: year-to-date and three-month figures, each
@@ -20,7 +20,7 @@ nothing beat arithmetic.
   `python -m nowcast.study`; CI repeats it on a made-up panel.
 - **A section "This year so far"** in English and Japanese: what is reported, the plain sum for the full year, a
   range only where earlier ranges held 70 to 90% at that point of the year (after the half-year report: yes;
-  after the first quarter: no), how much of the narrowing is only the calendar, and that nothing was compared
+  after the first quarter: no; after the third quarter: profit yes, by one forecast of 600; revenue no), how much of the narrowing is only the calendar, and that nothing was compared
   with the company's own forecast.
 - **The household twin of the question** (a month in progress, on Spendscape's simulator) failed its bar on both
   runs. Nothing was built from it; the result is Part H of the paper.

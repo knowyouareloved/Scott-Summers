@@ -55,10 +55,11 @@ The first study had one figure per company per year. A second one asks what the 
 | Full-year revenue | 825, over 7 fiscal years | saved 24% of the error (interval over years: 11% to 39%) | level (22% worse to 18% better) |
 | Full-year operating profit | 843, over 7 fiscal years | 13% (2% worse to 28% better) | 10% (14% worse to 34% better) |
 
-- **The rule for "better" was fixed beforehand**: the tested rule had to beat every one of five obvious rules. It did not, for either figure, so the verdict is "no clear difference" twice and the page shows the plain sum.
+- **The rule for "better" was fixed beforehand**: the tested rule had to beat every one of five obvious rules. It did not, for either figure, so the verdict is "no clear difference" twice.
+- **The page shows the plain sum** because that was fixed before the data were read. For revenue it is not the best of the simple rules: dividing by the company's usual share of the year missed by 23% less at the half year (interval over years above zero). Changing the shipped rule after seeing which one won is what the protocol forbids; it is a proposal for the next registration.
 - **About half of the change so far carries into the rest of the year** (revenue 0.43, 0.55, 0.64 after the first quarter, the half year and the third quarter; operating profit 0.34, 0.46, 0.40). That is what the tested rule estimates, and it is the study's one positive description.
 - **The ranges ran narrow.** Built to hold 8 times in 10, they held 74.9% (revenue) and 72.8% (profit) after the half-year report, and 60.4% and 65.7% after the first quarter, where the page therefore shows none.
-- **Getting closer through the year is arithmetic.** After the half-year report the error is 50% of the start-of-year error with 52% of the year unreported.
+- **Getting closer through the year is arithmetic.** After the half-year report the error for revenue, by the plain sum, is 50% of the start-of-year error with 52% of the year unreported.
 - **Not compared with the companies' own forecasts.** Most listed companies publish one outside EDINET. They are not in this data, and no sentence here says the figure matches or beats them.
 - **Quarterly reports ended.** For quarters starting on or after 1 April 2024 none is filed with EDINET; a company files one half-year report. The page can show two points for a year in progress; the quarter results describe the years to 2024.
 
