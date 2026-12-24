@@ -575,6 +575,50 @@ def show(result: dict) -> None:
                   f"({a['company_years_with_both']} company-years with both); about {a['mean_share_of_year_unreported']:.0%} of the year unreported")
 
 
+def against_package(result: dict, path: str) -> tuple[int, int, int, list[str]]:
+    """E. The package's own results.json against this recomputation -> (numbers compared, differ, company bounds
+    whose sign differs, examples). Company-bootstrap bounds come from another random stream: only their sign is compared."""
+    with open(path, encoding="utf-8") as handle:
+        theirs = json.load(handle)
+    compared = differ = signs = 0
+    examples: list[str] = []
+
+    def same(label: str, a: float, b: float) -> None:
+        nonlocal compared, differ
+        compared += 1
+        if abs(a - b) > 5e-6:
+            differ += 1
+            examples.append(f"{label}: package {a}, here {b}")
+
+    for target, block in result["targets"].items():
+        for point in IN_YEAR:
+            mine, other = block["points"].get(point), theirs["targets"].get(target, {}).get(point)
+            if mine is None or other is None:
+                continue
+            for base in BASELINES:
+                a, b = other["against"][CANDIDATE][base], mine["candidate"][base]
+                for name, x, y in (("mean", a["mean"], b["mean"]), ("share", a["skill"], b["share"]), ("years lo", a["year_interval"][0], b["lo"]),
+                                   ("years hi", a["year_interval"][1], b["hi"]), ("p", a["year_p"], b["p"]), ("years ahead", a["wins"], b["wins"]), ("n", a["n"], b["n"])):
+                    same(f"{target} {point} carry against {base}, {name}", x, y)
+                signs += (a["company_interval"][0] > 0) != (b["company_lo"] > 0) or (a["company_interval"][1] < 0) != (b["company_hi"] < 0)
+            for entry, e in other["entries"].items():
+                if entry in mine["entries"]:
+                    same(f"{target} {point} {entry} CRPS", e["crps"], mine["entries"][entry]["crps"])
+                    same(f"{target} {point} {entry} 80% held", e["cov80"], mine["entries"][entry]["held80"])
+            a, b = theirs["carry"][target][point], mine["carry"]
+            for name, x, y in (("all cohorts", a["pooled"], b["all"]), ("mean of years", a["mean_of_years"], b["cohort_mean"]), ("lo", a["year_interval"][0], b["lo"]),
+                               ("hi", a["year_interval"][1], b["hi"]), ("without 2019-21", a["pooled_without_FY2019_to_FY2021"], b["without_pandemic"]),
+                               ("slope with intercept", a["about_the_average_change"]["slope"], b["slope_with_intercept"]),
+                               ("intercept", a["about_the_average_change"]["intercept"], b["intercept"])):
+                same(f"{target} {point} carry b, {name}", x, y)
+            verdict = theirs["confirmatory"][target][point]["verdict"]
+            compared += 1
+            if verdict.split(":")[0].split(" (")[0].strip() != result["verdicts"][target][point].split(" (")[0].strip():
+                differ += 1
+                examples.append(f"{target} {point} verdict: package {verdict!r}, here {result['verdicts'][target][point]!r}")
+    return compared, differ, int(signs), examples
+
+
 NAMES = {"R": "Revenue", "O": "Operating profit"}
 
 
@@ -709,6 +753,14 @@ def main() -> int:
         with open(args.json, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=1, sort_keys=True, default=float)
             handle.write("\n")
+    if args.results:
+        compared, differ, signs, examples = against_package(result, args.results)
+        print(f"\nE. Against the package's results.json: {compared} numbers compared, {differ} differ; "
+              f"company-interval bounds whose sign differs: {signs}")
+        for example in examples[:12]:
+            print("   differs:", example)
+        if differ or signs:
+            problems.append("numbers differ from the package's results.json")
     if args.markdown:
         with open(args.markdown, "w", encoding="utf-8") as handle:
             handle.write(markdown(result))

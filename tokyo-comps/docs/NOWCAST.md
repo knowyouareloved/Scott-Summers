@@ -1271,9 +1271,9 @@ the method; none of this is a statement about a real ledger.
   rounding); one scored set per target and point; every truth filed after its forecast. **The filings**
   (pandas on the frozen `facts.csv`): for 4,051 scored in-year cells the forecast's day is the report's
   first filing day, the year-to-date figure and the comparative are that report's, and the truth is the
-  first annual report's: 4,051 of 4,051 on each count. **The package's own results:** 354 numbers (every
+  first annual report's: 4,051 of 4,051 on each count. **The package's own results** (`--results`): 402 numbers (every
   comparison of `carry` with the five baselines: mean, share, year interval, p, years ahead, n; every
-  entry's CRPS and coverage) and 42 numbers of the carry: all agree (one p-value in the sixth decimal).
+  entry's CRPS and coverage; the seven figures of each carry; the six verdicts): 402 agree to five decimals.
   Company-bootstrap bounds differ by random stream; none changes sign.
 - **Not recomputed here**, taken from the package: the sensitivity row with the years left out by date, the
   count of pulled-in training rows, and the fall-back counts of the profit progress-rate rules.
