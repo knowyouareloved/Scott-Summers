@@ -895,8 +895,8 @@ What became of the information points (one company-year at one point counted onc
   No company-year had two differing truths (A1). Revenue came from the summary table instead of the
   statements at 41 to 66 scored cells per in-year point (133 to 155 of the forecasts made).
 - **Six company-years are scored although the accounting standard changed in them.** Shionogi (company-year ending
-  March 2020), Kikkoman (March 2021), Lawson (February 2023), Nitori, Round One and Isuzu (March 2025) reported the year so far under Japanese GAAP and the full year under IFRS: 21 scored cells (12 of revenue, 9 of
-  profit). Part I says that a year in which the standard changes is not scored; its detailed rule, and the package,
+  March 2020), Kikkoman (March 2021), Lawson (February 2023), Nitori, Round One and Isuzu (March 2025) reported
+  the year so far under Japanese GAAP and the full year under IFRS: 21 scored cells (12 of revenue, 9 of profit). Part I says that a year in which the standard changes is not scored; its detailed rule, and the package,
   look only for a change between last year's annual report and this year's in-year report. The largest case is Lawson,
   whose IFRS revenue is not the operating revenue of its earlier reports. Left out of the scores, `carry` saves 23.8%
   against `rest` for revenue at the half year (24.1% with them) and 13.1% for profit (unchanged); no verdict changes
@@ -1309,6 +1309,15 @@ the method; none of this is a statement about a real ledger.
 - **How wide the intervals over years really are.** Section 9: with a shock that all companies share in
   mid-year, a 95% interval over five to seven years lay wholly above the truth in 12 to 25% of simulated
   studies. This window holds such a shock. Every interval here may therefore be too narrow.
+- **How far restated figures blur the revenue results.** The mechanical rule adds last year's remaining months from
+  last year's annual report to a comparative that the new report may have restated. The report itself prints last
+  year's full year again, on its own basis; that column was not used. It differs from the annual report by more than
+  1% in 15 scored revenue cells, and the registered flag for restated comparatives caught 7 of them. The largest it
+  missed is SoftBank Corp. in fiscal 2019 (20%): its full year came out 24% to 28% above the sum. Going the other way, in 21 scored cells the annual report counts the year's sales on another basis
+  than the reports filed during it, Mitsui & Co. in fiscal 2020 by 22%. Without all of these and the six
+  company-years of section 1, `carry` saves 24.9% against `rest` at the half year for revenue, is still level with
+  `share` (+2.5%), and no verdict changes. Among the years in progress in `data/nowcast.json` one is touched: Zensho
+  (fiscal year to March 2027), whose sum is 3.9% higher than its half-year report's own basis would make it.
 - **Companies in trouble.** The universe was chosen in 2026 from companies listed then. Twelve quarterly
   reports in ten years were filed more than 60 days after the quarter's end; a point without a report is
   not scored. The ranges are too narrow for "a listed company" in general.

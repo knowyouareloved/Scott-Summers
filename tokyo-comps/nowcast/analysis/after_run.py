@@ -2,16 +2,20 @@
 
     python nowcast/analysis/after_run.py            # prints the tables of docs/NOWCAST.md, Part II
 
-Reads nowcast/out/real/folds.csv.gz and data/inyear/facts.csv. Nothing is fitted and nothing is
-forecast. Scores and intervals are those of check.py beside it; no code of the package is used.
+Reads nowcast/out/real/folds.csv.gz, data/inyear/facts.csv and the kept reports (data/inyear/filings). Nothing is
+fitted and nothing is forecast. Scores and intervals are those of check.py beside it; no code of the package is used.
 
   above_the_middle      how often the full year ended above the middle figure of the rule that ships
   by_kind_of_report     every half-year number apart for quarterly and for half-year reports (Part I, section 3, asks for it)
   other_standard        scored cells whose annual report is under another accounting standard than the year's own reports
+  two_bases             scored cells whose remainder joins last year's full year as first filed to a comparative that the
+                        report restates: the report prints last year's full year again, on its own basis, and the two differ
+  restated_by_year_end  scored cells whose annual report counts sales on another basis than the year's own reports did
   late                  first filings more than 45 days after the period's end, by fiscal year and point
 """
 from __future__ import annotations
 
+import gzip
 import sys
 from pathlib import Path
 
@@ -84,6 +88,52 @@ def other_standard(folds: pd.DataFrame, facts: pd.DataFrame) -> pd.DataFrame:
     return rows[(rows.annual_standard != "") & (rows.annual_standard != rows.standard)]
 
 
+def _last_year_again(doc_id: str, ytd: float) -> float:
+    """Last year's full-year sales as this in-year report prints them: the last-full-year column of a line whose column
+    for the year to date is `ytd`. NaN where no such line has one."""
+    with gzip.open(INYEAR / "filings" / f"{doc_id}.tsv.gz", "rt", encoding="utf-8") as handle:
+        rows = [line.rstrip("\n").split("\t") for line in handle][1:]
+    now = {(element, context.partition("_")[2]) for element, _, context, unit, value in rows
+           if unit == "円" and context.startswith(("CurrentYTDDuration", "InterimDuration")) and abs(_number(value) - ytd) <= abs(ytd) * 1e-7}
+    last = [_number(value) for element, _, context, _, value in rows
+            if context.startswith("Prior1YearDuration") and (element, context.partition("_")[2]) in now]
+    return last[0] if last else float("nan")
+
+
+def _number(text: str) -> float:
+    try:
+        return float(text)
+    except ValueError:
+        return float("nan")
+
+
+def two_bases(folds: pd.DataFrame, by_more_than: float = 0.01) -> pd.DataFrame:
+    """Revenue cells with a forecast whose in-year report prints last year's full year again, and prints a figure that
+    differs from last year's annual report by more than `by_more_than`."""
+    rows = folds[(folds.target == "R") & (folds.entry == "rest")].copy()
+    rows["last_year"] = rows.ytd / np.exp(rows.y) + rows.rest_prev                      # as last year's annual report gave it
+    rows["last_year_again"] = [_last_year_again(doc_id, ytd) for doc_id, ytd in zip(rows.doc_id, rows.ytd)]
+    rows["gap"] = rows.last_year / rows.last_year_again - 1
+    return rows[rows.gap.abs() > by_more_than]
+
+
+def restated_by_year_end(folds: pd.DataFrame, facts: pd.DataFrame, by_more_than: float = 0.01) -> pd.DataFrame:
+    """Scored revenue cells whose outcome is on another basis than the year to date, as far as next year's report shows it:
+    that report repeats the year's total as the annual report gave it, but states the same months anew, by more than `by_more_than`."""
+    rows = folds[folds.scored & (folds.target == "R") & (folds.entry == "rest")].copy()
+    after = facts[(facts.metric == "revenue") & (facts.basis == "ytd") & (facts.doc_kind != "annual") & (facts.amendment == 0)]
+    now = {(r.doc_id, r.source): r.value for r in after[after.rel_year == 0].itertuples()}
+    again = {(r.code, r.fiscal_year_end, r.period, r.source): (r.value, now.get((r.doc_id, r.source)), r.doc_id)
+             for r in after[after.rel_year == 1].itertuples()}
+    months, year = [], []
+    for row in rows.itertuples():
+        value, ytd, doc_id = again.get((row.code, row.fy_end, row.point, row.source), (np.nan, None, ""))
+        months.append(value / row.ytd - 1)
+        year.append(np.nan if ytd is None else _last_year_again(doc_id, ytd) / np.exp(row.truth) - 1)
+    rows["months_anew"], rows["year_anew"] = months, year
+    return rows[(rows.months_anew.abs() > by_more_than) & (rows.year_anew.abs() < 0.002)]
+
+
 def late(facts: pd.DataFrame, days: int = 45) -> pd.DataFrame:
     """Original in-year reports first filed more than `days` days after the period's end: point x fiscal year -> (late, all)."""
     rows = facts[(facts.doc_kind != "annual") & (facts.amendment == 0)].drop_duplicates("doc_id").copy()
@@ -112,13 +162,22 @@ def main() -> int:
         saved = ", ".join(f"{base} {share:+.1%}" for base, share in v["saved"].items())
         print(f"  {names[target]:16s} {kind:9s} n {v['n']}; carry saves against {saved}; range held {v['held']} = {v['held'] / v['n']:.1%}; "
               f"above the middle {v['above']}; carry {v['carry']:.2f}; years {v['years']}")
-    changed = other_standard(folds, facts)
+    changed, mixed = other_standard(folds, facts), two_bases(folds)
     print(f"\nOutcome under another standard than the year's reports: {len(changed)} scored cells, "
           f"{len(set(zip(changed.code, changed.fy_end)))} company-years")
     print(changed.groupby(["target", "point"]).size().to_string())
-    for target in ("R", "O"):
-        left = without(folds, set(zip(changed.code, changed.fy_end, changed.point)), target)
-        print(f"  without them, {names[target]} H1: " + "; ".join(f"{base} {left[base]['share']:+.1%} p {left[base]['p']:.3f}" for base in ("rest", "carried", "share")))
+    scored = mixed[mixed.scored]
+    print(f"\nRemainder on two bases (gap over 1%): {len(mixed)} revenue cells, {len(scored)} scored, {int(scored.restated.sum())} of them flagged "
+          f"`restated`; year in progress: {', '.join(mixed[mixed.truth_status == 'no_report'].code) or 'none'}")
+    print(scored[["code", "fy_end", "point", "restated", "gap"]].to_string(index=False))
+    basis = restated_by_year_end(folds, facts)
+    print(f"\nThe annual report counts the year's sales on another basis than the in-year report (over 1%): {len(basis)} scored cells")
+    print(basis[["code", "fy_end", "point", "months_anew"]].to_string(index=False))
+    for label, cells in (("another standard", changed), ("two bases", scored), ("all three", pd.concat([changed, scored, basis]))):
+        for target in ("R", "O"):
+            left = without(folds, set(zip(cells.code, cells.fy_end, cells.point)), target)
+            print(f"  without the cells of '{label}', {names[target]} H1: "
+                  + "; ".join(f"{base} {left[base]['share']:+.1%} p {left[base]['p']:.3f}" for base in ("rest", "carried", "share")))
     print("\nFirst filings more than 45 days after the period's end")
     print(late(facts).to_string())
     return 0

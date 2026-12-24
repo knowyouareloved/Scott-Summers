@@ -1,5 +1,5 @@
 """Findings made after the registered run (nowcast/analysis/after_run.py): the counts docs/NOWCAST.md prints for them, and
-a fault that cannot be repaired without changing the registered run, pinned as an expected failure."""
+two faults that cannot be repaired without changing a registered rule or the run, pinned as expected failures."""
 import importlib.util
 import re
 from pathlib import Path
@@ -63,3 +63,32 @@ def test_what_the_changed_standard_touches(after):
         left = module.without(folds, set(zip(cells.code, cells.fy_end, cells.point)), target)
         assert left["rest"]["share"] == pytest.approx(saved, abs=5e-4)
         assert left["share"]["p"] > 0.3, "the verdict stays 'no clear difference' without them"
+
+
+@pytest.mark.xfail(strict=True, reason="docs/NOWCAST.md, section 9: the registered flag compares the comparative with last year's own in-year report, "
+                                       "so it misses a restatement where that report is not held or did not change. The flag is part of the run.")
+def test_every_remainder_that_joins_two_bases_is_flagged(after):
+    module, folds, _ = after
+    cells = module.two_bases(folds)
+    assert cells[cells.scored].restated.all()
+
+
+def test_what_the_remainder_on_two_bases_touches(after):
+    module, folds, _ = after
+    cells = module.two_bases(folds)
+    scored = cells[cells.scored]
+    assert (len(cells), len(scored), int(scored.restated.sum())) == (39, 15, 7)
+    worst = scored.loc[scored.gap.abs().idxmax()]
+    assert worst.code == "9434" and worst.gap == pytest.approx(-0.1955, abs=1e-4)
+    assert list(cells[cells.truth_status == "no_report"].code) == ["7550"], "the one company-year in progress it touches"
+
+
+def test_outcomes_on_another_basis_and_the_reading_without_any_of_these_cells(after):
+    module, folds, facts = after
+    basis = module.restated_by_year_end(folds, facts)
+    assert len(basis) == 21 and basis.loc[basis.months_anew.abs().idxmax(), "code"] == "8031"
+    mixed = module.two_bases(folds)
+    cells = {key for found in (basis, mixed[mixed.scored], module.other_standard(folds, facts)) for key in zip(found.code, found.fy_end, found.point)}
+    left = module.without(folds, cells, "R")
+    assert left["rest"]["share"] == pytest.approx(0.249, abs=5e-4) and left["share"]["share"] == pytest.approx(0.025, abs=5e-4)
+    assert left["carried"]["p"] > 0.05 and left["share"]["p"] > 0.9
