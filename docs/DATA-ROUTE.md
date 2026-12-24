@@ -71,3 +71,41 @@ panel from the committed extracts and compares bytes, and CI does that on every 
 EDINET keeps ten years. A report filed in January 2017 can no longer be downloaded in February 2027, so the
 extracts committed here are the only copy this project will have of the oldest year; they are kept with their
 document ids and SHA-256 so that they can be compared with any other copy.
+
+## Proposal, not built: the monthly refresh in this repository
+
+For the owner to decide. Nothing below exists here; this round revived no workflow that writes.
+
+Today the monthly refresh (`refresh.yml`) and the copy of the company file (`companies.yml`) run in the two older
+repositories and commit to their `main` on a schedule. If this repository becomes the home of the project, the
+refresh should move here in this shape:
+
+1. **Started by hand** (`workflow_dispatch`) for the first three months, then on the same monthly schedule once
+   three runs in a row needed no repair.
+2. **It opens a pull request; it never pushes to `main`.** The job works on a branch `refresh/YYYY-MM`, and the pull
+   request runs the same CI as any other change: the panel rebuilt from the extracts, the snapshot rebuilt from the
+   panel, the two company files compared, both pages in three browsers. A person merges it.
+3. **Old files stay on failure.** Each stage (comps, annual history, in-year history, forecasts, snapshot, the copy
+   into `spendscape/data`) writes to a scratch folder and is moved into place only if its own check passes;
+   a stage that fails leaves last month's files and says so in the pull request's text. A refresh in which every
+   stage failed opens no pull request and fails loudly.
+4. **The key is never printed.** `EDINET_API_KEY` as a repository secret, given only to the steps that call EDINET,
+   never to a step that runs code from the pull request; no `set -x`, no echo of the environment, no request URL in
+   a log; the client already scrubs the key from errors, and the test that plants a key in an error message stays.
+5. **Permissions**: `contents: write` and `pull-requests: write` for that one job only; CI stays read-only. The
+   workflow must not run on `pull_request_target`, and not on pull requests from forks.
+6. **What it may write**: `tokyo-comps/data/**` and `spendscape/data/companies.json` with its lock file. Nothing
+   else; a step at the end fails the run if any other path changed.
+7. **The study's frozen files are out of reach**: `tokyo-comps/lab/out/real`, `tokyo-comps/nowcast/out/real` and
+   `tokyo-comps/data/inyear/FROZEN.json` change only through a listed deviation, never through a refresh. New
+   reports go into the panel; the registered results stay what they were on the day they were run.
+
+Before any of that, one step only the owner can take: add the secret here (Settings, Secrets and variables,
+Actions, New repository secret, name `EDINET_API_KEY`). Until then a refresh here cannot reach EDINET, and the
+route of this round (the old repository's data branch, then a copy) is the only one.
+
+Point 7 has a consequence to decide: once new in-year reports arrive each month, the page's "This year so far"
+would show nowcasts for reports the registered study never scored. That is what the page is for, but the record
+printed beside each range would then be the frozen study's record, not a growing one. Either the record stays
+frozen with its date (simple, honest, ages), or it is extended by a registered rule (round 1's FY2026 test is the
+model for how).
