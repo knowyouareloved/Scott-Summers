@@ -143,7 +143,7 @@ export function narrowing(f, target) {
  *   filed   the fiscal year end of the newest ANNUAL report on this page (comps.json): once that is the
  *           nowcast's own year, the year is reported and there is nothing left to nowcast
  *   today   ISO date: after the annual report is due the nowcast is out of date
- * → { ok, reason, synthetic, old, level, asOf, fyEnd, regime, halfOnly, lastYear, reports, rows, targets, lead, kept(target, point, rule), ytd(period, target) }
+ * → { ok, reason, synthetic, old, level, asOf, upTo, fyEnd, regime, halfOnly, lastYear, reports, rows, targets, lead, kept(target, point, rule), ytd(period, target) }
  *   rows   the year as a list: start, then every in-year report of the regime, each
  *          { point, state: "made" | "missing" | "ahead", report, reason }
  */
@@ -152,7 +152,9 @@ export function nowView(file, code, sector, filed, today = "") {
   const company = file.companies[code];
   if (company === undefined) return { ok: false, reason: "not_covered" };
   if (!isObj(company) || !isDay(company.fy_end) || !isObj(company.nowcast)) return { ok: false, reason: "damaged" };
-  const base = { synthetic: file.synthetic === true, level: LEVEL, asOf: isDay(file.as_of) ? file.as_of : null, fyEnd: company.fy_end };
+  const asOf = isDay(file.as_of) ? file.as_of : null;
+  // as_of is the day in Japan on which the panel was built: the last day read to its end is the one before
+  const base = { synthetic: file.synthetic === true, level: LEVEL, asOf, upTo: asOf && new Date(Date.parse(asOf) - 864e5).toISOString().slice(0, 10), fyEnd: company.fy_end };
   if (isDay(filed) && filed >= company.fy_end) return { ...base, ok: false, reason: "year_reported" };
   if (today && due(company.fy_end) <= today) return { ...base, ok: false, reason: "annual_report_due" };
   const reports = (Array.isArray(company.reports) ? company.reports : []).map(report).filter(Boolean).sort((a, b) => POINTS.indexOf(a.period) - POINTS.indexOf(b.period));

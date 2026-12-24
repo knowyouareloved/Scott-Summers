@@ -324,7 +324,7 @@ the day the first version was filed. For 17 companies these differ, and for one 
 figure. Do not print the two together: take the day from the document. [NOWCAST.md](NOWCAST.md) says how the numbers are made.
 
 ```
-{ schema: "tokyo-comps/nowcast@1", synthetic, as_of,
+{ schema: "tokyo-comps/nowcast@1", synthetic, as_of,   // as_of: the day in Japan on which the panel was built; the page says "filed by" the day before, the last one read to its end
   methods:   { id: { name_en, note_en } },
   rules:     { target: { point: { rule, kept } } },   // kept: it beat every plain rule in the registered test
   companies: { "7203": { fy_end, regime: "quarterly" | "half_year" | "",

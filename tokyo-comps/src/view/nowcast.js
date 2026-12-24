@@ -54,9 +54,9 @@ function why(ctx, reason, view, record) {
 export function nowcast(ctx) {
   const { L } = ctx, view = viewOf(ctx);
   const head = h("div", { class: "split-text" }, h("h2", { id: "nc-h" }, L("nc_title")), h("p", null, L("nc_sub")));
-  const more = h("p", { class: "nc-end" }, view.asOf && [L("nc_asof", { date: ctx.date(view.asOf) }), " "], L("nc_advice"), " ", h("a", { href: PAPER }, L("nc_link")));
+  const more = h("p", { class: "nc-end" }, view.upTo && [L("nc_asof", { date: ctx.date(view.upTo) }), " "], L("nc_advice"), " ", h("a", { href: PAPER }, L("nc_link")));
   const section = (...kids) => h("section", { class: "wrap nowcast", "aria-labelledby": "nc-h" }, kids);
-  const flag = [view.synthetic && h("p", { class: "nc-flag", role: "note" }, L("nc_synthetic")), view.old && h("p", { class: "nc-flag", role: "note" }, L("nc_old", { date: ctx.date(view.asOf) }))];
+  const flag = [view.synthetic && h("p", { class: "nc-flag", role: "note" }, L("nc_synthetic")), view.old && h("p", { class: "nc-flag", role: "note" }, L("nc_old", { date: ctx.date(view.upTo) }))];
   if (!view.ok) {
       const t = view.targets?.revenue, last = t?.points.at(-1), middle = isNum(last?.middle) ? last : null, some = view.reports?.length > 0 || !!middle;
     return section(flag, h("div", { class: "split" }, head, h("div", { class: "split-main fw-none" },

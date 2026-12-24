@@ -409,12 +409,12 @@ test("the file the study writes is the file this page reads: every company draws
 });
 
 test("the section says which day its reports go up to, and says loudly when that is more than two months ago", () => {
-  assert.match(draw("7203", "en").text, /Reports filed by 1 Dec 2026 are in\./);
+  assert.match(draw("7203", "en").text, /Reports filed by 30 Nov 2026 are in\./);
   assert.equal(view("7203").old, false);
   assert.equal(view("7203", file, "2027-02-01").old, false, "62 days");
   assert.equal(view("7203", file, "2027-02-02").old, true);
   const late = makeContext({ lang: "en", code: "7203", sector: "autos", peers: [], defaults: [], ev: "simple", universe, comps, index, nowcast: file, today: "2027-02-20" }, { onResize() {}, trace() {} });
-  assert.match(nowcast(late).textContent, /last brought up to date with reports filed by 1 Dec 2026\. Anything filed since is missing here/);
+  assert.match(nowcast(late).textContent, /last brought up to date with reports filed by 30 Nov 2026\. Anything filed since is missing here/);
 });
 
 test("a start-of-year range names its rule and is told apart from the range in the section above", () => {
@@ -440,4 +440,14 @@ test("the published file: every document a panel names was filed on the day the 
     pairs++;
   }
   assert.ok(pairs > 150, String(pairs));
+});
+
+test("the published file: the page claims no filing day that was not over in Japan when the panel was built", () => {
+  const { as_of, generated_at } = json("inyear/manifest.json");
+  assert.equal(real.as_of, as_of);
+  const { upTo } = nowView(real, "7203", "autos", "2026-03-31", TODAY), over = Date.parse(`${upTo}T00:00:00+09:00`) + 864e5;
+  assert.ok(over <= Date.parse(generated_at), `${upTo} was not over at ${generated_at}`);
+  assert.ok(Date.parse(generated_at) - over < 864e5, "and it is the last such day");
+  assert.ok(draw("7203", "en", real).text.includes(`Reports filed by ${formatDate(upTo, "en")} are in.`));
+  assert.ok(draw("7203", "ja", real).text.includes(`${formatDate(upTo, "ja")}までに提出された報告書を反映しています。`));
 });
