@@ -23,7 +23,7 @@ nothing could be shown to beat arithmetic.
 - **A section "This year so far"** in English and Japanese: what is reported, the plain sum for the full year, a
   range only where earlier ranges held 70 to 90% at that point of the year (at the start of the
   year: no, 69.3% and 69.4%; after the first quarter: no; after the half-year report: yes; after the third quarter:
-  profit yes, by one forecast of 600; revenue no). Where there is none it shows the middle estimate, the count and
+  profit yes, with one forecast of 600 to spare; revenue no). Where there is none it shows the middle estimate, the count and
   the reason. It also says how much of the year is already reported, that most of a range's narrowing is only the
   calendar, and that nothing was compared with the company's own forecast.
 - **The household twin of the question** (a month in progress, on Spendscape's simulator) failed its bar on both
@@ -36,6 +36,11 @@ Found on the way, about the earlier work: twelve annual reports of two companies
 listing, FamilyMart around its delisting) are listed by EDINET with no securities code and are missing from the
 ten-year history. That panel is frozen with its study and was not changed. A test of the refresh failed two days
 in seven because its made-up filing could fall on a Saturday; fixed.
+
+Found after the run and left in it, each with its size in the paper: for sales the plain sum is on the low side (the
+full year ended above it in 610 of 825 half-year cases); six company-years were scored although their accounting
+standard changed at the year end; the flag for restated comparatives misses some; `data/nowcast.json` gives last
+year's newest report the day of the first. No verdict changes without the cells concerned.
 
 Known limits: seven fiscal years at the half year, five or six at the quarters, three of them the pandemic's;
 operating profit is missing in the early in-year reports of most IFRS filers, so the profit results lean on
