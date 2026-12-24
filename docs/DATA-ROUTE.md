@@ -19,20 +19,35 @@ or check it.
 
 | Step | Commit there | Run | What it did | What it wrote |
 |---|---|---|---|---|
-| Probe | `6f48973`, `6765c29`, `86f6d8d` | 51605233187, 51606463506, 51624388413 | read the 3,653 daily filing lists from 24 Dec 2016 to 24 Dec 2026 and counted in-year documents of the 136 companies; opened 29 CSV downloads for the **names** of contexts, elements and cover entries | `data/inyear/probe.json` |
-| Warm the cache | `50bdbc4` | 51607421690 | downloaded the CSV zip of every in-year document into the runner's cache, unopened | nothing in the repository |
-| Fetch | `c2a71cb` | 51616426834 | parsed the cached downloads into extracts and built the in-year panel | `data/inyear/**` |
+| Probe | `6f48973`, `6765c29`, `86f6d8d`, `f3935d1`, `169223f` | 51605233187, 51606463506, 51624388413, 51630361314, 51631204715 | read the 3,653 daily filing lists from 24 Dec 2016 to 24 Dec 2026 and counted in-year documents of the 136 companies; opened 29 CSV downloads for the **names** of contexts, elements and cover entries | `data/inyear/probe.json` |
+| Warm the cache | `50bdbc4` | 51607421690 | downloaded the CSV zip of every in-year document found by securities code into the runner's cache, unopened | nothing in the repository |
+| Fetch | `c2a71cb` | 51616426834 | parsed the cached downloads into extracts (3,421 documents) | `data/inyear/**` |
+| Fetch, second pass | `9a21b53` | 51634561903 | the same for 38 documents that EDINET lists with no securities code, matched by the filer's EDINET code | `data/inyear/**` |
 
 What came back, by count:
 
-- EDINET's lists hold **3,443 entries** for in-year reports of the 136 companies, filed from 27 December 2016 to
-  11 December 2026: quarterly reports (type 140) 2,951, their amendments (150) 78, half-year reports (160) 406,
-  their amendments (170) 8. None withdrawn, every one with a CSV download, none dated on a weekend.
+- EDINET's lists hold **3,443 entries** for in-year reports that carry one of the 136 securities codes, filed
+  from 27 December 2016 to 11 December 2026: quarterly reports (type 140) 2,951, their amendments (150) 78,
+  half-year reports (160) 406, their amendments (170) 8. None withdrawn, every one with a CSV download, none dated
+  on a weekend.
 - Those entries are **3,421 documents**: 20 documents stand in the lists more than once (EDINET lists a document
-  again when its listing information is edited). The fetch holds all 3,421: none failed, none is missing.
+  again when its listing information is edited; the filing day kept is the first).
+- **38 more documents** of three of the companies are listed with no securities code at all, and a search by
+  securities code cannot see them: Tokyo Metro (25: it filed for years before it listed in October 2024),
+  FamilyMart (12: before and after it left the market) and Kyushu Electric (1). The probe found them by the
+  filer's EDINET code after the first fetch left gaps that had no other explanation. The second pass fetched them.
+- So the in-year set is **3,459 documents**: quarterly 2,979, their amendments 84, half-year 388, their
+  amendments 8. None failed, and none that the lists name for these filers is missing.
 - Quarterly reports stop with quarters that began on or after 1 April 2024 (type 140 filed in 2025 and 2026: none).
   From then on a company files one half-year report a year.
 - The cache of unopened downloads was 94.3 MB; the kept extracts are in `tokyo-comps/data/inyear/filings/`.
+
+**What this found about the annual panel of the first study.** The same blind spot applies to it. Twelve annual
+reports and one amendment of two companies are listed with no securities code and are not in
+`tokyo-comps/data/history`: Tokyo Metro's for the years to March 2017 through March 2024, and FamilyMart's for
+the years to February 2017, 2021, 2022 and 2023. That panel is frozen with the study that used it, so it was not
+changed; the in-year study keeps it as it is and loses those company-years by rules it had already registered
+(`tokyo-comps/docs/NOWCAST.md`, Part I-C). Adding them is a listed item for the next registration.
 
 Two limits of any copy made this way. The files are what EDINET serves on the day of the download, not what it
 served on the filing day: if a document was edited in place, the edit cannot be seen (the lists show that an entry

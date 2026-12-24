@@ -34,7 +34,7 @@ from typing import Any
 from pipeline import archive as ar
 from pipeline import edinet as ed
 from pipeline import parse as ps
-from pipeline.facts import write_json
+from pipeline.facts import read_json, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "inyear" / "probe.json"
@@ -110,8 +110,11 @@ def kind(doc: dict[str, Any]) -> str:
     return ""
 
 
-def scan(client: ed.Edinet, wanted: dict[str, str], years: float, deadline: float) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Every list entry of our companies in the window, and what was covered."""
+def scan(client: ed.Edinet, wanted: dict[str, str], years: float, deadline: float,
+         filers: dict[str, str] | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Every list entry of our companies in the window, and what was covered. `filers` (EDINET code ->
+    our code): entries of those filers that carry another securities code, or none, are kept too and
+    marked `_by_filer`, so that they can be counted apart."""
     first = client.today - dt.timedelta(days=round(years * 365.25))
     days = [first + dt.timedelta(days=i) for i in range((client.today - first).days + 1)]
     cached = [d for d in days if (client.cache / "lists" / f"{d.isoformat()}.json").exists()]
@@ -136,6 +139,8 @@ def scan(client: ed.Edinet, wanted: dict[str, str], years: float, deadline: floa
             sec = (doc.get("secCode") or "").strip().upper()
             if sec in wanted:
                 ours.append({**doc, "_code": wanted[sec], "_day": day.isoformat()})
+            elif filers and doc.get("edinetCode") in filers:
+                ours.append({**doc, "_code": filers[doc["edinetCode"]], "_day": day.isoformat(), "_by_filer": True})
     by_year = Counter(d.year for d in days)
     seen_by_year = Counter(d.year for d in seen)
     cover = {"first_day": first.isoformat(), "last_day": client.today.isoformat(), "days": len(days),
@@ -191,6 +196,25 @@ def warm(client: ed.Edinet, ours: list[dict[str, Any]], deadline: float) -> dict
         held += 1
         size += path.stat().st_size
     return {"documents": len(docs), "held": held, "asked_now": asked, "failed_now": failed, "megabytes": round(size / 1e6, 1)}
+
+
+def other_code(found: list[dict[str, Any]]) -> dict[str, Any]:
+    """Documents of our filers that the lists carry under another securities code or none: a search by
+    securities code cannot see them. All document types are counted; the in-year ones are listed."""
+    by_type = Counter(str(d.get("docTypeCode")) for d in found)
+    in_year = [{"doc_id": d.get("docID"), "code": d["_code"], "edinet_code": d.get("edinetCode"),
+                "listed_sec_code": d.get("secCode"), "type": str(d.get("docTypeCode")), "day": d["_day"],
+                "description": nfkc(d.get("docDescription"))[:60], "fund_code": bool(d.get("fundCode")),
+                "form": d.get("formCode"), "ordinance": d.get("ordinanceCode"),
+                "withdrawn": str(d.get("withdrawalStatus", "0")) != "0", "csv": str(d.get("csvFlag")) == "1"}
+               for d in found if str(d.get("docTypeCode")) in ed.IN_YEAR_REPORTS or kind(d)]
+    annual = [{"doc_id": d.get("docID"), "code": d["_code"], "type": str(d.get("docTypeCode")), "day": d["_day"],
+               "period_end": d.get("periodEnd"), "description": nfkc(d.get("docDescription"))[:60],
+               "withdrawn": str(d.get("withdrawalStatus", "0")) != "0", "csv": str(d.get("csvFlag")) == "1"}
+              for d in found if str(d.get("docTypeCode")) in (ed.ANNUAL_REPORT, ed.ANNUAL_REPORT_AMENDED)]
+    return {"entries_by_type": dict(sorted(by_type.items())), "in_year": sorted(in_year, key=lambda r: (r["code"], r["day"])),
+            "in_year_per_company": dict(sorted(Counter(r["code"] for r in in_year).items())),
+            "annual": sorted(annual, key=lambda r: (r["code"], r["day"]))}
 
 
 def tables(ours: list[dict[str, Any]]) -> dict[str, Any]:
@@ -340,6 +364,10 @@ def show(result: dict[str, Any]) -> None:
     print("company-years by the year the fiscal year ends:")
     for y, row in iy["company_years_by_fiscal_year_end_year"].items():
         print(f"  {y}: {row}")
+    oc = result["our_filers_under_another_securities_code"]
+    print(f"entries of our {oc['filers_known']} filers under another securities code or none, by type: {oc['entries_by_type']}")
+    for r in oc["in_year"]:
+        print(f"  in-year: {r['code']} {r['doc_id']} type {r['type']} {r['day']} listed as {r['listed_sec_code']!r} {r['description']}")
     for p in result["peeks"]:
         print(f"peek {p['doc_id']} {p.get('doc_type')} {p.get('submitted', '')[:10]} {p.get('description', '')[:40]}: "
               f"{p.get('error') or sorted(p.get('contexts', {}))}")
@@ -360,10 +388,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     universe = ar.wide_universe(ROOT / "data")
     wanted = {ed.sec_code(c): c for sec in universe["sectors"].values() for c in sec["companies"]}
-    ours, cover = scan(client, wanted, args.years, time.monotonic() + args.budget_minutes * 60)
+    known = (read_json(ROOT / "data" / "history" / "filings.json", {}) or {}).get("filers", {})
+    filers = {v["edinet_code"]: code for code, v in known.items() if v.get("edinet_code")}
+    found, cover = scan(client, wanted, args.years, time.monotonic() + args.budget_minutes * 60, filers)
+    ours = [d for d in found if not d.get("_by_filer")]
     result: dict[str, Any] = {"asked_on": client.today.isoformat(), "companies_asked": len(wanted),
                               "note": "Counts and names only. No figure from any statement was read.",
-                              "coverage": cover, **tables(ours)}
+                              "coverage": cover, **tables(ours),
+                              "our_filers_under_another_securities_code": {
+                                  "filers_known": len(filers), **other_code([d for d in found if d.get("_by_filer")])}}
     result["peeks"] = [peek(client, d) for d in choose_peeks(ours, args.peek)] if args.peek else []
     if args.warm_minutes:
         result["cache"] = warm(client, ours, time.monotonic() + args.warm_minutes * 60)

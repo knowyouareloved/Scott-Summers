@@ -81,7 +81,10 @@ class Lists:
     def documents(self, day: dt.date) -> list[dict[str, Any]]:
         if day == dt.date(2020, 1, 5):
             raise pi.ed.EdinetError("busy")
-        return [{"secCode": "72030", "docID": "S1"}, {"secCode": "99990", "docID": "S2"}] if day.day in (2, 3) else []
+        return [{"secCode": "72030", "docID": "S1"}, {"secCode": "99990", "docID": "S2"},
+                {"secCode": None, "docID": "S3", "edinetCode": "E02144", "docTypeCode": "140",
+                 "docDescription": "四半期報告書－第1期第1四半期"},
+                {"secCode": "72031", "docID": "S4", "edinetCode": "E02144", "docTypeCode": "350"}] if day.day in (2, 3) else []
 
 
 def test_scan_keeps_only_our_companies_and_says_what_it_could_not_read(tmp_path: Path) -> None:
@@ -125,3 +128,11 @@ def test_warming_the_cache_asks_once_per_in_year_document_and_never_again(tmp_pa
     client.asked.clear()
     again = pi.warm(client, ours, deadline=0.0)  # type: ignore[arg-type]
     assert again["held"] == 1 and again["asked_now"] == 0 and client.asked == []
+
+
+def test_documents_of_our_filers_under_another_securities_code_are_counted_apart(tmp_path: Path) -> None:
+    found, _ = pi.scan(Lists(tmp_path), {"72030": "7203"}, 10 / 365.25, float("inf"), {"E02144": "7203"})  # type: ignore[arg-type]
+    assert [d["docID"] for d in found if not d.get("_by_filer")] == ["S1", "S1"]  # the counts above are of these only
+    other = pi.other_code([d for d in found if d.get("_by_filer")])
+    assert other["entries_by_type"] == {"140": 2, "350": 2} and other["in_year_per_company"] == {"7203": 2}
+    assert [(r["doc_id"], r["listed_sec_code"], r["type"]) for r in other["in_year"]] == [("S3", None, "140")] * 2

@@ -114,7 +114,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for turn in $(seq "$TURNS"); do
             echo "== turn $turn"
-            python -m pipeline.archive --inyear --years 10 --budget-minutes 25 --keep-zips | tee /tmp/turn.log
+            python -m pipeline.archive --inyear --by-edinet-code --years 10 --budget-minutes 25 --keep-zips | tee /tmp/turn.log
             [ "${PIPESTATUS[0]}" = 0 ] || exit 1
             python -m pipeline.inyear
             git add data/inyear
