@@ -583,6 +583,38 @@ panel still did not exist. Where a line below differs from Part I, the line belo
 
 ---
 
+# Part I-C. Decisions on the real panel's coverage (24 December 2026, before the panel was frozen and before any outcome was read)
+
+Made on counts of documents only.
+
+**C1. Reports listed without a securities code.** The fetch found the in-year reports by securities code:
+3,421 documents. A second probe by filer found 38 more that EDINET lists with no securities code: 25 of
+Tokyo Metro (every quarterly report before it was listed in October 2024), 12 of FamilyMart, 1 of Kyushu
+Electric. The same probe found that **round 1's annual panel lacks 12 annual reports and one amendment** for
+the same reason (Tokyo Metro's eight years before listing; four of FamilyMart's). Decision: the 38 in-year
+reports are fetched, so the in-year panel is complete against EDINET's lists by filer; **the annual panel
+stays exactly as round 1 froze it.** Company-years whose annual report, or whose previous year's annual
+report, that panel does not hold fall out by the rules already registered (§2 rule 4; no truth), and are
+counted and named in Part II. A new annual panel that includes them is an item for the next registration,
+not for this run: the registered run and Part R both stand on round 1's frozen files, and round 1's
+start-of-year forecasts do not exist for those years in any case.
+
+**C2. What the freeze is.** The files are as EDINET served them on 24 December 2026, not as on each filing
+day. EDINET's lists show that 20 of the in-year documents were listed again later (a notice that listing
+information was edited); for all 20 the day used is the first listing. Whether a document's content was
+ever replaced in place cannot be seen from outside. Round 1 had the same limit without naming it.
+
+**C3. Faults of the reader found before the freeze** (by the pipeline's own consistency checks on reported
+values: order of cumulative figures, printed quarters against differences, comparatives against originals;
+no forecast and no outcome was involved): a moved year end had marked the last regular year as irregular;
+one report tagged nine months of sales as a quarter; one company's statement shows sales in two lines that
+the annual statement tags as their sum; two companies' first-quarter reports in a changed year still name
+the old year end. All four were corrected with a test before the freeze, and the freeze records the hashes
+of the code that makes the panel (A9). Listed here because Part I's "frozen before any outcome is scored"
+was kept, and because a reader should know the parser met real files and changed.
+
+---
+
 # Part R. The FY2026 confirmation test (registered 24 December 2026; to be run in July 2027)
 
 Round 1 ended with an unexpected observation: the pooled model with its **own** Student-t range
