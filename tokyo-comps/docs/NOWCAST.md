@@ -810,9 +810,10 @@ not data.
 *Written on 24 December 2026 after the first and only run of the registered study on real data
 (`nowcast/out/real`, run at commit 5df3da4 on the panel frozen at 5c27b4e: in-year panel 946b719c…, round 1's
 fold table 8aa9b32f…, constants 243d3ca4… as fixed at c5d1e51 before the panel was built, freeze record
-332522ba… with no deviation). Every number below was recomputed from the fold table by
-`nowcast/analysis/check.py`, which shares no code with the package, before it was written here; see
-"Checks". Company figures are real; household figures are simulation and say so.*
+332522ba… with no deviation). The numbers below were recomputed from the fold table by a second program,
+`nowcast/analysis/check.py`, which shares no code with the package, and the text was checked against its output;
+"Checks" names the few that were taken from the package. All of this was done inside the project: nobody outside it
+has reviewed the study (section 9). Company figures are real; household figures are simulation and say so.*
 
 ## Abstract
 
@@ -1258,7 +1259,7 @@ What this supports, and no more:
   in a month (the rent is paid on day 1 and gets multiplied by six) and still three times worse on day 25.
 - **Its range is honest at every one of the five days**, for everyday and for hard households alike.
 - **From the middle of the month on it adds nothing to arithmetic, and late in the month it loses to it.**
-  The reason was measured by the study's author and is visible in the rows: the engine counts the month
+  The reason was measured in the study and is visible in the rows: the engine counts the month
   from the day of the last row in the file, not from the day the file was made. In three to four simulated
   households in ten the last row is before the day of the cut (27 to 29% at day 5, 36 to 45% from day 10
   on), and the days without a row are information the engine does not use. The arithmetic rule, as
@@ -1291,6 +1292,10 @@ the method; none of this is a statement about a real ledger.
 
 ## 9. What we do not know
 
+- **Whether someone outside the project would agree.** Nobody outside it has reviewed the protocol, the data, the
+  code or this text. Parts I-A to I-C speak of the package's author, the pipeline's author and reviews; those are
+  roles inside one project, not independent people. What stands behind the numbers is that a second program sharing no
+  code with the first gives the same ones, and that everything needed to repeat it is in the repository.
 - **Whether anything here adds to what companies say themselves.** Section 8 of Part I. Most listed
   companies publish a full-year forecast before every one of our points; none is in our data. Every "ahead"
   and "level" above is among forecasts built from statutory filings alone. Nothing in this paper supports a
@@ -1367,9 +1372,9 @@ the method; none of this is a statement about a real ledger.
   Company-bootstrap bounds differ by random stream; none changes sign.
 - **Not recomputed here**, taken from the package: the sensitivity row with the years left out by date, the
   count of pulled-in training rows, and the fall-back counts of the profit progress-rate rules.
-- **A plant of my own** on a copy of the synthetic panel (every figure in documents filed from 2023 made
+- **A second plant of false figures**, apart from the package's own tests, on a copy of the synthetic panel (every figure in documents filed from 2023 made
   absurd, 300 late amendments and late annual rows added): of 15,265 forecast rows made before that day, 0
-  cells differ. The package's author and the pipeline's author each ran their loader against the other's on
+  cells differ. The package's loader and the pipeline's, which share no code, read the same figures from
   the frozen real panel.
 - `python nowcast/analysis/household_check.py nowcast/out/household/dev-rows.json.gz
   nowcast/out/household/confirm-rows.json.gz`: section 7a.
@@ -1381,7 +1386,7 @@ the method; none of this is a statement about a real ledger.
 
 Part I is as registered. What was done differently, or in addition:
 
-1. **A1 to A14, B1 to B8** (Parts I-A, I-B): clarifications from the two reviews and from using the
+1. **A1 to A14, B1 to B8** (Parts I-A, I-B): clarifications from two readings of Part I inside the project and from using the
    package on the synthetic panel, all before any real in-year value existed. The ones with weight: the
    remainder is built from the comparative column (changed while Part I was still a draft, on the probe's
    counts); `start` falls back to "no change" instead of removing a cell (A11); the scored set is defined by

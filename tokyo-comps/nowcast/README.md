@@ -31,7 +31,7 @@ deviation and both results are printed (protocol, section 11).
 | `artefact.py` | `data/nowcast.json` for the pages: per company and point the forecast, the rule that made it, the mechanical rule beside it, the record as counts, or why there is none |
 | `figures.py`, `study.py` | The figures (from results.json alone) and the one command |
 | `synth.py` | A made-up in-year world built from quarters, for the package's own tests (the smoke run reads the pipeline's `data/inyear_synthetic` through the real reader) |
-| `analysis/` | The paper author's independent recomputation and power simulation (not part of this package's code) |
+| `analysis/` | The second program that recomputes the paper's numbers and shares no code with this package, the findings made after the run, the FY2026 test and the power simulation |
 
 ## What a forecast may see
 

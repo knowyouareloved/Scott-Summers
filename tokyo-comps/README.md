@@ -44,7 +44,7 @@ I tested that before putting a forecast on the page. The question, the methods a
 
 ## Can the year in progress be forecast?
 
-The first study had one figure per company per year. A second one asks what the reports filed during the year add, with the same discipline: [docs/NOWCAST.md](docs/NOWCAST.md) holds the protocol as registered (before any in-year figure was read), the reviews of it, the paper, and what went against expectation.
+The first study had one figure per company per year. A second one asks what the reports filed during the year add, with the same discipline: [docs/NOWCAST.md](docs/NOWCAST.md) holds the protocol as registered (before any in-year figure was read), its dated clarifications, the paper, and what went against expectation. The numbers were recomputed by a second program that shares no code with the first, and the text was checked against its output. Nobody outside the project has reviewed it.
 
 **The data:** every quarterly and half-year report these 136 companies filed with EDINET in ten years, 3,459 documents, each figure with its document, element, context and filing day, and the first version of a figure kept apart from later restatements ([data/INYEAR.md](data/INYEAR.md)). A forecast "made" on the day a half-year report was filed sees that report and nothing filed later; a test plants absurd later values and checks that no earlier forecast moves.
 

@@ -1,7 +1,7 @@
-"""An independent recomputation of the in-year study from its fold table.
+"""A second program that recomputes the in-year study from its fold table.
 
-Written by the author of the protocol (docs/NOWCAST.md), not by the author of the package under
-test, and sharing no code with `nowcast/` or `lab/` (numpy, pandas and scipy only). It reads the
+It was written from the protocol (docs/NOWCAST.md) and shares no code with `nowcast/` or `lab/` (numpy,
+pandas and scipy only). It reads the
 package's one output table (a row per day x company x target x point x entry) and answers:
 
   A. Is the table what the protocol says it is?

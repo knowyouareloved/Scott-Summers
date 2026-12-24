@@ -12,7 +12,7 @@ nothing could be shown to beat arithmetic.
   ([data/INYEAR.md](data/INYEAR.md)). `python -m pipeline.inyear --check` rebuilds it offline.
 - **A second study, registered before its data existed** ([docs/NOWCAST.md](docs/NOWCAST.md)): during a year, can
   the full year be predicted better than by arithmetic on the reports filed so far? The protocol was written on
-  counts of documents alone, reviewed twice, and the run was made once. Both verdicts are "no clear difference".
+  counts of documents alone and clarified twice before the data were read, and the run was made once. Both verdicts are "no clear difference".
   The tested rule saved 24% of the plain sum's error for revenue at the half year (interval over years 11 to 39%)
   and was level with dividing by the company's own usual share of the year, so it did not earn its place. The page
   shows the plain sum, fixed in advance, although for revenue the usual-share rule came closer (error 23% smaller at

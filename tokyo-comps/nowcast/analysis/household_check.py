@@ -1,4 +1,4 @@
-"""An independent recomputation of the household "month in progress" study (docs/NOWCAST.md, Part H).
+"""A second program that recomputes the household "month in progress" study (docs/NOWCAST.md, Part H).
 
 ALL OF IT IS SIMULATION: the households come from Spendscape's own simulator. This script reads the
 study's row file (one row per simulated household and day of the month: what each rule said, and what
