@@ -314,3 +314,24 @@ companies.<code>.<variable> {history: [{year, value}], fan: [{year, p5, p10, p25
 ```
 There is no share price or P/B in this file and none may be derived from it on
 the page. `src/forecast.js` only reads prices backwards (`requiredReturn`).
+
+## data/nowcast.json (written by `python -m nowcast.study --registered --publish`)
+
+What "This year so far" reads, as far as the page uses it. [NOWCAST.md](NOWCAST.md) says how the numbers are made.
+
+```
+{ schema: "tokyo-comps/nowcast@1", synthetic, as_of,
+  methods:   { id: { name_en, note_en } },
+  rules:     { target: { point: { rule, kept } } },   // kept: it beat every plain rule in the registered test
+  companies: { "7203": { fy_end, regime: "quarterly" | "half_year" | "",
+    last_year: { fy_end, doc_id, filed, revenue: { value, element, context }, operating_income: { … } },
+    reports:   [{ period: "Q1" | "H1" | "Q3", kind: "quarterly" | "half_year", period_end, months,
+                  first:  { doc_id, filed, ytd: { revenue: { value, element, context }, … } },   // as first filed
+                  latest: { doc_id, filed, ytd } }],                                             // only if filed again
+    missing:   [{ period, reason }],   // not_filed_regime: this kind of year has no such report; not_due: not yet
+    nowcast:   { revenue: { status: "ok", points: [{ point: "start" | "Q1" | "H1" | "Q3", made, doc_id, rule, fell_back, has_range,
+                              q10, q25, q50, q75, q90, baseline: { rule, q10, q50, q90 } }] }
+                        | { status: "none", reason } } } },
+  record:    { sector | "all": { target: { point: { rule, n, inside, companies, years,
+                 by_regime: { quarterly: { n, inside }, half_year: { n, inside } }, baseline: { rule, n, inside } } } } } }
+```

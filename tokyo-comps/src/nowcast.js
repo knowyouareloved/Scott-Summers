@@ -1,23 +1,6 @@
-// Reading data/nowcast.json: where a fiscal year that is still running is likely to end, worked out
-// (nowcast/) at each "information point": the day last year's annual report was filed ("start"),
-// and the days the first-quarter, half-year and third-quarter reports of the year were filed.
+// Reading data/nowcast.json (its shape: docs/SPEC.md): a running fiscal year, worked out at each
+// "information point": the day last year's annual report was filed ("start") and the day of each in-year report.
 // Pure functions, no DOM: src/view/nowcast.js only draws what comes out of here.
-//
-// The file, as far as this page reads it (nowcast/artefact.py writes it; docs/NOWCAST.md says how it is made):
-//   { schema: "tokyo-comps/nowcast@1", synthetic, as_of,
-//     methods:   { id: { name_en, note_en } },
-//     rules:     { target: { point: { rule, kept } } },   // kept: it beat every plain rule in the registered test
-//     companies: { "7203": { fy_end, regime: "quarterly" | "half_year" | "",
-//       last_year: { fy_end, doc_id, filed, revenue: { value, element, context }, operating_income: { … } },
-//       reports:   [{ period: "Q1" | "H1" | "Q3", kind: "quarterly" | "half_year", period_end, months,
-//                     first:  { doc_id, filed, ytd: { revenue: { value, element, context }, … } },   // as first filed
-//                     latest: { doc_id, filed, ytd } }],                                             // only if filed again
-//       missing:   [{ period, reason }],   // not_filed_regime: this kind of year has no such report; not_due: not yet
-//       nowcast:   { revenue: { status: "ok", points: [{ point: "start" | "Q1" | "H1" | "Q3", made, doc_id, rule, fell_back, has_range,
-//                                 q10, q25, q50, q75, q90, baseline: { rule, q10, q50, q90 } }] }
-//                           | { status: "none", reason } } } },
-//     record:    { sector | "all": { target: { point: { rule, n, inside, companies, years,
-//                    by_regime: { quarterly: { n, inside }, half_year: { n, inside } }, baseline: { rule, n, inside } } } } } }
 //
 // Two rules run through all of it. A range is only handed out together with its record AT THE SAME
 // POINT OF THE YEAR: a range made after the half-year report is judged by ranges made after earlier
@@ -43,9 +26,9 @@ export const OWN_RECORD = { n: 20, years: 4 };
 /** Below the aim by more than this the page says the range is too narrow. */
 export const LOW = 0.05;
 /** What the study measured over all company-years with a forecast at both points, for sales and the plain sum
- *  (docs/NOWCAST.md, Part II, section 6): the error after the half-year report as a share of the error of "no change"
- *  at the start of the year, and the share of the year still unreported. A test holds them to the study's files. */
-export const STUDY_H1 = { errorLeft: 0.5, unreported: 0.52, n: 825 };
+ *  (docs/NOWCAST.md, Part II, sections 6 and 7): the error after the half-year report over that of "no change" at the start,
+ *  the share still unreported, and how much smaller the error of the usual-share rule was. A test holds them to the study. */
+export const STUDY_H1 = { errorLeft: 0.5, unreported: 0.52, shareAhead: 0.23, n: 825 };
 /** The annual report is due three months after the year's end; from then on a nowcast is out of date. */
 const DUE_MONTHS = 3;
 export const due = (fy) => { const [y, m] = fy.split("-").map(Number); return new Date(Date.UTC(y, m + DUE_MONTHS, 1)).toISOString().slice(0, 10); };
@@ -140,15 +123,12 @@ export function nowcastFor(file, code, sector, target) {
  * How much of a range's narrowness is only that months have been reported. Sales only: profit
  * reported so far is no part of the answer that can be relied on, because a later quarter can lose money.
  * → null, or { start, now, reported, share, open, ofYearNow, ofOpenNow, mechanical, calendar, rest }
- *   start / now   width of the range (q90 − q10) at the start of the year and now; start is null where no range
- *                 may be shown at the start (then `why` and `record` say so, and the last three are absent)
- *   reported      the year-to-date figure; share: it over the middle of the range now
+ *   start / now   width of the range (q90 − q10) then and now; start is null where no range may be shown at the
+ *                 start (then `why` and `record` say so, and the last three are absent)
  *   open          the middle of the range less what is reported: the part still to come
- *   mechanical    the width the range would have now if it were as wide, for each yen still to come,
- *                 as it was at the start for each yen of the whole year
+ *   mechanical    the width now if it were as wide, for each yen still to come, as at the start for each yen of the year
  *   calendar      start − mechanical: narrowing that only says "these months are reported"
- *   rest          mechanical − now: what is left, the range for the remaining months being tighter
- *                 (or, when negative, looser) than at the start
+ *   rest          mechanical − now: the remaining months' range being tighter (negative: looser) than at the start
  */
 export function narrowing(f, target) {
   if (!f?.ok || target !== "revenue") return null;
