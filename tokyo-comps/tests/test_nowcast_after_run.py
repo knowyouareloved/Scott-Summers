@@ -1,4 +1,5 @@
-"""Findings made after the registered run (nowcast/analysis/after_run.py): the counts docs/NOWCAST.md prints for them."""
+"""Findings made after the registered run (nowcast/analysis/after_run.py): the counts docs/NOWCAST.md prints for them, and
+a fault that cannot be repaired without changing the registered run, pinned as an expected failure."""
 import importlib.util
 import re
 from pathlib import Path
@@ -43,3 +44,22 @@ def test_the_half_year_numbers_are_printed_apart_for_the_two_kinds_of_report(aft
     for v in found.values():
         assert f"{v['held']} of {v['n']}" in PART_II
         assert all(f"{share:+.1%}".replace("-", "−") in PART_II for share in v["saved"].values())
+
+
+@pytest.mark.xfail(strict=True, reason="docs/NOWCAST.md, Deviations 10: 21 scored cells of six company-years compare a Japanese-GAAP year to date "
+                                       "with an IFRS annual report. Repairing it changes the scored set of the registered run.")
+def test_no_scored_outcome_is_under_another_standard_than_the_years_reports(after):
+    module, folds, facts = after
+    assert module.other_standard(folds, facts).empty
+
+
+def test_what_the_changed_standard_touches(after):
+    module, folds, facts = after
+    cells = module.other_standard(folds, facts)
+    assert len(cells) == 21
+    assert set(zip(cells.code, cells.fy_end)) == {("4507", "2020-03-31"), ("2801", "2021-03-31"), ("2651", "2023-02-28"),
+                                                  ("9843", "2025-03-31"), ("4680", "2025-03-31"), ("7202", "2025-03-31")}
+    for target, saved in (("R", 0.238), ("O", 0.131)):
+        left = module.without(folds, set(zip(cells.code, cells.fy_end, cells.point)), target)
+        assert left["rest"]["share"] == pytest.approx(saved, abs=5e-4)
+        assert left["share"]["p"] > 0.3, "the verdict stays 'no clear difference' without them"

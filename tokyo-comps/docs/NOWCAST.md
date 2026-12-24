@@ -894,6 +894,13 @@ What became of the information points (one company-year at one point counted onc
 - Restated comparatives (more than 1% from the figure first reported) touch 8 to 11 scored cells per point.
   No company-year had two differing truths (A1). Revenue came from the summary table instead of the
   statements at 41 to 66 scored cells per in-year point (133 to 155 of the forecasts made).
+- **Six company-years are scored although the accounting standard changed in them.** Shionogi (company-year ending
+  March 2020), Kikkoman (March 2021), Lawson (February 2023), Nitori, Round One and Isuzu (March 2025) reported the year so far under Japanese GAAP and the full year under IFRS: 21 scored cells (12 of revenue, 9 of
+  profit). Part I says that a year in which the standard changes is not scored; its detailed rule, and the package,
+  look only for a change between last year's annual report and this year's in-year report. The largest case is Lawson,
+  whose IFRS revenue is not the operating revenue of its earlier reports. Left out of the scores, `carry` saves 23.8%
+  against `rest` for revenue at the half year (24.1% with them) and 13.1% for profit (unchanged); no verdict changes
+  (Deviations, 11).
 - `start` was "no change" under its own name (A11) in 2 scored revenue cells per in-year point and in 31 to
   36 scored profit cells. The profit progress-rate rules fell back to the mechanical rule under their own
   names (section 4's guard) in 108 to 129 scored cells (`carried`) and 203 to 264 (`share`) per point: a
@@ -994,7 +1001,7 @@ Beside each verdict Part I also asked for the spread of the yearly means and an 
 |---|---:|---:|---:|---:|---:|
 | Revenue: spread of the yearly means | 0.0286 | 0.0253 | 0.0062 | 0.0080 | 0.0067 |
 | Revenue: sign-flip p | 0.016 | 0.016 | 0.016 | 0.016 | 0.781 |
-| Operating profit: spread | 0.0117 | 0.0110 | 0.0034 | 0.0061 | 0.0051 |
+| Operating profit: spread | 0.0117 | 0.0110 | 0.0034 | 0.0062 | 0.0051 |
 | Operating profit: sign-flip p | 0.016 | 0.016 | 0.047 | 0.031 | 0.297 |
 
 ### The first and third quarter: reported, no verdict
@@ -1402,5 +1409,10 @@ Part I is as registered. What was done differently, or in addition:
    and the sign-flip test beside each verdict (section 3), late reports by fiscal year, and the count of cells that
    round 1's three nine-month years can reach. The first of them matters: the pooled record of the half-year ranges
    hides two different stretches. No verdict or display rule rests on them.
+
+11. **A year whose annual report changes the accounting standard was scored** in six cases (section 1). Section 2 of
+   Part I excludes such years in one sentence and describes only the change from last year in its rule 2; the package
+   follows the rule. Found after the run. The run stands as it is; a test marked as an expected failure holds the
+   case open (`tests/test_nowcast_after_run.py`), and the next registration should exclude such years by name.
 
 Nothing else. The study was run once.

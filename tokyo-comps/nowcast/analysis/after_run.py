@@ -7,6 +7,7 @@ forecast. Scores and intervals are those of check.py beside it; no code of the p
 
   above_the_middle      how often the full year ended above the middle figure of the rule that ships
   by_kind_of_report     every half-year number apart for quarterly and for half-year reports (Part I, section 3, asks for it)
+  other_standard        scored cells whose annual report is under another accounting standard than the year's own reports
   late                  first filings more than 45 days after the period's end, by fiscal year and point
 """
 from __future__ import annotations
@@ -14,6 +15,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -67,6 +69,21 @@ def by_kind_of_report(folds: pd.DataFrame) -> dict[tuple[str, str], dict]:
     return out
 
 
+def _annual_standard(facts: pd.DataFrame) -> dict[tuple[str, str], str]:
+    """(company, fiscal year) -> the standard of the first annual report's own sales figure."""
+    rows = facts[(facts.doc_kind == "annual") & (facts.rel_year == 0) & (facts.amendment == 0) & (facts.metric == "revenue") & (facts.primary == 1)]
+    rows = rows.sort_values("filed_on").drop_duplicates(["code", "fiscal_year_end"])
+    return {(r.code, r.fiscal_year_end): r.standard for r in rows.itertuples()}
+
+
+def other_standard(folds: pd.DataFrame, facts: pd.DataFrame) -> pd.DataFrame:
+    """The scored in-year cells whose outcome is under another standard than the year-to-date figure."""
+    annual = _annual_standard(facts)
+    rows = folds[folds.scored & (folds.entry == "rest")].copy()
+    rows["annual_standard"] = [annual.get(key, "") for key in zip(rows.code, rows.fy_end)]
+    return rows[(rows.annual_standard != "") & (rows.annual_standard != rows.standard)]
+
+
 def late(facts: pd.DataFrame, days: int = 45) -> pd.DataFrame:
     """Original in-year reports first filed more than `days` days after the period's end: point x fiscal year -> (late, all)."""
     rows = facts[(facts.doc_kind != "annual") & (facts.amendment == 0)].drop_duplicates("doc_id").copy()
@@ -74,6 +91,13 @@ def late(facts: pd.DataFrame, days: int = 45) -> pd.DataFrame:
     rows["year"] = end.dt.year - (end.dt.month <= 3)
     rows["late"] = (pd.to_datetime(rows.filed_on) - pd.to_datetime(rows.doc_period_end)).dt.days > days
     return rows.groupby(["doc_period", "year"]).late.agg(["sum", "size"])
+
+
+def without(folds: pd.DataFrame, keys: set[tuple[str, str, str]], target: str, point: str = "H1") -> dict[str, dict]:
+    """`carry` against each baseline when the cells in `keys` (company, year, point) are left out of the scores."""
+    kept = folds[[key not in keys for key in zip(folds.code, folds.fy_end, folds.point)]]
+    cells, scores = check.wide(kept, target, point)
+    return check.compare(cells, scores, np.ones(len(cells), bool), np.random.default_rng(check.SEED))
 
 
 def main() -> int:
@@ -88,6 +112,13 @@ def main() -> int:
         saved = ", ".join(f"{base} {share:+.1%}" for base, share in v["saved"].items())
         print(f"  {names[target]:16s} {kind:9s} n {v['n']}; carry saves against {saved}; range held {v['held']} = {v['held'] / v['n']:.1%}; "
               f"above the middle {v['above']}; carry {v['carry']:.2f}; years {v['years']}")
+    changed = other_standard(folds, facts)
+    print(f"\nOutcome under another standard than the year's reports: {len(changed)} scored cells, "
+          f"{len(set(zip(changed.code, changed.fy_end)))} company-years")
+    print(changed.groupby(["target", "point"]).size().to_string())
+    for target in ("R", "O"):
+        left = without(folds, set(zip(changed.code, changed.fy_end, changed.point)), target)
+        print(f"  without them, {names[target]} H1: " + "; ".join(f"{base} {left[base]['share']:+.1%} p {left[base]['p']:.3f}" for base in ("rest", "carried", "share")))
     print("\nFirst filings more than 45 days after the period's end")
     print(late(facts).to_string())
     return 0
