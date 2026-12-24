@@ -60,7 +60,7 @@ export function nowcast(ctx) {
   if (!view.ok) {
       const t = view.targets?.revenue, last = t?.points.at(-1), middle = isNum(last?.middle) ? last : null, some = view.reports?.length > 0 || !!middle;
     return section(flag, h("div", { class: "split" }, head, h("div", { class: "split-main fw-none" },
-      h("p", { class: "fw-say" }, L(some ? "nc_none_range" : "nc_none"), some && h("small", null, L("nc_year", { date: ctx.date(view.fyEnd) }))),
+      h("p", { class: "fw-say" }, L(some ? "nc_none_range" : "nc_none"), some && [" ", h("small", null, L("nc_year", { date: ctx.date(view.fyEnd) }))]),
       h("p", null, middle && [L("nc_mid_say", { what: L("nc_say_revenue"), v: Y(ctx, middle.middle) }), gap(ctx)], why(ctx, view.reason, view, t?.record)),
       middle && h("p", { class: "nc-guide" }, L("nc_guidance_mid")),
       view.reports?.length > 0 && h("p", null, L("nc_none_but")), twin(ctx, view) && h("p", null, twin(ctx, view)))),
@@ -87,7 +87,7 @@ const pointName = (ctx, point) => ctx.L(`nc_p_${point}`);
 function answer(ctx, view) {
   const { L } = ctx, t = view.lead, f = view.targets[t], now = f.now, other = TARGETS.find((x) => x !== t), o = view.targets[other];
   return h("div", null,
-    h("p", { class: "fw-say" }, L("nc_from"), " ", h("span", { class: "nc-keep" }, L(`nc_say_${t}`)), h("small", null, L("nc_year", { date: ctx.date(view.fyEnd) }))),
+    h("p", { class: "fw-say" }, L("nc_from"), " ", h("span", { class: "nc-keep" }, L(`nc_say_${t}`)), " ", h("small", null, L("nc_year", { date: ctx.date(view.fyEnd) }))),
     h("p", { class: "fw-big" }, opens(ctx, { kind: "ncrange", target: t, point: now.point }, span(ctx, now.range.q10, now.range.q90), "nc-lead")),
     h("p", { class: "nc-guide" }, L("nc_guidance")),
     h("p", null, join(ctx, now.rule === "rest" && L("nc_how"), L("nc_odds", { odds: timesInTen(view.level), mid: Y(ctx, now.range.q50), point: pointName(ctx, now.point), date: ctx.date(now.made) }),

@@ -516,3 +516,11 @@ test("an entry that has lost its list of reports doesn't deny a report its own r
   assert.equal(view("7203", f).rows.find((r) => r.point === "H1").state, "made");
   assert.match(draw("7203", "en", f).text, /After the half-year report\s+12 Nov 2026\s+now/);
 });
+
+test("the figure's name and its year are two words for a screen reader and in copied text", () => {
+  for (const code of ["7203", "9983"]) for (const lang of ["en", "ja"]) {
+    const say = [...draw(code, lang, real).part.all()].find((el) => el.attrs.class === "fw-say");
+    assert.equal(say.kids.at(-1).tag, "small");
+    assert.equal(say.kids.at(-2), " ", `${code} ${lang}`);
+  }
+});
