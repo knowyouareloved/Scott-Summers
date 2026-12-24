@@ -8,7 +8,9 @@ import "../src/words-nowcast.js";
 const slots = (v) => [...new Set(JSON.stringify(v).match(/\{\w+\}/g) || [])].sort();
 
 test("English and Japanese have the same strings, slots and list lengths", () => {
-  assert.deepEqual(Object.keys(STRINGS.ja).sort(), Object.keys(STRINGS.en).sort());
+  // the names of the nowcast's rules come in English with the data file; only their Japanese is kept on the page
+  const pageOnly = (k) => /^nc_[mn]_/.test(k);
+  assert.deepEqual(Object.keys(STRINGS.ja).filter((k) => !pageOnly(k)).sort(), Object.keys(STRINGS.en).sort());
   for (const k of Object.keys(STRINGS.en)) {
     assert.deepEqual(slots(STRINGS.ja[k]), slots(STRINGS.en[k]), k);
     if (Array.isArray(STRINGS.en[k])) assert.equal(STRINGS.ja[k].length, STRINGS.en[k].length, k);

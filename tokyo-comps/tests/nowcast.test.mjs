@@ -104,10 +104,10 @@ test("the narrowing is split by subtraction into reported months and the rest, a
 });
 
 test("every state has its own words, in both languages", () => {
-  const states = { "9433": [/moved the end of its fiscal year/, /決算期を変更/], "9434": [/no full year before this one/, /前期の通期の数字がありません/], "7270": [/its annual report is due/, /提出期限を迎えています/], "7269": [/The annual report for the year to 31 Mar 2026 is out/, /有価証券報告書がすでに出ている/],
-    "9432": [/After the third-quarter report\s+not found in EDINET's lists/, /EDINETの一覧に見つからない/], "7267": [/No report of this year has been filed yet/, /まだ提出されていない/], "8058": [/doesn't report an operating profit/, /営業利益を開示していない/], "6503": [/has one in-year report in EDINET/, /半期報告書の1回だけ/], "7203": [/restated/, /訂正あり/] };
+  const states = { "9433": [/isn't of the usual length \(a moved year end\)/, /決算期の変更/], "9434": [/no full year to start from/, /出発点になる通期の数字がありません/], "7270": [/its annual report is due/, /提出期限を迎えています/], "7269": [/The annual report for the year to 31 Mar 2026 is out/, /有価証券報告書がすでに出ている/],
+    "9432": [/After the third-quarter report\s+not found in EDINET's lists/, /EDINETの一覧に見つからない/], "7267": [/No report of this year has been filed yet/, /まだ提出されていない/], "8058": [/reports no operating profit for the period/, /営業利益を開示していない/], "6503": [/has one in-year report in EDINET/, /半期報告書の1回だけ/], "7203": [/restated/, /訂正あり/] };
   for (const [code, [en, ja]] of Object.entries(states)) { assert.match(draw(code, "en").text, en, code); assert.match(draw(code, "ja").text, ja, code); }
-  assert.deepEqual(["9433", "7270", "7269"].map((c) => view(c).reason), ["changed_year_end", "annual_report_due", "year_reported"]);
+  assert.deepEqual(["9433", "7270", "7269"].map((c) => view(c).reason), ["irregular_period", "annual_report_due", "year_reported"]);
   assert.equal(due("2026-08-31"), "2026-12-01");
   assert.equal(view("7270", file, "2026-11-30").ok, true, "the day before the annual report is due it is still shown");
   for (const [f, words] of [[null, /haven't been read and tested yet/], [{ unreadable: true }, /file can't be read/], [{ ...file, schema: "tokyo-comps/nowcast@2" }, /file can't be read/], [{ ...file, companies: { 1: {} } }, /isn't among the companies/]]) assert.match(draw("7203", "en", f).text, words);
@@ -193,4 +193,51 @@ test("if the section still throws, one sentence stands in its place and names th
       assert.doesNotMatch(part.textContent.replace(/[0-9]+(?=年)/, ""), /\d/, "no number in it");
     }
   } finally { console.warn = warn; }
+});
+
+// ---------- the study's own file (nowcast/out/smoke/nowcast.json: made-up companies, the real writer) ----------
+test("the file the study writes is the file this page reads: every company draws, and both agree on which ranges may be shown", async (t) => {
+  const { existsSync } = await import("node:fs"), at = process.env.NOWCAST_FILE ? new URL(`file://${process.env.NOWCAST_FILE}`) : new URL("../nowcast/out/smoke/nowcast.json", import.meta.url);
+  if (!existsSync(at)) return t.skip("no smoke run of the study in this checkout");
+  const smoke = JSON.parse(readFileSync(at, "utf8"));
+  assert.equal(smoke.schema, SCHEMA);
+  assert.equal(smoke.synthetic, true, "the smoke run is made up and says so");
+  assert.deepEqual(smoke.display_rule, { band: [0.7, 0.9], min_cells: ENOUGH.n, min_years: ENOUGH.years }, "the study and the page hold the same limits");
+  let ranges = 0, companies = 0;
+  for (const [code, company] of Object.entries(smoke.companies)) {
+    const state = (lang) => makeContext({ lang, code, sector: company.sector, peers: [], defaults: [], ev: "simple", universe, comps: { companies: {} }, index: { [code]: { name_en: `Made-up ${code}`, name_ja: `架空${code}`, sector: company.sector } }, nowcast: smoke, today: smoke.as_of }, { onResize() {}, trace() {} });
+    const v = nowView(smoke, code, company.sector, undefined, smoke.as_of);
+    for (const lang of ["en", "ja"]) {
+      const ctx = state(lang), part = nowcast(ctx), text = part.textContent, odd = /.{0,50}(NaN|undefined|null|Invalid|\{\w+\}|\bnc_\w+|Infinity).{0,30}/.exec(text);
+      assert.equal(odd, null, `${code} ${lang}: ${odd?.[0]}`);
+      assert.match(text, lang === "en" ? /made up/ : /作り物/);
+      if (lang === "ja") for (const id of Object.keys(smoke.methods)) assert.notEqual(STRINGS.ja[`nc_m_${id}`], undefined, `the rule ${id} has a Japanese name`);
+    }
+    companies++;
+    for (const [target, f] of Object.entries(v.targets ?? {})) for (const p of f.points) {
+      // the study's own verdict on whether a range may be shown at a point, and the page's, from the same counts
+      const said = smoke.rules[target][p.point];
+      assert.equal(p.record?.shown ?? false, said.show_range, `${code} ${target} ${p.point}`);
+      assert.deepEqual([p.record.n, p.record.inside, p.rule], [said.n, said.inside, said.rule], `${code} ${target} ${p.point}: the record printed is the record of the rule that made the range`);
+      if (p.range) { ranges++; assert.ok(p.range.q10 <= p.range.q90); if (target === "revenue" && p.ytd !== null) assert.ok(p.range.q10 >= p.ytd - 1, `${code}: the range for sales does not start below what is reported`); }
+    }
+  }
+  assert.ok(companies >= 40 && ranges >= 100, `${companies} companies, ${ranges} ranges`);
+});
+
+test("the section says which day its reports go up to, and says loudly when that is more than two months ago", () => {
+  assert.match(draw("7203", "en").text, /Reports filed by 1 Dec 2026 are in\./);
+  assert.equal(view("7203").old, false);
+  assert.equal(view("7203", file, "2027-02-01").old, false, "62 days");
+  assert.equal(view("7203", file, "2027-02-02").old, true);
+  const late = makeContext({ lang: "en", code: "7203", sector: "autos", peers: [], defaults: [], ev: "simple", universe, comps, index, nowcast: file, today: "2027-02-20" }, { onResize() {}, trace() {} });
+  assert.match(nowcast(late).textContent, /last brought up to date with reports filed by 1 Dec 2026\. Anything filed since is missing here/);
+});
+
+test("a start-of-year range names its rule and is told apart from the range in the section above", () => {
+  const { text } = draw("7203", "en");
+  assert.match(text, /118 of 160 held at this point\s+·\s+rule: Start-of-year forecast, held\s+Counted against the figure in the financial statements, so it is close to, but not the same as, the range in the section above/);
+  assert.match(text, /rule: Reported so far \+ the rest of last year/);
+  assert.match(text, /The range shown above is that plain sum: no method tested could be shown to beat it/, "sales ship as the plain sum, and the page says that nothing beat it");
+  assert.match(draw("7203", "ja").text, /ルール：これまでの実績＋前期の残りの月/);
 });

@@ -3,15 +3,16 @@
 // and the days the first-quarter, half-year and third-quarter reports of the year were filed.
 // Pure functions, no DOM: src/view/nowcast.js only draws what comes out of here.
 //
-// The file, as far as this page reads it (docs/NOWCAST.md says how it is made):
-//   { schema: "tokyo-comps/nowcast@1", synthetic, level: 0.8, as_of,
-//     methods:   { id: { name_en, name_ja, note_en, note_ja, kept } },   // kept: it beat every plain rule
-//     companies: { "7203": { fy_end, regime: "quarterly" | "half_year",
-//       last_year: { fy_end, doc_id, filed, revenue, operating_income, element: { revenue, … } },
-//       reports:   [{ period: "Q1" | "H1" | "Q3", period_end, months, filed, doc_id, restated,
+// The file, as far as this page reads it (nowcast/artefact.py writes it; docs/NOWCAST.md says how it is made):
+//   { schema: "tokyo-comps/nowcast@1", synthetic, as_of,
+//     methods:   { id: { name_en, note_en } },
+//     rules:     { target: { point: { rule, kept } } },   // kept: it beat every plain rule in the registered test
+//     companies: { "7203": { fy_end, regime: "quarterly" | "half_year" | "",
+//       last_year: { fy_end, doc_id, filed, revenue: { value, element, context }, operating_income: { … } },
+//       reports:   [{ period: "Q1" | "H1" | "Q3", filed, doc_id, amended, period_end?, months?,
 //                     ytd: { revenue: { value, element, context }, … } }],
-//       missing:   [{ period, reason }],
-//       nowcast:   { revenue: { status: "ok", points: [{ point: "start" | "Q1" | "H1" | "Q3", made, doc_id, rule,
+//       missing:   [{ period, reason }],   // not_filed_regime: this kind of year has no such report; not_due: not yet
+//       nowcast:   { revenue: { status: "ok", points: [{ point: "start" | "Q1" | "H1" | "Q3", made, doc_id, rule, has_range,
 //                                 q10, q25, q50, q75, q90, baseline: { rule, q10, q50, q90 } }] }
 //                           | { status: "none", reason } } } },
 //     record:    { sector | "all": { target: { point: { rule, n, inside, companies, years,
@@ -79,9 +80,11 @@ export function recordAt(file, sector, target, point) {
   };
 }
 
-/** One in-year report as the page can read it. */
-const report = (r) => (isObj(r) && POINTS.includes(r.period) && r.period !== "start" && isDay(r.filed) && isDay(r.period_end) && Number.isInteger(r.months) && r.months > 0 && r.months < 12
-  ? { period: r.period, filed: r.filed, period_end: r.period_end, months: r.months, doc_id: typeof r.doc_id === "string" ? r.doc_id : null, restated: r.restated === true, ytd: isObj(r.ytd) ? r.ytd : {} } : null);
+/** One in-year report as the page can read it. The months are the report's own where the file gives them. */
+const MONTHS = { Q1: 3, H1: 6, Q3: 9 };
+const report = (r) => (isObj(r) && r.period in MONTHS && isDay(r.filed) && (r.months === undefined || (Number.isInteger(r.months) && r.months > 0 && r.months < 12))
+  ? { period: r.period, filed: r.filed, period_end: isDay(r.period_end) ? r.period_end : null, months: r.months ?? MONTHS[r.period], doc_id: typeof r.doc_id === "string" && r.doc_id ? r.doc_id : null,
+    restated: r.amended === true || r.restated === true, ytd: isObj(r.ytd) ? r.ytd : {} } : null);
 /** A reported year-to-date figure of a report, or null. */
 const ytdOf = (r, target) => { const v = r?.ytd?.[target]; return isObj(v) && isNum(v.value) ? v : null; };
 
@@ -101,10 +104,11 @@ export function nowcastFor(file, code, sector, target) {
   const reports = (Array.isArray(company.reports) ? company.reports : []).map(report).filter(Boolean);
   const points = [...made].sort((a, b) => POINTS.indexOf(a.point) - POINTS.indexOf(b.point)).map((p) => {
     const record = recordAt(file, sector, target, p.point), sound = ascending(p);
-    const why = !sound ? "damaged" : !record ? "no_record" : record.why;
+    // has_range false: the study itself had too few earlier misses at this point to build a range from
+    const why = p.has_range === false ? "no_range" : !sound ? "damaged" : !record ? "no_record" : record.why;
     const y = p.point === "start" ? null : ytdOf(reports.find((r) => r.period === p.point), target);
     const b = isObj(p.baseline) ? p.baseline : {}, plain = isNum(b.q10) && isNum(b.q90) && b.q90 >= b.q10 ? { q10: b.q10, q90: b.q90, rule: typeof b.rule === "string" ? b.rule : null } : null;
-    return { point: p.point, made: p.made, doc: typeof p.doc_id === "string" ? p.doc_id : null, rule: typeof p.rule === "string" ? p.rule : null,
+    return { point: p.point, made: p.made, doc: typeof p.doc_id === "string" && p.doc_id ? p.doc_id : null, rule: typeof p.rule === "string" ? p.rule : null,
       range: why ? null : Object.fromEntries(QUANTILES.map((q) => [q, p[q]])), why, record, ytd: y ? y.value : null, baseline: why ? null : plain,
       // the plain sum's middle may be said without a range, as addition (docs/NOWCAST.md); never at the start, where nothing is reported
       sum: p.point !== "start" && isNum(b.q50) ? b.q50 : null };
@@ -143,7 +147,7 @@ export function narrowing(f, target) {
  *   filed   the fiscal year end of the newest ANNUAL report on this page (comps.json): once that is the
  *           nowcast's own year, the year is reported and there is nothing left to nowcast
  *   today   ISO date: after the annual report is due the nowcast is out of date
- * → { ok, reason, synthetic, level, asOf, fyEnd, regime, lastYear, reports, rows, targets, lead }
+ * → { ok, reason, synthetic, old, level, asOf, fyEnd, regime, halfOnly, lastYear, reports, rows, targets, lead, kept(target, point), ytd(period, target) }
  *   rows   the year as a list: start, then every in-year report of the regime, each
  *          { point, state: "made" | "missing" | "ahead", report, reason }
  */
@@ -155,17 +159,24 @@ export function nowView(file, code, sector, filed, today = "") {
   const base = { synthetic: file.synthetic === true, level: LEVEL, asOf: isDay(file.as_of) ? file.as_of : null, fyEnd: company.fy_end };
   if (isDay(filed) && filed >= company.fy_end) return { ...base, ok: false, reason: "year_reported" };
   if (today && due(company.fy_end) <= today) return { ...base, ok: false, reason: "annual_report_due" };
-  const regime = company.regime in REPORTS ? company.regime : "quarterly";
   const reports = (Array.isArray(company.reports) ? company.reports : []).map(report).filter(Boolean).sort((a, b) => POINTS.indexOf(a.period) - POINTS.indexOf(b.period));
-  const missing = (Array.isArray(company.missing) ? company.missing : []).filter((m) => isObj(m) && typeof m.period === "string");
+  const missing = (Array.isArray(company.missing) ? company.missing : []).filter((m) => isObj(m) && typeof m.period === "string" && typeof m.reason === "string");
+  // which in-year reports this kind of year has: from the file's list of what is missing and why, else from the regime
+  const never = (period) => missing.some((m) => m.period === period && m.reason === "not_filed_regime");
+  const regime = company.regime in REPORTS ? company.regime : never("Q1") || never("Q3") ? "half_year" : "quarterly";
   const targets = Object.fromEntries(TARGETS.map((t) => [t, nowcastFor(file, code, sector, t)]));
-  const lead = TARGETS.find((t) => targets[t].ok) ?? null, last = isObj(company.last_year) && isDay(company.last_year.fy_end) ? company.last_year : null;
-  const rows = ["start", ...REPORTS[regime]].map((point) => {
-    const r = reports.find((x) => x.period === point), gone = missing.find((m) => m.period === point);
-    return { point, state: point === "start" || r ? "made" : gone ? "missing" : "ahead", report: r ?? null, reason: gone && typeof gone.reason === "string" ? gone.reason : null };
+  const lead = TARGETS.find((t) => targets[t].ok) ?? null, y = company.last_year;
+  const figure = (v) => (isObj(v) && isNum(v.value) ? { value: v.value, element: typeof v.element === "string" ? v.element : null, context: typeof v.context === "string" ? v.context : null } : null);
+  const last = isObj(y) && isDay(y.fy_end) ? { fy_end: y.fy_end, doc_id: typeof y.doc_id === "string" && y.doc_id ? y.doc_id : null, filed: isDay(y.filed) ? y.filed : null, revenue: figure(y.revenue), operating_income: figure(y.operating_income) } : null;
+  const rows = ["start", ...POINTS.slice(1).filter((p) => reports.some((r) => r.period === p) || (!never(p) && (REPORTS[regime].includes(p) || missing.some((m) => m.period === p))))].map((point) => {
+    const r = reports.find((x) => x.period === point), gone = missing.find((m) => m.period === point && m.reason !== "not_due");
+    return { point, state: point === "start" || r ? "made" : gone ? "missing" : "ahead", report: r ?? null, reason: gone ? gone.reason : null };
   });
-  // a report behind a missing one still counts; but one the regime does not know (a changed year end) is not shown
-  return { ...base, ok: !!lead, reason: lead ? null : targets.revenue.reason, regime, lastYear: last, reports, rows, targets, lead, ytd: (period, target) => ytdOf(reports.find((r) => r.period === period), target) };
+  const rule = (target, point) => { const r = file.rules?.[target]?.[point]; return isObj(r) && r.kept === true; };
+  // the file is as old as its panel: reports filed later are not in it, and after two months the page says so loudly
+  const old = !!base.asOf && !!today && Date.parse(today) - Date.parse(base.asOf) > 62 * 864e5;
+  return { ...base, ok: !!lead, reason: lead ? null : targets.revenue.reason, old, regime, halfOnly: regime === "half_year", lastYear: last, reports, rows, targets, lead, kept: rule,
+    ytd: (period, target) => ytdOf(reports.find((r) => r.period === period), target) };
 }
 
 /** 0.8 → 8, for "8 times in 10". */

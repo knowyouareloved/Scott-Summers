@@ -228,9 +228,9 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     ["no file", null, "7203", /haven't been read and tested yet/], ["a file that is not JSON", garbage, "7203", /file can't be read/], ["a file of another version", other, "7203", /file can't be read/],
     ["a damaged entry", hurt, "7203", /From its filed reports:\s+operating profit[\s\S]*Sales has no range here\.\s+The entry for Toyota in this section's file is damaged/],
     ["too few years", thin, "6503", /No range for the full year[\s\S]*only 156 earlier ranges from 3 fiscal years[\s\S]*This is addition, not a tested forecast/], ["ranges that failed", failingYear, "6503", /held too rarely: 96 of 156 earlier ones \(61\.5%\)/],
-    ["a changed year end", year, "9433", /moved the end of its fiscal year/], ["the annual report is due", year, "7270", /its annual report is due/], ["the year is reported", year, "7269", /is out, so that year is no longer a guess/],
+    ["a changed year end", year, "9433", /a moved year end/], ["the annual report is due", year, "7270", /its annual report is due/], ["the year is reported", year, "7269", /is out, so that year is no longer a guess/],
     ["a report that was not found", year, "9432", /After the third-quarter report\s+not found in EDINET's lists/], ["nothing filed yet", year, "7267", /No report of this year has been filed yet, so nothing has narrowed/], ["after the third quarter", year, "6758", /After the third-quarter report\s+filed 13 Nov 2026\s+now/],
-    ["a quarter with a loss", year, "7201", /Profit reported so far is not a floor/], ["no operating profit", year, "8058", /doesn't report an operating profit/]]) {
+    ["a quarter with a loss", year, "7201", /Profit reported so far is not a floor/], ["no operating profit", year, "8058", /reports no operating profit for the period/]]) {
     servedYear = file;
     for (const width of [320, 1280]) {
       const { page: p, errors, away } = await sofar({ code, width });

@@ -30,7 +30,11 @@ const opens = (ctx, spec, text, k) => h("button", { type: "button", class: "n", 
 /** Today in UTC; the tests pin it. */
 const today = (ctx) => ctx.state.today ?? new Date().toISOString().slice(0, 10);
 const viewOf = (ctx) => nowView(ctx.state.nowcast, ctx.code, ctx.state.sector, ctx.target?.fiscal_year_end, today(ctx));
-const methodOf = (ctx, id) => { const m = ctx.state.nowcast?.methods?.[id]; return m ? { name: (ctx.lang === "ja" ? m.name_ja : m.name_en) ?? id, note: ctx.lang === "ja" ? m.note_ja : m.note_en, kept: m.kept === true } : { name: id ?? "—", note: null, kept: false }; };
+/** A rule's name and note: the file's own in English, this page's in Japanese; a rule the page has no word for keeps the file's. */
+function methodOf(ctx, id) {
+  const m = ctx.state.nowcast?.methods?.[id], key = `nc_m_${id}`, ja = ctx.lang === "ja" && ctx.L(key) !== key;
+  return { name: (ja ? ctx.L(key) : typeof m?.name_en === "string" && m.name_en) || id || "—", note: ja ? ctx.L(`nc_n_${id}`) : typeof m?.note_en === "string" ? m.note_en : null };
+}
 
 /** Why there is no range. A reason this page has no words for gets the general one. */
 function why(ctx, reason, view, record) {
@@ -43,9 +47,9 @@ function why(ctx, reason, view, record) {
 export function nowcast(ctx) {
   const { L } = ctx, view = viewOf(ctx);
   const head = h("div", { class: "split-text" }, h("h2", { id: "nc-h" }, L("nc_title")), h("p", null, L("nc_sub")));
-  const more = h("p", { class: "nc-end" }, L("nc_advice"), " ", h("a", { href: PAPER }, L("nc_link")));
+  const more = h("p", { class: "nc-end" }, view.asOf && [L("nc_asof", { date: ctx.date(view.asOf) }), " "], L("nc_advice"), " ", h("a", { href: PAPER }, L("nc_link")));
   const section = (...kids) => h("section", { class: "wrap nowcast", "aria-labelledby": "nc-h" }, kids);
-  const flag = view.synthetic && h("p", { class: "nc-flag", role: "note" }, L("nc_synthetic"));
+  const flag = [view.synthetic && h("p", { class: "nc-flag", role: "note" }, L("nc_synthetic")), view.old && h("p", { class: "nc-flag", role: "note" }, L("nc_old", { date: ctx.date(view.asOf) }))];
   if (!view.ok) {
     const t = view.targets?.revenue;
     return section(flag, h("div", { class: "split" }, head, h("div", { class: "split-main fw-none" },
@@ -92,7 +96,7 @@ function recordText(ctx, r, point, view) {
 
 // ---------- one figure through the year: a picture and the same as a list ----------
 function box(ctx, view, target) {
-  const { L } = ctx, f = view.targets[target], last = view.lastYear?.[target], figure = h("div", { class: "fade nc-plot" });
+  const { L } = ctx, f = view.targets[target], last = view.lastYear?.[target]?.value, figure = h("div", { class: "fade nc-plot" });
   const draw = () => figure.replaceChildren(plot(ctx, view, target, Math.max(240, figure.clientWidth || 380)));
   draw();
   requestAnimationFrame(draw);
@@ -117,9 +121,11 @@ function line(ctx, view, target, row) {
   const k = `nc-${target}-${row.point}`;
   return h("li", { "aria-current": now ? "step" : null }, name,
     y && h("p", null, L("nc_reported", { months: row.report.months }), " ", opens(ctx, { kind: "ncytd", target, period: row.point }, Y(ctx, y.value), `${k}-ytd`), row.report.restated && h("span", { class: "partly" }, L("nc_restated"))),
-    p?.range ? h("p", null, L("nc_range"), " ", opens(ctx, { kind: "ncrange", target, point: p.point }, span(ctx, p.range.q10, p.range.q90), k), h("span", { class: "nc-held" }, L("nc_held", { inside: p.record.inside, n: p.record.n })))
+    p?.range ? h("p", null, L("nc_range"), " ", opens(ctx, { kind: "ncrange", target, point: p.point }, span(ctx, p.range.q10, p.range.q90), k), h("span", { class: "nc-held" }, L("nc_held", { inside: p.record.inside, n: p.record.n }), " · ", L("nc_by", { method: methodOf(ctx, p.rule).name })),
+        // the section above shows a range for the same year, counted another way: the two are told apart here
+        row.point === "start" && h("span", { class: "nc-held" }, L("nc_start_note")))
       : p ? [h("p", { class: "nc-why" }, L("nc_range_none"), " ", why(ctx, p.why, view, p.record)), isNum(p.sum) && h("p", { class: "nc-why" }, L("nc_sum", { v: Y(ctx, p.sum) }))] : null,
-    row.point === "H1" && view.regime === "half_year" && h("p", { class: "nc-why" }, L("nc_regime_half")));
+    row.point === "H1" && view.halfOnly && h("p", { class: "nc-why" }, L("nc_regime_half")));
 }
 
 let pen = null;
@@ -132,7 +138,7 @@ function widthOf(text, weight = 400) {
 
 /** Rows from the top are the year passing. In each: a bar from zero for what is reported, and the range for the full year. */
 function plot(ctx, view, target, W) {
-  const { L } = ctx, f = view.targets[target], rows = view.rows, last = view.lastYear?.[target], ROW = 34, m = { t: view.synthetic ? 30 : 8, b: 30, r: 10 };
+  const { L } = ctx, f = view.targets[target], rows = view.rows, last = view.lastYear?.[target]?.value, ROW = 34, m = { t: view.synthetic ? 30 : 8, b: 30, r: 10 };
   const names = rows.map((r) => L(`nc_s_${r.point}`)), H = m.t + rows.length * ROW + m.b;
   const at = (point) => f.points.find((p) => p.point === point), ytd = (r) => (r.report ? view.ytd(r.point, target)?.value : null);
   const values = [0, ...(isNum(last) ? [last] : []), ...rows.flatMap((r) => [ytd(r), at(r.point)?.range?.q10, at(r.point)?.range?.q90]).filter(isNum)];
@@ -168,7 +174,7 @@ function plot(ctx, view, target, W) {
 // ---------- how much of the narrowing is only the calendar ----------
 function mechanical(ctx, view) {
   const { L } = ctx, f = view.targets.revenue, n = narrowing(f, "revenue"), now = (f.ok ? f : view.targets[view.lead]).now, target = f.ok ? "revenue" : view.lead;
-  const base = now.baseline, rec = now.record.baseline, method = methodOf(ctx, now.rule), same = base && base.rule === now.rule;
+  const base = now.baseline, rec = now.record.baseline, method = methodOf(ctx, now.rule), same = base && base.rule === now.rule, kept = view.kept(target, now.point);
   const sums = n && [
     L("nc_mech_width", { start: Y(ctx, n.start), now: Y(ctx, n.now), point: pointName(ctx, now.point) }),
     L("nc_mech_reported", { reported: Y(ctx, n.reported), share: pct(n.share) }),
@@ -179,7 +185,7 @@ function mechanical(ctx, view) {
     h("p", null, L("nc_mech_sub")),
     sums ? [L("nc_mech_sales"), ...sums].map((text) => h("p", null, text)) : h("p", null, L(!view.reports.length ? "nc_mech_start" : f.ok ? "nc_mech_cant" : "nc_mech_na")),
     base && now.point !== "start" && h("p", null, join(ctx, L("nc_mech_plain", { what: L(`nc_say_${target}`), a: Y(ctx, base.q10), b: Y(ctx, base.q90) }), rec && L("nc_mech_plain_rec", { inside: rec.inside, n: rec.n }),
-      same ? L("nc_mech_same") : L(method.kept ? "nc_mech_kept" : "nc_mech_unkept", { method: method.name }))));
+      same ? L("nc_mech_same") : L(kept ? "nc_mech_kept" : "nc_mech_unkept", { method: method.name }))));
 }
 
 // ---------- where the numbers come from (the trace panel's part for data/nowcast.json) ----------
@@ -199,12 +205,12 @@ Object.assign(MORE, {
         p.baseline && h("div", { class: "tr-sum" }, h("h3", null, L("nc_tr_plain")), figure(L("nc_tr_below", { n: 10 }), raw(ctx, p.baseline.q10, "yen")), figure(L("nc_tr_below", { n: 90 }), raw(ctx, p.baseline.q90, "yen")),
           p.record.baseline && h("p", null, L("nc_mech_plain_rec", { inside: p.record.baseline.inside, n: p.record.baseline.n }))),
         h("div", { class: "tr-sum" }, h("h3", null, `${L("nc_tr_method")}: ${method.name}`), method.note && h("p", null, method.note)),
-        filing(ctx, L(point === "start" ? "t_report" : `nc_doc_${point}`), p.doc, L("nc_tr_made", { date: ctx.date(p.made) }))) };
+        filing(ctx, L(point === "start" ? "t_report" : `nc_doc_${point}`), p.doc ?? (point === "start" ? view.lastYear?.doc_id : null), L("nc_tr_made", { date: ctx.date(p.made) }))) };
   },
   /** A figure reported so far this year: the line of the in-year report it was read from. */
   ncytd(ctx, { target, period }) {
     const { L } = ctx, view = viewOf(ctx), r = view.reports.find((x) => x.period === period), v = view.ytd(period, target);
-    return { title: title(ctx, `${L(`nc_t_${target}`)} (${L("nc_tr_ytd", { months: r.months, date: ctx.date(r.period_end) })})`), value: Y(ctx, v.value),
+    return { title: title(ctx, `${L(`nc_t_${target}`)} (${r.period_end ? L("nc_tr_ytd", { months: r.months, date: ctx.date(r.period_end) }) : L("nc_tr_ytd_short", { months: r.months })})`), value: Y(ctx, v.value),
       body: h("div", null, h("p", { class: "tr-raw-one" }, raw(ctx, v.value, "yen")),
         h("ul", { class: "tr-src" }, h("li", null, h("code", null, typeof v.element === "string" ? breakable(v.element) : L("t_missing")), typeof v.context === "string" && h("span", { class: "tr-ctx" }, breakable(v.context)))),
         r.restated && h("p", null, L("nc_tr_restated")),
@@ -212,9 +218,10 @@ Object.assign(MORE, {
   },
   /** Last year's full-year figure, from the annual report. */
   nclast(ctx, { target }) {
-    const { L } = ctx, y = viewOf(ctx).lastYear, el = y.element?.[target];
-    return { title: title(ctx, `${L(`nc_t_${target}`)} (${L("nc_year", { date: ctx.date(y.fy_end) })})`), value: Y(ctx, y[target]),
-      body: h("div", null, h("p", { class: "tr-raw-one" }, raw(ctx, y[target], "yen")), h("p", { class: "tr-src" }, typeof el === "string" ? h("code", null, breakable(el)) : L("t_missing")),
-        filing(ctx, L("t_report"), y.doc_id, isNum(Date.parse(y.filed)) && L("nc_filed", { date: ctx.date(y.filed) }))) };
+    const { L } = ctx, y = viewOf(ctx).lastYear, v = y[target];
+    return { title: title(ctx, `${L(`nc_t_${target}`)} (${L("nc_year", { date: ctx.date(y.fy_end) })})`), value: Y(ctx, v.value),
+      body: h("div", null, h("p", { class: "tr-raw-one" }, raw(ctx, v.value, "yen")),
+        h("ul", { class: "tr-src" }, h("li", null, h("code", null, v.element ? breakable(v.element) : L("t_missing")), v.context && h("span", { class: "tr-ctx" }, breakable(v.context)))),
+        filing(ctx, L("t_report"), y.doc_id, y.filed && L("nc_filed", { date: ctx.date(y.filed) }))) };
   },
 });

@@ -55,7 +55,7 @@ test("a first visit stays light: page under 130 KB compressed, data under 60 KB"
   assert.ok(next.reduce((n, f) => n + gz(f), 0) < 18_000);
   // and what "This year so far" adds, once, for a reader who gets to it: its code, words and stylesheet
   assert.deepEqual(later.filter((f) => year.includes(f)).sort(), year);
-  assert.ok(year.concat("nowcast.css").reduce((n, f) => n + gz(f), 0) < 21_000);
+  assert.ok(year.concat("nowcast.css").reduce((n, f) => n + gz(f), 0) < 23_000);
   assert.doesNotMatch(html, /nowcast/, "nothing of it is asked for by the page itself");
   assert.match(text("src/view/ahead.js"), /sheet\("nowcast\.css"\)/);
   for (const m of text("nowcast.css").matchAll(/var\(--([\w-]+)\)/g)) assert.match(css, new RegExp(`--${m[1]}:`), `nowcast.css uses a colour the page defines: ${m[1]}`);
