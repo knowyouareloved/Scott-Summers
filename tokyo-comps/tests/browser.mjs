@@ -21,7 +21,7 @@ import { readFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { syntheticForecasts } from "./fixtures/forecasts.mjs";
-import { syntheticNowcast, TODAY } from "./fixtures/nowcast.mjs";
+import { syntheticNowcast, compsThen, TODAY, PAST } from "./fixtures/nowcast.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url)), BASE = "/tokyo-comps/";
 const require = createRequire(import.meta.url);
@@ -37,11 +37,15 @@ delete damaged.companies["7203"].forecasts.operating_income.horizons[0].fy_end;
 let served = forecasts; // null: the file does not exist
 const year = syntheticNowcast(...made);
 let servedYear = year; // null: no such file; a string: sent as it is
+// the same companies three years earlier, when a year had three quarterly reports: its own file, comps.json and clock
+const yearThen = syntheticNowcast(...made, { era: "past" }), compsWere = JSON.stringify(compsThen(made[1]));
+let pastWorld = false;
 const server = http.createServer(async (req, res) => {
   const { pathname } = new URL(req.url, "http://x"), send = (code, body, type = "text/plain") => { res.writeHead(code, { "content-type": type }); res.end(body); };
   if (!pathname.startsWith(BASE)) return send(404, "");
   const rel = pathname.slice(BASE.length) || "index.html", file = path.resolve(ROOT, rel);
   if (rel === "data/forecasts.json") return served ? send(200, JSON.stringify(served), TYPES[".json"]) : send(404, "");
+  if (rel === "data/comps.json" && pastWorld) return send(200, compsWere, TYPES[".json"]);
   if (rel === "data/nowcast.json") return servedYear ? send(200, typeof servedYear === "string" ? servedYear : JSON.stringify(servedYear), TYPES[".json"]) : send(404, "");
   if (!file.startsWith(ROOT)) return send(404, "");
   try { send(200, await readFile(file), TYPES[path.extname(file)] ?? "application/octet-stream"); } catch { send(404, ""); }
@@ -88,7 +92,7 @@ async function open(browser, { width = 1280, lang = "en", dark = false, wide = f
   page.on("request", (r) => { asked.push(new URL(r.url()).pathname.replace(BASE, "")); if (!r.url().startsWith(origin) && !r.url().startsWith("data:")) away.push(r.url()); });
   // a system font a quarter wider than Archivo, as when the page's own does not load (the policy allows no style of ours)
   if (wide) await page.route("**/styles.css", async (r) => r.fulfill({ contentType: "text/css", body: (await readFile(path.join(ROOT, "styles.css"), "utf8")).replace(/--latin:[^;]+;/, '--latin: "DejaVu Sans", Verdana;') }));
-  await page.clock.setFixedTime(new Date(`${TODAY}T09:00:00Z`));
+  await page.clock.setFixedTime(new Date(`${pastWorld ? PAST.today : TODAY}T09:00:00Z`));
   await page.goto(`${origin}${BASE}#${code}`);
   await page.waitForSelector(".forward");
   if (stay) return { page, errors, away, asked };
@@ -219,7 +223,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
       const back = await p.evaluate((k) => document.activeElement?.dataset.k === k && !document.querySelector("#trace").open, await n.getAttribute("data-k"));
       if (!said || !back) check(`${engine}: ${code}: this year's number ${i} opens its source from the keyboard and gets the focus back`, false, text.slice(0, 200));
     }
-    check(`${engine}: ${code}: all ${numbers} numbers of this year so far open from the keyboard`, numbers >= (code === "7203" ? 12 : 8));
+    check(`${engine}: ${code}: all ${numbers} numbers of this year so far open from the keyboard`, numbers >= 8);
     // a range's panel carries its record at that point and the plain sum beside it
     await p.locator('.nowcast .n[data-k="nc-lead"]').click();
     const panel = await p.locator("#trace[open]").innerText();
@@ -240,14 +244,16 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   const garbage = "{ this is not JSON", other = { ...year, schema: "tokyo-comps/nowcast@9" }, thin = syntheticNowcast(...made, { thin: true }), failingYear = syntheticNowcast(...made, { failing: true });
   const hurt = structuredClone(year);
   delete hurt.companies["7203"].nowcast.revenue.points[1].made;
-  hurt.companies["7203"].reports[1].ytd = "lost";
+  hurt.companies["7203"].reports[0].first.ytd = "lost";
+  const noStart = syntheticNowcast(...made, { noStart: true }), waiting = Object.keys(year.companies).find((c) => year.companies[c].regime === "" && year.companies[c].missing.some((m) => m.reason === "not_due"));
   for (const [name, file, code, words] of [
     ["no file", null, "7203", /haven't been read and tested yet/], ["a file that is not JSON", garbage, "7203", /file can't be read/], ["a file of another version", other, "7203", /file can't be read/],
     ["a damaged entry", hurt, "7203", /From its filed reports:\s+operating profit[\s\S]*Sales has no range here\.\s+The entry for Toyota in this section's file is damaged/],
     ["too few years", thin, "6503", /No range for the full year[\s\S]*only 156 earlier ranges from 3 fiscal years[\s\S]*This is addition, not a tested forecast/], ["ranges that failed", failingYear, "6503", /held too rarely: 96 of 156 earlier ones \(61\.5%\)/],
+    ["no range at the start", noStart, "6503", /Start of the year[\s\S]*No range\.[\s\S]*can't be put in yen here, because no range is shown for the start/],
     ["a changed year end", year, "9433", /a moved year end/], ["the annual report is due", year, "7270", /its annual report is due/], ["the year is reported", year, "7269", /is out, so that year is no longer a guess/],
-    ["a report that was not found", year, "9432", /After the third-quarter report\s+not found in EDINET's lists/], ["nothing filed yet", year, "7267", /No report of this year has been filed yet, so nothing has narrowed/], ["after the third quarter", year, "6758", /After the third-quarter report\s+filed 13 Nov 2026\s+now/],
-    ["a quarter with a loss", year, "7201", /Profit reported so far is not a floor/], ["no operating profit", year, "8058", /reports no operating profit for the period/]]) {
+    ["a report that was not found", year, "9432", /After the half-year report\s+not found in EDINET's lists/], ["a company that stopped filing", year, "7267", /has filed nothing with EDINET for a long time/], ["nothing filed yet", year, waiting, /After the half-year report\s+not filed yet[\s\S]*No report of this year has been filed yet, so nothing has narrowed/],
+    ["a report filed again", year, "7203", /a later filing states ¥[\d.]+tn/], ["a loss so far", year, "7201", /Reported for the first 6 months:\s+−¥[\d.]+bn[\s\S]*Profit reported so far is not a floor/], ["no operating profit", year, "8058", /reports no operating profit for the period/]]) {
     servedYear = file;
     for (const width of [320, 1280]) {
       const { page: p, errors, away } = await sofar({ code, width });
@@ -260,6 +266,19 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
       await p.close();
     }
     servedYear = year;
+  }
+  // three years earlier a year had three quarterly reports and the section four rows: still drawn, still fits
+  {
+    pastWorld = true; servedYear = yearThen;
+    for (const width of [320, 390, 1280]) for (const lang of ["en", "ja"]) for (const [code, words] of [["7203", /After the third-quarter report\s+not filed yet|第3四半期の報告後\s*まだ提出されていません/], ["6758", /After the third-quarter report\s+filed 13 Nov 2023\s+now|第3四半期の報告後\s*2023年11月13日提出\s*現在/], ["9432", /After the third-quarter report\s+not found in EDINET's lists|EDINETの一覧に見つからない/]]) {
+      if (code !== "7203" && lang === "ja" && width !== 320) continue;
+      const { page: p, errors, away } = await sofar({ code, width, lang });
+      const text = await p.locator(".nowcast").innerText(), bad = await p.evaluate(fits, ".nowcast"), rows = await p.locator(".nowcast .nc-box").first().locator(".nc-points > li").count();
+      check(`${engine} ${width} ${lang}: a year with quarterly reports (${code}): four rows, says where it stands, fits`, rows === 4 && words.test(text) && !/NaN|undefined|null\b/.test(text) && !bad.length && !errors.length && !away.length, [`rows: ${rows}`, text.slice(0, 200).replace(/\n+/g, " / "), ...bad, ...errors].join("\n    "));
+      await shoot(p, `${engine}-${width}-${lang}-year-then-${code}`, ".nowcast");
+      await p.close();
+    }
+    pastWorld = false; servedYear = year;
   }
   // a file that is not JSON: the page still follows the reader to another company and language, and says the same there
   {

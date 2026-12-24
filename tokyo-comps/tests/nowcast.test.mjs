@@ -23,14 +23,16 @@ const { nowcast, yen } = await import("../src/view/nowcast.js");
 const { openTrace } = await import("../src/view/tracepanel.js");
 const { makeContext } = await import("../src/view/context.js");
 const { STRINGS } = await import("../src/i18n.js");
-const { syntheticNowcast, TODAY } = await import("./fixtures/nowcast.mjs");
+const { syntheticNowcast, compsThen, TODAY, PAST } = await import("./fixtures/nowcast.mjs");
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"));
-const universe = json("universe.json"), comps = json("comps.json");
+const universe = json("universe.json"), comps = json("comps.json"), then = compsThen(comps);
 const index = Object.fromEntries(Object.entries(universe.sectors).flatMap(([id, s]) => Object.entries(s.companies).map(([c, e]) => [c, { ...e, sector: id }])));
-const file = syntheticNowcast(universe, comps), filed = (code) => comps.companies[code].fiscal_year_end;
-const view = (code, f = file, today = TODAY) => nowView(f, code, index[code].sector, filed(code), today);
-const contextFor = (code, lang, f = file) => makeContext({ lang, code, sector: index[code].sector, peers: [], defaults: [], ev: "simple", universe, comps, index, nowcast: f, today: TODAY }, { onResize() {}, trace() {} });
+// two made-up worlds: the year in progress as a reader meets it (one in-year report), and three years earlier (three)
+const file = syntheticNowcast(universe, comps), old = syntheticNowcast(universe, comps, { era: "past" });
+const world = (f) => (f.as_of === PAST.asOf ? { comps: then, today: PAST.today } : { comps, today: TODAY });
+const view = (code, f = file, today = world(f).today) => nowView(f, code, index[code].sector, world(f).comps.companies[code].fiscal_year_end, today);
+const contextFor = (code, lang, f = file) => makeContext({ lang, code, sector: index[code].sector, peers: [], defaults: [], ev: "simple", universe, comps: f && typeof f === "object" && f.as_of ? world(f).comps : comps, index, nowcast: f, today: f && f.as_of ? world(f).today : TODAY }, { onResize() {}, trace() {} });
 /** The section's words, and every source panel a number of it opens. Throws if anything in them is not a word. */
 function draw(code, lang, f = file) {
   const ctx = contextFor(code, lang, f), part = nowcast(ctx), specs = [];
@@ -72,41 +74,89 @@ test("a sector's own count is printed from 20 ranges over 4 years on, never deci
   assert.match(draw("6503", "en").text, /For this sector alone it was 21 of 24\. That is too few to judge a sector by/);
 });
 
+test("a year as a reader meets it has two rows; three years earlier it had four", () => {
+  assert.deepEqual(view("7203").rows.map((r) => [r.point, r.state]), [["start", "made"], ["H1", "made"]]);
+  assert.equal(view("7203").halfOnly, true);
+  assert.deepEqual(view("7203", old).rows.map((r) => [r.point, r.state]), [["start", "made"], ["Q1", "made"], ["H1", "made"], ["Q3", "ahead"]]);
+  assert.deepEqual(view("9432", old).rows.map((r) => [r.point, r.state, r.reason]).at(-1), ["Q3", "missing", "not_found"]);
+  // nothing filed yet: the regime is not in the file, the list of what is missing says which reports this kind of year has
+  const none = Object.keys(file.companies).find((c) => file.companies[c].regime === "" && file.companies[c].missing.some((m) => m.reason === "not_due"));
+  assert.deepEqual(view(none).rows.map((r) => [r.point, r.state]), [["start", "made"], ["H1", "ahead"]]);
+  assert.match(draw(none, "en").text, /After the half-year report\s+not filed yet[\s\S]*No report of this year has been filed yet, so nothing has narrowed/);
+  assert.match(draw("6503", "en").text, /has one in-year report in EDINET, the half-year report\. No quarterly report has been filed with EDINET for quarters starting on or after 1 April 2024/);
+  assert.doesNotMatch(draw("7203", "en", old).text, /has one in-year report in EDINET/);
+});
+
 test("the points of a year come in order, each with its own record, and only the newest speaks for today", () => {
-  const f = nowcastFor(file, "7203", "autos", "revenue");
+  const f = nowcastFor(old, "7203", "autos", "revenue");
   assert.deepEqual(f.points.map((p) => [p.point, p.record.n]), [["start", 160], ["Q1", 120], ["H1", 156]]);
   assert.equal(f.now.point, "H1");
-  const shuffled = structuredClone(file);
+  const shuffled = structuredClone(old);
   shuffled.companies["7203"].nowcast.revenue.points.reverse();
   assert.deepEqual(nowcastFor(shuffled, "7203", "autos", "revenue").points.map((p) => p.point), ["start", "Q1", "H1"]);
   // after the third-quarter report profit has 60 past ranges from 3 years: the range made after the half-year report is not handed out in its place
-  const q3 = nowcastFor(file, "6758", "electronics", "operating_income");
+  const q3 = nowcastFor(old, "6758", "electronics", "operating_income");
   assert.deepEqual([q3.ok, q3.reason, q3.at, q3.points.find((p) => p.point === "H1").range !== null], [false, "too_few", "Q3", true]);
-  assert.equal(nowcastFor(file, "6758", "electronics", "revenue").now.point, "Q3");
+  assert.equal(nowcastFor(old, "6758", "electronics", "revenue").now.point, "Q3");
+  assert.match(draw("6758", "en", old).text, /After the third-quarter report\s+filed 13 Nov 2023\s+now/);
 });
 
 test("the narrowing is split by subtraction into reported months and the rest, and the two parts add up", () => {
-  const f = nowcastFor(file, "7203", "autos", "revenue"), n = narrowing(f, "revenue"), [first, now] = [f.points[0].range, f.now.range];
-  assert.equal(n.start, first.q90 - first.q10);
-  assert.equal(n.now, now.q90 - now.q10);
-  assert.ok(Math.abs(n.calendar + n.rest - (n.start - n.now)) < 1, "calendar + rest = all of the narrowing");
-  assert.ok(Math.abs(n.mechanical - (n.start / first.q50) * (now.q50 - f.now.ytd)) < 1);
-  assert.equal(n.share, f.now.ytd / now.q50, "the share reported is what was reported over the middle, not months over twelve");
+  for (const f0 of [file, old]) {
+    const f = nowcastFor(f0, "7203", "autos", "revenue"), n = narrowing(f, "revenue"), [first, now] = [f.points[0].range, f.now.range];
+    assert.equal(n.start, first.q90 - first.q10);
+    assert.equal(n.now, now.q90 - now.q10);
+    assert.ok(Math.abs(n.calendar + n.rest - (n.start - n.now)) < 1, "calendar + rest = all of the narrowing");
+    assert.ok(Math.abs(n.mechanical - (n.start / first.q50) * (now.q50 - f.now.ytd)) < 1);
+    assert.equal(n.share, f.now.ytd / now.q50, "the share reported is what was reported over the middle, not months over twelve");
+  }
   // a hand-made case: ¥100 wide on a middle of 1,000 at the start; 600 reported, middle 1,000, now ¥50 wide
   const hand = { ok: true, points: [{ point: "start", range: { q10: 950, q50: 1000, q90: 1050 } }, { point: "H1", ytd: 600, range: { q10: 975, q50: 1000, q90: 1025 } }] };
   hand.now = hand.points[1];
   const h = narrowing(hand, "revenue");
-  assert.deepEqual([h.mechanical, h.calendar, h.rest, h.ofYearStart, h.ofOpenNow], [40, 60, -10, 0.1, 0.125], "of 50 narrower, 60 is the calendar and the rest is 10 WIDER");
+  assert.deepEqual([h.mechanical, h.calendar, h.rest, h.ofYearStart, h.ofOpenNow, h.ofYearNow], [40, 60, -10, 0.1, 0.125, 0.05], "of 50 narrower, 60 is the calendar and the rest is 10 WIDER");
   assert.equal(narrowing(nowcastFor(file, "7203", "autos", "operating_income"), "operating_income"), null, "never for profit: what is reported is not a floor");
-  assert.equal(narrowing(nowcastFor(file, "7267", "autos", "revenue"), "revenue"), null, "nothing reported yet, nothing narrowed");
   assert.match(draw("7203", "en").text, /Profit reported so far is not a floor for the year/);
   assert.match(draw("7203", "en").text, /months that have simply been reported/);
 });
 
+test("where no range may be shown for the start of the year, the sum is done for today alone and says why it stops there", () => {
+  const f0 = syntheticNowcast(universe, comps, { noStart: true }), f = nowcastFor(f0, "6503", "electronics", "revenue"), n = narrowing(f, "revenue");
+  assert.deepEqual([f.ok, f.points[0].range, f.points[0].why, f.now.point], [true, null, "range_failed", "H1"]);
+  assert.deepEqual([n.start, n.why, n.mechanical], [null, "range_failed", undefined]);
+  assert.equal(n.ofOpenNow, (f.now.range.q90 - f.now.range.q10) / (f.now.range.q50 - f.now.ytd));
+  const { text, specs } = draw("6503", "en", f0);
+  assert.match(text, /Start of the year[\s\S]*No range\.\s+Ranges made at this point of the year held too rarely: 110 of 160 earlier ones \(68\.8%\)/);
+  assert.match(text, /The range is ¥[\d.]+bn wide\. That is [\d.]+% of the year's middle, and [\d.]+% of the ¥[\d.]+tn still to come\. How much narrower that is than at the start of the year can't be put in yen here, because no range is shown for the start\.\s+The plainest rule/);
+  assert.doesNotMatch(text, /For sales it can be taken out by subtraction/);
+  assert.ok(!specs.some((s) => s.kind === "ncrange" && s.point === "start"), "and no start range opens");
+  assert.match(draw("6503", "ja", f0).text, /期初については幅を示していないため/);
+});
+
+test("a report that was filed again: the figure, its document and its day come from one version, and the other is named apart", () => {
+  for (const [f0, period, when] of [[file, "H1", "13 Nov 2026"], [old, "Q1", "13 Aug 2023"]]) {
+    const v = view("7203", f0), r = v.reports.find((x) => x.period === period), first = v.ytd(period, "revenue"), late = v.later(period, "revenue");
+    assert.equal(first.value, f0.companies["7203"].reports.find((x) => x.period === period).first.ytd.revenue.value);
+    assert.equal(nowcastFor(f0, "7203", "autos", "revenue").points.find((p) => p.point === period).ytd, first.value, "the range's row shows the figure the range was made from");
+    assert.ok(late.value > first.value && late.doc.endsWith("A") && late.filed > r.filed);
+    const { text, traces, specs } = draw("7203", "en", f0), panel = traces[specs.findIndex((s) => s.kind === "ncytd" && s.period === period && s.target === "revenue")];
+    assert.match(text, /a later filing states ¥[\d.]+tn/);
+    assert.match(panel, new RegExp(`Document SYNTH\\d+${period}\\s+filed ${when}[\\s\\S]*Filed again later\\s+A later filing of this report, filed \\d+ \\w+ 20\\d\\d, states this figure as [\\d,]+ yen\\. The range beside it was made before that, from the figure above\\.\\s+Document SYNTH\\d+${period}A`));
+    assert.equal(v.later(period, "operating_income").value, v.ytd(period, "operating_income").value);
+    assert.match(traces[specs.findIndex((s) => s.kind === "ncytd" && s.period === period && s.target === "operating_income")], /This report was filed again on .* This figure is the same there/);
+  }
+  assert.equal(view("6503").later("H1", "revenue"), null);
+  // the kind of report is said as the file gives it
+  assert.match(draw("7203", "en").traces.join("\n"), /Half-year report \(半期報告書\)\s/);
+  assert.match(draw("7203", "en", old).traces.join("\n"), /Quarterly report \(四半期報告書\), second quarter/);
+});
+
 test("every state has its own words, in both languages", () => {
   const states = { "9433": [/isn't of the usual length \(a moved year end\)/, /決算期の変更/], "9434": [/no full year to start from/, /出発点になる通期の数字がありません/], "7270": [/its annual report is due/, /提出期限を迎えています/], "7269": [/The annual report for the year to 31 Mar 2026 is out/, /有価証券報告書がすでに出ている/],
-    "9432": [/After the third-quarter report\s+not found in EDINET's lists/, /EDINETの一覧に見つからない/], "7267": [/No report of this year has been filed yet/, /まだ提出されていない/], "8058": [/reports no operating profit for the period/, /営業利益を開示していない/], "6503": [/has one in-year report in EDINET/, /半期報告書の1回だけ/], "7203": [/restated/, /訂正あり/] };
+    "9432": [/After the half-year report\s+not found in EDINET's lists/, /EDINETの一覧に見つからない/], "7267": [/After the half-year report\s+not filed: the company has filed nothing with EDINET for a long time/, /長いあいだEDINETに何も提出していません/],
+    "8058": [/reports no operating profit for the period/, /営業利益を開示していない/], "7201": [/Reported for the first 6 months:\s+−¥[\d.]+bn/, /最初の6か月の実績：\s+−[\d,.]+億円/] };
   for (const [code, [en, ja]] of Object.entries(states)) { assert.match(draw(code, "en").text, en, code); assert.match(draw(code, "ja").text, ja, code); }
+  assert.match(draw("9432", "en", old).text, /After the third-quarter report\s+not found in EDINET's lists/);
   assert.deepEqual(["9433", "7270", "7269"].map((c) => view(c).reason), ["irregular_period", "annual_report_due", "year_reported"]);
   assert.equal(due("2026-08-31"), "2026-12-01");
   assert.equal(view("7270", file, "2026-11-30").ok, true, "the day before the annual report is due it is still shown");
@@ -131,8 +181,8 @@ test("a range that may not be shown leaves the reported figures, the counts and 
 
 test("the answer names whose arithmetic it is, the sentence about the company's own forecast stands under it, and made-up data says so", () => {
   let drawn = 0;
-  for (const code of Object.keys(file.companies)) for (const lang of ["en", "ja"]) {
-    const v = view(code), { text, traces, specs, part } = draw(code, lang);
+  for (const f0 of [file, old]) for (const code of Object.keys(f0.companies)) for (const lang of ["en", "ja"]) {
+    const v = view(code, f0), { text, traces, specs, part } = draw(code, lang, f0);
     if (!v.ok) continue;
     drawn++;
     const kids = [...part.all()], lead = kids.findIndex((el) => el.attrs.class === "fw-big"), guide = kids.findIndex((el) => el.attrs.class === "nc-guide"), from = kids.findIndex((el) => el.attrs.class === "fw-say");
@@ -147,7 +197,7 @@ test("the answer names whose arithmetic it is, the sentence about the company's 
     for (const t of Object.values(v.targets)) for (const p of t.points.filter((x) => x.range)) assert.match(text, new RegExp(lang === "en" ? `${p.record.inside} of ${p.record.n} held at this point` : `${p.record.n}件中${p.record.inside}件が的中`));
     assert.ok(specs.length >= 3 && traces.every((x) => /S100|SYNTH/.test(x)), `${code}: ${specs.length} numbers, each with its document`);
   }
-  assert.ok(drawn >= 20, String(drawn));
+  assert.ok(drawn >= 60, String(drawn));
 });
 
 test("yen to three figures, so a range that narrowed does not print as one number twice", () => {
@@ -161,7 +211,7 @@ const BAD = [undefined, null, "", "x", 0, -1, 1e308, NaN, true, [], {}, [null], 
 function* paths(o, at = []) { if (o && typeof o === "object") for (const k of Object.keys(o)) { yield [...at, k]; yield* paths(o[k], [...at, k]); } }
 
 test("no damage to the file can throw, print a non-number or hand out a range without a sound record", () => {
-  const CODE = "7203", base = { ...structuredClone(file), companies: { [CODE]: structuredClone(file.companies[CODE]) }, record: { all: structuredClone(file.record.all), autos: structuredClone(file.record.autos) } };
+  const CODE = "7203", base = { ...structuredClone(old), companies: { [CODE]: structuredClone(old.companies[CODE]) }, record: { all: structuredClone(old.record.all), autos: structuredClone(old.record.autos) } };
   let tried = 0;
   for (const p of paths(base)) for (const bad of BAD) {
     const f = structuredClone(base);

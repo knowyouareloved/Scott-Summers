@@ -109,6 +109,12 @@ function box(ctx, view, target) {
     target === "operating_income" && view.reports.length > 0 && f.points.length > 0 && h("p", { class: "note" }, L("nc_profit_floor")));
 }
 
+/** A figure that a later filing of the same report states again: the range on its row was made from the first. */
+function later(ctx, view, period, target, first) {
+  const v = view.later(period, target);
+  return !v ? ctx.L("nc_restated") : v.value === first ? ctx.L("nc_later_same") : ctx.L("nc_later", { v: Y(ctx, v.value) });
+}
+
 /** Why a report is not here, in the words the pipeline's reason has; any other reason gets the general sentence. */
 const missing = (ctx, reason) => { const key = `nc_miss_${reason}`, text = ctx.L(key); return text === key ? ctx.L("nc_miss") : text; };
 
@@ -120,7 +126,7 @@ function line(ctx, view, target, row) {
   if (row.state !== "made") return h("li", { class: "nc-off" }, name);
   const k = `nc-${target}-${row.point}`;
   return h("li", { "aria-current": now ? "step" : null }, name,
-    y && h("p", null, L("nc_reported", { months: row.report.months }), " ", opens(ctx, { kind: "ncytd", target, period: row.point }, Y(ctx, y.value), `${k}-ytd`), row.report.restated && h("span", { class: "partly" }, L("nc_restated"))),
+    y && h("p", null, L("nc_reported", { months: row.report.months }), " ", opens(ctx, { kind: "ncytd", target, period: row.point }, Y(ctx, y.value), `${k}-ytd`), row.report.restated && h("span", { class: "partly" }, later(ctx, view, row.point, target, y.value))),
     p?.range ? h("p", null, L("nc_range"), " ", opens(ctx, { kind: "ncrange", target, point: p.point }, span(ctx, p.range.q10, p.range.q90), k), h("span", { class: "nc-held" }, L("nc_held", { inside: p.record.inside, n: p.record.n }), " · ", L("nc_by", { method: methodOf(ctx, p.fellBack ? "rw" : p.rule).name }), p.fellBack && [gap(ctx), L("nc_fell_back")]),
         // the section above shows a range for the same year, counted another way: the two are told apart here
         row.point === "start" && h("span", { class: "nc-held" }, L("nc_start_note")))
@@ -175,7 +181,12 @@ function plot(ctx, view, target, W) {
 function mechanical(ctx, view) {
   const { L } = ctx, f = view.targets.revenue, n = narrowing(f, "revenue"), now = (f.ok ? f : view.targets[view.lead]).now, target = f.ok ? "revenue" : view.lead;
   const base = now.baseline, rec = now.record.baseline, method = methodOf(ctx, now.rule), same = base && base.rule === now.rule, kept = view.kept(target, now.point);
-  const sums = n && [
+  const sums = n && n.start === null ? [
+    L("nc_mech_reported", { reported: Y(ctx, n.reported), share: pct(n.share) }),
+    L("nc_mech_now", { now: Y(ctx, n.now), a: pct(n.ofYearNow, 1), open: Y(ctx, n.open), b: pct(n.ofOpenNow, 1) }),
+    L("nc_mech_nostart"), // why there is none stands in the first row of the list above
+  ] : n && [
+    L("nc_mech_sales"),
     L("nc_mech_width", { start: Y(ctx, n.start), now: Y(ctx, n.now), point: pointName(ctx, now.point) }),
     L("nc_mech_reported", { reported: Y(ctx, n.reported), share: pct(n.share) }),
     join(ctx, L("nc_mech_if", { mech: Y(ctx, n.mechanical), a: pct(n.ofYearStart, 1), b: pct(n.ofOpenNow, 1) }),
@@ -183,7 +194,7 @@ function mechanical(ctx, view) {
   ];
   return h("div", { class: "nc-mech" }, h("h3", null, L("nc_mech_title")),
     h("p", null, L("nc_mech_sub")),
-    sums ? [L("nc_mech_sales"), ...sums].map((text) => h("p", null, text)) : h("p", null, L(!view.reports.length ? "nc_mech_start" : f.ok ? "nc_mech_cant" : "nc_mech_na")),
+    sums ? sums.map((text) => h("p", null, text)) : h("p", null, L(!view.reports.length ? "nc_mech_start" : f.ok ? "nc_mech_cant" : "nc_mech_na")),
     base && now.point !== "start" && h("p", null, join(ctx, L("nc_mech_plain", { what: L(`nc_say_${target}`), a: Y(ctx, base.q10), b: Y(ctx, base.q90) }), rec && L("nc_mech_plain_rec", { inside: rec.inside, n: rec.n }),
       same ? L("nc_mech_same") : L(kept ? "nc_mech_kept" : "nc_mech_unkept", { method: method.name }))));
 }
@@ -192,6 +203,8 @@ function mechanical(ctx, view) {
 const figure = (name, value, total) => h("div", { class: `tr-line${total ? " tr-total" : ""}` }, h("span", { class: "op" }, total ? "=" : ""), h("span", { class: "tr-name" }, name), h("span", { class: "tr-raw" }, value));
 const filing = (ctx, title, doc, ...lines) => h("div", { class: "tr-filing" }, h("h3", null, title), h("p", null, ctx.L("t_doc", { id: doc || "—" }), lines.filter(Boolean).flatMap((x) => [h("br"), x])),
   h("p", { class: "tr-links" }, h("a", { href: "https://disclosure2.edinet-fsa.go.jp/", rel: "noopener" }, ctx.L("t_edinet"))));
+/** What kind of report it is, where the file says: a half-year figure is in a quarterly report in some years and in a half-year report in others. */
+const docName = (ctx, r, period) => { const key = `nc_doc_${period}_${r?.kind}`, text = ctx.L(key); return text === key ? ctx.L(`nc_doc_${period}`) : text; };
 const title = (ctx, what) => ctx.L("t_of", { what, name: ctx.name(ctx.code) });
 
 Object.assign(MORE, {
@@ -205,16 +218,17 @@ Object.assign(MORE, {
         p.baseline && h("div", { class: "tr-sum" }, h("h3", null, L("nc_tr_plain")), figure(L("nc_tr_below", { n: 10 }), Y(ctx, p.baseline.q10)), figure(L("nc_tr_below", { n: 90 }), Y(ctx, p.baseline.q90)),
           p.record.baseline && h("p", null, L("nc_mech_plain_rec", { inside: p.record.baseline.inside, n: p.record.baseline.n }))),
         h("div", { class: "tr-sum" }, h("h3", null, `${L("nc_tr_method")}: ${method.name}`), method.note && h("p", null, method.note), p.fellBack && h("p", null, L("nc_fell_back"))),
-        filing(ctx, L(point === "start" ? "t_report" : `nc_doc_${point}`), p.doc ?? (point === "start" ? view.lastYear?.doc_id : null), L("nc_tr_made", { date: ctx.date(p.made) }))) };
+        filing(ctx, point === "start" ? L("t_report") : docName(ctx, view.reports.find((x) => x.period === point), point), p.doc ?? (point === "start" ? view.lastYear?.doc_id : null), L("nc_tr_made", { date: ctx.date(p.made) }))) };
   },
   /** A figure reported so far this year: the line of the in-year report it was read from. */
   ncytd(ctx, { target, period }) {
-    const { L } = ctx, view = viewOf(ctx), r = view.reports.find((x) => x.period === period), v = view.ytd(period, target);
+    const { L } = ctx, view = viewOf(ctx), r = view.reports.find((x) => x.period === period), v = view.ytd(period, target), late = view.later(period, target);
     return { title: title(ctx, `${L(`nc_t_${target}`)} (${r.period_end ? L("nc_tr_ytd", { months: r.months, date: ctx.date(r.period_end) }) : L("nc_tr_ytd_short", { months: r.months })})`), value: Y(ctx, v.value),
       body: h("div", null, h("p", { class: "tr-raw-one" }, raw(ctx, v.value, "yen")),
         h("ul", { class: "tr-src" }, h("li", null, h("code", null, typeof v.element === "string" ? breakable(v.element) : L("t_missing")), typeof v.context === "string" && h("span", { class: "tr-ctx" }, breakable(v.context)))),
-        r.restated && h("p", null, L("nc_tr_restated")),
-        filing(ctx, L(`nc_doc_${period}`), r.doc_id, L("nc_filed", { date: ctx.date(r.filed) }))) };
+        filing(ctx, docName(ctx, r, period), r.doc_id, L("nc_filed", { date: ctx.date(r.filed) })),
+        // a later filing of the same report: its figure, its document, its day, kept apart from the first
+        r.restated && h("div", { class: "tr-filing" }, h("h3", null, L("nc_tr_later_title")), h("p", null, late ? [L(late.value === v.value ? "nc_tr_later_same" : "nc_tr_later", { v: raw(ctx, late.value, "yen"), date: ctx.date(late.filed) }), h("br"), L("t_doc", { id: late.doc || "—" })] : L("nc_tr_restated")))) };
   },
   /** Last year's full-year figure, from the annual report. */
   nclast(ctx, { target }) {

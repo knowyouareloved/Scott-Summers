@@ -9,8 +9,9 @@
 //     rules:     { target: { point: { rule, kept } } },   // kept: it beat every plain rule in the registered test
 //     companies: { "7203": { fy_end, regime: "quarterly" | "half_year" | "",
 //       last_year: { fy_end, doc_id, filed, revenue: { value, element, context }, operating_income: { … } },
-//       reports:   [{ period: "Q1" | "H1" | "Q3", filed, doc_id, amended, period_end?, months?,
-//                     ytd: { revenue: { value, element, context }, … } }],
+//       reports:   [{ period: "Q1" | "H1" | "Q3", kind: "quarterly" | "half_year", period_end, months,
+//                     first:  { doc_id, filed, ytd: { revenue: { value, element, context }, … } },   // as first filed
+//                     latest: { doc_id, filed, ytd } }],                                             // only if filed again
 //       missing:   [{ period, reason }],   // not_filed_regime: this kind of year has no such report; not_due: not yet
 //       nowcast:   { revenue: { status: "ok", points: [{ point: "start" | "Q1" | "H1" | "Q3", made, doc_id, rule, fell_back, has_range,
 //                                 q10, q25, q50, q75, q90, baseline: { rule, q10, q50, q90 } }] }
@@ -80,11 +81,18 @@ export function recordAt(file, sector, target, point) {
   };
 }
 
-/** One in-year report as the page can read it. The months are the report's own where the file gives them. */
+/** One in-year report as the page can read it. The months are the report's own where the file gives them.
+ *  `first` is the report as first filed: the figures every range on its row was made from, with THEIR document and
+ *  day. `latest` is there only when the report was filed again (an amendment): its figures, its document, its day.
+ *  Figure, document and day always come from one version. */
 const MONTHS = { Q1: 3, H1: 6, Q3: 9 };
-const report = (r) => (isObj(r) && r.period in MONTHS && isDay(r.filed) && (r.months === undefined || (Number.isInteger(r.months) && r.months > 0 && r.months < 12))
-  ? { period: r.period, filed: r.filed, period_end: isDay(r.period_end) ? r.period_end : null, months: r.months ?? MONTHS[r.period], doc_id: typeof r.doc_id === "string" && r.doc_id ? r.doc_id : null,
-    restated: r.amended === true || r.restated === true, ytd: isObj(r.ytd) ? r.ytd : {} } : null);
+const version = (v) => (isObj(v) && isDay(v.filed) ? { doc: typeof v.doc_id === "string" && v.doc_id ? v.doc_id : null, filed: v.filed, ytd: isObj(v.ytd) ? v.ytd : {} } : null);
+function report(r) {
+  if (!isObj(r) || !(r.period in MONTHS) || (r.months !== undefined && !(Number.isInteger(r.months) && r.months > 0 && r.months < 12))) return null;
+  const first = version(r.first) ?? version(r), latest = r.first === undefined ? null : version(r.latest);
+  return first && { period: r.period, kind: r.kind === "quarterly" || r.kind === "half_year" ? r.kind : null, filed: first.filed, period_end: isDay(r.period_end) ? r.period_end : null, months: r.months ?? MONTHS[r.period],
+    doc_id: first.doc, first, latest, restated: !!latest || r.amended === true || r.restated === true, ytd: first.ytd };
+}
 /** A reported year-to-date figure of a report, or null. */
 const ytdOf = (r, target) => { const v = r?.ytd?.[target]; return isObj(v) && isNum(v.value) ? v : null; };
 
@@ -125,8 +133,9 @@ export function nowcastFor(file, code, sector, target) {
 /**
  * How much of a range's narrowness is only that months have been reported. Sales only: profit
  * reported so far is no part of the answer that can be relied on, because a later quarter can lose money.
- * → null, or { start, now, reported, share, open, mechanical, calendar, rest }
- *   start / now   width of the range (q90 − q10) at the start of the year and now
+ * → null, or { start, now, reported, share, open, ofYearNow, ofOpenNow, mechanical, calendar, rest }
+ *   start / now   width of the range (q90 − q10) at the start of the year and now; start is null where no range
+ *                 may be shown at the start (then `why` and `record` say so, and the last three are absent)
  *   reported      the year-to-date figure; share: it over the middle of the range now
  *   open          the middle of the range less what is reported: the part still to come
  *   mechanical    the width the range would have now if it were as wide, for each yen still to come,
@@ -138,11 +147,16 @@ export function nowcastFor(file, code, sector, target) {
 export function narrowing(f, target) {
   if (!f?.ok || target !== "revenue") return null;
   const first = f.points[0], now = f.now;
-  if (first.point !== "start" || !first.range || now === first || !isNum(now.ytd) || now.ytd <= 0) return null;
-  const w0 = first.range.q90 - first.range.q10, w1 = now.range.q90 - now.range.q10, open = now.range.q50 - now.ytd;
-  if (!(w0 > 0) || !(first.range.q50 > 0) || !(now.range.q50 > 0) || !(open > 0)) return null;
+  if (now.point === "start" || !isNum(now.ytd) || now.ytd <= 0) return null;
+  const w1 = now.range.q90 - now.range.q10, open = now.range.q50 - now.ytd;
+  if (!(now.range.q50 > 0) || !(open > 0)) return null;
+  // without a range at the start of the year there is nothing to subtract from: only today's half of the sum
+  const today = { now: w1, reported: now.ytd, share: now.ytd / now.range.q50, open, ofYearNow: w1 / now.range.q50, ofOpenNow: w1 / open };
+  if (first.point !== "start" || !first.range) return { ...today, start: null, why: first.point === "start" ? first.why : "no_record", record: first.point === "start" ? first.record : null };
+  const w0 = first.range.q90 - first.range.q10;
+  if (!(w0 > 0) || !(first.range.q50 > 0)) return null;
   const mechanical = (w0 / first.range.q50) * open;
-  return { start: w0, now: w1, reported: now.ytd, share: now.ytd / now.range.q50, open, mechanical, calendar: w0 - mechanical, rest: mechanical - w1, ofYearStart: w0 / first.range.q50, ofOpenNow: w1 / open };
+  return { ...today, start: w0, mechanical, calendar: w0 - mechanical, rest: mechanical - w1, ofYearStart: w0 / first.range.q50 };
 }
 
 /**
@@ -179,7 +193,9 @@ export function nowView(file, code, sector, filed, today = "") {
   // the file is as old as its panel: reports filed later are not in it, and after two months the page says so loudly
   const old = !!base.asOf && !!today && Date.parse(today) - Date.parse(base.asOf) > 62 * 864e5;
   return { ...base, ok: !!lead, reason: lead ? null : targets.revenue.reason, old, regime, halfOnly: regime === "half_year", lastYear: last, reports, rows, targets, lead, kept: rule,
-    ytd: (period, target) => ytdOf(reports.find((r) => r.period === period), target) };
+    ytd: (period, target) => ytdOf(reports.find((r) => r.period === period), target),
+    // the same figure as a later filing of the same report states it, where there is one
+    later: (period, target) => { const r = reports.find((x) => x.period === period), v = r?.latest?.ytd?.[target]; return r?.latest && isObj(v) && isNum(v.value) ? { value: v.value, doc: r.latest.doc, filed: r.latest.filed } : null; } };
 }
 
 /** 0.8 → 8, for "8 times in 10". */
