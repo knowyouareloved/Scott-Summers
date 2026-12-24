@@ -36,6 +36,7 @@ const damaged = structuredClone(forecasts);
 delete damaged.companies["7203"].forecasts.operating_income.horizons[0].fy_end;
 let served = forecasts; // null: the file does not exist
 const year = syntheticNowcast(...made);
+let breakOff = false; // the answer stops half-way, as on a train going into a tunnel
 let servedYear = year; // null: no such file; a string: sent as it is
 // the same companies three years earlier, when a year had three quarterly reports: its own file, comps.json and clock
 const yearThen = syntheticNowcast(...made, { era: "past" }), compsWere = JSON.stringify(compsThen(made[1]));
@@ -46,6 +47,7 @@ const server = http.createServer(async (req, res) => {
   const rel = pathname.slice(BASE.length) || "index.html", file = path.resolve(ROOT, rel);
   if (rel === "data/forecasts.json") return served ? send(200, JSON.stringify(served), TYPES[".json"]) : send(404, "");
   if (rel === "data/comps.json" && pastWorld) return send(200, compsWere, TYPES[".json"]);
+  if (rel === "data/nowcast.json" && breakOff) { const body = JSON.stringify(year); res.writeHead(200, { "content-type": TYPES[".json"], "content-length": Buffer.byteLength(body) }); res.write(body.slice(0, 9000)); return setTimeout(() => res.destroy(), 100); }
   if (rel === "data/nowcast.json") return servedYear ? send(200, typeof servedYear === "string" ? servedYear : JSON.stringify(servedYear), TYPES[".json"]) : send(404, "");
   if (!file.startsWith(ROOT)) return send(404, "");
   try { send(200, await readFile(file), TYPES[path.extname(file)] ?? "application/octet-stream"); } catch { send(404, ""); }
@@ -207,6 +209,17 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     const styled = await p.evaluate(() => getComputedStyle(document.querySelector(".nc-boxes")).display === "grid");
     const late = asked.filter((f) => /nowcast/.test(f)).sort().join(" ");
     check(`${engine}: this year so far is fetched on demand (code, words, data, stylesheet), a failure is said and can be tried again, and the focus stays`, !early.length && lost && got && styled && /data\/nowcast\.json.*nowcast\.css.*src\/nowcast\.js.*src\/view\/nowcast\.js.*src\/words-nowcast\.js/.test(late), JSON.stringify({ early, lost, got, styled, late }));
+    await p.close();
+  }
+  // a download that breaks off half-way is a lost connection, not a damaged file: it can be tried again
+  {
+    breakOff = true;
+    const { page: p } = await open(browser, { stay: true });
+    await p.waitForFunction(() => { document.querySelector(".nowcast").scrollIntoView(); return /didn't load|damaged/.test(document.querySelector(".nowcast").textContent); });
+    const said = await p.locator(".nowcast .split-main").innerText();
+    breakOff = false;
+    const again = await p.locator(".nowcast button.plain").click({ timeout: 2000 }).then(() => p.waitForSelector(".nowcast .fw-big", { timeout: 4000 })).then(() => true, () => false);
+    check(`${engine}: a download of this year's file that breaks off says so and can be tried again`, /didn't load/.test(said) && again, said);
     await p.close();
   }
   // the keyboard alone: every number of the section can be reached, opened, closed, and gets the focus back

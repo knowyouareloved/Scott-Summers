@@ -484,3 +484,17 @@ test("the yen marks under a picture never lie on each other, the last one, which
   } finally { delete El.prototype.clientWidth; }
   assert.ok(marks > 500, String(marks));
 });
+
+test("a download that breaks off is a lost connection that can be tried again; only a whole file that is not JSON is damaged", async () => {
+  const { ahead } = await import("../src/view/ahead.js"), fetched = globalThis.fetch, warn = console.warn, ctx = { state: {} };
+  const answer = (text) => { globalThis.fetch = async () => ({ ok: true, status: 200, text, json: async () => JSON.parse(await text()) }); };
+  console.warn = () => {};
+  try {
+    answer(async () => { throw new TypeError("network error"); });
+    await ahead.load(ctx);
+    assert.deepEqual([ctx.state.forwardLost, ctx.state.forward], [true, undefined], "lost: the section keeps its button");
+    answer(async () => '{"schema": ');
+    await ahead.load(ctx);
+    assert.deepEqual(ctx.state.forward, { unreadable: true });
+  } finally { globalThis.fetch = fetched; console.warn = warn; }
+});

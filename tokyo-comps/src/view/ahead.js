@@ -19,7 +19,8 @@ const frame = (ctx, d, cls, main) => h("section", { class: `wrap ${d.cls}${cls}`
 
 /** A data file that may not be there yet: null for "no such file", an error for anything else. */
 const optional = (path) => fetch(path, { cache: "no-cache" }).then((r) => {
-  if (r.ok) return r.json().catch(() => ({ unreadable: true })); // not JSON: the section says that its file is damaged
+  // a download that breaks off fails here, and can be tried again; a whole file that is not JSON is damaged
+  if (r.ok) return r.text().then((body) => { try { return JSON.parse(body); } catch { return { unreadable: true }; } });
   if (r.status === 404) return null; // nothing made yet: the section says so
   throw new Error(`${path}: ${r.status}`);
 });
