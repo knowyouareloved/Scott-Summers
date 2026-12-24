@@ -289,13 +289,87 @@ def test_late_and_missing_reports_are_counted_per_cohort(small):
                     for r in small if r["doc_id"] == "B2" and r["rel_year"] == 0]
     late = [r for r in late if r["doc_id"] != "B2"]
     got = iy.coverage(late, {"filings": {}}, universe, dt.date(2024, 12, 1), 3.0)
-    assert got["cohorts"]["2023"] == {"Q1": {"held": 1}, "H1": {"held": 1}, "Q3": {"held": 1}, "FY": {"held": 1}}
-    assert got["cohorts"]["2024"]["H1"] == {"held": 1, "held_late": 1}
-    assert got["cohorts"]["2024"]["Q3"] == {"not_found": 1}
+    assert got["cohorts"]["2022"] == {"Q1": {"held": 1}, "H1": {"held": 1}, "Q3": {"held": 1}, "FY": {"held": 1}}
+    assert got["cohorts"]["2023"]["H1"] == {"held": 1, "held_late": 1}
+    assert got["cohorts"]["2023"]["Q3"] == {"not_found": 1}
     assert got["companies"]["9999"]["years"]["2025-03-31"] == {
         "Q1": "not_filed_regime", "H1": "not_found", "Q3": "not_filed_regime", "FY": "not_due"}
     assert iy.due_day("2023-09-30", "H1") == "2023-11-14" and iy.due_day("2024-03-31", "FY") == "2024-07-01"
     assert iy.due_day("2023-06-30", "Q1") == "2023-08-14"
+
+
+def test_first_reported_is_the_original_report_and_never_a_later_word(small):
+    first = iy.first_reported(small)
+    get = lambda p, y="2023-03-31": first[("9999", y, p, "revenue", "ytd", "consolidated")]  # noqa: E731
+    assert (get("Q1")["doc_id"], get("H1")["doc_id"], get("FY")["doc_id"]) == ("A1", "A2", "AR23")
+    assert get("FY")["value"] == 1250 * M
+    assert iy.cohort("2023-03-31") == 2022 and iy.cohort("2023-04-30") == 2023 and iy.cohort("2023-12-31") == 2023
+
+
+def checks_of(rows):
+    got = iy.consistency(rows)
+    return {(f["check"], f["period"], f["explained_by"]) for f in got["findings"]}, got
+
+
+def test_a_clean_panel_has_no_findings_and_the_checks_did_compare_something(small):
+    findings, got = checks_of(small)
+    assert findings == set()
+    assert got["counts"]["compared"] == {"ytd_order": 5, "printed_quarter": 2, "share": 5, "comparative": 4}
+    assert got["counts"]["comparatives_differing_from_the_original"] == {"over_0.1%": 3, "over_1%": 3}
+    assert got["operating_income"]["by_cohort"]["2022"]["H1"] == {"reports": 1, "with_operating_income": 1}
+    assert got["operating_income"]["companies"]["9999"] == {"2022": "+++", "2023": "++."}
+
+
+def planted(small, doc_id, metric="revenue", basis="ytd", **change):
+    return [dict(r, **change) if r["doc_id"] == doc_id and r["metric"] == metric and r["basis"] == basis else r
+            for r in small]
+
+
+def test_the_checks_find_what_is_planted_and_say_which_rule_explains_it(small):
+    # a year to date that falls: the third quarter below the first half
+    low = planted(small, "A3", value=500 * M)
+    assert ("ytd_order", "Q3", None) in checks_of(low)[0] and ("share", "Q3", None) in checks_of(low)[0]
+    # the same in a year that is not twelve months long is the documented rule, not a fault
+    odd = [dict(r, flags=[*r["flags"], "irregular_period"]) if r["fiscal_year_end"] == "2023-03-31" else r for r in low]
+    assert {f for f in checks_of(odd)[0] if f[0] in ("ytd_order", "share")} == {
+        ("ytd_order", "Q3", "irregular_period"), ("share", "Q3", "irregular_period")}
+    # a printed quarter that is not the difference of the two years to date
+    off = planted(small, "A2", basis="single", value=300 * M)
+    assert ("printed_quarter", "H1", None) in checks_of(off)[0]
+    # unless next year's report confirms the first quarter the half-year report implies (600 - 300 = 300)
+    revised = [dict(r, value=300 * M) if (r["doc_id"], r["rel_year"], r["metric"], r["period"]) == ("B1", 1, "revenue", "Q1")
+               else r for r in off]
+    assert ("printed_quarter", "H1", "revised_within_year") in checks_of(revised)[0]
+    # or the report before it was amended in between: then the later report stands on the amended figure
+    amended = off + [dict(r, doc_id="A1Y", amendment=1, doc_type="150", filed_on="2022-10-01", value=300 * M)
+                     for r in small if r["doc_id"] == "A1" and r["metric"] == "revenue"]
+    assert ("printed_quarter", "H1", "amended_between") in checks_of(amended)[0]
+    # a first quarter in thousands where the rest is in yen: its share of the year gives it away
+    unit = planted(small, "A1", value=0.25 * M)
+    assert ("share", "Q1", "restated_by_next_year") in checks_of(unit)[0]  # next year's report says 240: in ITS figures the share is sound
+    alone = [r for r in unit if r["doc_id"] not in ("B1", "A1X")]
+    assert ("share", "Q1", None) in checks_of(alone)[0]
+    # a fall that next year's figures do not mend stays a finding, however much was restated
+    assert ("ytd_order", "Q3", None) in checks_of(low)[0]
+    mended = low + [dict(r, doc_id="B3", rel_year=1, value=880 * M, doc_period_end="2023-12-31",
+                         doc_fiscal_year_end="2024-03-31", filed_on="2024-02-09")
+                    for r in small if r["doc_id"] == "A3" and r["metric"] == "revenue"]
+    assert ("ytd_order", "Q3", "restated_by_next_year") in checks_of(mended)[0]
+    # two originals for one period, an amendment without its original, a document dated on a Sunday
+    twice = small + [dict(r, doc_id="A3B") for r in small if r["doc_id"] == "A3"]
+    assert ("two_originals", "Q3", None) in checks_of(twice)[0]
+    orphan = [r for r in small if r["doc_id"] != "A2"]
+    assert ("original_missing", "H1", None) in checks_of(orphan)[0]
+    sunday = [dict(r, filed_on="2023-02-12") if r["doc_id"] == "A3" else r for r in small]
+    assert ("weekend", "Q3", None) in checks_of(sunday)[0]
+
+
+def test_where_a_report_gives_sales_but_no_operating_income_is_counted(small):
+    without = [r for r in small if not (r["doc_id"] == "B1" and r["metric"] in ("operating_income", "operating_margin"))]
+    got = iy.operating_income_matrix(without)
+    assert got["by_cohort"]["2023"]["Q1"] == {"reports": 1, "with_operating_income": 0}
+    assert got["by_standard"]["JGAAP 2023"] == {"reports": 2, "with_operating_income": 1}
+    assert got["companies"]["9999"]["2023"] == "-+."
 
 
 def test_the_full_year_rows_are_the_annual_panels_rows(small):

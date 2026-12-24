@@ -13,38 +13,24 @@
  "cohorts": {
   "2016": {
    "Q1": {
-    "outside_window": 7
+    "outside_window": 37
    },
    "H1": {
-    "outside_window": 7
+    "outside_window": 37
    },
    "Q3": {
+    "held": 30,
     "outside_window": 7
    },
    "FY": {
-    "held": 7,
+    "held": 37,
     "held_late": 2
    }
   },
   "2017": {
    "Q1": {
-    "held": 9,
-    "outside_window": 31
-   },
-   "H1": {
-    "held": 10,
-    "outside_window": 30
-   },
-   "Q3": {
-    "held": 40
-   },
-   "FY": {
-    "held": 40
-   }
-  },
-  "2018": {
-   "Q1": {
-    "held": 40
+    "held": 39,
+    "outside_window": 1
    },
    "H1": {
     "held": 40
@@ -57,7 +43,7 @@
     "not_found": 1
    }
   },
-  "2019": {
+  "2018": {
    "Q1": {
     "before_listing": 1,
     "held": 40
@@ -74,7 +60,7 @@
     "not_found": 1
    }
   },
-  "2020": {
+  "2019": {
    "Q1": {
     "before_listing": 1,
     "held": 40,
@@ -90,6 +76,20 @@
    "FY": {
     "held": 41,
     "not_found": 1
+   }
+  },
+  "2020": {
+   "Q1": {
+    "held": 42
+   },
+   "H1": {
+    "held": 42
+   },
+   "Q3": {
+    "held": 42
+   },
+   "FY": {
+    "held": 42
    }
   },
   "2021": {
@@ -108,45 +108,46 @@
   },
   "2022": {
    "Q1": {
-    "held": 44
+    "held": 43
    },
    "H1": {
-    "held": 43,
+    "held": 42,
     "not_found": 1
    },
    "Q3": {
-    "held": 41,
+    "held": 40,
     "not_found": 2
    },
    "FY": {
-    "held": 42,
+    "held": 41,
     "not_found": 2
    }
   },
   "2023": {
    "Q1": {
-    "held": 43
+    "held": 42
    },
    "H1": {
-    "held": 43
+    "held": 42
    },
    "Q3": {
-    "held": 43
+    "held": 42
    },
    "FY": {
-    "held": 43
+    "held": 42
    }
   },
   "2024": {
    "Q1": {
-    "held": 42
+    "held": 17,
+    "not_filed_regime": 25
    },
    "H1": {
     "held": 42
    },
    "Q3": {
-    "held": 35,
-    "not_filed_regime": 7
+    "held": 5,
+    "not_filed_regime": 37
    },
    "FY": {
     "held": 42,
@@ -155,8 +156,7 @@
   },
   "2025": {
    "Q1": {
-    "held": 5,
-    "not_filed_regime": 37
+    "not_filed_regime": 42
    },
    "H1": {
     "held": 42
@@ -179,27 +179,26 @@
     "not_filed_regime": 42
    },
    "FY": {
-    "held": 35,
-    "not_due": 7
+    "held": 5,
+    "not_due": 37
    }
   },
   "2027": {
    "Q1": {
-    "not_filed_regime": 35
+    "not_filed_regime": 5
    },
    "H1": {
-    "held": 30,
     "not_due": 5
    },
    "Q3": {
-    "not_filed_regime": 35
+    "not_filed_regime": 5
    },
    "FY": {
-    "not_due": 35
+    "not_due": 5
    }
   }
  },
- "cohorts_note": "by the calendar year the fiscal year ends in. held_late (a subset of held): first filed after the due day (45 days after a quarter or half year, three months after a year, moved to the next weekday; public holidays are not known here, so a report filed on the day after one counts as late).",
+ "cohorts_note": "cohort Y = fiscal years ending April to December of Y or January to March of Y+1, as in docs/NOWCAST.md. held_late (a subset of held): first filed after the due day (45 days after a quarter or half year, three months after a year, moved to the next weekday; public holidays are not known here, so a report filed on the day after one counts as late).",
  "companies": {
   "0101": {
    "sector": "retail",

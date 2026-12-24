@@ -26,6 +26,10 @@
   }
  },
  "files": {
+  "checks.json": {
+   "sha256": "26bb0b6ad8caa28fd9b1aa3446c3880ef6b561d3e126bb2c9043c52a1b4cca9c",
+   "rows": 793
+  },
   "companies.csv": {
    "sha256": "8bdf1c0af5b91e3ba000d10303e2184a0b64afefa47b89ecbe3f8231d25988b3",
    "rows": 44
@@ -39,8 +43,8 @@
    "rows": 8477
   },
   "run_report.json": {
-   "sha256": "9b83a1c290838cfea4e4579882f8a5ed1cc10954b8642f972479713fd1f81752",
-   "rows": 3189
+   "sha256": "6a7ab5af6a86e02c5fb9856272cbcb44475e20cd62c6a35b6e4dd57653166488",
+   "rows": 3188
   },
   "truth.json": {
    "sha256": "b3aae77175113eeb7e4439751b42ee04cf7719a5eb6a0178112b9cbe076687c6",
