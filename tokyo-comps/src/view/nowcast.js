@@ -1,9 +1,8 @@
-// This year so far: what a company has reported since its year began, where the full year is
-// likely to land, and beside every range how often ranges made AT THAT POINT of earlier years held.
-// Answer first, then its record, a picture and a list per figure, and what is only the calendar.
-// src/nowcast.js decides what may be shown at all. Loaded when a reader gets here (src/view/ahead.js).
+// This year so far: the answer first, then its record, a picture and a list per figure, and what is only
+// the calendar. src/nowcast.js decides what may be shown at all. Loaded when a reader gets here (src/view/ahead.js).
 import { isNum, niceTicks } from "../valuation.js";
 import { TARGETS, SLACK, ENOUGH, LEVEL, STUDY_H1, nowView, narrowing, timesInTen } from "../nowcast.js";
+import { forecastFor } from "../forward.js";
 import { FLAG_TEXT } from "../flags.js";
 import { MORE, raw, breakable } from "./tracepanel.js";
 import { h, s } from "./dom.js";
@@ -39,7 +38,7 @@ function methodOf(ctx, id) {
 /** Said where a profit is one line of the report less another (the pipeline names both elements). */
 const derived = (ctx, v) => (typeof v?.element === "string" && v.element.includes(" - ") ? FLAG_TEXT[ctx.lang].operating_income_derived : null);
 
-/** Why there is no range. A reason this page has no words for gets the general one. */
+/** Why there is no range. */
 function why(ctx, reason, view, record) {
   const key = `nc_no_${reason}`, level = LEVEL;
   const text = ctx.L(key, { name: ctx.short(ctx.code), date: view?.fyEnd ? ctx.date(view.fyEnd) : "", n: record?.n, inside: record?.inside, years: record?.years, share: record && held(record), aim: timesInTen(level),
@@ -59,7 +58,7 @@ export function nowcast(ctx) {
       h("p", { class: "fw-say" }, L(some ? "nc_none_range" : "nc_none"), some && h("small", null, L("nc_year", { date: ctx.date(view.fyEnd) }))),
       h("p", null, middle && [L("nc_mid_say", { what: L("nc_say_revenue"), v: Y(ctx, middle.middle) }), gap(ctx)], why(ctx, view.reason, view, t?.record)),
       middle && h("p", { class: "nc-guide" }, L("nc_guidance_mid")),
-      view.reports?.length > 0 && h("p", null, L("nc_none_but")))),
+      view.reports?.length > 0 && h("p", null, L("nc_none_but")), twin(ctx, view) && h("p", null, twin(ctx, view)))),
       some && [h("div", { class: "nc-boxes" }, TARGETS.map((target) => box(ctx, view, target))), legend(ctx, view)], more);
   }
   return section(flag,
@@ -81,11 +80,11 @@ const pointName = (ctx, point) => ctx.L(`nc_p_${point}`);
 function answer(ctx, view) {
   const { L } = ctx, t = view.lead, f = view.targets[t], now = f.now, other = TARGETS.find((x) => x !== t), o = view.targets[other];
   return h("div", null,
-    // whose arithmetic this is comes before the figure (docs/NOWCAST.md): a yen range alone reads like the company's own forecast
+    // whose arithmetic this is comes first: a yen range alone reads like the company's own forecast
     h("p", { class: "fw-say" }, L("nc_from"), " ", h("span", { class: "nc-keep" }, L(`nc_say_${t}`)), h("small", null, L("nc_year", { date: ctx.date(view.fyEnd) }))),
     h("p", { class: "fw-big" }, opens(ctx, { kind: "ncrange", target: t, point: now.point }, span(ctx, now.range.q10, now.range.q90), "nc-lead")),
     h("p", { class: "nc-guide" }, L("nc_guidance")),
-    h("p", null, join(ctx, L("nc_odds", { odds: timesInTen(view.level), mid: Y(ctx, now.range.q50), point: pointName(ctx, now.point), date: ctx.date(now.made) }),
+    h("p", null, join(ctx, now.rule === "rest" && L("nc_how"), L("nc_odds", { odds: timesInTen(view.level), mid: Y(ctx, now.range.q50), point: pointName(ctx, now.point), date: ctx.date(now.made) }),
       !o.ok && L("nc_other_none", { what: L(`nc_t_${other}`) }) + gap(ctx) + why(ctx, o.reason, view, o.record))));
 }
 
@@ -109,7 +108,7 @@ function recordText(ctx, r, point, view) {
 // ---------- one figure through the year: a picture and the same as a list ----------
 function box(ctx, view, target) {
   const { L } = ctx, f = view.targets[target], last = view.lastYear?.[target]?.value, figure = h("div", { class: "fade nc-plot" });
-  // a figure the company does not report at all: a sentence, not an empty picture with an axis of zeros
+  // a figure the company does not report: a sentence, not an empty picture
   if (!f.points.length && !isNum(last) && !view.reports.some((r) => view.ytd(r.period, target))) return h("div", { class: "nc-box nc-bare" }, h("h3", null, L(`nc_t_${target}`)), h("p", { class: "note" }, why(ctx, f.reason, view, f.record)));
   const draw = () => figure.replaceChildren(plot(ctx, view, target, Math.max(240, figure.clientWidth || 380)));
   draw();
@@ -124,7 +123,7 @@ function box(ctx, view, target) {
     target === "operating_income" && view.reports.length > 0 && f.points.length > 0 && h("p", { class: "note" }, L("nc_profit_floor")));
 }
 
-/** What a later filing of the same report states: the range on its row was made from the first. */
+/** What a later filing of the same report states. */
 function later(ctx, view, period, target, first) {
   const v = view.later(period, target);
   return !v ? ctx.L("nc_restated") : v.value === first ? ctx.L("nc_later_same") : ctx.L("nc_later", { v: Y(ctx, v.value) });
@@ -143,10 +142,20 @@ function line(ctx, view, target, row) {
   return h("li", { "aria-current": now ? "step" : null }, name,
     y && h("p", null, L("nc_reported", { months: row.report.months }), " ", opens(ctx, { kind: "ncytd", target, period: row.point }, Y(ctx, y.value), `${k}-ytd`), row.report.restated && h("span", { class: "partly" }, later(ctx, view, row.point, target, y.value))),
     p?.range ? h("p", null, L("nc_range"), " ", opens(ctx, { kind: "ncrange", target, point: p.point }, span(ctx, p.range.q10, p.range.q90), k), h("span", { class: "nc-held" }, L("nc_held", { inside: p.record.inside, n: p.record.n }), " · ", L("nc_by", { method: methodOf(ctx, p.fellBack ? "rw" : p.rule).name }), p.fellBack && [gap(ctx), L("nc_fell_back")]),
+        // the opening warns of a weak sector for the lead figure only
+        p.record.far && target !== view.lead && h("p", { class: "nc-why" }, L("nc_held_far", { ...p.record.sector, pct: held(p.record.sector), aim: timesInTen(view.level) })),
         // the section above shows a range for the same year, counted another way: the two are told apart here
         row.point === "start" && h("span", { class: "nc-held" }, L("nc_start_note")))
-      : p ? [isNum(p.middle) && p.middle !== p.sum && middleLine(ctx, view, target, p, k), h("p", { class: "nc-why" }, L("nc_range_none"), gap(ctx), why(ctx, p.why, view, p.record), p.point === "start" && isNum(p.middle) && [gap(ctx), L("nc_start_none")]), isNum(p.sum) && h("p", { class: "nc-why" }, L("nc_sum", { v: Y(ctx, p.sum) }))] : null,
-    row.point === "H1" && view.halfOnly && h("p", { class: "nc-why" }, L("nc_regime_half")));
+      : p ? [isNum(p.middle) && p.middle !== p.sum && middleLine(ctx, view, target, p, k), h("p", { class: "nc-why" }, L("nc_range_none"), gap(ctx), why(ctx, p.why, view, p.record), view.ok && target === "operating_income" && p.point === "start" && [gap(ctx), twin(ctx, view)]), isNum(p.sum) && h("p", { class: "nc-why" }, L("nc_sum", { v: Y(ctx, p.sum) }))] : null,
+    row.point === "H1" && view.halfOnly && target === "revenue" && h("p", { class: "nc-why" }, L("nc_regime_half")));
+}
+
+/** The section above can show a profit range for this very year where this one may not: their records lie on
+ *  either side of the limit (docs/METHODS.md, "The start of the year"). Said only where that is so. */
+function twin(ctx, view) {
+  const p = view.targets?.operating_income.points[0], f = forecastFor(ctx.state.forward, ctx.code, ctx.state.sector, "operating_income", today(ctx)), up = f.ok && f.steps[0].fy_end === view.fyEnd && f.steps[0].record.overall;
+  const near = (r) => Math.abs(r.inside / r.n - LEVEL + SLACK) < 0.03;
+  return up && p?.point === "start" && p.why === "range_failed" && near(up) && near(p.record) ? ctx.L("nc_start_none", { ...up, share: held(up) }) : null;
 }
 
 /** A middle estimate without a range. At the start of a year it mostly IS last year's figure: then that is said. */
@@ -205,11 +214,12 @@ function plot(ctx, view, target, W) {
 function mechanical(ctx, view) {
   const { L } = ctx, f = view.targets.revenue, n = narrowing(f, "revenue"), now = (f.ok ? f : view.targets[view.lead]).now, target = f.ok ? "revenue" : view.lead;
   const base = now.baseline, rec = now.record.baseline, method = methodOf(ctx, now.rule), same = base && base.rule === now.rule, kept = view.kept(target, now.point, now.rule);
+  const studied = !view.synthetic && now.point === "H1" && target === "revenue"; // the study's own figures stand beside real companies only
   const sums = n && n.start === null ? [
-    L("nc_mech_reported", { reported: Y(ctx, n.reported), share: pct(n.share) }),
-    L("nc_mech_now", { now: Y(ctx, n.now), a: pct(n.ofYearNow, 1), open: Y(ctx, n.open), b: pct(n.ofOpenNow, 1) }),
+    join(ctx, L("nc_mech_reported", { reported: Y(ctx, n.reported), share: pct(n.share) }), L("nc_mech_now", { now: Y(ctx, n.now), a: pct(n.ofYearNow, 1), open: Y(ctx, n.open), b: pct(n.ofOpenNow, 1) })),
     // why there is none stands in the first row of the list above
-    join(ctx, L("nc_mech_nostart"), !view.synthetic && now.point === "H1" && L("nc_mech_study", { left: pct(STUDY_H1.errorLeft), open: pct(STUDY_H1.unreported), n: STUDY_H1.n })),
+    join(ctx, L("nc_mech_sub"), L("nc_mech_nostart")),
+    studied && L("nc_mech_study", { left: pct(STUDY_H1.errorLeft), open: pct(STUDY_H1.unreported), n: STUDY_H1.n }),
   ] : n && [
     L("nc_mech_sales"),
     L("nc_mech_width", { start: Y(ctx, n.start), now: Y(ctx, n.now), point: pointName(ctx, now.point) }),
@@ -218,10 +228,10 @@ function mechanical(ctx, view) {
       n.rest > 0 ? L("nc_mech_split", { calendar: Y(ctx, n.calendar), rest: Y(ctx, n.rest), share: pct(n.calendar / (n.start - n.now)) }) : L("nc_mech_all", { over: Y(ctx, -n.rest) })),
   ];
   return h("div", { class: "nc-mech" }, h("h3", null, L(n?.start === null ? "nc_mech_title_now" : "nc_mech_title")),
-    h("p", null, L("nc_mech_sub")),
-    sums ? sums.map((text) => h("p", null, text)) : h("p", null, L(!view.reports.length ? "nc_mech_start" : f.ok ? "nc_mech_cant" : "nc_mech_na")),
-    base && now.point !== "start" && h("p", null, join(ctx, L("nc_mech_plain", { what: L(`nc_say_${target}`), a: Y(ctx, base.q10), b: Y(ctx, base.q90) }), rec && L("nc_mech_plain_rec", { inside: rec.inside, n: rec.n }),
-      same ? L("nc_mech_same") : L(kept ? "nc_mech_kept" : "nc_mech_unkept", { method: method.name }))));
+    n?.start !== null && h("p", null, L("nc_mech_sub")),
+    sums ? sums.filter(Boolean).map((text) => h("p", null, text)) : h("p", null, L(!view.reports.length ? "nc_mech_start" : f.ok ? "nc_mech_cant" : "nc_mech_na")),
+    base && now.point !== "start" && h("p", null, same ? join(ctx, L("nc_mech_same"), studied && L("nc_mech_share", { less: pct(STUDY_H1.shareAhead), n: STUDY_H1.n }))
+      : join(ctx, L("nc_mech_plain", { what: L(`nc_say_${target}`), a: Y(ctx, base.q10), b: Y(ctx, base.q90) }), rec && L("nc_mech_plain_rec", { inside: rec.inside, n: rec.n }), L(kept ? "nc_mech_kept" : "nc_mech_unkept", { method: method.name }))));
 }
 
 // ---------- where the numbers come from (the trace panel's part for data/nowcast.json) ----------
@@ -235,12 +245,11 @@ const standsOn = (ctx, view, p) => filing(ctx, p.point === "start" ? ctx.L("t_re
 const title = (ctx, what) => ctx.L("t_of", { what, name: ctx.name(ctx.code) });
 
 Object.assign(MORE, {
-  /** A range at one point of the year: its five steps, its record at that point, the plain sum beside it, the method, the report it stands on. */
   ncrange(ctx, { target, point }) {
     const { L } = ctx, view = viewOf(ctx), p = view.targets[target].points.find((x) => x.point === point), q = p.range, method = methodOf(ctx, p.rule);
     return { title: title(ctx, `${L(`nc_t_${target}`)} (${L("nc_year", { date: ctx.date(view.fyEnd) })}, ${pointName(ctx, point)})`), value: `${Y(ctx, q.q10)} – ${Y(ctx, q.q90)}`,
       body: h("div", null,
-        h("div", { class: "tr-sum" }, h("h3", null, L("nc_tr_spread")), [10, 25, 50, 75, 90].map((n) => figure(L("nc_tr_below", { n }), Y(ctx, q[`q${n}`])))), // an estimate is not known to the yen: three figures, as on the page
+        h("div", { class: "tr-sum" }, h("h3", null, L("nc_tr_spread")), [10, 25, 50, 75, 90].map((n) => figure(L(n === 50 ? "nc_lg_mid" : "nc_tr_below", { n }), Y(ctx, q[`q${n}`])))), // an estimate is not known to the yen: three figures, as on the page
         h("div", { class: "tr-sum" }, h("h3", null, L("nc_rec_title")), recordText(ctx, p.record, point, view).map((text) => h("p", null, text))),
         p.baseline && h("div", { class: "tr-sum" }, h("h3", null, L("nc_tr_plain")), figure(L("nc_tr_below", { n: 10 }), Y(ctx, p.baseline.q10)), figure(L("nc_tr_below", { n: 90 }), Y(ctx, p.baseline.q90)),
           p.record.baseline && h("p", null, L("nc_mech_plain_rec", { inside: p.record.baseline.inside, n: p.record.baseline.n }))),

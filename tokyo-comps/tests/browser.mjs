@@ -248,13 +248,13 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   const noStart = syntheticNowcast(...made, { noStart: true }), waiting = Object.keys(year.companies).find((c) => year.companies[c].regime === "" && year.companies[c].missing.some((m) => m.reason === "not_due"));
   for (const [name, file, code, words] of [
     ["no file", null, "7203", /haven't been read and tested yet/], ["a file that is not JSON", garbage, "7203", /file can't be read/], ["a file of another version", other, "7203", /file can't be read/],
-    ["a damaged entry", hurt, "7203", /From its filed reports:\s+operating profit[\s\S]*Sales has no range here\.\s+The entry for Toyota in this section's file is damaged/],
+    ["a damaged entry", hurt, "7203", /From its filed reports:\s+full-year operating profit[\s\S]*Sales has no range here\.\s+The entry for Toyota in this section's file is damaged/],
     ["too few years", thin, "6503", /No range for the full year[\s\S]*only 156 earlier ranges from 3 fiscal years[\s\S]*This is addition, not a tested forecast/], ["ranges that failed", failingYear, "6503", /held too rarely: 96 of 156 earlier ones \(61\.5%\)/],
-    ["no range at the start", noStart, "6503", /Start of the year[\s\S]*No range\.[\s\S]*can't be put in yen here, because no range is shown for the start/],
+    ["no range at the start", noStart, "6503", /Start of the year[\s\S]*No range\.[\s\S]*The start of the year has no range here to compare it with/],
     ["a changed year end", year, "9433", /a moved year end/], ["the annual report is due", year, "7270", /its annual report is due/], ["the year is reported", year, "7269", /is out, so that year is no longer a guess/],
     ["a report that was not found", year, "9432", /After the half-year report\s+not found in EDINET's lists/], ["a company that stopped filing", year, "7267", /has filed nothing with EDINET for a long time/], ["nothing filed yet", year, waiting, /After the half-year report\s+not filed yet[\s\S]*No report of this year has been filed yet, so nothing has narrowed/],
     ["a report filed again", year, "7203", /a later filing states ¥[\d.]+tn/], ["a loss so far", year, "7201", /Reported for the first 6 months:\s+−¥[\d.]+bn[\s\S]*Profit reported so far is not a floor/], ["no operating profit", year, "8058", /reports have no line for operating profit/],
-    ["nothing filed yet and no range at the start", noStart, waiting, /No range for the full year[\s\S]*The middle estimate for sales is ¥[\d.]+[tb]n, without a range[\s\S]*this figure has not been compared/]]) {
+    ["nothing filed yet and no range at the start", noStart, waiting, /No range for the full year[\s\S]*The middle estimate for full-year sales is ¥[\d.]+[tb]n, without a range[\s\S]*this figure has not been compared/]]) {
     servedYear = file;
     for (const width of [320, 1280]) {
       const { page: p, errors, away } = await sofar({ code, width });
@@ -271,7 +271,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   // the file the page ships, on the real companies: the middle where no range may be shown, no empty picture, every number opens
   {
     servedYear = JSON.stringify(published);
-    for (const [code, words] of [["7203", /Start of the year[\s\S]*middle estimate:\s+¥50\.7tn/], ["8058", /reports have no line for operating profit/], ["9983", /The middle estimate for sales is ¥3\.96tn, without a range/], ["8267", /year to 28 Feb 2027/]]) for (const width of [320, 1280]) {
+    for (const [code, words] of [["7203", /Start of the year[\s\S]*middle estimate:\s+¥50\.7tn/], ["8058", /reports have no line for operating profit/], ["9983", /The middle estimate for full-year sales is ¥3\.96tn, without a range/], ["8267", /year to 28 Feb 2027/]]) for (const width of [320, 1280]) {
       const { page: p, errors, away } = await sofar({ code, width });
       const text = await p.locator(".nowcast").innerText(), bad = await p.evaluate(fits, ".nowcast"), numbers = await p.locator(".nowcast .n").count();
       if (width === 320) for (let i = 0; i < numbers; i++) {

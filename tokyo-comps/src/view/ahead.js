@@ -28,14 +28,17 @@ const sheet = (href) => new Promise((done, fail) => document.head.append(h("link
 
 const DOORS = {
   fw: { id: "fw", cls: "forward", key: "forward", lost: "forwardLost", get: () => Promise.all([import("./forward.js").then((m) => m.forward), optional("data/forecasts.json")]) },
-  nc: { id: "nc", cls: "nowcast", key: "nowcast", lost: "nowcastLost", get: () => Promise.all([import("./nowcast.js").then((m) => m.nowcast), optional("data/nowcast.json"), sheet("nowcast.css")]) },
+  nc: { id: "nc", cls: "nowcast", key: "nowcast", lost: "nowcastLost",
+    // it says why the section above can show a range for the same year, so it waits for that section's file too
+    get: (ctx) => Promise.all([import("./nowcast.js").then((m) => m.nowcast), optional("data/nowcast.json"), sheet("nowcast.css"), ahead.load(ctx)]) },
 };
 
 function door(d) {
   let part = null, asked = null, near = null;
   /** Fetch the section and its data once. A failure can be tried again. */
-  const load = (ctx) => (asked ??= d.get().then(([draw, file]) => { ctx.state[d.key] = file; part = draw; }, (e) => { console.warn(e); asked = null; ctx.state[d.lost] = true; }));
-  return function section(ctx) {
+  const load = (ctx) => (asked ??= d.get(ctx).then(([draw, file]) => { ctx.state[d.key] = file; part = draw; }, (e) => { console.warn(e); asked = null; ctx.state[d.lost] = true; }));
+  return Object.assign(section, { load });
+  function section(ctx) {
     near?.disconnect();
     if (part) return drawn(part, ctx, d.id);
     const { L, state } = ctx;

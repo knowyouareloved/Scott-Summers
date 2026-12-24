@@ -222,6 +222,12 @@ limits, is in [NOWCAST.md](NOWCAST.md). This is what a reader of the page needs.
   914 times for sales and 646 of 931 for operating profit (69.3% and 69.4%), just under the limit. The page then
   shows the middle estimate, the count and the reason. For nearly every company that middle is last year's result,
   because the start-of-year rule expects no change.
+- **Why the section above shows a profit range for the same year.** "What next year may bring" makes the same forecast
+  on the same day. The range around it is drawn from past misses, and the two studies collected different sets of
+  them: the second also counts the early years in which the first had no forecast yet. The first study's ranges held
+  563 of 799 times (70.5%), just over the limit of 70%; the second's held 646 of 931 (69.4%), just under it. Each
+  section keeps the limit it was registered with. A reader should take both the same way: such a range holds about
+  7 times in 10, not 8.
 - **Which count decides.** The one over all companies. A sector's own count is printed from 20 ranges over 4 years
   on, and never decides. If a sector's own count is under 7 in 10, the page says that for this sector the range
   should not be read as 8 in 10.
@@ -234,8 +240,10 @@ limits, is in [NOWCAST.md](NOWCAST.md). This is what a reader of the page needs.
   report the plain sum's error for sales was 50% of the error of "no change" at the start of the year, with 52% of the
   year still unreported. For profit the sum is not done, because profit reported so far is no floor: a later quarter can lose money.
 - **The plainest rule stands beside it.** "Reported so far + the rest of last year" is addition. Its range at the
-  same point, and its own count, are printed next to the range shown. Where no method could be shown to beat that
-  sum, the range shown IS that sum, and the page says so.
+  same point, and its own count, are printed next to the range shown. Today the range shown IS that sum, because
+  no method tested could be shown to beat all five simple rules, the bar set before the data were read. The sum is not
+  the closest of the five for sales: dividing what is reported by the company's usual share of the year made the error
+  23% smaller after the half-year report. The sum was fixed before that was known, so it stays, and the page says so.
 - **What not to conclude.** That the range is the company's guidance, or better than it (never compared). That a
   narrow range late in the year shows skill (most of it is reported months). That a count over a handful of years
   describes a year unlike any of them. That any of this says where a share price will go: nothing here forecasts

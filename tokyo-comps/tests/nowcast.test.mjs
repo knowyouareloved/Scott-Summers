@@ -69,7 +69,7 @@ test("a sector's own count is printed from 20 ranges over 4 years on, never deci
   assert.deepEqual([recordAt(file, "electronics", "revenue", "H1").sector, recordAt(file, "electronics", "revenue", "H1").far], [{ n: 24, inside: 21 }, false]);
   for (const lang of ["en", "ja"]) {
     const { text } = draw("7203", lang);
-    assert.match(text, lang === "en" ? /For this sector the ranges held far less often than intended: 14 of 24 \(58\.3%\).*it was 124 of 156.*do not read it as 8 in 10/ : /この業種では、幅に入った割合が目標を大きく下回りました。24件中14件（58\.3%）/);
+    assert.match(text, lang === "en" ? /For this sector fewer held: 14 of 24 \(58\.3%\), against 124 of 156 for all.*do not read it as 8 in 10/ : /この業種では、入った件数がさらに少なく、24件中14件（58\.3%）でした。検証した全社では156件中124件/);
   }
   assert.match(draw("6503", "en").text, /For this sector alone it was 21 of 24\. That is too few to judge a sector by/);
 });
@@ -127,10 +127,10 @@ test("where no range may be shown for the start of the year, the sum is done for
   assert.equal(n.ofOpenNow, (f.now.range.q90 - f.now.range.q10) / (f.now.range.q50 - f.now.ytd));
   const { text, specs } = draw("6503", "en", f0);
   assert.match(text, /Start of the year[\s\S]*No range\.\s+Ranges made at this point of the year held too rarely: 110 of 160 earlier ones \(68\.8%\)/);
-  assert.match(text, /The range is ¥[\d.]+bn wide\. That is [\d.]+% of the year's middle, and [\d.]+% of the ¥[\d.]+tn still to come\. How much narrower that is than at the start of the year can't be put in yen here, because no range is shown for the start\.\s+The plainest rule/);
+  assert.match(text, /The range is ¥[\d.]+bn wide: [\d.]+% of its middle, and [\d.]+% of the ¥[\d.]+tn still to come\.[\s\S]*The start of the year has no range here to compare it with\.\s+The range above is built on plain addition/);
   assert.doesNotMatch(text, /For sales it can be taken out by subtraction/);
   assert.ok(!specs.some((s) => s.kind === "ncrange" && s.point === "start"), "and no start range opens");
-  assert.match(draw("6503", "ja", f0).text, /期初については幅を示していないため/);
+  assert.match(draw("6503", "ja", f0).text, /期初には、比べられる幅がありません/);
 });
 
 test("a point whose ranges held too rarely shows the middle, the counts and no range, and the middle opens its source", () => {
@@ -154,9 +154,8 @@ test("with no report yet and no range for the start, the middle estimate is the 
   const f0 = syntheticNowcast(universe, comps, { noStart: true }), none = Object.keys(f0.companies).find((c) => f0.companies[c].regime === "" && f0.companies[c].missing.some((m) => m.reason === "not_due"));
   const v = view(none, f0), en = draw(none, "en", f0), ja = draw(none, "ja", f0);
   assert.deepEqual([v.ok, v.reason], [false, "range_failed"]);
-  assert.match(en.text, /No range for the full year\.\s+year to [\s\S]*The middle estimate for sales is ¥[\d.]+[tb]n, without a range\.\s+Ranges made at this point of the year held too rarely/);
+  assert.match(en.text, /No range for the full year\.\s+year to [\s\S]*The middle estimate for full-year sales is ¥[\d.]+[tb]n, without a range\.\s+Ranges made at this point of the year held too rarely/);
   assert.match(en.text, /so this figure has not been compared with the company's own and does not stand for it/);
-  assert.match(en.text, /The section above tests its ranges on other company-years, so its count can differ/, "the section above may show a range for the same year");
   assert.match(en.text, /After the half-year report\s+not filed yet/);
   assert.doesNotMatch(en.text, /Nothing to show|reported so far, from zero|built to hold/, "and the legend names only marks that are drawn");
   assert.match(ja.text, /真ん中の見込みは[\d.,]+[兆億]円で、幅は付けていません[\s\S]*この数字は会社の予想と比べたものではなく/);
@@ -179,7 +178,7 @@ test("'which beat the plain sum' is said only where the study kept that very rul
   for (const f of [...[false, undefined, null, 0, 1, "true", {}].map((kept) => world(kept)), world(true, "share"), world(true, "carry", "rest"), { ...world(true), rules: {} }]) {
     const t = draw("6503", "en", f).text;
     assert.doesNotMatch(t, says);
-    assert.match(t, /not shown to beat the plain sum|could be shown to beat it/);
+    assert.match(t, /not shown to beat the plain sum|could be shown to beat all five simple rules/);
   }
   // kept somewhere else is not kept here
   const other = world(false);
@@ -214,6 +213,26 @@ test("a profit worked out from two other lines of the report says so, beside the
   }
 });
 
+test("where the section above shows a profit range for the same year, the two records stand side by side, once", () => {
+  const forward = json("forecasts.json"), all = forward.record.all.operating_income["1"], text = (code, lang, f = forward) => { const ctx = contextFor(code, lang, real); ctx.state.forward = f; return nowcast(ctx).textContent; };
+  for (const [lang, words] of [["en", /The section above does show a profit range for this same year/g], ["ja", /同じ年度の営業利益に幅を示しています/g]]) for (const code of ["7203", "9983"]) {
+    assert.equal(text(code, lang).match(words)?.length, 1, `${code} ${lang}`);
+    assert.ok(text(code, lang).includes(`(${((all.inside / all.n) * 100).toFixed(1)}%)`) || lang === "ja");
+    // not where that section has no such range: no forecast file, no operating profit, or a record on the same side of the limit
+    const below = structuredClone(forward);
+    below.record.all.operating_income["1"].inside = Math.floor(all.n * 0.69);
+    for (const [c, f] of [[code, null], ["8058", forward], [code, below]]) assert.equal(text(c, lang, f).match(words), null);
+  }
+});
+
+test("a weak sector is named beside the figure the opening does not speak of", () => {
+  const { inside, n } = real.record.chip_equipment.operating_income.H1;
+  assert.ok(inside / n < 0.7);
+  assert.match(draw("8035", "en", real).text, new RegExp(`In this sector only ${inside} of ${n} held \\([\\d.]+%\\): do not read this range as 8 in 10`));
+  assert.match(draw("8035", "ja", real).text, new RegExp(`この業種では${n}件中${inside}件`));
+  assert.doesNotMatch(draw("6503", "en", real).text, /In this sector only/);
+});
+
 test("the published file: last year's figures are the page's own, to the yen", () => {
   let same = 0;
   for (const [code, c] of Object.entries(comps.companies)) for (const t of ["revenue", "operating_income"]) if (typeof c.financials?.[t] === "number") { assert.equal(real.companies[code].last_year[t].value, c.financials[t], `${code} ${t}`); same++; }
@@ -229,8 +248,12 @@ test("what the page says the study measured is what the study's files hold", () 
   const ctx = contextFor("7203", "en", real);
   const text = nowcast(ctx).textContent;
   assert.match(text, /How much of the year is already reported\?/);
-  assert.match(text, /was 50% of the error made at the start of the year by assuming no change, with 52% of the year still unreported \(825 company-years\)/);
-  assert.doesNotMatch(draw("6503", "en", syntheticNowcast(universe, comps, { noStart: true })).text, /The study measured/, "never beside made-up figures");
+  assert.match(text, /for sales over 825 company-years: after the half-year report the plain sum's error was 50% of the error of assuming no change at the start of the year, and 52% of the year was still unreported/);
+  // the page never calls its own rule the closest one: the study found another of the simple rules ahead for sales
+  const { share } = JSON.parse(readFileSync(new URL("../nowcast/out/real/results.json", import.meta.url), "utf8")).targets.R.H1.entries;
+  assert.deepEqual([share.n, share.skill.toFixed(2)], [STUDY_H1.n, STUDY_H1.shareAhead.toFixed(2)]);
+  assert.match(text, /For sales it is not the closest of the five: .* made the error 23% smaller at this point \(825 company-years\)/);
+  assert.doesNotMatch(draw("6503", "en", syntheticNowcast(universe, comps, { noStart: true })).text, /What the study measured|not the closest of the five/, "never beside made-up figures");
 });
 
 test("a report that was filed again: the figure, its document and its day come from one version, and the other is named apart", () => {
@@ -398,7 +421,7 @@ test("a start-of-year range names its rule and is told apart from the range in t
   const { text } = draw("7203", "en");
   assert.match(text, /118 of 160 held at this point\s+·\s+rule: Start-of-year forecast, held\s+Counted against the figure in the financial statements, so it is close to, but not the same as, the range in the section above/);
   assert.match(text, /rule: Reported so far \+ the rest of last year/);
-  assert.match(text, /The range shown above is that plain sum: no method tested could be shown to beat it/, "sales ship as the plain sum, and the page says that nothing beat it");
+  assert.match(text, /The range above is built on plain addition, which expects no growth[\s\S]*no method tested could be shown to beat all five simple rules/, "sales ship as the plain sum, and the page says why");
   assert.match(draw("7203", "ja").text, /ルール：これまでの実績＋前期の残りの月/);
   // a start that is really "no change" is called that, in the list and in the panel the range opens
   const sony = draw("6758", "en");
