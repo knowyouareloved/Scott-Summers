@@ -816,28 +816,35 @@ fold table 8aa9b32f…, constants 243d3ca4… as fixed at c5d1e51 before the pan
 
 ## Abstract
 
-We asked whether, once a company's in-year reports are filed, its full-year revenue and operating profit
-can be predicted better than by arithmetic anyone can do on those reports: 136 companies listed in Tokyo,
-3,459 quarterly and half-year reports filed from December 2016 to December 2026, every forecast made on the
-day its report was filed from what had been filed by then. **It cannot be shown.** The one registered
-candidate, which estimates how much of the change seen so far this year carries into the rest of it, was
-not "better" than all five simple rules at the half-year point for either target; both registered verdicts
-are **"no clear difference"**, as expected in advance, and by the registered order of tests the first- and
-third-quarter points get no verdict. The candidate was clearly ahead of the mechanical rule for revenue
-(24% of its error at the half year, both intervals above zero) and could not be told from the
-seasonal-share rule (level with it: interval over years from 22% worse to 18% better). Three things were not
-expected. **The hard rule to beat for revenue is the oldest one**: the year so far divided by the company's
-own usual share of the year. **The carry is real and it is about a half**: of each point of year-to-date
-change in revenue, 0.43 to 0.64 shows up in the rest of the year, for operating profit 0.34 to 0.46, with
-intervals well away from both 0 and 1. And **the ranges failed where it matters most**: built to hold 8
-times in 10, the mechanical rule's ranges held 60% and 66% after the first quarter and 68% for revenue
-after the third, outside the registered band; they are shown only after the half-year report (75% and 73%)
-and, for profit, after the third quarter (70%). That the forecasts tighten through the year is arithmetic
-and is reported as such: after the half-year report the mechanical rule's error is 50% of the
-start-of-year error for revenue, with 52% of the year still unreported. What ships is the mechanical rule
-with its record. **None of this was compared with the forecasts companies publish themselves, which this
-project does not hold.** On simulated households the shipped month-in-progress figure failed the
-registered bar (it loses to arithmetic late in the month), so nothing was added to Spendscape.
+**Question.** Once a company's in-year reports are filed, can its full-year revenue and operating profit be
+predicted better than by arithmetic anyone can do on those reports? We used 136 companies listed in Tokyo and
+their 3,459 quarterly and half-year reports filed from December 2016 to December 2026. Every forecast was made
+on the day its report was filed, from what had been filed by then.
+
+**Answer: it cannot be shown.** The one registered candidate estimates how much of the change seen so far this
+year carries into the rest of it. At the half-year point it was not "better" than all five simple rules for
+either target. Both registered verdicts are **"no clear difference"**, as expected in advance, and by the
+registered order of tests the first- and third-quarter points get no verdict. For revenue the candidate was
+clearly ahead of the mechanical rule, "reported so far plus what the rest of last year brought" (24% of its
+error at the half year, both intervals above zero), and level with the seasonal-share rule, "reported so far
+divided by the company's own usual share of the year" (interval over years from 22% worse to 18% better).
+
+Three things were not expected or are worth knowing:
+
+- **For revenue the hard rule to beat is the seasonal-share rule**, not the one named in advance.
+- **About half of the change so far carries into the rest of the year.** For each point of year-to-date change,
+  0.43 to 0.64 shows up in the rest of the year for revenue and 0.34 to 0.46 for operating profit, with
+  intervals that exclude both 0 and 1.
+- **The ranges held too rarely.** Built to hold 8 times in 10, the mechanical rule's ranges held 60% (revenue)
+  and 66% (profit) after the first quarter and 68% for revenue after the third, outside the registered band. They
+  are shown only after the half-year report (75% and 73%) and, for profit, after the third quarter (70%).
+
+That the forecasts tighten through the year is arithmetic and is reported as such: after the half-year report
+the mechanical rule's error is 50% of the start-of-year error for revenue, with 52% of the year still
+unreported. What ships is the mechanical rule with its record. **None of this was compared with the forecasts
+companies publish themselves, which this project does not hold.** On simulated households the shipped
+month-in-progress figure failed the registered bar (it loses to arithmetic late in the month), so nothing was
+added to Spendscape.
 
 ## 1. Data
 
@@ -1057,6 +1064,12 @@ held 84% to 93%). Averaged, it lands near 70%, not 80%. The band was applied by 
 the third quarter shows a range on the strength of one forecast (420 of 600 would be 70.0%), and nobody
 should read 70.2% as a pass with room. Every range on the page should be read as somewhat too narrow.
 
+At the start of the year the page repeats round 1's forecast (section 6 of Part I). With this study's range layer
+its ranges held 633 of 914 times for revenue (69.3%) and 646 of 931 for profit (69.4%), just outside the band
+(`record` in `results.json`), so no range is shown there either. Round 1's own ranges for the same profit forecast
+held 563 of 799 (70.5%), just inside, and stay on the page in the section on next year. The forecasts are the
+same; the sets of past errors behind the ranges are not. Neither count should be read as better than the other.
+
 The candidate's own range (`carry+native`, exploratory) held 81.9% and 80.0% at H1, 74.3% and 72.8% at Q1,
 77.6% and 79.0% at Q3 (revenue, profit): closer to its claim at every point than the shared layer on the
 same forecasts, as round 1 saw for its pooled model. Its CRPS was within 3% of the shared layer's and no
@@ -1075,13 +1088,14 @@ On company-years scored at both points:
 | Profit | H1 | 843 | 56.0% | 52.1% | 58.6% |
 | Profit | Q3 | 600 | 30.3% | 26.3% | 41.6% |
 
-**For revenue the error left is, almost to the point, the share of the year not yet reported.** Nothing has
-been learned about the remaining months that was not known at the start; the reported months have simply
-stopped being a forecast. That is the trivial part of section 1, measured. For profit the error left is a
-little more than the share of the year left (56% against 52% at the half year, 30% against 26% after nine
-months): the rest of a year's profit is harder to call than its share of sales suggests. N4 expected that
-direction and it holds, but both my figures were wrong: I expected under 25% for revenue (26.2%) and over
-35% for profit (30.3%). The last quarter's write-downs matter less than I thought.
+**For revenue the error left is, almost to the point, the share of the year not yet reported.** The mechanical
+rule learns nothing about the remaining months; the reported months have simply stopped being a forecast.
+(Section 4 shows that the reports do say something about the months to come. This rule does not use it.) That is
+the trivial part of section 1, measured. For profit the error left is a little more than the share of the year
+left (56% against 52% at the half year, 30% against 26% after nine months): the rest of a year's profit is harder
+to call than its share of sales suggests. N4 expected that direction and it holds, but both my figures were
+wrong: I expected under 25% for revenue (26.2%) and over 35% for profit (30.3%). The last quarter moved profit
+less than I expected.
 
 ## 7. What was expected, and what happened
 
@@ -1206,7 +1220,7 @@ the method; none of this is a statement about a real ledger.
 - **Tokyo Comps, "This year so far".** At every in-year point, for both targets: the mechanical rule
   (reported so far plus what the rest of last year brought), because nothing was KEPT. A range beside it
   only after the half-year report (both targets) and, for profit, after the third quarter; elsewhere the
-  middle, the counts and the reason. For a current year the statutory filings give one in-year point, the
+  middle, the counts and the reason, as at the start of the year. For a current year the statutory filings give one in-year point, the
   half-year report. Under every range the registered sentence that this is not the company's forecast and
   has not been compared with it.
 - **The in-year panel**, with what was known on each day, and the estimate of the carry.
@@ -1229,7 +1243,7 @@ the method; none of this is a statement about a real ledger.
   printed apart in section 7's table and no interval can be given for them).
 - **How wide the intervals over years really are.** Section 9: with a shock that all companies share in
   mid-year, a 95% interval over five to seven years lay wholly above the truth in 12 to 25% of simulated
-  studies. This window holds such a shock. Every interval here is at best as wide as stated.
+  studies. This window holds such a shock. Every interval here may therefore be too narrow.
 - **Companies in trouble.** The universe was chosen in 2026 from companies listed then. Twelve quarterly
   reports in ten years were filed more than 60 days after the quarter's end; a point without a report is
   not scored. The ranges are too narrow for "a listed company" in general.
