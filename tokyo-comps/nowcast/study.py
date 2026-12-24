@@ -46,6 +46,11 @@ from . import artefact, backtest, config, figures, known, panel as inyear, prior
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ("folds.csv.gz", "results.json", "tables.md", "nowcast.json", "skill.png", "coverage.png", "narrowing.png", "carry.png")
 SCHEMA = "tokyo-comps/nowcast-results@1"
+# In tables.md of every run since the registered one, whose file was written before it and stays as it is.
+READING_NOTE = ("How to read a share beside an interval over fiscal years: the share ('CRPS saved, as a share') weighs every forecast alike; the "
+                "interval is around the mean of the yearly means, each fiscal year counting once. Years hold different numbers of forecasts, so "
+                "the share is not the centre of its interval and can even lie on the other side of zero from that centre (`cohort_mean` in "
+                "results.json is the centre).")
 
 
 def read_folds(path: Path) -> pd.DataFrame:
@@ -149,6 +154,10 @@ def _pct_pair(value: list[float] | None) -> str:
     return "too few years" if value is None else f"{100 * value[0]:+.1f}% to {100 * value[1]:+.1f}%"
 
 
+def _without_note(path: Path) -> str:
+    return path.read_text(encoding="utf-8").replace(READING_NOTE + "\n\n", "")
+
+
 def tables(results: dict[str, Any]) -> str:
     names, labels, points = figures.NAMES, figures.LABELS, figures.POINT_NAMES
     lines = ["# Nowcast results" + (" (SYNTHETIC PANEL: made-up companies, not a finding)" if results["synthetic"] else ""), "",
@@ -156,10 +165,7 @@ def tables(results: dict[str, Any]) -> str:
              + ("" if results["synthetic"] else f"protocol `{results['protocol_sha256'][:12]}` · added before the first score "
                                                 f"`{results['protocol_added_sha256'][:12]}` · ")
              + f"constants `{results['config_sha256'][:12]}` · panel day {results['as_of']}", ""]
-    lines += ["How to read a share beside an interval over fiscal years: the share ('CRPS saved, as a share') weighs every forecast alike; the "
-              "interval is around the mean of the yearly means, each fiscal year counting once. Years hold different numbers of forecasts, so "
-              "the share is not the centre of its interval and can even lie on the other side of zero from that centre (`cohort_mean` in "
-              "results.json is the centre).", "",
+    lines += [READING_NOTE, "",
               "## The confirmatory tests (`carry` against all five baselines)", "",
               "| target | point | p (largest of five, by fiscal years) | compared with | every company interval above zero | verdict |",
               "|---|---|---:|---:|---|---|"]
@@ -285,6 +291,9 @@ def main(argv: list[str] | None = None) -> int:
         with tempfile.TemporaryDirectory() as scratch:
             run(panel_directory, round1, Path(scratch), False, args.smoke, args.quiet)
             got = (Path(scratch) / "SHA256SUMS").read_text(encoding="utf-8")
+            if (final / "tables.md").exists() and _without_note(final / "tables.md") == _without_note(Path(scratch) / "tables.md"):
+                got = "".join(f"{sha256(final / 'tables.md')}  tables.md\n" if line.endswith("  tables.md\n") else line
+                              for line in got.splitlines(keepends=True))
             undrawn = [name for name in FILES if name.endswith(".png") and not (Path(scratch) / name).stat().st_size]
         wanted = (final / "SHA256SUMS").read_text(encoding="utf-8") if (final / "SHA256SUMS").exists() else ""
         # As in lab/study.py: a PNG's bytes depend on the font library of the machine that drew it, so the check

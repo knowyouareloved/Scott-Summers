@@ -373,3 +373,29 @@ def test_the_registered_run_on_file_is_as_it_was_written():
     assert set(sums) == set(study.FILES) and all(study.sha256(real / name) == sums[name] for name in study.FILES)
     published = json.loads((ROOT / "data" / "nowcast.json").read_text(encoding="utf-8"))
     assert published["synthetic"] is False and published["panel_sha256"] == json.loads((real / "results.json").read_text(encoding="utf-8"))["panel_sha256"]
+
+
+def test_the_check_accepts_the_registered_tables_which_lack_the_later_reading_note(tmp_path, monkeypatch, capsys):
+    """nowcast/out/real/tables.md was written before the note on how to read a share was added to every later run, and it is
+    never rewritten. The command that repeats the run failed on that note alone; any other difference still fails."""
+    import shutil
+    final, text = tmp_path / "final", (SMOKE / "tables.md").read_text(encoding="utf-8")
+    assert text.count(study.READING_NOTE) == 1
+    shutil.copytree(SMOKE, final)
+    (final / "tables.md").write_text(text.replace(study.READING_NOTE + "\n\n", ""), encoding="utf-8", newline="\n")
+    study.write_sums(final)
+
+    def again(changed):
+        def run(panel, round1, out, *_):
+            for name in study.FILES:
+                shutil.copy(SMOKE / name, out / name)
+            (out / "tables.md").write_text(changed, encoding="utf-8", newline="\n")
+            study.write_sums(out)
+            return {}
+        return run
+
+    monkeypatch.setattr(study, "run", again(text))
+    assert study.main(["--smoke", "--check", "--out", str(final)]) == 0
+    monkeypatch.setattr(study, "run", again(text.replace("| R", "| r", 1) if "| R" in text else text + "x"))
+    assert study.main(["--smoke", "--check", "--out", str(final)]) == 1
+    assert "tables.md" in capsys.readouterr().err

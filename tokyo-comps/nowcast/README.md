@@ -10,6 +10,7 @@ python -m nowcast.study --smoke --check     # CI: the synthetic in-year panel, u
 python -m nowcast.study --smoke             # rewrite nowcast/out/smoke
 python -m nowcast.known                     # the three models against worlds with a known answer, and against worlds where they are wrong
 python -m nowcast.study --registered        # the real panel (data/inyear) -> nowcast/out/real. THE registered run: once
+python -m nowcast.study --registered --check     # repeat the registered run in a temporary folder and compare; writes nothing (about 90 seconds)
 python -m nowcast.study --registered --publish   # ... and data/nowcast.json for the pages (refused for a synthetic panel)
 ```
 
