@@ -1,0 +1,335 @@
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #f0f2f7;
+  --text: #171a21;
+  --muted: #646b78;
+  --border: #e3e6ee;
+  --accent: #5b6cf0;
+  --accent-text: #4f60e6; /* small link text and the primary button: 4.7:1 on --bg, white on it 5.1:1 (--accent is too light for either) */
+  --accent-hover: #4453d6; /* the primary button while hovered: darker, so white on it gains contrast (6.1:1) */
+  --accent-ink: #ffffff;
+  --good: #1f7a54; /* text on --bg: 4.9:1 */
+  --bad: #bf3030; /* small text: 5.3:1 on --bg, 5.7:1 on white, 4.5:1 on its own 15% tint */
+  --heat-0: #ebedf2; --heat-1: #c9d0fb; --heat-2: #9aa6f6; --heat-3: #6f7ef2; --heat-4: #4453d6; --heat-5: #2a338f;
+  --shadow: 0 1px 2px rgba(20, 24, 40, .04), 0 4px 16px rgba(20, 24, 40, .05);
+  --radius: 14px;
+  color-scheme: light;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1116; --surface: #171a22; --surface-2: #1f232d; --text: #e9ecf2; --muted: #9098a8;
+    --border: #2a2f3b; --accent: #7d8bff; --accent-text: #7d8bff; --accent-ink: #0f1116;
+    --accent-hover: #96a1ff; /* dark ink on a light button: here lighter is what gains contrast (7.9:1) */
+    --good: #2f9e6e;
+    --bad: #ef6b6b; /* 6.3:1 on --bg, 5.8:1 on --surface */
+    --heat-0: #1f232d; --heat-1: #2b3266; --heat-2: #3c48a3; --heat-3: #5664d8; --heat-4: #7d8bff; --heat-5: #b7bfff;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+a { color: var(--accent-text); }
+/* One focus ring for every control. The two classes' worth of specificity is on purpose: many
+   buttons here start from `all: unset`, which would take the ring away with the rest. */
+:root :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+/* in the accessibility tree, not on screen: the live region that announces a running import */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 24px; background: color-mix(in srgb, var(--bg) 85%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); text-decoration: none; }
+.brand svg { width: 28px; height: 28px; }
+.brand rect { fill: var(--accent); }
+.brand path { stroke: var(--accent-ink); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+
+.btn {
+  font: inherit; font-weight: 600; border-radius: 10px; padding: 9px 16px; cursor: pointer;
+  border: 1px solid transparent; transition: transform .1s, background .15s;
+}
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent-text); color: var(--accent-ink); }
+.btn.primary:hover { background: var(--accent-hover); }
+/* beside text, in a table or a sheet */
+.btn.small { padding: 5px 12px; font-size: 13px; }
+.btn.ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn.ghost:hover { background: var(--surface-2); }
+select, input[type=search] {
+  font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px;
+}
+/* Safari keeps its own menu button and search field whatever border and background they are
+   given, so both are drawn here instead and look the same in every engine. The arrow is two
+   gradients, not an image: it follows the theme's colours. */
+select {
+  -webkit-appearance: none; appearance: none; padding-right: 26px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 13px center, right 8px center; background-size: 5px 5px; background-repeat: no-repeat;
+}
+input[type=search] { -webkit-appearance: none; appearance: none; }
+.select { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; }
+
+/* Landing */
+.landing { max-width: 720px; margin: 4vh auto 0; text-align: center; }
+.eyebrow { color: var(--good); font-weight: 600; font-size: 14px; margin: 0 0 12px; }
+h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 16px; }
+h1 em { font-style: normal; color: var(--accent); }
+.lede { color: var(--muted); font-size: 18px; margin: 0 auto 32px; max-width: 600px; }
+.dropzone {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 36px 20px;
+  border: 2px dashed var(--border); border-radius: var(--radius); background: var(--surface);
+  cursor: pointer; transition: border-color .15s, background .15s;
+}
+.dropzone:hover, .dropzone:focus-visible, .dropzone.drag { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); outline: none; }
+.dropzone svg { width: 36px; height: 36px; stroke: var(--accent); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dropzone span { color: var(--muted); font-size: 14px; }
+.or { display: flex; align-items: center; gap: 12px; color: var(--muted); margin: 18px 0; font-size: 13px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+/* What the page has to say about an action: on the landing page, above the dashboard's cards and
+   after a vault or snapshot question. A red edge is something that went wrong, a grey one
+   something to know. The text itself stays the page's own colour: some messages are long. */
+.message {
+  display: flex; align-items: flex-start; gap: 8px; margin: 12px 0; padding: 10px 8px 10px 12px; border-radius: 10px; text-align: left; font-size: 14px;
+  background: color-mix(in srgb, var(--bad) 6%, var(--surface)); border: 1px solid var(--border); border-left: 3px solid var(--bad);
+}
+.message.is-info { background: var(--surface-2); border-left-color: var(--muted); }
+.msg-text { flex: 1; min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
+/* the cross that puts away a message, a sheet or a dialog */
+.close {
+  all: unset; box-sizing: border-box; cursor: pointer; flex: none; width: 32px; height: 32px;
+  display: grid; place-items: center; border-radius: 8px; color: var(--muted); font-size: 14px;
+}
+.close:hover { background: var(--surface-2); color: var(--text); }
+.message .close { margin: -5px 0; }
+/* an import that loaded nothing shows its receipt here, under the message */
+.landing-run { text-align: left; margin: 12px 0; }
+.landing-run .run-receipt { margin-top: 0; }
+/* while an import runs, the ways to start another one are switched off */
+.dropzone[aria-disabled="true"], .btn[aria-disabled="true"] { opacity: .6; pointer-events: none; }
+.features { list-style: none; padding: 0; margin: 48px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; text-align: left; }
+.features li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.features span { color: var(--muted); font-size: 14px; }
+
+/* Dashboard */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+.kpi-label { color: var(--muted); font-size: 13px; }
+.kpi-value { font-size: clamp(20px, 3.4vw, 26px); font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+/* A long figure gets smaller until it fits on one line of its card: --ems is its measured width (src/ui/fit.js).
+   Under 10px it would not be read: hundreds of millions on the narrowest phones take a second line. */
+.kpi { container-type: inline-size; }
+.kpi-value { font-size: clamp(10px, 100cqi / var(--ems, 1), clamp(20px, 3.4vw, 26px)); }
+.kpi-sub { font-size: 13px; color: var(--muted); }
+.kpi-value.good { color: var(--good); } .kpi-value.bad { color: var(--bad); }
+
+.grid { display: grid; gap: 16px; margin-bottom: 16px; }
+.grid.two { grid-template-columns: 1fr 1fr; }
+.grid.two.wide-first { grid-template-columns: 2fr 1fr; }   /* twelve bars need the width, the ring does not */
+@media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, 1fr); } .grid.two, .grid.two.wide-first { grid-template-columns: 1fr; } }
+
+.card { scroll-margin-top: 84px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; min-width: 0; }
+.grid .card { margin-bottom: 0; }
+.card > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.card h2 { font-size: 16px; margin: 0; }
+.card > header .muted { font-size: 13px; }
+.muted { color: var(--muted); } .small { font-size: 13px; }
+.center { display: flex; justify-content: center; }
+.scroll-x { overflow-x: auto; }
+
+.chart { width: 100%; height: auto; display: block; }
+.chart .gridline { stroke: var(--border); stroke-width: 1; }
+.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart-empty { margin: 0; }
+.chart [data-tip] { transition: opacity .15s; }
+.chart.dim [data-cat]:not(.hl) { opacity: .25; }
+.donut { max-width: 260px; }
+.donut path { stroke: var(--surface); stroke-width: 2; }
+.donut-total { fill: var(--text); font-size: 20px; font-weight: 700; }
+/* The calendar is drawn at its own size (width and height attributes, 14px cells) and is never
+   stretched to the card: one month stays small, ten years scroll sideways inside .scroll-x. */
+.chart.heatmap { width: auto; max-width: none; }
+.heat.l0 { fill: var(--heat-0); } .heat.l1 { fill: var(--heat-1); } .heat.l2 { fill: var(--heat-2); }
+.heat.l3 { fill: var(--heat-3); } .heat.l4 { fill: var(--heat-4); } .heat.l5 { fill: var(--heat-5); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; border-radius: 4px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+.insights { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.insights li { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border-left: 3px solid var(--muted); }
+.insights li.good { border-left-color: var(--good); } .insights li.bad { border-left-color: var(--bad); }
+.insights li.empty { background: none; border-left: 0; padding: 12px 8px; }
+
+.barlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.barlist li { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.barlist-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barlist-track { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+.barlist-fill { display: block; height: 100%; border-radius: 5px; }
+.barlist-value { font-weight: 600; }
+
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 8px; border-bottom: 1px solid var(--border); }
+.table td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table tr:last-child td { border-bottom: none; }
+.table .num { text-align: right; white-space: nowrap; }
+.table .nowrap { white-space: nowrap; }
+@media (min-width: 721px) { #recurring tr > :nth-child(6) { padding-left: 28px; } }   /* a date beside a right-aligned figure */
+.table .pos { color: var(--good); }
+.table select { padding: 3px 24px 3px 6px; font-size: 13px; width: 9.4em; }   /* one width, also when "Automatic (undo)" is in the list */
+.table .desc { max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.badge.up { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+.badge.off { background: none; box-shadow: inset 0 0 0 1px var(--border); }
+.empty { color: var(--muted); padding: 12px 8px; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; }
+#moreBtn { margin-top: 12px; }
+
+.tooltip {
+  position: fixed; z-index: 100; pointer-events: none; padding: 6px 10px; border-radius: 8px; font-size: 13px;
+  background: var(--text); color: var(--bg); transform: translate(-50%, calc(-100% - 10px));
+  /* one line when it fits; on a phone a long tip wraps instead of running off both edges */
+  width: max-content; max-width: calc(100vw - 16px);
+}
+
+.footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 16px 40px; }
+
+/* Up to 720px a four-column table no longer fits its card (the amount would be off to the
+   right), and the top bar's controls no longer fit beside the name: tables stack, the bar compacts. */
+@media (max-width: 720px) {
+  .topbar { padding: 10px 16px; }
+  .select span { display: none; }
+  .filters { width: 100%; }
+  .filters input { flex: 1 1 0; min-width: 0; }
+  .filters select { flex: none; }
+  .topbar-actions .btn { font-size: 14px; }
+  .barlist li { grid-template-columns: minmax(44px, 124px) minmax(12px, 1fr) auto; }
+  .table .desc { max-width: 160px; }
+  /* nothing in a stacked table scrolls sideways, and a focus ring at its edge is not cut off */
+  .table-wrap { overflow: visible; }
+  /* Transactions stack: description and amount on one line, date and category under them,
+     so the amount is on screen without scrolling sideways. */
+  #txTable { display: block; }
+  #txTable tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  #txTable tr:last-child { border-bottom: 0; }
+  #txTable tr:first-child:not(:only-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0; }
+  #txTable td { display: block; padding: 0; border: 0; min-width: 0; }
+  #txTable td.desc { grid-column: 1; grid-row: 1; max-width: none; }
+  #txTable td.num { grid-column: 2; grid-row: 1; font-weight: 600; }
+  #txTable td.nowrap { grid-column: 1; grid-row: 2; color: var(--muted); font-size: 13px; }
+  #txTable td:nth-child(3) { grid-column: 2; grid-row: 2; text-align: right; }
+  #txTable td.empty { grid-column: 1 / -1; padding: 12px 0; }
+
+  /* Recurring and unusual charges stack too: the name and the figure that opens the trace on
+     the first line, the other cells under them, each named by its data-label because the
+     column headings are not on screen. */
+  #recurring, #anomalies { display: block; }
+  #recurring tr, #anomalies tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 14px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  #recurring tr:last-child, #anomalies tr:last-child { border-bottom: 0; }
+  #recurring tr:first-child:not(:only-child), #anomalies tr:first-child:not(:only-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0; }
+  #recurring td, #anomalies td { display: block; padding: 0; border: 0; min-width: 0; }
+  .table td.stack-title { order: 1; flex: 1 1 0; max-width: none; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .table td.stack-figure { order: 2; flex: none; font-weight: 600; }
+  /* an empty item as wide as the row: everything after the figure starts on a new line */
+  #recurring tr::after, #anomalies tr::after { content: ""; order: 3; flex-basis: 100%; height: 0; margin-top: -3px; }
+  .table td.stack-meta { order: 4; color: var(--muted); font-size: 13px; }
+  .table td.stack-meta[data-label]::before { content: attr(data-label) " "; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .table td.empty { flex-basis: 100%; }
+}
+
+/* touch screens: 16px fields stop iOS zooming in on focus; thumb-sized legend chips */
+@media (hover: none) and (pointer: coarse) {
+  .close { width: 40px; height: 40px; }
+  .message .close { margin: -9px -4px; }
+  input, select, textarea { font-size: 16px; }
+  .btn.small { min-height: 40px; }
+  .legend button, [class*="legend"] button { min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
+}
+
+/* ---------- Importing, messages in view, numbers that open a trace ---------- */
+
+/* Importing (a large file can take a moment even in the worker). */
+html.busy, html.busy * { cursor: progress; }
+/* Files dragged over an open dashboard are added to the ledger. */
+html.dropping .dashboard { outline: 2px dashed var(--accent); outline-offset: 6px; border-radius: var(--radius); }
+/* On the landing page a drop anywhere lands in the dropzone. */
+html.dropping .dropzone { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+/* The notice stays in view under the sticky top bar: "Add files" works from anywhere on the
+   page, and a message written above the first card would be thousands of pixels off screen.
+   --topbar-height is measured by app.js. A very long message scrolls inside its box. */
+.notice {
+  position: sticky; top: calc(var(--topbar-height, 53px) + 8px); z-index: 9;
+  margin: 0 0 12px; max-height: 40vh; overflow: auto; box-shadow: var(--shadow);
+}
+
+/* Numbers that open the rows behind them. Figures are real buttons; chart marks get
+   role="button" and share one tab stop per chart (arrow keys move inside it). */
+.trace-btn { all: unset; cursor: pointer; border-radius: 6px; text-decoration: underline dotted 1px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.trace-btn:hover { text-decoration-color: currentColor; }
+.trace-mark { cursor: pointer; }
+.chart .trace-mark:focus-visible { stroke: var(--text); stroke-width: 2; outline-offset: 1px; }
+.barlist li.trace-mark { border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Narrow screen with the dashboard open: the name gives way so that the brand mark and four
+   controls share one row, also on a touch screen, where the select's text is 16px. */
+@media (max-width: 720px) {
+  /* The status of the vault stands right above the totals: on a phone its two actions are links,
+     so that the first bold thing under the receipt is a total. */
+  .dashboard .keep .btn.ghost { padding: 5px 0; background: none; border-color: transparent; color: var(--accent-text); font-weight: 500; }
+  .dashboard .keep-actions { gap: 0 18px; }
+  .topbar:has(.topbar-actions:not([hidden])) { flex-wrap: nowrap; gap: 8px; }
+  .topbar:has(.topbar-actions:not([hidden])) .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .topbar-actions { flex-wrap: nowrap; min-width: 0; gap: 5px; }
+  .topbar-actions .btn { white-space: nowrap; padding: 6px 7px; }
+  .topbar-actions select { padding: 6px 20px 6px 8px; background-position: right 10px center, right 5px center; }
+}
+@media (max-width: 340px) { .kpi { padding: 14px 12px; } }
+/* On a 390px phone the row fits a narrow system font easily and a wide one only just. */
+@media (max-width: 400px) {
+  .topbar:has(.topbar-actions:not([hidden])) { gap: 4px; }
+  .topbar-actions { gap: 4px; }
+}
+/* 388px and under (a 384, 375 or 360px phone): the three buttons say "Add", "Export", "New"
+   (their data-short), or the row would be wider than the screen. */
+@media (max-width: 388px) {
+  .topbar-actions .btn[data-short] .btn-text { display: none; }
+  .topbar-actions .btn[data-short]::after { content: attr(data-short); }
+}
+
+/* On paper: the light colours whatever the screen has (the dark ones are for "screen" only), the
+   marks that are drawn as backgrounds (the forecast's ranges, the dots of the categories) printed
+   although browsers leave backgrounds out, no card cut in two except the long list, and none of the
+   buttons that do nothing there. "Show more" stays: it says that the list goes on. */
+@media print {
+  :root { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .topbar { position: static; }
+  .topbar-actions, #keep, #notice, .card .learn-line, .filters, .tooltip, .footer { display: none; }
+  body { background: none; }
+  main { padding: 12px 0; }
+  .card, .kpi, .fc-tile, .insights li, .table tr { break-inside: avoid; }
+  .card:has(#txTable) { break-inside: auto; }
+  .card { box-shadow: none; }
+  .chart.heatmap { max-width: 100%; height: auto; }   /* it cannot be scrolled here */
+  .table select { appearance: none; padding: 0; border: 0; background: none; }
+}

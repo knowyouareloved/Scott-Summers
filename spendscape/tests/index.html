@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spendscape tests</title>
+  <style>
+    body { font: 14px/1.5 ui-monospace, Menlo, monospace; margin: 24px; background: #fff; color: #111; }
+    @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
+    pre { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Spendscape tests</h1>
+  <pre id="out"></pre>
+  <script type="module">
+    // The title is the verdict tests/browser.mjs reads. It starts with ✓ only when every suite
+    // was imported, at least one test ran and none failed; anything else is a ✗ with the reason
+    // printed on the page, so a suite that fails to load cannot pass for "nothing failed".
+    const out = document.getElementById('out');
+    const print = line => { out.textContent += line + '\n'; };
+    const fail = (title, detail) => {
+      document.title = `✗ ${title}`;
+      print(`✗ ${title}\n    ${detail}`);
+    };
+    try {
+      // Imported here rather than statically: a module that fails to load is then caught below
+      // instead of stopping this script before it can say so.
+      const { suite, runTests } = await import('./harness.js');
+      const { SUITES } = await import('./suites.js');
+      let loading = '';
+      try {
+        for (const file of SUITES) {
+          loading = file;
+          suite(file.replace(/(\.test)?\.js$/, ''));
+          await import(`./${file}`);
+        }
+      } catch (err) {
+        throw new Error(`${loading} could not be imported: ${err?.message ?? err}`);
+      }
+      const { failed, total } = await runTests(print);
+      if (failed) document.title = `✗ ${failed} failed`;
+      else if (!total) fail('no tests ran', `${SUITES.length} suites were imported and registered no tests.`);
+      else document.title = '✓ all passed';
+    } catch (err) {
+      fail('the tests could not run', err?.stack ?? String(err));
+    }
+  </script>
+</body>
+</html>
