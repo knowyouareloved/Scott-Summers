@@ -111,7 +111,7 @@ async function open(browser, { width = 1280, lang = "en", dark = false, wide = f
 const shoot = async (page, name, selector = ".forward") => shots && page.locator(selector).screenshot({ path: path.join(shots, `${name}.png`) });
 
 for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split(",")) {
-  const browser = await playwright[engine].launch();
+  const browser = await playwright[engine].launch(engine === "chromium" && process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
   for (const width of [320, 390, 1280]) for (const lang of ["en", "ja"]) for (const dark of [false, true]) for (const wide of [false, true]) {
     if (dark && (wide || engine !== "chromium")) continue; // colours don't move boxes
     const name = [engine, width, lang, dark && "dark", wide && "wide"].filter(Boolean).join("-");
@@ -214,8 +214,8 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     check(`${engine}: this year so far is fetched on demand (code, words, data, stylesheet), a failure is said and can be tried again, and the focus stays`, !early.length && lost && got && styled && /data\/nowcast\.json.*nowcast\.css.*src\/nowcast\.js.*src\/view\/nowcast\.js.*src\/words-nowcast\.js/.test(late), JSON.stringify({ early, lost, got, styled, late }));
     await p.close();
   }
-  // a script of a section that fails to load once is fetched again by the button (WebKit remembers a failure below an import)
-  for (const [part, script] of [[".forward", "words-forward.js"], [".forward", "src/forward.js"], [".nowcast", "words-nowcast.js"], [".nowcast", "src/nowcast.js"]]) {
+  // a script of a section that fails to load once is fetched again by the button (some browsers remember a failed import for good)
+  for (const [part, script] of [[".forward", "words-forward.js"], [".forward", "src/forward.js"], [".forward", "view/forwardtrace.js"], [".forward", "view/forward.js"], [".nowcast", "view/nowcast.js"], [".nowcast", "words-nowcast.js"], [".nowcast", "src/nowcast.js"]]) {
     const { page: p } = await open(browser, { stay: true });
     undelivered = script;
     await p.waitForFunction((part) => { document.querySelector(part).scrollIntoView(); return /didn't load/.test(document.querySelector(part).textContent); }, part);

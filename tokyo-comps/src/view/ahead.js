@@ -27,13 +27,15 @@ const optional = (path) => fetch(path, { cache: "no-cache" }).then((r) => {
 /** A stylesheet that only this section needs. The policy allows files of this site alone. */
 const sheet = (href) => new Promise((done, fail) => document.head.append(h("link", { rel: "stylesheet", href, on: { load: done, error: () => fail(new Error(href)) } })));
 
-/** What a section imports is fetched before the section itself: WebKit never fetches again a script that failed
- *  below an import, but one asked for by name it does, and then the button works. */
+/** A section's scripts, all of which must have arrived before the first is imported: Chrome (seen in 153) and
+ *  WebKit never fetch again a script whose import failed once, so a failure must happen here, where it leaves no mark. */
+const code = (names, section) => Promise.all(names.map((f) => fetch(`src/${f}.js`).then((r) => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.text(); }))).then(section);
+
 const DOORS = {
-  fw: { id: "fw", cls: "forward", key: "forward", lost: "forwardLost", get: () => Promise.all([Promise.all([import("../words-forward.js"), import("../forward.js")]).then(() => import("./forward.js")).then((m) => m.forward), optional("data/forecasts.json")]) },
+  fw: { id: "fw", cls: "forward", key: "forward", lost: "forwardLost", get: () => Promise.all([code(["words-forward", "forward", "view/forwardtrace", "view/forward"], () => import("./forward.js").then((m) => m.forward)), optional("data/forecasts.json")]) },
   nc: { id: "nc", cls: "nowcast", key: "nowcast", lost: "nowcastLost",
     // it says why the section above can show a range for the same year, so it waits for that section's file too
-    get: (ctx) => Promise.all([Promise.all([import("../words-nowcast.js"), import("../nowcast.js"), import("../forward.js")]).then(() => import("./nowcast.js")).then((m) => m.nowcast), optional("data/nowcast.json"), sheet("nowcast.css"), ahead.load(ctx)]) },
+    get: (ctx) => Promise.all([code(["words-nowcast", "nowcast", "forward", "view/nowcast"], () => import("./nowcast.js").then((m) => m.nowcast)), optional("data/nowcast.json"), sheet("nowcast.css"), ahead.load(ctx)]) },
 };
 
 function door(d) {

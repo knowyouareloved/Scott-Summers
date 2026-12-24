@@ -45,6 +45,15 @@ test("data can't become markup: nothing writes HTML from a string", () => {
   for (const f of js) assert.doesNotMatch(text(f), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|\beval\(|new Function/, f);
 });
 
+test("a section fetched on demand waits for every script it brings, so a lost one can be asked for again", () => {
+  const lists = [...text("src/view/ahead.js").matchAll(/code\(\[([^\]]+)\], \(\) => import\("\.\/([^"]+)"\)/g)];
+  assert.equal(lists.length, 2);
+  for (const [, names, entry] of lists) {
+    const named = [...names.matchAll(/"([^"]+)"/g)].map((n) => `src/${n[1]}.js`);
+    assert.deepEqual(named.sort(), [...modules(false, `src/view/${entry}`)].filter((f) => !first.includes(f)).sort(), entry);
+  }
+});
+
 test("a first visit stays light: page under 130 KB compressed, data under 60 KB", () => {
   const gz = (f) => gzipSync(read(f), { level: 9 }).length;
   const parts = { html: gz("index.html"), css: gz("styles.css"), js: first.concat("theme.js").reduce((n, f) => n + gz(f), 0), font: read("fonts/archivo.woff2").length };
