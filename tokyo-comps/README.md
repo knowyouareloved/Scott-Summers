@@ -19,7 +19,7 @@ Comps are the first thing an analyst builds on a deal, and for Japanese companie
 5. **P/B against ROE** for every company.
 6. **What the price takes for granted.** Three sliders read the share price backwards: which long-run return on equity would it need?
 7. **What next year may bring.** Margin and operating profit as a range, with the record of earlier ranges next to it, and EV over next year's operating profit. Sales, and EV over them, have no range for now because the record was too poor; the page says so. It does not forecast the share price.
-8. **This year so far.** For the fiscal year in progress: what the company has reported since the year began, the full year as plain arithmetic on that report (reported so far plus what the rest of last year brought), a range where earlier ranges at that point of the year held often enough, and how often they held. It says how much of the narrowing is only the calendar, and that the figure has not been compared with the company's own forecast.
+8. **This year so far.** For the fiscal year in progress: what the company has reported since the year began, the full year as plain arithmetic on that report (reported so far plus what the rest of last year brought), a range where earlier ranges at that point of the year held often enough, and how often they held. Where they held too rarely, as at the start of the year, it shows the middle estimate, the count and the reason. It says how much of the year is already reported, what the study measured of the narrowing that is only the calendar, and that the figure has not been compared with the company's own forecast.
 9. **The comps table**, which sorts, exports to CSV and fits a phone.
 10. **How far off the method usually is**, and how old and how solid the numbers are.
 
@@ -58,7 +58,7 @@ The first study had one figure per company per year. A second one asks what the 
 - **The rule for "better" was fixed beforehand**: the tested rule had to beat every one of five obvious rules. It did not, for either figure, so the verdict is "no clear difference" twice.
 - **The page shows the plain sum** because that was fixed before the data were read. For revenue it is not the best of the simple rules: dividing by the company's usual share of the year missed by 23% less at the half year (interval over years above zero). Changing the shipped rule after seeing which one won is what the protocol forbids; it is a proposal for the next registration.
 - **About half of the change so far carries into the rest of the year** (revenue 0.43, 0.55, 0.64 after the first quarter, the half year and the third quarter; operating profit 0.34, 0.46, 0.40). That is what the tested rule estimates, and it is the study's one positive description.
-- **The ranges ran narrow.** Built to hold 8 times in 10, they held 74.9% (revenue) and 72.8% (profit) after the half-year report, and 60.4% and 65.7% after the first quarter, where the page therefore shows none.
+- **The ranges ran narrow.** Built to hold 8 times in 10, they held 74.9% (revenue) and 72.8% (profit) after the half-year report, and 60.4% and 65.7% after the first quarter, where the page therefore shows none. Nor does it at the start of the year (69.3% and 69.4%, limit 70%). The section on next year does show a range for operating profit from the same day: the first study counted 70.5%, over other company-years. Both counts sit at the limit, and both ranges should be read as somewhat too narrow.
 - **Getting closer through the year is arithmetic.** After the half-year report the error for revenue, by the plain sum, is 50% of the start-of-year error with 52% of the year unreported.
 - **Not compared with the companies' own forecasts.** Most listed companies publish one outside EDINET. They are not in this data, and no sentence here says the figure matches or beats them.
 - **Quarterly reports ended.** For quarters starting on or after 1 April 2024 none is filed with EDINET; a company files one half-year report. The page can show two points for a year in progress; the quarter results describe the years to 2024.
@@ -105,7 +105,7 @@ Two more ways to count EV are one click away: *core business* (associates out, p
 ## Read with care
 
 - **Carmakers.** The usual EV carries the debt of their finance arms, although the interest on it is already deducted from operating income. EV multiples run high and say little about making cars. Only Toyota publishes a full split.
-- **Trading houses** and Hitachi don't report an operating income, so they have no EV/EBITDA here.
+- **Trading houses** and Hitachi don't report an operating income, so they have no EV/EBITDA here. For Hitachi the two sections on the coming and the current year use gross profit less selling and administrative costs from the same report, and "This year so far" says so.
 - **Groups with a bank** (NTT, KDDI, SoftBank Corp., AEON). Deposits aren't counted as debt but the bank's cash is netted, so their EV runs low by an amount the filings don't show.
 - **Shop rents.** Under Japanese GAAP most of them never reach the balance sheet; under IFRS they are debt. AEON's uncounted rent commitments are about 15% of its EV.
 - **The multiples at the top use last year's figures**, with year ends from February to August. Sony's and Fujitsu's profit includes businesses they have left.

@@ -19,9 +19,11 @@ nothing could be shown to beat arithmetic.
   per point of the year, tests that plant later values and check that no earlier forecast moves. One command,
   `python -m nowcast.study`; CI repeats it on a made-up panel.
 - **A section "This year so far"** in English and Japanese: what is reported, the plain sum for the full year, a
-  range only where earlier ranges held 70 to 90% at that point of the year (after the half-year report: yes;
-  after the first quarter: no; after the third quarter: profit yes, by one forecast of 600; revenue no), how much of the narrowing is only the calendar, and that nothing was compared
-  with the company's own forecast.
+  range only where earlier ranges held 70 to 90% at that point of the year (at the start of the
+  year: no, 69.3% and 69.4%; after the first quarter: no; after the half-year report: yes; after the third quarter:
+  profit yes, by one forecast of 600; revenue no). Where there is none it shows the middle estimate, the count and
+  the reason. It also says how much of the year is already reported, what the study measured of the narrowing that
+  is only the calendar, and that nothing was compared with the company's own forecast.
 - **The household twin of the question** (a month in progress, on Spendscape's simulator) failed its bar on both
   runs. Nothing was built from it; the result is Part H of the paper.
 - **The probe** (`tools/probe_inyear.py`) counts what EDINET lists before anything is fetched. It is how the
