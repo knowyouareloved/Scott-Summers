@@ -27,11 +27,13 @@ const optional = (path) => fetch(path, { cache: "no-cache" }).then((r) => {
 /** A stylesheet that only this section needs. The policy allows files of this site alone. */
 const sheet = (href) => new Promise((done, fail) => document.head.append(h("link", { rel: "stylesheet", href, on: { load: done, error: () => fail(new Error(href)) } })));
 
+/** What a section imports is fetched before the section itself: WebKit never fetches again a script that failed
+ *  below an import, but one asked for by name it does, and then the button works. */
 const DOORS = {
-  fw: { id: "fw", cls: "forward", key: "forward", lost: "forwardLost", get: () => Promise.all([import("./forward.js").then((m) => m.forward), optional("data/forecasts.json")]) },
+  fw: { id: "fw", cls: "forward", key: "forward", lost: "forwardLost", get: () => Promise.all([Promise.all([import("../words-forward.js"), import("../forward.js")]).then(() => import("./forward.js")).then((m) => m.forward), optional("data/forecasts.json")]) },
   nc: { id: "nc", cls: "nowcast", key: "nowcast", lost: "nowcastLost",
     // it says why the section above can show a range for the same year, so it waits for that section's file too
-    get: (ctx) => Promise.all([import("./nowcast.js").then((m) => m.nowcast), optional("data/nowcast.json"), sheet("nowcast.css"), ahead.load(ctx)]) },
+    get: (ctx) => Promise.all([Promise.all([import("../words-nowcast.js"), import("../nowcast.js"), import("../forward.js")]).then(() => import("./nowcast.js")).then((m) => m.nowcast), optional("data/nowcast.json"), sheet("nowcast.css"), ahead.load(ctx)]) },
 };
 
 function door(d) {
