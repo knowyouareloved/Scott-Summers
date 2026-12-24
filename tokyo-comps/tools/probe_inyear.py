@@ -265,6 +265,18 @@ def tables(ours: list[dict[str, Any]]) -> dict[str, Any]:
         order[fy[:4]]["no annual report for the year before in the window" if filed is None else
                       "annual report first" if filed < first else "same day" if filed == first else
                       "in-year report first"] += 1
+    # One document can stand in the lists more than once. Counted, because every count above is of list
+    # entries and the fetch keeps one file per document id.
+    seen: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for d in ours:
+        if kind(d) or str(d.get("docTypeCode")) in ed.IN_YEAR_REPORTS:
+            seen[str(d.get("docID"))].append(d)
+    repeated = [{"doc_id": k, "code": v[0]["_code"], "type": sorted({str(d.get("docTypeCode")) for d in v}),
+                 "days": [d["_day"] for d in v], "edit_status": [str(d.get("docInfoEditStatus")) for d in v],
+                 "disclosure_status": [str(d.get("disclosureStatus")) for d in v],
+                 "weekday": [dt.date.fromisoformat(d["_day"]).weekday() for d in v]}
+                for k, v in sorted(seen.items()) if len(v) > 1]
+    weekend = sum(dt.date.fromisoformat(d["_day"]).weekday() >= 5 for v in seen.values() for d in v)
     year_ends = Counter(fy[5:7] for (_, fy) in held)
     oldest = min((d["_day"] for d in inyear), default=None)
     newest = max((d["_day"] for d in inyear), default=None)
@@ -273,6 +285,7 @@ def tables(ours: list[dict[str, Any]]) -> dict[str, Any]:
         "per_calendar_year_by_type": {y: dict(sorted(c.items())) for y, c in sorted(by_year_type.items())},
         "in_year": {
             "documents": len(inyear), "oldest_submitted": oldest, "newest_submitted": newest,
+            "distinct_document_ids": len(seen), "listed_more_than_once": repeated, "listed_on_a_weekend": weekend,
             "months_in_list_period_by_type_and_period": {k: dict(sorted(v.items())) for k, v in sorted(span.items())},
             "samples": dict(sorted(samples.items())),
             "amendments_per_year_and_type": dict(sorted(amendments.items())),
@@ -319,6 +332,8 @@ def show(result: dict[str, Any]) -> None:
     iy = result["in_year"]
     print(f"in-year documents: {iy['documents']}, submitted {iy['oldest_submitted']} to {iy['newest_submitted']}, "
           f"{iy['companies_with_any']} companies")
+    print(f"distinct document ids: {iy['distinct_document_ids']}; listed more than once: "
+          f"{len(iy['listed_more_than_once'])}; entries on a weekend: {iy['listed_on_a_weekend']}")
     print("months covered by the list's period, by type:period:")
     for k, v in iy["months_in_list_period_by_type_and_period"].items():
         print(f"  {k}: {v}")

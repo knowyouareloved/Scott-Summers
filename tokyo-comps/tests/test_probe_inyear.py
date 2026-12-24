@@ -64,6 +64,12 @@ def test_tables_count_company_years_and_keep_amendments_and_withdrawn_apart() ->
     order = iy["last_annual_report_against_first_in_year_report"]
     assert order["2020"] == {"annual report first": 2}  # 8267 files its annual report in May, Q1 in July
     assert order["2025"] == {"no annual report for the year before in the window": 1}
+    assert iy["distinct_document_ids"] == 7 and iy["listed_more_than_once"] == [] and iy["listed_on_a_weekend"] == 0
+    twice = pi.tables(ours + [dict(ours[0], _day="2019-08-10", docInfoEditStatus="2")])["in_year"]
+    assert twice["distinct_document_ids"] == 7 and twice["listed_on_a_weekend"] == 1
+    assert twice["listed_more_than_once"] == [{"doc_id": "S72032019-08-09", "code": "7203", "type": ["140"],
+                                               "days": ["2019-08-09", "2019-08-10"], "edit_status": ["None", "2"],
+                                               "disclosure_status": ["None", "None"], "weekday": [4, 5]}]
     assert iy["periods_held"]["7203|2020-03-31"] == "H1=quarterly,Q1=quarterly,Q3=quarterly"
 
 

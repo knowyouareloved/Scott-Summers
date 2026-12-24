@@ -83,8 +83,80 @@ jobs:
             git push -q origin HEAD:weave-data
           fi
 
+  # The in-year reports (quarterly and half-year) into data/inyear, in turns of 25 minutes, each committed.
+  # Started by a commit whose message says [inyear]. The downloads are in the cache already (job above),
+  # so a turn mostly parses. Stops by itself when nothing is left.
+  inyear:
+    if: github.ref == 'refs/heads/weave-data' && contains(github.event.head_commit.message, '[inyear]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: weave-data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore EDINET cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: edinet-history-${{ github.run_id }}
+          restore-keys: edinet-history-
+      - name: Find, read and keep the in-year reports
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+          TURNS: "6"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for turn in $(seq "$TURNS"); do
+            echo "== turn $turn"
+            python -m pipeline.archive --inyear --years 10 --budget-minutes 25 --keep-zips | tee /tmp/turn.log
+            [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+            python -m pipeline.inyear
+            git add data/inyear
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Fetch in-year reports ($(date -u +%Y-%m-%dT%H:%MZ))"
+              git pull -q --rebase origin weave-data
+              git push -q origin HEAD:weave-data
+            fi
+            if grep -q "left for the next run: 0 days, 0 reports" /tmp/turn.log; then break; fi
+          done
+      # Names only: which context ids and period labels the held reports use.
+      - name: Census of context names
+        if: always()
+        run: python -m pipeline.inyear --contexts | head -150 || true
+      - name: Save EDINET cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: edinet-history-${{ github.run_id }}-${{ github.run_attempt }}-y
+      - name: Commit what a failed turn still found
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d data/inyear ] || exit 0
+          git add data/inyear
+          if ! git diff --cached --quiet; then
+            git commit -m "Fetch in-year reports ($(date -u +%Y-%m-%dT%H:%MZ))"
+            git pull --rebase origin weave-data
+            git push origin HEAD:weave-data
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: inyear-${{ github.run_id }}
+          path: data/inyear
+          if-no-files-found: ignore
+          retention-days: 7
+
   fetch:
-    if: github.ref == 'refs/heads/weave-data' && !contains(github.event.head_commit.message, '[probe]')
+    if: github.ref == 'refs/heads/weave-data' && !contains(github.event.head_commit.message, '[probe]') && !contains(github.event.head_commit.message, '[inyear]')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:

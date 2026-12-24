@@ -1,18 +1,18 @@
 {
- "asked_on": "2026-12-24",
+ "asked_on": "2026-12-25",
  "companies_asked": 136,
  "note": "Counts and names only. No figure from any statement was read.",
  "coverage": {
-  "first_day": "2016-12-24",
-  "last_day": "2026-12-24",
+  "first_day": "2016-12-25",
+  "last_day": "2026-12-25",
   "days": 3653,
   "days_read": 3653,
   "days_from_cache": 3469,
   "days_failed": [],
   "per_year": {
    "2016": {
-    "days": 8,
-    "read": 8
+    "days": 7,
+    "read": 7
    },
    "2017": {
     "days": 365,
@@ -51,8 +51,8 @@
     "read": 365
    },
    "2026": {
-    "days": 358,
-    "read": 358
+    "days": 359,
+    "read": 359
    }
   }
  },
@@ -385,6 +385,478 @@
   "documents": 3443,
   "oldest_submitted": "2016-12-27",
   "newest_submitted": "2026-12-11",
+  "distinct_document_ids": 3421,
+  "listed_more_than_once": [
+   {
+    "doc_id": "S1009FTL",
+    "code": "3543",
+    "type": [
+     "140"
+    ],
+    "days": [
+     "2017-01-12",
+     "2017-01-13"
+    ],
+    "edit_status": [
+     "0",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     3,
+     4
+    ]
+   },
+   {
+    "doc_id": "S100JF5C",
+    "code": "4689",
+    "type": [
+     "140"
+    ],
+    "days": [
+     "2020-08-07",
+     "2020-12-24"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     4,
+     3
+    ]
+   },
+   {
+    "doc_id": "S100PJU9",
+    "code": "4755",
+    "type": [
+     "140"
+    ],
+    "days": [
+     "2022-11-11",
+     "2022-11-15"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     4,
+     1
+    ]
+   },
+   {
+    "doc_id": "S100U63Y",
+    "code": "4911",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2024-08-07",
+     "2024-09-03"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     2,
+     1
+    ]
+   },
+   {
+    "doc_id": "S100UI55",
+    "code": "8267",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2024-10-15",
+     "2024-10-25"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     1,
+     4
+    ]
+   },
+   {
+    "doc_id": "S100UPEY",
+    "code": "9434",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2024-11-12",
+     "2024-11-14"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     1,
+     3
+    ]
+   },
+   {
+    "doc_id": "S100UPSG",
+    "code": "3088",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2024-11-14",
+     "2024-11-18"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     3,
+     0
+    ]
+   },
+   {
+    "doc_id": "S100WUWE",
+    "code": "3087",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2025-10-14",
+     "2025-12-04",
+     "2025-12-04",
+     "2025-12-04"
+    ],
+    "edit_status": [
+     "2",
+     "1",
+     "1",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    "weekday": [
+     1,
+     3,
+     3,
+     3
+    ]
+   },
+   {
+    "doc_id": "S100WYCB",
+    "code": "7729",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2025-11-05",
+     "2025-12-09"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     2,
+     1
+    ]
+   },
+   {
+    "doc_id": "S100WZO0",
+    "code": "8282",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2025-11-10",
+     "2025-12-03"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     0,
+     2
+    ]
+   },
+   {
+    "doc_id": "S100X0FL",
+    "code": "2267",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2025-11-14",
+     "2025-12-11"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     4,
+     3
+    ]
+   },
+   {
+    "doc_id": "S100X29F",
+    "code": "6857",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2025-11-13",
+     "2025-12-09"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     3,
+     1
+    ]
+   },
+   {
+    "doc_id": "S100X2X6",
+    "code": "8031",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2025-11-13",
+     "2025-11-18"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     3,
+     1
+    ]
+   },
+   {
+    "doc_id": "S100X2ZD",
+    "code": "3088",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2025-11-13",
+     "2025-12-04"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     3,
+     3
+    ]
+   },
+   {
+    "doc_id": "S100XY7G",
+    "code": "7581",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2026-04-14",
+     "2026-04-15"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     1,
+     2
+    ]
+   },
+   {
+    "doc_id": "S100Z7FB",
+    "code": "3087",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2026-10-13",
+     "2026-10-15"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     1,
+     3
+    ]
+   },
+   {
+    "doc_id": "S100Z7TK",
+    "code": "3543",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2026-10-14",
+     "2026-10-16"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     2,
+     4
+    ]
+   },
+   {
+    "doc_id": "S100ZA8P",
+    "code": "4503",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2026-11-06",
+     "2026-11-27"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     4,
+     4
+    ]
+   },
+   {
+    "doc_id": "S100ZB3Q",
+    "code": "9005",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2026-11-10",
+     "2026-11-17"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     1,
+     1
+    ]
+   },
+   {
+    "doc_id": "S100ZFQK",
+    "code": "6504",
+    "type": [
+     "160"
+    ],
+    "days": [
+     "2026-11-13",
+     "2026-11-30"
+    ],
+    "edit_status": [
+     "2",
+     "1"
+    ],
+    "disclosure_status": [
+     "0",
+     "0"
+    ],
+    "weekday": [
+     4,
+     0
+    ]
+   }
+  ],
+  "listed_on_a_weekend": 0,
   "months_in_list_period_by_type_and_period": {
    "140:?": {
     "3": 44
