@@ -13,13 +13,13 @@ const figure = (name, value, total) => h("div", { class: `tr-line${total ? " tr-
 Object.assign(MORE, {
   /** A forecast range: its quantiles, the method, its record, and the report it starts from. */
   forecast(ctx, { target, h: ahead }) {
-    const { L } = ctx, view = viewOf(ctx), f = view.targets[target], step = f.steps.find((x) => x.h === ahead), m = ctx.state.forward.methods?.[f.method];
+    const { L } = ctx, view = viewOf(ctx), f = view.targets[target], step = f.steps.find((x) => x.h === ahead), m = ctx.state.forward.methods?.[step.method];
     const note = m && (ctx.lang === "ja" ? m.note_ja : m.note_en);
     return { title: L("t_of", { what: `${L(`fw_t_${target}`)} (${L("fw_forecast")}, ${ctx.date(step.fy_end)})`, name: ctx.name(ctx.code) }), value: `${amount(ctx, target, step.q10)} – ${amount(ctx, target, step.q90)}`,
       body: h("div", null,
         h("div", { class: "tr-sum" }, h("h3", null, L("fw_tr_spread")), [["q10", 10], ["q25", 25], ["q50", 50], ["q75", 75], ["q90", 90]].map(([q, below]) => figure(L("fw_tr_below", { n: below }), amount(ctx, target, step[q])))),
         h("div", { class: "tr-sum" }, h("h3", null, L("fw_rec_title")), recordText(ctx, target, step.record, view).map((text) => h("p", null, text))),
-        h("div", { class: "tr-sum" }, h("h3", null, `${L("fw_tr_method")}: ${methodName(ctx, f.method)}`), note && h("p", null, note)),
+        h("div", { class: "tr-sum" }, h("h3", null, `${L("fw_tr_method")}: ${methodName(ctx, step.method)}`), note && h("p", null, note)),
         report(ctx, view.doc, L("fw_tr_made", { date: ctx.date(view.asOf), fy: ctx.date(view.base) }))) };
   },
   /** A year that has been reported. */

@@ -15,9 +15,20 @@ function load(ctx) {
   return asked;
 }
 
+/** The section, or one sentence in its place if drawing it fails (a damaged file that the rules did not
+ *  foresee): this is one part of the page, and the page around it must still be drawn. */
+export function drawn(draw, ctx) {
+  try { return draw(ctx); } catch (e) {
+    console.warn(e);
+    return h("section", { class: "wrap forward", "aria-labelledby": "fw-h" }, h("div", { class: "split" },
+      h("div", { class: "split-text" }, h("h2", { id: "fw-h" }, ctx.L("fw_title")), h("p", null, ctx.L("fw_sub"))),
+      h("div", { class: "split-main fw-none" }, h("p", { role: "status" }, ctx.L("fw_broken")))));
+  }
+}
+
 export function ahead(ctx) {
   near?.disconnect();
-  if (part) return part(ctx);
+  if (part) return drawn(part, ctx);
   const { L, state } = ctx;
   const go = () => { state.forwardLost = false; word.textContent = L("fw_wait"); load(ctx).then(() => {
     if (!section.isConnected) return; // the page was drawn again meanwhile, with the section in it

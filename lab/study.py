@@ -46,6 +46,12 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(gzip.decompress(data) if path.suffix == ".gz" else data).hexdigest()
 
 
+def read_folds(out: Path) -> pd.DataFrame:
+    """The fold table of a run, as it was written."""
+    with gzip.open(out / "folds.csv.gz", "rt", encoding="utf-8") as handle:
+        return pd.read_csv(handle, dtype={"code": str}, keep_default_na=False, na_values=[""], low_memory=False).fillna({"method": "", "chosen": ""})
+
+
 def write_sums(out: Path) -> None:
     (out / "SHA256SUMS").write_text("".join(f"{sha256(out / name)}  {name}\n" for name in FILES), encoding="utf-8", newline="\n")
 
@@ -193,7 +199,8 @@ def main(argv: list[str] | None = None) -> int:
         if forecasts.get("synthetic"):
             raise SystemExit("refused: forecasts from a synthetic panel are never published to data/forecasts.json")
         write_sums(out)
-        publish(forecasts)
+        # The run's own file is left as it was written; the rule each horizon names is read from its fold table.
+        publish(artefact.relabel(forecasts, read_folds(out)))
         print(f"data/forecasts.json written again from {out.relative_to(ROOT)}")
         return 0
     if args.check:

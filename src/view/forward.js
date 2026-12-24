@@ -68,7 +68,9 @@ export function recordText(ctx, target, r, view) {
   const { L } = ctx, off = (v) => (target === "operating_margin" ? L("fw_points", { v: (v * 100).toFixed(1) }) : L("fw_of_sales", { v: ctx.pct(v) }));
   const who = L(r.own ? "fw_who_sector" : "fw_who_all");
   return [
-    L("fw_rec_held", { inside: r.inside, n: r.n, who, aim: timesInTen(view.level) }) + (r.own && r.overall.n > r.n ? gap(ctx) + L("fw_rec_all", { inside: r.overall.inside, n: r.overall.n, share: held(r.overall) }) : "")
+    // the same sentence as the Spendscape card's for the same case; the rule itself is unchanged
+    r.far ? L("fw_rec_far", { inside: r.inside, n: r.n, pct: held(r), aim: timesInTen(view.level), all_inside: r.overall.inside, all_n: r.overall.n, share: held(r.overall) })
+    : L("fw_rec_held", { inside: r.inside, n: r.n, who, aim: timesInTen(view.level) }) + (r.own && r.overall.n > r.n ? gap(ctx) + L("fw_rec_all", { inside: r.overall.inside, n: r.overall.n, share: held(r.overall) }) : "")
       // a sector's own count may look fine, or far worse: the reader is told which count decides, and why
       + (r.low ? gap(ctx) + L(r.own && r.overall.n > r.n ? "fw_rec_rule" : "fw_rec_low") : ""),
     isNum(r.miss) && isNum(r.baselineMiss) && `${L("fw_rec_miss", { miss: off(r.miss), base: off(r.baselineMiss) })}${gap(ctx)}${L(view.targets[target].kept ? "fw_rec_better" : "fw_rec_worse")}`,

@@ -453,7 +453,7 @@ all of the last six months.
 |---|---|
 | Companies | 136 in 17 sectors: the 58 of the comps page and 78 consumer-facing companies, every code confirmed against EDINET's own filer names |
 | Annual reports | 1,332 (each a forecast origin), plus amendments: 1,612 filings, 109,627 facts, 394 distinct filing days, filed 2017 to 2026 |
-| Depth | revenue for 14 fiscal years for 115 companies (5 to 15 overall); operating margin for 9 to 15 years for 123; none for 7 (six trading houses and FamilyMart present no operating income) |
+| Depth | revenue for 14 fiscal years for 116 companies (6 to 15 overall); operating margin for 9 to 15 years for 118 and for 2 to 8 years for 11; none for 7 (six trading houses and FamilyMart present no operating income; Hitachi presents none either and has a built one, see section 8) |
 | Stopped reporting inside the window | three, kept until their last report: FamilyMart (last year February 2020), Lawson (February 2024) and Welcia (February 2025); none has filed an annual report since. Why they stopped was not looked up here |
 
 What became of the 1,332 origins, one year ahead:
@@ -671,9 +671,30 @@ tested and that neither is claimed.
 - **Anything outside large, consumer-facing and blue-chip companies**, or outside 2017 to 2026, a window with
   one pandemic and its aftermath in it. In the calm cohorts (FY2024, FY2025) the ranges held 93%.
 - **Sectors are today's labels**, and 17 sectors over 136 companies leave some with a handful of members.
-- **Short years before listing.** The filing dates only its current and previous period; three company-years
-  are marked as suspect and 8 scored growth forecasts touch one. A short year older than the oldest held report
-  cannot be seen at all.
+- **Short years before the oldest report held.** The filing dates only its current and previous period; three
+  company-years are marked as suspect and 8 scored growth forecasts touch one (Welcia 6, Kokusai Electric 2).
+  **Three more were not caught; an independent check found them after the run.** Japan Tobacco and Otsuka (April
+  to December 2014) and Kao (April to December 2012) moved their year end before 2017. Their five-year tables print
+  six periods in exactly the reports whose span holds the short year, as do the tables of the three companies whose
+  short year the filing itself dates (Shiseido, Ryohin Keikaku, Pigeon); a nine-month year is not far enough from
+  its neighbours for the 60%/170% test. So nine months of sales stand in the panel as a year, and two growth rates
+  in each company's history are wrong (Japan Tobacco: −17% and +11%, neither of which happened). **No scored outcome
+  is affected**: an outcome is read from a report's current and previous year, which are dated. What is affected
+  is what the methods saw. 21 of the 942 scored G(1) forecasts (15 of 591 G(2), 15 of 799 P(1), 12 of 570 P(2))
+  are of a company with such a pair in its history; for 9 of those 21 the rule that ships used it (own mean 7,
+  sector mean 2), and the sector means and pooled fits of food and drink, pharma and household goods carried it
+  for their other members. "No change" uses no history for growth. Unicharm's table has a dip of the same size in
+  the year to December 2014 but five periods; the files held cannot say whether that year was short. Two smaller
+  faults of the same family: SG Holdings' year to 20 March 2017 is labelled 31 March 2017 (the report states the
+  day; no pair changes), and the newest view `panel.csv` shows Welcia's half year to February 2015 without the
+  mark that `facts.csv` has (no forecast reads that view). None is repaired here, because a repair changes the
+  panel this study was registered on; `tests/test_patrol_known_faults.py` holds the proof as expected failures. A
+  short year older than every table held cannot be seen at all.
+- **Hitachi's "operating income" is built, not reported.** Hitachi's income statement has no such line. The panel
+  follows a rule of the comps pipeline (`pipeline/elements.yaml`): gross profit less selling, general and
+  administrative costs, ¥1,199bn for the year to March 2026, the figure Hitachi calls adjusted operating income.
+  Its margin and profit forecasts are of that figure. The comps table beside them shows none for Hitachi, because
+  the facts it was built from do not hold those two lines.
 - **Data errors that no check caught.** The parser was corrected against real filings before anything was
   scored (a revenue tag at Sony, at Toyota Tsusho, at Lawson; year ends after a moved year end at four
   companies). Those were found by reading reported values, not forecast errors. There may be others.

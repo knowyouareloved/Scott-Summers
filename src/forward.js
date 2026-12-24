@@ -7,7 +7,7 @@
 //     methods:   { id: { name_en, name_ja, note_en, note_ja, kept } },   // kept: it beat every simple rule
 //     companies: { "7203": { base_fy, as_of, doc_id,
 //       history:   [{ fy_end, revenue, operating_income, operating_margin, standard, doc_id, element: { revenue, … } }],
-//       forecasts: { revenue: { status: "ok", method, horizons: [{ h, fy_end, q05, q10, q25, q50, q75, q90, q95 }] }
+//       forecasts: { revenue: { status: "ok", method, horizons: [{ h, fy_end, method, q05, q10, q25, q50, q75, q90, q95 }] }
 //                             | { status: "none", reason } } } },
 //     record:    { sector | "all": { target: { "1": { method, n, companies, years, inside, miss, baseline_miss } } } } }
 //
@@ -35,6 +35,11 @@ export const LOW = 0.05;
 const DUE_MONTHS = 3;
 const due = (fy) => { const [y, m] = fy.split("-").map(Number); return new Date(Date.UTC(y, m + DUE_MONTHS, 1)).toISOString().slice(0, 10); };
 
+/** A day that exists, written as the file writes it. */
+const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toISOString?.().slice(0, 10) === v;
+const day = (v) => { try { return isDay(v); } catch { return false; } };
+/** One forecast year as the page can read it: which year ahead, and the day that year ends. */
+const readable = (step) => !!step && typeof step === "object" && Number.isInteger(step.h) && step.h >= 1 && day(step.fy_end);
 const QUANTILES = ["q10", "q25", "q50", "q75", "q90"];
 const ascending = (f) => QUANTILES.every((q, i) => isNum(f[q]) && (i === 0 || f[q] >= f[QUANTILES[i - 1]]));
 
@@ -47,6 +52,8 @@ export const hasForward = (file) => file?.schema === SCHEMA && Object.keys(file.
  *   own     true: this sector's record; false: that of all companies, because the sector has too few
  *   overall { n, inside } of all companies, which decides whether a range is shown: `holds`
  *   low     it is shown, but clearly fewer held than aimed at: the page says so
+ *   far     the sector's own count, which is printed, is under the floor that all companies' passed:
+ *           the page says that in plain words instead of "somewhat too narrow"
  */
 export function recordFor(file, sector, target, h = 1) {
   const read = (group) => { const r = file?.record?.[group]?.[target]?.[String(h)]; return r && isNum(r.n) && r.n > 0 && isNum(r.inside) ? r : null; };
@@ -55,13 +62,15 @@ export function recordFor(file, sector, target, h = 1) {
   if (!r) return null;
   return {
     n: r.n, inside: r.inside, companies: r.companies ?? null, years: r.years ?? null, miss: r.miss ?? null, baselineMiss: r.baseline_miss ?? null, own,
+    // the sector's own printed count is under the floor, though all companies' (which decides) is not
+    far: own && !!all && all.n > mine.n && mine.inside / mine.n < (file.level ?? 0.8) - SLACK - 1e-9,
     overall: { n: judge.n, inside: judge.inside }, low: (file.level ?? 0.8) - judge.inside / judge.n > LOW + 1e-9, holds: Math.abs(judge.inside / judge.n - (file.level ?? 0.8)) <= SLACK + 1e-9,
   };
 }
 
 /**
  * The forecasts of one target for one company.
- * → { ok: true, steps: [{ h, fy_end, q10…q90, record }], method } or { ok: false, reason }
+ * → { ok: true, steps: [{ h, fy_end, method, q10…q90, record }], method (of the first step) } or { ok: false, reason }
  * The first year without a record, or whose record is bad, ends the list; if that is the first one,
  * the answer is no, with that record and the middle estimate, which may be said without a range.
  *   today   ISO date: a year whose report should be out by now is no longer forecast
@@ -69,17 +78,25 @@ export function recordFor(file, sector, target, h = 1) {
 export function forecastFor(file, code, sector, target, today = "") {
   const f = file?.companies?.[code]?.forecasts?.[target];
   if (!f) return { ok: false, reason: "not_covered" };
-  if (f.status !== "ok") return { ok: false, reason: f.reason || "not_covered" };
+  if (typeof f !== "object") return { ok: false, reason: "damaged" };
+  if (f.status !== "ok") return { ok: false, reason: typeof f.reason === "string" && f.reason ? f.reason : "not_covered" };
+  // a file that parses but is damaged: nothing of this figure is shown, whatever else the entry holds
+  if (!Array.isArray(f.horizons) || f.horizons.filter(readable).length !== f.horizons.length) return { ok: false, reason: "damaged" };
   const steps = [];
   let why = "no_record", failed = null;
-  for (const step of [...(f.horizons || [])].sort((a, b) => a.h - b.h)) {
+  for (const step of [...f.horizons].sort((a, b) => a.h - b.h)) {
     const record = recordFor(file, sector, target, step.h);
-    if (due(step.fy_end) <= today) { why = "stale"; continue; }
-    if (!record || !ascending(step)) { why = "no_record"; break; }
-    if (!record.holds) { why = "range_failed"; failed = { ...record.overall, mid: step.q50 }; break; }
-    steps.push({ ...step, record });
+    // A year without a sound record ends the list even when its own report is already due: the years after it
+    // are never shown without it. Such a year is over, so it gets no middle estimate either.
+    const over = due(step.fy_end) <= today;
+    if (!record || !ascending(step)) { why = over ? "stale" : "no_record"; break; }
+    if (!record.holds) { why = over ? "stale" : "range_failed"; failed = over ? null : { ...record.overall, mid: step.q50 }; break; }
+    if (over) { why = "stale"; continue; }
+    // the simple rule is chosen for each year apart, so each year names its own
+    steps.push({ ...step, method: step.method ?? f.method, record });
   }
-  return steps.length ? { ok: true, steps, method: f.method, kept: file.methods?.[f.method]?.kept === true } : { ok: false, reason: why, ...(failed && { record: failed }) };
+  const method = steps[0]?.method;
+  return steps.length ? { ok: true, steps, method, kept: file.methods?.[method]?.kept === true } : { ok: false, reason: why, ...(failed && { record: failed }) };
 }
 
 /**
@@ -91,13 +108,14 @@ export function forecastFor(file, code, sector, target, today = "") {
 export function forwardView(file, code, sector, filed, today) {
   if (!hasForward(file)) return { ok: false, reason: "no_file" };
   const company = file.companies[code];
-  if (!company) return { ok: false, reason: "not_covered" };
+  if (!company || typeof company !== "object") return { ok: false, reason: "not_covered" };
   const targets = Object.fromEntries(TARGETS.map((t) => [t, forecastFor(file, code, sector, t, today)]));
   const ok = TARGETS.some((t) => targets[t].ok);
   const reason = ok ? null : targets.revenue.reason;
   return {
     ok, reason, targets, synthetic: file.synthetic === true, stale: !!(filed && company.base_fy && company.base_fy < filed),
-    base: company.base_fy, asOf: company.as_of, doc: company.doc_id, history: company.history || [], level: file.level ?? 0.8,
+    // reported years that cannot be read are left out, not drawn as something else
+    base: company.base_fy, asOf: company.as_of, doc: company.doc_id, history: (Array.isArray(company.history) ? company.history : []).filter((y) => y && typeof y === "object" && day(y.fy_end)), level: isNum(file.level) ? file.level : 0.8,
     // what the opening sentence is about: profit when it can be had, otherwise sales
     lead: ["operating_income", "revenue", "operating_margin"].find((t) => targets[t].ok) ?? null,
   };

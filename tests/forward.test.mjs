@@ -115,3 +115,31 @@ test("a peer priced at its own multiple gives back its own price", () => {
   for (const v of [r.peers.low, r.peers.high, r.forecast.low, r.forecast.high]) assert.ok(Math.abs(v / me.market.price - 1) < 1e-9, `${v} and ${me.market.price}`);
   assert.equal(peerForward(file, alike, peers, sectorOf, "fw_ev_sales").next.n, 2);
 });
+
+test("each year of a forecast names the rule that made it, not the rule of another year", () => {
+  const file = made(), f = file.companies["7203"].forecasts.revenue;
+  file.methods.rw = { name_en: "No change", name_ja: "前年並み", note_en: "n", note_ja: "n", kept: false };
+  f.method = "rw"; f.horizons[0].method = "rw"; f.horizons[1].method = "pooled";
+  const got = forecastFor(file, "7203", "autos", "revenue");
+  assert.deepEqual(got.steps.map((s) => s.method), ["rw", "pooled"]);
+  assert.equal(got.method, "rw");
+  // a file written before steps carried a method: the target's stands for each
+  delete f.horizons[0].method; delete f.horizons[1].method;
+  assert.deepEqual(forecastFor(file, "7203", "autos", "revenue").steps.map((s) => s.method), ["rw", "rw"]);
+});
+
+test("a year whose range failed is not followed by a later year's range once its own report is due", () => {
+  // Sales one year ahead has no range (648 of 942); two years ahead passed narrowly and is not shown "because it would
+  // make no sense without the first year" (README). When the first year's report came due, the page skipped that
+  // year and showed the two-year range after all, and an EV/Sales "on next year's forecast" built on it.
+  const file = new URL("../data/forecasts.json", import.meta.url);
+  if (!existsSync(file)) return;
+  const real = JSON.parse(readFileSync(file, "utf8"));
+  const before = forecastFor(real, "7203", "autos", "revenue", "2027-06-30"), after = forecastFor(real, "7203", "autos", "revenue", "2027-07-01");
+  assert.deepEqual([before.ok, before.reason, before.record.inside], [false, "range_failed", 648]);
+  assert.deepEqual([after.ok, after.reason, after.record], [false, "stale", undefined], "no range, and no middle estimate for a year that is over");
+  assert.equal(forwardMultiple(real, comps, "7203", "autos", "fw_ev_sales", "2027-07-01").ok, false);
+  // margin: the first year is shown until it is due, and the failed second year never is
+  assert.deepEqual(forecastFor(real, "7203", "autos", "operating_margin", "2027-06-30").steps.map((s) => s.h), [1]);
+  assert.equal(forecastFor(real, "7203", "autos", "operating_margin", "2027-07-01").reason, "range_failed");
+});

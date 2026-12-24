@@ -136,3 +136,27 @@ test("every reason the lab gives for no forecast has words of its own", async ()
   const { STRINGS } = await import("../src/i18n.js");
   for (const reason of ["short_history", "standard_change", "irregular_period", "no_operating_income", "stale", "no_base_year", "no_range", "no_file", "not_covered", "no_record", "range_failed", "no_ev", "loss_likely", "too_few_peers", "debt_larger"]) for (const lang of ["en", "ja"]) assert.ok(STRINGS[lang][`fw_no_${reason}`], `${lang} ${reason}`);
 });
+
+test("a sector whose own printed count is under 7 in 10 is told plainly, in both languages, on the real file", async () => {
+  // The rule is unchanged: all companies' count decides whether a range is shown. But "somewhat too narrow"
+  // beside "40 of 84" understated it; the sentence is the one the Spendscape card prints for the same case.
+  const real = json("forecasts.json"), { forwardView, recordFor } = await import("../src/forward.js"), { recordText } = await import("../src/view/forward.js");
+  if (!real) return;
+  const railways = recordFor(real, "railways", "operating_income", 1);
+  assert.deepEqual([railways.own, railways.inside, railways.n, railways.far, railways.holds, railways.overall], [true, 40, 84, true, true, { n: 799, inside: 563 }]);
+  const said = (code, lang, target) => { const ctx = contextFor(full, code, { lang, forward: real, today: "2026-12-23" }), view = forwardView(real, code, ctx.state.sector, null, "2026-12-23"); return recordText(ctx, target, view.targets[target].steps[0].record, view)[0]; };
+  assert.equal(said("9020", "en", "operating_income"), "For this sector the ranges held far less often than intended: 40 of 84 (47.6%), where the aim is 8 in 10. Over all the companies tested it was 563 of 799 (70.5%). By a rule set before the test that count decides whether a range is shown, because one sector is too few to tell a sound range from a lucky run: so the range is shown, but for this sector do not read it as 8 in 10.");
+  assert.equal(said("9020", "ja", "operating_income"), "この業種では、幅に入った割合が目標を大きく下回りました。84件中40件（47.6%）で、目標は10件中8件です。検証した全社では799件中563件（70.5%）でした。幅を示すかどうかは、検証の前に決めたルールにより全社の件数で判断します。1つの業種だけでは、方法が良いのか偶然なのかを見分けられないためです。そのため幅は示しますが、この業種については10件中8件が入る幅とは読まないでください。");
+  // a sector whose own count is fine keeps the old sentence; no printed count under 70% stands beside "somewhat"
+  assert.match(said("7203", "en", "operating_income"), /somewhat too narrow/);
+  let far = 0;
+  for (const code of Object.keys(full.companies).filter(known(full))) for (const lang of ["en", "ja"]) for (const target of ["operating_margin", "operating_income"]) {
+    const ctx = contextFor(full, code, { lang, forward: real, today: "2026-12-23" }), view = forwardView(real, code, ctx.state.sector, null, "2026-12-23");
+    if (!view.targets?.[target]?.ok) continue;
+    const r = view.targets[target].steps[0].record, text = recordText(ctx, target, r, view)[0];
+    assert.ok(text.includes(String(r.inside)) && text.includes(String(r.n)) && !/\{\w+\}|NaN|undefined/.test(text), `${code} ${lang} ${target}`);
+    if (r.own && r.inside / r.n < 0.7) { far++; assert.doesNotMatch(text, /somewhat too narrow|もう少し広い/, `${code} ${lang} ${target}`); assert.match(text, lang === "en" ? /far less often than intended/ : /目標を大きく下回りました/); }
+    else assert.doesNotMatch(text, /far less often|大きく下回り/);
+  }
+  assert.ok(far >= 8, String(far));
+});
