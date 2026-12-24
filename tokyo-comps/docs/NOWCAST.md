@@ -3,7 +3,7 @@
 *Research protocol and results of the in-year study (`nowcast/`).*
 
 **The answer, in short: no method tested could be shown to beat arithmetic.** After a company's half-year
-report, a rule that estimates how much of the change so far carries into the rest of the year was level with
+report, a rule that estimates how much of the change so far carries into the rest of the year could not be told from
 "the year so far divided by the company's usual share of the year" and not clearly ahead of the other simple
 rules; both registered verdicts are "no clear difference". About half of the change so far does carry.
 The 80% ranges held too rarely after the first quarter to be shown. Nothing here was compared with the
@@ -825,7 +825,7 @@ not "better" than all five simple rules at the half-year point for either target
 are **"no clear difference"**, as expected in advance, and by the registered order of tests the first- and
 third-quarter points get no verdict. The candidate was clearly ahead of the mechanical rule for revenue
 (24% of its error at the half year, both intervals above zero) and could not be told from the
-seasonal-share rule (0.9% better; interval over years from 22% worse to 18% better). Three things were not
+seasonal-share rule (level with it: interval over years from 22% worse to 18% better). Three things were not
 expected. **The hard rule to beat for revenue is the oldest one**: the year so far divided by the company's
 own usual share of the year. **The carry is real and it is about a half**: of each point of year-to-date
 change in revenue, 0.43 to 0.64 shows up in the rest of the year, for operating profit 0.34 to 0.46, with
@@ -848,7 +848,7 @@ registered bar (it loses to arithmetic late in the month), so nothing was added 
 | Annual reports | round 1's panel, unchanged: 1,332 reports and their amendments |
 | Information points with a report | start 1,332; Q1 978; H1 1,339; Q3 1,050 |
 | The change of regime, as found | No quarterly report was filed for a quarter starting on or after 1 April 2024. Scored H1 cells from quarterly reports: 577 (revenue), 609 (profit); from half-year reports: 248 and 234 |
-| Late reports | Of 2,962 original quarterly reports found by securities code, 2,877 were filed within 45 days of the quarter's end, 62 within 60, 12 later (the probe's count) |
+| Late reports | Of 2,951 list entries of original quarterly reports found by securities code, 2,877 were filed within 45 days of the quarter's end, 62 within 60, 12 later (the probe's count) |
 
 What became of the information points (one company-year at one point counted once):
 
@@ -857,7 +857,7 @@ What became of the information points (one company-year at one point counted onc
 | Points with a report | 1,332 | 978 | 1,339 | 1,050 | 1,332 | 978 | 1,339 | 1,050 |
 | No forecast: no annual report of the year before on file | 6 | 12 | 19 | 120 | 6 | 12 | 19 | 120 |
 | No forecast: the standard or scope changed against last year's annual report | | 14 | 15 | 13 | | 14 | 15 | 13 |
-| No forecast: no comparative column | | 6 | 6 | 7 | | 6 | 6 | 7 |
+| No forecast: no comparative column (11 reports) or a moved year end seen by the package's reader (8) | | 6 | 6 | 7 | | 6 | 6 | 7 |
 | No forecast: a year that is not twelve months | | 3 | 4 | 3 | | 3 | 4 | 3 |
 | No forecast: no operating income at the point or last year | | | | | 130 | 111 | 130 | 108 |
 | **Forecast made** | 1,326 | 943 | 1,295 | 907 | 1,196 | 832 | 1,165 | 799 |
@@ -914,14 +914,20 @@ saves on the same cells. `rest` = reported so far + last year's remaining months
 | `carried` | +0.0066 | +17.6% | -0.0010 to +0.0139 | 0.078 | +0.0048 to +0.0085 | 7 of 7 | 0.0102 |
 | `share` | +0.0003 | +0.9% | -0.0067 to +0.0057 | 0.849 | -0.0018 to +0.0028 | 4 of 7 | 0.0085 |
 
-The last two columns as shares of each baseline's CRPS: the year interval runs from +11% to +39% against
+**How to read the table (it applies to every table of this kind below).** "As a share" weighs every
+forecast alike. The interval over years is centred on the mean of the yearly means, because years are what
+the test counts, and years have different numbers of forecasts; so the share is not the middle of its
+interval. The centres, as shares: +25.2% against `rest`, +17.2% against `carried` and **−1.6% against
+`share`**, where the pooled share reads +0.9%. Against `share` the only honest word is "level".
+
+As shares of each baseline's CRPS, the year interval runs from +11% to +39% against
 `rest`, from −3% to +37% against `carried`, and from **−22% to +18% against `share`**. The smallest edge
 the year test would have found 8 times in 10 is 19% of `rest`'s error, 27% of `carried`'s and 27% of
 `share`'s.
 
 **Verdict: no clear difference.** The rule needs all five; `carry` clears `rw`, `start` and `rest` on
 both intervals, misses `carried` on the year interval (p = 0.078) though it was ahead in all seven years,
-and is level with `share` (ahead in 4 of 7 years). Section 9 said a test of this shape finds an edge of a
+and cannot be told from `share` (ahead in 4 of 7 years; pooled +0.9%, mean of years −1.6%). Section 9 said a test of this shape finds an edge of a
 tenth of the mechanical rules' error two times in three in an ordinary world and one time in four with a
 shared break in the window; against `share` the realised spread means only an edge of a quarter could have
 been seen. So this is **not** evidence that the carry adds nothing to the seasonal-share rule. It is
@@ -939,7 +945,8 @@ evidence that if it adds something, seven years cannot show it.
 | `carried` | +0.0081 | +31.3% | +0.0022 to +0.0136 | 0.014 | +0.0056 to +0.0112 | 6 of 7 | 0.0078 |
 | `share` | +0.0020 | +10.3% | -0.0028 to +0.0067 | 0.345 | +0.0008 to +0.0035 | 5 of 7 | 0.0065 |
 
-As shares: from −2% to +28% against `rest`, +9% to +53% against `carried`, −14% to +34% against `share`.
+As shares: from −2% to +28% against `rest`, +9% to +53% against `carried`, −14% to +34% against `share`
+(centres +12.9%, +30.8%, +10.1%).
 
 **Verdict: no clear difference.** Every company interval is above zero; the year interval includes zero
 against `rest` (p = 0.084; ahead in 6 of 7 years) and against `share` (p = 0.35). On the constant set of 93
@@ -1080,7 +1087,7 @@ direction and it holds, but both my figures were wrong: I expected under 25% for
 
 | | Expected (section 7) | Happened |
 |---|---|---|
-| N1-R | `carry` ahead of `rest` clearly and of `carried` by a few percent; verdict "no clear difference"; `rest` ships | Verdict as expected. Ahead of `rest` by 24% (both intervals), of `carried` by 18% (not on the year interval). **Not expected: `share`, the company's own usual share of the year, is as good as `carry`** (+0.9%). I had named `carried` as the harder mechanical rule; it is `share`, by 17% of CRPS at H1 (both intervals above zero) |
+| N1-R | `carry` ahead of `rest` clearly and of `carried` by a few percent; verdict "no clear difference"; `rest` ships | Verdict as expected. Ahead of `rest` by 24% (both intervals), of `carried` by 18% (not on the year interval). **Not expected: `share`, the company's own usual share of the year, is as good as `carry`** (level). I had named `carried` as the harder mechanical rule; it is `share`, by 17% of CRPS at H1 (both intervals above zero) |
 | N1-P | Ahead of `carried` and `share` clearly, of `rest` narrowly; "no clear difference" | Verdict as expected. Ahead of `carried` by 31% (both intervals); of `rest` by 13% and of `share` by 10%, neither on the year interval |
 | N2 | b strictly between the rules: revenue 0.3–0.9, nearer 1 later; profit 0–0.6 | Holds (section 4) |
 | N3 | 80% ranges hold 70–90% at every in-year point, below 80% | **Refuted at three of six points** (section 5) |
@@ -1216,6 +1223,10 @@ the method; none of this is a statement about a real ledger.
   18% better than `share` for revenue at the half year. Seven years cannot say more.
 - **Anything about a calm first or third quarter.** Three of the five or six scored years at those points
   are the pandemic's; the quarterly regime has ended; no eighth cohort will come from statutory filings.
+- **Whether a year known from a half-year report is a year like the others.** The interval over years
+  treats the two fiscal years scored from half-year reports and the five scored from quarterly reports as
+  draws of one kind. That is an assumption; with two such years it cannot be checked (their figures are
+  printed apart in section 7's table and no interval can be given for them).
 - **How wide the intervals over years really are.** Section 9: with a shock that all companies share in
   mid-year, a 95% interval over five to seven years lay wholly above the truth in 12 to 25% of simulated
   studies. This window holds such a shock. Every interval here is at best as wide as stated.
