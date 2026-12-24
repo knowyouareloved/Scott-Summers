@@ -170,6 +170,11 @@ jobs:
       run: python -m pipeline.build --from-facts --check
     - name: The history panel is what the kept reports produce
       run: python -m pipeline.panel --check
+    - name: The in-year panel is what the kept quarterly and half-year reports produce
+      run: python -m pipeline.inyear --check
+    # The registered study stands on this panel and this reader: neither may move without a listed deviation.
+    - name: The in-year panel and its reader are as they were frozen
+      run: python -m pipeline.inyear --frozen
     - name: The snapshot for Spendscape is what the committed data gives
       run: python -m tools.snapshot --check
     - uses: actions/setup-node@v4
