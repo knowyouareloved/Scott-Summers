@@ -81,6 +81,8 @@ function legend(ctx, view) {
 }
 
 // ---------- the answer and its record ----------
+/** The study's own figures stand beside real companies only. */
+const studied = (view, target, now) => !view.synthetic && now.point === "H1" && target === "revenue";
 const pointName = (ctx, point) => ctx.L(`nc_p_${point}`);
 function answer(ctx, view) {
   const { L } = ctx, t = view.lead, f = view.targets[t], now = f.now, other = TARGETS.find((x) => x !== t), o = view.targets[other];
@@ -90,6 +92,7 @@ function answer(ctx, view) {
     h("p", { class: "fw-big" }, opens(ctx, { kind: "ncrange", target: t, point: now.point }, span(ctx, now.range.q10, now.range.q90), "nc-lead")),
     h("p", { class: "nc-guide" }, L("nc_guidance")),
     h("p", null, join(ctx, now.rule === "rest" && L("nc_how"), L("nc_odds", { odds: timesInTen(view.level), mid: Y(ctx, now.range.q50), point: pointName(ctx, now.point), date: ctx.date(now.made) }),
+      studied(view, t, now) && now.rule === "rest" && L("nc_low", { above: STUDY_H1.above, n: STUDY_H1.n, share: pct(STUDY_H1.above / STUDY_H1.n) }),
       !o.ok && L("nc_other_none", { what: L(`nc_t_${other}`) }) + gap(ctx) + why(ctx, o.reason, view, o.record))));
 }
 
@@ -218,13 +221,12 @@ function plot(ctx, view, target, W) {
 // ---------- how much of the narrowing is only the calendar ----------
 function mechanical(ctx, view) {
   const { L } = ctx, f = view.targets.revenue, n = narrowing(f, "revenue"), now = (f.ok ? f : view.targets[view.lead]).now, target = f.ok ? "revenue" : view.lead;
-  const base = now.baseline, rec = now.record.baseline, method = methodOf(ctx, now.rule), same = base && base.rule === now.rule, kept = view.kept(target, now.point, now.rule);
-  const studied = !view.synthetic && now.point === "H1" && target === "revenue"; // the study's own figures stand beside real companies only
+  const base = now.baseline, rec = now.record.baseline, method = methodOf(ctx, now.rule), same = base && base.rule === now.rule, known = studied(view, target, now), kept = view.kept(target, now.point, now.rule);
   const sums = n && n.start === null ? [
     join(ctx, L("nc_mech_reported", { reported: Y(ctx, n.reported), share: pct(n.share) }), L("nc_mech_now", { now: Y(ctx, n.now), a: pct(n.ofYearNow, 1), open: Y(ctx, n.open), b: pct(n.ofOpenNow, 1) })),
     // why there is none stands in the first row of the list above
     join(ctx, L("nc_mech_sub"), L("nc_mech_nostart")),
-    studied && L("nc_mech_study", { left: pct(STUDY_H1.errorLeft), open: pct(STUDY_H1.unreported), n: STUDY_H1.n }),
+    known && L("nc_mech_study", { left: pct(STUDY_H1.errorLeft), open: pct(STUDY_H1.unreported), n: STUDY_H1.n }),
   ] : n && [
     L("nc_mech_sales"),
     L("nc_mech_width", { start: Y(ctx, n.start), now: Y(ctx, n.now), point: pointName(ctx, now.point) }),
@@ -235,7 +237,7 @@ function mechanical(ctx, view) {
   return h("div", { class: "nc-mech" }, h("h3", null, L(n?.start === null ? "nc_mech_title_now" : "nc_mech_title")),
     n?.start !== null && h("p", null, L("nc_mech_sub")),
     sums ? sums.filter(Boolean).map((text) => h("p", null, text)) : h("p", null, L(!view.reports.length ? "nc_mech_start" : f.ok ? "nc_mech_cant" : "nc_mech_na")),
-    base && now.point !== "start" && h("p", null, same ? join(ctx, L("nc_mech_same"), studied && L("nc_mech_share", { less: pct(STUDY_H1.shareAhead), n: STUDY_H1.n }))
+    base && now.point !== "start" && h("p", null, same ? join(ctx, L("nc_mech_same"), known && L("nc_mech_share", { less: pct(STUDY_H1.shareAhead), n: STUDY_H1.n }))
       : join(ctx, L("nc_mech_plain", { what: L(`nc_say_${target}`), a: Y(ctx, base.q10), b: Y(ctx, base.q90) }), rec && L("nc_mech_plain_rec", { inside: rec.inside, n: rec.n }), L(kept ? "nc_mech_kept" : "nc_mech_unkept", { method: method.name }))));
 }
 

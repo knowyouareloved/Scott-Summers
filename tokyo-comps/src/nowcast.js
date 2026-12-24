@@ -24,8 +24,9 @@ export const OWN_RECORD = { n: 20, years: 4 };
 export const LOW = 0.05;
 /** What the study measured over all company-years with a forecast at both points, for sales and the plain sum
  *  (docs/NOWCAST.md, Part II, sections 6 and 7): the error after the half-year report over that of "no change" at the start,
- *  the share still unreported, and how much smaller the error of the usual-share rule was. A test holds them to the study. */
-export const STUDY_H1 = { errorLeft: 0.5, unreported: 0.52, shareAhead: 0.23, n: 825 };
+ *  the share still unreported, how much smaller the error of the usual-share rule was,
+ *  and in how many cases the year ended above the plain sum. Tests hold them to the study. */
+export const STUDY_H1 = { errorLeft: 0.5, unreported: 0.52, shareAhead: 0.23, above: 610, n: 825 };
 /** The annual report is due three months after the year's end; from then on a nowcast is out of date. */
 const DUE_MONTHS = 3;
 export const due = (fy) => { const [y, m] = fy.split("-").map(Number); return new Date(Date.UTC(y, m + DUE_MONTHS, 1)).toISOString().slice(0, 10); };
@@ -42,12 +43,10 @@ export const hasNowcast = (file) => isObj(file) && file.schema === SCHEMA && isO
 /**
  * How earlier ranges for one figure did AT ONE POINT of the year, or null where nothing was counted.
  * → { n, inside, years, rule, shown, why, low, byRegime, sector, far, baseline }
- *   shown     the count over all companies at this point allows a range: enough of them, and 70 to 90% held
  *   why       when not shown: "too_few" | "range_failed" | "range_too_wide"
  *   low       shown, but clearly fewer held than aimed at
- *   byRegime  { quarterly, half_year }: the same count split by the kind of year it comes from, where the file says
  *   sector    this sector's own count, when it is large enough to print; `far` when it is under the floor
- *   baseline  the count of the plain sum (reported so far + last year's remaining months) at this point
+ *   baseline  the count of the plain sum at this point
  */
 export function recordAt(file, sector, target, point) {
   const read = (group) => { const r = file?.record?.[group]?.[target]?.[point]; return count(r) && r; };
@@ -116,12 +115,10 @@ export function nowcastFor(file, code, sector, target) {
 /**
  * How much of a range's narrowness is only that months have been reported. Sales only: later months can lose money.
  * → null, or { start, now, reported, share, open, ofYearNow, ofOpenNow, mechanical, calendar, rest }
- *   start / now   width of the range (q90 − q10) then and now; start is null where no range may be shown at the
- *                 start (then `why` and `record` say so, and the last three are absent)
- *   open          the middle of the range less what is reported: the part still to come
- *   mechanical    the width now if it were as wide, for each yen still to come, as at the start for each yen of the year
- *   calendar      start − mechanical: narrowing that only says "these months are reported"
- *   rest          mechanical − now: the remaining months' range being tighter (negative: looser) than at the start
+ *   start / now   width of the range (q90 − q10) then and now; without a range at the start, null with its `why` and `record`
+ *   open          the middle of the range less what is reported
+ *   mechanical    the width now if each yen not yet reported were as unsure as each yen of the year was at the start
+ *   calendar      start − mechanical; rest = mechanical − now (negative: looser than at the start)
  */
 export function narrowing(f, target) {
   if (!f?.ok || target !== "revenue") return null;

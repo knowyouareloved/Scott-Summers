@@ -244,6 +244,8 @@ limits, is in [NOWCAST.md](NOWCAST.md). This is what a reader of the page needs.
   no method tested could be shown to beat all five simple rules, the bar set before the data were read. The sum is not
   the closest of the five for sales: dividing what is reported by the company's usual share of the year made the error
   23% smaller after the half-year report. The sum was fixed before that was known, so it stays, and the page says so.
+  Adding last year's remaining months expects no growth, so the sum's middle is on the low side for sales: at the half
+  year the full-year figure ended above it in 610 of 825 past cases (74%). The page says that beside the middle.
 - **What not to conclude.** That the range is the company's guidance, or better than it (never compared). That a
   narrow range late in the year shows skill (most of it is reported months). That a count over a handful of years
   describes a year unlike any of them. That any of this says where a share price will go: nothing here forecasts

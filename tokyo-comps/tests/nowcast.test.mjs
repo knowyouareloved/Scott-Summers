@@ -4,6 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 
 class El {
   constructor(tag) { this.tag = tag; this.kids = []; this.attrs = {}; this.dataset = {}; this.style = { setProperty() {} }; }
@@ -127,7 +128,7 @@ test("where no range may be shown for the start of the year, the sum is done for
   assert.equal(n.ofOpenNow, (f.now.range.q90 - f.now.range.q10) / (f.now.range.q50 - f.now.ytd));
   const { text, specs } = draw("6503", "en", f0);
   assert.match(text, /Start of the year[\s\S]*No range\.\s+Ranges made at this point of the year held too rarely: 110 of 160 earlier ones \(68\.8%\)/);
-  assert.match(text, /The range is ¥[\d.]+bn wide: [\d.]+% of its middle, and [\d.]+% of the ¥[\d.]+tn still to come\.[\s\S]*The start of the year has no range here to compare it with\.\s+The range above is built on plain addition/);
+  assert.match(text, /The range is ¥[\d.]+bn wide: [\d.]+% of its middle, and [\d.]+% of the ¥[\d.]+tn still to come\.[\s\S]*The start of the year has no range here to compare it with\.\s+The range above is plain addition/);
   assert.doesNotMatch(text, /For sales it can be taken out by subtraction/);
   assert.ok(!specs.some((s) => s.kind === "ncrange" && s.point === "start"), "and no start range opens");
   assert.match(draw("6503", "ja", f0).text, /期初には、比べられる幅がありません/);
@@ -421,7 +422,7 @@ test("a start-of-year range names its rule and is told apart from the range in t
   const { text } = draw("7203", "en");
   assert.match(text, /118 of 160 held at this point\s+·\s+rule: Start-of-year forecast, held\s+Counted against the figure in the financial statements, so it is close to, but not the same as, the range in the section above/);
   assert.match(text, /rule: Reported so far \+ the rest of last year/);
-  assert.match(text, /The range above is built on plain addition, which expects no growth[\s\S]*no method tested could be shown to beat all five simple rules/, "sales ship as the plain sum, and the page says why");
+  assert.match(text, /The range above is plain addition\. It is used because no method tested could be shown to beat all five simple rules/, "sales ship as the plain sum, and the page says why");
   assert.match(draw("7203", "ja").text, /ルール：これまでの実績＋前期の残りの月/);
   // a start that is really "no change" is called that, in the list and in the panel the range opens
   const sony = draw("6758", "en");
@@ -450,4 +451,18 @@ test("the published file: the page claims no filing day that was not over in Jap
   assert.ok(Date.parse(generated_at) - over < 864e5, "and it is the last such day");
   assert.ok(draw("7203", "en", real).text.includes(`Reports filed by ${formatDate(upTo, "en")} are in.`));
   assert.ok(draw("7203", "ja", real).text.includes(`${formatDate(upTo, "ja")}までに提出された報告書を反映しています。`));
+});
+
+test("the middle for sales is said to be on the low side, with the count of the study's own fold table", () => {
+  // every scored forecast of the shipped rule at the half year, read from the table itself (nowcast/out/real/folds.csv.gz)
+  const [head, ...rows] = gunzipSync(readFileSync(new URL("../nowcast/out/real/folds.csv.gz", import.meta.url))).toString("utf8").trimEnd().split("\n").map((x) => x.split(","));
+  const at = Object.fromEntries(head.map((name, i) => [name, i])), cells = rows.filter((r) => r[at.target] === "R" && r[at.point] === "H1" && r[at.entry] === "rest" && r[at.scored] === "True");
+  assert.ok(rows.every((r) => r.length === head.length), "no quoted commas in it");
+  assert.deepEqual([cells.filter((r) => +r[at.truth] > +r[at.value]).length, cells.length], [STUDY_H1.above, STUDY_H1.n]);
+  assert.equal(real.rules.revenue.H1.rule, "rest");
+  for (const [code, there] of [["7203", true], ["8267", true], ["9983", false]]) {
+    assert.equal(/The middle is on the low side: .* ended above it in 610 of 825 past cases \(74%\)\./.test(draw(code, "en", real).text), there, code);
+    assert.equal(/この真ん中は低めです。.*過去の825件のうち610件（74%）/.test(draw(code, "ja", real).text), there, code);
+  }
+  for (const f of [file, old]) assert.doesNotMatch(draw("7203", "en", f).text, /on the low side/, "never beside made-up figures");
 });
