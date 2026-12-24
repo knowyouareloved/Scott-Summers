@@ -6,23 +6,25 @@
 // dashboard · tables · transactions · trace triggers · keyboard · events and start-up.
 // Wording and arithmetic live in pure modules under src/ui/ (helpers.js, traces.js), where
 // they are unit-tested; this file wires them to elements.
-import { CATEGORIES, CATEGORY_NAMES } from './categorize.js';
+import { CATEGORIES, CATEGORY_NAMES, merchantKey } from './categorize.js';
 import { stackedBars, donut, calendarHeatmap, barList, barsWidth } from './charts.js';
 import { generateDemoFiles } from './demo.js';
+import { generateTokyoFiles, tokyoOverrides } from './demo-tokyo.js';
 import { createClient } from './client.js';
 import { renderStrip, resetStrip } from './ui/strip.js';
 import { openTrace, closeTrace } from './ui/trace.js';
 import { explanation, learningText } from './ui/learned.js';
 import { rangeChart } from './ui/range.js';
 import { forecastView, forecastCard } from './ui/forecast.js';
+import { upstreamView, upstreamCard } from './ui/upstream.js';
 import { installTooltip } from './ui/tooltip.js';
 import { fitDonutTotal, fitFigures } from './ui/fit.js';
 import { installVault } from './ui/vault.js';
 import { h, button, closeButton, downloadCSV, unseen } from './ui/dom.js';
-import { formatMoney as fmtMoney, setCurrency, validCurrency } from './ui/money.js';
+import { formatMoney as fmtMoney, setCurrency, setWholeYen, validCurrency } from './ui/money.js';
 import {
   ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
-  withQuarantine, storedOverrides, storedLearning, withOverride, descriptionText, merchantName, merchantTitle,
+  withQuarantine, storedOverrides, storedLearning, storedCompanies, withOverride, descriptionText, merchantName, merchantTitle,
   shortMonth, longMonth, monthLabels, insightText, insightMerchants, futureNotice, countText,
 } from './ui/helpers.js';
 import {
@@ -64,17 +66,19 @@ const store = {
   },
   set(key, value) {
     // While a ledger is kept on this device, settings go into it, encrypted, and not here.
-    if (vault.keeps(key)) return;
+    if (vault.keeps(key) || state.tokyo) return;   // what is tried in the Tokyo demo is not remembered
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ }
   },
   remove(key) {
-    if (vault.keeps(key)) return;   // it was never written here, and the vault saves the change
+    if (vault.keeps(key) || state.tokyo) return;   // it was never written here, and the vault saves the change
     try { localStorage.removeItem(key); } catch { /* private mode */ }
   },
 };
 // Learning is on unless this item says otherwise: while it is on there is no item at all. Like
 // the corrections and the currency it goes into the vault instead while one is kept.
 const LEARNING = 'spendscape.learning';
+// The corrections of the Upstream card; without one there is no item.
+const COMPANIES = 'spendscape.companies';
 
 // ---------- State ----------
 
@@ -91,6 +95,10 @@ const state = {
   busy: false,      // an import is running: a second one may not start
   exporting: false, // "Export CSV" is collecting rows: a second click does not start another download
   emptyRun: null,   // the run of an import that loaded no rows; its receipt is on the landing page
+  companies: storedCompanies(store.get(COMPANIES, {})),   // corrections of the Upstream card, { answer key: { code | null, name } }
+  snapshot: null,   // data/companies.json as it was read (loadSnapshot)
+  /** @type {{ currency: string, overrides: any, companies: any } | null} your own settings, while the Tokyo demo is open with its own */
+  tokyo: null,
   quarantineAll: null,   // { total, rows } once "Show all" was asked for; see withQuarantine
 };
 
@@ -221,6 +229,7 @@ async function apply(promise) {
   if (!hasRows(next.run)) return next;
   state.run = next.run;
   state.results = next.results;
+  setWholeYen(next.results.footers.every(f => Number.isInteger(f.spend) && Number.isInteger(f.income)));
   html.dataset.engine = client.mode;
   showNotice('');   // a notice describes the action before this one; this one worked
   // A sheet opened while this was on its way holds a figure of the old ledger and asked for its
@@ -269,6 +278,7 @@ async function importFiles(list) {
   showPage('dashboard');
   showImportNotice(before, next.run, list.length);
   vault.imported(list, next.run);
+  loadSnapshot();
   if (!wasOnDashboard) {
     window.scrollTo({ top: 0 });
     showNewestDays();   // the calendar was drawn while the dashboard was hidden and had no size
@@ -315,6 +325,7 @@ function startOver() {
   state.run = state.results = null;
   state.table = { rows: [], total: 0 };
   state.emptyRun = state.quarantineAll = null;
+  if (state.tokyo) leaveTokyo();
   vault.cleared();
   resetStrip();   // the next ledger's receipt starts closed
   showLandingError('');
@@ -333,7 +344,7 @@ function startOver() {
  * its corrections, its currency and its learning switch first, then its files in one import,
  * in their saved order. Resolves with the run of that import, or null when nothing was loaded.
  */
-async function restore({ files, overrides, currency, learning }) {
+async function restore({ files, overrides, currency, learning, companies, demo }) {
   startOver();
   state.overrides = storedOverrides(overrides, CATEGORY_NAMES);
   $('#currency').value = validCurrency(currency, offeredCurrencies);
@@ -341,13 +352,47 @@ async function restore({ files, overrides, currency, learning }) {
   // Remembered like any other change: in the vault while one is kept, otherwise in localStorage.
   store.set('spendscape.currency', $('#currency').value);
   store.set('spendscape.overrides', state.overrides);
+  state.companies = storedCompanies(companies);
+  if (Object.keys(state.companies).length) store.set(COMPANIES, state.companies); else store.remove(COMPANIES);
+  client.setCompanies(companyCodes(state.companies)).catch(() => {});
   $('#learning').checked = storedLearning(learning);
   rememberLearning($('#learning').checked);
   client.setCurrency($('#currency').value).catch(() => {});
   client.setOverrides(state.overrides).catch(() => {});
   client.setLearning($('#learning').checked).catch(() => {});
+  // What was kept is the Tokyo demo: it comes back in yen, with its categories and its "made-up person"
+  // line, and the settings above, which are the visitor's own, wait behind it as they did.
+  if (demo === 'tokyo') enterTokyo();
   await load(files);
   return state.run;
+}
+
+/** The Tokyo demo: a ledger in yen with its own corrections. Your own settings wait until it is left. */
+async function openTokyo() {
+  if (state.busy) return;
+  enterTokyo();
+  await load(generateTokyoFiles());
+}
+
+function enterTokyo() {
+  state.tokyo = { currency: $('#currency').value, overrides: state.overrides, companies: state.companies };
+  applySettings({ currency: 'JPY', overrides: tokyoOverrides(merchantKey), companies: {} });
+}
+
+function leaveTokyo() {
+  applySettings(state.tokyo);
+  state.tokyo = null;
+}
+
+/** Show amounts in this currency and use these corrections from now on, without remembering either. */
+function applySettings({ currency, overrides, companies }) {
+  $('#currency').value = currency;
+  setCurrency(currency);
+  state.overrides = overrides;
+  state.companies = companies;
+  client.setCurrency(currency).catch(() => {});
+  client.setOverrides(overrides).catch(() => {});
+  client.setCompanies(companyCodes(companies)).catch(() => {});
 }
 
 function changeCurrency(code) {
@@ -367,6 +412,41 @@ function changeCategory(merchant, category) {
   store.set('spendscape.overrides', state.overrides);
   apply(client.setOverride(merchant, category))
     .catch(err => showNotice(`Could not change the category: ${err.message}`));
+}
+
+/**
+ * Hand the company figures (data/companies.json, a file of this site) to the engine, once, when there is
+ * a ledger to match them with. Without them, or with a file it refuses, the card says so.
+ */
+let snapshotAsked = false;
+async function loadSnapshot() {
+  if (snapshotAsked) return;
+  snapshotAsked = true;
+  const snapshot = state.snapshot = await fetch('data/companies.json').then(reply => (reply.ok ? reply.json() : null)).catch(() => null);
+  // Not through apply(): that takes away the notice of the import that has just ended, and an open sheet.
+  const mine = ++seq.issued, era = seq.epoch;
+  const next = await client.setSnapshot(snapshot).catch(() => null);
+  if (!next || era !== seq.epoch || mine < seq.drawn || !hasRows(next.run)) return;
+  seq.drawn = mine;
+  state.run = next.run;
+  state.results = next.results;
+  renderUpstream(next.results.upstream);
+}
+
+/** What the engine is told of the company corrections: { merchant: code | null }. */
+const companyCodes = companies => Object.fromEntries(Object.entries(companies).map(([answer, { code }]) => [answer, code]));
+
+/**
+ * The Upstream card: the lines of one answer key are the company with this code (null: none of them;
+ * undefined: as the names say). The key is the engine's (merchant, company and name found), so the
+ * answer is about what the card showed with the button and about nothing else.
+ */
+function correctCompany(answer, code, name) {
+  const { [answer]: _, ...others } = state.companies;
+  state.companies = code === undefined ? others : { ...others, [answer]: { code, name } };
+  if (Object.keys(state.companies).length) store.set(COMPANIES, state.companies); else store.remove(COMPANIES);
+  apply(client.setCompany(answer, code))
+    .catch(err => showNotice(`Could not change the company: ${err.message}`));
 }
 
 /** On is the default and leaves no item behind; off is one word. */
@@ -474,6 +554,7 @@ function render() {
   $('#merchants').replaceChildren(merchants);
   wireDonutTraces(ring, byCategory);
   wireMerchantTraces(merchants, topMerchants);
+  renderUpstream(state.results.upstream);
   renderCalendar(daily, summary);
 
   renderInsights(insights, insightMerchants(state.results));
@@ -562,6 +643,21 @@ function renderForecast(forecast) {
   $('#forecastAsOf').textContent = view.ok ? view.headline : '';
   $('#forecast').replaceChildren(node);
   traceMarks(node.querySelector('.fc-chart'), marks, mark => view.chart.columns[mark.dataset.index].trace, linearMove);
+}
+
+/** The Upstream card (src/ui/upstream.js). A redraw gives the focus back to the control that was used. */
+function renderUpstream(upstream) {
+  const box = $('#upstream');
+  const focused = /** @type {HTMLElement | null} */ (box.contains(document.activeElement) ? document.activeElement : null)?.dataset.k;
+  const view = upstreamView(upstream, { fmt: fmtMoney, corrections: state.companies, companies: state.snapshot?.companies, demo: state.tokyo !== null, today: new Date().toISOString().slice(0, 10) });
+  $('#upstreamCard').hidden = !upstream;
+  $('#upstreamAsOf').textContent = view.asOf ? `annual reports filed up to ${view.asOf}` : '';
+  $('#tokyoNote').hidden = !state.tokyo;
+  box.replaceChildren(upstreamCard(view, { traceButton, onCorrect: correctCompany }));
+  if (focused === undefined) return;
+  const again = [...box.querySelectorAll('[data-k]')].find(node => /** @type {HTMLElement} */ (node).dataset.k === focused && node.checkVisibility());
+  // The question that was answered is gone: the card takes the focus instead of the top of the page.
+  /** @type {HTMLElement} */ (again ?? box).focus({ preventScroll: true });
 }
 
 function renderKpis(summary, recurring) {
@@ -865,7 +961,7 @@ function trace(spec, opener) {
  */
 function traceButton(text, label, spec) {
   const b = button(text, 'trace-btn', () => trace(spec(), b));
-  b.setAttribute('aria-label', triggerLabel(label, text));
+  b.setAttribute('aria-label', triggerLabel(label, b.textContent));
   return b;
 }
 
@@ -996,6 +1092,7 @@ document.addEventListener('drop', e => {
 
 addBtn.addEventListener('click', () => $('#fileInput').click());
 $('#sampleBtn').addEventListener('click', () => load(generateDemoFiles()));
+$('#tokyoBtn').addEventListener('click', openTokyo);
 // With the vault open, "New file" deletes the kept files too, so it asks first.
 $('#resetBtn').addEventListener('click', async e => { if (await vault.mayStartOver(e.currentTarget)) startOver(); });
 $('#exportBtn').addEventListener('click', exportAll);
@@ -1031,6 +1128,7 @@ setCurrency($('#currency').value);
 // so it is told both before the first file arrives.
 client.setCurrency($('#currency').value).catch(() => {});
 client.setOverrides(state.overrides).catch(() => {});
+if (Object.keys(state.companies).length) client.setCompanies(companyCodes(state.companies)).catch(() => {});
 $('#learning').checked = storedLearning(store.get(LEARNING));
 if (!$('#learning').checked) client.setLearning(false).catch(() => {});
 
@@ -1038,7 +1136,13 @@ if (!$('#learning').checked) client.setLearning(false).catch(() => {});
 const vault = installVault({
   line: $('#keep'), landing: $('#vaultLanding'), links: $('#vaultLinks'),
   host: {
-    settings: () => ({ currency: $('#currency').value, overrides: state.overrides, learning: $('#learning').checked }),
+    // While the Tokyo demo is open these are your own, not the demo's, with a mark that the files are the demo:
+    // without it a kept demo came back in your currency, uncategorised, and no longer said to be made up.
+    // `companies` is left out while it is empty.
+    settings() {
+      const { currency, overrides, companies } = state.tokyo ?? { currency: $('#currency').value, overrides: state.overrides, companies: state.companies };
+      return { currency, overrides, learning: $('#learning').checked, ...(Object.keys(companies).length && { companies }), ...(state.tokyo && { demo: 'tokyo' }) };
+    },
     restore,
     hasLedger: () => state.run !== null,
     importing: () => (state.busy ? importing : null),
@@ -1047,5 +1151,6 @@ const vault = installVault({
   },
 });
 
-// Deep link: ?demo opens straight into the sample dashboard.
-if (params.has('demo')) load(generateDemoFiles());
+// Deep link: ?demo opens straight into the sample dashboard, ?demo=tokyo into the one in yen.
+if (params.get('demo') === 'tokyo') openTokyo();
+else if (params.has('demo')) load(generateDemoFiles());

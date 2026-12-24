@@ -29,13 +29,13 @@ import { createVault, writeSnapshot, openSnapshot, compareLedger, ledgerFacts } 
 import { explain, restoredNotice, passphraseProblem, savedTime, savedWhen, byteSize, MIN_PASSPHRASE } from '../vault/words.js';
 
 /** What the vault takes over from localStorage while it is on. */
-export const PLAIN_SETTINGS = ['spendscape.overrides', 'spendscape.currency', 'spendscape.learning'];
+export const PLAIN_SETTINGS = ['spendscape.overrides', 'spendscape.currency', 'spendscape.learning', 'spendscape.companies'];
 export const SNAPSHOT_SUFFIX = '.spendscape';
 
 const NO_LEDGER = Object.freeze({ rows: 0, checksum: '', totals: { rowsRead: 0, loaded: 0, duplicates: 0, quarantined: 0 } });
 const NO_RECOVERY = 'There is no recovery. The passphrase is not stored anywhere and nobody can reset it: if it is forgotten, what it protects cannot be opened by you or by anyone.';
 /** What a vault and a snapshot hold, in the same words wherever the page says it. */
-const SAVED = 'the imported files, your category corrections, the currency and the learning switch';
+const SAVED = 'the imported files, your category and company corrections, the currency and the learning switch';
 const isSnapshotName = name => String(name ?? '').toLowerCase().endsWith(SNAPSHOT_SUFFIX);
 /** 2026-12-21, by the reader's own calendar (toISOString would give the UTC day). */
 const localDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -54,8 +54,8 @@ function small(label, onClick, title = '') {
  *   landing   element on the landing page for the unlock card or the status line
  *   links     element on the landing page for "Open a snapshot"
  *   host      what the page lends:
- *     settings()                 → { currency, overrides, learning } as they are now
- *     restore({ files, overrides, currency, learning }) → Promise<run | null>: replace the
+ *     settings()                 → { currency, overrides, learning, companies, demo } as they are now (demo: 'tokyo' while that demo is open)
+ *     restore({ files, overrides, currency, learning, companies, demo }) → Promise<run | null>: replace the
  *                                open ledger
  *     hasLedger()                is a ledger open?
  *     importing()                → Promise that settles when the running import has ended and
@@ -502,8 +502,8 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     restoring = true;
     let run = null;
     try {
-      const { overrides, currency, learning } = saved.settings ?? {};
-      run = await host.restore({ files, overrides, currency, learning });
+      const { overrides, currency, learning, companies, demo } = saved.settings ?? {};
+      run = await host.restore({ files, overrides, currency, learning, companies, demo });
     } finally {
       restoring = false;
     }
@@ -857,7 +857,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       if (mode !== 'unlocked' || !imports.length) return true;
       const sure = await ask({
         title: 'New file',
-        lead: [`This clears the ledger in this tab and also deletes the ${count(imports.length)} kept ${plural(imports.length, 'file')} from this device. Your category corrections, the currency and the learning switch stay. Export a snapshot first if you want a copy.`],
+        lead: [`This clears the ledger in this tab and also deletes the ${count(imports.length)} kept ${plural(imports.length, 'file')} from this device. Your corrections, the currency and the learning switch stay. Export a snapshot first if you want a copy.`],
         submit: `Delete the kept ${plural(imports.length, 'file')} and start again`,
         danger: true,
         run: async () => true,

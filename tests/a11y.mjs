@@ -8,7 +8,7 @@
 //   range, charts, tables, the learning switch) · a trace sheet · the vault's dialog with its
 //   passphrase form · the dashboard with a kept ledger · the locked landing page with its
 //   unlock form · a ledger with learned categories and their marks · the sheet that says why
-//   a category was learned
+//   a category was learned · the Upstream card of the Tokyo demo, a line open and a correction made
 //
 // Two things must hold in every one of them:
 //   1. axe reports no violation.
@@ -30,6 +30,7 @@ import { createRequire } from 'node:module';
 import { inflateSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { syntheticSnapshot } from './snapshot-fixture.js';
 import { PREFIX, startServer, findChrome, launch, connect, openPage, sleep } from './chrome.mjs';
 
 const VIEWPORTS = [{ width: 390, height: 844, mobile: true }, { width: 1280, height: 800, mobile: false }];
@@ -211,7 +212,7 @@ function check(name, ok, detail = '') {
 
 const bin = await findChrome();
 if (!bin) { console.error('accessibility test: no Chrome or Chromium found (set CHROME_BIN to a browser binary)'); process.exit(1); }
-const server = await startServer();
+const server = await startServer({ 'data/companies.json': JSON.stringify(syntheticSnapshot()) });
 const origin = `http://127.0.0.1:${server.address().port}`;
 const profileDir = await mkdtemp(path.join(tmpdir(), 'spendscape-a11y-'));
 const shots = process.env.A11Y_SHOTS ? path.resolve(process.env.A11Y_SHOTS) : null;
@@ -255,6 +256,21 @@ async function audit(page, where, state) {
   const open = found.undecided.flatMap(rule => rule.nodes.map(node => `${rule.id}: ${node.target} ${node.why}`));
   totals.undecided += open.length;
   check(`${label}: nothing else left undecided`, open.length === 0, open.join('\n    '));
+}
+
+async function auditUpstream(viewport, scheme) {
+  const where = `${viewport.width}×${viewport.height} ${scheme}`;
+  const page = await openAt(`${origin}${PREFIX}?demo=tokyo`, viewport, scheme);
+  try {
+    await page.waitFor(`${DASHBOARD_READY} && document.querySelectorAll('#upstream .up-company').length > 5`, `${where}: the Upstream card`);
+    await page.evaluate(`document.querySelector('[data-k="toggle-3382"]').click()`);
+    await page.evaluate(`(() => { const s = document.querySelector('#up-3382 .up-why select'); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await page.waitFor(`document.querySelectorAll('.up-yours li').length === 1`, `${where}: a correction`);
+    await page.evaluate(`document.querySelectorAll('.up-toggle').forEach((b, i) => i < 3 && b.click())`);
+    await audit(page, where, 'the Upstream card, lines open, a question and a correction');
+  } finally {
+    await page.close();
+  }
 }
 
 async function auditAll(viewport, scheme) {
@@ -327,7 +343,10 @@ try {
   cdp = await connect(launched.wsUrl);
   const { product } = await cdp.send('Browser.getVersion');
   console.log(`accessibility test · ${product} · ${origin}${PREFIX}\n`);
-  for (const viewport of VIEWPORTS) for (const scheme of SCHEMES) await auditAll(viewport, scheme);
+  for (const viewport of VIEWPORTS) for (const scheme of SCHEMES) {
+    if (!process.env.A11Y_ONLY_UPSTREAM) await auditAll(viewport, scheme);
+    await auditUpstream(viewport, scheme);
+  }
 } catch (err) {
   crashed = err;
 } finally {

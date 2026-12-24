@@ -1042,7 +1042,82 @@ failed, 20 by axe's own rule and 16 by the pixel measurement. What this does not
 has listened to the page with a screen reader, and keyboard order is checked by
 `tests/browser.mjs` for the charts only.
 
+## 15. Upstream: from a merchant to the company behind it
+
+The card answers two questions: which companies on the Tokyo Stock Exchange did this money go to, and
+what is known about them. The companies' figures come from [Tokyo Comps](https://github.com/knowyouareloved/tokyo-comps),
+which reads them from annual reports.
+
+**How do the figures get here, if the page may not ask another site?** As a file in this repository.
+`npm run sync:companies` checks the file Tokyo Comps publishes and copies it to `data/companies.json` with its
+checksum; CI checks the copy again (`tools/snapshot-rules.mjs`). The page fetches it from its own site after
+the first import and hands it to the engine. A visitor's merchants are compared with it in the tab. Nothing
+about them goes out, and the browser test that fails on any request to another origin runs with the card open.
+
+**How is a name matched?** Against a list written by hand (`src/engine/company-aliases.js`), once per distinct
+description, on the statement's own words. A name has to stand on its own, the longest one wins, and names
+known to be somebody else's are listed too. There is no similarity score between strings: 「ライオン」 is not
+nearly 「イオン」, it is another company.
+
+**What happens when a name is not certain?** It becomes a question. A bank's own line, a short or shared name,
+a line that names two companies and a top-up of a travel card (what it is spent on is not seen) are shown under
+"Is this the same company?" and are in no sum until somebody says yes. A wrong match that is counted is worse than
+a right one that is asked about, because nobody looks for it. Every counted match shows the words it rests on,
+and one menu changes or removes it. The names are those of shops in Japan, so in a ledger without a single line in Japanese nothing is counted by name alone:
+a McDonald's in Madrid is not McDonald's Holdings Japan, and "Workman" may be a plumber. There every name that would have counted is a question. The corrections are kept where the category corrections are: in the vault when
+there is one, otherwise in the browser's storage.
+
+**What is an answer about?** The rows its line showed, and no others. It is kept under the merchant key, the company the name
+pointed to and the name that was found, not under the merchant key alone. That key keeps Latin letters only, so every line with
+"ATM" in it is the merchant "atm" and JR East and JR Central are both "jr": kept by merchant, "Yes" to a bank fee of ¥220 counted
+every cash withdrawal for AEON, and "None of these" under JR East removed JR Central. An answer stored in that first form is dropped
+when it is read, and its question is asked again: dropping costs one click, widening would put a wrong sum on the card.
+
+**Why is the unmatched part in the headline?** "¥751,540 went to 13 companies" reads like all of it. The card
+says next to it how much went elsewhere, and that some of that may only be names it does not know.
+
+**Your next month at one company** is the forecast of section 11 on these payments alone: every other row counts
+as zero, so a month without a visit is a zero and not a gap. That method was made for a whole household. On a
+sparse series its median is often zero, so the card gives a range only where there was a payment in each of the
+last six complete months, with its replay beside it, and otherwise says "too irregular to forecast". The rule was tested in the lab of Tokyo Comps
+on simulated households (12,792 merchants of 600 households, one confirmation run): with a payment in all six months the
+80% range held 87% of the time; with four or five, 72%, missing mostly the months in which nothing was bought; with two or
+three, 62%. Four or five would just pass the 70% line, but real shopping is less tidy than the simulator, so the card
+asks for six.
+
+**The company's next year** is a range from Tokyo Comps, with the count of how often such ranges held
+before. The card refuses the range when there is no such count, when fewer than 70% or more than 90%
+held over all companies tested, and when the report on that year should be out by now (three months after the year has ended). A sector's own
+count is printed beside it but does not decide, by a rule set before the test: a few dozen forecasts can look good or bad by
+luck. So electronics, which held 47 of 49, still carries the sentence that the ranges ran somewhat too narrow, and the card says why. The other way round is said more plainly: where the sector's own printed count is itself under 70% (railways held 40 of 84), the range is still shown by that rule, and the card says that for this sector the ranges held far less often than intended, with both counts, instead of "somewhat too narrow". How it is made and
+tested: [RESEARCH.md](https://github.com/knowyouareloved/tokyo-comps/blob/main/docs/RESEARCH.md).
+
+**What do the two forecasts have to do with each other?** One is made from your rows, the other from
+annual reports, and neither is an input of the other. Whether a company's figures say anything about one person's spending, or the
+spending about the shares, was not tested, because no data here could test it. So the card claims neither and says so. It uses one hue for all
+companies and no colour that could be read as good or bad, and gives no advice.
+
+**The Tokyo demo** (`src/demo-tokyo.js`) is one invented person's year in yen, at real shops. It brings its own currency
+and category corrections, because the word list of the first version knows no Japanese. They apply while the demo is open;
+the visitor's own come back with "New file", and nothing tried in the demo is remembered.
+
+**Rejected.** Guessing with a similarity threshold (see above). Asking a company database on the internet (it would learn
+where somebody shops). Share prices: the card is about spending, a price beside it would look like a hint, and the
+quote feed does not allow passing its prices on. A chart of the two forecasts together: it would draw the arrow that
+nobody tested.
+
 ## Known limits
+
+Upstream:
+
+- The list of names is written from memory of how statements look; no real Japanese statement was available. On 103 lines its
+  author wrote after the rules were frozen, 58 of 66 that name a listed company were counted right, 6 were missed and 2 were
+  counted wrongly. That measures the rules, not real statements. A shop that is missing from it is in "the other part" without a word. Franchise shops count for the brand's company, although part
+  of the money stays with the shop's owner.
+- One merchant key can cover two companies: Japanese text is not part of the key when Latin letters stand beside it
+  (「JR東日本 …」 and 「JR西日本 …」 both have the key "jr"). They are matched apart and answered apart. A line in which no
+  name was found cannot be given a company by hand.
+- The figures are as old as the last copy of the file. The card shows the newest filing date in it.
 
 Reading files:
 

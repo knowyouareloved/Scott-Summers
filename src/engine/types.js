@@ -256,6 +256,10 @@ export {};
  * @property {string[] | null} [months]   several months, which need not be neighbours
  * @property {string | null} [date]       'YYYY-MM-DD'
  * @property {number[] | Uint32Array | Int32Array | null} [ids]
+ * @property {string | null} [company]    a securities code: the rows counted for that company; '*': for any (engine.rows only)
+ * @property {string | null} [asked]      a securities code or '*': the rows of the questions about it (engine.rows only)
+ * @property {string | null} [outside]    a securities code or '*': the rows of upstream.outside (engine.rows only)
+ * @property {string[] | null} [merchants] several merchant keys (engine.rows only)
  */
 /** @typedef {{ offset?: number, limit?: number, order?: 'asc' | 'desc' }} RowPage */
 /** @typedef {{ total: number, sum: number, rowsScanned: number, rows: Row[] }} RowsResult */
@@ -274,7 +278,49 @@ export {};
  * @property {Footer[]} footers
  * @property {string[]} usedCategories
  * @property {ForecastResult} forecast
+ * @property {Upstream} upstream
  */
+
+// ---------- upstream: spending by listed company (upstream.js) ----------
+
+/**
+ * One merchant's part of a company's line. `by` 'name': a name from company-aliases.js was
+ * found (`alias`, and `rule` in words when it is more than the plain name); 'you': the user said so.
+ * `answer` is the key an answer about these rows is kept under (upstream.js answerKey).
+ * @typedef {{ merchant: string, answer: string, spent: number, count: number, example: string | null, by: 'name' | 'you',
+ *   alias: string | null, rule: string, score: number | null }} UpstreamMerchant
+ */
+/**
+ * @typedef {object} UpstreamCompany
+ * @property {string} code
+ * @property {number} spent                money out at this company, currency units
+ * @property {number} count                rows
+ * @property {any} info                    the company as the snapshot has it
+ * @property {UpstreamMerchant[]} merchants
+ * @property {{ month: string, spent: number }[]} months   every month of the ledger
+ * @property {ForecastResult} forecast     the shipped forecast on these rows alone
+ * @property {number | null} activeOfLast6 months with any spending among those the forecast rests on
+ */
+/**
+ * A name that is not certain: asked about, and in no sum until the user says yes.
+ * @typedef {{ merchant: string, answer: string, spent: number, count: number, example: string | null, code: string, info: any,
+ *   alias: string, why: string, rule: string, score: number }} UpstreamMaybe
+ */
+/**
+ * @typedef {object} UpstreamOk
+ * @property {'ok' | 'none'} status        'none': no line of the ledger names a company of the snapshot
+ * @property {{ as_of: string, synthetic: boolean, source: string, notice: string, licence: string,
+ *   sectors: Record<string, { en: string, ja: string }>, record: any, companies: number }} snapshot
+ * @property {number} total                all money out
+ * @property {number} matched              the part counted for companies
+ * @property {UpstreamCompany[]} companies largest first
+ * @property {{ sector: string, spent: number, count: number, companies: number }[]} sectors
+ * @property {UpstreamMaybe[]} maybe
+ * @property {{ merchant: string, answer: string, spent: number, count: number, example: string | null, code: string, alias: string }[]} outside
+ *   names that are recognised for certain, of companies the snapshot has no figures for (one that
+ *   left the exchange, or a file older than the name table): in no sum, and not "unrecognised" either
+ */
+/** @typedef {UpstreamOk | { status: 'unavailable', reason: string }} Upstream */
 
 // ---------- the forecast (forecast.js) ----------
 
@@ -363,6 +409,7 @@ export {};
  *   distinctDescriptions: number, distinctMerchants: number, columnBytes: number }} ledger
  * @property {Stage[]} stages
  * @property {{ on: boolean, corrections: number, merchants: number, rows: number }} learning
+ * @property {{ asOf: string | null, choices: Record<string, string | null> }} upstream
  * @property {{ count: number, changed: string[] }} reread
  * @property {{ total: number, byReason: Record<string, number>, sample: LedgerQuarantinedRow[] }} quarantine
  * @property {number} totalMs
@@ -399,6 +446,10 @@ export {};
  * @property {(merchant: string, category: string | null) => EngineState} setOverride
  * @property {(on: boolean) => EngineState} setLearning
  * @property {(code: string) => EngineState} setCurrency
+ * @property {(snapshot: unknown) => EngineState} setSnapshot
+ * @property {(merchant: string, code: string | null | undefined) => EngineState} setCompany
+ * @property {(map: unknown) => EngineState} setCompanies
+ * @property {(merchant: string) => object[]} explainCompany
  * @property {(query?: RowQuery | null, page?: RowPage | null) => RowsResult} rows
  * @property {(id: number) => Explanation | null} explain
  * @property {(offset?: number, limit?: number) => { total: number, rows: LedgerQuarantinedRow[] }} quarantine

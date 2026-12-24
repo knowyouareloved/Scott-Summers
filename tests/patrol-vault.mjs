@@ -564,6 +564,122 @@ scenario('a tab closed in the middle of a save', async ({ open }) => {
   check(`eight tabs closed in the middle of a save: every next visit verifies, and no row that was kept is lost (rows seen: ${seen.join(', ')})`, !broken && seen.length === 8, broken);
 });
 
+// ---------- the Upstream card's answers and the Tokyo demo ----------
+
+const UPSTREAM_READY = page => page.waitForFunction(() => document.querySelectorAll('#upstream .up-company, #upstream .up-ask li').length > 0);
+const upstreamSeen = page => page.evaluate(() => ({
+  lead: document.querySelector('#upstream .up-lead')?.textContent ?? '',
+  asked: [...document.querySelectorAll('.up-ask li strong')].map(n => n.textContent),
+  yours: [...document.querySelectorAll('.up-yours li > span')].map(n => n.textContent),
+  companies: [...document.querySelectorAll('.up-company strong')].map(n => n.textContent),
+  local: { ...localStorage }, currency: document.querySelector('#currency').value, note: !document.querySelector('#tokyoNote').hidden,
+  spending: document.querySelectorAll('#kpis .kpi-value')[1]?.textContent ?? '',
+  categories: new Set([...document.querySelectorAll('#txTable select')].map(n => n.value)).size,
+}));
+// One merchant key ("atm") with a bank fee that is asked about and two withdrawals that name nobody; one key ("jr") with two railways.
+const JAPAN = ['Date,Description,Amount', '2026-03-01,イオン銀行 ATM手数料 ZQXNEEDLE,-220', '2026-03-02,みずほ銀行 ATM 出金,-50000', '2026-03-03,ATM 引出し,-30000',
+  '2026-03-04,JR東日本 えきねっと,-14020', '2026-03-05,JR東海 新幹線,-27700', '2026-03-06,セブン-イレブン 高円寺南口,-640', ''].join('\n');
+const leadYen = seen => Number(seen.lead.split(' of ')[0].replace(/[^\d.]/g, ''));
+const plainText = local => JSON.stringify(local);
+
+scenario('company answers: kept in the vault and nowhere else, back after a reload, undone for good', async ({ open }) => {
+  const page = await open();
+  await page.goto(home);
+  await drop(page, [['japan.csv', JAPAN]]);
+  await ready(page);
+  await UPSTREAM_READY(page);
+  const before = await upstreamSeen(page);
+  // without a vault an answer is remembered in the browser's storage, like a category correction
+  await page.locator('.up-ask li').filter({ hasText: 'イオン銀行' }).getByRole('button', { name: /^Yes/ }).click();
+  await page.waitForSelector('.up-yours li');
+  const yes = await upstreamSeen(page);
+  check('"Yes" to the bank fee counts 220 and not the 80,000 of the other lines with "ATM" in them', leadYen(yes) === leadYen(before) + 220 && yes.yours.length === 1, { before: before.lead, yes: yes.lead });
+  check('without a vault the answer is in the browser\'s storage', 'spendscape.companies' in yes.local, yes.local);
+
+  await keep(page);
+  const kept = await upstreamSeen(page);
+  check('once a vault is kept, no answer and no merchant name is left in the browser\'s storage', !('spendscape.companies' in kept.local) && !/ZQXNEEDLE|ATM|イオン|8267/.test(plainText(kept.local)), kept.local);
+  // an answer given while the vault is open: "None of these companies" under East Japan Railway
+  await page.locator('[data-k="toggle-9020"]').click();
+  await page.locator('#up-9020 .up-why select').selectOption('');
+  await page.waitForFunction(() => document.querySelectorAll('.up-yours li').length === 2);
+  await tone(page, 'good');
+  const two = await upstreamSeen(page);
+  check('"None of these" under JR East leaves JR Central on the card, and storage stays empty of it',
+    two.companies.includes('Central Japan Railway') && !two.companies.includes('East Japan Railway') && leadYen(two) === leadYen(yes) - 14020 && !/companies|JR|ATM|ZQX/.test(plainText(two.local)), two);
+
+  await page.reload();
+  await unlock(page);
+  await UPSTREAM_READY(page);
+  const back = await upstreamSeen(page);
+  check('after a reload and the passphrase both answers are back, and the card is the same', back.lead === two.lead && back.yours.length === 2 && JSON.stringify(back.companies) === JSON.stringify(two.companies) && !/companies|ZQX/.test(plainText(back.local)), { back, two: two.lead });
+
+  await page.locator('.up-yours li').filter({ hasText: 'イオン銀行' }).getByRole('button', { name: /^Undo/ }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.up-yours li').length === 1);
+  await tone(page, 'good');
+  await page.reload();
+  await unlock(page);
+  await UPSTREAM_READY(page);
+  const undone = await upstreamSeen(page);
+  check('an answer that was undone stays undone after the next reload, the other one stands', undone.yours.length === 1 && undone.asked.some(text => text.includes('イオン銀行')) && leadYen(undone) === leadYen(two) - 220, undone);
+});
+
+scenario('company answers and the disk', async () => {
+  // The answer's key holds the merchant and the name found. With a vault it may be on disk only encrypted, like the statement itself.
+  const dir = await mkdtemp(path.join(tmpdir(), 'spendscape-profile-'));
+  const context = await pw[engine].launchPersistentContext(dir, { ...(engine === 'chromium' ? { channel: 'chromium' } : {}), headless: true, firefoxUserPrefs: { 'browser.sessionstore.interval': 500 } });
+  try {
+    const page = context.pages()[0] ?? await context.newPage();
+    page.setDefaultTimeout(TIMEOUT);
+    await page.goto(home);
+    await drop(page, [['japan.csv', JAPAN]]);
+    await ready(page);
+    await UPSTREAM_READY(page);
+    await keep(page);
+    await page.locator('.up-ask li').filter({ hasText: 'イオン銀行' }).getByRole('button', { name: /^Yes/ }).click();
+    await page.waitForSelector('.up-yours li');
+    await tone(page, 'good');
+    await page.evaluate(() => { localStorage.setItem('plainneedle-probe', 'plainneedle'); });
+    let found = [];
+    for (let tries = 0; tries < 20 && !found.includes('plainneedle'); tries++) {
+      await sleep(500);
+      found = await readableOnDisk(dir, ['ZQXNEEDLE', 'zqxneedle', 'plainneedle']);
+    }
+    check(`with a vault, an answered merchant's name is not readable in the browser's profile on disk (a plain storage item ${found.includes('plainneedle') ? 'is' : 'is not either, in this build'})`,
+      !found.includes('ZQXNEEDLE') && !found.includes('zqxneedle'), { found });
+  } finally {
+    await context.close();
+    await rm(dir, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
+  }
+});
+
+scenario('the Tokyo demo kept in a vault', async ({ open }) => {
+  const page = await open();
+  await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('spendscape.currency', '"GBP"'); } });
+  await openDemo(page, '?demo=tokyo');
+  await UPSTREAM_READY(page);
+  const demo = await upstreamSeen(page);
+  await keep(page);
+  await page.locator('.up-ask li .up-answers button').first().click();
+  await page.waitForSelector('.up-yours li');
+  await tone(page, 'good');
+  await page.goto(home);
+  await unlock(page);
+  await UPSTREAM_READY(page);
+  const back = await upstreamSeen(page);
+  check(`the Tokyo demo comes back from the vault as it was kept: in yen, with its categories, and marked as a made-up person (${back.spending})`,
+    back.currency === 'JPY' && back.spending === demo.spending && back.note && back.categories === demo.categories && back.lead === demo.lead, { demo, back });
+  check('what was answered in the demo is not remembered, in the vault or in storage', back.yours.length === 0 && !('spendscape.companies' in back.local), back);
+  // the visitor's own currency was kept beside it, and is back when the demo is left
+  await press(page, '.topbar', 'New file');
+  await submit(page);
+  await page.waitForSelector('#landing:not([hidden])');
+  await page.locator('#sampleBtn').click();
+  await ready(page);
+  const own = await upstreamSeen(page);
+  check('leaving it gives the visitor\'s own currency back', own.currency === 'GBP' && !own.note, own);
+});
+
 // ---------- main ----------
 
 for (engine of ENGINES) {

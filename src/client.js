@@ -8,7 +8,8 @@
 // `createClient({ forceSync: true })` skips the worker; that also works in Node, for tests.
 import { takeWorker, missedEvents } from './engine-worker.js';
 
-const STATE_OPS = new Set(['ingest', 'setOverrides', 'setOverride', 'setLearning', 'setCurrency', 'reset']);
+const STATE_OPS = new Set(['ingest', 'setOverrides', 'setOverride', 'setLearning', 'setCurrency', 'setSnapshot', 'setCompany', 'setCompanies', 'reset']);
+const COMPANY_OPS = new Set(['setCompany', 'setCompanies']);
 const OVERRIDE_OPS = new Set(['setOverrides', 'setOverride']);
 // How long the worker gets to load its modules before we stop waiting for it.
 const READY_TIMEOUT_MS = 8000;
@@ -26,7 +27,8 @@ const defaultEngine = async () => (await import('./engine/engine.js')).createEng
 const readFile = async f => (await import('./engine/decode.js')).readInput(f);
 
 /**
- * createClient({ forceSync }) → { ingest, setOverrides, setOverride, setLearning, setCurrency, rows, explain, quarantine, reset, close, mode }
+ * createClient({ forceSync }) → { ingest, setOverrides, setOverride, setLearning, setCurrency, setSnapshot, setCompany,
+ *   setCompanies, rows, explain, explainCompany, quarantine, reset, close, mode }
  * Every method returns a Promise of the engine's result. `mode` is 'worker' or 'in-process'.
  * `createWorker` / `loadEngine` / `readyTimeout` exist so tests can inject fakes.
  */
@@ -54,7 +56,8 @@ export function createClient(options = {}) {
     facts = factsOf(result) ?? facts;
     if (op === 'reset') journal = journal.filter(e => e.op !== 'ingest');        // the ledger is gone
     if (op === 'setOverrides') journal = journal.filter(e => !OVERRIDE_OPS.has(e.op)); // the map was replaced
-    if (op === 'setCurrency' || op === 'setLearning') journal = journal.filter(e => e.op !== op);
+    if (op === 'setCurrency' || op === 'setLearning' || op === 'setSnapshot') journal = journal.filter(e => e.op !== op);
+    if (op === 'setCompanies') journal = journal.filter(e => !COMPANY_OPS.has(e.op));   // the answers were replaced
     journal.push({ op, args });
   }
 
@@ -162,6 +165,14 @@ export function createClient(options = {}) {
     setLearning: on => call('setLearning', [on]),
     /** Insight sentences are formatted inside the engine, so it has to know the display currency. */
     setCurrency: code => call('setCurrency', [code]),
+    /** The company snapshot (the parsed data/companies.json, or its text); null takes it away. */
+    setSnapshot: snapshot => call('setSnapshot', [snapshot ?? null]),
+    /** The user's answer about the lines of one answer key (results.upstream gives it with every line):
+     *  a code, null for "none of them", undefined to take it back. */
+    setCompany: (answer, code) => call('setCompany', [answer, code]),
+    setCompanies: map => call('setCompanies', [{ ...map }]),
+    /** Why each description of a merchant is put with a company, or is not. */
+    explainCompany: merchant => call('explainCompany', [merchant]),
     rows: (query = {}, page = {}) => call('rows', [query, page]),
     /** Where the category of one row comes from. */
     explain: id => call('explain', [id]),

@@ -12,6 +12,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { PREFIX, TIMEOUT, startServer, findChrome, launch, connect, openPage, sleep } from './chrome.mjs';
 import { checkPage } from './patrol-page.mjs';
+import { checkUpstream, checkUpstreamFits } from './upstream-page.mjs';
+import { syntheticSnapshot } from './snapshot-fixture.js';
 
 // ---------- checks ----------
 
@@ -1524,7 +1526,7 @@ if (!bin) {
   process.exit(1);
 }
 
-const server = await startServer();
+const server = await startServer({ 'data/companies.json': JSON.stringify(syntheticSnapshot()) });
 const origin = `http://127.0.0.1:${server.address().port}`;
 const profileDir = await mkdtemp(path.join(tmpdir(), 'spendscape-smoke-'));
 let chrome, cdp, crashed = null;
@@ -1557,6 +1559,9 @@ try {
   await checkLearning(cdp, origin, 'worker');
   await checkLearning(cdp, origin, 'in-process');
   await checkPage(cdp, origin, { check, checkClean });
+  await checkUpstream(cdp, origin, 'worker', { check, checkClean });
+  await checkUpstream(cdp, origin, 'in-process', { check, checkClean });
+  await checkUpstreamFits(cdp, origin, { check, checkClean });
   await checkUnitTests(cdp, origin);
 } catch (err) {
   crashed = err;

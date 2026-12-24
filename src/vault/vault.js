@@ -10,7 +10,8 @@
 // Records (container.js says how each is encrypted):
 //   record 0, the manifest, JSON:
 //     { format, savedAt, ledger: { rows, checksum, totals },
-//       settings: { currency, overrides, learning },          learning absent (older saves): on
+//       settings: { currency, overrides, learning, companies, demo },   companies absent: none; learning absent (older saves): on;
+//                                                                       demo 'tokyo': the files are the Tokyo demo, the rest is the visitor's own
 //       contents: [{ digest, bytes, records: [id, …] }],     one per distinct file content
 //       imports:  [{ name, content }] }                      the files in import order
 //   every other record: one chunk (at most CHUNK_BYTES) of one content's bytes.

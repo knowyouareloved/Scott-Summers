@@ -45,7 +45,7 @@ export function monthsList(months) {
 }
 
 /** The sum of amounts, to the cent. */
-const sumOf = amounts => amounts.reduce((sum, amount) => sum + Math.round(amount * 100), 0) / 100;
+export const sumOf = amounts => amounts.reduce((sum, amount) => sum + Math.round(amount * 100), 0) / 100;
 
 /**
  * Bills, one per line, for a trace's "computed as".
@@ -84,7 +84,7 @@ function heldText(summary, level, cut = '') {
  * @param {number} k
  * @param {(amount: number, style?: string) => string} fmt
  */
-function aheadTrace(forecast, k, fmt) {
+export function aheadTrace(forecast, k, fmt) {
   const month = forecast.months[k], { basis, backtest } = forecast;
   const due = basis.bills.filter(c => c.due.includes(month.month));
   const lines = [];
