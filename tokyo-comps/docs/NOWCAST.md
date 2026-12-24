@@ -1,9 +1,17 @@
 # Nowcast: during a fiscal year, what do the reports filed so far add?
 
-*Research protocol of the in-year study (`nowcast/`). Results will be appended as Part II.*
+*Research protocol and results of the in-year study (`nowcast/`).*
+
+**The answer, in short: no method tested could be shown to beat arithmetic.** After a company's half-year
+report, a rule that estimates how much of the change so far carries into the rest of the year was level with
+"the year so far divided by the company's usual share of the year" and not clearly ahead of the other simple
+rules; both registered verdicts are "no clear difference". About half of the change so far does carry.
+The 80% ranges held too rarely after the first quarter to be shown. Nothing here was compared with the
+forecasts companies publish themselves. Results, limits and what went against expectations are in
+[Part II](#part-ii-results).
 
 **Status: Part I was registered on 24 December 2026, before the in-year panel existed and before any
-in-year outcome had been read by anyone on the project.** Part I is frozen from the commit that added this
+in-year outcome had been read by anyone on the project; the study was then run once.** Part I is frozen from the commit that added this
 file. Additions made before the first real score are appended as Part I-A, I-B … with their time; results
 come as Part II; anything done differently from Part I is listed under "Deviations", never edited into it.
 Two further registrations stand in this file as separate dated parts: **Part R**, the FY2026 confirmation
@@ -794,3 +802,507 @@ passes all of H5 on both seeds, or fails 1 or 2.
 **H8. What is never claimed.** That any of this holds on a real statement; that a household's month says
 anything about a company's year or the other way round. The two studies share a question and a discipline,
 not data.
+
+---
+
+# Part II. Results
+
+*Written on 24 December 2026 after the first and only run of the registered study on real data
+(`nowcast/out/real`, run at commit 5df3da4 on the panel frozen at 5c27b4e: in-year panel 946b719c…, round 1's
+fold table 8aa9b32f…, constants 243d3ca4… as fixed at c5d1e51 before the panel was built, freeze record
+332522ba… with no deviation). Every number below was recomputed from the fold table by
+`nowcast/analysis/check.py`, which shares no code with the package, before it was written here; see
+"Checks". Company figures are real; household figures are simulation and say so.*
+
+## Abstract
+
+We asked whether, once a company's in-year reports are filed, its full-year revenue and operating profit
+can be predicted better than by arithmetic anyone can do on those reports: 136 companies listed in Tokyo,
+3,459 quarterly and half-year reports filed from December 2016 to December 2026, every forecast made on the
+day its report was filed from what had been filed by then. **It cannot be shown.** The one registered
+candidate, which estimates how much of the change seen so far this year carries into the rest of it, was
+not "better" than all five simple rules at the half-year point for either target; both registered verdicts
+are **"no clear difference"**, as expected in advance, and by the registered order of tests the first- and
+third-quarter points get no verdict. The candidate was clearly ahead of the mechanical rule for revenue
+(24% of its error at the half year, both intervals above zero) and could not be told from the
+seasonal-share rule (0.9% better; interval over years from 22% worse to 18% better). Three things were not
+expected. **The hard rule to beat for revenue is the oldest one**: the year so far divided by the company's
+own usual share of the year. **The carry is real and it is about a half**: of each point of year-to-date
+change in revenue, 0.43 to 0.64 shows up in the rest of the year, for operating profit 0.34 to 0.46, with
+intervals well away from both 0 and 1. And **the ranges failed where it matters most**: built to hold 8
+times in 10, the mechanical rule's ranges held 60% and 66% after the first quarter and 68% for revenue
+after the third, outside the registered band; they are shown only after the half-year report (75% and 73%)
+and, for profit, after the third quarter (70%). That the forecasts tighten through the year is arithmetic
+and is reported as such: after the half-year report the mechanical rule's error is 50% of the
+start-of-year error for revenue, with 52% of the year still unreported. What ships is the mechanical rule
+with its record. **None of this was compared with the forecasts companies publish themselves, which this
+project does not hold.** On simulated households the shipped month-in-progress figure failed the
+registered bar (it loses to arithmetic late in the month), so nothing was added to Spendscape.
+
+## 1. Data
+
+| | |
+|---|---|
+| Companies | 136, as in round 1 |
+| In-year reports | 3,459 documents: 2,979 quarterly reports and 84 amendments to them, 388 half-year reports and 8 amendments; every such document of these filers in ten years of EDINET's daily lists, by securities code (3,421) and by filer where the list carries no code (38; Part I-C). None failed, none without data |
+| Annual reports | round 1's panel, unchanged: 1,332 reports and their amendments |
+| Information points with a report | start 1,332; Q1 978; H1 1,339; Q3 1,050 |
+| The change of regime, as found | No quarterly report was filed for a quarter starting on or after 1 April 2024. Scored H1 cells from quarterly reports: 577 (revenue), 609 (profit); from half-year reports: 248 and 234 |
+| Late reports | Of 2,962 original quarterly reports found by securities code, 2,877 were filed within 45 days of the quarter's end, 62 within 60, 12 later (the probe's count) |
+
+What became of the information points (one company-year at one point counted once):
+
+| | Revenue: start | Q1 | H1 | Q3 | Profit: start | Q1 | H1 | Q3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Points with a report | 1,332 | 978 | 1,339 | 1,050 | 1,332 | 978 | 1,339 | 1,050 |
+| No forecast: no annual report of the year before on file | 6 | 12 | 19 | 120 | 6 | 12 | 19 | 120 |
+| No forecast: the standard or scope changed against last year's annual report | | 14 | 15 | 13 | | 14 | 15 | 13 |
+| No forecast: no comparative column | | 6 | 6 | 7 | | 6 | 6 | 7 |
+| No forecast: a year that is not twelve months | | 3 | 4 | 3 | | 3 | 4 | 3 |
+| No forecast: no operating income at the point or last year | | | | | 130 | 111 | 130 | 108 |
+| **Forecast made** | 1,326 | 943 | 1,295 | 907 | 1,196 | 832 | 1,165 | 799 |
+| Outcome not there yet (the year in progress, the three companies that stopped filing) | 140 | 2 | 125 | | 131 | | 117 | |
+| Outcome left out by date (ASBJ 29: 81; IFRS 15: 39 to 43) | 124 | 120 | 120 | 120 | | | | |
+| Outcome not comparable | | 2 | 2 | 2 | 7 | 3 | 3 | 3 |
+| Not scored: the candidate could not be fitted yet, or a range had fewer than 20 past errors, or a year had fewer than 20 cells | 148 | 231 | 223 | 219 | 127 | 200 | 202 | 196 |
+| **Scored** | **914** | **588** | **825** | **566** | **931** | **629** | **843** | **600** |
+| Companies / cohorts scored | 136 / 8 | 134 / 6 | 136 / 7 | 134 / 5 | 128 / 8 | 126 / 6 | 128 / 7 | 126 / 5 |
+
+- **Cohorts.** H1: fiscal 2019 to 2025. Q3: fiscal 2019 to 2023. Q1: fiscal 2019 to 2024, one more than
+  section 9 counted: 43 to 44 companies with a year end other than March filed a first-quarter report for
+  fiscal 2024 before the regime ended, enough to make a cohort by the registered minimum of 20.
+- **The 120 third-quarter points without a base year** are mostly the first cohort of the window (reports
+  filed in early 2017, whose previous annual report predates the archive), and Tokyo Metro's years before
+  its listing, whose annual reports round 1's panel does not hold (I-C).
+- **Operating profit is not missing at random**, as section 2 said, but less than feared: IFRS filers'
+  in-year reports carry it from fiscal 2019 or 2020 for most companies. Scored H1 profit cells by cohort,
+  Japanese GAAP / IFRS: 77/24, 83/38, 83/41, 81/42, 81/43, 79/44, 75/50. Seven companies present no
+  operating income at all.
+- Restated comparatives (more than 1% from the figure first reported) touch 8 to 11 scored cells per point.
+  No company-year had two differing truths (A1). Revenue came from the summary table instead of the
+  statements at 41 to 66 forecast points per in-year point.
+- `start` was "no change" under its own name (A11) in 2 scored revenue cells per in-year point and in 31 to
+  36 scored profit cells. The profit progress-rate rules fell back to the mechanical rule under their own
+  names (section 4's guard) in 108 to 129 scored cells (`carried`) and 203 to 264 (`share`) per point: a
+  third of all profit cells for `share`. For profit, those two baselines are in part the mechanical rule.
+
+## 2. Methods
+
+As registered in Part I with the clarifications of Parts I-A to I-C. Choices of the package, fixed in its
+constants before the real panel was built (A14): b by least squares without intercept, a sector's b shrunk
+to the all-company value; a point is fitted from 30 completed company-years; training rows more than 8
+pooled median absolute deviations out are pulled in to that distance (at most 15 to 46 rows in any one fit;
+some row was pulled in for 207 to 309 of the fits per target and point, so this is routine here, not
+rare: annual-report outcomes of the pandemic years are that far out).
+
+Units: CRPS is in log points for revenue (0.031 = 3.1% of the year's revenue) and in shares of last year's
+revenue for profit (0.018 = 1.8% of sales). "Skill" is the share of the mechanical rule's CRPS that an entry
+saves on the same cells. `rest` = reported so far + last year's remaining months (the mechanical rule);
+`carried` = last year × the change so far; `share` = reported so far ÷ the company's usual share of the year.
+
+## 3. Results: the confirmatory tests
+
+### Revenue after the half-year report (the gate)
+
+**Revenue at H1**: 825 scored forecasts, 136 companies, 7 cohorts (fiscal 2019 to 2025)
+
+| `carry` against | Mean CRPS saved | As a share | 95% interval over years | p | 95% interval over companies | Years ahead | Smallest edge found 8 times in 10 |
+|---|---:|---:|---|---:|---|---:|---:|
+| `rw` | +0.0500 | +61.8% | +0.0254 to +0.0783 | 0.003 | +0.0422 to +0.0590 | 7 of 7 | 0.0362 |
+| `start` | +0.0538 | +63.5% | +0.0321 to +0.0790 | 0.001 | +0.0457 to +0.0629 | 7 of 7 | 0.0321 |
+| `rest` | +0.0098 | +24.1% | +0.0046 to +0.0160 | 0.005 | +0.0066 to +0.0133 | 7 of 7 | 0.0078 |
+| `carried` | +0.0066 | +17.6% | -0.0010 to +0.0139 | 0.078 | +0.0048 to +0.0085 | 7 of 7 | 0.0102 |
+| `share` | +0.0003 | +0.9% | -0.0067 to +0.0057 | 0.849 | -0.0018 to +0.0028 | 4 of 7 | 0.0085 |
+
+The last two columns as shares of each baseline's CRPS: the year interval runs from +11% to +39% against
+`rest`, from −3% to +37% against `carried`, and from **−22% to +18% against `share`**. The smallest edge
+the year test would have found 8 times in 10 is 19% of `rest`'s error, 27% of `carried`'s and 27% of
+`share`'s.
+
+**Verdict: no clear difference.** The rule needs all five; `carry` clears `rw`, `start` and `rest` on
+both intervals, misses `carried` on the year interval (p = 0.078) though it was ahead in all seven years,
+and is level with `share` (ahead in 4 of 7 years). Section 9 said a test of this shape finds an edge of a
+tenth of the mechanical rules' error two times in three in an ordinary world and one time in four with a
+shared break in the window; against `share` the realised spread means only an edge of a quarter could have
+been seen. So this is **not** evidence that the carry adds nothing to the seasonal-share rule. It is
+evidence that if it adds something, seven years cannot show it.
+
+### Operating profit after the half-year report (the gate)
+
+**Operating profit at H1**: 843 scored forecasts, 128 companies, 7 cohorts (fiscal 2019 to 2025)
+
+| `carry` against | Mean CRPS saved | As a share | 95% interval over years | p | 95% interval over companies | Years ahead | Smallest edge found 8 times in 10 |
+|---|---:|---:|---|---:|---|---:|---:|
+| `rw` | +0.0183 | +50.9% | +0.0072 to +0.0288 | 0.006 | +0.0139 to +0.0235 | 7 of 7 | 0.0148 |
+| `start` | +0.0195 | +52.4% | +0.0089 to +0.0294 | 0.004 | +0.0145 to +0.0251 | 7 of 7 | 0.0140 |
+| `rest` | +0.0027 | +13.1% | -0.0005 to +0.0057 | 0.084 | +0.0013 to +0.0042 | 6 of 7 | 0.0043 |
+| `carried` | +0.0081 | +31.3% | +0.0022 to +0.0136 | 0.014 | +0.0056 to +0.0112 | 6 of 7 | 0.0078 |
+| `share` | +0.0020 | +10.3% | -0.0028 to +0.0067 | 0.345 | +0.0008 to +0.0035 | 5 of 7 | 0.0065 |
+
+As shares: from −2% to +28% against `rest`, +9% to +53% against `carried`, −14% to +34% against `share`.
+
+**Verdict: no clear difference.** Every company interval is above zero; the year interval includes zero
+against `rest` (p = 0.084; ahead in 6 of 7 years) and against `share` (p = 0.35). On the constant set of 93
+companies scored in every cohort the same comparison gives +14.6% against `rest` with a year interval that
+again includes zero: the same reading. Reading the company column alone would have announced a model that
+beats arithmetic for profit. That is the case the year interval exists for (round 1, section 8).
+
+### The first and third quarter: reported, no verdict
+
+By the registered order, with the gate not passed, these get intervals and no verdict.
+
+**Revenue at Q1**: 588 scored forecasts, 134 companies, 6 cohorts (fiscal 2019 to 2024)
+
+| `carry` against | Mean CRPS saved | As a share | 95% interval over years | p | 95% interval over companies | Years ahead | Smallest edge found 8 times in 10 |
+|---|---:|---:|---|---:|---|---:|---:|
+| `rw` | +0.0364 | +38.5% | +0.0190 to +0.0528 | 0.003 | +0.0267 to +0.0474 | 6 of 6 | 0.0229 |
+| `start` | +0.0417 | +41.8% | +0.0281 to +0.0541 | 0.000 | +0.0316 to +0.0530 | 6 of 6 | 0.0176 |
+| `rest` | +0.0122 | +17.4% | +0.0014 to +0.0243 | 0.034 | +0.0045 to +0.0205 | 6 of 6 | 0.0155 |
+| `carried` | +0.0185 | +24.2% | -0.0033 to +0.0382 | 0.083 | +0.0126 to +0.0248 | 5 of 6 | 0.0281 |
+| `share` | +0.0031 | +5.0% | -0.0153 to +0.0192 | 0.784 | -0.0013 to +0.0080 | 3 of 6 | 0.0234 |
+
+**Revenue at Q3**: 566 scored forecasts, 134 companies, 5 cohorts (fiscal 2019 to 2023)
+
+| `carry` against | Mean CRPS saved | As a share | 95% interval over years | p | 95% interval over companies | Years ahead | Smallest edge found 8 times in 10 |
+|---|---:|---:|---|---:|---|---:|---:|
+| `rw` | +0.0762 | +80.1% | +0.0328 to +0.1224 | 0.009 | +0.0648 to +0.0890 | 5 of 5 | 0.0600 |
+| `start` | +0.0810 | +81.1% | +0.0460 to +0.1182 | 0.003 | +0.0689 to +0.0950 | 5 of 5 | 0.0483 |
+| `rest` | +0.0063 | +24.8% | +0.0010 to +0.0113 | 0.030 | +0.0042 to +0.0085 | 5 of 5 | 0.0069 |
+| `carried` | +0.0019 | +9.3% | -0.0022 to +0.0058 | 0.275 | +0.0011 to +0.0028 | 2 of 5 | 0.0053 |
+| `share` | -0.0008 | -4.7% | -0.0041 to +0.0019 | 0.370 | -0.0022 to +0.0006 | 2 of 5 | 0.0040 |
+
+**Operating profit at Q1**: 629 scored forecasts, 126 companies, 6 cohorts (fiscal 2019 to 2024)
+
+| `carry` against | Mean CRPS saved | As a share | 95% interval over years | p | 95% interval over companies | Years ahead | Smallest edge found 8 times in 10 |
+|---|---:|---:|---|---:|---|---:|---:|
+| `rw` | +0.0158 | +38.9% | +0.0041 to +0.0241 | 0.015 | +0.0111 to +0.0212 | 6 of 6 | 0.0136 |
+| `start` | +0.0168 | +40.4% | +0.0067 to +0.0244 | 0.006 | +0.0114 to +0.0228 | 6 of 6 | 0.0121 |
+| `rest` | +0.0055 | +18.2% | +0.0012 to +0.0084 | 0.019 | +0.0027 to +0.0087 | 6 of 6 | 0.0049 |
+| `carried` | +0.0094 | +27.4% | +0.0020 to +0.0148 | 0.019 | +0.0066 to +0.0125 | 6 of 6 | 0.0087 |
+| `share` | +0.0056 | +18.5% | +0.0012 to +0.0090 | 0.021 | +0.0034 to +0.0081 | 6 of 6 | 0.0053 |
+
+**Operating profit at Q3**: 600 scored forecasts, 126 companies, 5 cohorts (fiscal 2019 to 2023)
+
+| `carry` against | Mean CRPS saved | As a share | 95% interval over years | p | 95% interval over companies | Years ahead | Smallest edge found 8 times in 10 |
+|---|---:|---:|---|---:|---|---:|---:|
+| `rw` | +0.0298 | +72.8% | +0.0114 to +0.0471 | 0.010 | +0.0227 to +0.0378 | 5 of 5 | 0.0239 |
+| `start` | +0.0304 | +73.2% | +0.0123 to +0.0474 | 0.009 | +0.0231 to +0.0389 | 5 of 5 | 0.0235 |
+| `rest` | +0.0014 | +11.4% | -0.0010 to +0.0037 | 0.183 | +0.0003 to +0.0026 | 4 of 5 | 0.0031 |
+| `carried` | +0.0033 | +23.0% | +0.0001 to +0.0065 | 0.048 | +0.0020 to +0.0049 | 5 of 5 | 0.0043 |
+| `share` | +0.0013 | +10.2% | -0.0011 to +0.0035 | 0.227 | +0.0002 to +0.0025 | 4 of 5 | 0.0031 |
+
+Two things a reader will notice and should not over-read. **For operating profit after the first quarter
+every one of the five year intervals is above zero** (largest p = 0.021, ahead in 6 of 6 years, +18%
+against the mechanical rule). Had Q1 been the gate, and had the level not been shared with a second
+target, this would have been called "better". It was not the gate, for a reason fixed in advance (H1 has
+the most years), and it is one cell of six looked at, three of whose six years are the pandemic's. It is a
+finding to test on years to come, and there will be none: no first-quarter report has been filed since
+2024. **For revenue after the third quarter `carry` is behind `share`** (−4.7%).
+
+**Without fiscal 2019 to 2021** neither H1 verdict changes (four cohorts left). At Q1 three cohorts are
+left and at Q3 two, below the minimum of four: **for the first and third quarter there is no "calm years"
+reading at all.** Three of the five or six years those points were ever scored on are the pandemic's
+arrival, year and rebound, and the regime has ended.
+
+## 4. Results: the carry (Q-d, N2)
+
+How much of the year-to-date change shows up in the rest of the year, fitted without intercept on the
+scored company-years:
+
+| | Point | n | b, all cohorts | Mean of the cohorts' b (95% interval over cohorts) | Without fiscal 2019–21 | Lowest and highest cohort | With an intercept: slope |
+|---|---|---:|---:|---|---:|---|---:|
+| Revenue | Q1 | 588 | **0.43** | 0.51 (0.36 to 0.67) | 0.60 | 0.33 (fiscal 2020), 0.77 (fiscal 2022) | 0.41 |
+| Revenue | H1 | 825 | **0.55** | 0.58 (0.47 to 0.69) | 0.68 | 0.45 (fiscal 2020), 0.73 (fiscal 2022) | 0.52 |
+| Revenue | Q3 | 566 | **0.64** | 0.63 (0.40 to 0.87) | 0.78 | 0.37 (fiscal 2021), 0.85 (fiscal 2023) | 0.61 |
+| Operating profit | Q1 | 629 | **0.34** | 0.39 (0.31 to 0.47) | 0.37 | 0.27 (fiscal 2021), 0.47 (fiscal 2024) | 0.34 |
+| Operating profit | H1 | 843 | **0.46** | 0.46 (0.30 to 0.61) | 0.36 | 0.25 (fiscal 2023), 0.71 (fiscal 2019) | 0.45 |
+| Operating profit | Q3 | 600 | **0.40** | 0.40 (0.26 to 0.54) | 0.38 | 0.29 (fiscal 2020), 0.58 (fiscal 2021) | 0.38 |
+
+**N2 holds.** Every interval lies inside the registered band (revenue 0.3 to 0.9; profit 0 to 0.6, the H1
+profit interval touching 0.61 at its upper end) and excludes both 0 and 1: neither mechanical rule is
+simply right. For revenue b rises through the year as expected (0.43, 0.55, 0.64). For profit it does not
+(0.34, 0.46, 0.40). The pandemic years pull the revenue b down (0.55 with them at H1, 0.68 without): in
+those years the first half said less than usual about the second. With an intercept the slope is within
+about 0.03 of b at every point (B2): common growth is not what the carry is made of here.
+
+This is the study's positive result, and it is a description, not a forecasting claim: **about half of
+what the reports so far show, against the same months of last year, is still there in the months to come.**
+The mechanical rule assumes none of it; the progress-rate rules assume all of it.
+
+## 5. Results: the ranges (Q-c, N3)
+
+The 80% range of the rule that ships (`rest`, the shared layer), by point; "held" of scored:
+
+| | Point | Held | Below / above | By cohort, fiscal 2019 … | Registered band 70–90% | On the page |
+|---|---|---:|---:|---|---|---|
+| Revenue | Q1 | 355 of 588 = 60.4% | 138 / 95 | 46%, 44%, 66%, 52%, 79%, 93% | **outside** | middle, counts, no range |
+| Revenue | H1 | 618 of 825 = 74.9% | 117 / 90 | 55%, 60%, 71%, 64%, 83%, 93%, 92% | inside | range |
+| Revenue | Q3 | 386 of 566 = 68.2% | 96 / 84 | 55%, 60%, 80%, 64%, 84% | **outside** | no range |
+| Profit | Q1 | 413 of 629 = 65.7% | 103 / 113 | 62%, 51%, 65%, 64%, 77%, 88% | **outside** | no range |
+| Profit | H1 | 614 of 843 = 72.8% | 109 / 120 | 66%, 54%, 69%, 68%, 79%, 89%, 84% | inside | range |
+| Profit | Q3 | 421 of 600 = 70.2% | 84 / 95 | 68%, 66%, 68%, 66%, 82% | inside, by one forecast | range |
+
+**N3 is refuted at three of six points.** I expected every point inside the band and below 80%; all six are
+below 80%, and the first quarter (both targets) and revenue after the third quarter are outside. The
+pattern is round 1's: a layer built from earlier years' errors is too narrow while a shock is arriving and
+working through (fiscal 2019 to 2022 held 44% to 71%, with one cohort at 80%) and too wide once calm returns (fiscal 2024 and 2025
+held 84% to 93%). Averaged, it lands near 70%, not 80%. The band was applied by the letter: profit after
+the third quarter shows a range on the strength of one forecast (420 of 600 would be 70.0%), and nobody
+should read 70.2% as a pass with room. Every range on the page should be read as somewhat too narrow.
+
+The candidate's own range (`carry+native`, exploratory) held 81.9% and 80.0% at H1, 74.3% and 72.8% at Q1,
+77.6% and 79.0% at Q3 (revenue, profit): closer to its claim at every point than the shared layer on the
+same forecasts, as round 1 saw for its pooled model. Its CRPS was within 3% of the shared layer's and no
+year interval excludes zero. Same reading as round 1: a finding to test, not a method to ship.
+
+## 6. Results: what is arithmetic
+
+On company-years scored at both points:
+
+| | Point | Company-years | Mechanical rule's CRPS as a share of "no change" at the start | Share of the year still unreported (by last year's shares) | Median width of its 80% range as a share of the start's |
+|---|---|---:|---:|---:|---:|
+| Revenue | Q1 | 588 | 74.0% | 76.7% | 77.8% |
+| Revenue | H1 | 825 | 50.0% | 51.8% | 51.3% |
+| Revenue | Q3 | 566 | 26.2% | 26.1% | 30.2% |
+| Profit | Q1 | 629 | 74.1% | 77.0% | 80.7% |
+| Profit | H1 | 843 | 56.0% | 52.1% | 58.6% |
+| Profit | Q3 | 600 | 30.3% | 26.3% | 41.6% |
+
+**For revenue the error left is, almost to the point, the share of the year not yet reported.** Nothing has
+been learned about the remaining months that was not known at the start; the reported months have simply
+stopped being a forecast. That is the trivial part of section 1, measured. For profit the error left is a
+little more than the share of the year left (56% against 52% at the half year, 30% against 26% after nine
+months): the rest of a year's profit is harder to call than its share of sales suggests. N4 expected that
+direction and it holds, but both my figures were wrong: I expected under 25% for revenue (26.2%) and over
+35% for profit (30.3%). The last quarter's write-downs matter less than I thought.
+
+## 7. What was expected, and what happened
+
+| | Expected (section 7) | Happened |
+|---|---|---|
+| N1-R | `carry` ahead of `rest` clearly and of `carried` by a few percent; verdict "no clear difference"; `rest` ships | Verdict as expected. Ahead of `rest` by 24% (both intervals), of `carried` by 18% (not on the year interval). **Not expected: `share`, the company's own usual share of the year, is as good as `carry`** (+0.9%). I had named `carried` as the harder mechanical rule; it is `share`, by 17% of CRPS at H1 (both intervals above zero) |
+| N1-P | Ahead of `carried` and `share` clearly, of `rest` narrowly; "no clear difference" | Verdict as expected. Ahead of `carried` by 31% (both intervals); of `rest` by 13% and of `share` by 10%, neither on the year interval |
+| N2 | b strictly between the rules: revenue 0.3–0.9, nearer 1 later; profit 0–0.6 | Holds (section 4) |
+| N3 | 80% ranges hold 70–90% at every in-year point, below 80% | **Refuted at three of six points** (section 5) |
+| N4 (expl.) | Error left at Q3: revenue under 25% of the start's, profit over 35% | 26.2% and 30.3%: the direction, not the sizes |
+| N5 (expl.) | No exploratory entry ahead of `carry` on both intervals; native ranges no worse | Holds. Nearest: quantile lines with their own range (`qreg+native`) 6.5% ahead for revenue at H1, company interval above zero, year interval not. The annual prior (`bayes`) added nothing for revenue (+1.4% at H1) and was **worse** for profit at every point (10% to 37% behind `carry`; both intervals below zero at Q3). Pooled shares were within a few points of own shares |
+| N6 (expl.) | No verdict changes without fiscal 2019–21; b moves by less than 0.2 | Holds where it can be read (H1): verdicts unchanged, b moves by 0.13 (revenue) and 0.10 (profit). At Q1 and Q3 it cannot be read (section 3) |
+
+**The simple rules among themselves** (exploratory; for the next registration). Revenue: `share` beat
+`rest` by 23% at H1 and 28% at Q3 with both intervals above zero, and by 13% at Q1 without. `carried` did
+not beat `rest` at Q1 or H1. Profit: `share` and `rest` are level at every point (−0.3%, +3.1%, +1.3%), and
+`carried` is 13% to 27% **worse** than `rest` (both intervals below zero at H1). **So the rule that ships
+for revenue, fixed in advance, is measurably not the best simple rule.** It ships because the protocol says
+so and because changing the stopping rule after seeing which rule won is the hindsight the rule exists to
+prevent. For profit the fixed choice was the right one.
+
+**Robustness** of `carry` against `rest` (share of CRPS saved, interval over years in CRPS units); none is
+a verdict:
+
+| | Point | Reading | n | Share saved | Interval over years |
+|---|---|---|---:|---:|---|
+| Revenue | Q1 | as registered | 588 | +17.4% | +0.0014 to +0.0243 (6 cohorts) |
+| Revenue | Q1 | without fiscal 2019 to 2021 | 277 | +25.3% | too few cohorts |
+| Revenue | Q1 | without restated comparatives | 580 | +16.7% | +0.0010 to +0.0234 (6 cohorts) |
+| Revenue | Q1 | without the largest 1% of outcomes | 582 | +17.2% | +0.0009 to +0.0246 (6 cohorts) |
+| Revenue | H1 | as registered | 825 | +24.1% | +0.0046 to +0.0160 (7 cohorts) |
+| Revenue | H1 | without fiscal 2019 to 2021 | 495 | +28.5% | -0.0027 to +0.0245 (4 cohorts) |
+| Revenue | H1 | without restated comparatives | 814 | +23.8% | +0.0043 to +0.0158 (7 cohorts) |
+| Revenue | H1 | without the largest 1% of outcomes | 816 | +23.8% | +0.0044 to +0.0159 (7 cohorts) |
+| Revenue | H1 | half-year reports only | 248 | +27.0% | too few cohorts |
+| Revenue | H1 | quarterly reports only | 577 | +23.4% | +0.0044 to +0.0178 (6 cohorts) |
+| Revenue | Q3 | as registered | 566 | +24.8% | +0.0010 to +0.0113 (5 cohorts) |
+| Revenue | Q3 | without fiscal 2019 to 2021 | 233 | +33.3% | too few cohorts |
+| Revenue | Q3 | without restated comparatives | 558 | +24.4% | +0.0010 to +0.0110 (5 cohorts) |
+| Revenue | Q3 | without the largest 1% of outcomes | 560 | +24.7% | +0.0013 to +0.0110 (5 cohorts) |
+| Operating profit | Q1 | as registered | 629 | +18.2% | +0.0012 to +0.0084 (6 cohorts) |
+| Operating profit | Q1 | without fiscal 2019 to 2021 | 290 | +20.1% | too few cohorts |
+| Operating profit | Q1 | without restated comparatives | 620 | +18.1% | +0.0011 to +0.0084 (6 cohorts) |
+| Operating profit | Q1 | without the largest 1% of outcomes | 622 | +17.7% | +0.0001 to +0.0086 (6 cohorts) |
+| Operating profit | Q1 | constant set (13 companies) | 78 | +21.2% | -0.0047 to +0.0106 (6 cohorts) |
+| Operating profit | H1 | as registered | 843 | +13.1% | -0.0005 to +0.0057 (7 cohorts) |
+| Operating profit | H1 | without fiscal 2019 to 2021 | 495 | +12.5% | -0.0023 to +0.0070 (4 cohorts) |
+| Operating profit | H1 | without restated comparatives | 832 | +13.0% | -0.0004 to +0.0057 (7 cohorts) |
+| Operating profit | H1 | without the largest 1% of outcomes | 834 | +11.8% | -0.0007 to +0.0052 (7 cohorts) |
+| Operating profit | H1 | constant set (93 companies) | 651 | +14.6% | -0.0002 to +0.0060 (7 cohorts) |
+| Operating profit | H1 | half-year reports only | 234 | +5.1% | too few cohorts |
+| Operating profit | H1 | quarterly reports only | 609 | +15.3% | -0.0021 to +0.0068 (6 cohorts) |
+| Operating profit | Q3 | as registered | 600 | +11.4% | -0.0010 to +0.0037 (5 cohorts) |
+| Operating profit | Q3 | without fiscal 2019 to 2021 | 247 | +11.6% | too few cohorts |
+| Operating profit | Q3 | without restated comparatives | 591 | +11.2% | -0.0010 to +0.0037 (5 cohorts) |
+| Operating profit | Q3 | without the largest 1% of outcomes | 594 | +10.6% | -0.0011 to +0.0035 (5 cohorts) |
+| Operating profit | Q3 | constant set (101 companies) | 505 | +12.8% | -0.0010 to +0.0040 (5 cohorts) |
+
+With the years left out by date scored as well (the package's figure, not recomputed here): revenue +15.2%,
++25.1%, +26.5% at Q1, H1, Q3. No reading changes a verdict.
+
+## 7a. Households: the month in progress (simulated ledgers only)
+
+Everything in this section is **simulation**: Spendscape's own household simulator, 1,800 households per
+run, development on seed 11 and one confirmation run on seed 60227, fixed in Part H before either was run.
+No real bank statement exists in the repository. Every figure was recomputed from the study's row files
+(`nowcast/out/household/dev-rows.json.gz`, `confirm-rows.json.gz`) by `nowcast/analysis/household_check.py`,
+which shares no code with the study; the figures below are that recomputation, on all 1,800 households of
+each run (the study's own tables leave out the one and four households without a start-of-month figure;
+the third decimal differs, no verdict does).
+
+**The registered bar was not met. Nothing ships.** The shipped month-in-progress figure passed three of
+the four conditions on both runs and failed the second, on both runs, on the same days.
+
+Mean absolute miss of the month's total as a share of a typical month, six everyday kinds of household
+(1,200 per run), confirmation run (development run in brackets):
+
+| Rule | Day 5 | Day 10 | Day 15 | Day 20 | Day 25 |
+|---|---:|---:|---:|---:|---:|
+| last month's total | 0.195 (0.183) | 0.195 (0.183) | 0.195 (0.183) | 0.195 (0.183) | 0.195 (0.183) |
+| pace so far × days in the month | 2.458 (2.430) | 1.150 (1.156) | 0.609 (0.604) | 0.324 (0.313) | 0.144 (0.141) |
+| the forecast made at the end of the month before, held | 0.119 (0.119) | 0.119 (0.119) | 0.119 (0.119) | 0.119 (0.119) | 0.119 (0.119) |
+| **spent so far + what the rest of a month usually brings** (arithmetic) | 0.130 (0.130) | 0.090 (0.084) | 0.073 (0.073) | 0.056 (0.060) | 0.040 (0.039) |
+| **shipped** | 0.109 (0.107) | 0.089 (0.084) | 0.074 (0.073) | 0.058 (0.061) | 0.042 (0.042) |
+| shipped, against arithmetic | 16.4% better (17.7%) | 1.0% better (0.6%) | 1.4% worse (0.5%) | **2.8% worse (2.4%)** | **5.3% worse (5.4%)** |
+| nominee: shipped, told the day | 0.109 (0.107) | 0.087 (0.081) | 0.073 (0.072) | 0.056 (0.060) | 0.039 (0.039) |
+
+| Condition of H5, for the shipped figure | Confirmation run | Development run | |
+|---|---|---|---|
+| 1. At least 5% better than "last month" and than "pace" at every day, interval above zero, no kind of household worse than the better of the two | holds at all five days | holds | **met** |
+| 2. At no day more than 2% worse than arithmetic | 2.8% worse at day 20, 5.3% at day 25 | 2.4% and 5.4% | **not met**, on both runs |
+| 3. 80% range holds 75% to 90% at every day, everyday and hard kinds | everyday 82.3 to 84.3%; hard 76.5 to 80.3% | everyday 82.1 to 85.3%; hard 79.5 to 81.8% | **met** |
+| 4. The range narrows from each day to the next, and never starts below what is spent | median width 0.375, 0.306, 0.243, 0.193, 0.131 of a typical month; never below | 0.374, 0.301, 0.249, 0.192, 0.130; never | **met** |
+
+What this supports, and no more:
+
+- **Against the two obvious rules the shipped figure is far better at every day.** "Pace" is useless early
+  in a month (the rent is paid on day 1 and gets multiplied by six) and still three times worse on day 25.
+- **Its range is honest at every one of the five days**, for everyday and for hard households alike.
+- **From the middle of the month on it adds nothing to arithmetic, and late in the month it loses to it.**
+  The reason was measured by the study's author and is visible in the rows: the engine counts the month
+  from the day of the last row in the file, not from the day the file was made. In three to four simulated
+  households in ten the last row is before the day of the cut (27 to 29% at day 5, 36 to 45% from day 10
+  on), and the days without a row are information the engine does not use. The arithmetic rule, as
+  registered, knows the day.
+- **Telling the engine the day removes the loss and is not a large enough gain to replace anything.** The
+  one nominee allowed (the shipped method with a zero-amount row on the day of the cut; no new constant) was
+  never more than 0.2% worse than arithmetic and its range held 77.2 to 86.2%; against the shipped figure it
+  was 0.2% worse at day 5 and 2.5%, 1.4%, 2.6% and 5.6% better at days 10 to 25 (confirmation run), so 5%
+  better on one day where H6 asks for three. H6 is not met on either run.
+- **My registered expectation (H7) was wrong on both counts.** I expected the range to fail for the hard
+  kinds at some day and the comparison with arithmetic to pass. The range held everywhere, and arithmetic
+  is where the figure failed.
+
+Consequences, as registered: no by-day view is added to Spendscape, `forecast.js` and every number on the
+page are unchanged, and the finding goes to the owner as a proposal: give the forecast the statement's
+date. The simulator's households are tidier than real ones and were written by the project that wrote
+the method; none of this is a statement about a real ledger.
+
+## 8. What ships
+
+- **Tokyo Comps, "This year so far".** At every in-year point, for both targets: the mechanical rule
+  (reported so far plus what the rest of last year brought), because nothing was KEPT. A range beside it
+  only after the half-year report (both targets) and, for profit, after the third quarter; elsewhere the
+  middle, the counts and the reason. For a current year the statutory filings give one in-year point, the
+  half-year report. Under every range the registered sentence that this is not the company's forecast and
+  has not been compared with it.
+- **The in-year panel**, with what was known on each day, and the estimate of the carry.
+- **Spendscape:** nothing. The bar of Part H was not met.
+- **Not shipped:** `carry`, any exploratory entry, any range at a point outside the band.
+
+## 9. What we do not know
+
+- **Whether anything here adds to what companies say themselves.** Section 8 of Part I. Most listed
+  companies publish a full-year forecast before every one of our points; none is in our data. Every "ahead"
+  and "level" above is among forecasts built from statutory filings alone. Nothing in this paper supports a
+  sentence that a nowcast beats, matches or stands for a company's own forecast.
+- **Whether the carry pays over the seasonal-share rule.** The interval allows `carry` to be 22% worse or
+  18% better than `share` for revenue at the half year. Seven years cannot say more.
+- **Anything about a calm first or third quarter.** Three of the five or six scored years at those points
+  are the pandemic's; the quarterly regime has ended; no eighth cohort will come from statutory filings.
+- **How wide the intervals over years really are.** Section 9: with a shock that all companies share in
+  mid-year, a 95% interval over five to seven years lay wholly above the truth in 12 to 25% of simulated
+  studies. This window holds such a shock. Every interval here is at best as wide as stated.
+- **Companies in trouble.** The universe was chosen in 2026 from companies listed then. Twelve quarterly
+  reports in ten years were filed more than 60 days after the quarter's end; a point without a report is
+  not scored. The ranges are too narrow for "a listed company" in general.
+- **Operating profit of IFRS filers before fiscal 2019**, and of the seven companies that present none.
+- **What the documents said on the day they were filed.** The files are as EDINET served them on 24
+  December 2026 (I-C, C2).
+- **Tokyo Metro before its listing, and what round 1's annual panel lacks.** Twelve annual reports of two
+  companies are listed by EDINET without a securities code and are in neither round's annual panel (I-C,
+  C1). Round 1's published numbers stand as numbers about the panel it had; its limits should have said so.
+- **Three nine-month years in round 1's annual history** (its section 8) reach this study only through
+  `start`, a baseline far behind at every in-year point; no in-year evidence touches them.
+- **Whether quarterly figures published at the exchange would change any of this.** They exist after 2024
+  (from general knowledge, not from our data); this project reads statutory reports only.
+- **Households.** All of section 7a is simulation by the project that wrote the method.
+- **Data errors no check caught.** The reader was corrected four times against real filings before the
+  freeze (I-C, C3), by checks on reported values. There may be others.
+
+## 10. What should happen next (for the owner)
+
+1. **Run Part R in July 2027** (`python nowcast/analysis/fy2026_test.py --history data/history`). It refuses
+   to run earlier.
+2. **Register the half-year point forward.** Each November adds one cohort of half-year reports and each
+   June its outcomes. A registration for the next three cohorts (fiscal 2026 to 2028) with `share` as the
+   fixed simple rule for revenue and `rest` for profit, `carry` against both, and the candidate's own range
+   against the shared layer, would test on new years the three things this run could only point at.
+3. **The benchmark that matters is the company's own forecast.** It is published in earnings summaries at
+   the exchange. With it, section 8 of Part I already fixes the comparison. Without it, this line of work
+   answers a smaller question than a reader assumes.
+4. **A new annual panel** that includes annual reports EDINET lists without a securities code (I-C).
+5. **Spendscape: tell the forecast the statement's date.** Section 7a. A proposal with its counts, not a
+   change.
+
+## Checks
+
+- `python nowcast/analysis/check.py nowcast/out/real/folds.csv.gz --facts data/inyear/facts.csv --results
+  nowcast/out/real/results.json`. **The table:** 5,941 `rest`, 3,145 `carried`, 3,145 `rw` and 5,248 `carry`
+  point forecasts rebuilt from the table's evidence columns, 0 differ; 48,989 ranges rebuilt from the
+  table's own earlier errors at the same point, with the floor, 0 differ (largest gap 1e-6, the file's
+  rounding); one scored set per target and point; every truth filed after its forecast. **The filings**
+  (pandas on the frozen `facts.csv`): for 4,051 scored in-year cells the forecast's day is the report's
+  first filing day, the year-to-date figure and the comparative are that report's, and the truth is the
+  first annual report's: 4,051 of 4,051 on each count. **The package's own results:** 354 numbers (every
+  comparison of `carry` with the five baselines: mean, share, year interval, p, years ahead, n; every
+  entry's CRPS and coverage) and 42 numbers of the carry: all agree (one p-value in the sixth decimal).
+  Company-bootstrap bounds differ by random stream; none changes sign.
+- **Not recomputed here**, taken from the package: the sensitivity row with the years left out by date, the
+  count of pulled-in training rows, and the fall-back counts of the profit progress-rate rules.
+- **A plant of my own** on a copy of the synthetic panel (every figure in documents filed from 2023 made
+  absurd, 300 late amendments and late annual rows added): of 15,265 forecast rows made before that day, 0
+  cells differ. The package's author and the pipeline's author each ran their loader against the other's on
+  the frozen real panel.
+- `python nowcast/analysis/household_check.py nowcast/out/household/dev-rows.json.gz
+  nowcast/out/household/confirm-rows.json.gz`: section 7a.
+- `python nowcast/analysis/fy2026_test.py --history data/history --selfcheck`: 1,764 of 1,764 frozen
+  outcomes of earlier cohorts reproduced; no outcome of cohort 2026 read.
+
+## Deviations from the protocol
+
+Part I is as registered. What was done differently, or in addition:
+
+1. **A1 to A14, B1 to B8** (Parts I-A, I-B): clarifications from the two reviews and from using the
+   package on the synthetic panel, all before any real in-year value existed. The ones with weight: the
+   remainder is built from the comparative column (changed while Part I was still a draft, on the probe's
+   counts); `start` falls back to "no change" instead of removing a cell (A11); the scored set is defined by
+   the entries a verdict rests on (A12); the p-value against the Holm level decides (B3).
+2. **C1 to C3** (Part I-C): the 38 reports listed without a securities code were added and the annual panel
+   was left as round 1 froze it; the reader was corrected four times against real filings before the freeze.
+3. **The sentence under every range** was reworded after registration and before any real figure stood
+   under it: "Most listed companies publish their own full-year forecast; none of those are in our data, so
+   this range has not been compared with the company's own and does not stand for it." Part I's sentence
+   said "the company publishes", which asserts something about each company that we cannot check.
+4. **Section 9 counted five scored cohorts at Q1; there are six** (fiscal 2024, 43 to 44 companies). By the
+   registered rule it is a cohort. The power table was not rerun for it; Q1 carries no verdict.
+5. **The package changed after its constants were fixed (c5d1e51) and before the freeze**, with no real
+   outcome seen: the freeze guard; one profit scale per company-year (the protocol's S; before, two points
+   of one company-year could divide by two different revenue figures); the funnel's reasons counted apart.
+   The constants' hash in the run equals that of c5d1e51.
+6. **Households:** the start-of-month rule is the shipped forecast held (A10); the study's own tables
+   leave out one and four households without that figure, this paper's recomputation does not; the nominee
+   was named before the confirmation seed was run, and that seed was run once.
+7. **The constant-set reading** was registered for profit. For revenue it is printed by the package but
+   means little (the years left out by date remove most Japanese-GAAP companies from one cohort), and is
+   not used here.
+8. **Part R** gained clarifications R-A1 to R-A3 on the day of registration (what the hash is of; how the
+   script guards the date).
+
+Nothing else. The study was run once.

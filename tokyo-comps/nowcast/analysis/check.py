@@ -254,14 +254,22 @@ def from_filings(folds: pd.DataFrame, facts_path: str) -> tuple[dict[str, int], 
     for row in cells.itertuples():
         count["cells"] += 1
         metric = "revenue" if row.target == "R" else "operating_income"
-        mine = one(in_year, (row.doc_id, row.fy_end, row.point, metric, row.source))
+        # The table's `source` names the branch of the REVENUE figure (Part I-A, A1). Operating income is taken from
+        # the statements where the report has it there, whatever the revenue's branch: try the statements first.
+        sources = [row.source] if row.target == "R" else ["statement", "summary"]
+        mine, source = None, row.source
+        for candidate in sources:
+            mine = one(in_year, (row.doc_id, row.fy_end, row.point, metric, candidate))
+            if mine is not None:
+                source = candidate
+                break
         if mine is None:
             count["not_found"] += 1
             examples.append(f"{row.code} {row.fy_end} {row.point} {row.target}: no {row.source} row in document {row.doc_id}")
             continue
         count["day_is_the_filing_day"] += int((mine.filed_on == row.origin).any())
-        count["ytd_is_the_report's"] += int((np.abs(mine.number - row.ytd) <= 0.5).any())
-        before = one(comparative, (row.doc_id, row.point, metric, row.source))
+        count["ytd_is_the_report's"] += int((np.abs(mine.number - row.ytd) <= np.maximum(0.5, 1e-7 * np.abs(mine.number))).any())   # the table keeps 8 digits
+        before = one(comparative, (row.doc_id, row.point, metric, source))
         if before is not None:
             if row.target == "R":
                 expected = row.ytd * math.exp(-row.y)                            # y = log(this year so far / the comparative)
@@ -269,9 +277,13 @@ def from_filings(folds: pd.DataFrame, facts_path: str) -> tuple[dict[str, int], 
             else:
                 count["comparative_is_the_report's"] += 1                        # profit: the table does not carry last year's profit to compare
         day = first_day.get((row.code, row.fy_end))
-        truth = None if day is None else one(annual, (row.code, row.fy_end, day, metric, row.source))
+        truth = None
+        for candidate in ([source] if row.target == "R" else [source, "statement", "summary"]):
+            truth = None if day is None else one(annual, (row.code, row.fy_end, day, metric, candidate))
+            if truth is not None:
+                break
         if truth is None:
-            examples.append(f"{row.code} {row.fy_end} {row.target}: no first annual report under source {row.source}")
+            examples.append(f"{row.code} {row.fy_end} {row.target}: no first annual report under source {source}")
             continue
         value = math.log(truth.number.iloc[0]) if row.target == "R" else truth.number.iloc[0] / row.rev0
         ok = abs(value - row.truth) < 1e-6
