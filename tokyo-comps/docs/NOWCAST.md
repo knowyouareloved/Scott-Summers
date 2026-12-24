@@ -989,12 +989,13 @@ reported in a quarterly report until 2024 and in a half-year report since. The s
 | Operating profit | quarterly (fiscal 2019 to 2024) | 609 | +54.2% | +54.9% | +15.3% | +32.3% | +13.4% | 414 of 609 = 68% | 0.47 | 359 of 609 = 59% |
 | Operating profit | half-year (fiscal 2024 and 2025) | 234 | +35.8% | +41.7% | +5.1% | +28.2% | −1.4% | 200 of 234 = 85% | 0.36 | 160 of 234 = 68% |
 
-Against `share` the two halves have opposite signs for both targets. By Part I neither half nor the pooled
-figure is then a headline, which "level" and "no clear difference" are not. The ranges matter more to a reader of
-the page: **the pooled 75% and 73% are an average of a time when they held too rarely and two years when they held
+Against `share` the two halves have opposite signs for both targets. For that case Part I says that both are
+printed and neither is the headline. The verdicts stand: on quarterly reports alone the interval over years against
+`share` includes zero too (p = 0.80 for revenue, 0.25 for profit), and two years of half-year reports are too few
+for one. The ranges matter more to a reader of the page: **the pooled 75% and 73% are an average of a time when they held too rarely and two years when they held
 93% and 85%.** Of the four halves only profit from half-year reports lies inside the band of 70% to 90%. All
 half-year reports are from the two latest and calm years, so the kind of report and the years cannot be told apart.
-The rule of Part I uses the pooled count, and nothing changes on the page's rule.
+The display rule of Part I uses the pooled count and stays as registered.
 
 Beside each verdict Part I also asked for the spread of the yearly means and an exact sign-flip test over them
 (information only; with seven years its smallest possible p is 0.016):
@@ -1015,7 +1016,7 @@ By the registered order, with the gate not passed, these get intervals and no ve
 | `carry` against | Mean CRPS saved | As a share | 95% interval over years | p | 95% interval over companies | Years ahead | Smallest edge found 8 times in 10 |
 |---|---:|---:|---|---:|---|---:|---:|
 | `rw` | +0.0364 | +38.5% | +0.0190 to +0.0528 | 0.003 | +0.0267 to +0.0474 | 6 of 6 | 0.0229 |
-| `start` | +0.0417 | +41.8% | +0.0281 to +0.0541 | 0.000 | +0.0316 to +0.0530 | 6 of 6 | 0.0176 |
+| `start` | +0.0417 | +41.8% | +0.0281 to +0.0541 | <0.001 | +0.0316 to +0.0530 | 6 of 6 | 0.0176 |
 | `rest` | +0.0122 | +17.4% | +0.0014 to +0.0243 | 0.034 | +0.0045 to +0.0205 | 6 of 6 | 0.0155 |
 | `carried` | +0.0185 | +24.2% | -0.0033 to +0.0382 | 0.083 | +0.0126 to +0.0248 | 5 of 6 | 0.0281 |
 | `share` | +0.0031 | +5.0% | -0.0153 to +0.0192 | 0.784 | -0.0013 to +0.0080 | 3 of 6 | 0.0234 |
@@ -1319,8 +1320,9 @@ the method; none of this is a statement about a real ledger.
   last year's annual report to a comparative that the new report may have restated. The report itself prints last
   year's full year again, on its own basis; that column was not used. It differs from the annual report by more than
   1% in 15 scored revenue cells, and the registered flag for restated comparatives caught 7 of them. The largest it
-  missed is SoftBank Corp. in fiscal 2019 (20%): its full year came out 24% to 28% above the sum. Going the other way, in 21 scored cells the annual report counts the year's sales on another basis
-  than the reports filed during it, Mitsui & Co. in fiscal 2020 by 22%. Without all of these and the six
+  missed is SoftBank Corp. in fiscal 2019 (20%): its full year came out 24% to 28% above the sum. Going the other
+  way, in 21 scored cells the annual report counts the year's sales on another basis than the reports filed during
+  it, Mitsui & Co. in fiscal 2020 by 22%. Without all of these and the six
   company-years of section 1, `carry` saves 24.9% against `rest` at the half year for revenue, is still level with
   `share` (+2.5%), and no verdict changes. Among the years in progress in `data/nowcast.json` one is touched: Zensho
   (fiscal year to March 2027), whose sum is 3.9% higher than its half-year report's own basis would make it.
