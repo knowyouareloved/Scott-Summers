@@ -136,7 +136,7 @@ python -m http.server 8000              # open http://localhost:8000
 
 pip install -r lab/requirements.txt
 python -m lab.study --smoke --check     # the study on made-up companies, about a minute
-python -m nowcast.study --smoke --check # the in-year study on a made-up panel, under a minute; if only the four .png files differ, the numbers were reproduced (a picture's bytes depend on the machine)
+python -m nowcast.study --smoke --check # the in-year study on a made-up panel, under a minute
 python -m pipeline.inyear --check       # the real in-year panel rebuilt from the kept reports
 python -m pytest                        # tests use synthetic fixtures or the committed facts
 node --test tests/*.test.mjs

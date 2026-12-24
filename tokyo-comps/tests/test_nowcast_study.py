@@ -328,6 +328,42 @@ def test_a_panel_that_is_not_frozen_is_never_scored_as_real(tmp_path):
     assert not (tmp_path / "out").exists(), "nothing was computed, nothing was written"
 
 
+def test_the_check_is_on_the_numbers_and_not_on_a_machines_picture_bytes(tmp_path, monkeypatch, capsys):
+    """A PNG's bytes depend on the font library that drew it: other bytes are no failure, a picture that
+    is not drawn is one, and so is one changed byte in any of the four data files."""
+    import shutil
+
+    def drawn_elsewhere(panel, round1, out, *_):
+        for name in study.FILES:
+            shutil.copy(SMOKE / name, out / name)
+            if name.endswith(".png"):
+                (out / name).write_bytes(b"another machine's picture")
+        study.write_sums(out)
+        return {}
+
+    monkeypatch.setattr(study, "run", drawn_elsewhere)
+    assert study.main(["--smoke", "--check"]) == 0
+    assert "4 files" in capsys.readouterr().out
+
+    for name in ("folds.csv.gz", "results.json", "tables.md", "nowcast.json"):
+        def one_file_changed(panel, round1, out, *rest, changed=name):
+            drawn_elsewhere(panel, round1, out)
+            (out / changed).write_bytes(gzip.compress(b"x") if changed.endswith(".gz") else b"x")
+            study.write_sums(out)
+            return {}
+        monkeypatch.setattr(study, "run", one_file_changed)
+        assert study.main(["--smoke", "--check"]) == 1, name
+        assert name in capsys.readouterr().err
+
+    def one_picture_missing(panel, round1, out, *_):
+        drawn_elsewhere(panel, round1, out)
+        (out / "carry.png").write_bytes(b"")
+        return {}
+    monkeypatch.setattr(study, "run", one_picture_missing)
+    assert study.main(["--smoke", "--check"]) == 1
+    assert "carry.png" in capsys.readouterr().err
+
+
 def test_the_registered_run_on_file_is_as_it_was_written():
     """nowcast/out/real is written once (protocol, section 11): every file still has the bytes its SHA256SUMS names."""
     real = ROOT / "nowcast" / "out" / "real"

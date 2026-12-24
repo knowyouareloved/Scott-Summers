@@ -1,7 +1,7 @@
 """One command from the committed panels to every table and figure of docs/NOWCAST.md, Part II.
 
     python -m nowcast.study --smoke              # the synthetic in-year panel -> nowcast/out/smoke (CI)
-    python -m nowcast.study --smoke --check      # ... and fail unless every file equals the committed one, byte for byte
+    python -m nowcast.study --smoke --check      # ... and fail unless every number equals the committed one, byte for byte
     python -m nowcast.study --registered         # the real panel (data/inyear) -> nowcast/out/real: THE registered run, once
     python -m nowcast.study --registered --publish   # ... and data/nowcast.json for the pages (real data only)
     python -m nowcast.study --republish          # rewrite data/nowcast.json from nowcast/out/real without computing
@@ -284,13 +284,17 @@ def main(argv: list[str] | None = None) -> int:
         import tempfile
         with tempfile.TemporaryDirectory() as scratch:
             run(panel_directory, round1, Path(scratch), False, args.smoke, args.quiet)
-            wanted = (final / "SHA256SUMS").read_text(encoding="utf-8") if (final / "SHA256SUMS").exists() else ""
             got = (Path(scratch) / "SHA256SUMS").read_text(encoding="utf-8")
-            if wanted != got:
-                differ = [line.split()[1] for line, other in zip(got.splitlines(), wanted.splitlines() or [""] * len(FILES)) if line != other]
-                print(f"FAILED: these outputs differ from the committed ones in {final}: {', '.join(differ) or 'all'}", file=sys.stderr)
-                return 1
-        print(f"ok: every output equals the committed bytes in {final}")
+            undrawn = [name for name in FILES if name.endswith(".png") and not (Path(scratch) / name).stat().st_size]
+        wanted = (final / "SHA256SUMS").read_text(encoding="utf-8") if (final / "SHA256SUMS").exists() else ""
+        # As in lab/study.py: a PNG's bytes depend on the font library of the machine that drew it, so the check
+        # is on the numbers. Every figure is drawn from results.json alone; here it only has to be drawn.
+        numbers = lambda text: {line for line in text.splitlines() if not line.endswith(".png")}              # noqa: E731
+        differ = sorted({line.split()[1] for line in numbers(got) ^ numbers(wanted)}) + undrawn
+        if differ:
+            print(f"FAILED: these outputs differ from the committed ones in {final}: {', '.join(differ)}", file=sys.stderr)
+            return 1
+        print(f"ok: {len(numbers(got))} files equal the committed bytes in {final} (pictures are drawn from them)")
         return 0
     if args.registered and (final / "SHA256SUMS").exists():
         raise SystemExit(f"refused: {final} already holds a registered run; a second run is a deviation (docs/NOWCAST.md, section 11). "

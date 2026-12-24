@@ -227,17 +227,10 @@ jobs:
       run: mypy --config-file nowcast/mypy.ini
     - name: Tests, the planted-leak tests among them
       run: python -m pytest -q tests/test_nowcast_*.py
-    # The fold table, the results, the tables and the published file must come out to the byte. The four
-    # pictures are drawn from results.json and their PNG bytes depend on the machine (found in a clean clone:
-    # same pinned versions, different bytes), so they are redrawn here and not compared, as in the lab's check.
+    # The fold table, the results, the tables and the published file, byte for byte. The pictures are drawn
+    # from results.json and not compared: a PNG's bytes depend on the machine that drew it.
     - name: The study on a made-up in-year panel gives the committed result, byte for byte
-      run: |
-        python -m nowcast.study --smoke --quiet --out "$RUNNER_TEMP/smoke"
-        grep -v '\.png$' nowcast/out/smoke/SHA256SUMS > "$RUNNER_TEMP/wanted"
-        grep -v '\.png$' "$RUNNER_TEMP/smoke/SHA256SUMS" > "$RUNNER_TEMP/got"
-        test "$(wc -l < "$RUNNER_TEMP/wanted")" = 4
-        diff "$RUNNER_TEMP/wanted" "$RUNNER_TEMP/got"
-        for f in skill coverage narrowing carry; do test -s "$RUNNER_TEMP/smoke/$f.png"; done
+      run: python -m nowcast.study --smoke --check
   tokyo-browser:
     name: 'tokyo-comps: browser'
     needs:
