@@ -449,7 +449,9 @@ scenario('a snapshot that does not check out, opened over a vault', async ({ ope
 
 scenario('a snapshot over remembered corrections', async ({ open }) => {
   const page = await open();
-  await page.goto(home);
+  // To the end, the engine's worker included: WebKit reports what a page was still loading when it is left as
+  // "access control" errors of that page, and the reload below leaves it at once.
+  await page.goto(home, { waitUntil: 'networkidle' });
   await page.evaluate(() => localStorage.setItem('spendscape.overrides', '{"netflix":"Travel"}'));
   await page.reload();
   const lead = await openSnapshotFile(page, await snapshotBytes());
