@@ -72,13 +72,28 @@ def _figures(document: Document, year_end: dt.date, period: str) -> dict[str, An
     return out
 
 
-def _report(document: Document, first: Document, fy_end: dt.date, last_end: dt.date) -> dict[str, Any]:
-    """One in-year report of the year in progress: what it says so far, and the same months of last year beside it."""
+def _version(document: Document, fy_end: dt.date, last_end: dt.date) -> dict[str, Any]:
     ytd, before = _figures(document, fy_end, document.period), _figures(document, last_end, document.period)
-    months, period_end = ytd.pop("_span", (None, ""))
+    span = ytd.pop("_span", (None, ""))
     before.pop("_span", None)
-    return {"period": document.period, "months": months, "period_end": period_end, "filed": first.filed_on.isoformat(),
-            "doc_id": document.doc_id, "amended": document.amendment, "ytd": ytd, "last_year_same_period": before}
+    return {"doc_id": document.doc_id, "filed": document.filed_on.isoformat(), "ytd": ytd, "last_year_same_period": before, "_span": span}
+
+
+def _report(document: Document, first: Document, fy_end: dt.date, last_end: dt.date) -> dict[str, Any]:
+    """One in-year report of the year in progress: what it says so far, and the same months of last year beside it.
+
+    `first` is the report as first filed: the version the forecast at that information point was made from (figure,
+    document and day belong together). `latest` is there only where the company has since filed the report again (an
+    amendment); the top-level figures are the newest version's, with `filed` the first filing day."""
+    original, newest = _version(first, fy_end, last_end), _version(document, fy_end, last_end)
+    months, period_end = newest.pop("_span")
+    original.pop("_span")
+    out = {"period": document.period, "kind": document.kind, "months": months, "period_end": period_end,
+           "filed": first.filed_on.isoformat(), "doc_id": document.doc_id, "amended": document.amendment,
+           "ytd": newest["ytd"], "last_year_same_period": newest["last_year_same_period"], "first": original}
+    if document.doc_id != first.doc_id:
+        out["latest"] = newest
+    return out
 
 
 def _yen(target: str, value: float, rev0: float) -> float:

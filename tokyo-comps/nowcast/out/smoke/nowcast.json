@@ -144,6 +144,39 @@
      "amended": false,
      "doc_id": "SYQ00026",
      "filed": "2026-10-12",
+     "first": {
+      "doc_id": "SYQ00026",
+      "filed": "2026-10-12",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 4318000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 47585000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 4072000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 45044000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -322,6 +355,39 @@
      "amended": false,
      "doc_id": "SYQ00052",
      "filed": "2026-10-15",
+     "first": {
+      "doc_id": "SYQ00052",
+      "filed": "2026-10-15",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 1015000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 146798000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 1440000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 146971000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -597,6 +663,39 @@
      "amended": false,
      "doc_id": "SYQ00102",
      "filed": "2026-11-05",
+     "first": {
+      "doc_id": "SYQ00102",
+      "filed": "2026-11-05",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 5041000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 44523000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 4984000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 44771000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -775,6 +874,39 @@
      "amended": false,
      "doc_id": "SYQ00128",
      "filed": "2026-10-12",
+     "first": {
+      "doc_id": "SYQ00128",
+      "filed": "2026-10-12",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 194299000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 2130072000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 203824000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 2209950000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -953,6 +1085,39 @@
      "amended": false,
      "doc_id": "SYQ00149",
      "filed": "2026-10-12",
+     "first": {
+      "doc_id": "SYQ00149",
+      "filed": "2026-10-12",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 53303000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 631168000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 53200000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 649085000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -1228,6 +1393,39 @@
      "amended": false,
      "doc_id": "SYQ00200",
      "filed": "2026-11-09",
+     "first": {
+      "doc_id": "SYQ00200",
+      "filed": "2026-11-09",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": -31004000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 976991000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": -33958000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 1157807000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -1406,6 +1604,39 @@
      "amended": false,
      "doc_id": "SYQ00226",
      "filed": "2026-08-07",
+     "first": {
+      "doc_id": "SYQ00226",
+      "filed": "2026-08-07",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 7747000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 131281000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 2412000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 131663000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -1584,6 +1815,39 @@
      "amended": false,
      "doc_id": "SYQ00252",
      "filed": "2026-10-12",
+     "first": {
+      "doc_id": "SYQ00252",
+      "filed": "2026-10-12",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 6219000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 379482000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 8534000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 386468000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -1859,6 +2123,39 @@
      "amended": false,
      "doc_id": "SYQ00291",
      "filed": "2026-08-13",
+     "first": {
+      "doc_id": "SYQ00291",
+      "filed": "2026-08-13",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 12438000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 224882000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 11450000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 225477000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -1939,6 +2236,39 @@
      "amended": false,
      "doc_id": "SYQ00307",
      "filed": "2022-05-06",
+     "first": {
+      "doc_id": "SYQ00307",
+      "filed": "2022-05-06",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1YTDDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 29273000000.0
+       },
+       "revenue": {
+        "context": "Prior1YTDDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 1411459000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "CurrentYTDDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 111494000000.0
+       },
+       "revenue": {
+        "context": "CurrentYTDDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 1598096000000.0
+       }
+      }
+     },
+     "kind": "quarterly",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1YTDDuration",
@@ -2117,6 +2447,39 @@
      "amended": false,
      "doc_id": "SYQ00332",
      "filed": "2026-11-12",
+     "first": {
+      "doc_id": "SYQ00332",
+      "filed": "2026-11-12",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 217988000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 1644098000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 238305000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 1747193000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -2295,6 +2658,39 @@
      "amended": false,
      "doc_id": "SYQ00357",
      "filed": "2026-11-13",
+     "first": {
+      "doc_id": "SYQ00357",
+      "filed": "2026-11-13",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 88567000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 679090000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 90022000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 701263000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -2473,6 +2869,39 @@
      "amended": false,
      "doc_id": "SYQ00382",
      "filed": "2026-11-10",
+     "first": {
+      "doc_id": "SYQ00382",
+      "filed": "2026-11-10",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 76448000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 485363000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 77485000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 490576000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -2651,6 +3080,39 @@
      "amended": false,
      "doc_id": "SYQ00407",
      "filed": "2026-11-06",
+     "first": {
+      "doc_id": "SYQ00407",
+      "filed": "2026-11-06",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 17233000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 122307000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 16807000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 126112000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -2829,6 +3291,39 @@
      "amended": false,
      "doc_id": "SYQ00433",
      "filed": "2026-11-12",
+     "first": {
+      "doc_id": "SYQ00433",
+      "filed": "2026-11-12",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 4955000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 22094000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 5102000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 22472000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -3007,6 +3502,39 @@
      "amended": false,
      "doc_id": "SYQ00458",
      "filed": "2026-11-11",
+     "first": {
+      "doc_id": "SYQ00458",
+      "filed": "2026-11-11",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 27790000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 156139000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 27784000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 154545000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -3185,6 +3713,39 @@
      "amended": false,
      "doc_id": "SYQ00483",
      "filed": "2026-11-05",
+     "first": {
+      "doc_id": "SYQ00483",
+      "filed": "2026-11-05",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 10508000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 137286000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 10616000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 138134000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -3322,6 +3883,27 @@
      "amended": false,
      "doc_id": "SYQ00508",
      "filed": "2026-11-09",
+     "first": {
+      "doc_id": "SYQ00508",
+      "filed": "2026-11-09",
+      "last_year_same_period": {
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 1296022000000.0
+       }
+      },
+      "ytd": {
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 1333924000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "revenue": {
        "context": "Prior1InterimDuration",
@@ -3488,6 +4070,39 @@
      "amended": false,
      "doc_id": "SYQ00533",
      "filed": "2026-11-09",
+     "first": {
+      "doc_id": "SYQ00533",
+      "filed": "2026-11-09",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 37624000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 332875000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 39321000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingRevenue1",
+        "source": "statement",
+        "value": 334669000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -3666,6 +4281,39 @@
      "amended": false,
      "doc_id": "SYQ00557",
      "filed": "2026-11-12",
+     "first": {
+      "doc_id": "SYQ00557",
+      "filed": "2026-11-12",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 12582000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 161216000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 11380000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 146844000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -3844,6 +4492,39 @@
      "amended": false,
      "doc_id": "SYQ00582",
      "filed": "2026-11-16",
+     "first": {
+      "doc_id": "SYQ00582",
+      "filed": "2026-11-16",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 14109000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 300107000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 14471000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 315971000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -4022,6 +4703,39 @@
      "amended": false,
      "doc_id": "SYQ00607",
      "filed": "2026-11-09",
+     "first": {
+      "doc_id": "SYQ00607",
+      "filed": "2026-11-09",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 12907000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 532508000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 9486000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 510437000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -4200,6 +4914,39 @@
      "amended": false,
      "doc_id": "SYQ00632",
      "filed": "2026-11-09",
+     "first": {
+      "doc_id": "SYQ00632",
+      "filed": "2026-11-09",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 4990000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 44140000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 5526000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 46879000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -4378,6 +5125,39 @@
      "amended": false,
      "doc_id": "SYQ00657",
      "filed": "2026-11-09",
+     "first": {
+      "doc_id": "SYQ00657",
+      "filed": "2026-11-09",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 10290000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 169962000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 12886000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 192996000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -4556,6 +5336,39 @@
      "amended": false,
      "doc_id": "SYQ00683",
      "filed": "2026-08-07",
+     "first": {
+      "doc_id": "SYQ00683",
+      "filed": "2026-08-07",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 61349000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 329067000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 41875000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 298441000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -4734,6 +5547,39 @@
      "amended": false,
      "doc_id": "SYQ00708",
      "filed": "2026-11-06",
+     "first": {
+      "doc_id": "SYQ00708",
+      "filed": "2026-11-06",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 63318000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 346504000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 72252000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 396086000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -5009,6 +5855,39 @@
      "amended": false,
      "doc_id": "SYQ00758",
      "filed": "2026-08-07",
+     "first": {
+      "doc_id": "SYQ00758",
+      "filed": "2026-08-07",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 342292000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 13391874000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": -435327000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 15059877000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -5187,6 +6066,39 @@
      "amended": false,
      "doc_id": "SYQ00774",
      "filed": "2026-11-13",
+     "first": {
+      "doc_id": "SYQ00774",
+      "filed": "2026-11-13",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 88953000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 656342000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 114569000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 819638000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -5462,6 +6374,39 @@
      "amended": false,
      "doc_id": "SYQ00807",
      "filed": "2026-11-16",
+     "first": {
+      "doc_id": "SYQ00807",
+      "filed": "2026-11-16",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 282627000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 2452077000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 279060000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 2427130000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -5640,6 +6585,39 @@
      "amended": false,
      "doc_id": "SYQ00832",
      "filed": "2026-11-05",
+     "first": {
+      "doc_id": "SYQ00832",
+      "filed": "2026-11-05",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 11825000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 294533000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 14648000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 308182000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -5818,6 +6796,39 @@
      "amended": false,
      "doc_id": "SYQ00857",
      "filed": "2026-11-16",
+     "first": {
+      "doc_id": "SYQ00857",
+      "filed": "2026-11-16",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 39080000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 508063000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 40397000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 556906000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -5996,6 +7007,39 @@
      "amended": false,
      "doc_id": "SYQ00882",
      "filed": "2026-11-16",
+     "first": {
+      "doc_id": "SYQ00882",
+      "filed": "2026-11-16",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 21177000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 544806000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 25080000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 579197000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -6208,6 +7252,39 @@
      "amended": false,
      "doc_id": "SYQ00926",
      "filed": "2026-11-13",
+     "first": {
+      "doc_id": "SYQ00926",
+      "filed": "2026-11-13",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration_NonConsolidatedMember",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 708000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration_NonConsolidatedMember",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 29090000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration_NonConsolidatedMember",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 521000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration_NonConsolidatedMember",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 33272000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration_NonConsolidatedMember",
@@ -6386,6 +7463,39 @@
      "amended": false,
      "doc_id": "SYQ00951",
      "filed": "2026-08-14",
+     "first": {
+      "doc_id": "SYQ00951",
+      "filed": "2026-08-14",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 6854000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 56744000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:OperatingProfitLossIFRS",
+        "source": "statement",
+        "value": 7259000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 58310000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -6564,6 +7674,39 @@
      "amended": false,
      "doc_id": "SYQ00976",
      "filed": "2026-11-11",
+     "first": {
+      "doc_id": "SYQ00976",
+      "filed": "2026-11-11",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 149583000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 1185599000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 153078000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 1229817000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -6701,6 +7844,27 @@
      "amended": false,
      "doc_id": "SYQ01001",
      "filed": "2026-08-07",
+     "first": {
+      "doc_id": "SYQ01001",
+      "filed": "2026-08-07",
+      "last_year_same_period": {
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 291859000000.0
+       }
+      },
+      "ytd": {
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jpigp_cor:RevenueIFRS",
+        "source": "statement",
+        "value": 291220000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "revenue": {
        "context": "Prior1InterimDuration",
@@ -6867,6 +8031,39 @@
      "amended": false,
      "doc_id": "SYQ01026",
      "filed": "2026-11-05",
+     "first": {
+      "doc_id": "SYQ01026",
+      "filed": "2026-11-05",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 10785000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 74179000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 10779000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 74498000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",
@@ -7045,6 +8242,39 @@
      "amended": false,
      "doc_id": "SYQ01051",
      "filed": "2026-08-10",
+     "first": {
+      "doc_id": "SYQ01051",
+      "filed": "2026-08-10",
+      "last_year_same_period": {
+       "operating_income": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 109444000000.0
+       },
+       "revenue": {
+        "context": "Prior1InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 635258000000.0
+       }
+      },
+      "ytd": {
+       "operating_income": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:OperatingIncome",
+        "source": "statement",
+        "value": 80299000000.0
+       },
+       "revenue": {
+        "context": "InterimDuration",
+        "element": "jppfs_cor:NetSales",
+        "source": "statement",
+        "value": 649413000000.0
+       }
+      }
+     },
+     "kind": "half_year",
      "last_year_same_period": {
       "operating_income": {
        "context": "Prior1InterimDuration",

@@ -261,9 +261,27 @@ def test_a_year_in_progress_shows_the_reports_filed_so_far(smoke):
     assert after_h1 and all(c["regime"] == "half_year" and c["reports"][0]["period"] == "H1" for c in after_h1)
     for c in after_h1:
         h1 = next(p for p in c["nowcast"]["revenue"]["points"] if p["point"] == "H1")
-        assert h1["ytd"] == c["reports"][0]["ytd"]["revenue"]["value"] and h1["doc_id"] == c["reports"][0]["doc_id"]
+        assert h1["ytd"] == c["reports"][0]["first"]["ytd"]["revenue"]["value"] and h1["doc_id"] == c["reports"][0]["first"]["doc_id"]
+        assert h1["made"] == c["reports"][0]["first"]["filed"], "the point stands on the report as first filed"
         if h1["has_range"]:
             assert h1["q05"] >= h1["ytd"] * (1 - 1e-12), "the full year is never below what is already reported"
+
+
+def test_an_amended_report_is_published_as_first_filed_and_as_it_stands():
+    """Figure, document and day of the version the forecast used stay together; a later version is named beside it."""
+    import datetime as dt
+    from nowcast.panel import Document, Fact
+    first = Document("H1", "0001", "half_year", False, dt.date(2026, 11, 10), dt.date(2027, 3, 31), "H1")
+    later = Document("H1A", "0001", "half_year", True, dt.date(2026, 12, 1), dt.date(2027, 3, 31), "H1")
+    for document, value in ((first, 440.0), (later, 450.0)):
+        document.add(dt.date(2027, 3, 31), "H1", "revenue", "statement", "JGAAP", "consolidated", Fact(value, 6.0, period_end="2026-09-30"))
+        document.add(dt.date(2026, 3, 31), "H1", "revenue", "statement", "JGAAP", "consolidated", Fact(400.0, 6.0))
+    report = artefact._report(later, first, dt.date(2027, 3, 31), dt.date(2026, 3, 31))
+    assert report["kind"] == "half_year" and report["months"] == 6.0 and report["period_end"] == "2026-09-30" and report["amended"]
+    assert report["first"]["doc_id"] == "H1" and report["first"]["filed"] == "2026-11-10" and report["first"]["ytd"]["revenue"]["value"] == 440.0
+    assert report["latest"]["doc_id"] == "H1A" and report["latest"]["filed"] == "2026-12-01" and report["latest"]["ytd"]["revenue"]["value"] == 450.0
+    assert report["filed"] == "2026-11-10" and report["ytd"]["revenue"]["value"] == 450.0
+    assert "latest" not in artefact._report(first, first, dt.date(2027, 3, 31), dt.date(2026, 3, 31))
 
 
 def test_synthetic_nowcasts_are_never_published(tmp_path):
