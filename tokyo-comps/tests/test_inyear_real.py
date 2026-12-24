@@ -5,6 +5,7 @@ documented rule or has been read in the filing and written down.
 
 Skipped while data/inyear holds no panel. No figure of any company is
 asserted here: only that the files agree with each other."""
+import datetime as dt
 import json
 from pathlib import Path
 
@@ -27,6 +28,18 @@ def test_the_committed_panel_follows_from_the_reports_held():
     manifest = json.loads((OUT / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["synthetic"] is False and "EDINET" in manifest["source"] and manifest["schema"] == iy.SCHEMA
     assert manifest["unreadable"] == [], "a held report gave no rows: read it, then fix the reader or list it"
+
+
+def test_as_of_is_the_day_in_japan_and_the_documents_say_up_to_when(rows):
+    """`as_of` is the calendar day in Japan on which the files were built, one day later than the last full day of filings."""
+    manifest = json.loads((OUT / "manifest.json").read_text(encoding="utf-8"))
+    built = dt.datetime.fromisoformat(manifest["generated_at"]).astimezone(dt.timezone(dt.timedelta(hours=9)))
+    assert manifest["as_of"] == built.date().isoformat()
+    last_full_day = built.date() - dt.timedelta(days=1)
+    assert max(r["filed_on"] for r in rows) <= last_full_day.isoformat()
+    words = f"eports filed up to {last_full_day.day} {last_full_day:%B %Y}"
+    for name in ("data/INYEAR.md", "docs/SPEC.md", "docs/NOWCAST.md"):
+        assert words in (ROOT / name).read_text(encoding="utf-8"), name
 
 
 def test_full_year_rows_are_the_annual_panels_rows_cell_for_cell(rows):

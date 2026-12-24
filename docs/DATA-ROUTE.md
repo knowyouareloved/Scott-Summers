@@ -19,7 +19,7 @@ or check it.
 
 | Step | Commit there | Run | What it did | What it wrote |
 |---|---|---|---|---|
-| Probe | `6f48973`, `6765c29`, `86f6d8d`, `f3935d1`, `169223f` | 51605233187, 51606463506, 51624388413, 51630361314, 51631204715 | read the 3,653 daily filing lists from 24 Dec 2016 to 24 Dec 2026 and counted in-year documents of the 136 companies; opened 29 CSV downloads for the **names** of contexts, elements and cover entries | `data/inyear/probe.json` |
+| Probe | `6f48973`, `6765c29`, `86f6d8d`, `f3935d1`, `169223f` | 51605233187, 51606463506, 51624388413, 51630361314, 51631204715 | read the 3,653 daily filing lists from 25 Dec 2016 to 25 Dec 2026 (days in Japan; the last had just begun, so the lists are complete to 24 Dec) and counted in-year documents of the 136 companies; opened 29 CSV downloads for the **names** of contexts, elements and cover entries | `data/inyear/probe.json` |
 | Warm the cache | `50bdbc4` | 51607421690 | downloaded the CSV zip of every in-year document found by securities code into the runner's cache, unopened | nothing in the repository |
 | Fetch | `c2a71cb` | 51616426834 | parsed the cached downloads into extracts (3,421 documents) | `data/inyear/**` |
 | Fetch, second pass | `9a21b53` | 51634561903 | the same for 38 documents that EDINET lists with no securities code, matched by the filer's EDINET code | `data/inyear/**` |

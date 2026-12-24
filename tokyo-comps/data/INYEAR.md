@@ -29,8 +29,13 @@ python -m pipeline.inyear --frozen                        # exit 1 if panel or p
 | `run_report.json` | company × fiscal year × period | what is held, and why something is not |
 | `checks.json` | disagreement | the panel checked against itself |
 | `filings.json`, `filings/<document>.tsv.gz` | document | the index of reports and the rows kept of each, with checksums |
-| `manifest.json` | | counts, checksums, `synthetic` true or false, the day the panel stands on (`as_of`) |
+| `manifest.json` | | counts, checksums, `synthetic` true or false, the day the panel stands on (`as_of`, see below) |
 | `FROZEN.json` | | once frozen: hashes of panel and parser, and every later change as a numbered deviation |
+
+`as_of` is **the calendar day in Japan on which the files were built**, not the last day with a filing. The real
+panel was built on 24 December 2026 at 17:35 UTC, when it was already 25 December in Japan, so it says 2026-12-25.
+EDINET's list for the 25th was read when that day had just begun and holds nothing of these companies. In words:
+reports filed up to 24 December 2026. (The newest in-year report is of 11 December, the newest annual one of the 21st.)
 
 ## `facts.csv`
 

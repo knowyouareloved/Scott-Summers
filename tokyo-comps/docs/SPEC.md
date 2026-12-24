@@ -317,7 +317,8 @@ the page. `src/forecast.js` only reads prices backwards (`requiredReturn`).
 
 ## data/nowcast.json (written by `python -m nowcast.study --registered --publish`)
 
-What "This year so far" reads, as far as the page uses it. [NOWCAST.md](NOWCAST.md) says how the numbers are made.
+What "This year so far" reads, as far as the page uses it. `as_of` is the calendar day in Japan on which the in-year
+panel was built ([INYEAR.md](../data/INYEAR.md)): 2026-12-25 stands for "reports filed up to 24 December 2026". [NOWCAST.md](NOWCAST.md) says how the numbers are made.
 
 ```
 { schema: "tokyo-comps/nowcast@1", synthetic, as_of,

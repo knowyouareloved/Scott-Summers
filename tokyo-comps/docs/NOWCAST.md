@@ -854,6 +854,7 @@ added to Spendscape.
 | Companies | 136, as in round 1 |
 | In-year reports | 3,459 documents: 2,979 quarterly reports and 84 amendments to them, 388 half-year reports and 8 amendments; every such document of these filers in ten years of EDINET's daily lists, by securities code (3,421) and by filer where the list carries no code (38; Part I-C). None failed, none without data |
 | Annual reports | round 1's panel, unchanged: 1,332 reports and their amendments |
+| Up to when | Reports filed up to 24 December 2026. The files carry `as_of` 2026-12-25 because it was already the 25th in Japan when they were built |
 | Information points with a report | start 1,332; Q1 978; H1 1,339; Q3 1,050 |
 | The change of regime, as found | No quarterly report was filed for a quarter starting on or after 1 April 2024. Scored H1 cells from quarterly reports: 577 (revenue), 609 (profit); from half-year reports: 248 and 234 |
 | Late reports | Of 2,951 list entries of original quarterly reports found by securities code, 2,877 were filed within 45 days of the quarter's end, 62 within 60, 12 later (the probe's count) |
