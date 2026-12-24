@@ -121,7 +121,7 @@ function line(ctx, view, target, row) {
   const k = `nc-${target}-${row.point}`;
   return h("li", { "aria-current": now ? "step" : null }, name,
     y && h("p", null, L("nc_reported", { months: row.report.months }), " ", opens(ctx, { kind: "ncytd", target, period: row.point }, Y(ctx, y.value), `${k}-ytd`), row.report.restated && h("span", { class: "partly" }, L("nc_restated"))),
-    p?.range ? h("p", null, L("nc_range"), " ", opens(ctx, { kind: "ncrange", target, point: p.point }, span(ctx, p.range.q10, p.range.q90), k), h("span", { class: "nc-held" }, L("nc_held", { inside: p.record.inside, n: p.record.n }), " · ", L("nc_by", { method: methodOf(ctx, p.rule).name })),
+    p?.range ? h("p", null, L("nc_range"), " ", opens(ctx, { kind: "ncrange", target, point: p.point }, span(ctx, p.range.q10, p.range.q90), k), h("span", { class: "nc-held" }, L("nc_held", { inside: p.record.inside, n: p.record.n }), " · ", L("nc_by", { method: methodOf(ctx, p.fellBack ? "rw" : p.rule).name }), p.fellBack && [gap(ctx), L("nc_fell_back")]),
         // the section above shows a range for the same year, counted another way: the two are told apart here
         row.point === "start" && h("span", { class: "nc-held" }, L("nc_start_note")))
       : p ? [h("p", { class: "nc-why" }, L("nc_range_none"), " ", why(ctx, p.why, view, p.record)), isNum(p.sum) && h("p", { class: "nc-why" }, L("nc_sum", { v: Y(ctx, p.sum) }))] : null,
@@ -200,11 +200,11 @@ Object.assign(MORE, {
     const { L } = ctx, view = viewOf(ctx), p = view.targets[target].points.find((x) => x.point === point), q = p.range, method = methodOf(ctx, p.rule);
     return { title: title(ctx, `${L(`nc_t_${target}`)} (${L("nc_year", { date: ctx.date(view.fyEnd) })}, ${pointName(ctx, point)})`), value: `${Y(ctx, q.q10)} – ${Y(ctx, q.q90)}`,
       body: h("div", null,
-        h("div", { class: "tr-sum" }, h("h3", null, L("nc_tr_spread")), [10, 25, 50, 75, 90].map((n) => figure(L("nc_tr_below", { n }), raw(ctx, q[`q${n}`], "yen")))),
+        h("div", { class: "tr-sum" }, h("h3", null, L("nc_tr_spread")), [10, 25, 50, 75, 90].map((n) => figure(L("nc_tr_below", { n }), Y(ctx, q[`q${n}`])))), // an estimate is not known to the yen: three figures, as on the page
         h("div", { class: "tr-sum" }, h("h3", null, L("nc_rec_title")), recordText(ctx, p.record, point, view).map((text) => h("p", null, text))),
-        p.baseline && h("div", { class: "tr-sum" }, h("h3", null, L("nc_tr_plain")), figure(L("nc_tr_below", { n: 10 }), raw(ctx, p.baseline.q10, "yen")), figure(L("nc_tr_below", { n: 90 }), raw(ctx, p.baseline.q90, "yen")),
+        p.baseline && h("div", { class: "tr-sum" }, h("h3", null, L("nc_tr_plain")), figure(L("nc_tr_below", { n: 10 }), Y(ctx, p.baseline.q10)), figure(L("nc_tr_below", { n: 90 }), Y(ctx, p.baseline.q90)),
           p.record.baseline && h("p", null, L("nc_mech_plain_rec", { inside: p.record.baseline.inside, n: p.record.baseline.n }))),
-        h("div", { class: "tr-sum" }, h("h3", null, `${L("nc_tr_method")}: ${method.name}`), method.note && h("p", null, method.note)),
+        h("div", { class: "tr-sum" }, h("h3", null, `${L("nc_tr_method")}: ${method.name}`), method.note && h("p", null, method.note), p.fellBack && h("p", null, L("nc_fell_back"))),
         filing(ctx, L(point === "start" ? "t_report" : `nc_doc_${point}`), p.doc ?? (point === "start" ? view.lastYear?.doc_id : null), L("nc_tr_made", { date: ctx.date(p.made) }))) };
   },
   /** A figure reported so far this year: the line of the in-year report it was read from. */

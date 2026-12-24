@@ -11,7 +11,7 @@ export const AS_OF = "2026-12-01";
 const CASES = {
   "7203": { regime: "quarterly", restated: "Q1" },                    // after the half-year report, Q3 still to come; its Q1 was restated
   "6503": { regime: "half_year" },                                     // a year with only a half-year report
-  "6758": { regime: "quarterly", fy_end: "2026-12-31" },               // after the third-quarter report
+  "6758": { regime: "quarterly", fy_end: "2026-12-31" },               // after the third-quarter report; its start is "no change" (fell_back)
   "9432": { regime: "quarterly", fy_end: "2026-12-31", missing: "Q3" }, // its third-quarter report was not found
   "7267": { regime: "", reports: 0 },                                  // nothing filed yet this year: the start alone, in a year with one in-year report
   "7201": { regime: "quarterly", dip: true },                          // a loss-making second quarter: profit so far went down
@@ -54,7 +54,7 @@ export function syntheticNowcast(universe, comps, { synthetic = true, failing = 
     const points = (mid, scale, target) => ["start", ...reports.map((r) => r.period)].map((p) => {
       const floor = target === "revenue" && p !== "start" ? reports.find((r) => r.period === p).ytd.revenue.value : undefined, range = q(mid, scale * wide[p], floor);
       const rule = p === "start" ? "start" : target === "revenue" ? "rest" : "carry", beside = p === "start" ? "rw" : "rest", same = rule === beside;
-      return { point: p, made: made[p], doc_id: p === "start" ? "" : `SYNTH${k}${p}`, rule, n_errors: 300, ytd: p === "start" ? null : reports.find((r) => r.period === p).ytd[target].value, has_range: true, ...range,
+      return { point: p, made: made[p], doc_id: p === "start" ? "" : `SYNTH${k}${p}`, rule, n_errors: 300, ytd: p === "start" ? null : reports.find((r) => r.period === p).ytd[target].value, has_range: true, ...(p === "start" && { fell_back: c.code === "6758" }), ...range,
         baseline: { rule: beside, q10: same ? range.q10 : Math.round(range.q10 - 0.2 * scale * wide[p]), q50: same ? range.q50 : Math.round(range.q50 * 0.996), q90: same ? range.q90 : Math.round(range.q90 + 0.25 * scale * wide[p]) } };
     });
     companies[c.code] = { sector: sectorOf[c.code], fy_end, regime: reports.length ? (half ? "half_year" : "quarterly") : "", last_year, reports, missing,

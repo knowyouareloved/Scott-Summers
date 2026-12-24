@@ -217,12 +217,16 @@ test("the file the study writes is the file this page reads: every company draws
     for (const [target, f] of Object.entries(v.targets ?? {})) for (const p of f.points) {
       // the study's own verdict on whether a range may be shown at a point, and the page's, from the same counts
       const said = smoke.rules[target][p.point];
+      if (!p.rule) continue; // no figure at this point, with the study's reason
       assert.equal(p.record?.shown ?? false, said.show_range, `${code} ${target} ${p.point}`);
       assert.deepEqual([p.record.n, p.record.inside, p.rule], [said.n, said.inside, said.rule], `${code} ${target} ${p.point}: the record printed is the record of the rule that made the range`);
       if (p.range) { ranges++; assert.ok(p.range.q10 <= p.range.q90); if (target === "revenue" && p.ytd !== null) assert.ok(p.range.q10 >= p.ytd - 1, `${code}: the range for sales does not start below what is reported`); }
     }
   }
   assert.ok(companies >= 40 && ranges >= 100, `${companies} companies, ${ranges} ranges`);
+  // a point the study could not make says the study's reason, not "damaged"
+  const none = Object.entries(smoke.companies).find(([, c]) => c.nowcast?.operating_income?.points?.some((p) => p.status === "none" && p.reason === "no_operating_income"));
+  if (none) assert.equal(nowView(smoke, none[0], none[1].sector, undefined, smoke.as_of).targets.operating_income.reason, "no_operating_income");
 });
 
 test("the section says which day its reports go up to, and says loudly when that is more than two months ago", () => {
@@ -240,4 +244,9 @@ test("a start-of-year range names its rule and is told apart from the range in t
   assert.match(text, /rule: Reported so far \+ the rest of last year/);
   assert.match(text, /The range shown above is that plain sum: no method tested could be shown to beat it/, "sales ship as the plain sum, and the page says that nothing beat it");
   assert.match(draw("7203", "ja").text, /ルール：これまでの実績＋前期の残りの月/);
+  // a start that is really "no change" is called that, in the list and in the panel the range opens
+  const sony = draw("6758", "en");
+  assert.match(sony.text, /rule: No change\s+The earlier study had no figure for this company/);
+  assert.ok(sony.traces.some((x) => /Method: Start-of-year forecast, held[\s\S]*The earlier study had no figure for this company/.test(x)));
+  assert.doesNotMatch(text, /earlier study had no figure/);
 });

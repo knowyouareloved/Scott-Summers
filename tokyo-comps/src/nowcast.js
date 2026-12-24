@@ -12,7 +12,7 @@
 //       reports:   [{ period: "Q1" | "H1" | "Q3", filed, doc_id, amended, period_end?, months?,
 //                     ytd: { revenue: { value, element, context }, … } }],
 //       missing:   [{ period, reason }],   // not_filed_regime: this kind of year has no such report; not_due: not yet
-//       nowcast:   { revenue: { status: "ok", points: [{ point: "start" | "Q1" | "H1" | "Q3", made, doc_id, rule, has_range,
+//       nowcast:   { revenue: { status: "ok", points: [{ point: "start" | "Q1" | "H1" | "Q3", made, doc_id, rule, fell_back, has_range,
 //                                 q10, q25, q50, q75, q90, baseline: { rule, q10, q50, q90 } }] }
 //                           | { status: "none", reason } } } },
 //     record:    { sector | "all": { target: { point: { rule, n, inside, companies, years,
@@ -105,13 +105,16 @@ export function nowcastFor(file, code, sector, target) {
   const points = [...made].sort((a, b) => POINTS.indexOf(a.point) - POINTS.indexOf(b.point)).map((p) => {
     const record = recordAt(file, sector, target, p.point), sound = ascending(p);
     // has_range false: the study itself had too few earlier misses at this point to build a range from
-    const why = p.has_range === false ? "no_range" : !sound ? "damaged" : !record ? "no_record" : record.why;
+    // a point the study could not make at all carries the study's own reason
+    const why = p.status === "none" ? (typeof p.reason === "string" && p.reason ? p.reason : "not_covered") : p.has_range === false ? "no_range" : !sound ? "damaged" : !record ? "no_record" : record.why;
     const y = p.point === "start" ? null : ytdOf(reports.find((r) => r.period === p.point), target);
     const b = isObj(p.baseline) ? p.baseline : {}, plain = isNum(b.q10) && isNum(b.q90) && b.q90 >= b.q10 ? { q10: b.q10, q90: b.q90, rule: typeof b.rule === "string" ? b.rule : null } : null;
     return { point: p.point, made: p.made, doc: typeof p.doc_id === "string" && p.doc_id ? p.doc_id : null, rule: typeof p.rule === "string" ? p.rule : null,
       range: why ? null : Object.fromEntries(QUANTILES.map((q) => [q, p[q]])), why, record, ytd: y ? y.value : null, baseline: why ? null : plain,
       // the plain sum's middle may be said without a range, as addition (docs/NOWCAST.md); never at the start, where nothing is reported
-      sum: p.point !== "start" && isNum(b.q50) ? b.q50 : null };
+      sum: p.point !== "start" && isNum(b.q50) ? b.q50 : null,
+      // a start-of-year figure that is in fact "no change", because the earlier study had none for this company
+      fellBack: p.fell_back === true };
   });
   const now = points.findLast((p) => p.range) ?? null, last = points.at(-1);
   // only the newest point speaks for today: an older range is history, not an answer
