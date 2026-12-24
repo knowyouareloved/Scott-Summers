@@ -5,6 +5,9 @@
 //   PLAYWRIGHT=/path/to/node_modules/playwright   use one that is somewhere else
 //   BROWSERS=chromium                             fewer engines
 //   SHOTS=dir                                     also save every state as a picture
+//   AXE=/path/to/axe-core/axe.min.js              the accessibility rules; by default the copy Spendscape's own
+//                                                 accessibility test installs (../spendscape: npm ci). Without it
+//                                                 that part is skipped, and the run says so.
 //
 // The forecasts here are SYNTHETIC (tests/fixtures/forecasts.mjs), handed to the page in place of
 // data/forecasts.json; so is the year in progress (tests/fixtures/nowcast.mjs, in place of data/nowcast.json),
@@ -46,6 +49,11 @@ const server = http.createServer(async (req, res) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const origin = `http://127.0.0.1:${server.address().port}`, shots = process.env.SHOTS && path.resolve(process.env.SHOTS);
 if (shots) await mkdir(shots, { recursive: true });
+
+const axe = await readFile(process.env.AXE || path.join(ROOT, "../spendscape/node_modules/axe-core/axe.min.js"), "utf8").catch(() => null);
+if (!axe) console.log("browser test: axe-core not found, the accessibility rules are NOT checked in this run");
+/** Runs in the page: what axe finds wrong in one section. What it cannot decide (contrast over a picture) is not counted. */
+const audit = async (part) => (await globalThis.axe.run(document.querySelector(part), { resultTypes: ["violations"] })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`);
 
 const results = [];
 const check = (name, ok, detail = "") => { results.push(!!ok); if (!ok || process.env.VERBOSE) console.log(`${ok ? "✓" : "✗"} ${name}${!ok && detail ? `\n    ${detail}` : ""}`); };
@@ -217,6 +225,15 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     const panel = await p.locator("#trace[open]").innerText();
     check(`${engine}: ${code}: the range's source has its five steps, its record at that point, the plain sum and the report it stands on`, /10 in 100 fall below[\s\S]*held[\s\S]*plain sum[\s\S]*Document SYNTH[\s\S]*13 Nov 2026/.test(panel), panel.slice(0, 300));
     if (shots) await p.screenshot({ path: path.join(shots, `${engine}-year-trace-${code}.png`) });
+    await p.close();
+  }
+  // the accessibility rules (axe), in both languages and themes, with a source panel open as well
+  if (axe && engine === "chromium") for (const lang of ["en", "ja"]) for (const dark of [false, true]) for (const code of ["7203", "9433"]) {
+    const { page: p } = await sofar({ code, lang, dark });
+    await p.evaluate(axe);
+    const found = await p.evaluate(audit, ".nowcast");
+    if (code === "7203") { await p.locator('.nowcast .n[data-k="nc-lead"]').click(); found.push(...await p.evaluate(audit, "#trace")); }
+    check(`${engine}: this year so far, ${code} ${lang}${dark ? " dark" : ""}: no accessibility rule is broken`, !found.length, found.join("\n    "));
     await p.close();
   }
   // every state says what it is, fits, and throws nothing
