@@ -193,14 +193,15 @@ function plot(ctx, view, target, W) {
   const name = `${L(`nc_t_${target}`)}${view.synthetic ? ` (${L("nc_made_up")})` : ""}`;
   const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${name}. ${L("nc_plot_label")}` });
   // as many yen marks under the axis as fit side by side
-  let ticks = niceTicks(lo, hi, 4), words = [];
+  let ticks, words, xs; // the last one may be moved in from the edge
   for (const want of [4, 3, 2, 1]) {
     ticks = niceTicks(lo, hi, want);
     words = ticks.map((v) => (v === 0 ? "0" : Y(ctx, v).replace(/\.0+(?=\D|$)/, "")));
-    if (ticks.every((v, i) => !i || X(v) - X(ticks[i - 1]) > (widthOf(words[i]) + widthOf(words[i - 1])) / 2 + 10)) break;
+    xs = ticks.map((v, i) => Math.min(X(v), W - 2 - widthOf(words[i]) / 2));
+    if (xs.every((x, i) => !i || x - xs[i - 1] > (widthOf(words[i]) + widthOf(words[i - 1])) / 2 + 10)) break;
   }
   ticks.forEach((v, i) => svg.append(s("line", { class: v === 0 ? "axis" : "g", x1: X(v), x2: X(v), y1: m.t, y2: H - m.b }),
-    s("text", { x: Math.min(X(v), W - 2 - widthOf(words[i]) / 2), y: H - 9, "text-anchor": "middle" }, words[i])));
+    s("text", { x: xs[i], y: H - 9, "text-anchor": "middle" }, words[i])));
   if (isNum(last)) svg.append(s("line", { class: "same", x1: X(last), x2: X(last), y1: m.t, y2: H - m.b }));
   rows.forEach((r, i) => {
     const y = mid(i), p = at(r.point), v = ytd(r);

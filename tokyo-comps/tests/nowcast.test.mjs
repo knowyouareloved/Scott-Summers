@@ -466,3 +466,21 @@ test("the middle for sales is said to be on the low side, with the count of the 
   }
   for (const f of [file, old]) assert.doesNotMatch(draw("7203", "en", f).text, /on the low side/, "never beside made-up figures");
 });
+
+test("the yen marks under a picture never lie on each other, the last one, which is moved in from the edge, included", () => {
+  const wide = (el) => el.textContent.length * 9; // what the stand-in for the canvas measures
+  let marks = 0;
+  try {
+    for (const width of [240, 270, 300, 350, 390, 480, 600]) {
+      Object.defineProperty(El.prototype, "clientWidth", { value: width, configurable: true });
+      for (const code of Object.keys(comps.companies)) for (const lang of ["en", "ja"]) {
+        if (!comps.companies[code].financials?.revenue) continue;
+        for (const svg of [...nowcast(contextFor(code, lang, real)).all()].filter((el) => el.tag === "svg")) {
+          const words = svg.kids.filter((el) => el.tag === "text" && !el.attrs.class);
+          words.forEach((el, i) => { if (i) { marks++; const [a, b] = [words[i - 1], el]; assert.ok(b.attrs.x - a.attrs.x >= (wide(a) + wide(b)) / 2 + 2, `${code} ${lang} ${width}: "${a.textContent}" and "${b.textContent}"`); } });
+        }
+      }
+    }
+  } finally { delete El.prototype.clientWidth; }
+  assert.ok(marks > 500, String(marks));
+});
