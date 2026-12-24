@@ -3,7 +3,7 @@
  "parser": 2,
  "annual_parser": 3,
  "synthetic": false,
- "generated_at": "2026-12-24T16:58:34Z",
+ "generated_at": "2026-12-24T17:35:24Z",
  "as_of": "2026-12-25",
  "source": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan (PDL 1.0), quarterly, half-year and annual reports. Processed by pipeline/inyear.py.",
  "annual_panel": {
@@ -11,40 +11,40 @@
  },
  "counts": {
   "companies": 136,
-  "facts": 89265,
+  "facts": 89737,
   "documents": {
-   "quarterly": 3026,
-   "half_year": 395,
+   "quarterly": 3063,
+   "half_year": 396,
    "annual": 1612
   },
-  "company_years": 1457,
+  "company_years": 1467,
   "periods": {
-   "Q1": 968,
-   "H1": 1328,
-   "Q3": 1039,
+   "Q1": 978,
+   "H1": 1339,
+   "Q3": 1050,
    "FY": 1332
   }
  },
  "files": {
   "checks.json": {
-   "sha256": "bb65195f2d2c692a9b3bed1e267c3599a94e5384ad0c1bc164eb9ebd4380e76f",
-   "rows": 2208
+   "sha256": "ef9bbf79831d8754cae453f67830bc010456c9346851ae85acbf4413346da821",
+   "rows": 2265
   },
   "companies.csv": {
-   "sha256": "105f3903945cebe8260f7d07fc562eba1ab599476dbc411fdd642f47a50ef017",
+   "sha256": "7188440441648d2a086d94940175ea05b03017c6bfb6252d46fff0c4c7bb5246",
    "rows": 136
   },
   "facts.csv": {
-   "sha256": "ae651f9e333884e3a0959d1e06b5465a9be3fbb76a72c66d0f5b7c1bbb8b9d33",
-   "rows": 89265
+   "sha256": "946b719cf8244b820e34c33f62ce73d5a4854295d9b84a2b2f61076e564ed5d1",
+   "rows": 89737
   },
   "panel.csv": {
-   "sha256": "00ea059ed4d608866a9ff94e83cf5fcc1e2c84d162e040704c27054e02d2cd46",
-   "rows": 26064
+   "sha256": "e57fe772a480f039b038b8abbab3e4d603bd8386c2da444b010593c08fd0be95",
+   "rows": 26221
   },
   "run_report.json": {
-   "sha256": "d85c1498148c046aa4648734aca9e6f37ac6d647573e6360172429fd7eeb2e61",
-   "rows": 9747
+   "sha256": "979534737a20ba1f2371ddeeb0bf945955966f7e45601204881bd31ce5c7d47c",
+   "rows": 9814
   }
  },
  "unreadable": []

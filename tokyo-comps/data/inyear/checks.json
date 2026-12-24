@@ -1,25 +1,25 @@
 {
  "counts": {
   "compared": {
-   "ytd_order": 3210,
-   "printed_quarter": 1820,
-   "share": 3209,
-   "comparative": 10993
+   "ytd_order": 3232,
+   "printed_quarter": 1832,
+   "share": 3217,
+   "comparative": 11101
   },
   "comparatives_differing_from_the_original": {
-   "over_0.1%": 393,
-   "over_1%": 263
+   "over_0.1%": 401,
+   "over_1%": 271
   },
   "printed_quarter": {
-   "explained": 14,
+   "explained": 16,
    "to_read": 0
   },
   "share": {
-   "explained": 1,
+   "explained": 3,
    "to_read": 5
   },
   "ytd_order": {
-   "explained": 1,
+   "explained": 2,
    "to_read": 0
   },
   "sources_differ": {
@@ -156,6 +156,51 @@
   },
   {
    "check": "printed_quarter",
+   "code": "8028",
+   "fiscal_year_end": "2018-02-28",
+   "period": "H1",
+   "metric": "net_income",
+   "detail": "printed 13894000000, but 22367000000 (S100BI4A) minus 7710000000 (S100AVBN) is 14657000000",
+   "explained_by": "revised_within_year"
+  },
+  {
+   "check": "ytd_order",
+   "code": "8028",
+   "fiscal_year_end": "2019-02-28",
+   "period": "Q3",
+   "metric": "revenue",
+   "detail": "H1 641839000000 (S100E90D) is above Q3 470889000000 (S100EX8I)",
+   "explained_by": "restated_by_next_year"
+  },
+  {
+   "check": "printed_quarter",
+   "code": "8028",
+   "fiscal_year_end": "2019-02-28",
+   "period": "Q3",
+   "metric": "revenue",
+   "detail": "printed 149692000000, but 470889000000 (S100EX8I) minus 641839000000 (S100E90D) is -170950000000",
+   "explained_by": "revised_within_year"
+  },
+  {
+   "check": "share",
+   "code": "8028",
+   "fiscal_year_end": "2019-02-28",
+   "period": "Q1",
+   "metric": "revenue",
+   "detail": "Q1 is 51.3% of the year (316578000000 of 617174000000; S100DLW3, S100FV7W)",
+   "explained_by": "restated_by_next_year"
+  },
+  {
+   "check": "share",
+   "code": "8028",
+   "fiscal_year_end": "2019-02-28",
+   "period": "H1",
+   "metric": "revenue",
+   "detail": "H1 is 104.0% of the year (641839000000 of 617174000000; S100E90D, S100FV7W)",
+   "explained_by": "restated_by_next_year"
+  },
+  {
+   "check": "printed_quarter",
    "code": "9201",
    "fiscal_year_end": "2023-03-31",
    "period": "Q3",
@@ -249,100 +294,100 @@
   "by_cohort": {
    "2017": {
     "H1": {
-     "reports": 129,
-     "with_operating_income": 99
+     "reports": 131,
+     "with_operating_income": 100
     },
     "Q1": {
-     "reports": 124,
-     "with_operating_income": 94
+     "reports": 126,
+     "with_operating_income": 95
     },
     "Q3": {
-     "reports": 131,
-     "with_operating_income": 101
+     "reports": 133,
+     "with_operating_income": 102
     }
    },
    "2018": {
     "H1": {
-     "reports": 131,
-     "with_operating_income": 97
+     "reports": 133,
+     "with_operating_income": 98
     },
     "Q1": {
-     "reports": 131,
-     "with_operating_income": 97
+     "reports": 133,
+     "with_operating_income": 98
     },
     "Q3": {
-     "reports": 132,
-     "with_operating_income": 98
+     "reports": 134,
+     "with_operating_income": 99
     }
    },
    "2019": {
     "H1": {
-     "reports": 133,
-     "with_operating_income": 115
+     "reports": 135,
+     "with_operating_income": 116
     },
     "Q1": {
-     "reports": 133,
-     "with_operating_income": 115
+     "reports": 135,
+     "with_operating_income": 116
     },
     "Q3": {
-     "reports": 134,
-     "with_operating_income": 115
+     "reports": 135,
+     "with_operating_income": 116
     }
    },
    "2020": {
     "H1": {
-     "reports": 133,
-     "with_operating_income": 125
-    },
-    "Q1": {
      "reports": 134,
      "with_operating_income": 126
     },
+    "Q1": {
+     "reports": 135,
+     "with_operating_income": 127
+    },
     "Q3": {
-     "reports": 132,
-     "with_operating_income": 125
+     "reports": 133,
+     "with_operating_income": 126
     }
    },
    "2021": {
     "H1": {
-     "reports": 133,
-     "with_operating_income": 126
+     "reports": 134,
+     "with_operating_income": 127
     },
     "Q1": {
-     "reports": 133,
-     "with_operating_income": 126
+     "reports": 134,
+     "with_operating_income": 127
     },
     "Q3": {
-     "reports": 133,
-     "with_operating_income": 126
+     "reports": 134,
+     "with_operating_income": 127
     }
    },
    "2022": {
     "H1": {
-     "reports": 133,
-     "with_operating_income": 126
+     "reports": 134,
+     "with_operating_income": 127
     },
     "Q1": {
-     "reports": 133,
-     "with_operating_income": 126
+     "reports": 134,
+     "with_operating_income": 127
     },
     "Q3": {
-     "reports": 133,
-     "with_operating_income": 126
+     "reports": 134,
+     "with_operating_income": 127
     }
    },
    "2023": {
     "H1": {
-     "reports": 134,
-     "with_operating_income": 126
+     "reports": 135,
+     "with_operating_income": 127
     },
     "Q1": {
-     "reports": 133,
-     "with_operating_income": 125
-    },
-    "Q3": {
      "reports": 134,
      "with_operating_income": 126
+    },
+    "Q3": {
+     "reports": 135,
+     "with_operating_income": 127
     }
    },
    "2024": {
@@ -367,14 +412,14 @@
    },
    "2026": {
     "H1": {
-     "reports": 132,
-     "with_operating_income": 125
+     "reports": 133,
+     "with_operating_income": 126
     }
    },
    "2016": {
     "Q3": {
-     "reports": 100,
-     "with_operating_income": 81
+     "reports": 102,
+     "with_operating_income": 83
     }
    },
    "2027": {
@@ -390,15 +435,15 @@
     "with_operating_income": 5
    },
    "IFRS 2017": {
-    "reports": 104,
+    "reports": 107,
     "with_operating_income": 23
    },
    "IFRS 2018": {
-    "reports": 124,
+    "reports": 127,
     "with_operating_income": 25
    },
    "IFRS 2019": {
-    "reports": 133,
+    "reports": 135,
     "with_operating_income": 81
    },
    "IFRS 2020": {
@@ -430,36 +475,36 @@
     "with_operating_income": 50
    },
    "JGAAP 2016": {
-    "reports": 74,
-    "with_operating_income": 74
+    "reports": 76,
+    "with_operating_income": 76
    },
    "JGAAP 2017": {
-    "reports": 265,
-    "with_operating_income": 265
+    "reports": 268,
+    "with_operating_income": 268
    },
    "JGAAP 2018": {
-    "reports": 261,
-    "with_operating_income": 261
+    "reports": 264,
+    "with_operating_income": 264
    },
    "JGAAP 2019": {
-    "reports": 261,
-    "with_operating_income": 261
+    "reports": 264,
+    "with_operating_income": 264
    },
    "JGAAP 2020": {
-    "reports": 253,
-    "with_operating_income": 253
+    "reports": 256,
+    "with_operating_income": 256
    },
    "JGAAP 2021": {
+    "reports": 255,
+    "with_operating_income": 255
+   },
+   "JGAAP 2022": {
     "reports": 252,
     "with_operating_income": 252
    },
-   "JGAAP 2022": {
+   "JGAAP 2023": {
     "reports": 249,
     "with_operating_income": 249
-   },
-   "JGAAP 2023": {
-    "reports": 246,
-    "with_operating_income": 246
    },
    "JGAAP 2024": {
     "reports": 117,
@@ -470,8 +515,8 @@
     "with_operating_income": 77
    },
    "JGAAP 2026": {
-    "reports": 75,
-    "with_operating_income": 75
+    "reports": 76,
+    "with_operating_income": 76
    },
    "JGAAP 2027": {
     "reports": 1,
@@ -1605,7 +1650,10 @@
     "2026": ".+."
    },
    "8028": {
-    "2019": "..-",
+    "2016": "..+",
+    "2017": "---",
+    "2018": "---",
+    "2019": "---",
     "2020": "--."
    },
    "8031": {
@@ -1855,6 +1903,14 @@
     "2026": ".+."
    },
    "9023": {
+    "2016": "..+",
+    "2017": "+++",
+    "2018": "+++",
+    "2019": "+++",
+    "2020": "+++",
+    "2021": "+++",
+    "2022": "+++",
+    "2023": "+++",
     "2024": ".+.",
     "2025": ".+.",
     "2026": ".+."
@@ -2074,7 +2130,8 @@
     "2022": "+++",
     "2023": "+++",
     "2024": ".+.",
-    "2025": ".+."
+    "2025": ".+.",
+    "2026": ".+."
    },
    "9531": {
     "2016": "..+",

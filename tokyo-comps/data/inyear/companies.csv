@@ -87,7 +87,7 @@ code,name_en,name_ja,sector,sector_en,sector_ja,fye_month,standard_latest,first_
 8001,ITOCHU,伊藤忠商事,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2017-03-31 Q3,2027-03-31 H1,22,3,11
 8002,Marubeni,丸紅,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2017-03-31 Q3,2027-03-31 H1,23,3,15
 8015,Toyota Tsusho,豊田通商,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2017-03-31 Q3,2027-03-31 H1,22,3,14
-8028,FamilyMart,ファミリーマート,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,2,IFRS,2020-02-29 Q3,2021-02-28 H1,3,0,3
+8028,FamilyMart,ファミリーマート,daily_retail,"Convenience stores, supermarkets and drugstores",コンビニ・スーパー・ドラッグストア,2,IFRS,2017-02-28 Q3,2021-02-28 H1,15,0,3
 8031,Mitsui & Co.,三井物産,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2017-03-31 Q3,2027-03-31 H1,26,3,15
 8035,Tokyo Electron,東京エレクトロン,chip_equipment,Chip-making equipment,半導体製造装置,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
 8053,Sumitomo Corporation,住友商事,trading,Trading houses (sogo shosha),総合商社,3,IFRS,2017-03-31 Q3,2027-03-31 H1,22,3,14
@@ -107,7 +107,7 @@ code,name_en,name_ja,sector,sector_en,sector_ja,fye_month,standard_latest,first_
 9020,East Japan Railway,東日本旅客鉄道,railways,Railways,鉄道,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
 9021,West Japan Railway,西日本旅客鉄道,railways,Railways,鉄道,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,11
 9022,Central Japan Railway,東海旅客鉄道,railways,Railways,鉄道,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,11
-9023,Tokyo Metro,東京地下鉄,railways,Railways,鉄道,3,JGAAP,2025-03-31 H1,2027-03-31 H1,0,3,3
+9023,Tokyo Metro,東京地下鉄,railways,Railways,鉄道,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,25,3,3
 9041,Kintetsu Group Holdings,近鉄グループホールディングス,railways,Railways,鉄道,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
 9042,Hankyu Hanshin Holdings,阪急阪神ホールディングス,railways,Railways,鉄道,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
 9048,Nagoya Railroad,名古屋鉄道,railways,Railways,鉄道,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,14
@@ -124,7 +124,7 @@ code,name_en,name_ja,sector,sector_en,sector_ja,fye_month,standard_latest,first_
 9502,Chubu Electric Power,中部電力,utilities,Electricity and gas,電力・ガス,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,13
 9503,Kansai Electric Power,関西電力,utilities,Electricity and gas,電力・ガス,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,5,18
 9506,Tohoku Electric Power,東北電力,utilities,Electricity and gas,電力・ガス,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,23,3,10
-9508,Kyushu Electric Power,九州電力,utilities,Electricity and gas,電力・ガス,3,JGAAP,2017-03-31 Q3,2026-03-31 H1,23,2,10
+9508,Kyushu Electric Power,九州電力,utilities,Electricity and gas,電力・ガス,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,23,3,10
 9531,Tokyo Gas,東京ガス,utilities,Electricity and gas,電力・ガス,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
 9532,Osaka Gas,大阪ガス,utilities,Electricity and gas,電力・ガス,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
 9602,Toho,東宝,leisure,Leisure and games,レジャー・ゲーム,2,JGAAP,2017-02-28 Q3,2027-02-28 H1,23,3,11

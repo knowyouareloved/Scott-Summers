@@ -3,167 +3,181 @@
  "window_from": "2016-12-25",
  "periods": {
   "after_last_filing": 5,
-  "before_listing": 12,
-  "held": 4667,
+  "before_listing": 9,
+  "held": 4699,
   "not_due": 149,
   "not_filed_regime": 777,
-  "not_found": 6,
-  "outside_window": 266
+  "not_found": 9,
+  "outside_window": 270
  },
  "cohorts": {
   "2016": {
    "Q1": {
-    "outside_window": 120
+    "outside_window": 122
    },
    "H1": {
-    "outside_window": 120
+    "outside_window": 122
    },
    "Q3": {
-    "held": 100,
-    "held_no_base_year": 100,
+    "held": 102,
+    "held_no_base_year": 102,
     "outside_window": 20
    },
    "FY": {
-    "held": 120
+    "held": 120,
+    "not_found": 2
    }
   },
   "2017": {
    "Q1": {
-    "before_listing": 3,
-    "held": 124,
+    "before_listing": 2,
+    "held": 126,
     "held_late": 1,
-    "held_no_base_year": 4,
+    "held_no_base_year": 6,
     "outside_window": 5
    },
    "H1": {
-    "before_listing": 2,
-    "held": 129,
-    "held_late": 1,
-    "held_no_base_year": 9,
-    "outside_window": 1
-   },
-   "Q3": {
     "before_listing": 1,
     "held": 131,
     "held_late": 1,
-    "held_no_base_year": 11
+    "held_no_base_year": 11,
+    "outside_window": 1
+   },
+   "Q3": {
+    "held": 133,
+    "held_late": 1,
+    "held_no_base_year": 13
    },
    "FY": {
-    "held": 132
+    "held": 132,
+    "not_found": 1
    }
   },
   "2018": {
    "Q1": {
     "before_listing": 2,
-    "held": 131,
+    "held": 133,
     "held_late": 1,
-    "not_found": 1
+    "held_no_base_year": 1
    },
    "H1": {
     "before_listing": 2,
-    "held": 131,
+    "held": 133,
     "held_late": 1,
-    "not_found": 1
+    "held_no_base_year": 1
    },
    "Q3": {
     "before_listing": 1,
-    "held": 132,
-    "held_late": 2,
-    "held_no_base_year": 1,
-    "not_found": 1
+    "held": 134,
+    "held_late": 3,
+    "held_no_base_year": 2
    },
    "FY": {
-    "held": 134
+    "held": 134,
+    "not_found": 1
    }
   },
   "2019": {
    "Q1": {
-    "held": 133,
-    "held_late": 2,
-    "not_found": 1
+    "held": 135,
+    "held_late": 3,
+    "held_no_base_year": 1
    },
    "H1": {
-    "held": 133,
+    "held": 135,
     "held_late": 1,
-    "not_found": 1
+    "held_no_base_year": 1
    },
    "Q3": {
-    "held": 134,
-    "held_late": 1
+    "held": 135,
+    "held_late": 1,
+    "held_no_base_year": 1
    },
    "FY": {
     "held": 134,
-    "held_late": 5
+    "held_late": 5,
+    "not_found": 1
    }
   },
   "2020": {
    "Q1": {
-    "held": 134,
-    "held_late": 9
+    "held": 135,
+    "held_late": 9,
+    "held_no_base_year": 1
    },
    "H1": {
-    "held": 133,
-    "held_late": 2
+    "held": 134,
+    "held_late": 2,
+    "held_no_base_year": 1
    },
    "Q3": {
     "after_last_filing": 1,
-    "held": 132,
-    "held_late": 4
+    "held": 133,
+    "held_late": 4,
+    "held_no_base_year": 1
    },
    "FY": {
     "after_last_filing": 1,
-    "held": 133
+    "held": 133,
+    "not_found": 1
    }
   },
   "2021": {
    "Q1": {
-    "held": 133
+    "held": 134,
+    "held_no_base_year": 1
    },
    "H1": {
-    "held": 133
+    "held": 134,
+    "held_no_base_year": 1
    },
    "Q3": {
-    "held": 133
+    "held": 134,
+    "held_no_base_year": 1
    },
    "FY": {
-    "held": 133
+    "held": 133,
+    "not_found": 1
    }
   },
   "2022": {
    "Q1": {
-    "held": 133,
+    "held": 134,
     "held_late": 1,
-    "held_no_base_year": 1
+    "held_no_base_year": 2
    },
    "H1": {
-    "held": 133,
+    "held": 134,
     "held_late": 1,
-    "held_no_base_year": 1
+    "held_no_base_year": 2
    },
    "Q3": {
-    "held": 133,
+    "held": 134,
     "held_late": 1,
-    "held_no_base_year": 1
+    "held_no_base_year": 2
    },
    "FY": {
-    "held": 133
+    "held": 133,
+    "not_found": 1
    }
   },
   "2023": {
    "Q1": {
     "before_listing": 1,
-    "held": 133
+    "held": 134,
+    "held_no_base_year": 1
    },
    "H1": {
-    "held": 134,
-    "held_no_base_year": 1
+    "held": 135,
+    "held_no_base_year": 2
    },
    "Q3": {
-    "held": 134,
-    "held_no_base_year": 1
+    "held": 135,
+    "held_no_base_year": 2
    },
    "FY": {
-    "held": 134
+    "held": 134,
+    "not_found": 1
    }
   },
   "2024": {
@@ -210,9 +224,8 @@
     "not_filed_regime": 133
    },
    "H1": {
-    "held": 132,
-    "held_late": 1,
-    "not_found": 1
+    "held": 133,
+    "held_late": 1
    },
    "Q3": {
     "not_filed_regime": 133
@@ -4737,6 +4750,54 @@
   "9023": {
    "sector": "railways",
    "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "not_found"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "not_found"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "not_found"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "not_found"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "not_found"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "not_found"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "not_found"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "not_found"
+    },
     "2025-03-31": {
      "Q1": "not_filed_regime",
      "H1": "held",
@@ -4819,21 +4880,27 @@
   "8028": {
    "sector": "daily_retail",
    "years": {
+    "2017-02-28": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "not_found"
+    },
     "2018-02-28": {
-     "Q1": "before_listing",
-     "H1": "before_listing",
-     "Q3": "before_listing",
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
      "FY": "held"
     },
     "2019-02-28": {
-     "Q1": "not_found",
-     "H1": "not_found",
-     "Q3": "not_found",
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
      "FY": "held"
     },
     "2020-02-29": {
-     "Q1": "not_found",
-     "H1": "not_found",
+     "Q1": "held",
+     "H1": "held",
      "Q3": "held",
      "FY": "held"
     },
@@ -7188,7 +7255,7 @@
     },
     "2027-03-31": {
      "Q1": "not_filed_regime",
-     "H1": "not_found",
+     "H1": "held",
      "Q3": "not_filed_regime",
      "FY": "not_due"
     }

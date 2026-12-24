@@ -1,4 +1,5 @@
 {
+ "by_edinet_code": true,
  "filers": {
   "2212": {
    "edinet_code": "E00375",
@@ -1339,6 +1340,22 @@
    "sha256": "3347fcc7929ab3d6ee7fddc855db644a3fbf04a2bf9f129d13da547218a76fe2",
    "status": "held"
   },
+  "S1009FOL": {
+   "code": "8028",
+   "description": "四半期報告書－第36期第3四半期(2016/09/01－2016/11/30)",
+   "doc_id": "S1009FOL",
+   "doc_type": "140",
+   "edinet_code": "E03125",
+   "filer_name": "株式会社ファミリーマート",
+   "filing_date": "2017-01-13",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2016-11-30",
+   "period_start": "2016-09-01",
+   "rows": 146,
+   "sha256": "caf00c5bcd80f3e65015855bcd27cc7ed921eabb5fe1e95388085ca2c1143776",
+   "status": "held"
+  },
   "S1009FP9": {
    "code": "7581",
    "description": "四半期報告書－第45期第1四半期(2016/09/01－2016/11/30)",
@@ -1727,6 +1744,22 @@
    "period_start": "2016-10-01",
    "rows": 111,
    "sha256": "930b07a39d7cfe0984c9326cf3bb34751b922744d853e00cd49c06a73d5b809c",
+   "status": "held"
+  },
+  "S1009KTE": {
+   "code": "9023",
+   "description": "四半期報告書－第13期第3四半期(2016/10/01－2016/12/31)",
+   "doc_id": "S1009KTE",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2017-02-07",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2016-12-31",
+   "period_start": "2016-10-01",
+   "rows": 132,
+   "sha256": "58bd5cd3177b0c4e7f43ceb31b59757b6d005d5d4dda4b93f6f18ed77d25ac43",
    "status": "held"
   },
   "S1009KZN": {
@@ -3454,6 +3487,22 @@
    "sha256": "37daee60bab518fadb7fd08d17ddc5734f79bd0d2c6e57ddce614f8c529ac138",
    "status": "held"
   },
+  "S100AVBN": {
+   "code": "8028",
+   "description": "四半期報告書－第37期第1四半期(2017/03/01－2017/05/31)",
+   "doc_id": "S100AVBN",
+   "doc_type": "140",
+   "edinet_code": "E03125",
+   "filer_name": "株式会社ファミリーマート",
+   "filing_date": "2017-07-13",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2017-05-31",
+   "period_start": "2017-03-01",
+   "rows": 66,
+   "sha256": "0295b9ec76f1c68f098d4baf111c8b7f0df7579359aa5950f30d99692c557cc9",
+   "status": "held"
+  },
   "S100AVE6": {
    "code": "9983",
    "description": "四半期報告書－第56期第3四半期(2017/03/01－2017/05/31)",
@@ -3662,6 +3711,22 @@
    "period_start": "2017-04-01",
    "rows": 66,
    "sha256": "a4c953b292655c17c8b93b9f616dd15dc32994b258a64121ccd20446c6319ef0",
+   "status": "held"
+  },
+  "S100AZGL": {
+   "code": "9023",
+   "description": "四半期報告書－第14期第1四半期(2017/04/01－2017/06/30)",
+   "doc_id": "S100AZGL",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2017-08-02",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2017-06-30",
+   "period_start": "2017-04-01",
+   "rows": 130,
+   "sha256": "11d5a6361aebb06e86c1b0f8aca805174d3e9fa79229e0c772bb332d55415543",
    "status": "held"
   },
   "S100AZK5": {
@@ -5449,6 +5514,22 @@
    "sha256": "33c52129113ac5398b52e05ca056a5c90a6d97fdb9716a158068c3882de8b238",
    "status": "held"
   },
+  "S100BI4A": {
+   "code": "8028",
+   "description": "四半期報告書－第37期第2四半期(2017/06/01－2017/08/31)",
+   "doc_id": "S100BI4A",
+   "doc_type": "140",
+   "edinet_code": "E03125",
+   "filer_name": "株式会社ファミリーマート",
+   "filing_date": "2017-10-13",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2017-08-31",
+   "period_start": "2017-06-01",
+   "rows": 72,
+   "sha256": "2082a36d2ace3c9b5042433d022b2d05513d239f897451ddc788d9ec49715123",
+   "status": "held"
+  },
   "S100BJX7": {
    "code": "6753",
    "description": "四半期報告書－第124期第2四半期(2017/07/01－2017/09/30)",
@@ -6949,6 +7030,22 @@
    "sha256": "bca3d188c24aa9e30a17a3385f77830851f1b0631e1fb42e9b47ded389b94ff4",
    "status": "held"
   },
+  "S100BS4X": {
+   "code": "9023",
+   "description": "四半期報告書－第14期第2四半期(2017/07/01－2017/09/30)",
+   "doc_id": "S100BS4X",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2017-11-14",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2017-09-30",
+   "period_start": "2017-07-01",
+   "rows": 224,
+   "sha256": "afaeb633a1c1536bf3f31cd0e6b56832b3ab34ca89a5dddef1f8138c34ec004f",
+   "status": "held"
+  },
   "S100BSJT": {
    "code": "4578",
    "description": "四半期報告書－第10期第3四半期(2017/07/01－2017/09/30)",
@@ -7262,6 +7359,22 @@
    "period_start": "2017-09-01",
    "rows": 282,
    "sha256": "b129cdc9ee8feea9e8fa8cc5324cb4c3a3ac82fe1a135f90feeea614e960c308",
+   "status": "held"
+  },
+  "S100C3OW": {
+   "code": "8028",
+   "description": "四半期報告書－第37期第3四半期(2017/09/01－2017/11/30)",
+   "doc_id": "S100C3OW",
+   "doc_type": "140",
+   "edinet_code": "E03125",
+   "filer_name": "株式会社ファミリーマート",
+   "filing_date": "2018-01-12",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2017-11-30",
+   "period_start": "2017-09-01",
+   "rows": 72,
+   "sha256": "eebfa8d33a9c4b863a82b61dd564320557e7270215188db38d8cdc2956706c35",
    "status": "held"
   },
   "S100C3UG": {
@@ -8239,6 +8352,22 @@
    "sha256": "00750d8e3d771db0f6b77b2b034768bd1545c5f9e7f1a4ca739c120dd3d5cb4d",
    "status": "held"
   },
+  "S100CBKK": {
+   "code": "9023",
+   "description": "四半期報告書－第14期第3四半期(2017/10/01－2017/12/31)",
+   "doc_id": "S100CBKK",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2018-02-09",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2017-12-31",
+   "period_start": "2017-10-01",
+   "rows": 134,
+   "sha256": "6347b36de184a413ea3db2a75cec95acfc9d3c25bbca14378d605f69ae82cc61",
+   "status": "held"
+  },
   "S100CBLQ": {
    "code": "7203",
    "description": "四半期報告書－第114期第3四半期(2017/10/01－2017/12/31)",
@@ -8672,6 +8801,54 @@
    "period_start": "2017-10-01",
    "rows": 132,
    "sha256": "2cdb749dc4b7c79e7771242d6ec7cd5e028bfdf690d650d1a53a285c03237815",
+   "status": "held"
+  },
+  "S100CGQU": {
+   "code": "8028",
+   "description": "訂正四半期報告書－第37期第1四半期(2017/03/01－2017/05/31)",
+   "doc_id": "S100CGQU",
+   "doc_type": "150",
+   "edinet_code": "E03125",
+   "filer_name": "株式会社ファミリーマート",
+   "filing_date": "2018-02-27",
+   "matched_by": "edinet_code",
+   "parent_doc_id": "S100AVBN",
+   "period_end": null,
+   "period_start": null,
+   "rows": 66,
+   "sha256": "7103721597e678b2729c79da6e23f92ef5707ad08eaa479328136311d3eeeccd",
+   "status": "held"
+  },
+  "S100CGQV": {
+   "code": "8028",
+   "description": "訂正四半期報告書－第37期第2四半期(2017/06/01－2017/08/31)",
+   "doc_id": "S100CGQV",
+   "doc_type": "150",
+   "edinet_code": "E03125",
+   "filer_name": "株式会社ファミリーマート",
+   "filing_date": "2018-02-27",
+   "matched_by": "edinet_code",
+   "parent_doc_id": "S100BI4A",
+   "period_end": null,
+   "period_start": null,
+   "rows": 72,
+   "sha256": "a4ca5a8a472e666d0a06d9bcea20dbfdf08acb876e3f8fe087f51db2eeff46fd",
+   "status": "held"
+  },
+  "S100CGQW": {
+   "code": "8028",
+   "description": "訂正四半期報告書－第37期第3四半期(2017/09/01－2017/11/30)",
+   "doc_id": "S100CGQW",
+   "doc_type": "150",
+   "edinet_code": "E03125",
+   "filer_name": "株式会社ファミリーマート",
+   "filing_date": "2018-02-27",
+   "matched_by": "edinet_code",
+   "parent_doc_id": "S100C3OW",
+   "period_end": null,
+   "period_start": null,
+   "rows": 72,
+   "sha256": "2316aa321b0a2f4c66c9858be5c4e41379147602bdc4777a2062cac4bb822dd5",
    "status": "held"
   },
   "S100CHUN": {
@@ -9349,6 +9526,22 @@
    "sha256": "e51569de7475751c302becebf77f651e49a0746f6f877057b959a04af629af86",
    "status": "held"
   },
+  "S100DLW3": {
+   "code": "8028",
+   "description": "四半期報告書－第38期第1四半期(2018/03/01－2018/05/31)",
+   "doc_id": "S100DLW3",
+   "doc_type": "140",
+   "edinet_code": "E03125",
+   "filer_name": "株式会社ファミリーマート",
+   "filing_date": "2018-07-13",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2018-05-31",
+   "period_start": "2018-03-01",
+   "rows": 66,
+   "sha256": "9b105560099533d98d29a90da6ed36b0a083b5345af2c56d29a9070868da71d3",
+   "status": "held"
+  },
   "S100DMAN": {
    "code": "7649",
    "description": "四半期報告書－第37期第1四半期(2018/03/01－2018/05/31)",
@@ -9662,6 +9855,22 @@
    "period_start": "2018-04-01",
    "rows": 128,
    "sha256": "f81d7bc1ba54a3ac4de72d07a574d7f16a4c31cf9da19934094a4798e15cdc61",
+   "status": "held"
+  },
+  "S100DQTP": {
+   "code": "9023",
+   "description": "四半期報告書－第15期第1四半期(2018/04/01－2018/06/30)",
+   "doc_id": "S100DQTP",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2018-08-02",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2018-06-30",
+   "period_start": "2018-04-01",
+   "rows": 130,
+   "sha256": "f87498e6273bdab865cf4d548135de544438589bfa0f8cc7c69ae572124c3413",
    "status": "held"
   },
   "S100DQVQ": {
@@ -11194,6 +11403,22 @@
    "sha256": "76c89077fc683c386c8abf962a9aa915367a5c3b2176277bbda289bccd73a084",
    "status": "held"
   },
+  "S100E90D": {
+   "code": "8028",
+   "description": "四半期報告書－第38期第2四半期(2018/06/01－2018/08/31)",
+   "doc_id": "S100E90D",
+   "doc_type": "140",
+   "edinet_code": "E03125",
+   "filer_name": "株式会社ファミリーマート",
+   "filing_date": "2018-10-15",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2018-08-31",
+   "period_start": "2018-06-01",
+   "rows": 72,
+   "sha256": "2d192d987f5d321557dc06553b91ce85c5f76dda6262fe68c5f6b660a02fc907",
+   "status": "held"
+  },
   "S100E90O": {
    "code": "9861",
    "description": "四半期報告書－第62期第2四半期(2018/06/01－2018/08/31)",
@@ -12092,6 +12317,22 @@
    "period_start": "2018-07-01",
    "rows": 256,
    "sha256": "205694a7cb60f1705b43682721061df770337b6d772015393aa3b3fd2975b098",
+   "status": "held"
+  },
+  "S100EGBR": {
+   "code": "9023",
+   "description": "四半期報告書－第15期第2四半期(2018/07/01－2018/09/30)",
+   "doc_id": "S100EGBR",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2018-11-08",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2018-09-30",
+   "period_start": "2018-07-01",
+   "rows": 228,
+   "sha256": "6780ce9ee5d0ef799034d2da236bc6c109fb157fe6853725a3c991b6ad1be6b2",
    "status": "held"
   },
   "S100EGBZ": {
@@ -13324,6 +13565,22 @@
    "sha256": "21ec49d6ec64abd10198ff2f28abe17169413c90eade10e2f2cff908861a68a7",
    "status": "held"
   },
+  "S100EX8I": {
+   "code": "8028",
+   "description": "四半期報告書－第38期第3四半期(2018/09/01－2018/11/30)",
+   "doc_id": "S100EX8I",
+   "doc_type": "140",
+   "edinet_code": "E03125",
+   "filer_name": "株式会社ファミリーマート",
+   "filing_date": "2019-01-15",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2018-11-30",
+   "period_start": "2018-09-01",
+   "rows": 72,
+   "sha256": "65deace5dbd222d188e8615088664998254532d9dee327f20bbe05a05f9a3fa8",
+   "status": "held"
+  },
   "S100EXBY": {
    "code": "8153",
    "description": "訂正四半期報告書－第47期第1四半期(2018/04/01－2018/06/30)",
@@ -13787,6 +14044,22 @@
    "period_start": "2018-10-01",
    "rows": 142,
    "sha256": "8d711011bdbd7c96ba65bf1727262fff258e63f4c5f4204bcf4a79c3c12a85cd",
+   "status": "held"
+  },
+  "S100F303": {
+   "code": "9023",
+   "description": "四半期報告書－第15期第3四半期(2018/10/01－2018/12/31)",
+   "doc_id": "S100F303",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2019-02-07",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2018-12-31",
+   "period_start": "2018-10-01",
+   "rows": 136,
+   "sha256": "3cf90f38d78639a26e88325f9a826ab4f7581fd679df1b9199993d393e2d8b00",
    "status": "held"
   },
   "S100F310": {
@@ -15514,6 +15787,22 @@
    "sha256": "6529b77a035a57c9b814ee2113add1ad66c5b2a596a5f6a9dd0782069380c0c0",
    "status": "held"
   },
+  "S100GHK6": {
+   "code": "8028",
+   "description": "四半期報告書－第39期第1四半期(2019/03/01－2019/05/31)",
+   "doc_id": "S100GHK6",
+   "doc_type": "140",
+   "edinet_code": "E03125",
+   "filer_name": "株式会社ファミリーマート",
+   "filing_date": "2019-07-16",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2019-05-31",
+   "period_start": "2019-03-01",
+   "rows": 66,
+   "sha256": "892a0759b6c58c064029abb29b31177cfc53aa133addd7e1b0d88766e4006c70",
+   "status": "held"
+  },
   "S100GHWE": {
    "code": "9861",
    "description": "訂正四半期報告書－第63期第1四半期(2019/03/01－2019/05/31)",
@@ -15692,6 +15981,22 @@
    "period_start": "2019-04-01",
    "rows": 216,
    "sha256": "4f3fc78a76fde1e99c5515c3bae7a510901c80f183f4e8e1cdb5ec6c4cd520b1",
+   "status": "held"
+  },
+  "S100GKZI": {
+   "code": "9023",
+   "description": "四半期報告書－第16期第1四半期(2019/04/01－2019/06/30)",
+   "doc_id": "S100GKZI",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2019-08-01",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2019-06-30",
+   "period_start": "2019-04-01",
+   "rows": 132,
+   "sha256": "a3fbf6be91b7831a3318e3a4ae45b12ae8b6db5b44c34ae13ff063e837eb1aec",
    "status": "held"
   },
   "S100GL6X": {
@@ -17449,6 +17754,22 @@
    "sha256": "c4ca2b195698daa8716799dfb91f2710de71946aed66dee9235142848c120c5d",
    "status": "held"
   },
+  "S100H4BS": {
+   "code": "8028",
+   "description": "四半期報告書－第39期第2四半期(2019/06/01－2019/08/31)",
+   "doc_id": "S100H4BS",
+   "doc_type": "140",
+   "edinet_code": "E03125",
+   "filer_name": "株式会社ファミリーマート",
+   "filing_date": "2019-10-15",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2019-08-31",
+   "period_start": "2019-06-01",
+   "rows": 72,
+   "sha256": "141045589a5b084dcf435f4b52a89f7df030473e69d66b869fcdb3165b840abb",
+   "status": "held"
+  },
   "S100H4HF": {
    "code": "8233",
    "description": "四半期報告書－第154期第2四半期(2019/06/01－2019/08/31)",
@@ -18812,6 +19133,22 @@
    "period_start": "2019-07-01",
    "rows": 228,
    "sha256": "4d3e81fcf069e1a9e0cf15f3a3954ebbf29e443e3cb3b7f9167257ec56fe2118",
+   "status": "held"
+  },
+  "S100HDBP": {
+   "code": "9023",
+   "description": "四半期報告書－第16期第2四半期(2019/07/01－2019/09/30)",
+   "doc_id": "S100HDBP",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2019-11-13",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2019-09-30",
+   "period_start": "2019-07-01",
+   "rows": 230,
+   "sha256": "326aa52fcfec8a860be8d1e0642dfe6b632067b07a61811c2b645a2cdb12d26a",
    "status": "held"
   },
   "S100HDDU": {
@@ -20779,6 +21116,22 @@
    "sha256": "bb3588ef3fb42a8e90af141f6eccf551809b14692a0e75688c3548506f6fef81",
    "status": "held"
   },
+  "S100I1ZD": {
+   "code": "9023",
+   "description": "四半期報告書－第16期第3四半期(令和1年10月1日－令和1年12月31日)",
+   "doc_id": "S100I1ZD",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2020-02-14",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2019-12-31",
+   "period_start": "2019-10-01",
+   "rows": 136,
+   "sha256": "96e6e7b3bca6791d69f8b62ccb3e09db7c3403aa48531e3a977fecc8446a9db0",
+   "status": "held"
+  },
   "S100I22D": {
    "code": "7201",
    "description": "四半期報告書－第121期第3四半期(令和1年10月1日－令和1年12月31日)",
@@ -22294,6 +22647,22 @@
    "sha256": "71326f335bc8d49c435410585c5eab690d0d444fc450fb68e788d10ef2c06b48",
    "status": "held"
   },
+  "S100JF1O": {
+   "code": "9023",
+   "description": "四半期報告書－第17期第1四半期(令和2年4月1日－令和2年6月30日)",
+   "doc_id": "S100JF1O",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2020-08-07",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2020-06-30",
+   "period_start": "2020-04-01",
+   "rows": 128,
+   "sha256": "c12bc304aa8a5b00c5d96314c052324fbd7143e9fe88b3f4f5dcde14ebeae78e",
+   "status": "held"
+  },
   "S100JF2D": {
    "code": "4680",
    "description": "四半期報告書－第41期第1四半期(令和2年4月1日－令和2年6月30日)",
@@ -23597,6 +23966,22 @@
    "period_start": "2020-07-01",
    "rows": 258,
    "sha256": "cc3d4e97e90c61f12b70b540f022f2e509396e79382b9a8fc49f2c5a9f938975",
+   "status": "held"
+  },
+  "S100JZ7D": {
+   "code": "9023",
+   "description": "四半期報告書－第17期第2四半期(令和2年7月1日－令和2年9月30日)",
+   "doc_id": "S100JZ7D",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2020-11-09",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2020-09-30",
+   "period_start": "2020-07-01",
+   "rows": 228,
+   "sha256": "394d1bc71533855bf6ae726c37ece5b35cc976a712daa7b23a1cb976434e423e",
    "status": "held"
   },
   "S100JZ9U": {
@@ -25862,6 +26247,54 @@
    "period_start": "2020-10-01",
    "rows": 269,
    "sha256": "1b8c640778951a0cfa64741925866762aac20b79706b4de0f3c9148630af5f3f",
+   "status": "held"
+  },
+  "S100KNNK": {
+   "code": "9023",
+   "description": "訂正四半期報告書－第17期第1四半期(令和2年4月1日－令和2年6月30日)",
+   "doc_id": "S100KNNK",
+   "doc_type": "150",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2021-02-05",
+   "matched_by": "edinet_code",
+   "parent_doc_id": "S100JF1O",
+   "period_end": null,
+   "period_start": null,
+   "rows": 128,
+   "sha256": "2ae8930d8234ee1cf888a32202c05caf44818e03b08dd5be8aae7c4690f1b89a",
+   "status": "held"
+  },
+  "S100KNOK": {
+   "code": "9023",
+   "description": "訂正四半期報告書－第17期第2四半期(令和2年7月1日－令和2年9月30日)",
+   "doc_id": "S100KNOK",
+   "doc_type": "150",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2021-02-05",
+   "matched_by": "edinet_code",
+   "parent_doc_id": "S100JZ7D",
+   "period_end": null,
+   "period_start": null,
+   "rows": 228,
+   "sha256": "c66df71a0494ebfc48f6fd1870e7036b745d9af68597d212c76031e88bbf421e",
+   "status": "held"
+  },
+  "S100KNQ7": {
+   "code": "9023",
+   "description": "四半期報告書－第17期第3四半期(令和2年10月1日－令和2年12月31日)",
+   "doc_id": "S100KNQ7",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2021-02-05",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2020-12-31",
+   "period_start": "2020-10-01",
+   "rows": 136,
+   "sha256": "8204a6b8b8061bc4f24f3488d7bde766bd3fe741326aa0077971885e82c4b78e",
    "status": "held"
   },
   "S100KNU4": {
@@ -28834,6 +29267,22 @@
    "sha256": "45117041330aa941f4cf196449af535807a59125a0265770ea7db8b0666cf297",
    "status": "held"
   },
+  "S100M6QS": {
+   "code": "9023",
+   "description": "四半期報告書－第18期第1四半期(令和3年4月1日－令和3年6月30日)",
+   "doc_id": "S100M6QS",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2021-08-10",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2021-06-30",
+   "period_start": "2021-04-01",
+   "rows": 128,
+   "sha256": "73582e12bca62b2fd87a955b1533f0e1bf0928ae49c783284f0663361e18aa82",
+   "status": "held"
+  },
   "S100M6RO": {
    "code": "6504",
    "description": "四半期報告書－第146期第1四半期(令和3年4月1日－令和3年6月30日)",
@@ -30392,6 +30841,22 @@
    "period_start": "2021-07-01",
    "rows": 319,
    "sha256": "0549784d93a2349349a873811649a438a73861458cf4c3e5acd0132c3b2edcb6",
+   "status": "held"
+  },
+  "S100MR8X": {
+   "code": "9023",
+   "description": "四半期報告書－第18期第2四半期(令和3年7月1日－令和3年9月30日)",
+   "doc_id": "S100MR8X",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2021-11-09",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2021-09-30",
+   "period_start": "2021-07-01",
+   "rows": 234,
+   "sha256": "cee4c60e213f99022fb3a122359e6a4a115f80a8211109c1d7209b262b6239f7",
    "status": "held"
   },
   "S100MR9X": {
@@ -32042,6 +32507,22 @@
    "period_start": "2021-10-01",
    "rows": 144,
    "sha256": "714aebb0edbbef14397c023e3d617ee17fb99ae98d2f21a3c45ab193c099bfe5",
+   "status": "held"
+  },
+  "S100NCAA": {
+   "code": "9023",
+   "description": "四半期報告書－第18期第3四半期(令和3年10月1日－令和3年12月31日)",
+   "doc_id": "S100NCAA",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2022-02-04",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2021-12-31",
+   "period_start": "2021-10-01",
+   "rows": 134,
+   "sha256": "578f505573375927691cfb6ae5077ba9553a5ed166f6dd0e5fddf76fae4447af",
    "status": "held"
   },
   "S100NCBP": {
@@ -34712,6 +35193,22 @@
    "period_start": "2022-04-01",
    "rows": 231,
    "sha256": "33d75761847820d01754cb205f81bdbb7e6c0dd9a06758a19e3edb7120ae559e",
+   "status": "held"
+  },
+  "S100OW86": {
+   "code": "9023",
+   "description": "四半期報告書－第19期第1四半期(令和4年4月1日－令和4年6月30日)",
+   "doc_id": "S100OW86",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2022-08-08",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2022-06-30",
+   "period_start": "2022-04-01",
+   "rows": 132,
+   "sha256": "2c638207cd5604ed98f307061cb32885686066de3419aa934e3dacf604a24916",
    "status": "held"
   },
   "S100OW9H": {
@@ -37459,6 +37956,22 @@
    "sha256": "31a65c7c8718ffa536a462127ea8cd8e03eecbe1d17f51cb33d22bfa39db2967",
    "status": "held"
   },
+  "S100PMEK": {
+   "code": "9023",
+   "description": "四半期報告書－第19期第2四半期(令和4年7月1日－令和4年9月30日)",
+   "doc_id": "S100PMEK",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2022-11-14",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2022-09-30",
+   "period_start": "2022-07-01",
+   "rows": 236,
+   "sha256": "429afb3f97c9358463ee825f3f55c7440be951c443d531eb0c498c63f889fcf5",
+   "status": "held"
+  },
   "S100PMIB": {
    "code": "2587",
    "description": "四半期報告書－第14期第3四半期(令和4年7月1日－令和4年9月30日)",
@@ -38927,6 +39440,22 @@
    "period_start": "2022-10-01",
    "rows": 286,
    "sha256": "271e32076d5b7ab079ba764af3a35bdbc1ec65c32c333ab4b84858603bade96e",
+   "status": "held"
+  },
+  "S100Q74C": {
+   "code": "9023",
+   "description": "四半期報告書－第19期第3四半期(2022/10/01－2022/12/31)",
+   "doc_id": "S100Q74C",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2023-02-13",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2022-12-31",
+   "period_start": "2022-10-01",
+   "rows": 132,
+   "sha256": "4f9d42e855ef8da153962a0a53f33552a0bfd60afb8e9ce56f1616d3dc541377",
    "status": "held"
   },
   "S100Q760": {
@@ -40609,6 +41138,22 @@
    "sha256": "e814d89b36a9b4d08a506f7142826fa1d3549fb909e8872312b3c128abc3ce5b",
    "status": "held"
   },
+  "S100RJZ6": {
+   "code": "9023",
+   "description": "四半期報告書－第20期第1四半期(2023/04/01－2023/06/30)",
+   "doc_id": "S100RJZ6",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2023-08-07",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2023-06-30",
+   "period_start": "2023-04-01",
+   "rows": 130,
+   "sha256": "8211415282d60b01391de15e53dee5dda0fdca48f922270f381e71e96bd9c041",
+   "status": "held"
+  },
   "S100RJZJ": {
    "code": "8058",
    "description": "四半期報告書",
@@ -41627,6 +42172,22 @@
    "period_start": "2023-04-01",
    "rows": 136,
    "sha256": "531fb9dd5b58df360990fc6a06351f2664565a06d64e6c6e14883dcd02673163",
+   "status": "held"
+  },
+  "S100RS2N": {
+   "code": "9023",
+   "description": "訂正四半期報告書－第20期第1四半期(2023/04/01－2023/06/30)",
+   "doc_id": "S100RS2N",
+   "doc_type": "150",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2023-08-30",
+   "matched_by": "edinet_code",
+   "parent_doc_id": "S100RJZ6",
+   "period_end": null,
+   "period_start": null,
+   "rows": 130,
+   "sha256": "d66882e05494c622ecc530fe12bbabfc4ac523e30b2656bfdef1ea7cfd245635",
    "status": "held"
   },
   "S100RU2S": {
@@ -43292,6 +43853,22 @@
    "period_start": "2023-07-01",
    "rows": 267,
    "sha256": "60d8cbe4b8c719d48f125d679589e2616a434377bcf8dab5c15cecf10f38b941",
+   "status": "held"
+  },
+  "S100S8U3": {
+   "code": "9023",
+   "description": "四半期報告書－第20期第2四半期(2023/07/01－2023/09/30)",
+   "doc_id": "S100S8U3",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2023-11-13",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2023-09-30",
+   "period_start": "2023-07-01",
+   "rows": 232,
+   "sha256": "f6e3bb7c0d556222900633cadf41cb68805a288d0edf24704c93289788b80b14",
    "status": "held"
   },
   "S100S8VB": {
@@ -45092,6 +45669,22 @@
    "period_start": "2023-10-01",
    "rows": 142,
    "sha256": "af9a97018ea92077480f17d7e4c194d2f83b2d7141bab07b3f2dd004f36e968e",
+   "status": "held"
+  },
+  "S100SULO": {
+   "code": "9023",
+   "description": "四半期報告書－第20期第3四半期(2023/10/01－2023/12/31)",
+   "doc_id": "S100SULO",
+   "doc_type": "140",
+   "edinet_code": "E04153",
+   "filer_name": "東京地下鉄株式会社",
+   "filing_date": "2024-02-13",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2023-12-31",
+   "period_start": "2023-10-01",
+   "rows": 130,
+   "sha256": "fb03633994017b50d23a306018ad744bc6b1629e4033f58cab17bc76a3b7bf72",
    "status": "held"
   },
   "S100SUMP": {
@@ -51992,6 +52585,22 @@
    "period_start": "2026-04-01",
    "rows": 256,
    "sha256": "95d9c87c283e67ef4b3c931928050ee99ad67a1d33663c44b5d06d4078b874d2",
+   "status": "held"
+  },
+  "S100ZF8X": {
+   "code": "9508",
+   "description": "半期報告書－第103期(2026/04/01－2027/03/31)",
+   "doc_id": "S100ZF8X",
+   "doc_type": "160",
+   "edinet_code": "E04506",
+   "filer_name": "九州電力株式会社",
+   "filing_date": "2026-11-12",
+   "matched_by": "edinet_code",
+   "parent_doc_id": null,
+   "period_end": "2027-03-31",
+   "period_start": "2026-04-01",
+   "rows": 256,
+   "sha256": "170bb2e2cc61c3530e0d2bd83e241b7727ec607124c18daf44b4833211530017",
    "status": "held"
   },
   "S100ZF9E": {
