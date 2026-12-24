@@ -30,7 +30,7 @@ try { playwright = require(process.env.PLAYWRIGHT || "playwright"); } catch { co
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png" };
 const json = async (f) => JSON.parse(await readFile(path.join(ROOT, "data", f), "utf8"));
-const made = [await json("universe.json"), await json("comps.json")], forecasts = syntheticForecasts(...made), failing = syntheticForecasts(...made, { failing: true });
+const made = [await json("universe.json"), await json("comps.json")], published = await json("nowcast.json"), forecasts = syntheticForecasts(...made), failing = syntheticForecasts(...made, { failing: true });
 // a file that parses but is damaged: one year of Toyota's profit has lost its date
 const damaged = structuredClone(forecasts);
 delete damaged.companies["7203"].forecasts.operating_income.horizons[0].fy_end;
@@ -253,7 +253,8 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     ["no range at the start", noStart, "6503", /Start of the year[\s\S]*No range\.[\s\S]*can't be put in yen here, because no range is shown for the start/],
     ["a changed year end", year, "9433", /a moved year end/], ["the annual report is due", year, "7270", /its annual report is due/], ["the year is reported", year, "7269", /is out, so that year is no longer a guess/],
     ["a report that was not found", year, "9432", /After the half-year report\s+not found in EDINET's lists/], ["a company that stopped filing", year, "7267", /has filed nothing with EDINET for a long time/], ["nothing filed yet", year, waiting, /After the half-year report\s+not filed yet[\s\S]*No report of this year has been filed yet, so nothing has narrowed/],
-    ["a report filed again", year, "7203", /a later filing states ¥[\d.]+tn/], ["a loss so far", year, "7201", /Reported for the first 6 months:\s+−¥[\d.]+bn[\s\S]*Profit reported so far is not a floor/], ["no operating profit", year, "8058", /reports no operating profit for the period/]]) {
+    ["a report filed again", year, "7203", /a later filing states ¥[\d.]+tn/], ["a loss so far", year, "7201", /Reported for the first 6 months:\s+−¥[\d.]+bn[\s\S]*Profit reported so far is not a floor/], ["no operating profit", year, "8058", /reports have no line for operating profit/],
+    ["nothing filed yet and no range at the start", noStart, waiting, /No range for the full year[\s\S]*The middle estimate for sales is ¥[\d.]+[tb]n, without a range[\s\S]*this figure has not been compared/]]) {
     servedYear = file;
     for (const width of [320, 1280]) {
       const { page: p, errors, away } = await sofar({ code, width });
@@ -263,6 +264,27 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
       const loud = errors.filter((e) => !/nowcast\.json/.test(e)); // the browser itself reports the missing file
       check(`${engine} ${width}: this year so far, ${name}: says so, fits, and the page around it stands`, words.test(text) && !/NaN|undefined|null\b|Invalid/.test(text) && !bad.length && !loud.length && !away.length && rest, [text.slice(0, 300).replace(/\n+/g, " / "), ...bad, ...loud, `rest: ${rest}`].join("\n    "));
       await shoot(p, `${engine}-${width}-year-${name.replaceAll(" ", "-")}`, ".nowcast");
+      await p.close();
+    }
+    servedYear = year;
+  }
+  // the file the page ships, on the real companies: the middle where no range may be shown, no empty picture, every number opens
+  {
+    servedYear = JSON.stringify(published);
+    for (const [code, words] of [["7203", /Start of the year[\s\S]*middle estimate:\s+¥50\.7tn/], ["8058", /reports have no line for operating profit/], ["9983", /The middle estimate for sales is ¥3\.96tn, without a range/], ["8267", /year to 28 Feb 2027/]]) for (const width of [320, 1280]) {
+      const { page: p, errors, away } = await sofar({ code, width });
+      const text = await p.locator(".nowcast").innerText(), bad = await p.evaluate(fits, ".nowcast"), numbers = await p.locator(".nowcast .n").count();
+      if (width === 320) for (let i = 0; i < numbers; i++) {
+        const n = p.locator(".nowcast .n").nth(i);
+        await n.focus();
+        await p.keyboard.press("Enter");
+        const panel = await p.locator("#trace[open]").innerText({ timeout: 2000 }).catch(() => "");
+        if (!/Document S100/.test(panel) || /undefined|NaN|null/.test(panel)) bad.push(`number ${i}: ${panel.slice(0, 120)}`);
+        await p.keyboard.press("Escape");
+        if (await p.evaluate((k) => document.activeElement?.dataset.k !== k, await n.getAttribute("data-k"))) bad.push(`number ${i} does not get the focus back`);
+      }
+      check(`${engine} ${width}: the published file, ${code}: fits, says no made-up word, and its ${numbers} numbers open`, words.test(text) && numbers >= 4 && !/¥0m|made up|NaN|undefined|null\b/.test(text) && !bad.length && !errors.length && !away.length, [text.slice(0, 300).replace(/\n+/g, " / "), ...bad, ...errors].join("\n    "));
+      await shoot(p, `${engine}-${width}-year-published-${code}`, ".nowcast");
       await p.close();
     }
     servedYear = year;

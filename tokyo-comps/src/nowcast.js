@@ -42,6 +42,10 @@ export const ENOUGH = { n: 100, years: 4 };
 export const OWN_RECORD = { n: 20, years: 4 };
 /** Below the aim by more than this the page says the range is too narrow. */
 export const LOW = 0.05;
+/** What the study measured over all company-years with a forecast at both points, for sales and the plain sum
+ *  (docs/NOWCAST.md, Part II, section 6): the error after the half-year report as a share of the error of "no change"
+ *  at the start of the year, and the share of the year still unreported. A test holds them to the study's files. */
+export const STUDY_H1 = { errorLeft: 0.5, unreported: 0.52, n: 825 };
 /** The annual report is due three months after the year's end; from then on a nowcast is out of date. */
 const DUE_MONTHS = 3;
 export const due = (fy) => { const [y, m] = fy.split("-").map(Number); return new Date(Date.UTC(y, m + DUE_MONTHS, 1)).toISOString().slice(0, 10); };
@@ -99,7 +103,7 @@ const ytdOf = (r, target) => { const v = r?.ytd?.[target]; return isObj(v) && is
 /**
  * One figure of one company through its year: every information point that has happened, each with
  * its range (or the reason there is none) and its record at that point.
- * → { ok, reason, points: [{ point, made, doc, rule, range: { q10…q90 } | null, why, record, ytd, baseline, sum }], now }
+ * → { ok, reason, points: [{ point, made, doc, rule, range: { q10…q90 } | null, why, middle, record, ytd, baseline, sum }], now }
  *   now   the newest point that has a range; ok is false when none has
  */
 export function nowcastFor(file, code, sector, target) {
@@ -119,6 +123,8 @@ export function nowcastFor(file, code, sector, target) {
     const b = isObj(p.baseline) ? p.baseline : {}, plain = isNum(b.q10) && isNum(b.q90) && b.q90 >= b.q10 ? { q10: b.q10, q90: b.q90, rule: typeof b.rule === "string" ? b.rule : null } : null;
     return { point: p.point, made: p.made, doc: typeof p.doc_id === "string" && p.doc_id ? p.doc_id : null, rule: typeof p.rule === "string" ? p.rule : null,
       range: why ? null : Object.fromEntries(QUANTILES.map((q) => [q, p[q]])), why, record, ytd: y ? y.value : null, baseline: why ? null : plain,
+      // the registered rule for a point whose ranges held too rarely (docs/NOWCAST.md): the middle and the counts, no range
+      middle: why && why !== "damaged" && p.status !== "none" && record && isNum(p.q50) ? p.q50 : null,
       // the plain sum's middle may be said without a range, as addition (docs/NOWCAST.md); never at the start, where nothing is reported
       sum: p.point !== "start" && isNum(b.q50) ? b.q50 : null,
       // a start-of-year figure that is in fact "no change", because the earlier study had none for this company
@@ -164,7 +170,7 @@ export function narrowing(f, target) {
  *   filed   the fiscal year end of the newest ANNUAL report on this page (comps.json): once that is the
  *           nowcast's own year, the year is reported and there is nothing left to nowcast
  *   today   ISO date: after the annual report is due the nowcast is out of date
- * → { ok, reason, synthetic, old, level, asOf, fyEnd, regime, halfOnly, lastYear, reports, rows, targets, lead, kept(target, point), ytd(period, target) }
+ * → { ok, reason, synthetic, old, level, asOf, fyEnd, regime, halfOnly, lastYear, reports, rows, targets, lead, kept(target, point, rule), ytd(period, target) }
  *   rows   the year as a list: start, then every in-year report of the regime, each
  *          { point, state: "made" | "missing" | "ahead", report, reason }
  */
@@ -189,10 +195,11 @@ export function nowView(file, code, sector, filed, today = "") {
     const r = reports.find((x) => x.period === point), gone = missing.find((m) => m.period === point && m.reason !== "not_due");
     return { point, state: point === "start" || r ? "made" : gone ? "missing" : "ahead", report: r ?? null, reason: gone ? gone.reason : null };
   });
-  const rule = (target, point) => { const r = file.rules?.[target]?.[point]; return isObj(r) && r.kept === true; };
+  // only the rule that was kept in the registered test, at the point it was kept for
+  const kept = (target, point, rule) => { const r = file.rules?.[target]?.[point]; return isObj(r) && r.kept === true && r.rule === rule; };
   // the file is as old as its panel: reports filed later are not in it, and after two months the page says so loudly
   const old = !!base.asOf && !!today && Date.parse(today) - Date.parse(base.asOf) > 62 * 864e5;
-  return { ...base, ok: !!lead, reason: lead ? null : targets.revenue.reason, old, regime, halfOnly: regime === "half_year", lastYear: last, reports, rows, targets, lead, kept: rule,
+  return { ...base, ok: !!lead, reason: lead ? null : targets.revenue.reason, old, regime, halfOnly: regime === "half_year", lastYear: last, reports, rows, targets, lead, kept,
     ytd: (period, target) => ytdOf(reports.find((r) => r.period === period), target),
     // the same figure as a later filing of the same report states it, where there is one
     later: (period, target) => { const r = reports.find((x) => x.period === period), v = r?.latest?.ytd?.[target]; return r?.latest && isObj(v) && isNum(v.value) ? { value: v.value, doc: r.latest.doc, filed: r.latest.filed } : null; } };

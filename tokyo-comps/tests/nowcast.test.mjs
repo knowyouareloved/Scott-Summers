@@ -18,7 +18,7 @@ const dialog = Object.assign(new El("dialog"), { showModal() { this.open = true;
 globalThis.document ??= { createElement: (t) => new El(t), createElementNS: (_, t) => new El(t), getElementById: () => dialog };
 globalThis.requestAnimationFrame ??= () => 0;
 
-const { SCHEMA, ENOUGH, recordAt, nowcastFor, nowView, narrowing, hasNowcast, due } = await import("../src/nowcast.js");
+const { SCHEMA, ENOUGH, STUDY_H1, recordAt, nowcastFor, nowView, narrowing, hasNowcast, due } = await import("../src/nowcast.js");
 const { nowcast, yen } = await import("../src/view/nowcast.js");
 const { openTrace } = await import("../src/view/tracepanel.js");
 const { makeContext } = await import("../src/view/context.js");
@@ -133,6 +133,90 @@ test("where no range may be shown for the start of the year, the sum is done for
   assert.match(draw("6503", "ja", f0).text, /期初については幅を示していないため/);
 });
 
+test("a point whose ranges held too rarely shows the middle, the counts and no range, and the middle opens its source", () => {
+  const f0 = syntheticNowcast(universe, comps, { noStart: true }), f = nowcastFor(f0, "6503", "electronics", "revenue"), [start, half] = f.points;
+  assert.equal(start.middle, f0.companies["6503"].nowcast.revenue.points[0].q50);
+  assert.deepEqual([start.range, start.sum, half.middle], [null, null, null], "a point with a range has no second middle, and a start is never called a sum");
+  for (const [lang, words, panel] of [["en", /Full year, middle estimate:\s+¥[\d.]+tn[\s\S]*rule: Start-of-year forecast, held[\s\S]*No range\.\s+Ranges made at this point/, /Why there is no range\s+Ranges made at this point of the year held too rarely: 110 of 160[\s\S]*Method: Start-of-year forecast, held[\s\S]*Document S100/], ["ja", /通期の真ん中の見込み：/, /幅を示さない理由/]]) {
+    const { text, specs, traces } = draw("6503", lang, f0), at = specs.findIndex((x) => x.kind === "ncmid" && x.point === "start");
+    assert.match(text, words);
+    assert.match(traces[at], panel);
+  }
+  // no word of it where a range stands, or where the entry is damaged, or where nobody counted
+  assert.doesNotMatch(draw("6503", "en").text, /middle estimate:/);
+  for (const hurt of [(p) => { p.q10 = p.q90 + 1; }, (p) => { p.q50 = null; }]) { const d = structuredClone(f0); hurt(d.companies["6503"].nowcast.revenue.points[0]); assert.equal(nowcastFor(d, "6503", "electronics", "revenue").points[0].middle, null); }
+  const uncounted = structuredClone(f0);
+  delete uncounted.record.all.revenue.start;
+  assert.equal(nowcastFor(uncounted, "6503", "electronics", "revenue").points[0].middle, null);
+});
+
+test("with no report yet and no range for the start, the middle estimate is the answer, with what it was not compared with", () => {
+  const f0 = syntheticNowcast(universe, comps, { noStart: true }), none = Object.keys(f0.companies).find((c) => f0.companies[c].regime === "" && f0.companies[c].missing.some((m) => m.reason === "not_due"));
+  const v = view(none, f0), en = draw(none, "en", f0), ja = draw(none, "ja", f0);
+  assert.deepEqual([v.ok, v.reason], [false, "range_failed"]);
+  assert.match(en.text, /No range for the full year\.\s+year to [\s\S]*The middle estimate for sales is ¥[\d.]+[tb]n, without a range\.\s+Ranges made at this point of the year held too rarely/);
+  assert.match(en.text, /so this figure has not been compared with the company's own and does not stand for it/);
+  assert.match(en.text, /The section above tests its ranges on other company-years, so its count can differ/, "the section above may show a range for the same year");
+  assert.match(en.text, /After the half-year report\s+not filed yet/);
+  assert.doesNotMatch(en.text, /Nothing to show|reported so far, from zero|built to hold/, "and the legend names only marks that are drawn");
+  assert.match(ja.text, /真ん中の見込みは[\d.,]+[兆億]円で、幅は付けていません[\s\S]*この数字は会社の予想と比べたものではなく/);
+  assert.ok(en.traces.length >= 4 && en.traces.every((x) => /S100/.test(x)));
+});
+
+test("a figure the company does not report is a sentence, not an empty picture", () => {
+  const { part, text } = draw("8058", "en"), bare = [...part.all()].find((el) => el.attrs.class === "nc-box nc-bare");
+  assert.match(bare.textContent, /^Operating profit\s+.*reports have no line for operating profit/);
+  assert.equal([...bare.all()].filter((el) => el.tag === "svg" || el.tag === "ol").length, 0);
+  assert.doesNotMatch(text, /¥0m/);
+});
+
+test("'which beat the plain sum' is said only where the study kept that very rule at that very point", () => {
+  const says = /which beat the plain sum in a test/, sagt = /この足し算を上回りました/;
+  // the only shape that may say it: sales on "carry" after the half-year report, and kept there
+  const world = (kept, rule = "carry", made = "carry") => { const f = structuredClone(file); f.rules.revenue.H1 = { ...f.rules.revenue.H1, rule, kept }; Object.assign(f.companies["6503"].nowcast.revenue.points[1], { rule: made }); return f; };
+  assert.match(draw("6503", "en", world(true)).text, says);
+  assert.match(draw("6503", "ja", world(true)).text, sagt);
+  for (const f of [...[false, undefined, null, 0, 1, "true", {}].map((kept) => world(kept)), world(true, "share"), world(true, "carry", "rest"), { ...world(true), rules: {} }]) {
+    const t = draw("6503", "en", f).text;
+    assert.doesNotMatch(t, says);
+    assert.match(t, /not shown to beat the plain sum|could be shown to beat it/);
+  }
+  // kept somewhere else is not kept here
+  const other = world(false);
+  other.rules.revenue.start.kept = other.rules.operating_income.H1.kept = true;
+  assert.doesNotMatch(draw("6503", "en", other).text, says);
+});
+
+// ---------- the file the page ships ----------
+const real = json("nowcast.json");
+test("the published file: every company on the page draws in both languages, says nothing was kept, and hides no middle", () => {
+  assert.equal(real.synthetic, false);
+  assert.ok(Object.values(real.rules).every((points) => Object.values(points).every((r) => r.kept === false)), "nothing was kept in the registered run");
+  let ranges = 0, middles = 0;
+  for (const code of Object.keys(index)) for (const lang of ["en", "ja"]) {
+    const v = nowView(real, code, index[code].sector, comps.companies[code]?.fiscal_year_end, TODAY), ctx = contextFor(code, lang, real);
+    const text = nowcast(ctx).textContent, odd = /.{0,50}(NaN|undefined|null|Invalid|\{\w+\}|\bnc_\w+|Infinity|¥0m).{0,30}/.exec(text);
+    assert.equal(odd, null, `${code} ${lang}: ${odd?.[0]}`);
+    assert.doesNotMatch(text, /which beat the plain sum|上回りました|made up|作り物|Nothing to show/, code);
+    assert.match(text, lang === "en" ? /not been compared with the company's own and does not stand for it/ : /その代わりになるものでもありません/, code);
+    for (const f of Object.values(v.targets)) for (const p of f.points) { assert.ok(p.range || isFinite(p.middle ?? NaN), `${code} ${p.point}: a range or a middle`); p.range ? ranges++ : middles++; }
+  }
+  assert.ok(ranges > 150 && middles > 150, `${ranges} ranges, ${middles} middles`);
+});
+
+test("what the page says the study measured is what the study's files hold", () => {
+  const { points, company_years } = JSON.parse(readFileSync(new URL("../nowcast/out/real/results.json", import.meta.url), "utf8")).narrowing.R.start_and_H1;
+  assert.equal(company_years, STUDY_H1.n);
+  assert.equal(points.H1.rest.crps_share_of_start.toFixed(2), STUDY_H1.errorLeft.toFixed(2));
+  const row = readFileSync(new URL("../docs/NOWCAST.md", import.meta.url), "utf8").match(/\| Revenue \| H1 \| 825 \| 50\.0% \| (\d+\.\d)% \|/);
+  assert.equal((row[1] / 100).toFixed(2), STUDY_H1.unreported.toFixed(2));
+  const ctx = contextFor("7203", "en", real);
+  const text = nowcast(ctx).textContent;
+  assert.match(text, /How much of the year is already reported\?/);
+  assert.match(text, /was 50% of the error made at the start of the year by assuming no change, with 52% of the year still unreported \(825 company-years\)/);
+  assert.doesNotMatch(draw("6503", "en", syntheticNowcast(universe, comps, { noStart: true })).text, /The study measured/, "never beside made-up figures");
+});
+
 test("a report that was filed again: the figure, its document and its day come from one version, and the other is named apart", () => {
   for (const [f0, period, when] of [[file, "H1", "13 Nov 2026"], [old, "Q1", "13 Aug 2023"]]) {
     const v = view("7203", f0), r = v.reports.find((x) => x.period === period), first = v.ytd(period, "revenue"), late = v.later(period, "revenue");
@@ -149,12 +233,18 @@ test("a report that was filed again: the figure, its document and its day come f
   // the kind of report is said as the file gives it
   assert.match(draw("7203", "en").traces.join("\n"), /Half-year report \(半期報告書\)\s/);
   assert.match(draw("7203", "en", old).traces.join("\n"), /Quarterly report \(四半期報告書\), second quarter/);
+  assert.match(draw("7203", "ja").traces.join("\n"), /半期報告書\s+書類管理番号/);
+  assert.match(draw("7203", "ja", old).traces.join("\n"), /四半期報告書（第2四半期）/);
+  // a file without it names neither: the page never prints "one or the other" as if that were an answer
+  const unsaid = structuredClone(file);
+  for (const r of unsaid.companies["7203"].reports) delete r.kind;
+  assert.match(draw("7203", "en", unsaid).traces.join("\n"), /Report on the first half of the year\s/);
 });
 
 test("every state has its own words, in both languages", () => {
   const states = { "9433": [/isn't of the usual length \(a moved year end\)/, /決算期の変更/], "9434": [/no full year to start from/, /出発点になる通期の数字がありません/], "7270": [/its annual report is due/, /提出期限を迎えています/], "7269": [/The annual report for the year to 31 Mar 2026 is out/, /有価証券報告書がすでに出ている/],
     "9432": [/After the half-year report\s+not found in EDINET's lists/, /EDINETの一覧に見つからない/], "7267": [/After the half-year report\s+not filed: the company has filed nothing with EDINET for a long time/, /長いあいだEDINETに何も提出していません/],
-    "8058": [/reports no operating profit for the period/, /営業利益を開示していない/], "7201": [/Reported for the first 6 months:\s+−¥[\d.]+bn/, /最初の6か月の実績：\s+−[\d,.]+億円/] };
+    "8058": [/reports have no line for operating profit, so there is none to estimate/, /営業利益を開示していない/], "7201": [/Reported for the first 6 months:\s+−¥[\d.]+bn/, /最初の6か月の実績：\s+−[\d,.]+億円/] };
   for (const [code, [en, ja]] of Object.entries(states)) { assert.match(draw(code, "en").text, en, code); assert.match(draw(code, "ja").text, ja, code); }
   assert.match(draw("9432", "en", old).text, /After the third-quarter report\s+not found in EDINET's lists/);
   assert.deepEqual(["9433", "7270", "7269"].map((c) => view(c).reason), ["irregular_period", "annual_report_due", "year_reported"]);
