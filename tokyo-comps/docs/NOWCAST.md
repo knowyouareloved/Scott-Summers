@@ -1125,34 +1125,38 @@ a verdict:
 | Revenue | Q1 | as registered | 588 | +17.4% | +0.0014 to +0.0243 (6 cohorts) |
 | Revenue | Q1 | without fiscal 2019 to 2021 | 277 | +25.3% | too few cohorts |
 | Revenue | Q1 | without restated comparatives | 580 | +16.7% | +0.0010 to +0.0234 (6 cohorts) |
-| Revenue | Q1 | without the largest 1% of outcomes | 582 | +17.2% | +0.0009 to +0.0246 (6 cohorts) |
+| Revenue | Q1 | without the largest 1% of outcomes | 582 | +15.4% | -0.0020 to +0.0227 (6 cohorts) |
 | Revenue | H1 | as registered | 825 | +24.1% | +0.0046 to +0.0160 (7 cohorts) |
 | Revenue | H1 | without fiscal 2019 to 2021 | 495 | +28.5% | -0.0027 to +0.0245 (4 cohorts) |
 | Revenue | H1 | without restated comparatives | 814 | +23.8% | +0.0043 to +0.0158 (7 cohorts) |
-| Revenue | H1 | without the largest 1% of outcomes | 816 | +23.8% | +0.0044 to +0.0159 (7 cohorts) |
+| Revenue | H1 | without the largest 1% of outcomes | 816 | +21.2% | +0.0031 to +0.0135 (7 cohorts) |
 | Revenue | H1 | half-year reports only | 248 | +27.0% | too few cohorts |
 | Revenue | H1 | quarterly reports only | 577 | +23.4% | +0.0044 to +0.0178 (6 cohorts) |
 | Revenue | Q3 | as registered | 566 | +24.8% | +0.0010 to +0.0113 (5 cohorts) |
 | Revenue | Q3 | without fiscal 2019 to 2021 | 233 | +33.3% | too few cohorts |
 | Revenue | Q3 | without restated comparatives | 558 | +24.4% | +0.0010 to +0.0110 (5 cohorts) |
-| Revenue | Q3 | without the largest 1% of outcomes | 560 | +24.7% | +0.0013 to +0.0110 (5 cohorts) |
+| Revenue | Q3 | without the largest 1% of outcomes | 560 | +25.2% | +0.0008 to +0.0106 (5 cohorts) |
 | Operating profit | Q1 | as registered | 629 | +18.2% | +0.0012 to +0.0084 (6 cohorts) |
 | Operating profit | Q1 | without fiscal 2019 to 2021 | 290 | +20.1% | too few cohorts |
 | Operating profit | Q1 | without restated comparatives | 620 | +18.1% | +0.0011 to +0.0084 (6 cohorts) |
-| Operating profit | Q1 | without the largest 1% of outcomes | 622 | +17.7% | +0.0001 to +0.0086 (6 cohorts) |
+| Operating profit | Q1 | without the largest 1% of outcomes | 622 | +15.5% | +0.0007 to +0.0065 (6 cohorts) |
 | Operating profit | Q1 | constant set (13 companies) | 78 | +21.2% | -0.0047 to +0.0106 (6 cohorts) |
 | Operating profit | H1 | as registered | 843 | +13.1% | -0.0005 to +0.0057 (7 cohorts) |
 | Operating profit | H1 | without fiscal 2019 to 2021 | 495 | +12.5% | -0.0023 to +0.0070 (4 cohorts) |
 | Operating profit | H1 | without restated comparatives | 832 | +13.0% | -0.0004 to +0.0057 (7 cohorts) |
-| Operating profit | H1 | without the largest 1% of outcomes | 834 | +11.8% | -0.0007 to +0.0052 (7 cohorts) |
+| Operating profit | H1 | without the largest 1% of outcomes | 834 | +13.4% | -0.0006 to +0.0051 (7 cohorts) |
 | Operating profit | H1 | constant set (93 companies) | 651 | +14.6% | -0.0002 to +0.0060 (7 cohorts) |
 | Operating profit | H1 | half-year reports only | 234 | +5.1% | too few cohorts |
 | Operating profit | H1 | quarterly reports only | 609 | +15.3% | -0.0021 to +0.0068 (6 cohorts) |
 | Operating profit | Q3 | as registered | 600 | +11.4% | -0.0010 to +0.0037 (5 cohorts) |
 | Operating profit | Q3 | without fiscal 2019 to 2021 | 247 | +11.6% | too few cohorts |
 | Operating profit | Q3 | without restated comparatives | 591 | +11.2% | -0.0010 to +0.0037 (5 cohorts) |
-| Operating profit | Q3 | without the largest 1% of outcomes | 594 | +10.6% | -0.0011 to +0.0035 (5 cohorts) |
+| Operating profit | Q3 | without the largest 1% of outcomes | 594 | +12.3% | -0.0010 to +0.0036 (5 cohorts) |
 | Operating profit | Q3 | constant set (101 companies) | 505 | +12.8% | -0.0010 to +0.0040 (5 cohorts) |
+
+"The largest 1% of outcomes" are the forecasts whose outcome fell furthest from the mechanical rule's middle. A first
+version of this table left out the companies with the largest and smallest revenue instead; the six rows were
+corrected on the same day (Deviations, 9).
 
 With the years left out by date scored as well (the package's figure, not recomputed here): revenue +15.2%,
 +25.1%, +26.5% at Q1, H1, Q3. No reading changes a verdict.
@@ -1285,9 +1289,10 @@ the method; none of this is a statement about a real ledger.
   rounding); one scored set per target and point; every truth filed after its forecast. **The filings**
   (pandas on the frozen `facts.csv`): for 4,051 scored in-year cells the forecast's day is the report's
   first filing day, the year-to-date figure and the comparative are that report's, and the truth is the
-  first annual report's: 4,051 of 4,051 on each count. **The package's own results** (`--results`): 402 numbers (every
+  first annual report's: 4,051 of 4,051 on each count. **The package's own results** (`--results`): 502 numbers (every
   comparison of `carry` with the five baselines: mean, share, year interval, p, years ahead, n; every
-  entry's CRPS and coverage; the seven figures of each carry; the six verdicts): 402 agree to five decimals.
+  entry's CRPS and coverage; the seven figures of each carry; the robustness rows; the six verdicts): 502 agree
+  to five decimals.
   Company-bootstrap bounds differ by random stream; none changes sign.
 - **Not recomputed here**, taken from the package: the sensitivity row with the years left out by date, the
   count of pulled-in training rows, and the fall-back counts of the profit progress-rate rules.
@@ -1329,5 +1334,12 @@ Part I is as registered. What was done differently, or in addition:
    not used here.
 8. **Part R** gained clarifications R-A1 to R-A3 on the day of registration (what the hash is of; how the
    script guards the date).
+
+9. **The robustness row "without the largest 1% of outcomes"** was first printed here with another meaning than the
+   package gives it: the second program had dropped the forecasts with the largest and smallest log revenue, which
+   are the largest and smallest companies. Part I does not say from where "largest" is measured. Both programs now
+   measure it from the mechanical rule's middle, and the row is among the numbers compared. For revenue after the
+   first quarter the share fell from 17.2% to 15.4% and its interval over years now includes zero. No verdict
+   rests on it.
 
 Nothing else. The study was run once.

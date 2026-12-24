@@ -515,9 +515,9 @@ def study(folds: pd.DataFrame) -> dict:
                 cell["constant_set"] = {"companies": int(keys.code[constant].nunique()), "n": int(constant.sum()),
                                         "candidate": compare(keys, scores, constant, rng)}
                 # Sensitivity rows (Part I-B, B7): the candidate against each baseline, never a verdict.
-                truth = keys.truth.to_numpy(float)
-                centre = np.abs(truth - np.median(truth))
-                trimmed = centre <= np.quantile(centre, 0.99)
+                # An outcome is large when it fell far from the mechanical rule, not when the company is large.
+                miss = keys[f"abs_{MECHANICAL}"].to_numpy(float)
+                trimmed = miss <= np.quantile(miss, 0.99)
                 rows_here = {"without the largest 1% of outcomes": trimmed}
                 if "restated" in keys:
                     rows_here["without restated comparatives"] = ~keys.restated.to_numpy(bool)
@@ -611,6 +611,20 @@ def against_package(result: dict, path: str) -> tuple[int, int, int, list[str]]:
                                ("slope with intercept", a["about_the_average_change"]["slope"], b["slope_with_intercept"]),
                                ("intercept", a["about_the_average_change"]["intercept"], b["intercept"])):
                 same(f"{target} {point} carry b, {name}", x, y)
+            readings = {"without_FY2019_to_FY2021": mine["candidate_without_pandemic"], "constant_set_of_companies": mine["constant_set"]["candidate"],
+                        "largest_1pct_left_out": mine["sensitivity"]["without the largest 1% of outcomes"]["candidate"],
+                        "without_restated_comparatives": mine["sensitivity"]["without restated comparatives"]["candidate"],
+                        **{f"{regime}_reports_only": found for regime, found in mine.get("by_regime", {}).items()}}
+            for reading, found in readings.items():
+                a, b = theirs["sensitivity"][target][point][reading], found[MECHANICAL]
+                same(f"{target} {point} {reading}, n", a["n"], b["n"])
+                same(f"{target} {point} {reading}, share", a["skill"], b["share"])
+                if (a["year_interval"] is None) != (b["lo"] is None):
+                    differ += 1
+                    examples.append(f"{target} {point} {reading}: one side has an interval over years, the other none")
+                elif b["lo"] is not None:
+                    same(f"{target} {point} {reading}, years lo", a["year_interval"][0], b["lo"])
+                    same(f"{target} {point} {reading}, years hi", a["year_interval"][1], b["hi"])
             verdict = theirs["confirmatory"][target][point]["verdict"]
             compared += 1
             if verdict.split(":")[0].split(" (")[0].strip() != result["verdicts"][target][point].split(" (")[0].strip():
