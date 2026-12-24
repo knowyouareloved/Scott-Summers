@@ -282,6 +282,8 @@ def carry(table: pd.DataFrame) -> dict[str, dict[str, Any]]:
             "year_interval": interval, "pooled": float(y @ r) / float(y @ y) if float(y @ y) > 0 else None,
             "pooled_without_FY2019_to_FY2021": _slope(rows[~rows.cohort.isin(config.PANDEMIC_COHORTS)]),
             "about_the_average_change": _line(y, r),
+            "winsorised_rows_most_in_any_fit": None if fitted.empty else int(fitted.carry_winsorised.max()),
+            "fits_with_a_winsorised_row": None if fitted.empty else int(fitted.drop_duplicates(["origin"]).carry_winsorised.gt(0).sum()),
             "model_last": None if last is None else {"origin": str(last.origin), "b": float(last.carry_b), "se": float(last.carry_se),
                                                       "tau": float(last.carry_tau), "rows": int(last.carry_n),
                                                       "winsorised_rows": int(last.carry_winsorised)}}
@@ -343,8 +345,12 @@ def funnel(table: pd.DataFrame) -> dict[str, dict[str, dict[str, int]]]:
         if point != engine.START:
             counts["carry_not_fitted_yet"] = int((~fitted).sum())
         counts["scored"] = int(with_truth.scored.sum())
-        counts["not_scored:too_few_past_errors_or_thin_year"] = int(len(with_truth) - with_truth.scored.sum()
-                                                                     - (0 if point == engine.START else int((~fitted).sum())))
+        required = engine.REQUIRED_AT_START if point == engine.START else engine.REQUIRED
+        ranged = table[(table.target == target) & (table.point == point) & table.entry.isin(required) & table.q10.notna()]
+        complete = ranged.groupby(KEY).entry.nunique()
+        has_ranges = np.array([complete.get(key, 0) == len(required) for key in with_truth[KEY].itertuples(index=False, name=None)], dtype=bool)
+        counts["not_scored:a_range_has_fewer_than_20_past_errors"] = int((~has_ranges & (fitted | (point == engine.START))).sum())
+        counts["not_scored:fiscal_year_with_fewer_than_20_cells"] = int((has_ranges & ~with_truth.scored.to_numpy()).sum())
         counts["restated_comparative"] = int(with_truth[with_truth.scored].restated.sum())
         counts["two_truths"] = int(with_truth[with_truth.scored].two_truths.sum())
         behind = table[(table.target == target) & (table.point == point) & (table.entry == "start") & table.scored]

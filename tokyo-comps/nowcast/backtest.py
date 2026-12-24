@@ -134,13 +134,15 @@ def task_of(root: Panel, cut: Panel, day: dt.date, code: str, fy_end: dt.date, p
         else:
             assert isinstance(found, Evidence)
             evidence, prev_end = found, found.prev_end
-    rev0 = rev_prev = op_prev = None
+    rev0 = scale = rev_prev = op_prev = None
     if prev_end is not None:
         sources = config.SOURCES if evidence is None else (evidence.source,)
         first = root.first_report(code, prev_end, FY)
         if first is not None and first.filed_on <= day:             # the start point lies behind: its figure is known
             stated = _stated(first, prev_end, REVENUE, sources)
             rev0 = None if stated is None or not stated[0] > 0 else stated[0]
+            fixed = _stated(first, prev_end, REVENUE, config.SOURCES)
+            scale = None if fixed is None or not fixed[0] > 0 else fixed[0]
         annual = view.own(prev_end, FY)
         if annual is not None:
             stated = _stated(annual, prev_end, REVENUE, sources)
@@ -149,7 +151,7 @@ def task_of(root: Panel, cut: Panel, day: dt.date, code: str, fy_end: dt.date, p
             op_prev = None if profit is None else profit[0]
     shares = tuple(s for year_end, s in view.shares(point) if year_end < fy_end) if point != START else ()
     progress = tuple(s for year_end, s in view.progress(point) if year_end < fy_end) if point != START else ()
-    task = Task(day, code, cut.sector_of(code), fy_end, prev_end or fy_end, point, rev0, op_prev, rev_prev,
+    task = Task(day, code, cut.sector_of(code), fy_end, prev_end or fy_end, point, rev0, scale, op_prev, rev_prev,
                 None if prev_end is None else priors.get((code, prev_end)), evidence, shares, progress, view.monotone())
     return task, reason
 
@@ -199,10 +201,10 @@ def truth_of(root: Panel, cell: Cell) -> None:
             cell.truth = math.log(stated[0])
     else:
         stated = _stated(report, task.fy_end, OPERATING_INCOME, config.SOURCES)
-        if stated is None or task.rev0 is None:
+        if stated is None or task.scale is None:
             cell.truth_status = "not_comparable"
             return
-        cell.truth = stated[0] / task.rev0
+        cell.truth = stated[0] / task.scale
     if cell.truth is None and cell.truth_sensitivity is None:
         cell.truth_filed_on = None
 
@@ -267,7 +269,7 @@ def layer(cells: Sequence[Cell]) -> pd.DataFrame:
                     "fy_end": task.fy_end.isoformat(), "cohort": cohort(task.fy_end), "regime": cell.regime, "status": cell.status,
                     "truth": cell.truth, "truth_status": cell.truth_status if cell.status == "ok" else "",
                     "truth_filed_on": cell.truth_filed_on.isoformat() if cell.truth_filed_on else "",
-                    "truth_sensitivity": cell.truth_sensitivity, "rev0": task.rev0,
+                    "truth_sensitivity": cell.truth_sensitivity, "rev0": task.rev0 if target == "R" else task.scale,
                     "doc_id": "" if e is None else e.doc_id, "ytd": None if e is None else (e.ytd if target == "R" else e.op_ytd),
                     "rest_prev": None if e is None else (e.rest_prev if target == "R" else e.op_rest_prev),
                     "rest_prev_revenue": None if e is None else e.rest_prev,

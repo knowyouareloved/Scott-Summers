@@ -232,6 +232,30 @@ def test_no_floor_for_a_company_whose_reports_once_fell_within_a_year():
     assert not t.monotone and backtest.Cell(t, "R").floor is None
 
 
+def test_profit_is_divided_by_one_figure_at_every_point_of_a_company_year():
+    """S is last year's revenue as known at the start under one fixed order of sources, whatever source a point's evidence
+    used (an in-year report with only the summary table scores revenue against the table's figure)."""
+    panel = small()
+    annual = next(d for d in panel.by_code["0001"] if d.doc_id == "A18")
+    key = (Y18, FY, REVENUE, "summary", "JGAAP", "consolidated")
+    annual.values[key] = Fact(1010.0, 12.0)                 # the five-year table prints another revenue than the statements
+    report = next(d for d in panel.by_code["0001"] if d.doc_id == "H19")
+    for stated in [k for k in report.values if k[3] == "statement"]:
+        del report.values[stated]                           # this report carries the summary table only
+    t, reason = task(Panel(panel.documents(), panel.sector, True))
+    assert reason == "" and t.evidence.source == "summary"
+    assert t.rev0 == 1010.0 and t.scale == 1000.0
+    assert engine.forecast(t, "O", _empty())["rw"].point == pytest.approx(100 / 1000.0)
+    assert engine.forecast(t, "R", _empty())["rw"].point == pytest.approx(math.log(1010.0))
+
+
+def test_a_span_the_pipeline_could_not_name_is_never_evidence_and_never_a_point():
+    odd = doc("M19", D(2018, 9, 1), Y19, "M5", {(Y19, "M5", REVENUE): 300, (Y18, "M5", REVENUE): 280}, months=5.0)
+    panel = small(extra=[odd])
+    assert all(point in config.POINTS for _, _, _, point in backtest.calendar(panel))
+    assert panel.view("0001").evidence(Y19, "M5") == "irregular_period"
+
+
 def test_next_year_end():
     assert backtest.next_year_end(D(2019, 2, 28)) == D(2020, 2, 29) and backtest.next_year_end(D(2020, 2, 29)) == D(2021, 2, 28)
     assert backtest.next_year_end(D(2017, 3, 20)) == D(2018, 3, 20) and backtest.next_year_end(D(2018, 12, 31)) == D(2019, 12, 31)

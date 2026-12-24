@@ -67,7 +67,9 @@ class Task:
     fy_end: dt.date                             # the fiscal year being forecast
     prev_end: dt.date
     point: str
-    rev0: float | None                          # last year's revenue as known at the start point: the scale of the profit target
+    rev0: float | None                          # last year's revenue as known at the start point, under the source of this point's evidence
+    scale: float | None                         # S: the same figure under one fixed order of sources, so every point of a company-year
+                                                # divides profit by the same number (protocol, section 2)
     op_prev: float | None                       # last year's operating profit as known today
     rev_prev: float | None                      # last year's revenue as known today
     prior: Prior | None
@@ -177,7 +179,7 @@ def _in_band(share: float | None) -> bool:
 
 def forecastable(task: Task, target: str) -> str | None:
     """None when the task can be forecast for the target, else the reason (counted in the paper)."""
-    if task.rev0 is None or task.rev_prev is None:
+    if task.rev0 is None or task.rev_prev is None or task.scale is None:
         return "no_base_year"
     if target == "O" and task.op_prev is None:
         return "no_operating_income"            # last year's annual report gives none: there is no "no change" to start from
@@ -192,7 +194,7 @@ def forecastable(task: Task, target: str) -> str | None:
 def forecast(task: Task, target: str, training: Training | None) -> dict[str, Made]:
     """Every entry's forecast. `training` is None at the start point."""
     prior, e = task.prior or Prior(task.day), task.evidence
-    assert task.rev0 is not None and task.rev_prev is not None
+    assert task.rev0 is not None and task.rev_prev is not None and task.scale is not None
     made: dict[str, Made] = {}
     # Where round 1 made no start-of-year forecast (fewer than three usable years), `start` is "no change" under its
     # own name, counted: the baseline never removes a cell (protocol, Part I-A, A11).
@@ -201,7 +203,7 @@ def forecast(task: Task, target: str, training: Training | None) -> dict[str, Ma
         made["start"] = Made(made["rw"].point, fell_back=True) if prior.growth is None else Made(math.log(task.rev0) + prior.growth)
     else:
         assert task.op_prev is not None
-        made["rw"] = Made(task.op_prev / task.rev0)
+        made["rw"] = Made(task.op_prev / task.scale)
         made["start"] = Made(made["rw"].point, fell_back=True) if prior.profit is None else Made(prior.profit)
     if task.point == START or e is None or training is None:
         if target == "R" and prior.growth_pool is not None:
@@ -212,7 +214,7 @@ def forecast(task: Task, target: str, training: Training | None) -> dict[str, Ma
         return made
 
     def level(r: float | np.ndarray) -> float | np.ndarray:
-        return _revenue(e, r) if target == "R" else _profit(e, r, task.rev0)       # type: ignore[arg-type]
+        return _revenue(e, r) if target == "R" else _profit(e, r, task.scale)      # type: ignore[arg-type]
 
     y = e.y if target == "R" else e.y_op
     assert y is not None
@@ -226,10 +228,10 @@ def forecast(task: Task, target: str, training: Training | None) -> dict[str, Ma
     else:
         assert e.op_ytd is not None
         ok = _in_band(e.op_progress_prev) and e.op_fy_prev is not None and e.op_fy_prev > 0
-        made["carried"] = Made(e.op_ytd / e.op_progress_prev / task.rev0) if ok and e.op_progress_prev else Made(mechanical, fell_back=True)
+        made["carried"] = Made(e.op_ytd / e.op_progress_prev / task.scale) if ok and e.op_progress_prev else Made(mechanical, fell_back=True)
         rates = task.progress
         ok = len(rates) >= config.SHARE_MIN_YEARS and all(_in_band(rate) for rate in rates)
-        made["share"] = (Made(e.op_ytd / float(np.mean([rate for rate in rates if rate is not None])) / task.rev0) if ok
+        made["share"] = (Made(e.op_ytd / float(np.mean([rate for rate in rates if rate is not None])) / task.scale) if ok
                          else Made(mechanical, fell_back=True))
 
     fit = training.carry(target)

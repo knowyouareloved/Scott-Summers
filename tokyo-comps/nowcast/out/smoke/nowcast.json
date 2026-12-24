@@ -7093,26 +7093,32 @@
  "level": 0.8,
  "methods": {
   "carried": {
+   "kind": "baseline",
    "name_en": "The change so far, carried to the year",
    "note_en": "Last year's total times the change in the months reported so far."
   },
   "carry": {
+   "kind": "candidate",
    "name_en": "Part of the change so far carried into the rest",
    "note_en": "Between the two rules above: the share of the change so far that showed again in the rest of earlier years, by sector."
   },
   "rest": {
+   "kind": "baseline",
    "name_en": "Reported so far + the rest of last year",
    "note_en": "What has been reported this year, plus what the same remaining months brought last year. Addition; no model."
   },
   "rw": {
+   "kind": "baseline",
    "name_en": "No change",
    "note_en": "This year like last year. Uses no report about this year."
   },
   "share": {
+   "kind": "baseline",
    "name_en": "Reported so far ÷ the usual share",
    "note_en": "What has been reported, divided by the share of the year the company usually has reported by now."
   },
   "start": {
+   "kind": "baseline",
    "name_en": "Start-of-year forecast, held",
    "note_en": "The figure the earlier study's page showed before any report about this year."
   }

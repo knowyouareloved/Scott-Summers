@@ -91,7 +91,7 @@ def _point(rows: pd.DataFrame, target: str, rule: str) -> dict[str, Any] | None:
     if made.empty:
         return None
     row = made.iloc[0]
-    rev0 = float(row.rev0)
+    rev0 = float(row.rev0)          # for profit rows this column holds S, the fixed scale of the company-year
     out: dict[str, Any] = {"point": str(row.point), "made": str(row.origin), "doc_id": str(row.doc_id), "rule": rule,
                            "fell_back": bool(row.fell_back),         # the rule could not be applied; a simpler one stands under its name
                            "n_errors": int(row.n_errors),
@@ -182,7 +182,9 @@ def build(table: pd.DataFrame, panel: Panel, shipped: dict[str, dict[str, Any]],
     return {
         "schema": SCHEMA, "synthetic": panel.synthetic, "level": 0.8, "as_of": as_of.isoformat(), **hashes,
         "quantiles": list(SHOWN), "reasons": REASONS,
-        "methods": {name: {"name_en": words[0], "note_en": words[1]} for name, words in METHODS.items()},
+        # only the baselines and the one confirmatory candidate can ever be shown; an exploratory entry is never in this file
+        "methods": {name: {"name_en": words[0], "note_en": words[1], "kind": "candidate" if name == config.PRIMARY else "baseline"}
+                    for name, words in METHODS.items()},
         "rules": {TARGETS[target]: {point: {"rule": step["entry"], "kept": step["kept"], "show_range": step["show_range"],
                                             "n": step["n"], "inside": step["inside80"], "years": step["years"]}
                                     for point, step in steps.items()} for target, steps in shipped.items()},

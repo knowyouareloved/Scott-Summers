@@ -18,6 +18,7 @@
      "2024": 1.004660832,
      "2025": 0.9647948394
     },
+    "fits_with_a_winsorised_row": 23,
     "mean_of_years": 0.9680189437,
     "model_last": {
      "b": 0.9689343482,
@@ -30,6 +31,7 @@
     "n": 266,
     "pooled": 0.9754182535,
     "pooled_without_FY2019_to_FY2021": 0.954538476,
+    "winsorised_rows_most_in_any_fit": 1,
     "year_interval": [
      0.9371167411,
      0.9989211463
@@ -49,6 +51,7 @@
      "2022": 0.8966944842,
      "2023": 0.9277290922
     },
+    "fits_with_a_winsorised_row": 16,
     "mean_of_years": 0.9197313592,
     "model_last": {
      "b": 0.9192066618,
@@ -61,6 +64,7 @@
     "n": 179,
     "pooled": 0.9492264846,
     "pooled_without_FY2019_to_FY2021": 0.9061641334,
+    "winsorised_rows_most_in_any_fit": 1,
     "year_interval": [
      0.8592862365,
      0.9801764818
@@ -80,6 +84,7 @@
      "2022": 0.9761515202,
      "2023": 0.9540601189
     },
+    "fits_with_a_winsorised_row": 16,
     "mean_of_years": 0.9704766068,
     "model_last": {
      "b": 0.9657965727,
@@ -92,6 +97,7 @@
     "n": 187,
     "pooled": 0.9899331203,
     "pooled_without_FY2019_to_FY2021": 0.9691156893,
+    "winsorised_rows_most_in_any_fit": 1,
     "year_interval": [
      0.9324988312,
      1.008454382
@@ -115,6 +121,7 @@
      "2024": 0.9876377146,
      "2025": 0.9703018637
     },
+    "fits_with_a_winsorised_row": 7,
     "mean_of_years": 0.8384083944,
     "model_last": {
      "b": 0.771364538,
@@ -127,6 +134,7 @@
     "n": 247,
     "pooled": 0.6977859659,
     "pooled_without_FY2019_to_FY2021": 0.9845940266,
+    "winsorised_rows_most_in_any_fit": 2,
     "year_interval": [
      0.6056041558,
      1.071212633
@@ -146,6 +154,7 @@
      "2022": 0.9964519462,
      "2023": 0.9619390493
     },
+    "fits_with_a_winsorised_row": 64,
     "mean_of_years": 0.7462151945,
     "model_last": {
      "b": 0.7026090239,
@@ -158,6 +167,7 @@
     "n": 155,
     "pooled": 0.5320621047,
     "pooled_without_FY2019_to_FY2021": 0.9755391094,
+    "winsorised_rows_most_in_any_fit": 6,
     "year_interval": [
      0.3485056741,
      1.143924715
@@ -177,6 +187,7 @@
      "2022": 1.130863939,
      "2023": 0.9715493919
     },
+    "fits_with_a_winsorised_row": 0,
     "mean_of_years": 0.7971558884,
     "model_last": {
      "b": 0.7379979312,
@@ -189,6 +200,7 @@
     "n": 165,
     "pooled": 0.6559467926,
     "pooled_without_FY2019_to_FY2021": 1.034010646,
+    "winsorised_rows_most_in_any_fit": 0,
     "year_interval": [
      0.3881433989,
      1.206168378
@@ -256,7 +268,8 @@
     "no_forecast:no_comparative": 1,
     "no_forecast:no_operating_income": 20,
     "no_forecast:standard_changed": 6,
-    "not_scored:too_few_past_errors_or_thin_year": 39,
+    "not_scored:a_range_has_fewer_than_20_past_errors": 34,
+    "not_scored:fiscal_year_with_fewer_than_20_cells": 5,
     "outcome:no_report": 38,
     "restated_comparative": 12,
     "scored": 266,
@@ -273,7 +286,8 @@
     "no_forecast:no_comparative": 1,
     "no_forecast:no_operating_income": 15,
     "no_forecast:standard_changed": 6,
-    "not_scored:too_few_past_errors_or_thin_year": 51,
+    "not_scored:a_range_has_fewer_than_20_past_errors": 35,
+    "not_scored:fiscal_year_with_fewer_than_20_cells": 16,
     "outcome:no_report": 4,
     "restated_comparative": 9,
     "scored": 179,
@@ -289,7 +303,8 @@
     "no_forecast:no_comparative": 1,
     "no_forecast:no_operating_income": 14,
     "no_forecast:standard_changed": 6,
-    "not_scored:too_few_past_errors_or_thin_year": 38,
+    "not_scored:a_range_has_fewer_than_20_past_errors": 33,
+    "not_scored:fiscal_year_with_fewer_than_20_cells": 5,
     "outcome:no_report": 3,
     "restated_comparative": 10,
     "scored": 187,
@@ -302,7 +317,8 @@
     "information_points": 414,
     "no_forecast:no_base_year": 1,
     "no_forecast:no_operating_income": 21,
-    "not_scored:too_few_past_errors_or_thin_year": 74,
+    "not_scored:a_range_has_fewer_than_20_past_errors": 54,
+    "not_scored:fiscal_year_with_fewer_than_20_cells": 20,
     "outcome:no_report": 46,
     "restated_comparative": 0,
     "scored": 272,
@@ -320,7 +336,8 @@
     "no_forecast:no_base_year": 10,
     "no_forecast:no_comparative": 1,
     "no_forecast:standard_changed": 6,
-    "not_scored:too_few_past_errors_or_thin_year": 37,
+    "not_scored:a_range_has_fewer_than_20_past_errors": 32,
+    "not_scored:fiscal_year_with_fewer_than_20_cells": 5,
     "outcome:excluded_asbj29": 33,
     "outcome:excluded_ifrs15": 4,
     "outcome:no_report": 40,
@@ -338,7 +355,8 @@
     "no_forecast:no_base_year": 8,
     "no_forecast:no_comparative": 1,
     "no_forecast:standard_changed": 6,
-    "not_scored:too_few_past_errors_or_thin_year": 51,
+    "not_scored:a_range_has_fewer_than_20_past_errors": 34,
+    "not_scored:fiscal_year_with_fewer_than_20_cells": 17,
     "outcome:excluded_asbj29": 33,
     "outcome:excluded_ifrs15": 4,
     "outcome:no_report": 4,
@@ -355,7 +373,8 @@
     "no_forecast:no_base_year": 41,
     "no_forecast:no_comparative": 1,
     "no_forecast:standard_changed": 6,
-    "not_scored:too_few_past_errors_or_thin_year": 36,
+    "not_scored:a_range_has_fewer_than_20_past_errors": 31,
+    "not_scored:fiscal_year_with_fewer_than_20_cells": 5,
     "outcome:excluded_asbj29": 32,
     "outcome:excluded_ifrs15": 4,
     "outcome:no_report": 3,
@@ -369,7 +388,8 @@
     "forecast_made": 413,
     "information_points": 414,
     "no_forecast:no_base_year": 1,
-    "not_scored:too_few_past_errors_or_thin_year": 73,
+    "not_scored:a_range_has_fewer_than_20_past_errors": 53,
+    "not_scored:fiscal_year_with_fewer_than_20_cells": 20,
     "outcome:excluded_asbj29": 33,
     "outcome:excluded_ifrs15": 6,
     "outcome:no_report": 48,

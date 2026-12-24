@@ -408,7 +408,8 @@ The same company-years at every point compared. The mechanical rule is addition;
 | no forecast:no comparative |  | 1 | 1 | 1 |
 | no forecast:no operating income | 21 | 15 | 20 | 14 |
 | no forecast:standard changed |  | 6 | 6 | 6 |
-| not scored:too few past errors or thin year | 74 | 51 | 39 | 38 |
+| not scored:a range has fewer than 20 past errors | 54 | 35 | 34 | 33 |
+| not scored:fiscal year with fewer than 20 cells | 20 | 16 | 5 | 5 |
 | outcome:no report | 46 | 4 | 38 | 3 |
 | restated comparative | 0 | 9 | 12 | 10 |
 | source:summary table | 0 | 1 | 1 | 1 |
@@ -427,7 +428,8 @@ The same company-years at every point compared. The mechanical rule is addition;
 | no forecast:no base year | 1 | 8 | 10 | 41 |
 | no forecast:no comparative |  | 1 | 1 | 1 |
 | no forecast:standard changed |  | 6 | 6 | 6 |
-| not scored:too few past errors or thin year | 73 | 51 | 37 | 36 |
+| not scored:a range has fewer than 20 past errors | 53 | 34 | 32 | 31 |
+| not scored:fiscal year with fewer than 20 cells | 20 | 17 | 5 | 5 |
 | outcome:excluded asbj29 | 33 | 33 | 33 | 32 |
 | outcome:excluded ifrs15 | 6 | 4 | 4 | 4 |
 | outcome:no report | 48 | 4 | 40 | 3 |

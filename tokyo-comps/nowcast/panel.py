@@ -53,7 +53,9 @@ class Fact:
     period_end: str = ""                        # the day the span ends, as the row gives it
 
     def regular(self, period: str) -> bool:
-        return "irregular_period" not in self.flags and (self.months is None or self.months == config.MONTHS[period])
+        # a span the pipeline could not name Q1, H1, Q3 or FY (it writes "M<n>" after a moved year end) is never regular
+        return (period in config.MONTHS and "irregular_period" not in self.flags
+                and (self.months is None or self.months == config.MONTHS[period]))
 
 
 @dataclass
@@ -393,7 +395,7 @@ class Panel:
 
     def reports(self, period: str | None = None) -> list[Document]:
         """Every original report (of one period), in order of filing day, company and id."""
-        found = [d for d in self.documents() if not d.amendment and (period is None or d.period == period)]
+        found = [d for d in self.documents() if not d.amendment and d.period in config.MONTHS and (period is None or d.period == period)]
         first: dict[tuple[str, dt.date, str], Document] = {}
         for document in sorted(found, key=lambda d: (d.order, d.code)):
             first.setdefault((document.code, document.fiscal_year_end, document.period), document)
