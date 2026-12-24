@@ -1075,6 +1075,20 @@ The candidate's own range (`carry+native`, exploratory) held 81.9% and 80.0% at 
 same forecasts, as round 1 saw for its pooled model. Its CRPS was within 3% of the shared layer's and no
 year interval excludes zero. Same reading as round 1: a finding to test, not a method to ship.
 
+**The middle figure is on the low side** (found after the run; exploratory, not registered). How often the full
+year ended above the middle of the rule that ships:
+
+| | Start | Q1 | H1 | Q3 | At H1 by fiscal year, 2019 … 2025 |
+|---|---:|---:|---:|---:|---|
+| Revenue | 623 of 914 = 68% | 413 of 588 = 70% | 610 of 825 = 74% | 388 of 566 = 69% | 47%, 49%, 84%, 93%, 77%, 91%, 83% |
+| Operating profit | 581 of 931 = 62% | 382 of 629 = 61% | 519 of 843 = 62% | 337 of 600 = 56% | 40%, 46%, 61%, 73%, 68%, 70%, 69% |
+
+Adding last year's remaining months expects no growth in them, and in most of these years sales and profits grew;
+in the two years the pandemic pulled down, fiscal 2019 and 2020, fewer than half ended above. So for revenue the
+middle figure is a sum that has usually been passed, not a median with even chances on both sides. (At the start
+of the year the rule is round 1's, whose record leans the same way.) The ranges are built from past misses, so
+they already lean upwards; the middle does not. Counts: `nowcast/analysis/after_run.py`.
+
 ## 6. Results: what is arithmetic
 
 On company-years scored at both points:
@@ -1239,6 +1253,9 @@ the method; none of this is a statement about a real ledger.
   sentence that a nowcast beats, matches or stands for a company's own forecast.
 - **Whether the carry pays over the seasonal-share rule.** The interval allows `carry` to be 22% worse or
   18% better than `share` for revenue at the half year. Seven years cannot say more.
+- **What share of companies will end above the middle figure next time.** After the half-year report 74% did for
+  revenue and 62% for operating profit (section 5, found after the run). Years of growth put it there; a year of
+  decline would turn it round.
 - **Anything about a calm first or third quarter.** Three of the five or six scored years at those points
   are the pandemic's; the quarterly regime has ended; no eighth cohort will come from statutory filings.
 - **Whether a year known from a half-year report is a year like the others.** The interval over years
