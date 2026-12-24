@@ -1339,7 +1339,7 @@ the method; none of this is a statement about a real ledger.
 ## 10. What should happen next (for the owner)
 
 1. **Run Part R in July 2027** (`python nowcast/analysis/fy2026_test.py --history data/history`). It refuses
-   to run earlier.
+   to run earlier, and to run twice.
 2. **Register the half-year point forward.** Each November adds one cohort of half-year reports and each
    June its outcomes. A registration for the next three cohorts (fiscal 2026 to 2028) with `share` as the
    fixed simple rule for revenue and `rest` for profit, `carry` against both, and the candidate's own range
@@ -1374,7 +1374,8 @@ the method; none of this is a statement about a real ledger.
 - `python nowcast/analysis/household_check.py nowcast/out/household/dev-rows.json.gz
   nowcast/out/household/confirm-rows.json.gz`: section 7a.
 - `python nowcast/analysis/fy2026_test.py --history data/history --selfcheck`: 1,764 of 1,764 frozen
-  outcomes of earlier cohorts reproduced; no outcome of cohort 2026 read.
+  outcomes of earlier cohorts reproduced, and 2,551 of 2,551 of the kinds that only R10 uses; no outcome of cohort
+  2026 read. `tests/test_nowcast_fy2026.py` rehearses the run on made-up outcomes and a made-up calendar.
 
 ## Deviations from the protocol
 
@@ -1404,7 +1405,10 @@ Part I is as registered. What was done differently, or in addition:
    means little (the years left out by date remove most Japanese-GAAP companies from one cohort), and is
    not used here.
 8. **Part R** gained clarifications R-A1 to R-A3 on the day of registration (what the hash is of; how the
-   script guards the date).
+   script guards the date). Its script was repaired on the same day, before any outcome of cohort 2026 was read:
+   it now prints what R2, R9 and R10 name (operating profit was missing), and it refuses a second run, so that no
+   later day of July 2027 can be chosen after a result is seen. The option is `--history <folder>`, not `--facts`
+   as R11 has it. The guard reads the computer's clock and the panel's own date: it stops haste, not intent.
 
 9. **The robustness row "without the largest 1% of outcomes"** was first printed here with another meaning than the
    package gives it: the second program had dropped the forecasts with the largest and smallest log revenue, which

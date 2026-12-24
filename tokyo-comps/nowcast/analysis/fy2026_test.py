@@ -12,10 +12,15 @@ What it refuses to do:
   * run on another frozen file than the registered one (hash);
   * read any outcome of cohort 2026 before 1 July 2027 (R4), or from a panel not generated in July 2027,
     unless --deviation "reason" is given, in which case the reason is printed first (and belongs in the paper);
-  * go on when the outcome reader does not reproduce the frozen outcomes of the cohorts up to 2025 (R3).
+  * go on when the outcome reader does not reproduce the frozen outcomes of the cohorts up to 2025 (R3);
+  * run a second time (R4): the first result is written to nowcast/out/fy2026.json and is never replaced.
+The dates come from this computer's clock and the panel's manifest: a guard against haste, not against intent.
 
 --selfcheck runs R3 alone and never asks for an outcome of cohort 2026. --selftest checks the scoring on
 made-up rows with a known answer and reads no file.
+
+Repaired on 24 December 2026, before any outcome of cohort 2026 was read (docs/NOWCAST.md, Part II, Deviations 8): it did
+not print R10, the two other sets of R2 or R9's verdict, left operating profit out, and could be run twice.
 
 Outcomes are read by round 1's own function (`lab.facts.truth`), because the registered definition of an
 outcome is that function; the scores are computed here with numpy alone.
@@ -36,10 +41,13 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 FROZEN = ROOT / "lab" / "out" / "real" / "folds.csv.gz"
 FROZEN_SHA256 = "8aa9b32fd0ae4a1587dc894695d0c5e5c32cded8f4e21f68cd08fce1736d3af4"     # of the uncompressed CSV
+RESULT = ROOT / "nowcast" / "out" / "fy2026.json"
 COHORT = 2026
 NOT_BEFORE, NOT_AFTER = dt.date(2027, 7, 1), dt.date(2027, 7, 31)
 TARGETS = ("G", "M")
 METHODS = ("pool+native", "rw", "simple", "pool")
+EXPLORATORY_TARGET = "P"                        # operating profit (R10): it has no native range
+WITHOUT_NATIVE = ("rw", "simple", "pool")
 QCOLS = [f"q{5 * k:02d}" for k in range(1, 20)]
 LEVELS = np.arange(1, 20) / 20.0
 BAND = (0.70, 0.90)
@@ -67,19 +75,21 @@ def outcomes(history: Path, rows: pd.DataFrame) -> pd.Series:
     for row in rows.itertuples():
         key = (row.code, row.base_year_end, row.target, int(row.h))
         if key not in cache:
-            found = lab_facts.truth(panel, row.code, dt.date.fromisoformat(row.base_year_end), row.target, int(row.h))
+            revenue = float(row.base_revenue) if row.target == EXPLORATORY_TARGET else None      # P is a share of last year's sales
+            found = lab_facts.truth(panel, row.code, dt.date.fromisoformat(row.base_year_end), row.target, int(row.h), revenue)
             cache[key] = float("nan") if isinstance(found, str) else float(found[0])
         out.append(cache[key])
     return pd.Series(out, index=rows.index, dtype=float)
 
 
-def reader_check(folds: pd.DataFrame, history: Path) -> tuple[int, int, int]:
-    """R3: the reader must reproduce the frozen outcomes of every scored row of the cohorts up to 2025."""
-    old = folds[(folds.target_cohort < COHORT) & (folds.h == 1) & folds.target.isin(TARGETS) & (folds.method == "rw") & folds.scored]
+def reader_check(folds: pd.DataFrame, history: Path) -> tuple[tuple[int, int, int], tuple[int, int]]:
+    """R3: the reader must reproduce the frozen outcomes of every scored row of the cohorts up to 2025.
+    -> (rows, equal, not found) for what R6 tests (G and M, one year ahead); (rows, equal) for what only R10 uses."""
+    old = folds[(folds.target_cohort < COHORT) & (folds.method == "rw") & folds.scored]
     mine = outcomes(history, old)
-    agree = int((np.abs(mine - old.truth) < 1e-6).sum())
-    missing = int(mine.isna().sum())
-    return len(old), agree, missing
+    same = np.abs(mine - old.truth) < 1e-6
+    tested = (old.h == 1) & old.target.isin(TARGETS)
+    return (int(tested.sum()), int((same & tested).sum()), int((mine.isna() & tested).sum())), (int((~tested).sum()), int((same & ~tested).sum()))
 
 
 def table(rows: pd.DataFrame, label: str) -> dict[str, object]:
@@ -110,6 +120,31 @@ def table(rows: pd.DataFrame, label: str) -> dict[str, object]:
         "chooser_not_better_than_rw": bool(score["simple"].mean() >= score["rw"].mean()),
     })
     return result
+
+
+def without_native(rows: pd.DataFrame, label: str) -> dict[str, object]:
+    """R10: a target without a native range, scored for the methods that have the shared layer."""
+    wide = {m: rows[rows.method == m].set_index("code") for m in WITHOUT_NATIVE}
+    codes = sorted(set.intersection(*(set(w.index[w.outcome.notna() & w.q10.notna()]) for w in wide.values())))
+    result: dict[str, object] = {"set": label, "forecasts": int(len(wide["rw"])), "scored": len(codes)}
+    if codes:
+        truth = wide["rw"].loc[codes, "outcome"].to_numpy(float)
+        quantiles = {m: wide[m].loc[codes, QCOLS].to_numpy(float) for m in WITHOUT_NATIVE}
+        result["mean_crps"] = {m: float(crps(q, truth).mean()) for m, q in quantiles.items()}
+        result["held_80"] = {m: float(held(q, truth, "q10", "q90").mean()) for m, q in quantiles.items()}
+    return result
+
+
+def line(found: dict[str, object]) -> str:
+    """One set in one line, for R2 and R10."""
+    text = f"   {found['target']}({found['h']}), {found['set']}: {found['scored']} of {found['forecasts']} have an outcome"
+    if not found["scored"]:
+        return text
+    text += "; mean CRPS " + ", ".join(f"{m} {v:.5f}" for m, v in found["mean_crps"].items())                    # type: ignore[attr-defined]
+    if "native_80_share" in found:
+        return text + (f"; native range held 50/80/90%: {found['native_50_share']:.1%} / {found['native_80_share']:.1%} / "
+                       f"{found['native_90_share']:.1%}; shared layer of rw, 80%: {found['rw_80_share']:.1%}")
+    return text + "; 80% range held " + ", ".join(f"{m} {v:.1%}" for m, v in found["held_80"].items())           # type: ignore[attr-defined]
 
 
 def selftest() -> int:
@@ -155,12 +190,12 @@ def main() -> int:
         return 2
     folds = pd.read_csv(FROZEN, dtype={"code": str, "truth_filed_on": str}, low_memory=False)
 
-    total, agree, missing = reader_check(folds, history)
+    (total, agree, missing), (others, others_agree) = reader_check(folds, history)
     print(f"R3. Outcomes of cohorts before {COHORT} read again from {history}: {agree} of {total} equal the frozen file "
-          f"({missing} not found in this panel).")
+          f"({missing} not found in this panel); of what only R10 uses, {others_agree} of {others}.")
     if args.selfcheck:
-        return 0 if agree == total else 1
-    if agree != total:
+        return 0 if agree == total and others_agree == others else 1
+    if agree != total or others_agree != others:
         print("REFUSED: the outcome reader does not reproduce the frozen outcomes (Part R, R3). Find the cause first.")
         return 2
 
@@ -171,23 +206,27 @@ def main() -> int:
             print(f"REFUSED: registered for a panel generated between {NOT_BEFORE} and {NOT_AFTER} (this one: {generated}; today {today}).")
             return 2
         print(f"DEVIATION from Part R, R4: {args.deviation}")
+    if RESULT.exists():
+        print(f"REFUSED: {RESULT} holds the result of the one run (Part R, R4). There is no second run.")
+        return 2
 
     results = []
     for horizon in (1, 2):
-        mine = folds[(folds.target_cohort == COHORT) & (folds.h == horizon) & folds.target.isin(TARGETS)
+        mine = folds[(folds.target_cohort == COHORT) & (folds.h == horizon) & folds.target.isin((*TARGETS, EXPLORATORY_TARGET))
                      & folds.method.isin(METHODS) & (folds.status == "ok")].copy()
         mine["outcome"] = outcomes(history, mine)
         early = mine.truth.notna()                      # an outcome already stood in the frozen file (R2)
-        for target in TARGETS:
+        for target in (*TARGETS, EXPLORATORY_TARGET):
             of = mine.target == target
+            score = without_native if target == EXPLORATORY_TARGET else table
             for label, rows in (("confirmatory", mine[of & ~early]), ("already filed at registration", mine[of & early]), ("whole cohort", mine[of])):
-                found = table(rows, label)
+                found = score(rows, label)
                 found.update({"target": target, "h": horizon})
                 results.append(found)
 
     print(f"\nPanel generated {generated}. Cohort {COHORT}. Forecasts: frozen, sha256 {FROZEN_SHA256[:12]}…\n")
     for found in results:
-        if found["h"] == 1 and found["set"] == "confirmatory":
+        if found["h"] == 1 and found["set"] == "confirmatory" and found["target"] in TARGETS:
             print(f"R6 {found['target']}(1), confirmatory set: {found['scored']} of {found['forecasts']} forecasts have an outcome.")
             if found["scored"]:
                 crps_of = found["mean_crps"]
@@ -199,14 +238,29 @@ def main() -> int:
                       f"{found['company_interval_too_narrow_by_design']})")
                 print(f"   R9 chooser {crps_of['simple']:.5f} against rw {crps_of['rw']:.5f}: prediction 'not better than rw' "   # type: ignore[index]
                       f"{'HOLDS' if found['chooser_not_better_than_rw'] else 'is REFUTED for this target'}")
-    primary = [f for f in results if f["h"] == 1 and f["set"] == "confirmatory" and f["scored"]]
+    primary = [f for f in results if f["h"] == 1 and f["set"] == "confirmatory" and f["scored"] and f["target"] in TARGETS]
     if len(primary) == 2:
         earned = all(f["a_holds"] and f["b_holds"] for f in primary)
         print(f"\nR7 verdict: the native range has {'EARNED' if earned else 'NOT earned'} a registered confirmatory test of its own.")
         print("R8: one cohort. This is a gate for further work, not evidence that the range is better or calibrated.")
-    print("\nR10, exploratory (two years ahead, the 11 early outcomes, the whole cohort): see --json.")
+        refuted = not any(f["chooser_not_better_than_rw"] for f in primary)
+        print(f"R9 verdict: 'the chooser does not score better than rw' {'is REFUTED (it was better for both)' if refuted else 'is not refuted'}.")
+    else:
+        print("\nR7: no verdict, because a target has no outcome in the confirmatory set.")
+    print("\nR2. The same scores beside the confirmatory set, never pooled with it:")
+    for found in results:
+        if found["h"] == 1 and found["target"] in TARGETS and found["set"] != "confirmatory":
+            print(line(found))
+    print("\nR10. Exploratory, reported and nothing more:")
+    for found in results:
+        if found["h"] == 2 or found["target"] == EXPLORATORY_TARGET or found["set"] == "confirmatory":
+            print(line(found))
+    text = json.dumps({"panel_generated": generated.isoformat(), "run_on": today.isoformat(), "deviation": args.deviation, "sets": results},
+                      indent=1, sort_keys=True) + "\n"
+    RESULT.write_text(text, encoding="utf-8")
+    print(f"\nWritten to {RESULT}. Commit it: this was the one run.")
     if args.json:
-        Path(args.json).write_text(json.dumps(results, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        Path(args.json).write_text(text, encoding="utf-8")
     return 0
 
 
