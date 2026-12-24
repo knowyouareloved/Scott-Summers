@@ -163,8 +163,9 @@ jobs:
     - run: pip install -r requirements-dev.txt
     - name: Types
       run: mypy
+    # Tests of the lab and of the nowcast need their pinned packages: they run in their own jobs below.
     - name: Python tests
-      run: python -m pytest -q --ignore-glob='tests/test_lab_*'
+      run: python -m pytest -q --ignore-glob='tests/test_lab_*' --ignore-glob='tests/test_nowcast_*'
     - name: comps.json is what the committed facts and mappings produce
       run: python -m pipeline.build --from-facts --check
     - name: The history panel is what the kept reports produce
