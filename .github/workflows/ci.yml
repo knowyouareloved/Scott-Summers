@@ -228,3 +228,5 @@ jobs:
     # Test names, this file's own permissions, prototypes kept out of what ships, synthetic data named as such.
     - name: The rules that hold across both folders
       run: tools/land-check.sh
+    - name: Each of those rules sees the fault it is there for
+      run: python3 -m unittest tools/test_land_check.py

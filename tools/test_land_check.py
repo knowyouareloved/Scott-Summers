@@ -1,0 +1,145 @@
+"""Every rule of tools/land_check.py, by planting the fault it is there for.
+
+    python3 -m unittest tools/test_land_check.py        (standard library only)
+
+The planted faults are the ones a review found passing the first version of the check, and the ones it caught.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import land_check as lc  # noqa: E402
+
+CI = "name: CI\non:\n  pull_request:\npermissions:\n  contents: read\njobs: {}\n"
+
+
+def tree(root: Path) -> None:
+    """The smallest repository that passes."""
+    files = {
+        ".github/workflows/ci.yml": CI,
+        "tokyo-comps/tests/test_plain.py": "import json\nfrom pipeline import panel\n",
+        "tokyo-comps/tests/test_lab_x.py": "import scipy\nfrom lab import study\n",
+        "tokyo-comps/tests/test_nowcast_x.py": "import pandas as pd\nimport nowcast.study\n",
+        "tokyo-comps/data/snapshot/companies.json": "{}",
+        "spendscape/data/companies.json": "{}",
+        "tokyo-comps/data/history/manifest.json": '{"synthetic": false}',
+        "tokyo-comps/data/history/facts.csv": "",
+        "tokyo-comps/data/history_synthetic/manifest.json": '{\n "synthetic":\n   true\n}',
+        "tokyo-comps/data/inyear/probe.json": "{}",                      # counts only: no panel, needs no manifest
+        "tokyo-comps/data/facts/manifest.json": '{"files": 3}',            # another kind of manifest
+        "spendscape/index.html": "<!-- tests/browser.mjs checks it -->\n<script type=module src='src/main.js'></script>",
+        "spendscape/src/main.js": "// tested in tests/ui.test.js\nimport './ui.js';\nconst u = 'https://example.org/a';\n",
+        "spendscape/styles.css": "/* see tests/proto/month.css */ body { color: black }",
+        "spendscape/tests/proto/month.html": "<script src='../../tests/x.js'></script>",  # tests may point at tests
+    }
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+class Rules(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        tree(self.root)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def plant(self, name: str, text: str) -> list[str]:
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return lc.check(self.root)
+
+    def caught(self, name: str, text: str, word: str) -> None:
+        problems = self.plant(name, text)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn(word, problems[0])
+
+    def test_the_smallest_repository_passes(self) -> None:
+        self.assertEqual(lc.check(self.root), [])
+
+    def test_this_repository_passes(self) -> None:
+        self.assertEqual(lc.check(Path(__file__).resolve().parents[1]), [])
+
+    # rule 1
+    def test_pinned_imports_in_any_form_in_any_test_file(self) -> None:
+        for text in ("import scipy\n", "import numpy as np, scipy.stats\n", "from scipy import stats\n",
+                     "def test_x():\n    import pandas\n", "from lab.study import main\n", "import nowcast\n",
+                     "import importlib\nm = importlib.import_module('scipy.stats')\n",
+                     "import pytest\nnp = pytest.importorskip('matplotlib')\n", "import matplotlib.pyplot as plt\n"):
+            with self.subTest(text=text):
+                self.caught("tokyo-comps/tests/test_other.py", text, "test_other.py imports")
+                (self.root / "tokyo-comps/tests/test_other.py").unlink()
+
+    def test_pinned_imports_in_conftest_and_in_subfolders(self) -> None:
+        self.caught("tokyo-comps/tests/conftest.py", "import scipy\n", "conftest.py")
+        (self.root / "tokyo-comps/tests/conftest.py").unlink()
+        self.caught("tokyo-comps/tests/sub/test_x.py", "import scipy\n", "sub/test_x.py")
+
+    def test_a_relative_import_or_a_look_alike_name_is_not_one(self) -> None:
+        self.assertEqual(self.plant("tokyo-comps/tests/test_other.py",
+                                    "from . import lab\nimport labels\nfrom pipeline import nowcast_like\n"), [])
+
+    # rule 2
+    def test_a_secret_in_any_spelling(self) -> None:
+        for use in ("${{ secrets.EDINET_API_KEY }}", "${{ secrets['EDINET_API_KEY'] }}", "${{ toJSON(secrets) }}"):
+            with self.subTest(use=use):
+                self.caught(".github/workflows/ci.yml", CI + f"env:\n  K: {use}\n", "uses a secret")
+
+    def test_the_word_in_a_comment_is_not_a_secret(self) -> None:
+        self.assertEqual(self.plant(".github/workflows/ci.yml", "# uses no secrets and cannot write\n" + CI), [])
+
+    def test_a_write_permission_in_any_spelling(self) -> None:
+        for perm in ("permissions: write-all\n", "permissions:\n  contents: write\n", "permissions:\n  contents: 'write'\n"):
+            with self.subTest(perm=perm):
+                self.caught(".github/workflows/ci.yml", CI.replace("permissions:\n  contents: read\n", perm), "write permission")
+
+    def test_pull_request_target(self) -> None:
+        self.caught(".github/workflows/ci.yml", CI.replace("pull_request:", "pull_request_target:"), "pull_request_target")
+
+    def test_a_second_workflow(self) -> None:
+        self.caught(".github/workflows/refresh.yml", CI, "only ci.yml")
+
+    # rule 3
+    def test_a_shipped_file_that_loads_a_test_or_a_prototype(self) -> None:
+        for name, text in (("spendscape/index.html", "<script src='tests/proto/x.js'></script>"),
+                           ("spendscape/index.html", '<a href="tests/index.html">x</a>'),
+                           ("spendscape/src/ui/a.js", "import x from '../../tests/fixtures/a.js';"),
+                           ("spendscape/src/ui/a.js", "fetch(`proto/month.json`)"),
+                           ("spendscape/styles.css", "@import url(tests/proto/month.css);"),
+                           ("spendscape/styles/a.css", "a { background: url( '../tests/a.png' ) }"),
+                           ("spendscape/app.js", "new Worker('tests/w.js')")):
+            with self.subTest(name=name, text=text):
+                before = (self.root / name).read_text() if (self.root / name).exists() else None
+                problems = self.plant(name, text)
+                self.assertTrue(problems and all("may not load" in p for p in problems), problems)
+                (self.root / name).write_text(before) if before is not None else (self.root / name).unlink()
+
+    # rule 4
+    def test_differing_company_files(self) -> None:
+        self.caught("spendscape/data/companies.json", "{ }", "differ")
+
+    # rule 5
+    def test_synthetic_data_in_a_folder_that_does_not_say_so_and_the_reverse(self) -> None:
+        self.caught("tokyo-comps/data/history/manifest.json", '{"synthetic":\n true}', "says synthetic")
+        self.plant("tokyo-comps/data/history/manifest.json", '{"synthetic": false}')
+        self.caught("tokyo-comps/data/history_synthetic/manifest.json", json.dumps({"synthetic": False}), "is called synthetic")
+
+    def test_a_panel_without_a_manifest_or_with_one_that_does_not_say(self) -> None:
+        self.caught("tokyo-comps/data/inyear/facts.csv", "code,value\n", "no manifest.json")
+        self.caught("tokyo-comps/data/inyear/manifest.json", '{"schema": 1}', "must say")
+        self.caught("tokyo-comps/data/inyear/manifest.json", '{"synthetic": "no"}', "must say")
+        self.caught("tokyo-comps/data/inyear/manifest.json", "not json", "not JSON")
+        self.assertEqual(self.plant("tokyo-comps/data/inyear/manifest.json", '{"synthetic": false}'), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

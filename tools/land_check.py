@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Quick checks of the whole repository, run before anything lands (land-check.sh) and in CI (job "together").
+
+    python3 tools/land_check.py [ROOT]
+
+Each rule guards something that was broken once or would be expensive to break. Standard library only, a
+second or two. `tools/test_land_check.py` plants a fault for every rule and expects this script to see it.
+
+1. A test that needs scipy, pandas, matplotlib, the lab or the nowcast runs only where their pinned
+   versions are installed: such a file under tokyo-comps/tests must be named test_lab_*.py or
+   test_nowcast_*.py (the plain test job skips both patterns). Any import form, anywhere in the file,
+   in any subfolder, conftest.py included.
+2. The workflow that runs here only reads: one file, no secret, no write permission.
+3. Spendscape ships nothing that loads a test file or a prototype.
+4. The two copies of the company file are one file.
+5. Synthetic data cannot pass for data: a folder of tokyo-comps/data that holds a panel has a manifest,
+   read as JSON; "synthetic": true if and only if the folder's name says synthetic.
+"""
+from __future__ import annotations
+
+import ast
+import json
+import re
+import sys
+from pathlib import Path
+
+PINNED = {"scipy", "pandas", "matplotlib", "lab", "nowcast"}
+PINNED_TESTS = ("test_lab_", "test_nowcast_")
+SHIPPED = ("index.html", "styles.css", "src", "styles")  # what a visitor's browser can be told to load
+PANEL_FILES = ("facts.csv", "panel.csv")
+
+
+def imports(path: Path) -> set[str]:
+    """Top-level names of every module the file imports, wherever the import stands."""
+    names: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), str(path))):
+        if isinstance(node, ast.Import):
+            names |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names.add(node.module.split(".")[0])
+        elif (isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", "")) in
+              ("import_module", "__import__", "importorskip") and node.args and isinstance(node.args[0], ast.Constant)):
+            names.add(str(node.args[0].value).split(".")[0])
+    return names
+
+
+def rule_test_names(root: Path) -> list[str]:
+    out = []
+    for path in sorted((root / "tokyo-comps" / "tests").rglob("*.py")):
+        if path.name.startswith(PINNED_TESTS):
+            continue
+        try:
+            needs = imports(path) & PINNED
+        except SyntaxError as e:
+            out.append(f"{path.relative_to(root)} cannot be read as Python: {e.msg}")
+            continue
+        if needs:
+            out.append(f"{path.relative_to(root)} imports {', '.join(sorted(needs))}: only a file named "
+                       "test_lab_* or test_nowcast_* may (the plain test job has no pinned packages)")
+    return out
+
+
+def without_yaml_comments(text: str) -> str:
+    return "\n".join(re.sub(r"(^|\s)#.*$", "", line) for line in text.splitlines())
+
+
+def rule_workflow(root: Path) -> list[str]:
+    folder = root / ".github" / "workflows"
+    files = sorted(p.name for p in folder.iterdir()) if folder.is_dir() else []
+    out = []
+    if files != ["ci.yml"]:
+        out.append(f".github/workflows holds {files}: this round only ci.yml may run on main")
+    for name in files:
+        text = without_yaml_comments((folder / name).read_text(encoding="utf-8"))
+        if re.search(r"\bsecrets\b", text):
+            out.append(f".github/workflows/{name} uses a secret")
+        if re.search(r":\s*['\"]?write(-all)?['\"]?\s*$", text, re.M):
+            out.append(f".github/workflows/{name} asks for a write permission")
+        if re.search(r"\bpull_request_target\b", text):
+            out.append(f".github/workflows/{name} runs on pull_request_target (it would run a stranger's code with this repository's rights)")
+    return out
+
+
+def without_comments(text: str, suffix: str) -> str:
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    if suffix in (".html", ".htm"):
+        text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
+    if suffix in (".js", ".mjs", ".html", ".htm"):
+        text = re.sub(r"(^|[\s;{}()])//[^\n]*", r"\1", text)
+    return text
+
+
+def rule_spendscape_ships_no_test(root: Path) -> list[str]:
+    out = []
+    base = root / "spendscape"
+    paths: list[Path] = []
+    for name in SHIPPED:
+        p = base / name
+        paths += [p] if p.is_file() else sorted(q for q in p.rglob("*") if q.is_file()) if p.is_dir() else []
+    paths += sorted(q for q in base.glob("*") if q.is_file() and q.suffix in (".html", ".css", ".js", ".mjs")
+                    and q not in paths)
+    for path in paths:
+        if path.suffix not in (".html", ".htm", ".css", ".js", ".mjs", ".json", ".webmanifest"):
+            continue
+        text = without_comments(path.read_text(encoding="utf-8", errors="replace"), path.suffix)
+        for m in re.finditer(r"""(["'`])([^"'`\n]*\b(?:tests|proto)/[^"'`\n]*)\1|url\(\s*([^)\s]*\b(?:tests|proto)/[^)]*)\)""", text):
+            out.append(f"{path.relative_to(root)} refers to {m.group(2) or m.group(3)!r}: a shipped file may not load "
+                       "a test file or a prototype")
+    return out
+
+
+def rule_company_files(root: Path) -> list[str]:
+    a, b = root / "tokyo-comps/data/snapshot/companies.json", root / "spendscape/data/companies.json"
+    if not a.is_file() or not b.is_file():
+        return [f"a company file is missing ({a.relative_to(root)} or {b.relative_to(root)})"]
+    return [] if a.read_bytes() == b.read_bytes() else ["the two company files differ"]
+
+
+def rule_synthetic(root: Path) -> list[str]:
+    out = []
+    for folder in sorted(p for p in (root / "tokyo-comps" / "data").iterdir() if p.is_dir()):
+        named = "synthetic" in folder.name
+        panel = named or any((folder / f).exists() for f in PANEL_FILES)
+        manifest = folder / "manifest.json"
+        where = folder.relative_to(root)
+        if not manifest.is_file():
+            if panel:
+                out.append(f"{where} holds a panel but no manifest.json saying whether it is synthetic")
+            continue
+        try:
+            says = json.loads(manifest.read_text(encoding="utf-8")).get("synthetic")
+        except ValueError:
+            out.append(f"{where}/manifest.json is not JSON")
+            continue
+        if says is None and not panel:
+            continue  # another kind of manifest (data/facts)
+        if says is not True and says is not False:
+            out.append(f"{where}/manifest.json must say \"synthetic\": true or false")
+        elif says and not named:
+            out.append(f"{where}/manifest.json says synthetic, but the folder's name does not")
+        elif named and not says:
+            out.append(f"{where} is called synthetic, but its manifest does not say \"synthetic\": true")
+    return out
+
+
+RULES = (rule_test_names, rule_workflow, rule_spendscape_ships_no_test, rule_company_files, rule_synthetic)
+
+
+def check(root: Path) -> list[str]:
+    return [line for rule in RULES for line in rule(root)]
+
+
+def main(argv: list[str]) -> int:
+    root = Path(argv[1]) if len(argv) > 1 else Path(__file__).resolve().parents[1]
+    problems = check(root)
+    for line in problems:
+        print(f"land-check: {line}")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
