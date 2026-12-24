@@ -50,8 +50,16 @@ test("a first visit stays light: page under 130 KB compressed, data under 60 KB"
   assert.ok(page < 130_000, `${page} bytes: ${JSON.stringify(parts)}`);
   // what a reader who scrolls to the forecasts adds, once; and it must really come later
   const later = js.filter((f) => !first.includes(f));
-  assert.deepEqual(later.sort(), ["src/forward.js", "src/view/forward.js", "src/view/forwardtrace.js", "src/words-forward.js"]);
-  assert.ok(later.reduce((n, f) => n + gz(f), 0) < 18_000);
+  const year = ["src/nowcast.js", "src/view/nowcast.js", "src/words-nowcast.js"], next = later.filter((f) => !year.includes(f));
+  assert.deepEqual(next.sort(), ["src/forward.js", "src/view/forward.js", "src/view/forwardtrace.js", "src/words-forward.js"]);
+  assert.ok(next.reduce((n, f) => n + gz(f), 0) < 18_000);
+  // and what "This year so far" adds, once, for a reader who gets to it: its code, words and stylesheet
+  assert.deepEqual(later.filter((f) => year.includes(f)).sort(), year);
+  assert.ok(year.concat("nowcast.css").reduce((n, f) => n + gz(f), 0) < 21_000);
+  assert.doesNotMatch(html, /nowcast/, "nothing of it is asked for by the page itself");
+  assert.match(text("src/view/ahead.js"), /sheet\("nowcast\.css"\)/);
+  for (const m of text("nowcast.css").matchAll(/var\(--([\w-]+)\)/g)) assert.match(css, new RegExp(`--${m[1]}:`), `nowcast.css uses a colour the page defines: ${m[1]}`);
+  assert.doesNotMatch(text("nowcast.css"), /#[0-9a-f]{3,6}\b|url\(/i, "no colour of its own, nothing fetched");
   // counted apart, because the monthly refresh changes it and more companies are coming
   assert.ok(gz("data/universe.json") + gz("data/comps.json") < 60_000);
 });

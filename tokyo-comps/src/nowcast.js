@@ -1,0 +1,172 @@
+// Reading data/nowcast.json: where a fiscal year that is still running is likely to end, worked out
+// (nowcast/) at each "information point": the day last year's annual report was filed ("start"),
+// and the days the first-quarter, half-year and third-quarter reports of the year were filed.
+// Pure functions, no DOM: src/view/nowcast.js only draws what comes out of here.
+//
+// The file, as far as this page reads it (docs/NOWCAST.md says how it is made):
+//   { schema: "tokyo-comps/nowcast@1", synthetic, level: 0.8, as_of,
+//     methods:   { id: { name_en, name_ja, note_en, note_ja, kept } },   // kept: it beat every plain rule
+//     companies: { "7203": { fy_end, regime: "quarterly" | "half_year",
+//       last_year: { fy_end, doc_id, filed, revenue, operating_income, element: { revenue, … } },
+//       reports:   [{ period: "Q1" | "H1" | "Q3", period_end, months, filed, doc_id, restated,
+//                     ytd: { revenue: { value, element, context }, … } }],
+//       missing:   [{ period, reason }],
+//       nowcast:   { revenue: { status: "ok", points: [{ point: "start" | "Q1" | "H1" | "Q3", made, doc_id, rule,
+//                                 q10, q25, q50, q75, q90, baseline: { rule, q10, q50, q90 } }] }
+//                           | { status: "none", reason } } } },
+//     record:    { sector | "all": { target: { point: { rule, n, inside, companies, years,
+//                    by_regime: { quarterly: { n, inside }, half_year: { n, inside } }, baseline: { rule, n, inside } } } } } }
+//
+// Two rules run through all of it. A range is only handed out together with its record AT THE SAME
+// POINT OF THE YEAR: a range made after the half-year report is judged by ranges made after earlier
+// half-year reports, never by all ranges together. And the part of a narrow range that is only
+// "most of the year has been reported" is worked out here, by subtraction, so the page can say it.
+import { isNum } from "./valuation.js";
+
+export const SCHEMA = "tokyo-comps/nowcast@1";
+/** What is nowcast, in the order the page shows it. The margin is not: nobody tested one. */
+export const TARGETS = ["revenue", "operating_income"];
+/** The information points of a year, in the order they happen. */
+export const POINTS = ["start", "Q1", "H1", "Q3"];
+/** In-year reports a company files under each regime (docs/NOWCAST.md). */
+export const REPORTS = { quarterly: ["Q1", "H1", "Q3"], half_year: ["H1"] };
+/** What the two ends shown, q10 and q90, are built to hold. Fixed by those names, so it is not read from the file. */
+export const LEVEL = 0.8;
+/** An 80% range is shown where, over all companies at that point, 70 to 90% held … */
+export const SLACK = 0.1;
+/** … counted on at least this many past ranges from at least this many fiscal years (docs/NOWCAST.md). */
+export const ENOUGH = { n: 100, years: 4 };
+/** A sector's own count is printed beside it from here on. It never decides. */
+export const OWN_RECORD = { n: 20, years: 4 };
+/** Below the aim by more than this the page says the range is too narrow. */
+export const LOW = 0.05;
+/** The annual report is due three months after the year's end; from then on a nowcast is out of date. */
+const DUE_MONTHS = 3;
+export const due = (fy) => { const [y, m] = fy.split("-").map(Number); return new Date(Date.UTC(y, m + DUE_MONTHS, 1)).toISOString().slice(0, 10); };
+
+const isDay = (v) => { try { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v; } catch { return false; } };
+const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+const QUANTILES = ["q10", "q25", "q50", "q75", "q90"];
+const ascending = (f) => QUANTILES.every((q, i) => isNum(f[q]) && (i === 0 || f[q] >= f[QUANTILES[i - 1]]));
+const count = (r) => (isObj(r) && Number.isInteger(r.n) && r.n > 0 && Number.isInteger(r.inside) && r.inside >= 0 && r.inside <= r.n ? { n: r.n, inside: r.inside } : null);
+
+/** Is there a file this page can read? */
+export const hasNowcast = (file) => isObj(file) && file.schema === SCHEMA && isObj(file.companies) && Object.keys(file.companies).length > 0;
+
+/**
+ * How earlier ranges for one figure did AT ONE POINT of the year, or null where nothing was counted.
+ * → { n, inside, years, rule, shown, why, low, byRegime, sector, far, baseline }
+ *   shown     the count over all companies at this point allows a range: enough of them, and 70 to 90% held
+ *   why       when not shown: "too_few" | "range_failed" | "range_too_wide"
+ *   low       shown, but clearly fewer held than aimed at
+ *   byRegime  { quarterly, half_year }: the same count split by the kind of year it comes from, where the file says
+ *   sector    this sector's own count, when it is large enough to print; `far` when it is under the floor
+ *   baseline  the count of the plain sum (reported so far + last year's remaining months) at this point
+ */
+export function recordAt(file, sector, target, point) {
+  const read = (group) => { const r = file?.record?.[group]?.[target]?.[point]; return count(r) && r; };
+  const all = read("all");
+  if (!all) return null;
+  const level = LEVEL, share = all.inside / all.n, years = Number.isInteger(all.years) ? all.years : 0;
+  const few = all.n < ENOUGH.n || years < ENOUGH.years;
+  const why = few ? "too_few" : share < level - SLACK - 1e-9 ? "range_failed" : share > level + SLACK + 1e-9 ? "range_too_wide" : null;
+  const own = sector !== "all" && read(sector), printed = own && own.n >= OWN_RECORD.n && own.years >= OWN_RECORD.years && own.n < all.n;
+  return {
+    n: all.n, inside: all.inside, years, rule: typeof all.rule === "string" ? all.rule : null, shown: !why, why, low: !why && level - share > LOW + 1e-9,
+    byRegime: isObj(all.by_regime) && count(all.by_regime.quarterly) && count(all.by_regime.half_year) ? { quarterly: count(all.by_regime.quarterly), half_year: count(all.by_regime.half_year) } : null,
+    sector: printed ? { n: own.n, inside: own.inside } : null, far: !!printed && own.inside / own.n < level - SLACK - 1e-9,
+    baseline: count(all.baseline) && { ...count(all.baseline), rule: typeof all.baseline.rule === "string" ? all.baseline.rule : null },
+  };
+}
+
+/** One in-year report as the page can read it. */
+const report = (r) => (isObj(r) && POINTS.includes(r.period) && r.period !== "start" && isDay(r.filed) && isDay(r.period_end) && Number.isInteger(r.months) && r.months > 0 && r.months < 12
+  ? { period: r.period, filed: r.filed, period_end: r.period_end, months: r.months, doc_id: typeof r.doc_id === "string" ? r.doc_id : null, restated: r.restated === true, ytd: isObj(r.ytd) ? r.ytd : {} } : null);
+/** A reported year-to-date figure of a report, or null. */
+const ytdOf = (r, target) => { const v = r?.ytd?.[target]; return isObj(v) && isNum(v.value) ? v : null; };
+
+/**
+ * One figure of one company through its year: every information point that has happened, each with
+ * its range (or the reason there is none) and its record at that point.
+ * → { ok, reason, points: [{ point, made, doc, rule, range: { q10…q90 } | null, why, record, ytd, baseline, sum }], now }
+ *   now   the newest point that has a range; ok is false when none has
+ */
+export function nowcastFor(file, code, sector, target) {
+  const company = file?.companies?.[code], f = company?.nowcast?.[target];
+  if (!isObj(f)) return { ok: false, reason: f === undefined || f === null ? "not_covered" : "damaged", points: [] };
+  if (f.status !== "ok") return { ok: false, reason: typeof f.reason === "string" && f.reason ? f.reason : "not_covered", points: [] };
+  const made = Array.isArray(f.points) ? [...f.points] : null; // spread: a hole in the list is a damaged entry too
+  // a file that parses but is damaged: nothing of this figure is shown, whatever else the entry holds
+  if (!made || !made.length || made.some((p) => !isObj(p) || !POINTS.includes(p.point) || !isDay(p.made)) || new Set(made.map((p) => p.point)).size !== made.length) return { ok: false, reason: "damaged", points: [] };
+  const reports = (Array.isArray(company.reports) ? company.reports : []).map(report).filter(Boolean);
+  const points = [...made].sort((a, b) => POINTS.indexOf(a.point) - POINTS.indexOf(b.point)).map((p) => {
+    const record = recordAt(file, sector, target, p.point), sound = ascending(p);
+    const why = !sound ? "damaged" : !record ? "no_record" : record.why;
+    const y = p.point === "start" ? null : ytdOf(reports.find((r) => r.period === p.point), target);
+    const b = isObj(p.baseline) ? p.baseline : {}, plain = isNum(b.q10) && isNum(b.q90) && b.q90 >= b.q10 ? { q10: b.q10, q90: b.q90, rule: typeof b.rule === "string" ? b.rule : null } : null;
+    return { point: p.point, made: p.made, doc: typeof p.doc_id === "string" ? p.doc_id : null, rule: typeof p.rule === "string" ? p.rule : null,
+      range: why ? null : Object.fromEntries(QUANTILES.map((q) => [q, p[q]])), why, record, ytd: y ? y.value : null, baseline: why ? null : plain,
+      // the plain sum's middle may be said without a range, as addition (docs/NOWCAST.md); never at the start, where nothing is reported
+      sum: p.point !== "start" && isNum(b.q50) ? b.q50 : null };
+  });
+  const now = points.findLast((p) => p.range) ?? null, last = points.at(-1);
+  // only the newest point speaks for today: an older range is history, not an answer
+  if (!last.range) return { ok: false, reason: last.why, points, record: last.record, at: last.point };
+  return { ok: true, points, now };
+}
+
+/**
+ * How much of a range's narrowness is only that months have been reported. Sales only: profit
+ * reported so far is no part of the answer that can be relied on, because a later quarter can lose money.
+ * → null, or { start, now, reported, share, open, mechanical, calendar, rest }
+ *   start / now   width of the range (q90 − q10) at the start of the year and now
+ *   reported      the year-to-date figure; share: it over the middle of the range now
+ *   open          the middle of the range less what is reported: the part still to come
+ *   mechanical    the width the range would have now if it were as wide, for each yen still to come,
+ *                 as it was at the start for each yen of the whole year
+ *   calendar      start − mechanical: narrowing that only says "these months are reported"
+ *   rest          mechanical − now: what is left, the range for the remaining months being tighter
+ *                 (or, when negative, looser) than at the start
+ */
+export function narrowing(f, target) {
+  if (!f?.ok || target !== "revenue") return null;
+  const first = f.points[0], now = f.now;
+  if (first.point !== "start" || !first.range || now === first || !isNum(now.ytd) || now.ytd <= 0) return null;
+  const w0 = first.range.q90 - first.range.q10, w1 = now.range.q90 - now.range.q10, open = now.range.q50 - now.ytd;
+  if (!(w0 > 0) || !(first.range.q50 > 0) || !(now.range.q50 > 0) || !(open > 0)) return null;
+  const mechanical = (w0 / first.range.q50) * open;
+  return { start: w0, now: w1, reported: now.ytd, share: now.ytd / now.range.q50, open, mechanical, calendar: w0 - mechanical, rest: mechanical - w1, ofYearStart: w0 / first.range.q50, ofOpenNow: w1 / open };
+}
+
+/**
+ * Everything the section shows about one company.
+ *   filed   the fiscal year end of the newest ANNUAL report on this page (comps.json): once that is the
+ *           nowcast's own year, the year is reported and there is nothing left to nowcast
+ *   today   ISO date: after the annual report is due the nowcast is out of date
+ * → { ok, reason, synthetic, level, asOf, fyEnd, regime, lastYear, reports, rows, targets, lead }
+ *   rows   the year as a list: start, then every in-year report of the regime, each
+ *          { point, state: "made" | "missing" | "ahead", report, reason }
+ */
+export function nowView(file, code, sector, filed, today = "") {
+  if (!hasNowcast(file)) return { ok: false, reason: file === null || file === undefined ? "no_file" : "unreadable" };
+  const company = file.companies[code];
+  if (company === undefined) return { ok: false, reason: "not_covered" };
+  if (!isObj(company) || !isDay(company.fy_end) || !isObj(company.nowcast)) return { ok: false, reason: "damaged" };
+  const base = { synthetic: file.synthetic === true, level: LEVEL, asOf: isDay(file.as_of) ? file.as_of : null, fyEnd: company.fy_end };
+  if (isDay(filed) && filed >= company.fy_end) return { ...base, ok: false, reason: "year_reported" };
+  if (today && due(company.fy_end) <= today) return { ...base, ok: false, reason: "annual_report_due" };
+  const regime = company.regime in REPORTS ? company.regime : "quarterly";
+  const reports = (Array.isArray(company.reports) ? company.reports : []).map(report).filter(Boolean).sort((a, b) => POINTS.indexOf(a.period) - POINTS.indexOf(b.period));
+  const missing = (Array.isArray(company.missing) ? company.missing : []).filter((m) => isObj(m) && typeof m.period === "string");
+  const targets = Object.fromEntries(TARGETS.map((t) => [t, nowcastFor(file, code, sector, t)]));
+  const lead = TARGETS.find((t) => targets[t].ok) ?? null, last = isObj(company.last_year) && isDay(company.last_year.fy_end) ? company.last_year : null;
+  const rows = ["start", ...REPORTS[regime]].map((point) => {
+    const r = reports.find((x) => x.period === point), gone = missing.find((m) => m.period === point);
+    return { point, state: point === "start" || r ? "made" : gone ? "missing" : "ahead", report: r ?? null, reason: gone && typeof gone.reason === "string" ? gone.reason : null };
+  });
+  // a report behind a missing one still counts; but one the regime does not know (a changed year end) is not shown
+  return { ...base, ok: !!lead, reason: lead ? null : targets.revenue.reason, regime, lastYear: last, reports, rows, targets, lead, ytd: (period, target) => ytdOf(reports.find((r) => r.period === period), target) };
+}
+
+/** 0.8 → 8, for "8 times in 10". */
+export const timesInTen = (level) => +(level * 10).toFixed(1);

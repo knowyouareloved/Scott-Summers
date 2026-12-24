@@ -1,0 +1,22 @@
+/* "This year so far" (src/view/nowcast.js). Fetched with that section, so a first visit doesn't pay for it.
+   One hue for every company and every figure: nothing here is coloured good or bad.
+   The red frame is the page's mark for "this is not real data", as in the section above. */
+.nowcast > .nc-flag { border: 2px solid var(--red); padding: 10px 14px; margin-bottom: 24px; max-width: none; font-weight: 650; }
+.nc-guide { border-left: 3px solid var(--ink); padding-left: 12px; margin: 0 0 12px; max-width: 62ch; font-size: 15px; }
+.nc-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; margin-top: 40px; }
+.nc-box { margin: 0; min-width: 0; } .nc-box figcaption { display: grid; margin-bottom: 8px; border-top: 2px solid var(--ink); padding-top: 8px; font-variant-numeric: tabular-nums; }
+.nc-plot { min-height: 0; } .nc-plot .fw-step, .nc-plot .nc-in { cursor: pointer; }
+.nc-plot .same { stroke: var(--muted); stroke-dasharray: 2 5; stroke-width: 1.5; } .nc-plot .nc-wait { stroke: var(--rule); stroke-dasharray: 1 5; stroke-width: 2; }
+.nc-plot .nc-in { fill: var(--ink); } .nc-plot .path { stroke-linecap: butt; } .nc-plot .nc-row.strong { font-size: 14px; } .nc-plot .nc-fake { font-size: 13px; }
+.k-in { width: 22px; height: 8px; border-radius: 0; background: var(--ink); }
+.nc-points { list-style: none; margin: 10px 0 0; padding: 0; font-variant-numeric: tabular-nums; }
+.nc-points li { border-top: 1px solid var(--rule); padding: 9px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.nc-points li[aria-current] { border-top: 2px solid var(--ink); }
+.nc-points p { max-width: none; } .nc-when span { color: var(--muted); font-size: 15px; } .nc-off, .nc-why { color: var(--muted); } .nc-why { font-size: 15px; }
+.nc-when .nc-now { color: var(--on-today); background: var(--today); font-size: 13px; font-weight: 650; padding: 1px 7px; margin-left: 4px; white-space: nowrap; }
+.nc-held { display: block; color: var(--muted); font-size: 15px; } .nc-points .partly { display: inline; margin-left: 8px; }
+.nc-box > .note { margin-top: 8px; }
+.nc-mech { margin-top: 40px; border-top: 1px solid var(--rule); padding-top: 16px; } .nc-mech p { max-width: 68ch; } .nc-mech p + p { margin-top: 6px; }
+.nowcast > .nc-end { margin-top: 24px; font-size: 15px; color: var(--muted); max-width: 68ch; }
+@media (max-width: 1080px) { .nc-boxes { grid-template-columns: minmax(0, 1fr); } }
+@media (forced-colors: active) { .nc-plot rect, .nc-now, .k-in { forced-color-adjust: none; } }
