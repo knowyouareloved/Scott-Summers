@@ -183,10 +183,14 @@ def _summary_rows(facts: list[ps.Fact], meta: dict[str, Any], member: str) -> li
     return out
 
 
-def _statement_rows(idx: ps.FactIndex, cfg: dict[str, Any], code: str, doc_standard: str) -> tuple[list[Row], str]:
+def _statement_rows(idx: ps.FactIndex, cfg: dict[str, Any], code: str, doc_standard: str,
+                    columns: Iterable[tuple[str, int]] = (("CurrentYear", 0), ("Prior1Year", 1))) -> tuple[list[Row], str]:
+    """The income statement's rows. `columns` = (context name without
+    Duration/Instant, years back); the in-year panel reads other columns
+    (year to date, one quarter) with the same mappings."""
     out: list[Row] = []
     suffix = ""
-    for year, k in (("CurrentYear", 0), ("Prior1Year", 1)):
+    for year, k in columns:
         reader = ps._Reader(idx, cfg, code, doc_standard, year)
         suffix = reader.suffix
         got: dict[str, Row] = {}
@@ -320,7 +324,7 @@ def _mark_differences(rows: list[Row]) -> None:
     numbers: the statement and the table don't mean the same thing."""
     groups: dict[tuple[Any, ...], list[Row]] = {}
     for r in rows:
-        groups.setdefault((r["fiscal_year_end"], r["metric"], r["scope"], r["standard"]), []).append(r)
+        groups.setdefault((r["fiscal_year_end"], r["metric"], r["scope"], r["standard"], r.get("basis")), []).append(r)
     for group in groups.values():
         if len(group) > 1 and any(differs(group[0]["value"], r["value"], r["metric"]) for r in group[1:]):
             for r in group:
@@ -331,11 +335,11 @@ def _mark_other_standard(rows: list[Row]) -> None:
     """In the year a company moves to IFRS its report states last year twice.
     The row under the standard the report is NOT written in is marked, so a
     reader of one source never takes the old statement for the new."""
-    own = {(r["fiscal_year_end"], r["metric"], r["scope"], r["source"]) for r in rows
+    own = {(r["fiscal_year_end"], r["metric"], r["scope"], r["source"], r.get("basis")) for r in rows
            if r["standard"] == r["_doc_standard"]}
     for r in rows:
         if r["standard"] != r["_doc_standard"] and \
-                (r["fiscal_year_end"], r["metric"], r["scope"], r["source"]) in own:
+                (r["fiscal_year_end"], r["metric"], r["scope"], r["source"], r.get("basis")) in own:
             r["flags"] = sorted({*r["flags"], "other_standard"})
 
 
@@ -370,8 +374,8 @@ def _mark_primary(rows: list[Row]) -> None:
     filing's own standard if it states the year that way, then by source."""
     groups: dict[tuple[Any, ...], list[Row]] = {}
     for r in rows:
-        groups.setdefault((r["fiscal_year_end"], r["metric"], r["scope"]), []).append(r)
-    for (_, metric, _), group in groups.items():
+        groups.setdefault((r["fiscal_year_end"], r["metric"], r["scope"], r.get("basis")), []).append(r)
+    for (_, metric, _, _), group in groups.items():
         order = ["statement", "summary"] if metric in STATEMENT_FIRST else ["summary", "statement"]
         best = min(group, key=lambda r: (r["standard"] != r["_doc_standard"], "derived_from_ratio" in r["flags"],
                                          order.index(r["source"]), r["element"]))

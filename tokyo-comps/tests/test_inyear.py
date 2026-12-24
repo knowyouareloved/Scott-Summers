@@ -1,0 +1,508 @@
+"""pipeline/inyear.py: the in-year panel, and the in-year reports of the
+synthetic world.
+
+Every report here is SYNTHETIC: rows in the layout of EDINET's "XBRL to CSV"
+files with invented numbers. The context and DEI names of quarterly and
+half-year reports are written from memory until real extracts are held
+(pipeline/inyear.py marks each VERIFY); tests/test_inyear_real.py checks
+them against real files once those exist.
+"""
+import datetime as dt
+import io
+import json
+from pathlib import Path
+
+import pytest
+
+from pipeline import archive as ar, edinet as ed, inyear as iy, panel as pn, parse as ps, synthetic as sy
+
+ROOT = Path(__file__).resolve().parents[1]
+HEADER = ["要素ID", "項目名", "コンテキストID", "相対年度", "連結・個別", "期間・時点", "ユニットID", "単位", "値"]
+M = 1e6
+CFG = ps.load_elements()
+
+
+def report(rows, dei, standard="Japan GAAP"):
+    """SYNTHETIC facts from (element, context, value[, unit]) through the real CSV reader."""
+    head = [("jpdei_cor:AccountingStandardsDEI", "FilingDateInstant", standard, "")]
+    head += [(f"jpdei_cor:{k}", "FilingDateInstant", v, "") for k, v in dei.items()]
+    buf = io.StringIO()
+    buf.write("\t".join(f'"{h}"' for h in HEADER) + "\n")
+    for el, ctx, v, *unit in [*head, *rows]:
+        u = unit[0] if unit else "百万円"
+        buf.write("\t".join(f'"{x}"' for x in (el, "SYNTHETIC", ctx, "", "", "", "JPY", u, v)) + "\n")
+    return ps.read_csv_bytes(buf.getvalue().encode("utf-16"))
+
+
+def dei(start="2022-04-01", end="2023-03-31", period_end="2022-09-30", label="Q2", **more):
+    out = {"CurrentFiscalYearStartDateDEI": start, "CurrentFiscalYearEndDateDEI": end,
+           "CurrentPeriodEndDateDEI": period_end, **more}
+    if label:
+        out["TypeOfCurrentPeriodDEI"] = label
+    return out
+
+
+def meta(doc_id, filed, doc_type="140", period_end=None):
+    return {"doc_id": doc_id, "doc_type": doc_type, "filing_date": filed, "period_end": period_end}
+
+
+def quarterly(sales, profit, prior=None, quarter=None, ytd="CurrentYTD"):
+    """Statement and summary rows of a Japanese GAAP report, in millions."""
+    rows = [("jppfs_cor:NetSales", f"{ytd}Duration", str(sales)), ("jppfs_cor:OperatingIncome", f"{ytd}Duration", str(profit)),
+            ("jpcrp_cor:NetSalesSummaryOfBusinessResults", f"{ytd}Duration", str(sales))]
+    if prior:
+        before = "Prior1Interim" if ytd == "Interim" else "Prior1YTD"
+        rows += [("jppfs_cor:NetSales", f"{before}Duration", str(prior[0])),
+                 ("jppfs_cor:OperatingIncome", f"{before}Duration", str(prior[1])),
+                 ("jpcrp_cor:NetSalesSummaryOfBusinessResults", f"{before}Duration", str(prior[0]))]
+    if quarter:
+        rows += [("jppfs_cor:NetSales", "CurrentQuarterDuration", str(quarter[0])),
+                 ("jppfs_cor:OperatingIncome", "CurrentQuarterDuration", str(quarter[1]))]
+    return rows
+
+
+def annual_row(code, end, metric, value, doc, filed, rel=0, doc_end=None, doc_type="120", months=None, flags=()):
+    return {"code": code, "fiscal_year_end": end, "metric": metric, "value": value, "unit": "JPY",
+            "scope": "consolidated", "standard": "JGAAP", "doc_id": doc, "doc_type": doc_type, "filed_on": filed,
+            "doc_fiscal_year_end": doc_end or end, "rel_year": rel, "source": "summary", "primary": 1,
+            "element": "jpcrp_cor:NetSalesSummaryOfBusinessResults", "context": "CurrentYearDuration",
+            "period_months": months, "flags": list(flags)}
+
+
+def one(rows, **want):
+    got = [r for r in rows if all(r[k] == v for k, v in want.items())]
+    assert len(got) == 1, f"{len(got)} rows for {want}"
+    return got[0]
+
+
+# -- one report ---------------------------------------------------------------
+def test_a_second_quarter_report_gives_year_to_date_this_year_and_last_with_where_it_came_from():
+    facts = report(quarterly(600, 60, prior=(500, 40), quarter=(320, 35)), dei())
+    rows = iy.filing_rows("9999", facts, meta("Q2DOC", "2022-11-10"), CFG)
+    now = one(rows, metric="revenue", basis="ytd", rel_year=0, source="statement")
+    assert (now["fiscal_year_end"], now["period"], now["period_start"], now["period_end"], now["months"]) == \
+        ("2023-03-31", "H1", "2022-04-01", "2022-09-30", 6)
+    assert now["value"] == 600 * M and now["element"] == "jppfs_cor:NetSales" and now["context"] == "CurrentYTDDuration"
+    assert (now["doc_id"], now["doc_type"], now["doc_kind"], now["amendment"], now["filed_on"]) == \
+        ("Q2DOC", "140", "quarterly", 0, "2022-11-10")
+    assert now["doc_period_end"] == "2022-09-30" and now["doc_fiscal_year_end"] == "2023-03-31"
+    before = one(rows, metric="revenue", basis="ytd", rel_year=1, source="statement")
+    assert (before["fiscal_year_end"], before["period"], before["period_end"], before["value"]) == \
+        ("2022-03-31", "H1", "2021-09-30", 500 * M)
+    three = one(rows, metric="revenue", basis="single", rel_year=0)
+    assert (three["value"], three["single_months"], three["period"]) == (320 * M, 3, "H1")
+    margin = one(rows, metric="operating_margin", basis="ytd", rel_year=0)
+    assert margin["value"] == pytest.approx(0.1) and margin["unit"] == "ratio"
+
+
+def test_one_row_per_period_metric_and_basis_speaks_for_the_report():
+    rows = iy.filing_rows("9999", report(quarterly(600, 60, prior=(500, 40), quarter=(320, 35)), dei()),
+                          meta("Q2DOC", "2022-11-10"), CFG)
+    keys = [iy.key_of(r) for r in rows if r["primary"]]
+    assert len(keys) == len(set(keys)) == len({iy.key_of(r) for r in rows})
+    # sales: the table first (one definition across its columns); operating income: the statement
+    assert one(rows, metric="revenue", basis="ytd", rel_year=0, primary=1)["source"] == "summary"
+    assert one(rows, metric="operating_income", basis="ytd", rel_year=0, primary=1)["source"] == "statement"
+
+
+def test_the_period_follows_the_dates_the_report_states_not_its_label():
+    for end, label, period, months in (("2022-06-30", "Q1", "Q1", 3), ("2022-09-30", "Q2", "H1", 6),
+                                       ("2022-12-31", "Q3", "Q3", 9), ("2022-09-30", "HY", "H1", 6)):
+        span = iy.period_of(report([], dei(period_end=end, label=label)), meta("D", "2023-01-01"))
+        assert (span["period"], span["months"], span["flags"]) == (period, months, [])
+    wrong = iy.period_of(report([], dei(period_end="2022-12-31", label="Q2")), meta("D", "2023-02-10"))
+    assert wrong["period"] == "Q3" and "period_type_differs" in wrong["flags"]
+
+
+def test_a_report_without_the_period_label_or_comparative_dates_is_read_from_its_own_dates():
+    facts = report(quarterly(300, 20, prior=(280, 18)), dei(period_end="2017-06-30", start="2017-04-01", end="2018-03-31", label=""))
+    rows = iy.filing_rows("9999", facts, meta("OLD", "2017-08-10"), CFG)
+    assert {r["period"] for r in rows} == {"Q1"}
+    assert one(rows, metric="revenue", rel_year=1, source="statement")["fiscal_year_end"] == "2017-03-31"
+    # no start of the fiscal year either: the label and the period's end give it; the list gives the end
+    bare = report(quarterly(300, 20), {"TypeOfCurrentPeriodDEI": "Q3"})
+    span = iy.period_of(bare, meta("BARE", "2023-02-10", period_end="2022-12-31"))
+    assert (span["fy_start"], span["fy_end"], span["period"]) == ("2022-04-01", "2023-03-31", "Q3")
+    assert {"fy_start_inferred", "fye_inferred"} <= set(span["flags"])
+    with pytest.raises(ValueError):
+        iy.period_of(report([], {}), meta("NOTHING", "2023-02-10", period_end="2022-12-31"))
+
+
+def test_a_year_end_on_the_twentieth_has_quarters_that_end_on_the_twentieth():
+    span = iy.period_of(report([], dei(start="2023-02-21", end="2024-02-20", period_end="2023-08-20", label="Q2")),
+                        meta("D", "2023-10-01"))
+    assert (span["period"], span["months"], span["flags"]) == ("H1", 6, [])
+    assert iy.expected_periods("2023-02-21", "2024-02-20")[:2] == [("Q1", "2023-05-20", "2023-02-21"),
+                                                                    ("H1", "2023-08-20", "2023-05-21")]
+
+
+def test_a_half_year_report_is_read_under_either_set_of_context_names():
+    for ytd in ("Interim", "CurrentYTD"):
+        facts = report(quarterly(700, 50, prior=(650, 45), ytd=ytd), dei(start="2025-04-01", end="2026-03-31",
+                                                                       period_end="2025-09-30", label="HY"))
+        rows = iy.filing_rows("9999", facts, meta("HY", "2025-11-12", doc_type="160"), CFG)
+        now = one(rows, metric="revenue", rel_year=0, source="statement")
+        assert (now["period"], now["basis"], now["doc_kind"], now["value"]) == ("H1", "ytd", "half_year", 700 * M)
+        assert one(rows, metric="revenue", rel_year=1, source="statement")["value"] == 650 * M
+
+
+def test_a_nine_month_year_is_marked_and_its_whole_year_is_never_taken_for_a_third_quarter():
+    # a year from April to December: its first half is in-year, nine months are the year itself
+    half = report(quarterly(400, 30), dei(start="2022-04-01", end="2022-12-31", period_end="2022-09-30"))
+    rows = iy.filing_rows("9999", half, meta("SHORT", "2022-11-10"), CFG)
+    assert all("irregular_period" in r["flags"] for r in rows) and {r["period"] for r in rows} == {"H1"}
+    with pytest.raises(ValueError, match="whole fiscal year"):
+        iy.filing_rows("9999", report(quarterly(600, 40), dei(start="2022-04-01", end="2022-12-31", period_end="2022-12-31")),
+                       meta("NOT", "2023-02-10"), CFG)
+    # the third-quarter report of the next year: its comparative column would be the whole short year
+    after = report(quarterly(900, 70, prior=(600, 40)),
+                   dei(start="2023-01-01", end="2023-12-31", period_end="2023-09-30", label="Q3",
+                       PreviousFiscalYearStartDateDEI="2022-04-01", PreviousFiscalYearEndDateDEI="2022-12-31",
+                       ComparativePeriodEndDateDEI="2022-12-31"))
+    rows = iy.filing_rows("9999", after, meta("NEXT", "2023-11-10"), CFG)
+    assert {r["rel_year"] for r in rows} == {0}
+
+
+def test_a_first_quarter_tagged_only_as_a_quarter_is_the_year_to_date():
+    rows = [("jppfs_cor:NetSales", "CurrentQuarterDuration", "250"), ("jppfs_cor:OperatingIncome", "CurrentQuarterDuration", "20")]
+    got = iy.filing_rows("9999", report(rows, dei(period_end="2022-06-30", label="Q1")), meta("Q1", "2022-08-10"), CFG)
+    sales = one(got, metric="revenue")
+    assert (sales["basis"], sales["single_months"], sales["value"]) == ("ytd", None, 250 * M)
+    assert "ytd_from_quarter_column" in sales["flags"]
+
+
+def test_an_annual_report_or_an_unknown_type_is_not_an_in_year_report():
+    for doc_type in ("120", "999", ""):
+        with pytest.raises(ValueError, match="not an in-year report"):
+            iy.filing_rows("9999", report(quarterly(1, 1), dei()), meta("X", "2022-11-10", doc_type=doc_type), CFG)
+
+
+def test_what_is_kept_of_a_report_does_not_depend_on_the_context_names_being_remembered_right():
+    f = lambda el, ctx, v="1": ps.Fact(el, ctx, "円", v)  # noqa: E731
+    assert iy.keep(f("jppfs_cor:NetSales", "SomeNameNobodyRememberedDuration"))
+    assert iy.keep(f("jpcrp_cor:NetSalesSummaryOfBusinessResults", "CurrentQuarterInstant"))
+    assert iy.keep(f("jppfs_cor:NetSales", "CurrentYTDDuration_NonConsolidatedMember"))
+    assert iy.keep(f("jpcrp040300-q2r_E00000-000:OwnLine", "CurrentYTDDuration"))
+    assert iy.keep(ps.Fact("jpdei_cor:TypeOfCurrentPeriodDEI", "FilingDateInstant", "", "Q2"))
+    assert not iy.keep(f("jppfs_cor:NetSales", "CurrentYTDDuration_ReportableSegmentsMember"))
+    assert not iy.keep(f("jppfs_cor:Assets", "CurrentQuarterInstant"))        # no balance sheet
+    assert not iy.keep(f("jppfs_cor:NetSales", "CurrentYTDDuration", "text"))
+    assert not iy.keep(f("jpcrp_cor:NumberOfEmployees", "CurrentQuarterInstant"))
+
+
+# -- known on a day -----------------------------------------------------------
+@pytest.fixture(scope="module")
+def small():
+    """One company, two fiscal years (to March 2023 and March 2024): three
+    in-year reports each, an amendment to the first half-year figures filed
+    after the third quarter, and next year's comparatives restating last
+    year's first quarter."""
+    d23, d24 = dict(start="2022-04-01", end="2023-03-31"), dict(start="2023-04-01", end="2024-03-31")
+    filings = [
+        ("9999", report(quarterly(250, 20), dei(period_end="2022-06-30", label="Q1", **d23)), meta("A1", "2022-08-10")),
+        ("9999", report(quarterly(600, 60, quarter=(350, 40)), dei(period_end="2022-09-30", **d23)), meta("A2", "2022-11-10")),
+        ("9999", report(quarterly(900, 85), dei(period_end="2022-12-31", label="Q3", **d23)), meta("A3", "2023-02-10")),
+        ("9999", report(quarterly(590, 55, quarter=(340, 35)), dei(period_end="2022-09-30", **d23)),
+         meta("A2X", "2023-03-01", doc_type="150")),
+        ("9999", report(quarterly(270, 22, prior=(240, 20)), dei(period_end="2023-06-30", label="Q1", **d24)),
+         meta("B1", "2023-08-09")),
+        ("9999", report(quarterly(650, 66, prior=(590, 55)), dei(period_end="2023-09-30", **d24)), meta("B2", "2023-11-09")),
+        # filed late, long after next year's first quarter: an amendment to LAST year's first quarter
+        ("9999", report(quarterly(999, 99), dei(period_end="2022-06-30", label="Q1", **d23)),
+         meta("A1X", "2023-10-02", doc_type="150")),
+    ]
+    annual = [annual_row("9999", "2023-03-31", "revenue", 1250 * M, "AR23", "2023-06-28"),
+              annual_row("9999", "2023-03-31", "revenue", 1240 * M, "AR24", "2024-06-27", rel=1, doc_end="2024-03-31"),
+              annual_row("9999", "2024-03-31", "revenue", 1400 * M, "AR24", "2024-06-27"),
+              annual_row("9999", "2024-03-31", "employees", 10, "AR24", "2024-06-27")]
+    return iy.build_facts(filings, annual)
+
+
+def ytd(rows, day, period, year="2023-03-31", metric="revenue"):
+    r = iy.as_of(rows, day).get(("9999", year, period, metric, "ytd", "consolidated"))
+    return (r["value"] / M, r["doc_id"]) if r else None
+
+
+def test_a_figure_is_known_from_the_day_its_report_was_filed_and_not_before(small):
+    assert ytd(small, "2022-08-09", "Q1") is None
+    assert ytd(small, "2022-08-10", "Q1") == (250, "A1")
+    assert ytd(small, "2022-11-09", "H1") is None and ytd(small, "2022-11-10", "H1") == (600, "A2")
+    assert ytd(small, "2023-06-27", "FY") is None and ytd(small, "2023-06-28", "FY") == (1250, "AR23")
+    for day in ("2022-08-10", "2022-12-31", "2023-03-01", "2023-08-09", "2030-01-01"):
+        assert all(r["filed_on"] <= day for r in iy.as_of(small, day).values())
+
+
+def test_an_amendment_replaces_its_original_from_its_own_day(small):
+    assert ytd(small, "2023-02-28", "H1") == (600, "A2")
+    assert ytd(small, "2023-03-01", "H1") == (590, "A2X")
+    assert "restates_earlier" in one(small, doc_id="A2X", metric="revenue", basis="ytd", primary=1)["flags"]
+    assert "restates_earlier" not in one(small, doc_id="A2", metric="revenue", basis="ytd", primary=1)["flags"]
+
+
+def test_next_years_report_restates_last_years_quarter_and_a_late_amendment_does_not_undo_it(small):
+    assert ytd(small, "2023-08-08", "Q1") == (250, "A1")
+    assert ytd(small, "2023-08-09", "Q1") == (240, "B1")     # the comparative in the next first-quarter report
+    assert ytd(small, "2030-01-01", "Q1") == (240, "B1")     # A1X (999) was filed later but is about an older period
+    assert ytd(small, "2030-01-01", "FY") == (1240, "AR24")  # the same for the full year, as in the annual panel
+
+
+def test_asked_for_a_years_own_documents_only_the_later_comparatives_are_ignored(small):
+    own = iy.as_of(small, "2030-01-01", own=True)
+    q1 = own[("9999", "2023-03-31", "Q1", "revenue", "ytd", "consolidated")]
+    assert (q1["value"], q1["doc_id"]) == (999 * M, "A1X")       # the year's own report, as amended
+    fy = own[("9999", "2023-03-31", "FY", "revenue", "ytd", "consolidated")]
+    assert (fy["value"], fy["doc_id"]) == (1250 * M, "AR23")     # not next year's restated column
+    assert all(r["rel_year"] == 0 for r in own.values())
+    before = iy.as_of(small, "2023-09-30", own=True)             # and still nothing from the future
+    assert before[("9999", "2023-03-31", "Q1", "revenue", "ytd", "consolidated")]["doc_id"] == "A1"
+    s = iy.single(small, "2023-09-30", own=True)[("9999", "2023-03-31", "FY", "revenue", "consolidated")]
+    assert (s["value"], s["flags"]) == (350 * M, [])
+
+
+def test_late_and_missing_reports_are_counted_per_cohort(small):
+    universe = {"sectors": {"s": {"name_en": "S", "name_ja": "S", "companies": {"9999": {"name_en": "N", "name_ja": "N"}}}}}
+    late = small + [dict(r, doc_id="LATE", filed_on="2023-12-20", fiscal_year_end="2024-03-31", period="H1",
+                         period_end="2023-09-30", doc_period_end="2023-09-30", doc_fiscal_year_end="2024-03-31")
+                    for r in small if r["doc_id"] == "B2" and r["rel_year"] == 0]
+    late = [r for r in late if r["doc_id"] != "B2"]
+    got = iy.coverage(late, {"filings": {}}, universe, dt.date(2024, 12, 1), 3.0)
+    assert got["cohorts"]["2023"] == {"Q1": {"held": 1}, "H1": {"held": 1}, "Q3": {"held": 1}, "FY": {"held": 1}}
+    assert got["cohorts"]["2024"]["H1"] == {"held": 1, "held_late": 1}
+    assert got["cohorts"]["2024"]["Q3"] == {"not_found": 1}
+    assert got["companies"]["9999"]["years"]["2025-03-31"] == {
+        "Q1": "not_filed_regime", "H1": "not_found", "Q3": "not_filed_regime", "FY": "not_due"}
+    assert iy.due_day("2023-09-30", "H1") == "2023-11-14" and iy.due_day("2024-03-31", "FY") == "2024-07-01"
+    assert iy.due_day("2023-06-30", "Q1") == "2023-08-14"
+
+
+def test_the_full_year_rows_are_the_annual_panels_rows(small):
+    fy = [r for r in small if r["period"] == "FY"]
+    assert {(r["doc_id"], r["fiscal_year_end"], r["value"], r["rel_year"]) for r in fy} == {
+        ("AR23", "2023-03-31", 1250 * M, 0), ("AR24", "2023-03-31", 1240 * M, 1), ("AR24", "2024-03-31", 1400 * M, 0)}
+    r = one(fy, doc_id="AR23")
+    assert (r["period_start"], r["period_end"], r["months"], r["doc_kind"], r["basis"]) == \
+        ("2022-04-01", "2023-03-31", 12, "annual", "ytd")
+    assert not any(r["metric"] == "employees" for r in small)
+
+
+def test_information_points_are_the_days_the_reports_about_a_period_were_first_filed(small):
+    points = iy.information_points(small)
+    assert points[("9999", "2023-03-31")] == {"Q1": "2022-08-10", "H1": "2022-11-10", "Q3": "2023-02-10", "FY": "2023-06-28"}
+    assert points[("9999", "2024-03-31")] == {"Q1": "2023-08-09", "H1": "2023-11-09", "FY": "2024-06-27"}
+    assert iy.latest_period(small, "9999", "2023-03-31", "2022-08-09") is None
+    assert iy.latest_period(small, "9999", "2023-03-31", "2022-12-01") == ("H1", "2022-11-10")
+    assert iy.latest_period(small, "9999", "2023-03-31", "2023-03-15") == ("Q3", "2023-02-10")
+    assert iy.latest_period(small, "9999", "2024-03-31", "2024-03-15") == ("H1", "2023-11-09")
+
+
+def test_the_latest_stretch_on_its_own_is_reported_or_a_difference_of_what_was_known_that_day(small):
+    key = lambda p, y="2023-03-31": ("9999", y, p, "revenue", "consolidated")  # noqa: E731
+    s = iy.single(small, "2022-11-10")
+    assert (s[key("Q1")]["value"], s[key("Q1")]["how"], s[key("Q1")]["single_months"]) == (250 * M, "same_as_ytd", 3)
+    assert (s[key("H1")]["value"], s[key("H1")]["how"]) == (350 * M, "reported")
+    s = iy.single(small, "2023-02-10")
+    assert (s[key("Q3")]["value"], s[key("Q3")]["how"], s[key("Q3")]["minus_doc_id"]) == (300 * M, "difference", "A2")
+    s = iy.single(small, "2023-03-01")  # the amendment moved the first half: the third quarter's three months move with it
+    assert (s[key("Q3")]["value"], s[key("H1")]["value"]) == (310 * M, 340 * M)
+    s = iy.single(small, "2023-07-01")
+    assert (s[key("FY")]["value"], s[key("FY")]["single_months"], s[key("FY")]["how"]) == (350 * M, 3, "difference")
+    # from 9 August the first quarter is next year's comparative, the first half still the old report's
+    s = iy.single(small, "2023-08-09")
+    assert s[key("H1")]["value"] == 340 * M and s[key("H1")]["how"] == "reported"
+    # the second year has no third quarter held: the year's last stretch is six months
+    s = iy.single(small, "2030-01-01")
+    assert (s[key("FY", "2024-03-31")]["value"], s[key("FY", "2024-03-31")]["single_months"]) == (750 * M, 6)
+    assert s[key("H1", "2024-03-31")] == {"value": 380 * M, "single_months": 3, "how": "difference", "doc_id": "B2",
+                                          "filed_on": "2023-11-09", "minus_doc_id": "B1", "flags": []}
+    assert not any(k[3] == "operating_margin" for k in s)
+
+
+def test_a_difference_across_a_restated_and_an_unrestated_figure_says_so(small):
+    # on 9 Aug 2023 last year's Q1 is the restated 240 (from B1); its Q3 is still the old report's 900, minus the amended H1
+    known = iy.as_of(small, "2023-11-08")
+    assert known[("9999", "2023-03-31", "Q1", "revenue", "ytd", "consolidated")]["doc_id"] == "B1"
+    rows = [r for r in small if not (r["doc_id"] in ("A2", "A2X") and r["basis"] == "single")]
+    s = iy.single(rows, "2023-11-08")
+    h1 = s[("9999", "2023-03-31", "H1", "revenue", "consolidated")]
+    assert (h1["value"], h1["how"], h1["flags"]) == (350 * M, "difference", ["mixed_vintage"])
+
+
+def test_the_newest_view_says_what_changed_and_under_which_regime(small):
+    panel = iy.build_panel(small)
+    h1 = one(panel, fiscal_year_end="2023-03-31", period="H1", metric="revenue")
+    assert (h1["ytd"], h1["first_ytd"], h1["first_filed_on"], h1["restated"], h1["n_reports"], h1["doc_id"]) == \
+        (590 * M, 600 * M, "2022-11-10", 1, 3, "B2")
+    assert h1["regime"] == "quarterly" and h1["single_how"] == "difference"
+    q1 = one(panel, fiscal_year_end="2023-03-31", period="Q1", metric="revenue")
+    assert (q1["ytd"], q1["doc_id"], q1["restated"]) == (240 * M, "B1", 1)
+
+
+# -- the synthetic world, through the whole pipeline ----------------------------
+@pytest.fixture(scope="module")
+def made(tmp_path_factory):
+    world = sy.generate()
+    annual = sy.run(world, tmp_path_factory.mktemp("annual"))
+    out = tmp_path_factory.mktemp("inyear")
+    files = sy.run_in_year(world, out, annual)
+    return world, annual, files, iy.read_csv(out / "facts.csv"), iy.read_csv(out / "panel.csv")
+
+
+def test_synthetic_files_are_committed_as_generated_and_cannot_pass_for_data(made):
+    _, annual, files, rows, _ = made
+    out = ROOT / "data" / "inyear_synthetic"
+    for name, text in files.items():
+        assert (out / name).read_text(encoding="utf-8") == text, f"{name}: run `python -m pipeline.synthetic`"
+    manifest = json.loads(files["manifest.json"])
+    assert manifest["synthetic"] is True and "SYNTHETIC" in manifest["source"] and manifest["schema"] == iy.SCHEMA
+    assert manifest["annual_panel"]["facts_sha256"] == json.loads(annual["manifest.json"])["files"]["facts.csv"]["sha256"]
+    assert all(r["code"].startswith("0") and r["doc_id"].startswith("SY") for r in rows)
+    assert manifest["unreadable"] == []
+
+
+def test_the_in_year_reports_leave_the_annual_synthetic_world_as_it_was(made):
+    _, annual, _, _, _ = made
+    out = ROOT / "data" / "history_synthetic"
+    for name in ("facts.csv", "panel.csv", "companies.csv"):
+        assert (out / name).read_text(encoding="utf-8") == annual[name]
+
+
+def test_every_number_the_synthetic_reports_state_arrives_under_its_period_basis_and_document(made):
+    world, _, _, rows, _ = made
+    got = {}
+    for r in rows:
+        got.setdefault((r["doc_id"], r["fiscal_year_end"], r["period"], r["metric"], r["basis"], r["source"],
+                        r["standard"], r["scope"]), []).append(r["value"])
+    truth = world["in_year"]["truth"]
+    assert len(truth) > 10_000
+    for t in truth:
+        values = got.get((t["doc_id"], t["fiscal_year_end"], t["period"], t["metric"], t["basis"], t["source"],
+                          t["standard"], t["scope"]))
+        assert values and any(abs(v - round(t["value"] / M) * M) < 1 for v in values), t
+
+
+def test_full_year_rows_equal_the_annual_panel_cell_for_cell(made):
+    _, annual, _, rows, _ = made
+    import csv
+    theirs = {(r["doc_id"], r["fiscal_year_end"], r["metric"], r["scope"], r["standard"], r["source"], r["element"],
+               r["context"]): r for r in csv.DictReader(io.StringIO(annual["facts.csv"])) if r["metric"] in iy.METRICS}
+    ours = [r for r in rows if r["period"] == "FY"]
+    assert len(ours) == len(theirs) > 5_000
+    for r in ours:
+        t = theirs[(r["doc_id"], r["fiscal_year_end"], r["metric"], r["scope"], r["standard"], r["source"],
+                    r["element"], r["context"])]
+        assert float(t["value"]) == r["value"] and t["filed_on"] == r["filed_on"] and int(t["primary"]) == r["primary"]
+    # and so "known on a day" for a full year is the annual panel's answer, on any day
+    annual_rows = [dict(r, value=float(r["value"]), primary=int(r["primary"]), flags=r["flags"].split(";"))
+                   for r in csv.DictReader(io.StringIO(annual["facts.csv"]))]
+    for day in ("2019-07-01", "2022-12-31", "2026-12-01"):
+        a = {k: v["value"] for k, v in pn.as_of(annual_rows, day).items() if k[2] in iy.METRICS}
+        b = {(k[0], k[1], k[3], k[5]): v["value"] for k, v in iy.as_of(rows, day).items() if k[2] == "FY"}
+        assert a == b
+
+
+def test_the_year_to_date_grows_through_a_year_and_printed_quarters_equal_the_differences(made):
+    _, _, _, rows, panel = made
+    by = {(r["code"], r["fiscal_year_end"], r["period"], r["metric"]): r for r in panel}
+    checked = 0
+    for (code, fye, period, metric), r in by.items():
+        before = by.get((code, fye, {"H1": "Q1", "Q3": "H1"}.get(period, ""), metric))
+        if metric == "revenue" and before:
+            assert before["ytd"] < r["ytd"], (code, fye, period)
+            checked += 1
+    assert checked > 500
+    # a quarter the report prints itself against the difference of the two years to date as first filed
+    first = {}
+    for r in sorted((r for r in rows if r["rel_year"] == 0 and r["amendment"] == 0 and r["source"] == "statement"),
+                    key=lambda r: r["filed_on"]):
+        first.setdefault((r["code"], r["fiscal_year_end"], r["period"], r["metric"], r["basis"]), r)
+    compared = 0
+    for (code, fye, period, metric, basis), r in first.items():
+        earlier = first.get((code, fye, {"H1": "Q1", "Q3": "H1"}.get(period, ""), metric, "ytd"))
+        now = first.get((code, fye, period, metric, "ytd"))
+        if basis == "single" and earlier and now and metric != "operating_margin" and \
+                (code, int(fye[:4]) + (fye[5:7] != "12" and 0), 0) is not None:
+            if "unit_scaled" in r["flags"]:
+                continue
+            # rounded to millions three times over: two units is the most they can differ by
+            assert abs(r["value"] - (now["value"] - earlier["value"])) <= 2 * M or \
+                any((code, y, q) in sy.IN_YEAR_TRAPS for y in range(2015, 2028) for q in (1, 2, 3)), (code, fye, period, metric)
+            compared += 1
+    assert compared > 300
+
+
+def test_synthetic_world_has_the_in_year_shapes_it_promises(made):
+    world, _, files, rows, panel = made
+    report = json.loads(files["run_report.json"])
+    state = lambda code, fye: report["companies"][code]["years"][fye]  # noqa: E731
+    # a third-quarter report that is in no list, and one listed without a CSV
+    assert state("0103", "2022-08-31") == {"Q1": "held", "H1": "held", "Q3": "not_found", "FY": "held"}
+    assert state("0302", "2020-03-31")["Q1"] == "no_csv"
+    # the change of regime: no first or third quarter that begins on or after 1 April 2024
+    assert state("0202", "2024-12-31") == {"Q1": "held", "H1": "held", "Q3": "not_filed_regime", "FY": "held"}
+    assert state("0202", "2025-12-31") == {"Q1": "not_filed_regime", "H1": "held", "Q3": "not_filed_regime", "FY": "held"}
+    kinds = {(r["doc_kind"], r["doc_type"]) for r in rows}
+    assert kinds == {("quarterly", "140"), ("quarterly", "150"), ("half_year", "160"), ("half_year", "170"),
+                     ("annual", "120"), ("annual", "130")}
+    assert not any(r["doc_kind"] == "quarterly" and r["rel_year"] == 0 and r["period"] in ("Q1", "Q3")
+                   and r["period_start"] >= "2024-10-01" for r in rows)
+    regimes = {(r["code"], r["fiscal_year_end"]): r["regime"] for r in panel}
+    assert regimes[("0202", "2023-12-31")] == "quarterly" and regimes[("0202", "2024-12-31")] == "half_year"
+    # a moved year end: a nine-month year with a first quarter and a first half, no third quarter, all marked
+    assert state("0205", "2022-12-31") == {"Q1": "held", "H1": "held", "FY": "held"}
+    short = [r for r in rows if r["code"] == "0205" and r["fiscal_year_end"] == "2022-12-31"]
+    assert short and all("irregular_period" in r["flags"] for r in short)
+    # listed part-way through a year: its first in-year report is not a first quarter
+    assert state("0106", "2019-02-28")["Q1"] == "before_listing" and state("0106", "2019-02-28")["H1"] == "held"
+    assert state("0605", "2020-03-31") == {"Q1": "before_listing", "H1": "before_listing", "Q3": "held", "FY": "held"}
+    # amendments to a quarterly and to a half-year report, each changing the figure from its own day
+    for code, fye, period in (("0202", "2023-12-31", "H1"), ("0401", "2025-03-31", "H1")):
+        seen = sorted((r for r in rows if (r["code"], r["fiscal_year_end"], r["period"], r["metric"], r["basis"],
+                                           r["rel_year"], r["primary"]) == (code, fye, period, "revenue", "ytd", 0, 1)),
+                      key=iy.vintage)
+        assert [r["amendment"] for r in seen] == [0, 1] and seen[1]["value"] < seen[0]["value"]
+        assert "restates_earlier" in seen[1]["flags"]
+    # retail is strongly back-loaded: the last quarter carries about a third of the year
+    shares = [r["single"] / by_fy for r in panel
+              if r["code"].startswith("01") and r["period"] == "FY" and r["metric"] == "revenue" and r["single_months"] == 3
+              and "irregular_period" not in r["flags"] and (by_fy := r["ytd"])]
+    assert len(shares) > 30 and 0.29 < sum(shares) / len(shares) < 0.37
+    # profit is not a floor: somewhere a year's operating income to date is above the full year's
+    by = {(r["code"], r["fiscal_year_end"], r["period"]): r["ytd"] for r in panel if r["metric"] == "operating_income"}
+    assert any(by.get((c, f, "FY"), 9e99) < v for (c, f, p), v in by.items() if p == "Q3")
+    # the first-quarter comparatives carry a restatement before the annual report that restates
+    q1 = sorted((r for r in rows if (r["code"], r["fiscal_year_end"], r["period"], r["metric"], r["basis"], r["primary"])
+                 == ("0301", "2023-03-31", "Q1", "revenue", "ytd", 1)), key=iy.vintage)
+    assert [r["rel_year"] for r in q1] == [0, 1] and q1[1]["value"] == pytest.approx(q1[0]["value"] * 0.96, rel=1e-3)
+    fy = [r for r in rows if (r["code"], r["fiscal_year_end"], r["period"], r["metric"], r["rel_year"], r["primary"])
+          == ("0301", "2023-03-31", "FY", "revenue", 1, 1)]
+    assert q1[1]["filed_on"] < min(r["filed_on"] for r in fy)
+
+
+def test_the_in_year_archive_holds_in_year_reports_only_and_a_second_run_asks_for_nothing(made, tmp_path):
+    world = made[0]
+    both = {**world, "lists": {d: world["lists"].get(d, []) + world["in_year"]["lists"].get(d, [])
+                               for d in {*world["lists"], *world["in_year"]["lists"]}},
+            "zips": {**world["zips"], **world["in_year"]["zips"]}}
+    archive = ar.Archive(tmp_path, keep=iy.keep)
+    client = sy.FakeEdinet(both, tmp_path / ".cache")
+    codes = [c.code for c in world["companies"]]
+    quiet = lambda *a, **k: None  # noqa: E731
+    ar.collect(client, archive, codes, 10.0, {3: 1}, world["universe"], log=quiet, doc_types=ed.IN_YEAR_REPORTS,
+               weight=ar.in_year_weight)
+    assert {r["doc_type"] for r in archive.index["filings"].values()} == set(ed.IN_YEAR_REPORTS)
+    assert all(r["doc_id"].startswith("SYQ") for r in archive.index["filings"].values())
+    asked = len(client.asked)
+    ar.collect(client, archive, codes, 10.0, {3: 1}, world["universe"], log=quiet, doc_types=ed.IN_YEAR_REPORTS,
+               weight=ar.in_year_weight)
+    assert len(client.asked) - asked <= 3  # the last days of the window only: their lists can still grow
+    census = iy.context_census(archive.filings())
+    used = census["140"]["contexts"]
+    assert used["CurrentYTDDuration"] + used["CurrentYTDDuration_NonConsolidatedMember"] == census["140"]["documents"]
+    assert set(census["140"]["period_types"]) == {"Q1", "Q2", "Q3", "(absent)"}
+
+
+def test_quarterly_filing_days_come_first_in_the_search(tmp_path):
+    archive = ar.Archive(tmp_path)
+    days = ar.days_to_scan(archive, dt.date(2026, 12, 1), 1.0, {3: 10}, ar.in_year_weight)
+    first = {d.strftime("%m") for d in days[:30]}
+    assert first <= {"08", "11", "02"}  # 35 to 46 days after June, September and December

@@ -1,0 +1,229 @@
+{
+ "note": "SYNTHETIC companies. Not data.",
+ "sectors": {
+  "retail": {
+   "name_en": "Synthetic retail",
+   "name_ja": "シンセティック（retail）",
+   "companies": {
+    "0101": {
+     "name_en": "Synthetic retail 01",
+     "name_ja": "シンセティック0101株式会社"
+    },
+    "0102": {
+     "name_en": "Synthetic retail 02",
+     "name_ja": "シンセティック0102株式会社"
+    },
+    "0103": {
+     "name_en": "Synthetic retail 03",
+     "name_ja": "シンセティック0103株式会社"
+    },
+    "0104": {
+     "name_en": "Synthetic retail 04",
+     "name_ja": "シンセティック0104株式会社"
+    },
+    "0105": {
+     "name_en": "Synthetic retail 05",
+     "name_ja": "シンセティック0105株式会社"
+    },
+    "0106": {
+     "name_en": "Synthetic retail 06",
+     "name_ja": "シンセティック0106株式会社"
+    },
+    "0107": {
+     "name_en": "Synthetic retail 07",
+     "name_ja": "シンセティック0107株式会社"
+    }
+   }
+  },
+  "restaurants": {
+   "name_en": "Synthetic restaurants",
+   "name_ja": "シンセティック（restaurants）",
+   "companies": {
+    "0201": {
+     "name_en": "Synthetic restaurants 01",
+     "name_ja": "シンセティック0201株式会社"
+    },
+    "0202": {
+     "name_en": "Synthetic restaurants 02",
+     "name_ja": "シンセティック0202株式会社"
+    },
+    "0203": {
+     "name_en": "Synthetic restaurants 03",
+     "name_ja": "シンセティック0203株式会社"
+    },
+    "0204": {
+     "name_en": "Synthetic restaurants 04",
+     "name_ja": "シンセティック0204株式会社"
+    },
+    "0205": {
+     "name_en": "Synthetic restaurants 05",
+     "name_ja": "シンセティック0205株式会社"
+    },
+    "0206": {
+     "name_en": "Synthetic restaurants 06",
+     "name_ja": "シンセティック0206株式会社"
+    }
+   }
+  },
+  "telecom": {
+   "name_en": "Synthetic telecom",
+   "name_ja": "シンセティック（telecom）",
+   "companies": {
+    "0301": {
+     "name_en": "Synthetic telecom 01",
+     "name_ja": "シンセティック0301株式会社"
+    },
+    "0302": {
+     "name_en": "Synthetic telecom 02",
+     "name_ja": "シンセティック0302株式会社"
+    },
+    "0303": {
+     "name_en": "Synthetic telecom 03",
+     "name_ja": "シンセティック0303株式会社"
+    },
+    "0304": {
+     "name_en": "Synthetic telecom 04",
+     "name_ja": "シンセティック0304株式会社"
+    }
+   }
+  },
+  "railways": {
+   "name_en": "Synthetic railways",
+   "name_ja": "シンセティック（railways）",
+   "companies": {
+    "0401": {
+     "name_en": "Synthetic railways 01",
+     "name_ja": "シンセティック0401株式会社"
+    },
+    "0402": {
+     "name_en": "Synthetic railways 02",
+     "name_ja": "シンセティック0402株式会社"
+    },
+    "0403": {
+     "name_en": "Synthetic railways 03",
+     "name_ja": "シンセティック0403株式会社"
+    },
+    "0404": {
+     "name_en": "Synthetic railways 04",
+     "name_ja": "シンセティック0404株式会社"
+    },
+    "0405": {
+     "name_en": "Synthetic railways 05",
+     "name_ja": "シンセティック0405株式会社"
+    }
+   }
+  },
+  "utilities": {
+   "name_en": "Synthetic utilities",
+   "name_ja": "シンセティック（utilities）",
+   "companies": {
+    "0501": {
+     "name_en": "Synthetic utilities 01",
+     "name_ja": "シンセティック0501株式会社"
+    },
+    "0502": {
+     "name_en": "Synthetic utilities 02",
+     "name_ja": "シンセティック0502株式会社"
+    },
+    "0503": {
+     "name_en": "Synthetic utilities 03",
+     "name_ja": "シンセティック0503株式会社"
+    },
+    "0504": {
+     "name_en": "Synthetic utilities 04",
+     "name_ja": "シンセティック0504株式会社"
+    },
+    "0505": {
+     "name_en": "Synthetic utilities 05",
+     "name_ja": "シンセティック0505株式会社"
+    }
+   }
+  },
+  "ecommerce": {
+   "name_en": "Synthetic e-commerce",
+   "name_ja": "シンセティック（ecommerce）",
+   "companies": {
+    "0601": {
+     "name_en": "Synthetic e-commerce 01",
+     "name_ja": "シンセティック0601株式会社"
+    },
+    "0602": {
+     "name_en": "Synthetic e-commerce 02",
+     "name_ja": "シンセティック0602株式会社"
+    },
+    "0603": {
+     "name_en": "Synthetic e-commerce 03",
+     "name_ja": "シンセティック0603株式会社"
+    },
+    "0604": {
+     "name_en": "Synthetic e-commerce 04",
+     "name_ja": "シンセティック0604株式会社"
+    },
+    "0605": {
+     "name_en": "Synthetic e-commerce 05",
+     "name_ja": "シンセティック0605株式会社"
+    },
+    "0606": {
+     "name_en": "Synthetic e-commerce 06",
+     "name_ja": "シンセティック0606株式会社"
+    }
+   }
+  },
+  "electronics": {
+   "name_en": "Synthetic electronics",
+   "name_ja": "シンセティック（electronics）",
+   "companies": {
+    "0701": {
+     "name_en": "Synthetic electronics 01",
+     "name_ja": "シンセティック0701株式会社"
+    },
+    "0702": {
+     "name_en": "Synthetic electronics 02",
+     "name_ja": "シンセティック0702株式会社"
+    },
+    "0703": {
+     "name_en": "Synthetic electronics 03",
+     "name_ja": "シンセティック0703株式会社"
+    },
+    "0704": {
+     "name_en": "Synthetic electronics 04",
+     "name_ja": "シンセティック0704株式会社"
+    },
+    "0705": {
+     "name_en": "Synthetic electronics 05",
+     "name_ja": "シンセティック0705株式会社"
+    },
+    "0706": {
+     "name_en": "Synthetic electronics 06",
+     "name_ja": "シンセティック0706株式会社"
+    }
+   }
+  },
+  "food": {
+   "name_en": "Synthetic food and drink",
+   "name_ja": "シンセティック（food）",
+   "companies": {
+    "0801": {
+     "name_en": "Synthetic food and drink 01",
+     "name_ja": "シンセティック0801株式会社"
+    },
+    "0802": {
+     "name_en": "Synthetic food and drink 02",
+     "name_ja": "シンセティック0802株式会社"
+    },
+    "0803": {
+     "name_en": "Synthetic food and drink 03",
+     "name_ja": "シンセティック0803株式会社"
+    },
+    "0804": {
+     "name_en": "Synthetic food and drink 04",
+     "name_ja": "シンセティック0804株式会社"
+    },
+    "0805": {
+     "name_en": "Synthetic food and drink 05",
+     "name_ja": "シンセティック0805株式会社"
+    }
+   }
+  }
+ }
+}

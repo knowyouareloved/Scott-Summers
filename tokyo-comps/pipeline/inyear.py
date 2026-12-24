@@ -1,0 +1,851 @@
+"""The in-year panel: what each quarterly and half-year report states, with
+where and when, next to the annual figure the year ended on.
+
+`panel.py` keeps one observation per company and year. During a year a company
+also files in-year reports, each with figures for the year so far and a filing
+date. This module lays them out so that a forecast of the full year can be
+tested at each moment a report arrived:
+
+    data/inyear/facts.csv       one row per (document, fiscal year, period, metric, basis, source)
+    data/inyear/panel.csv       the newest view per company x fiscal year x period x metric
+    data/inyear/companies.csv   who is in it, and from when to when
+    data/inyear/manifest.json   counts, checksums, synthetic or real
+    data/inyear/run_report.json per company and fiscal year: which periods are held, and why not
+
+    python -m pipeline.archive --inyear --budget-minutes 25   # needs EDINET_API_KEY: find and fetch
+    python -m pipeline.inyear                                 # held reports -> the files above
+    python -m pipeline.inyear --check                         # write nothing, exit 1 if they would change
+    python -m pipeline.inyear --contexts                      # which context names the held reports use
+
+It adds no second parser and no second store. The reports are found and kept
+by `archive.py` (another folder, other document types), the statements are
+read by the reader of `parse.py` with the mappings of `elements.yaml`, the
+summary table by the name patterns of `history.py`, and the rows of the full
+year (period FY) ARE the annual panel's rows: same document, element and
+value, laid out in this file's columns.
+
+Periods. A fiscal year has up to four: Q1 (three months from its start), H1
+(six), Q3 (nine) and FY. The label follows the months between the start of the
+fiscal year and the end of the period, both stated in the report itself. Every
+in-year figure is either `ytd` (from the start of the fiscal year) or `single`
+(the three months a report prints as a column of its own). No report exists
+for the fourth quarter alone.
+
+"As known on day D" (`as_of`): the rows of documents submitted on or before
+D, and for each company, fiscal year, period, metric and basis the row of the
+document about the latest period (then the later submission, an amendment
+after its original). The first-quarter report of the next year states last
+year's first quarter again, so from its filing day that is the figure.
+
+What is written here from memory of EDINET and not yet seen in a real file is
+marked VERIFY. `--contexts` and the tests on real extracts are how each such
+line becomes a fact or is corrected.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import re
+import sys
+from collections.abc import Iterable
+from pathlib import Path
+from typing import Any
+
+from . import archive as ar
+from . import edinet as ed
+from . import facts as fs
+from . import history as hi
+from . import panel as pn
+from . import parse as ps
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+OUT = DATA / "inyear"
+ANNUAL = DATA / "history"
+SCHEMA = "tokyo-comps/inyear@1"
+PARSER = 1  # raise when the same filings would give different rows
+
+FACT_COLUMNS = ["code", "fiscal_year_end", "period", "period_start", "period_end", "months", "metric", "basis",
+                "single_months", "value", "unit", "scope", "standard", "doc_id", "doc_type", "doc_kind",
+                "amendment", "filed_on", "doc_period_end", "doc_fiscal_year_end", "rel_year", "source", "primary",
+                "element", "context", "flags"]
+PANEL_COLUMNS = ["code", "fiscal_year_end", "period", "period_end", "months", "metric", "ytd", "single",
+                 "single_months", "single_how", "unit", "scope", "standard", "regime", "doc_id", "doc_type",
+                 "filed_on", "source", "element", "context", "n_reports", "first_ytd", "first_filed_on",
+                 "restated", "flags"]
+COMPANY_COLUMNS = ["code", "name_en", "name_ja", "sector", "sector_en", "sector_ja", "fye_month",
+                   "standard_latest", "first_period", "last_period", "n_quarterly", "n_half_year", "n_annual"]
+
+# docTypeCode -> (kind, is an amendment). VERIFY: the four in-year codes.
+DOC_KINDS: dict[str, tuple[str, int]] = {
+    ed.ANNUAL_REPORT: ("annual", 0), ed.ANNUAL_REPORT_AMENDED: ("annual", 1),
+    ed.QUARTERLY_REPORT: ("quarterly", 0), ed.QUARTERLY_REPORT_AMENDED: ("quarterly", 1),
+    ed.HALF_YEAR_REPORT: ("half_year", 0), ed.HALF_YEAR_REPORT_AMENDED: ("half_year", 1),
+}
+# Context names of an in-year report, without Duration/Instant: (years back, basis). VERIFY, all six:
+# a quarterly report states the year to date and, sometimes, the latest three months;
+# a half-year report states its six months as "Interim".
+SPANS: dict[str, tuple[int, str]] = {
+    "CurrentYTD": (0, "ytd"), "Prior1YTD": (1, "ytd"),
+    "CurrentQuarter": (0, "single"), "Prior1Quarter": (1, "single"),
+    "Interim": (0, "ytd"), "Prior1Interim": (1, "ytd"),
+}
+SPAN_CONTEXT = re.compile(rf"^({'|'.join(SPANS)})Duration(_NonConsolidatedMember)?$")
+ANY_PERIOD = re.compile(r"^[A-Za-z0-9]+(Duration|Instant)(_NonConsolidatedMember)?$")
+# Months from the start of the fiscal year -> the period's name.
+PERIODS = {3: "Q1", 6: "H1", 9: "Q3"}
+ORDER = {"Q1": 1, "H1": 2, "Q3": 3, "FY": 4}
+# What the report calls its own period (TypeOfCurrentPeriodDEI). VERIFY the element and its values.
+STATED_PERIOD = {"Q1": 3, "Q2": 6, "HY": 6, "Q3": 9}
+# The statements' metrics, and the summary table's (history.py's names -> ours).
+STATEMENT_METRICS = ("revenue", "operating_income", "net_income")
+SUMMARY_METRICS = {"sales": "revenue", "operating_income": "operating_income", "net_income": "net_income"}
+METRICS = ("revenue", "operating_income", "ordinary_income", "pretax_income", "net_income", "operating_margin")
+# Quarterly reports stopped with the quarters that begin on or after this day; the report on the
+# first half became a half-year report and nothing is filed for the first and third quarter.
+# VERIFY against EDINET's lists (the law was changed in November 2023, in force 1 April 2024).
+NO_QUARTERLY_FROM = "2024-04-01"
+DUE_DAYS = {"Q1": 45, "H1": 45, "Q3": 45, "FY": 92}  # days after the period's end by which a report is due
+
+Row = dict[str, Any]
+Key = tuple[str, str, str, str, str, str]  # code, fiscal_year_end, period, metric, basis, scope
+
+
+def keep(f: ps.Fact) -> bool:
+    """What is kept of an in-year report (`archive.Archive(root, keep=...)`).
+    Wider than what `filing_rows` reads today, on purpose: the context names
+    above are remembered, not seen, so every plain period column of the
+    summary table and of the statements of income and cash flow is kept
+    (group and parent, no segment or other breakdown), and a wrong guess can
+    be corrected offline from the kept rows."""
+    if f.element.startswith("jpdei_cor:"):
+        return 0 < len(f.raw.strip()) <= 100
+    if not (f.number() is not None or f.is_dash):
+        return False
+    plain = ANY_PERIOD.match(f.context)
+    if not plain:
+        return False
+    if fs.SUMMARY.search(f.local):
+        return True
+    own = not f.element.split(":", 1)[0].endswith("_cor")
+    return (own or f.element.startswith(ar.STATEMENTS)) and plain[1] == "Duration"
+
+
+# -- one in-year report -------------------------------------------------------
+def _date(text: Any) -> str | None:
+    try:
+        return dt.date.fromisoformat(str(text)).isoformat()
+    except ValueError:
+        return None
+
+
+def add_months(iso: str, n: int) -> str:
+    """The day before the same day n months later, for a period that starts
+    on `iso`: add_months('2024-04-01', 3) = '2024-06-30'."""
+    d = dt.date.fromisoformat(iso)
+    m = d.month - 1 + n
+    first = dt.date(d.year + m // 12, m % 12 + 1, 1)
+    day = min(d.day, (dt.date(first.year + first.month // 12, first.month % 12 + 1, 1) - dt.timedelta(days=1)).day)
+    return (first.replace(day=day) - dt.timedelta(days=1)).isoformat()
+
+
+def day_after(iso: str) -> str:
+    return (dt.date.fromisoformat(iso) + dt.timedelta(days=1)).isoformat()
+
+
+def period_of(facts: list[ps.Fact], meta: dict[str, Any]) -> dict[str, Any]:
+    """Which period of which fiscal year an in-year report is about, from the
+    dates it states itself; EDINET's list supplies the period's end where the
+    report does not (VERIFY the four element names; each has a fallback).
+
+    {"fy_start", "fy_end", "start", "end", "months", "period", "fy_months", "flags",
+     "prior": {"fy_end", "end"}}"""
+    dei = pn._dei(facts)
+    flags: list[str] = []
+    fy_start, fy_end = _date(dei.get("CurrentFiscalYearStartDateDEI")), _date(dei.get("CurrentFiscalYearEndDateDEI"))
+    end = _date(dei.get("CurrentPeriodEndDateDEI")) or _date(meta.get("period_end"))
+    stated = STATED_PERIOD.get((dei.get("TypeOfCurrentPeriodDEI") or "").strip().upper())
+    if end is None:
+        raise ValueError(f"{meta.get('doc_id')}: no period end in the report or in EDINET's list")
+    if fy_start is None and stated is not None:
+        # the day after the month end `stated` months before the period's end
+        first = dt.date.fromisoformat(end).replace(day=1)
+        m = first.month - 1 - (stated - 1)
+        fy_start = dt.date(first.year + m // 12, m % 12 + 1, 1).isoformat()
+        flags.append("fy_start_inferred")
+    if fy_start is None:
+        raise ValueError(f"{meta.get('doc_id')}: the report states neither the start of its fiscal year nor its period")
+    months = hi.months_between(fy_start, end)
+    if fy_end is None:
+        fy_end = add_months(fy_start, 12)
+        flags.append("fye_inferred")
+    fy_months = hi.months_between(fy_start, fy_end)
+    if stated is not None and stated != months:
+        flags.append("period_type_differs")  # the report's own label and its dates disagree: the dates are used
+    if months >= fy_months:
+        raise ValueError(f"{meta.get('doc_id')}: the period ({months} months) is the whole fiscal year: not an in-year report")
+    if fy_months != 12 or months not in PERIODS:
+        flags.append("irregular_period")
+    period = PERIODS.get(months, f"M{months}")
+    prior_fy_end = _date(dei.get("PreviousFiscalYearEndDateDEI")) or hi.years_back(fy_end, 1)
+    prior_end = _date(dei.get("ComparativePeriodEndDateDEI")) or hi.years_back(end, 1)
+    prior_fy_start = _date(dei.get("PreviousFiscalYearStartDateDEI")) or hi.years_back(fy_start, 1)
+    return {"fy_start": fy_start, "fy_end": fy_end, "start": fy_start, "end": end, "months": months,
+            "period": period, "fy_months": fy_months, "flags": flags,
+            "prior": {"fy_start": prior_fy_start, "fy_end": prior_fy_end, "end": prior_end,
+                      "months": hi.months_between(prior_fy_start, prior_end),
+                      "fy_months": hi.months_between(prior_fy_start, prior_fy_end)}}
+
+
+def _summary_rows(facts: list[ps.Fact], member: str) -> list[Row]:
+    """The in-year columns of the summary table (主要な経営指標等の推移): the
+    first element of a metric in the filing's own order, as history.py does.
+    The column of the last full year (Prior1YearDuration) is not read: the
+    annual report is the source of a full year."""
+    out: list[Row] = []
+    chosen: dict[tuple[str, str], str] = {}
+    seen: set[tuple[str, str, str]] = set()
+    for f in facts:
+        ctx, suffix, value = SPAN_CONTEXT.match(f.context), hi.SUFFIX.search(f.local), f.number()
+        if not ctx or not suffix or value is None or (ctx[2] or "") != member:
+            continue
+        base, std = hi.standard_of(f.local[: suffix.start()])
+        name = next((m for m, rx in hi.PATTERNS[std].items() if rx.match(base)), None)
+        metric = SUMMARY_METRICS.get(name or "") or next((m for m, rx in pn.EXTRA.items() if rx.match(base)), None)
+        if metric is None and member:
+            metric = next((m for m, rx in pn.PARENT_EXTRA.items() if rx.match(base)), None)
+        if metric is None:
+            continue
+        if chosen.setdefault((metric, std), f.element) != f.element or (metric, std, ctx[1]) in seen:
+            continue
+        seen.add((metric, std, ctx[1]))
+        k, basis = SPANS[ctx[1]]
+        flags = ["unit_scaled"] if f.unit.strip() in ps.UNIT_SCALE and f.unit.strip() != "円" else []
+        out.append({**pn._row(metric, value, k, std, "summary", f.element, f.context, flags), "basis": basis})
+    return out
+
+
+def filing_rows(code: str, facts: list[ps.Fact], meta: dict[str, Any], cfg: dict[str, Any]) -> list[Row]:
+    """Every panel row one in-year report gives. `meta` is the report's entry
+    in EDINET's list (doc_id, doc_type, filing_date, period_end)."""
+    doc_type = str(meta.get("doc_type") or "")
+    if doc_type not in DOC_KINDS or DOC_KINDS[doc_type][0] == "annual":
+        raise ValueError(f"{meta.get('doc_id')}: document type {doc_type!r} is not an in-year report")
+    kind, amendment = DOC_KINDS[doc_type]
+    span = period_of(facts, meta)
+    idx = ps.FactIndex(facts)
+    doc_standard = ps.detect_accounting(idx, cfg)
+    present = {m[1] for f in facts if (m := SPAN_CONTEXT.match(f.context)) and f.number() is not None}
+    rows: list[tuple[str, Row]] = []
+    suffix = ""
+    for base in SPANS:
+        if base not in present:
+            continue
+        k, basis = SPANS[base]
+        statement, suffix = pn._statement_rows(idx, cfg, code, doc_standard, ((base, k),))
+        rows += [("nonconsolidated" if suffix else "consolidated", {**r, "basis": basis}) for r in statement]
+    group = _summary_rows(facts, "")
+    rows += [("consolidated", r) for r in group]
+    if not any(r["metric"] == "revenue" for r in group):
+        rows += [("nonconsolidated", r) for r in _summary_rows(facts, pn.MEMBER)]
+    # sales and the margin, one basis at a time (panel.py's rule: the statement line that equals the table's total)
+    done: list[tuple[str, Row]] = []
+    for basis in ("ytd", "single"):
+        part = [(scope, r) for scope, r in rows if r["basis"] == basis]
+        pn._reconcile_revenue(part, facts, doc_standard)
+        by_key = {(scope, r["rel_year"], r["standard"], r["metric"]): r for scope, r in part if r["source"] == "summary"}
+        for (scope, k, std, metric), r in list(by_key.items()):
+            if metric == "operating_income":
+                margin = pn._margin(r, by_key.get((scope, k, std, "revenue")))
+                if margin:
+                    part.append((scope, margin))
+        for scope, r in part:
+            r.setdefault("basis", basis)  # rows that _reconcile_revenue made
+        done += part
+
+    out: list[Row] = []
+    for scope, r in done:
+        if r["metric"] not in METRICS:
+            continue
+        k = r["rel_year"]
+        when = span if k == 0 else {**span["prior"], "start": span["prior"]["fy_start"]}
+        months = when["months"]
+        if months >= when["fy_months"] or months <= 0:
+            continue  # after a moved year end the comparative column can be a whole (short) year: the annual report's business
+        flags = {*r["flags"], *span["flags"]}
+        if k == 1 and (when["fy_months"] != 12 or months != span["months"]):
+            flags.add("irregular_period")
+        single_months: int | None = None
+        if r["basis"] == "single":
+            single_months = min(3, months)
+        if kind == "half_year" and months != 6:
+            flags.add("irregular_period")
+        out.append({
+            "code": code, "fiscal_year_end": when["fy_end"], "period": PERIODS.get(months, f"M{months}"),
+            "period_start": when["start"], "period_end": when["end"], "months": months, "metric": r["metric"],
+            "basis": r["basis"], "single_months": single_months, "value": r["value"], "unit": r["unit"],
+            "scope": scope, "standard": r["standard"] or doc_standard, "doc_id": meta["doc_id"],
+            "doc_type": doc_type, "doc_kind": kind, "amendment": amendment, "filed_on": meta["filing_date"],
+            "doc_period_end": span["end"], "doc_fiscal_year_end": span["fy_end"], "rel_year": k,
+            "source": r["source"], "primary": 0, "element": r["element"], "context": r["context"],
+            "flags": sorted(flags), "_doc_standard": doc_standard,
+        })
+    _quarter_column_only(out)
+    pn._mark_differences(out)
+    pn._mark_other_standard(out)
+    _mark_primary(out)
+    return out
+
+
+def _quarter_column_only(rows: list[Row]) -> None:
+    """A first-quarter report whose only column is the quarter: its three
+    months ARE the year to date. (Whether any filer tags a first quarter that
+    way is not known: VERIFY. The rule costs nothing if none does.)"""
+    have = {(r["fiscal_year_end"], r["metric"], r["scope"], r["standard"], r["source"]) for r in rows if r["basis"] == "ytd"}
+    for r in rows:
+        key = (r["fiscal_year_end"], r["metric"], r["scope"], r["standard"], r["source"])
+        if r["basis"] == "single" and r["months"] == r["single_months"] and key not in have:
+            r["basis"], r["single_months"] = "ytd", None
+            r["flags"] = sorted({*r["flags"], "ytd_from_quarter_column"})
+
+
+def _mark_primary(rows: list[Row]) -> None:
+    """One row per (fiscal year, period, metric, basis, scope) speaks for the
+    report: panel.py's rule (the report's own standard, then the table for
+    sales and the statement for operating income)."""
+    groups: dict[tuple[Any, ...], list[Row]] = {}
+    for r in rows:
+        groups.setdefault((r["fiscal_year_end"], r["period"], r["metric"], r["basis"], r["scope"]), []).append(r)
+    for key, group in groups.items():
+        order = ["statement", "summary"] if key[2] in pn.STATEMENT_FIRST else ["summary", "statement"]
+        min(group, key=lambda r: (r["standard"] != r["_doc_standard"], order.index(r["source"]), r["element"]))["primary"] = 1
+
+
+# -- the full year: the annual panel's rows -----------------------------------
+def fy_rows(annual: Iterable[Row]) -> list[Row]:
+    """The annual panel's facts in this panel's columns, period FY. Nothing
+    is read again: same document, element, context and value."""
+    out: list[Row] = []
+    for r in annual:
+        if r["metric"] not in METRICS:
+            continue
+        months = r["period_months"] or 12
+        end = r["fiscal_year_end"]
+        start = day_after(hi.years_back(end, 1)) if months == 12 else _months_before(end, months)
+        kind, amendment = DOC_KINDS.get(str(r["doc_type"]), ("annual", 0))
+        out.append({
+            "code": r["code"], "fiscal_year_end": end, "period": "FY", "period_start": start, "period_end": end,
+            "months": months, "metric": r["metric"], "basis": "ytd", "single_months": None, "value": r["value"],
+            "unit": r["unit"], "scope": r["scope"], "standard": r["standard"], "doc_id": r["doc_id"],
+            "doc_type": str(r["doc_type"]), "doc_kind": kind, "amendment": amendment, "filed_on": r["filed_on"],
+            "doc_period_end": r["doc_fiscal_year_end"], "doc_fiscal_year_end": r["doc_fiscal_year_end"],
+            "rel_year": r["rel_year"], "source": r["source"], "primary": int(r["primary"]), "element": r["element"],
+            "context": r["context"], "flags": list(r["flags"]),
+        })
+    return out
+
+
+def _months_before(end: str, months: int) -> str:
+    """The first day of a period of `months` months that ends on `end`."""
+    d = dt.date.fromisoformat(end) + dt.timedelta(days=1)
+    m = d.month - 1 - months
+    return dt.date(d.year + m // 12, m % 12 + 1, 1).replace(day=min(d.day, 28) if d.day > 28 else d.day).isoformat()
+
+
+# -- all reports --------------------------------------------------------------
+def vintage(r: Row) -> tuple[str, str, int, str]:
+    """Later = knows more. The document about the latest period, then the
+    later submission, then an amendment over an original of the same day."""
+    return (r["doc_period_end"], r["filed_on"], int(r["amendment"]), r["doc_id"])
+
+
+def key_of(r: Row) -> Key:
+    return (r["code"], r["fiscal_year_end"], r["period"], r["metric"], r["basis"], r["scope"])
+
+
+def build_facts(filings: Iterable[tuple[str, list[ps.Fact], dict[str, Any]]], annual: Iterable[Row],
+                cfg: dict[str, Any] | None = None, problems: list[dict[str, str]] | None = None) -> list[Row]:
+    """`filings` = (code, facts, meta) of every in-year report held; `annual`
+    = the annual panel's facts (panel.read_csv of its facts.csv, or
+    panel.build_facts). A report that can't be read is left out and named in
+    `problems`."""
+    cfg = cfg or ps.load_elements()
+    rows: list[Row] = []
+    seen: set[str] = set()
+    for code, facts, meta in filings:
+        if meta["doc_id"] in seen:
+            continue
+        seen.add(meta["doc_id"])
+        try:
+            got = filing_rows(code, facts, meta, cfg)
+        except (ValueError, KeyError) as e:
+            if problems is not None:
+                problems.append({"code": code, "doc_id": str(meta.get("doc_id")), "problem": str(e)})
+            continue
+        if not got and problems is not None:
+            problems.append({"code": code, "doc_id": meta["doc_id"], "problem": "no in-year rows in the report"})
+        rows += got
+    for r in rows:
+        r.pop("_doc_standard", None)
+    rows += fy_rows(annual)
+    spread_irregular(rows)
+    pn.mark_revenue_standard(rows)
+    mark_restatements(rows)
+    rows.sort(key=sort_key)
+    return rows
+
+
+def sort_key(r: Row) -> tuple[Any, ...]:
+    return (r["code"], r["fiscal_year_end"], ORDER.get(r["period"], 9), r["period"], r["metric"], r["basis"],
+            r["scope"], *vintage(r), r["source"], r["standard"], r["element"])
+
+
+def spread_irregular(rows: list[Row]) -> None:
+    """A fiscal year that is not twelve months long (a moved year end) is
+    marked on every row about it, whichever report states the row: the
+    in-year reports of that year say so themselves in their dates, and the
+    annual panel has marked its own rows."""
+    odd = {(r["code"], r["fiscal_year_end"]) for r in rows if "irregular_period" in r["flags"]}
+    for r in rows:
+        if (r["code"], r["fiscal_year_end"]) in odd and "irregular_period" not in r["flags"]:
+            r["flags"] = sorted({*r["flags"], "irregular_period"})
+
+
+def mark_restatements(rows: list[Row]) -> None:
+    """`restates_earlier` on a primary row whose value differs from what the
+    document before it (in vintage order) said for the same key. The earlier
+    row is untouched: it was the figure until this one was filed."""
+    groups: dict[Key, list[Row]] = {}
+    for r in rows:
+        if int(r["primary"]):
+            groups.setdefault(key_of(r), []).append(r)
+    for group in groups.values():
+        group.sort(key=vintage)
+        for before, now in zip(group, group[1:]):
+            if before["standard"] == now["standard"] and pn.differs(before["value"], now["value"], now["metric"]):
+                now["flags"] = sorted({*now["flags"], "restates_earlier"})
+
+
+def as_of(rows: Iterable[Row], day: str | None = None, source: str | None = None,
+          own: bool = False) -> dict[Key, Row]:
+    """What was known on `day` (ISO date; None = everything held):
+    {(code, fiscal_year_end, period, metric, basis, scope): row}.
+
+    Only documents submitted on or before `day` count. Of those, the row of
+    the document about the latest period wins, then the later submission,
+    then an amendment over its original. Without `source` it is each
+    document's `primary` row; with source="statement" or "summary" the
+    newest figure from that place only, under the document's own standard.
+
+    own=True asks a narrower question: what the documents ABOUT that fiscal
+    year said (the report of the period and its amendments; for the full
+    year the annual report of that year and its amendments), ignoring the
+    comparative columns of later years. A ratio of two figures of one year
+    (a quarter's share of its year) then never mixes a restated numerator
+    with an unrestated denominator.
+
+    This is the only door a backtest may use. Nothing in a returned row was
+    filed after `day`, and a row's flags are computed from documents no later
+    than its own, except `irregular_period` and the revenue-standard flags,
+    which depend on dates alone."""
+    best: dict[Key, Row] = {}
+    for r in rows:
+        if day is not None and r["filed_on"] > day:
+            continue
+        if own and int(r["rel_year"]) != 0:
+            continue
+        if source is None and not int(r["primary"]):
+            continue
+        if source is not None and (r["source"] != source or "other_standard" in r["flags"]):
+            continue
+        key = key_of(r)
+        if key not in best or vintage(r) > vintage(best[key]):
+            best[key] = r
+    return best
+
+
+def information_points(rows: Iterable[Row]) -> dict[tuple[str, str], dict[str, str]]:
+    """{(code, fiscal_year_end): {period: day}}: the day the first held
+    report ABOUT each period of that year was submitted. A comparative in
+    next year's report is not a report about the period, and an amendment
+    never moves the day (unless the original is not held: then the day is
+    the first one on which this panel could know the period)."""
+    out: dict[tuple[str, str], dict[str, str]] = {}
+    for r in rows:
+        if int(r["rel_year"]) != 0:
+            continue
+        points = out.setdefault((r["code"], r["fiscal_year_end"]), {})
+        if r["period"] not in points or r["filed_on"] < points[r["period"]]:
+            points[r["period"]] = r["filed_on"]
+    return out
+
+
+def latest_period(rows: Iterable[Row], code: str, fiscal_year_end: str, day: str) -> tuple[str, str] | None:
+    """(period, day it was filed) of the furthest period of that fiscal year
+    reported on or before `day`, or None."""
+    points = information_points(r for r in rows if r["code"] == code and r["fiscal_year_end"] == fiscal_year_end
+                                and r["filed_on"] <= day).get((code, fiscal_year_end), {})
+    if not points:
+        return None
+    period = max(points, key=lambda p: ORDER.get(p, 0))
+    return period, points[period]
+
+
+def single(rows: Iterable[Row], day: str | None = None, source: str | None = None,
+           own: bool = False) -> dict[tuple[str, str, str, str, str], Row]:
+    """The latest stretch of each period on its own, as known on `day`:
+    {(code, fiscal_year_end, period, metric, scope): {"value", "single_months", "how", "doc_id",
+    "filed_on", "minus_doc_id", "flags"}}.
+
+    how = "reported": the document that speaks for the period's year to date
+    prints the three months itself; "difference": year to date minus the
+    year to date of the period before it that is known (three months, or six
+    where a period in between was never reported); "same_as_ytd": nothing
+    earlier in that year is known, so the stretch is the whole year to date.
+    Both terms of a difference are the figures known on `day`; when they come
+    from documents about different fiscal years (one restated as a comparative,
+    the other not yet) the row is flagged `mixed_vintage`. Ratios have no
+    difference and are left out."""
+    known = as_of(rows, day, source, own)
+    by_year: dict[tuple[str, str, str, str], dict[str, Row]] = {}
+    for (code, fye, period, metric, basis, scope), r in known.items():
+        if basis == "ytd" and r["unit"] != "ratio":
+            by_year.setdefault((code, fye, metric, scope), {})[period] = r
+    out: dict[tuple[str, str, str, str, str], Row] = {}
+    for (code, fye, metric, scope), periods in by_year.items():
+        ordered = sorted(periods.values(), key=lambda r: (int(r["months"]), ORDER.get(r["period"], 9)))
+        for i, r in enumerate(ordered):
+            printed = known.get((code, fye, r["period"], metric, "single", scope))
+            flags: list[str] = []
+            if printed is not None and printed["doc_id"] == r["doc_id"]:
+                value, months, how, minus = printed["value"], printed["single_months"], "reported", ""
+            elif not (earlier := [x for x in ordered[:i] if int(x["months"]) < int(r["months"])]):
+                value, months, how, minus = r["value"], r["months"], "same_as_ytd", ""
+            else:
+                before = earlier[-1]
+                value, months, how, minus = r["value"] - before["value"], int(r["months"]) - int(before["months"]), \
+                    "difference", before["doc_id"]
+                if before["doc_fiscal_year_end"] != r["doc_fiscal_year_end"] and "FY" not in (r["period"], before["period"]):
+                    flags.append("mixed_vintage")
+                elif r["period"] == "FY" and int(before["rel_year"]) != int(r["rel_year"]):
+                    flags.append("mixed_vintage")
+                if before["standard"] != r["standard"]:
+                    flags.append("mixed_standard")
+            out[(code, fye, r["period"], metric, scope)] = {
+                "value": value, "single_months": int(months), "how": how, "doc_id": r["doc_id"],
+                "filed_on": r["filed_on"] if how != "difference" else max(r["filed_on"], before["filed_on"]),
+                "minus_doc_id": minus, "flags": flags}
+    return out
+
+
+def regime_of(rows: Iterable[Row]) -> dict[tuple[str, str], str]:
+    """{(code, fiscal_year_end): "quarterly" | "half_year" | "annual_only"}
+    from the kinds of in-year report held for that year. A year with both
+    (the first quarter still reported, then a half-year report) is
+    "half_year": its third quarter will not come."""
+    kinds: dict[tuple[str, str], set[str]] = {}
+    for r in rows:
+        if int(r["rel_year"]) == 0:
+            kinds.setdefault((r["code"], r["fiscal_year_end"]), set()).add(r["doc_kind"])
+    return {k: "half_year" if "half_year" in v else "quarterly" if "quarterly" in v else "annual_only"
+            for k, v in kinds.items()}
+
+
+# -- the views ----------------------------------------------------------------
+def build_panel(rows: list[Row]) -> list[Row]:
+    """The newest view, one row per company, fiscal year, period and metric
+    (group accounts where a company has them). Not for backtests: it knows
+    every later restatement."""
+    reports: dict[Key, list[Row]] = {}
+    for r in rows:
+        if int(r["primary"]) and r["basis"] == "ytd":
+            reports.setdefault(key_of(r), []).append(r)
+    group_scope = {(k[0], k[3]) for k in reports if k[5] == "consolidated"}
+    singles = single(rows)
+    regimes = regime_of(rows)
+    out: list[Row] = []
+    for key, seen in sorted(reports.items(), key=lambda kv: (kv[0][0], kv[0][1], ORDER.get(kv[0][2], 9), kv[0][2:])):
+        code, fye, period, metric, _, scope = key
+        if scope != "consolidated" and (code, metric) in group_scope:
+            continue
+        seen.sort(key=vintage)
+        now = seen[-1]
+        first = min(seen, key=lambda r: (r["filed_on"], int(r["amendment"]), r["doc_id"]))
+        one = singles.get((code, fye, period, metric, scope))
+        out.append({
+            "code": code, "fiscal_year_end": fye, "period": period, "period_end": now["period_end"],
+            "months": now["months"], "metric": metric, "ytd": now["value"],
+            "single": one["value"] if one else None, "single_months": one["single_months"] if one else None,
+            "single_how": one["how"] if one else "missing", "unit": now["unit"], "scope": scope,
+            "standard": now["standard"], "regime": regimes.get((code, fye), "annual_only"), "doc_id": now["doc_id"],
+            "doc_type": now["doc_type"], "filed_on": now["filed_on"], "source": now["source"],
+            "element": now["element"], "context": now["context"], "n_reports": len({r["doc_id"] for r in seen}),
+            "first_ytd": first["value"], "first_filed_on": first["filed_on"],
+            "restated": int(any(pn.differs(r["value"], now["value"], metric) for r in seen)),
+            "flags": sorted({*now["flags"], *(one["flags"] if one else [])}),
+        })
+    return out
+
+
+def build_companies(rows: list[Row], universe: dict[str, Any]) -> list[Row]:
+    out = []
+    by_code: dict[str, list[Row]] = {}
+    for r in rows:
+        by_code.setdefault(r["code"], []).append(r)
+    for sector, sec in universe["sectors"].items():
+        for code, meta in sec["companies"].items():
+            mine = [r for r in by_code.get(code, []) if int(r["rel_year"]) == 0]
+            docs = {r["doc_id"]: r for r in mine}
+            inyear = sorted({(r["period_end"], r["fiscal_year_end"], r["period"]) for r in mine if r["period"] != "FY"})
+            newest = max(mine, key=vintage) if mine else None
+            n = {kind: sum(1 for r in docs.values() if r["doc_kind"] == kind) for kind in ("quarterly", "half_year", "annual")}
+            out.append({
+                "code": code, "name_en": meta["name_en"], "name_ja": meta["name_ja"], "sector": sector,
+                "sector_en": sec["name_en"], "sector_ja": sec["name_ja"],
+                "fye_month": int(newest["doc_fiscal_year_end"][5:7]) if newest else "",
+                "standard_latest": newest["standard"] if newest else "",
+                "first_period": f"{inyear[0][1]} {inyear[0][2]}" if inyear else "",
+                "last_period": f"{inyear[-1][1]} {inyear[-1][2]}" if inyear else "",
+                "n_quarterly": n["quarterly"], "n_half_year": n["half_year"], "n_annual": n["annual"],
+            })
+    out.sort(key=lambda r: r["code"])
+    return out
+
+
+# -- what is held and what is not ---------------------------------------------
+def expected_periods(fy_start: str, fy_end: str) -> list[tuple[str, str, str]]:
+    """(period, its last day, the first day of its last quarter) of a fiscal
+    year, the full year last."""
+    out = []
+    total = hi.months_between(fy_start, fy_end)
+    for months, name in PERIODS.items():
+        if months < total:
+            out.append((name, add_months(fy_start, months), day_after(add_months(fy_start, months - 3))
+                        if months > 3 else fy_start))
+    out.append(("FY", fy_end, day_after(add_months(fy_start, total - 3)) if total > 3 else fy_start))
+    return out
+
+
+def coverage(rows: list[Row], index: dict[str, Any], universe: dict[str, Any], today: dt.date,
+             years: float) -> dict[str, Any]:
+    """Per company and fiscal year, each period's state:
+
+    held              a report about it is in the panel
+    not_filed_regime  first or third quarter that began on or after 1 April 2024: no report exists
+    not_due           the period is not over, or its report is not due yet on `today`
+    outside_window    its report was due before the window EDINET was searched for
+    before_listing    due before the company's first document of any kind that we hold
+    no_csv | failed | empty | wanted   EDINET lists a report with that period end; it is not held, for that reason
+    not_found         none of the above: EDINET's lists, as far as they were searched, show no such report
+
+    The fiscal years are those the held documents state, plus the year in
+    progress."""
+    first_day = (today - dt.timedelta(days=round(years * 365.25))).isoformat()
+    held: dict[tuple[str, str], set[str]] = {}
+    spans: dict[tuple[str, str], str] = {}
+    first_doc: dict[str, str] = {}
+    for r in rows:
+        if int(r["rel_year"]) != 0:
+            continue
+        held.setdefault((r["code"], r["fiscal_year_end"]), set()).add(r["period"])
+        first_doc[r["code"]] = min(first_doc.get(r["code"], "9999"), r["filed_on"])
+        start = r["period_start"]
+        if start and start < spans.get((r["code"], r["fiscal_year_end"]), "9999"):
+            spans[(r["code"], r["fiscal_year_end"])] = start
+    listed: dict[tuple[str, str], str] = {}
+    for rec in index.get("filings", {}).values():
+        if rec["status"] != "held" and rec.get("period_end"):
+            listed[(rec["code"], rec["period_end"])] = rec["status"]
+    companies: dict[str, Any] = {}
+    totals: dict[str, int] = {}
+    cohorts: dict[str, dict[str, dict[str, int]]] = {}
+    points = information_points(rows)
+    for sector, sec in universe["sectors"].items():
+        for code in sec["companies"]:
+            ends = sorted({fye for (c, fye) in held if c == code})
+            if ends:  # the year in progress: one after the last one stated
+                nxt = hi.years_back(ends[-1], -1)
+                if day_after(ends[-1]) <= today.isoformat() < add_months(day_after(ends[-1]), 15):
+                    # a company whose last stated year ended long ago has stopped filing: no year is made up for it
+                    ends.append(nxt)
+                    spans[(code, nxt)] = day_after(ends[-2])
+            years_out: dict[str, Any] = {}
+            for fye in ends:
+                start = spans.get((code, fye)) or day_after(hi.years_back(fye, 1))
+                got = held.get((code, fye), set())
+                states: dict[str, str] = {}
+                for period, end, quarter_start in expected_periods(start, fye):
+                    due = (dt.date.fromisoformat(end) + dt.timedelta(days=DUE_DAYS[period])).isoformat()
+                    if period in got:
+                        state = "held"
+                    elif period in ("Q1", "Q3") and quarter_start >= NO_QUARTERLY_FROM:
+                        state = "not_filed_regime"
+                    elif due > today.isoformat():
+                        state = "not_due"
+                    elif (code, end) in listed:
+                        state = listed[(code, end)]
+                    elif due < first_day:
+                        state = "outside_window"
+                    elif due < first_doc.get(code, "9999"):
+                        state = "before_listing"
+                    else:
+                        state = "not_found"
+                    states[period] = state
+                    totals[state] = totals.get(state, 0) + 1
+                    cell = cohorts.setdefault(fye[:4], {}).setdefault(period, {})
+                    cell[state] = cell.get(state, 0) + 1
+                    filed = points.get((code, fye), {}).get(period)
+                    if state == "held" and filed and filed > due_day(end, period):
+                        cell["held_late"] = cell.get("held_late", 0) + 1
+                for period in sorted(got - set(states)):
+                    states[period] = "held"  # a period of an irregular year
+                years_out[fye] = states
+            companies[code] = {"sector": sector, "years": years_out}
+    return {"today": today.isoformat(), "window_from": first_day, "periods": dict(sorted(totals.items())),
+            "cohorts": {y: {p: dict(sorted(c.items())) for p, c in sorted(ps_.items(), key=lambda kv: ORDER[kv[0]])}
+                        for y, ps_ in sorted(cohorts.items())},
+            "cohorts_note": "by the calendar year the fiscal year ends in. held_late (a subset of held): first filed "
+                            "after the due day (45 days after a quarter or half year, three months after a year, moved "
+                            "to the next weekday; public holidays are not known here, so a report filed on the day "
+                            "after one counts as late).",
+            "companies": companies}
+
+
+def due_day(end: str, period: str) -> str:
+    """The last day a report on a period ending `end` is on time."""
+    if period == "FY":
+        d = dt.date.fromisoformat(add_months(day_after(end), 3))
+    else:
+        d = dt.date.fromisoformat(end) + dt.timedelta(days=DUE_DAYS[period])
+    while d.weekday() >= 5:
+        d += dt.timedelta(days=1)
+    return d.isoformat()
+
+
+def context_census(filings: Iterable[tuple[str, list[ps.Fact], dict[str, Any]]]) -> dict[str, Any]:
+    """Which context names and period labels the held in-year reports use, by
+    document type: how the VERIFY lines of this file are checked."""
+    out: dict[str, Any] = {}
+    for _, facts, meta in filings:
+        t = out.setdefault(str(meta.get("doc_type")), {"documents": 0, "contexts": {}, "period_types": {}, "dei": {},
+                                                       "units": {}})
+        t["documents"] += 1
+        for ctx in {f.context for f in facts if not f.element.startswith("jpdei_cor:")}:
+            t["contexts"][ctx] = t["contexts"].get(ctx, 0) + 1
+        for unit in {f.unit.strip() for f in facts if f.number() is not None and f.unit.strip()}:
+            t["units"][unit] = t["units"].get(unit, 0) + 1
+        dei = pn._dei(facts)
+        for name in dei:
+            t["dei"][name] = t["dei"].get(name, 0) + 1
+        label = dei.get("TypeOfCurrentPeriodDEI", "(absent)")
+        t["period_types"][label] = t["period_types"].get(label, 0) + 1
+    for t in out.values():
+        for k in ("contexts", "period_types", "dei", "units"):
+            t[k] = dict(sorted(t[k].items(), key=lambda kv: (-kv[1], kv[0])))
+    return dict(sorted(out.items()))
+
+
+# -- files --------------------------------------------------------------------
+def read_csv(path: Path) -> list[Row]:
+    """facts.csv or panel.csv back as rows: numbers as numbers, flags as lists."""
+    import csv
+    out: list[Row] = []
+    with open(path, encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            row: Row = dict(r)
+            for k in ("value", "ytd", "single", "first_ytd"):
+                if k in row:
+                    row[k] = float(row[k]) if row[k] != "" else None
+            for k in ("months", "single_months", "amendment", "rel_year", "primary", "n_reports", "restated"):
+                if k in row:
+                    row[k] = int(row[k]) if row[k] != "" else None
+            if "flags" in row:
+                row["flags"] = row["flags"].split(";") if row["flags"] else []
+            out.append(row)
+    return out
+
+
+def render(rows: list[Row], universe: dict[str, Any], report: dict[str, Any], *, synthetic: bool, generated_at: str,
+           annual_manifest: dict[str, Any] | None = None, extra: dict[str, str] | None = None,
+           notes: dict[str, Any] | None = None) -> dict[str, str]:
+    """Every file of the in-year panel as text."""
+    files = {
+        "facts.csv": pn.to_csv(rows, FACT_COLUMNS),
+        "panel.csv": pn.to_csv(build_panel(rows), PANEL_COLUMNS),
+        "companies.csv": pn.to_csv(build_companies(rows, universe), COMPANY_COLUMNS),
+        "run_report.json": json.dumps(report, ensure_ascii=False, indent=1) + "\n",
+        **(extra or {}),
+    }
+    own = [r for r in rows if int(r["rel_year"]) == 0]
+    docs = {r["doc_id"]: r["doc_kind"] for r in rows}
+    manifest = {
+        "schema": SCHEMA, "parser": PARSER, "annual_parser": pn.PARSER, "synthetic": synthetic,
+        "generated_at": generated_at, "as_of": report.get("today"),
+        "source": ("SYNTHETIC: invented companies and numbers in the layout of the real files. Not data."
+                   if synthetic else
+                   "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan (PDL 1.0), "
+                   "quarterly, half-year and annual reports. Processed by pipeline/inyear.py."),
+        "annual_panel": {"facts_sha256": ((annual_manifest or {}).get("files", {}).get("facts.csv") or {}).get("sha256")},
+        "counts": {"companies": len({r["code"] for r in rows}), "facts": len(rows),
+                   "documents": {kind: sum(1 for k in docs.values() if k == kind)
+                                 for kind in ("quarterly", "half_year", "annual")},
+                   "company_years": len({(r["code"], r["fiscal_year_end"]) for r in own}),
+                   "periods": {p: len({(r["code"], r["fiscal_year_end"]) for r in own if r["period"] == p})
+                               for p in ("Q1", "H1", "Q3", "FY")}},
+        "files": {name: {"sha256": hashlib.sha256(text.encode()).hexdigest(), "rows": max(text.count("\n") - 1, 0)}
+                  for name, text in sorted(files.items())},
+        **(notes or {}),
+    }
+    files["manifest.json"] = json.dumps(manifest, ensure_ascii=False, indent=1) + "\n"
+    return files
+
+
+def archive_of(out: Path = OUT) -> ar.Archive:
+    return ar.Archive(out, keep=keep)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--annual", default=str(ANNUAL), help="the annual panel's folder (its facts.csv gives the FY rows)")
+    ap.add_argument("--check", action="store_true", help="write nothing, exit 1 if the files would change")
+    ap.add_argument("--contexts", action="store_true", help="print which context names the held reports use")
+    ap.add_argument("--years", type=float, default=10.0)
+    args = ap.parse_args(argv)
+    out, annual_dir = Path(args.out), Path(args.annual)
+    archive = archive_of(out)
+    if args.contexts:
+        print(json.dumps(context_census(archive.filings()), ensure_ascii=False, indent=1))
+        return 0
+    universe = ar.wide_universe(DATA)
+    problems: list[dict[str, str]] = []
+    annual = pn.read_csv(annual_dir / "facts.csv")
+    rows = build_facts(archive.filings(), annual, problems=problems)
+    old = fs.read_json(out / "manifest.json", {})
+    today = dt.date.fromisoformat(old["generated_at"][:10]) if old.get("generated_at") else dt.datetime.now(ed.JST).date()
+    annual_manifest = fs.read_json(annual_dir / "manifest.json", {})
+
+    def files_for(stamp: str, day: dt.date) -> dict[str, str]:
+        return render(rows, universe, coverage(rows, archive.index, universe, day, args.years), synthetic=False,
+                      generated_at=stamp, annual_manifest=annual_manifest, notes={"unreadable": problems})
+
+    files = files_for(old.get("generated_at", ""), today)
+    if pn.differences({k: v for k, v in files.items() if k not in ("manifest.json", "run_report.json")}, out) or not old:
+        now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+        files = files_for(now.isoformat().replace("+00:00", "Z"), now.astimezone(ed.JST).date())
+    changed = pn.differences(files, out)
+    if args.check:
+        print("data/inyear matches a rebuild from the held reports" if not changed else
+              f"a rebuild changes {', '.join(changed)}: run `python -m pipeline.inyear`")
+        return 1 if changed else 0
+    pn.write(files, out)
+    counts = json.loads(files["manifest.json"])["counts"]
+    print(f"in-year panel: {counts['companies']} companies, {counts['documents']} documents, {counts['facts']} facts"
+          + (f"; {len(problems)} reports unreadable" if problems else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

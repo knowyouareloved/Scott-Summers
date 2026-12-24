@@ -77,8 +77,9 @@ def keep(f: ps.Fact) -> bool:
 class Archive:
     """data/history/: the index of annual reports and their kept facts."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, keep: Callable[[ps.Fact], bool] | None = None):
         self.root = root
+        self.keep = keep or globals()["keep"]  # which rows of a report are kept; in-year reports have their own
         self.index: dict[str, Any] = fs.read_json(root / INDEX, None) or {
             "schema": SCHEMA, "scanned": [], "filings": {}}
         self._scanned = _expand(self.index["scanned"])
@@ -113,7 +114,7 @@ class Archive:
 
     # changes
     def put(self, doc_id: str, facts: list[ps.Fact]) -> None:
-        text = fs.to_tsv(f for f in facts if keep(f))
+        text = fs.to_tsv(f for f in facts if self.keep(f))
         rec = self.index["filings"][doc_id]
         rows = text.count("\n") - 1
         if rows <= 0:
@@ -233,12 +234,30 @@ def season_weight(day: dt.date, year_end_months: dict[int, int]) -> int:
     return weight
 
 
-def days_to_scan(archive: Archive, today: dt.date, years: float, year_end_months: dict[int, int]) -> list[dt.date]:
+def in_year_weight(day: dt.date, year_end_months: dict[int, int]) -> int:
+    """The same for quarterly and half-year reports: due 45 days after the
+    period, and most arrive in the last ten of them. (Half-year reports of
+    companies that are not listed have three months; none of ours is.)"""
+    weight = 0
+    for month, n in year_end_months.items():
+        for quarter in (3, 6, 9):
+            m = (month + quarter - 1) % 12 + 1
+            for year in (day.year, day.year - 1):
+                after = (day - dt.date(year, m, calendar.monthrange(year, m)[1])).days
+                weight += n * ((25 <= after <= 50) + (35 <= after <= 46))
+    return weight
+
+
+Weight = Callable[[dt.date, dict[int, int]], int]
+
+
+def days_to_scan(archive: Archive, today: dt.date, years: float, year_end_months: dict[int, int],
+                 weight: Weight = season_weight) -> list[dt.date]:
     """Unscanned days of the window, likeliest first, then newest first."""
     first = today - dt.timedelta(days=round(years * 365.25))
     days = [first + dt.timedelta(days=i) for i in range((today - first).days + 1)]
     days = [d for d in days if not archive.is_scanned(d)]
-    return sorted(days, key=lambda d: (-season_weight(d, year_end_months), -d.toordinal()))
+    return sorted(days, key=lambda d: (-weight(d, year_end_months), -d.toordinal()))
 
 
 def record(doc: dict[str, Any], code: str, day: dt.date) -> dict[str, Any]:
@@ -246,7 +265,8 @@ def record(doc: dict[str, Any], code: str, day: dt.date) -> dict[str, Any]:
         "code": code, "doc_id": doc["docID"], "doc_type": doc["docTypeCode"],
         "edinet_code": doc.get("edinetCode"), "filer_name": doc.get("filerName"),
         "filing_date": (doc.get("submitDateTime") or day.isoformat())[:10],
-        "period_end": doc.get("periodEnd"), "description": doc.get("docDescription"),
+        "period_start": doc.get("periodStart"), "period_end": doc.get("periodEnd"),
+        "description": doc.get("docDescription"),
         "parent_doc_id": doc.get("parentDocID"),
         "status": "wanted" if str(doc.get("csvFlag", "1")) == "1" else "no_csv",
     }
@@ -254,10 +274,12 @@ def record(doc: dict[str, Any], code: str, day: dt.date) -> dict[str, Any]:
 
 def discover(client: Any, archive: Archive, codes: list[str], years: float, year_end_months: dict[int, int],
              deadline: float | None = None, clock: Callable[[], float] = time.monotonic,
-             log: Callable[..., None] = print, save_every: int = 100, max_days: int | None = None) -> int:
+             log: Callable[..., None] = print, save_every: int = 100, max_days: int | None = None,
+             doc_types: tuple[str, ...] = (ed.ANNUAL_REPORT, ed.ANNUAL_REPORT_AMENDED),
+             weight: Weight = season_weight) -> int:
     """Walk unscanned days and add every annual report (and amendment) of
-    `codes` to the index. Stops at `deadline` or after `max_days` days.
-    Returns the days still to do."""
+    `codes` to the index; with other `doc_types`, those kinds of report.
+    Stops at `deadline` or after `max_days` days. Returns the days still to do."""
     wanted = {ed.sec_code(c): c for c in codes}
     # An index without the list (written before it existed) has searched for nobody we can name.
     new = sorted(set(codes) - set(archive.index.get("searched", [])))
@@ -267,7 +289,7 @@ def discover(client: Any, archive: Archive, codes: list[str], years: float, year
         log(f"  {len(new)} new companies: walking the whole window again for {', '.join(new)}")
         archive.forget_scanned()
     archive.index["searched"] = sorted(set(codes) | set(archive.index.get("searched", [])))
-    days = days_to_scan(archive, client.today, years, year_end_months)
+    days = days_to_scan(archive, client.today, years, year_end_months, weight)
     done = 0
     for i, day in enumerate(days):
         if (deadline is not None and clock() >= deadline) or (max_days is not None and i >= max_days):
@@ -277,7 +299,7 @@ def discover(client: Any, archive: Archive, codes: list[str], years: float, year
             return len(days) - i
         for doc in client.documents(day):
             sec = (doc.get("secCode") or "").strip().upper()
-            if sec not in wanted or doc.get("docTypeCode") not in (ed.ANNUAL_REPORT, ed.ANNUAL_REPORT_AMENDED):
+            if sec not in wanted or doc.get("docTypeCode") not in doc_types:
                 continue
             if str(doc.get("withdrawalStatus", "0")) != "0":
                 continue
@@ -328,13 +350,16 @@ def fetch(client: Any, archive: Archive, deadline: float | None = None,
 
 def collect(client: Any, archive: Archive, codes: list[str], years: float, months: dict[int, int],
             universe: dict[str, Any], deadline: float | None = None, clock: Callable[[], float] = time.monotonic,
-            log: Callable[..., None] = print, keep_zips: bool = False, step: int = 150) -> tuple[int, int]:
+            log: Callable[..., None] = print, keep_zips: bool = False, step: int = 150,
+            doc_types: tuple[str, ...] = (ed.ANNUAL_REPORT, ed.ANNUAL_REPORT_AMENDED),
+            weight: Weight = season_weight) -> tuple[int, int]:
     """Search and fetch in turns: `step` days of lists, then every report
     found so far, and again. The likeliest days come first, so a run that
     is cut short has already brought home most of what there is, instead of
     a complete list of reports and none of them. Returns (days, reports) left."""
     while True:
-        left = discover(client, archive, codes, years, months, deadline, clock, log, max_days=step)
+        left = discover(client, archive, codes, years, months, deadline, clock, log, max_days=step,
+                        doc_types=doc_types, weight=weight)
         check_names(archive, universe)
         archive.save()
         wanted = fetch(client, archive, deadline, clock, log, keep_zips=keep_zips)

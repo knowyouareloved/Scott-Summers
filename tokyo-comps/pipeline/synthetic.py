@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Any
 
 from . import archive as ar
+from . import edinet as ed
 from . import facts as fs
 from . import history as hi
 from . import monthly as mo
@@ -48,6 +49,7 @@ from . import panel as pn
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "history_synthetic"
+IN_YEAR_OUT = ROOT / "data" / "inyear_synthetic"
 SEED = 20261223
 TODAY = dt.date(2026, 12, 1)
 HEADER = ["要素ID", "項目名", "コンテキストID", "相対年度", "連結・個別", "期間・時点", "ユニットID", "単位", "値"]
@@ -225,6 +227,8 @@ class Report:
         self.rows: list[tuple[str, str, str, str]] = []
         self.truth: list[dict[str, Any]] = []
         self.unit = "百万円" if c.old_units and year < 2019 else "円"
+        self.form = "jpcrp030000-asr-001"
+        self.period: dict[str, Any] = {}  # in-year reports: what every truth row of this report is about
 
     def add(self, element: str, context: str, value: float | str, unit: str | None = None, *,
             metric: str | None = None, back: int = 0, std: str = "", source: str = "") -> None:
@@ -243,7 +247,7 @@ class Report:
             scope = "nonconsolidated" if self.c.parent_only else "consolidated"
             self.truth.append({"code": self.c.code, "doc_id": self.doc_id, "metric": metric, "source": source,
                                "fiscal_year_end": self.c.year_end(self.year - back).isoformat(),
-                               "standard": std, "scope": scope, "value": float(value)})
+                               "standard": std, "scope": scope, "value": float(value), **self.period})
 
     def csv(self) -> bytes:
         buf = io.StringIO()
@@ -256,7 +260,7 @@ class Report:
     def zip(self) -> bytes:
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-            zf.writestr(zipfile.ZipInfo(f"XBRL_TO_CSV/jpcrp030000-asr-001_{self.c.edinet}-000_SYNTHETIC.csv"), self.csv())
+            zf.writestr(zipfile.ZipInfo(f"XBRL_TO_CSV/{self.form}_{self.c.edinet}-000_SYNTHETIC.csv"), self.csv())
             zf.writestr(zipfile.ZipInfo("XBRL_TO_CSV/jpaud-aar-cn-001_SYNTHETIC.csv"),
                         ('"要素ID"\t"項目名"\t"コンテキストID"\t"相対年度"\t"連結・個別"\t"期間・時点"\t"ユニットID"\t"単位"\t"値"\n'
                          '"jppfs_cor:NetSales"\t"SYNTHETIC"\t"CurrentYearDuration"\t""\t""\t""\t"JPY"\t"円"\t"1"\n'
@@ -384,6 +388,218 @@ def write_report(r: Report, stated: dict[tuple[int, str], dict[str, float]], fir
     r.add("jpcrp_cor:NumberOfSharesHeldNumberOfUnitsFinancialInstitutions", "CurrentYearInstant_Row1Member", 12345, "")
 
 
+# -- in-year reports ----------------------------------------------------------
+# Share of a year's sales in each of its four quarters, by sector. Retail is
+# strongly back-loaded (the year-end season falls in the last quarter).
+SEASONS: dict[str, tuple[float, float, float, float]] = {
+    "retail": (0.215, 0.225, 0.230, 0.330), "restaurants": (0.240, 0.265, 0.235, 0.260),
+    "telecom": (0.245, 0.250, 0.250, 0.255), "railways": (0.250, 0.262, 0.250, 0.238),
+    "utilities": (0.220, 0.270, 0.215, 0.295), "ecommerce": (0.220, 0.232, 0.240, 0.308),
+    "electronics": (0.212, 0.250, 0.238, 0.300), "food": (0.228, 0.272, 0.250, 0.250),
+}
+# How far each quarter's operating margin sits from the year's, as a share of that quarter's sales.
+MARGIN_SEASONS: dict[str, tuple[float, float, float, float]] = {
+    "retail": (-0.012, -0.006, -0.008, 0.018), "restaurants": (-0.020, 0.015, -0.010, 0.012),
+    "telecom": (0.006, 0.004, 0.000, -0.010), "railways": (0.010, 0.015, 0.005, -0.030),
+    "utilities": (0.035, -0.020, 0.030, -0.040), "ecommerce": (-0.010, 0.000, 0.000, 0.008),
+    "electronics": (-0.015, 0.005, 0.000, 0.008), "food": (-0.005, 0.015, 0.000, -0.010),
+}
+NO_QUARTERLY_FROM = dt.date(2024, 4, 1)  # as pipeline.inyear.NO_QUARTERLY_FROM
+SHOCK_TILT = (1.7, 1.0, 0.8, 0.5)  # the 2020 shock fell on the first quarter of the year it hit
+# (code, label year, quarter): what goes wrong with one in-year report
+IN_YEAR_TRAPS: dict[tuple[str, int, int], str] = {
+    ("0103", 2022, 3): "missing",     # the third-quarter report is in no list
+    ("0302", 2020, 1): "no_csv",      # listed, but without a CSV
+    ("0501", 2019, 3): "missing",
+    ("0202", 2023, 2): "amended",     # an amendment to the half-year figures, four months later
+    ("0601", 2021, 3): "amended",
+    ("0401", 2025, 2): "amended",     # an amendment to a half-year report (new regime)
+}
+
+
+def add_months(day: dt.date, n: int) -> dt.date:
+    """The last day of the n-th month from a period's first day."""
+    m = day.month - 1 + n
+    return dt.date(day.year + m // 12, m % 12 + 1, 1) - dt.timedelta(days=1)
+
+
+def quarter_shares(c: Company, year: int, months: int, rng: random.Random, own: tuple[list[float], list[float]],
+                   end: dt.date) -> tuple[list[float], list[float]]:
+    """(share of the year's sales, margin deviation) per quarter of one year:
+    the sector's season, the company's own lasting tilt, a little noise each
+    year, and the 2020 shock front-loaded. A nine-month year has three."""
+    n = months // 3
+    hit = 1.0 if dt.date(2020, 4, 30) <= end <= dt.date(2021, 3, 31) else 0.0
+    w = [SEASONS[c.sector][q] * math.exp(own[0][q] + rng.gauss(0, 0.012) + hit * c.shock_g * (SHOCK_TILT[q] - 1.0))
+         for q in range(n)]
+    total = sum(w)
+    dev = [MARGIN_SEASONS[c.sector][q] + own[1][q] + rng.gauss(0, 0.006) for q in range(n)]
+    return [x / total for x in w], dev
+
+
+def quarters(v: dict[str, float], shares: list[float], dev: list[float]) -> list[dict[str, float]]:
+    """One year's stated figures cut into quarters that add up to it exactly."""
+    sales = [v["sales"] * s for s in shares]
+    extra = [sales[q] * dev[q] for q in range(len(shares))]
+    mean = sum(extra)
+    profit = [v["profit"] * shares[q] + extra[q] - mean * shares[q] for q in range(len(shares))]
+    return [{"sales": sales[q], "profit": profit[q],
+             "ordinary": profit[q] + (v["ordinary"] - v["profit"]) * shares[q],
+             "net": v["net"] * shares[q] + (profit[q] - v["profit"] * shares[q]) * 0.66} for q in range(len(shares))]
+
+
+def write_in_year(r: Report, kind: str, q: int, cur: list[dict[str, float]], prev: list[dict[str, float]] | None,
+                  last_full: dict[str, float] | None, modern: bool, quarter_columns: bool, interim_names: bool) -> None:
+    """Fill a quarterly or half-year report: the summary table and the income
+    statement, year to date for this year and last, and the three months as
+    a column of their own where the company prints one."""
+    c, year = r.c, r.year
+    std = c.standard[year]
+    member = "_NonConsolidatedMember" if c.parent_only else ""
+    start = c.year_end(year - 1) + dt.timedelta(days=1)
+    end = add_months(start, 3 * q)
+    names = {"JGAAP": "Japan GAAP", "IFRS": "IFRS", "USGAAP": "US GAAP"}
+    dei = [("AccountingStandardsDEI", names[std]), ("CurrentFiscalYearStartDateDEI", start.isoformat()),
+           ("CurrentFiscalYearEndDateDEI", c.year_end(year).isoformat()), ("CurrentPeriodEndDateDEI", end.isoformat()),
+           ("EDINETCodeDEI", c.edinet), ("SecurityCodeDEI", c.code + "0"),
+           ("WhetherConsolidatedFinancialStatementsArePreparedDEI", "false" if c.parent_only else "true")]
+    if modern:  # older reports go without: the reader has to manage from the dates
+        dei.append(("TypeOfCurrentPeriodDEI", "HY" if kind == "half_year" else f"Q{q}"))
+        if prev is not None:
+            prev_start = c.year_end(year - 2) + dt.timedelta(days=1)
+            dei += [("ComparativePeriodEndDateDEI", add_months(prev_start, 3 * q).isoformat()),
+                    ("PreviousFiscalYearStartDateDEI", prev_start.isoformat()),
+                    ("PreviousFiscalYearEndDateDEI", c.year_end(year - 1).isoformat())]
+    for k, text in dei:
+        r.add(f"jpdei_cor:{k}", "FilingDateInstant", text, "")
+    ytd_names = ("Interim", "Prior1Interim") if interim_names else ("CurrentYTD", "Prior1YTD")
+    columns: list[tuple[str, int, str, dict[str, float]]] = []  # context name, years back, basis, figures
+    for back, series in ((1, prev), (0, cur)):
+        if series is None or len(series) < q:
+            continue
+        ytd = {k: sum(x[k] for x in series[:q]) for k in series[0]}
+        columns.append((ytd_names[back], back, "ytd", ytd))
+        if quarter_columns and q > 1:
+            columns.append((("CurrentQuarter", "Prior1Quarter")[back], back, "single", series[q - 1]))
+    tag = {"JGAAP": "", "IFRS": "IFRS", "USGAAP": "USGAAP"}[std]
+    sales = ("OperatingRevenue1" if c.operating_revenue else "NetSales") if std == "JGAAP" else \
+        "Revenue" if std == "IFRS" else "Revenues"
+    pretax = {"JGAAP": "OrdinaryIncomeLoss", "IFRS": "ProfitLossBeforeTax", "USGAAP": "IncomeBeforeIncomeTaxes"}[std]
+    net = "NetIncomeLoss" if c.parent_only and std == "JGAAP" else \
+        "NetIncomeLossAttributableToOwnersOfParent" if std == "USGAAP" else "ProfitLossAttributableToOwnersOfParent"
+    for name, back, basis, v in columns:
+        ctx = name + "Duration" + member
+        r.period = {"period": {1: "Q1", 2: "H1", 3: "Q3"}[q], "basis": basis}
+
+        def summary(element: str, value: float, metric: str) -> None:
+            r.add(f"jpcrp_cor:{element}{tag}SummaryOfBusinessResults", ctx, value, metric=metric, back=back,
+                  std=std, source="summary")
+        if basis == "ytd":  # the table shows the year to date only
+            summary(sales, v["sales"], "revenue")
+            summary(pretax, v["ordinary"], "ordinary_income" if std == "JGAAP" else "pretax_income")
+            summary(net, v["net"], "net_income")
+            if std == "USGAAP" and c.us_summary_profit:
+                summary("OperatingIncomeLoss", v["profit"], "operating_income")
+        if std == "IFRS":
+            r.add("jpigp_cor:RevenueIFRS", ctx, v["sales"], metric="revenue", back=back, std=std, source="statement")
+            if c.presents_operating_income:
+                r.add("jpigp_cor:OperatingProfitLossIFRS", ctx, v["profit"], metric="operating_income", back=back,
+                      std=std, source="statement")
+            r.add("jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS", ctx, v["net"], metric="net_income",
+                  back=back, std=std, source="statement")
+            r.add("jpigp_cor:RevenueIFRS", name + "Duration_ReportableSegmentsMember", v["sales"] * 0.7)
+        elif std == "JGAAP":
+            r.add(f"jppfs_cor:{'OperatingRevenue1' if c.operating_revenue else 'NetSales'}", ctx, v["sales"],
+                  metric="revenue", back=back, std=std, source="statement")
+            r.add("jppfs_cor:OperatingIncome", ctx, v["profit"], metric="operating_income", back=back, std=std,
+                  source="statement")
+            r.add("jppfs_cor:OrdinaryIncome", ctx, v["ordinary"])
+            if not c.parent_only:
+                r.add("jppfs_cor:ProfitLossAttributableToOwnersOfParent", ctx, v["net"], metric="net_income",
+                      back=back, std=std, source="statement")
+    r.period = {}
+    if last_full is not None and kind == "quarterly":  # the table's column for the last full year: not an in-year figure
+        r.add(f"jpcrp_cor:{sales}{tag}SummaryOfBusinessResults", "Prior1YearDuration" + member, last_full["sales"])
+    r.add("jpcrp_cor:BusinessResultsOfGroupTextBlock", "FilingDateInstant", "<p>SYNTHETIC text</p>", "")
+
+
+def in_year_reports(c: Company, true: dict[int, dict[str, float]],
+                    after: dict[int, dict[tuple[int, str], dict[str, float]]], seed: int, world: dict[str, Any]) -> None:
+    """The quarterly and half-year reports of one company, into `world`
+    (lists, zips, truth). Drawn from a generator of its own, so the annual
+    world is the same with or without them. The quarters of a year add up to
+    the year the annual report states; last year's quarters are stated again
+    as comparatives, and carry a restatement from the first quarter of the
+    year whose annual report restates."""
+    rng = random.Random(f"{seed}/in-year/{c.code}")
+    own = ([rng.gauss(0, 0.035) for _ in range(4)], [rng.gauss(0, 0.004) for _ in range(4)])
+    years = dict(true)
+    last = max(true)
+    nxt = last + 1  # a year in progress beyond the simulated ones (February year ends)
+    growth = math.exp(c.mu + rng.gauss(0, c.sigma))
+    years[nxt] = {**true[last], "sales": true[last]["sales"] * growth, "profit": true[last]["profit"] * growth,
+                  "ordinary": true[last]["ordinary"] * growth, "net": true[last]["net"] * growth, "months": 12}
+    shares = {y: quarter_shares(c, y, int(v["months"]), rng, own, c.year_end(y)) for y, v in sorted(years.items())}
+    world["shares"][c.code] = {c.year_end(y).isoformat(): [round(x, 5) for x in sh[0]] for y, sh in shares.items()}
+    start_quarter = 1 + int(c.code) % 3 if c.first_report > 2011 else 1  # listed part-way through its first year
+    for year in range(max(c.first_report, min(true) + 1), min(c.last_report + 1, nxt) + 1):
+        if year not in years:
+            continue
+        std = c.standard[year]
+        cur = quarters(to_standard(years[year], std, c, year), *shares[year])
+        base = (after.get(year - 1) or {}).get((year - 1, std)) or to_standard(years[year - 1], std, c, year - 1)
+        if year in c.restated_at:  # the restatement is first seen in this year's first-quarter comparatives
+            f_sales, f_profit, _ = c.restated_at[year]
+            base = {**base, "sales": base["sales"] * f_sales, "profit": base["profit"] * f_profit}
+        prev = quarters(base, *shares[year - 1])
+        fy_start = c.year_end(year - 1) + dt.timedelta(days=1)
+        for q in range(1, int(years[year]["months"]) // 3):
+            if year == c.first_report and q < start_quarter:
+                continue
+            if c.last_report < 2026 and year == c.last_report + 1 and (q > 1 or c.code != "0206"):
+                continue  # taken private after its first quarter; merged before it
+            end = add_months(fy_start, 3 * q)
+            quarter_start = add_months(fy_start, 3 * (q - 1)) + dt.timedelta(days=1)
+            new_regime = quarter_start >= NO_QUARTERLY_FROM
+            if new_regime and q != 2:
+                continue  # no report for a first or third quarter any more
+            filed = working_day(end + dt.timedelta(days=rng.randint(36, 45)))
+            if filed > TODAY - dt.timedelta(days=3) or filed < TODAY - dt.timedelta(days=3650):
+                continue
+            kind = "half_year" if new_regime else "quarterly"
+            trap = IN_YEAR_TRAPS.get((c.code, year, q))
+            if trap == "missing":
+                continue
+            this, before = cur, prev if len(prev) > q or len(prev) == 4 else None
+
+            def put(doc_type: str, day: dt.date, figures: list[dict[str, float]], csv: bool = True) -> None:
+                world["n"] += 1
+                r = Report(c, year, f"SYQ{world['n']:05d}", doc_type, day)
+                r.form = "jpcrp040300-q%dr-001" % q if kind == "quarterly" else "jpcrp050000-ssr-001"
+                write_in_year(r, kind, q, figures, before, after.get(year - 1, {}).get((year - 1, std)),
+                              modern=end >= dt.date(2019, 1, 1),
+                              quarter_columns=std == "IFRS" or int(c.code) % 4 == 0,
+                              interim_names=kind == "half_year" and int(c.code) % 2 == 1)
+                world["lists"].setdefault(day.isoformat(), []).append({
+                    "docID": r.doc_id, "secCode": c.code + "0", "edinetCode": c.edinet, "filerName": c.name_ja,
+                    "docTypeCode": doc_type, "submitDateTime": f"{day.isoformat()} 15:00",
+                    "periodStart": fy_start.isoformat() if doc_type in ("140", "160") else None,
+                    "periodEnd": end.isoformat() if doc_type in ("140", "160") else None,
+                    "docDescription": "SYNTHETIC " + ("四半期報告書" if kind == "quarterly" else "半期報告書"),
+                    "withdrawalStatus": "0", "csvFlag": "1" if csv else "0", "parentDocID": None})
+                if csv:
+                    world["zips"][r.doc_id] = r.zip()
+                    world["truth"] += r.truth
+            put("140" if kind == "quarterly" else "160", filed, this, csv=trap != "no_csv")
+            if trap == "amended":  # the latest quarter's sales were overstated; profit falls by half of it
+                fixed = [dict(x) for x in this]
+                cut = fixed[q - 1]["sales"] * 0.03
+                fixed[q - 1].update(sales=fixed[q - 1]["sales"] - cut, profit=fixed[q - 1]["profit"] - cut * 0.5,
+                                    ordinary=fixed[q - 1]["ordinary"] - cut * 0.5, net=fixed[q - 1]["net"] - cut * 0.33)
+                put("150" if kind == "quarterly" else "170", working_day(filed + dt.timedelta(days=rng.randint(60, 130))),
+                    fixed)
+
+
 def generate(seed: int = SEED) -> dict[str, Any]:
     """The whole world: {"companies", "lists": {day: [docs]}, "zips": {doc_id: bytes},
     "truth": [...], "prices", "splits", "universe", "today"}."""
@@ -394,6 +610,7 @@ def generate(seed: int = SEED) -> dict[str, Any]:
     zips: dict[str, bytes] = {}
     truth: list[dict[str, Any]] = []
     params: dict[str, Any] = {}
+    in_year: dict[str, Any] = {"lists": {}, "zips": {}, "truth": [], "shares": {}, "n": 0}
     n = 0
 
     def file(c: Company, r: Report, csv: bool) -> None:
@@ -415,6 +632,7 @@ def generate(seed: int = SEED) -> dict[str, Any]:
                           "true_margin": {str(c.year_end(y)): round(v["m"], 5) for y, v in true.items()}}
         first_year = min(true)
         stated: dict[tuple[int, str], dict[str, float]] = {}
+        after: dict[int, dict[tuple[int, str], dict[str, float]]] = {}  # the stated figures once year's report is out
         for year in range(first_year, c.last_report + 1):
             std = c.standard[year]
             end = c.year_end(year)
@@ -431,6 +649,7 @@ def generate(seed: int = SEED) -> dict[str, Any]:
                         if (y, s) in stated:
                             old = stated[(y, s)]
                             stated[(y, s)] = {**old, "sales": old["sales"] * f_sales, "profit": old["profit"] * f_profit}
+            after[year] = dict(stated)
             filed = working_day(end + dt.timedelta(days=rng.randint(78, 91)))
             if year < c.first_report or filed < TODAY - dt.timedelta(days=3650):
                 continue  # before listing, or older than EDINET serves
@@ -446,6 +665,8 @@ def generate(seed: int = SEED) -> dict[str, Any]:
                 a = Report(c, year, f"SYN{n:05d}", "130", working_day(filed + dt.timedelta(days=rng.randint(40, 150))))
                 write_report(a, stated, first_year)
                 file(c, a, True)
+                after[year] = dict(stated)
+        in_year_reports(c, true, after, seed, in_year)
 
     # share prices: a sector factor and the company's own noise, daily, as a feed serves them
     prices: list[dict[str, Any]] = []
@@ -471,7 +692,7 @@ def generate(seed: int = SEED) -> dict[str, Any]:
             "companies": {c.code: {"name_en": c.name_en, "name_ja": c.name_ja} for c in companies if c.sector == s}}
         for s, spec in SECTORS.items()}}
     return {"companies": companies, "lists": lists, "zips": zips, "truth": truth, "prices": prices,
-            "splits": splits, "universe": universe, "today": TODAY, "seed": seed,
+            "splits": splits, "universe": universe, "today": TODAY, "seed": seed, "in_year": in_year,
             "process": {"phi": PHI, "rho": RHO, "leverage": LEVERAGE,
                         "sectors": {s: {"growth": v[2], "tau": v[3], "margin": v[5], "tau_margin": v[6],
                                         "shock_2020_growth": v[8], "shock_2020_margin": v[9]}
@@ -527,14 +748,59 @@ def run(world: dict[str, Any], out: Path, work: Path | None = None) -> dict[str,
     return files
 
 
+def run_in_year(world: dict[str, Any], out: Path, annual_files: dict[str, str], work: Path | None = None) -> dict[str, str]:
+    """The synthetic in-year reports through the real archive and the in-year
+    panel code; the full-year rows come from the synthetic annual panel
+    (`annual_files`, as `run` returned them)."""
+    from . import inyear as iy
+
+    if work is None:
+        with tempfile.TemporaryDirectory(prefix="synthetic-inyear-") as tmp:
+            return run_in_year(world, out, annual_files, Path(tmp))
+    both = {**world, "lists": {day: world["lists"].get(day, []) + world["in_year"]["lists"].get(day, [])
+                               for day in {*world["lists"], *world["in_year"]["lists"]}},
+            "zips": {**world["zips"], **world["in_year"]["zips"]}}
+    archive = ar.Archive(work, keep=iy.keep)
+    client = FakeEdinet(both, work / ".cache")
+    months: dict[int, int] = {}
+    for c in world["companies"]:
+        months[c.fye_month] = months.get(c.fye_month, 0) + 1
+    quiet = lambda *a, **k: None  # noqa: E731
+    ar.collect(client, archive, [c.code for c in world["companies"]], 10.0, months, world["universe"], log=quiet,
+               doc_types=ed.IN_YEAR_REPORTS, weight=ar.in_year_weight)
+    (work / "annual").mkdir(exist_ok=True)
+    (work / "annual" / "facts.csv").write_text(annual_files["facts.csv"], encoding="utf-8")
+    problems: list[dict[str, str]] = []
+    rows = iy.build_facts(archive.filings(), pn.read_csv(work / "annual" / "facts.csv"), problems=problems)
+    report = iy.coverage(rows, archive.index, world["universe"], world["today"], 10.0)
+    extra = {"truth.json": json.dumps({
+        "note": "SYNTHETIC: each company's share of a year's sales per quarter, and the reports that were made to "
+                "go wrong. For known-answer tests.",
+        "seed": world["seed"], "seasons": SEASONS, "margin_seasons": MARGIN_SEASONS,
+        "traps": [{"code": c, "fiscal_year_label": y, "quarter": q, "what": what}
+                  for (c, y, q), what in sorted(IN_YEAR_TRAPS.items())],
+        "shares": world["in_year"]["shares"]}, ensure_ascii=False, indent=1) + "\n",
+        "universe.json": json.dumps(world["universe"], ensure_ascii=False, indent=1) + "\n"}
+    files = iy.render(rows, world["universe"], report, synthetic=True,
+                      generated_at=f"{world['today'].isoformat()}T00:00:00Z",
+                      annual_manifest=json.loads(annual_files["manifest.json"]), extra=extra,
+                      notes={"unreadable": problems, "seed": world["seed"]})
+    pn.write(files, out)
+    return files
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--in-year-out", default=str(IN_YEAR_OUT))
     ap.add_argument("--seed", type=int, default=SEED)
     args = ap.parse_args(argv)
-    files = run(generate(args.seed), Path(args.out))
+    world = generate(args.seed)
+    files = run(world, Path(args.out))
     counts = json.loads(files["manifest.json"])["counts"]
     print(f"SYNTHETIC panel in {args.out}: {counts}")
+    counts = json.loads(run_in_year(world, Path(args.in_year_out), files)["manifest.json"])["counts"]
+    print(f"SYNTHETIC in-year panel in {args.in_year_out}: {counts}")
     return 0
 
 

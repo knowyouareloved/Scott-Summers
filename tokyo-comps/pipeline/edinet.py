@@ -28,6 +28,14 @@ from .facts import write_atomic
 BASE = "https://api.edinet-fsa.go.jp/api/v2"
 ANNUAL_REPORT = "120"       # 有価証券報告書
 ANNUAL_REPORT_AMENDED = "130"  # 訂正有価証券報告書
+# In-year reports. The four codes are written from memory of EDINET's list of
+# document types (VERIFY: the probe counts every code our companies use, with
+# its description, before anything is fetched by these).
+QUARTERLY_REPORT = "140"          # 四半期報告書
+QUARTERLY_REPORT_AMENDED = "150"  # 訂正四半期報告書
+HALF_YEAR_REPORT = "160"          # 半期報告書
+HALF_YEAR_REPORT_AMENDED = "170"  # 訂正半期報告書
+IN_YEAR_REPORTS = (QUARTERLY_REPORT, QUARTERLY_REPORT_AMENDED, HALF_YEAR_REPORT, HALF_YEAR_REPORT_AMENDED)
 
 JST = dt.timezone(dt.timedelta(hours=9))
 MAX_PAUSE = 120.0  # seconds; also the most we wait on a Retry-After
