@@ -565,6 +565,24 @@ before any real in-year value existed.
 
 ---
 
+# Part I-B. Clarifications from the package author's review (24 December 2026, before any real in-year value was read)
+
+The package's author (FORECASTER) reviewed Part I and I-A at the commit that landed them. The real in-year
+panel still did not exist. Where a line below differs from Part I, the line below holds.
+
+| # | Part I said | Agreed instead | Why |
+|---|---|---|---|
+| B1 | §4, notation: R′ = F′ − "year-to-date of t−1 in t−1's own documents" | R′ = F′ − Y′, with Y′ **the comparative column of year t's report**, as §2 says. §4's notation line was left over from an earlier draft | §2 is the rule; the two lines contradicted each other |
+| B2 | §1 Q-d and §7 N2 call b "how much of the change so far carries" | b is fitted **without intercept**, so growth that every company has every year counts as carry: in a made-up world with 3% growth a year and no other link between the two parts of a year, b at H1 is about 0.33, and 0.00 without the growth (the package's tests hold both). That is right for the forecasting question, because the two mechanical rules have no intercept either. The registered b and N2's bands stand as registered. **Part II also prints, beside every b, the slope of r on y with an intercept, and the intercept** (exploratory, called "carry about the average change") | Found by the package's author. A referee would ask which of the two a "carry of 0.6" is |
+| B3 | §6: "the t interval lies above zero", then Holm compares p-values with 0.025 and 0.05 | The decision compares the year test's **p-value** with the level Holm gives (across targets at the gate: 0.025, then 0.05; then Q1 and Q3 at half and the whole of the level the target held), **and** requires the 95% company interval above zero against every baseline. A point where the candidate is behind any baseline has p = 1. The interval printed is always the 95% one | The two wordings differ only when p lies between the Holm level and 0.05; the p-value reading is the stricter and is the one meant |
+| B4 | §5: "no fallback" for the candidate | The same holds for every exploratory entry that needs a fit (`bayes`, `qreg`, `share-pool`): no forecast under its name until it can be fitted. Years left out by date (§2 rule 2) are not training rows either. The sector spread of b is chosen by restricted likelihood on the grid in the config | Consistency |
+| B5 | §4: `carried` and `share` for profit | As built: `carried` = profit to date ÷ last year's progress rate (the comparative column ÷ last year's full-year profit); `share` = profit to date ÷ the mean of the company's past progress rates; the guard of §4 as registered. For revenue, `share` with no past share on file equals `carried` and is counted as such | Exactness |
+| B6 | §4 and A11: `start` | `start`'s middle is the point of round 1's shipped rule **read from round 1's frozen fold table** and turned into a level with last year's figure; where that table holds no forecast for the company-year it is `rw` (A11), and those are the same cells. Its **range** is this study's layer (errors of the level against the truth of §2), so it is close to but not the same as the range round 1 published for the same forecast. A page must not print two different start-of-year ranges without saying which is which, and must label a `start` that is in fact "no change" | Asked by the planner (drift between two rulings) and by the package's author |
+| B7 | §6: robustness | The sensitivity rows printed for `carry` against `rest` at each point, never as a verdict: without fiscal 2019 to 2021; without restated comparatives; the constant set of companies; with the years left out by date; without the largest 1% of outcomes; at H1 by type of report. Tables across points leave out `two_truths` company-years (A1) and use only company-years scored at every point compared | The full list, fixed before data |
+| B8 | Part H, H1: "the ledger is cut at the end of day d" | Two facts of the shipped engine: it gives a month-in-progress figure only while the last row's day is more than two days before the month's end, and its "day" is the day of the last row on or before d. The study cuts by rows dated on or before d and passes the ledger as it is. H5 and H6 are judged on the households for which the engine gives a figure at that day, **every entry on the same households**; the number without a figure is reported per day, and if it exceeds one household in ten at any day the bar is not met at that day | So that nobody is surprised by a count, and a rule cannot pass by not answering |
+
+---
+
 # Part R. The FY2026 confirmation test (registered 24 December 2026; to be run in July 2027)
 
 Round 1 ended with an unexpected observation: the pooled model with its **own** Student-t range
