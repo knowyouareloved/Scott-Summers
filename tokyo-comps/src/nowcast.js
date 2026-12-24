@@ -165,7 +165,7 @@ export function nowView(file, code, sector, filed, today = "") {
   const last = isObj(y) && isDay(y.fy_end) ? { fy_end: y.fy_end, doc_id: typeof y.doc_id === "string" && y.doc_id ? y.doc_id : null, filed: isDay(y.filed) ? y.filed : null, revenue: figure(y.revenue), operating_income: figure(y.operating_income) } : null;
   const rows = ["start", ...POINTS.slice(1).filter((p) => reports.some((r) => r.period === p) || (!never(p) && (REPORTS[regime].includes(p) || missing.some((m) => m.period === p))))].map((point) => {
     const r = reports.find((x) => x.period === point), gone = missing.find((m) => m.period === point && m.reason !== "not_due");
-    return { point, state: point === "start" || r ? "made" : gone ? "missing" : "ahead", report: r ?? null, reason: gone ? gone.reason : null };
+    return { point, state: point === "start" || r || TARGETS.some((t) => targets[t].points.some((p) => p.point === point)) ? "made" : gone ? "missing" : "ahead", report: r ?? null, reason: gone ? gone.reason : null };
   });
   // only the rule that was kept in the registered test, at the point it was kept for
   const kept = (target, point, rule) => { const r = file.rules?.[target]?.[point]; return isObj(r) && r.kept === true && r.rule === rule; };

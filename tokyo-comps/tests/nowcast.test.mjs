@@ -509,3 +509,10 @@ test("months later, before the file is refreshed, no sentence says what the page
   assert.match(later("9983", "ja"), /半期の報告後\s+2026年12月24日の時点で未提出/);
   assert.doesNotMatch(later("9983", "en") + later("9983", "ja"), /not filed yet|まだ提出されていません/);
 });
+
+test("an entry that has lost its list of reports doesn't deny a report its own range was made from", () => {
+  const f = structuredClone(real);
+  delete f.companies["7203"].reports;
+  assert.equal(view("7203", f).rows.find((r) => r.point === "H1").state, "made");
+  assert.match(draw("7203", "en", f).text, /After the half-year report\s+12 Nov 2026\s+now/);
+});
