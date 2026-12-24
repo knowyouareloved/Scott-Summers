@@ -314,13 +314,13 @@
      "filed": "2026-10-15",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 1015000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 146798000000.0
@@ -329,13 +329,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 1440000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 146971000000.0
@@ -581,13 +581,13 @@
      "filed": "2026-11-05",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 5041000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 44523000000.0
@@ -596,13 +596,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 4984000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 44771000000.0
@@ -925,13 +925,13 @@
      "filed": "2026-10-12",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 53303000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 631168000000.0
@@ -940,13 +940,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 53200000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 649085000000.0
@@ -1364,13 +1364,13 @@
      "filed": "2026-08-07",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 7747000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 131281000000.0
@@ -1379,13 +1379,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 2412000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 131663000000.0
@@ -2225,13 +2225,13 @@
      "filed": "2026-11-13",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 88567000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingRevenue1",
        "source": "statement",
        "value": 679090000000.0
@@ -2240,13 +2240,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 90022000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingRevenue1",
        "source": "statement",
        "value": 701263000000.0
@@ -2569,13 +2569,13 @@
      "filed": "2026-11-06",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 17233000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingRevenue1",
        "source": "statement",
        "value": 122307000000.0
@@ -2584,13 +2584,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 16807000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingRevenue1",
        "source": "statement",
        "value": 126112000000.0
@@ -2913,13 +2913,13 @@
      "filed": "2026-11-11",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 27790000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingRevenue1",
        "source": "statement",
        "value": 156139000000.0
@@ -2928,13 +2928,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 27784000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingRevenue1",
        "source": "statement",
        "value": 154545000000.0
@@ -3218,7 +3218,7 @@
      "filed": "2026-11-09",
      "last_year_same_period": {
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jpigp_cor:RevenueIFRS",
        "source": "statement",
        "value": 1296022000000.0
@@ -3227,7 +3227,7 @@
      "period": "H1",
      "ytd": {
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jpigp_cor:RevenueIFRS",
        "source": "statement",
        "value": 1333924000000.0
@@ -3722,13 +3722,13 @@
      "filed": "2026-11-16",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 14109000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 300107000000.0
@@ -3737,13 +3737,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 14471000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 315971000000.0
@@ -4066,13 +4066,13 @@
      "filed": "2026-11-09",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 4990000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 44140000000.0
@@ -4081,13 +4081,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 5526000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 46879000000.0
@@ -4582,13 +4582,13 @@
      "filed": "2026-11-06",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jpigp_cor:OperatingProfitLossIFRS",
        "source": "statement",
        "value": 63318000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jpigp_cor:RevenueIFRS",
        "source": "statement",
        "value": 346504000000.0
@@ -4597,13 +4597,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jpigp_cor:OperatingProfitLossIFRS",
        "source": "statement",
        "value": 72252000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jpigp_cor:RevenueIFRS",
        "source": "statement",
        "value": 396086000000.0
@@ -4849,13 +4849,13 @@
      "filed": "2026-08-07",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 342292000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 13391874000000.0
@@ -4864,13 +4864,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": -435327000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 15059877000000.0
@@ -5460,13 +5460,13 @@
      "filed": "2026-11-05",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jpigp_cor:OperatingProfitLossIFRS",
        "source": "statement",
        "value": 11825000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jpigp_cor:RevenueIFRS",
        "source": "statement",
        "value": 294533000000.0
@@ -5475,13 +5475,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jpigp_cor:OperatingProfitLossIFRS",
        "source": "statement",
        "value": 14648000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jpigp_cor:RevenueIFRS",
        "source": "statement",
        "value": 308182000000.0
@@ -5804,13 +5804,13 @@
      "filed": "2026-11-16",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 21177000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 544806000000.0
@@ -5819,13 +5819,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 25080000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 579197000000.0
@@ -6010,13 +6010,13 @@
      "filed": "2026-11-13",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration_NonConsolidatedMember",
+       "context": "Prior1InterimDuration_NonConsolidatedMember",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 708000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration_NonConsolidatedMember",
+       "context": "Prior1InterimDuration_NonConsolidatedMember",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 29090000000.0
@@ -6025,13 +6025,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration_NonConsolidatedMember",
+       "context": "InterimDuration_NonConsolidatedMember",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 521000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration_NonConsolidatedMember",
+       "context": "InterimDuration_NonConsolidatedMember",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 33272000000.0
@@ -6354,13 +6354,13 @@
      "filed": "2026-11-11",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 149583000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 1185599000000.0
@@ -6369,13 +6369,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 153078000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 1229817000000.0
@@ -6647,13 +6647,13 @@
      "filed": "2026-11-05",
      "last_year_same_period": {
       "operating_income": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 10785000000.0
       },
       "revenue": {
-       "context": "Prior1YTDDuration",
+       "context": "Prior1InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 74179000000.0
@@ -6662,13 +6662,13 @@
      "period": "H1",
      "ytd": {
       "operating_income": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:OperatingIncome",
        "source": "statement",
        "value": 10779000000.0
       },
       "revenue": {
-       "context": "CurrentYTDDuration",
+       "context": "InterimDuration",
        "element": "jppfs_cor:NetSales",
        "source": "statement",
        "value": 74498000000.0
@@ -6887,7 +6887,7 @@
    "note_en": "The figure the earlier study's page showed before any report about this year."
   }
  },
- "panel_sha256": "e32bc5a1e001d0988a2a4e042bc1cfbce52fcdf8b4db851b07959a26ddbbf212",
+ "panel_sha256": "174b1aa161b95d8fe5f4ecc14814b73b8c306e4ffbc3499ce85c367e578f4072",
  "protocol_added_sha256": "24c0b752a78a5822d24b93c961552e7685def546b9945562e13709f12c4d8902",
  "protocol_sha256": "fad90964f8c1c9ff8f06f699a597d0d0ec0709ee5677a69e24a69967b8a83272",
  "quantiles": [
