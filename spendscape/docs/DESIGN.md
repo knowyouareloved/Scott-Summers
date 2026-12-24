@@ -1108,23 +1108,32 @@ nobody tested.
 
 ## 16. The month in progress, day by day: studied, not shipped
 
-The forecast card already says where a month in progress may end (section 11). This round asked a narrower question of
-that figure, with the bar written down before any run ([NOWCAST.md, Part H](../../tokyo-comps/docs/NOWCAST.md)): on days 5,
-10, 15, 20 and 25 of a month, does it beat the rules anyone could apply by hand, and does its range hold as often as it says
-on each of those days? Had it passed, the card would have gained a record by day. It did not pass, on either of two runs of
-1,800 households from this project's own simulator (the second run was made once, after everything was fixed). What held: the
-figure missed far less than "last month's total" and than "spending so far × days in the month ÷ days gone" on every day;
-its 80% range held for 82 to 85% of everyday households' months and 76 to 82% of the hard ones', inside the 75 to 90% asked
-for; and the range narrowed from 36% of a typical month on day 5 to 13% on day 25, as it must: the range is only about the
-days still to come. What failed: plain addition, "spent so far + what the rest of a month usually brings", was level with it
-from mid-month and better late. The shipped figure missed by 2.4% and 5.4% more on days 20 and 25 in the first run, 2.8% and
-5.3% in the second, where the limit set in advance was 2%. The reason was measured: the engine counts the month from the
-last row in the file, not from the day the file was made, and in three to four simulated households in ten the last row is
-before that day. A version that is told the day lost nothing to addition, but was not enough better than the shipped figure
-(5% on one day of five, three were needed) to replace it. So nothing was added to the page and no number on it changed;
-giving the forecast the statement's date is a proposal for the owner, with these counts. All of it is simulation: the
-households are made up by the project that wrote the method, and no real statement was tested. What the block would have
-looked like is kept as a prototype with made-up numbers (`tests/proto/month.html`), which no page links to.
+**The answer first:** late in a month the figure the card shows is beaten by plain addition, so the planned view by day
+was not built, and no number on the page changed. All of it is simulation: the households are made up by the project
+that wrote the method, and no real statement was tested.
+
+**The question.** The forecast card already says where a month in progress may end (section 11). On days 5, 10, 15, 20
+and 25 of a month, does that figure beat the rules anyone could apply by hand, and does its range hold as often as it
+says? The bar was written down before any run ([NOWCAST.md, Part H](../../tokyo-comps/docs/NOWCAST.md)). There were two
+runs of 1,800 households from this project's own simulator; the second was made once, after everything was fixed. Had
+the figure passed, the card would have gained a record by day. It passed on neither run.
+
+**What held.** The figure missed far less than "last month's total" and than "spending so far × days in the month ÷ days
+gone" on every day. Its 80% range held for 82 to 85% of everyday households' months and 76 to 82% of the hard ones',
+inside the 75 to 90% asked for. The range narrowed from about 37% of a typical month on day 5 to 13% on day 25, as it
+must: it is only about the days still to come.
+
+**What failed.** Plain addition, "spent so far + what the rest of a month usually brings", was level with the figure from
+mid-month and better late. The figure missed by 2.4% and 5.4% more on days 20 and 25 in the first run, 2.8% and 5.3% in
+the second, where the limit set in advance was 2%.
+
+**Why.** The engine counts the month from the last row in the file, not from the day the file was made, and in three to
+four simulated households in ten the last row is before that day. A version that is told the day lost nothing to
+addition, but was not enough better than the shipped figure to replace it (5% on one day of five; three were needed).
+Giving the forecast the statement's date is a proposal for the owner, with these counts.
+
+What the view would have looked like is kept as a prototype with made-up numbers (`tests/proto/month.html`), which no page
+links to.
 
 ## Known limits
 

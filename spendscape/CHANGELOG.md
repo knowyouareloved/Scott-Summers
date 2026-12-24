@@ -12,7 +12,7 @@ No file a visitor loads has changed, and every number of 3.1.0 is unchanged.
   month usually brings): 2.4% and 5.4% more in the first run, 2.8% and 5.3% in the second, where 2% was the limit.
   So the by-day view was not built. The reason was measured: the engine counts the month from its last row, not
   from the day. Telling it the day removes the loss; that is a proposal for the owner, not a change.
-  [docs/DESIGN.md](docs/DESIGN.md), section 16; the study is Part H of
+  [docs/DESIGN.md](docs/DESIGN.md), section 16; the bar is Part H and the result section 7a of
   [Tokyo Comps' NOWCAST.md](../tokyo-comps/docs/NOWCAST.md).
 - **A prototype of that view** is in `tests/proto/month.html`, with made-up numbers and a frame that says so. No
   shipped file points at it, and a check fails if one ever does.
