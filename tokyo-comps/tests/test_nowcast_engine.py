@@ -1,0 +1,186 @@
+"""The panel as known on a day, the information points, and every baseline's arithmetic on a panel written by hand."""
+import datetime as dt
+import math
+
+import numpy as np
+import pytest
+
+from nowcast import backtest, config, engine
+from nowcast.panel import FY, OPERATING_INCOME, REVENUE, Completed, Document, Evidence, Fact, Panel
+from nowcast.prior import Prior
+
+D = dt.date
+Y18, Y19, Y20 = D(2018, 3, 31), D(2019, 3, 31), D(2020, 3, 31)
+
+
+def doc(doc_id, filed, year_end, period, figures, amendment=False, kind=None, months=None, standard="JGAAP"):
+    """figures: {(year_end, period, metric): value}, stated in the statements and the summary alike."""
+    document = Document(doc_id, "0001", kind or ("annual" if period == FY else "quarterly"), amendment, filed, year_end, period)
+    for (end, per, metric), value in figures.items():
+        for source in ("statement", "summary"):
+            document.add(end, per, metric, source, standard, "consolidated", Fact(value, months or float(config.MONTHS[per])))
+    return document
+
+
+def small(extra=(), drop=()):
+    """One company, year end March. FY2018: 1000 revenue (H1 400), profit 100 (H1 30). FY2019 H1: 440 and 45."""
+    documents = [
+        doc("A17", D(2017, 6, 25), D(2017, 3, 31), FY, {(D(2017, 3, 31), FY, REVENUE): 900, (D(2017, 3, 31), FY, OPERATING_INCOME): 80}),
+        doc("H18", D(2017, 11, 10), Y18, "H1", {(Y18, "H1", REVENUE): 400, (D(2017, 3, 31), "H1", REVENUE): 380,
+                                                 (Y18, "H1", OPERATING_INCOME): 30, (D(2017, 3, 31), "H1", OPERATING_INCOME): 25}),
+        doc("A18", D(2018, 6, 25), Y18, FY, {(Y18, FY, REVENUE): 1000, (D(2017, 3, 31), FY, REVENUE): 900,
+                                              (Y18, FY, OPERATING_INCOME): 100, (D(2017, 3, 31), FY, OPERATING_INCOME): 80}),
+        doc("H19", D(2018, 11, 12), Y19, "H1", {(Y19, "H1", REVENUE): 440, (Y18, "H1", REVENUE): 400,
+                                                 (Y19, "H1", OPERATING_INCOME): 45, (Y18, "H1", OPERATING_INCOME): 30}),
+        doc("A19", D(2019, 6, 24), Y19, FY, {(Y19, FY, REVENUE): 1080, (Y18, FY, REVENUE): 1000,
+                                              (Y19, FY, OPERATING_INCOME): 120, (Y18, FY, OPERATING_INCOME): 100}),
+    ]
+    return Panel([d for d in documents if d.doc_id not in drop] + list(extra), {"0001": "retail"}, synthetic=True)
+
+
+PRIORS = {("0001", Y18): Prior(D(2018, 6, 25), growth=0.02, growth_rule="rw", growth_pool=0.03, growth_sd=0.05,
+                               profit=0.11, profit_rule="rw", profit_pool=0.105, margin_sd=0.02)}
+
+
+def task(panel, day=D(2018, 11, 12)):
+    return backtest.task_of(panel, panel.as_of(day), day, "0001", Y19, "H1", PRIORS)
+
+
+def test_evidence_and_identities_by_hand():
+    t, reason = task(small())
+    e = t.evidence
+    assert reason == "" and isinstance(e, Evidence)
+    assert (e.ytd, e.ytd_prev, e.fy_prev, e.rest_prev) == (440, 400, 1000, 600) and e.share == pytest.approx(0.4)
+    assert e.y == pytest.approx(math.log(1.1)) and not e.restated and not e.from_comparative
+    assert (e.op_ytd, e.op_rest_prev) == (45, 70) and e.op_progress_prev == pytest.approx(0.3)
+    assert e.y_op == pytest.approx(15 / 400), "change of profit so far per unit of last year's revenue in the same months"
+    assert t.rev0 == 1000 and t.shares == (0.4,) and t.progress == (pytest.approx(0.3),)
+
+
+def test_baselines_are_the_arithmetic_they_are_named_for():
+    t, _ = task(small())
+    revenue = engine.forecast(t, "R", _empty())
+    assert revenue["rw"].point == pytest.approx(math.log(1000))
+    assert revenue["r1"].point == pytest.approx(math.log(1000) + 0.02)
+    assert revenue["rest"].point == pytest.approx(math.log(440 + 600)), "year to date plus last year's rest"
+    assert revenue["carried"].point == pytest.approx(math.log(440 + 600 * 1.1)), "the rest grows like the year to date"
+    assert revenue["share"].point == pytest.approx(math.log(440 / 0.4)), "year to date over the own mean share"
+    profit = engine.forecast(t, "O", _empty())
+    assert profit["rw"].point == pytest.approx(0.100) and profit["r1"].point == pytest.approx(0.11)
+    assert profit["rest"].point == pytest.approx((45 + 70) / 1000)
+    assert profit["carried"].point == pytest.approx(45 / 0.3 / 1000) and not profit["carried"].fell_back
+    assert profit["share"].point == pytest.approx(45 / 0.3 / 1000)
+    assert "carry" not in revenue and "bayes" not in revenue and "qreg" not in revenue, "nothing fitted, nothing forecast under those names"
+
+
+def _empty():
+    return engine.Training([], [], [])
+
+
+def test_profit_progress_rules_fall_back_outside_the_band_and_say_so():
+    low = doc("H18", D(2017, 11, 10), Y18, "H1", {(Y18, "H1", REVENUE): 400, (D(2017, 3, 31), "H1", REVENUE): 380,
+                                                   (Y18, "H1", OPERATING_INCOME): 5, (D(2017, 3, 31), "H1", OPERATING_INCOME): 25})
+    t, _ = task(small(extra=[low], drop=("H18",)))
+    profit = engine.forecast(t, "O", _empty())
+    assert t.evidence.op_progress_prev == pytest.approx(0.05)
+    assert profit["carried"].fell_back and profit["carried"].point == profit["rest"].point
+    assert profit["share"].fell_back and profit["share"].point == profit["rest"].point
+
+
+def test_one_basis_per_ratio_when_the_comparative_was_restated():
+    """The change so far is measured inside this year's report; last year's rest comes from last year's own reports."""
+    restated = doc("H19", D(2018, 11, 12), Y19, "H1", {(Y19, "H1", REVENUE): 440, (Y18, "H1", REVENUE): 420,
+                                                        (Y19, "H1", OPERATING_INCOME): 45, (Y18, "H1", OPERATING_INCOME): 30})
+    t, _ = task(small(extra=[restated], drop=("H19",)))
+    assert t.evidence.y == pytest.approx(math.log(440 / 420)) and t.evidence.rest_prev == 600 and t.evidence.restated
+
+
+def test_without_last_years_own_report_the_comparative_stands_in_and_is_flagged():
+    t, _ = task(small(drop=("H18",)))
+    assert t.evidence.from_comparative and t.evidence.rest_prev == 600 and t.shares == ()
+    revenue = engine.forecast(t, "R", _empty())
+    assert revenue["share"].fell_back and revenue["share"].point == pytest.approx(math.log(440 / 0.4))
+
+
+def test_an_information_point_is_the_first_filing_and_an_amendment_never_moves_it():
+    amended = doc("H19A", D(2018, 12, 20), Y19, "H1", {(Y19, "H1", REVENUE): 450, (Y18, "H1", REVENUE): 400}, amendment=True)
+    panel = small(extra=[amended])
+    points = [(day, point) for day, _, fy_end, point in backtest.calendar(panel) if fy_end == Y19]
+    assert points == [(D(2018, 6, 25), "start"), (D(2018, 11, 12), "H1")]
+    assert task(panel)[0].evidence.ytd == 440, "on the day of the point the amendment does not exist"
+    assert task(panel, D(2018, 12, 20))[0].evidence.ytd == 450, "from its own day it is the latest version"
+    assert panel.first_report("0001", Y19, "H1").doc_id == "H19"
+
+
+def test_an_in_year_report_filed_before_last_years_annual_report_has_no_base_year():
+    t, reason = backtest.task_of(small(), small().as_of(D(2017, 11, 10)), D(2017, 11, 10), "0001", Y18, "H1", PRIORS)
+    assert reason == "" and t.rev0 == 900
+    early = doc("H19", D(2018, 6, 1), Y19, "H1", {(Y19, "H1", REVENUE): 440, (Y18, "H1", REVENUE): 400})
+    panel = small(extra=[early], drop=("H19",))
+    _, reason = backtest.task_of(panel, panel.as_of(D(2018, 6, 1)), D(2018, 6, 1), "0001", Y19, "H1", PRIORS)
+    assert reason == "no_base_year"
+
+
+@pytest.mark.parametrize("months, reason", [(5.0, "irregular_period")])
+def test_a_span_that_is_not_three_six_or_nine_months_is_no_evidence(months, reason):
+    odd = doc("H19", D(2018, 11, 12), Y19, "H1", {(Y19, "H1", REVENUE): 440, (Y18, "H1", REVENUE): 400}, months=months)
+    assert task(small(extra=[odd], drop=("H19",)))[1] == reason
+
+
+def test_a_change_of_standard_between_the_two_columns_is_not_comparable():
+    panel = small()
+    report = panel.by_code["0001"][3]
+    assert report.doc_id == "H19"
+    mixed = Document("H19", "0001", "quarterly", False, report.filed_on, Y19, "H1")
+    mixed.add(Y19, "H1", REVENUE, "statement", "IFRS", "consolidated", Fact(440, 6.0))
+    mixed.add(Y18, "H1", REVENUE, "statement", "JGAAP", "consolidated", Fact(400, 6.0))
+    assert task(small(extra=[mixed], drop=("H19",)))[1] == "not_comparable"
+
+
+def test_completed_year_gives_the_rest_of_the_year_and_the_share():
+    done = small().view("0001").completed(Y19, "H1")
+    assert isinstance(done, Completed)
+    assert done.r == pytest.approx(math.log((1080 - 440) / 600)) and done.share == pytest.approx(440 / 1080)
+    assert done.r_op == pytest.approx(((120 - 45) - 70) / 600) and done.op_progress == pytest.approx(45 / 120)
+    # the identity the engine rests on, exact
+    e = done.evidence
+    assert math.log(e.ytd + e.rest_prev * math.exp(done.r)) == pytest.approx(math.log(1080))
+    assert (e.op_ytd + e.op_rest_prev + e.rest_prev * done.r_op) == pytest.approx(120)
+
+
+def test_truth_is_the_first_annual_report_not_its_amendment():
+    amended = doc("A19A", D(2019, 8, 1), Y19, FY, {(Y19, FY, REVENUE): 2000, (Y19, FY, OPERATING_INCOME): 500}, amendment=True)
+    panel = small(extra=[amended])
+    t, _ = task(panel)
+    for target, expected in (("R", math.log(1080)), ("O", 0.12)):
+        cell = backtest.Cell(t, target)
+        backtest.truth_of(panel, cell)
+        assert cell.truth == pytest.approx(expected) and cell.truth_filed_on == D(2019, 6, 24)
+
+
+def test_revenue_years_across_the_2021_rule_are_left_out_by_date():
+    assert backtest.excluded(D(2021, 3, 31), "JGAAP") == "asbj29" and backtest.excluded(D(2021, 3, 31), "IFRS") == ""
+    assert backtest.excluded(D(2018, 3, 31), "IFRS") == "ifrs15" and backtest.excluded(D(2019, 3, 31), "IFRS") == ""
+
+
+def test_the_floor_holds_for_in_year_entries_only_and_only_for_revenue():
+    t, _ = task(small())
+    floor = backtest.Cell(t, "R").floor
+    assert floor == pytest.approx(math.log(440)) and backtest.Cell(t, "O").floor is None
+    low = np.linspace(math.log(300), math.log(1200), 19)
+    for name in ("rest", "carried", "share", "carry", "carry+native", "qreg+native"):
+        out = backtest.coherent(name, low, floor)
+        assert out.min() == pytest.approx(floor) and np.all(np.diff(out) >= 0) and np.array_equal(out[low >= floor], low[low >= floor])
+    for name in ("rw", "r1"):
+        assert np.array_equal(backtest.coherent(name, low, floor), low), "the two rules that use no in-year report stay as stated"
+
+
+def test_no_floor_for_a_company_whose_reports_once_fell_within_a_year():
+    shrinking = doc("A18", D(2018, 6, 25), Y18, FY, {(Y18, FY, REVENUE): 390, (Y18, FY, OPERATING_INCOME): 100})
+    t, _ = task(small(extra=[shrinking], drop=("A18",)))
+    assert not t.monotone and backtest.Cell(t, "R").floor is None
+
+
+def test_next_year_end():
+    assert backtest.next_year_end(D(2019, 2, 28)) == D(2020, 2, 29) and backtest.next_year_end(D(2020, 2, 29)) == D(2021, 2, 28)
+    assert backtest.next_year_end(D(2017, 3, 20)) == D(2018, 3, 20) and backtest.next_year_end(D(2018, 12, 31)) == D(2019, 12, 31)
