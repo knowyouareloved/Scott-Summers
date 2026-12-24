@@ -1,13 +1,13 @@
 // The words of "This year so far" (src/view/nowcast.js). They are apart from i18n.js because that
 // section is loaded only when a reader gets to it; tests/i18n.test.mjs checks both together.
-// The sentence about the company's own forecast (nc_guidance) is fixed in docs/NOWCAST.md: change it there first.
+// The sentence about the company's own forecast (nc_guidance) is registered in docs/NOWCAST.md (Part I-C, C4): change it there first.
 import { addWords } from "./i18n.js";
 
 addWords({
   en: {
     nc_t_revenue: "Sales", nc_t_operating_income: "Operating profit", nc_say_revenue: "sales", nc_say_operating_income: "operating profit", nc_year: "year to {date}",
     nc_from: "From its filed reports:",
-    nc_guidance: "Worked out from the company's statutory filings only. The company publishes its own full-year forecast; it is not in our data, this range has not been compared with it and does not stand for it.",
+    nc_guidance: "Worked out from the company's statutory filings only. Most listed companies publish their own full-year forecast; none of those are in our data, so this range has not been compared with the company's own and does not stand for it.",
     nc_odds: "Ranges like this are built to hold {odds} times in 10. The middle is {mid}. It was made {point}, from reports filed by {date}.",
     nc_other_none: "{what} has no range here.",
     nc_p_start: "at the start of the year", nc_p_Q1: "after the first-quarter report", nc_p_H1: "after the half-year report", nc_p_Q3: "after the third-quarter report",
@@ -26,7 +26,7 @@ addWords({
     nc_filed: "filed {date}", nc_now: "now", nc_ahead: "not filed yet", nc_miss: "not in the data",
     nc_miss_not_found: "not found in EDINET's lists, so the range stays where the report before it left it", nc_miss_no_csv: "filed without figures a program can read", nc_miss_failed: "could not be read", nc_miss_outside_window: "older than the years EDINET still serves",
     nc_sum: "Reported so far plus what the remaining months brought last year: {v}. This is addition, not a tested forecast.",
-    nc_regime_half: "A year like this has one in-year report in EDINET. Quarterly reports to the regulator ended with quarters starting on 1 April 2024; quarterly results now go to the stock exchange only, which this page does not read.",
+    nc_regime_half: "A year like this has one in-year report in EDINET, the half-year report. No quarterly report has been filed with EDINET for quarters starting on or after 1 April 2024; this page reads EDINET's statutory reports only.",
     nc_profit_floor: "Profit reported so far is not a floor for the year: a later quarter can lose money. So no share of the year's profit is called settled here.",
     nc_lg_in: "reported so far, from zero", nc_lg_half: "built to hold half of the outcomes", nc_lg_likely: "built to hold {odds} in 10", nc_lg_last: "last year's result",
     nc_plot_label: "From top to bottom the year passes. Each row has a bar for what was reported by then and a range for the full year. The list below has the numbers.",
@@ -65,7 +65,7 @@ addWords({
   ja: {
     nc_t_revenue: "売上高", nc_t_operating_income: "営業利益", nc_say_revenue: "売上高", nc_say_operating_income: "営業利益", nc_year: "{date}までの1年",
     nc_from: "提出済みの報告書から計算：",
-    nc_guidance: "会社が法令に基づいて提出した報告書だけから計算した値です。会社自身も通期の業績予想を公表していますが、このページのデータには含まれていません。この幅は会社の予想と比べたものではなく、その代わりになるものでもありません。",
+    nc_guidance: "会社が法令に基づいて提出した報告書だけから計算した値です。上場会社の多くは通期の業績予想を自ら公表していますが、このページのデータには含まれていません。この幅は会社の予想と比べたものではなく、その代わりになるものでもありません。",
     nc_odds: "こうした幅の10件中{odds}件に実際の値が入ることを目指しています。真ん中は{mid}です。{date}までに提出された報告書を使い、{point}で計算しました。",
     nc_other_none: "{what}には、ここで示せる幅がありません。",
     nc_p_start: "期初の時点", nc_p_Q1: "第1四半期の報告後の時点", nc_p_H1: "半期の報告後の時点", nc_p_Q3: "第3四半期の報告後の時点",
@@ -84,7 +84,7 @@ addWords({
     nc_filed: "{date}提出", nc_now: "現在", nc_ahead: "まだ提出されていません", nc_miss: "データにありません",
     nc_miss_not_found: "EDINETの一覧に見つからないため、幅は1つ前の報告の時点のままです", nc_miss_no_csv: "プログラムで読める数字のない形で提出されています", nc_miss_failed: "読み取れませんでした", nc_miss_outside_window: "EDINETが提供している期間より前のものです",
     nc_sum: "これまでの実績に、前期の残りの月の実績を足すと{v}です。これは足し算であって、検証した予測ではありません。",
-    nc_regime_half: "この年度のEDINETへの期中の報告は、半期報告書の1回だけです。四半期報告書は、2024年4月1日以後に始まる四半期から廃止されました。四半期の決算は現在、証券取引所にだけ提出されており、このページでは読み込んでいません。",
+    nc_regime_half: "この年度のEDINETへの期中の報告は、半期報告書の1回だけです。2024年4月1日以後に始まる四半期については、EDINETに四半期報告書は提出されていません。このページが読み込むのは、EDINETの法定の報告書だけです。",
     nc_profit_floor: "これまでに報告された利益は、通期の下限ではありません。後の四半期が赤字になることがあるためです。そのため、利益については「通期のうち確定した割合」を示しません。",
     nc_lg_in: "これまでの実績（ゼロから）", nc_lg_half: "結果の半分が入るように作った幅", nc_lg_likely: "10のうち{odds}が入るように作った幅", nc_lg_last: "前期の実績",
     nc_plot_label: "上から下へ、期が進みます。各行に、その時点までの実績の棒と、通期の幅があります。数字は下の一覧にあります。",

@@ -203,10 +203,11 @@ limits, is in [NOWCAST.md](NOWCAST.md). This is what a reader of the page needs.
 - **What is shown.** For sales and for operating profit: what the company has reported since the year began (the
   figures of its quarterly or half-year reports, each with the document it was read from), and a range for the full
   year. The range is made again each time a report is filed: on the day last year's annual report came out ("start
-  of the year"), and after the first-quarter, half-year and third-quarter reports where they exist. A year that began
-  on or after 1 April 2024 has one in-year report in EDINET, the half-year report, so the section then has two rows.
-- **Whose arithmetic it is.** Ours, from statutory filings alone. A company publishes its own forecast for the year in
-  its earnings summaries. Those are not in EDINET and not in this project's data. The range has not been compared with
+  of the year"), and after the first-quarter, half-year and third-quarter reports where they exist. No quarterly
+  report has been filed with EDINET for quarters starting on or after 1 April 2024, so a year since then has one
+  in-year report there, the half-year report, and the section has two rows.
+- **Whose arithmetic it is.** Ours, from statutory filings alone. Most listed companies publish their own forecast for
+  the year. None of those are in this project's data. The range has not been compared with
   the company's forecast and does not stand for it, and the page says so directly under the range.
 - **What the count beside a range counts.** Ranges made the same way AT THE SAME POINT of earlier years, over all the
   companies tested: "124 of 156 held after the half-year report". A range made late in a year is easier to get right

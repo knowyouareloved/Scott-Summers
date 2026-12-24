@@ -138,7 +138,7 @@ test("the answer names whose arithmetic it is, the sentence about the company's 
     const kids = [...part.all()], lead = kids.findIndex((el) => el.attrs.class === "fw-big"), guide = kids.findIndex((el) => el.attrs.class === "nc-guide"), from = kids.findIndex((el) => el.attrs.class === "fw-say");
     assert.ok(from < lead && lead < guide, "whose arithmetic, the range, then what it was not compared with");
     assert.match(text, lang === "en" ? /From its filed reports:/ : /提出済みの報告書から計算/);
-    assert.match(text, lang === "en" ? /it is not in our data, this range has not been compared with it and does not stand for it/ : /会社の予想と比べたものではなく、その代わりになるものでもありません/);
+    assert.match(text, lang === "en" ? /Most listed companies publish their own full-year forecast; none of those are in our data, so this range has not been compared with the company's own and does not stand for it/ : /上場会社の多くは通期の業績予想を自ら公表していますが.*会社の予想と比べたものではなく、その代わりになるものでもありません/);
     assert.match(text, lang === "en" ? /made up/ : /作り物/);
     assert.match(text, lang === "en" ? /not investment advice/ : /投資助言ではなく/);
     const now = v.targets[v.lead].now.record;
