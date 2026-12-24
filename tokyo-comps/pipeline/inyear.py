@@ -37,9 +37,11 @@ document about the latest period (then the later submission, an amendment
 after its original). The first-quarter report of the next year states last
 year's first quarter again, so from its filing day that is the figure.
 
-What is written here from memory of EDINET and not yet seen in a real file is
-marked VERIFY. `--contexts` and the tests on real extracts are how each such
-line becomes a fact or is corrected.
+What this file assumes about EDINET was first written from memory and then
+checked against EDINET's own lists and 29 real reports of 2017 to 2026 (the
+probe of 24 December 2026, tools/probe_inyear.py on the data branch). Each
+such line says what was seen. `--contexts` repeats the check on every report
+held, and the tests on real extracts keep it.
 """
 from __future__ import annotations
 
@@ -78,15 +80,21 @@ PANEL_COLUMNS = ["code", "fiscal_year_end", "period", "period_end", "months", "m
 COMPANY_COLUMNS = ["code", "name_en", "name_ja", "sector", "sector_en", "sector_ja", "fye_month",
                    "standard_latest", "first_period", "last_period", "n_quarterly", "n_half_year", "n_annual"]
 
-# docTypeCode -> (kind, is an amendment). VERIFY: the four in-year codes.
+# docTypeCode -> (kind, is an amendment). Seen in EDINET's lists for our 136 companies over ten
+# years: 140 四半期報告書 (2,951), 150 訂正四半期報告書 (78), 160 半期報告書 (406), 170 訂正半期報告書 (8),
+# every one with a CSV. Quarterly reports are served for the whole ten-year window.
 DOC_KINDS: dict[str, tuple[str, int]] = {
     ed.ANNUAL_REPORT: ("annual", 0), ed.ANNUAL_REPORT_AMENDED: ("annual", 1),
     ed.QUARTERLY_REPORT: ("quarterly", 0), ed.QUARTERLY_REPORT_AMENDED: ("quarterly", 1),
     ed.HALF_YEAR_REPORT: ("half_year", 0), ed.HALF_YEAR_REPORT_AMENDED: ("half_year", 1),
 }
-# Context names of an in-year report, without Duration/Instant: (years back, basis). VERIFY, all six:
-# a quarterly report states the year to date and, sometimes, the latest three months;
-# a half-year report states its six months as "Interim".
+# Context names of an in-year report, without Duration/Instant: (years back, basis). All six seen
+# in real reports. A quarterly report states the year to date (CurrentYTD, Prior1YTD) and, where
+# the company prints them, the latest three months (CurrentQuarter, Prior1Quarter: IFRS filers
+# mostly; under Japanese GAAP usually nothing but earnings per share). The half-year reports
+# that replaced it were first filed on the quarterly form with the same names (2024, 2025:
+# file jpcrp040300-q2r, period "Q2") and later on a form of their own (file jpcrp040300-ssr,
+# period "HY") that calls its six months Interim and Prior1Interim. Both are read.
 SPANS: dict[str, tuple[int, str]] = {
     "CurrentYTD": (0, "ytd"), "Prior1YTD": (1, "ytd"),
     "CurrentQuarter": (0, "single"), "Prior1Quarter": (1, "single"),
@@ -97,7 +105,7 @@ ANY_PERIOD = re.compile(r"^[A-Za-z0-9]+(Duration|Instant)(_NonConsolidatedMember
 # Months from the start of the fiscal year -> the period's name.
 PERIODS = {3: "Q1", 6: "H1", 9: "Q3"}
 ORDER = {"Q1": 1, "H1": 2, "Q3": 3, "FY": 4}
-# What the report calls its own period (TypeOfCurrentPeriodDEI). VERIFY the element and its values.
+# What the report calls its own period (TypeOfCurrentPeriodDEI; these four values seen).
 STATED_PERIOD = {"Q1": 3, "Q2": 6, "HY": 6, "Q3": 9}
 # The statements' metrics, and the summary table's (history.py's names -> ours).
 STATEMENT_METRICS = ("revenue", "operating_income", "net_income")
@@ -105,7 +113,8 @@ SUMMARY_METRICS = {"sales": "revenue", "operating_income": "operating_income", "
 METRICS = ("revenue", "operating_income", "ordinary_income", "pretax_income", "net_income", "operating_margin")
 # Quarterly reports stopped with the quarters that begin on or after this day; the report on the
 # first half became a half-year report and nothing is filed for the first and third quarter.
-# VERIFY against EDINET's lists (the law was changed in November 2023, in force 1 April 2024).
+# EDINET's lists agree: of our companies' years ending in 2025, 15 have a first-quarter report
+# (years that began before April 2024) and none a third-quarter one; from 2026 none has either.
 NO_QUARTERLY_FROM = "2024-04-01"
 DUE_DAYS = {"Q1": 45, "H1": 45, "Q3": 45, "FY": 92}  # days after the period's end by which a report is due
 
@@ -157,15 +166,25 @@ def day_after(iso: str) -> str:
 
 def period_of(facts: list[ps.Fact], meta: dict[str, Any]) -> dict[str, Any]:
     """Which period of which fiscal year an in-year report is about, from the
-    dates it states itself; EDINET's list supplies the period's end where the
-    report does not (VERIFY the four element names; each has a fallback).
+    dates it states itself (the DEI elements read here were in every real
+    report looked at, 2017 to 2026; each still has a fallback). EDINET's
+    list is a poor second: for a quarterly report it gives the three months
+    of the quarter, for a half-year report mostly the whole fiscal year, and
+    for an amendment nothing. So the list's end is used for quarterly
+    reports only, and a half-year report without its own date ends six
+    months after its year began.
 
     {"fy_start", "fy_end", "start", "end", "months", "period", "fy_months", "flags",
      "prior": {"fy_end", "end"}}"""
     dei = pn._dei(facts)
     flags: list[str] = []
     fy_start, fy_end = _date(dei.get("CurrentFiscalYearStartDateDEI")), _date(dei.get("CurrentFiscalYearEndDateDEI"))
-    end = _date(dei.get("CurrentPeriodEndDateDEI")) or _date(meta.get("period_end"))
+    half_year = DOC_KINDS.get(str(meta.get("doc_type")), ("", 0))[0] == "half_year"
+    end = _date(dei.get("CurrentPeriodEndDateDEI"))
+    if end is None and half_year and fy_start:
+        end = add_months(fy_start, 6)
+    if end is None and not half_year:
+        end = _date(meta.get("period_end"))
     stated = STATED_PERIOD.get((dei.get("TypeOfCurrentPeriodDEI") or "").strip().upper())
     if end is None:
         raise ValueError(f"{meta.get('doc_id')}: no period end in the report or in EDINET's list")
@@ -301,8 +320,8 @@ def filing_rows(code: str, facts: list[ps.Fact], meta: dict[str, Any], cfg: dict
 
 def _quarter_column_only(rows: list[Row]) -> None:
     """A first-quarter report whose only column is the quarter: its three
-    months ARE the year to date. (Whether any filer tags a first quarter that
-    way is not known: VERIFY. The rule costs nothing if none does.)"""
+    months ARE the year to date. (The real first-quarter reports looked at
+    all use the year-to-date names; the rule costs nothing if none differs.)"""
     have = {(r["fiscal_year_end"], r["metric"], r["scope"], r["standard"], r["source"]) for r in rows if r["basis"] == "ytd"}
     for r in rows:
         key = (r["fiscal_year_end"], r["metric"], r["scope"], r["standard"], r["source"])
@@ -656,8 +675,12 @@ def coverage(rows: list[Row], index: dict[str, Any], universe: dict[str, Any], t
             spans[(r["code"], r["fiscal_year_end"])] = start
     listed: dict[tuple[str, str], str] = {}
     for rec in index.get("filings", {}).values():
-        if rec["status"] != "held" and rec.get("period_end"):
-            listed[(rec["code"], rec["period_end"])] = rec["status"]
+        if rec["status"] == "held" or not rec.get("period_end"):
+            continue
+        end = rec["period_end"]
+        if DOC_KINDS.get(str(rec.get("doc_type")), ("", 0))[0] == "half_year" and rec.get("period_start"):
+            end = add_months(rec["period_start"], 6)  # the list gives a half-year report its whole fiscal year
+        listed[(rec["code"], end)] = rec["status"]
     companies: dict[str, Any] = {}
     totals: dict[str, int] = {}
     cohorts: dict[str, dict[str, dict[str, int]]] = {}

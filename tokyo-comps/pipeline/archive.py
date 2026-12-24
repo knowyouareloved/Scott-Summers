@@ -449,6 +449,56 @@ def year_end_months(data: Path, archive: Archive) -> dict[int, int]:
     return out
 
 
+def in_year_summary(archive: Archive) -> list[str]:
+    """Counts only: reports by kind, year of filing and what became of them."""
+    table: dict[tuple[str, str], dict[str, int]] = {}
+    for rec in archive.index["filings"].values():
+        cell = table.setdefault((rec["doc_type"], rec["filing_date"][:4]), {})
+        cell[rec["status"]] = cell.get(rec["status"], 0) + 1
+    lines = [f"type {t} filed {y}: " + ", ".join(f"{n} {st}" for st, n in sorted(cell.items()))
+             for (t, y), cell in sorted(table.items())]
+    bad = [f"- {r['code']} {r['doc_id']} ({r['filing_date']}, type {r['doc_type']}): {r.get('problem') or r['status']}"
+           for r in sorted(archive.index["filings"].values(), key=lambda r: (r["code"], r["filing_date"]))
+           if r["status"] in ("failed", "no_csv", "empty")]
+    return lines + bad
+
+
+def in_year_main(args: argparse.Namespace) -> int:
+    """`--inyear`: the same search and fetch for quarterly and half-year
+    reports, kept in their own folder with their own filter. The year-end
+    months that order the search come from the annual archive."""
+    from . import inyear as iy
+
+    out = Path(args.out) if args.out != str(DATA / "history") else iy.OUT
+    archive = Archive(out, keep=iy.keep)
+    universe = wide_universe(DATA)
+    codes = [c for sec in universe["sectors"].values() for c in sec["companies"]]
+    if not args.report:
+        try:
+            client = ed.Edinet(cache_dir=args.cache)
+        except ed.EdinetError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
+        deadline = time.monotonic() + args.budget_minutes * 60
+        try:
+            print(f"looking for in-year reports of {len(codes)} companies, {args.years:g} years back…")
+            left, wanted = collect(client, archive, codes, args.years, year_end_months(DATA, Archive(DATA / "history")),
+                                   universe, deadline, keep_zips=args.keep_zips, doc_types=ed.IN_YEAR_REPORTS,
+                                   weight=in_year_weight)
+        except ed.EdinetError as e:
+            archive.save()
+            print(f"error: {e}", file=sys.stderr)
+            return 2
+        print(f"left for the next run: {left} days, {wanted} reports")
+    check_names(archive, universe)
+    archive.save()
+    lines = in_year_summary(archive)
+    print("\n".join(lines))
+    from .build import to_page
+    to_page(["## In-year reports for the panel", "", *lines])
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     from . import panel as pn
 
@@ -460,7 +510,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cache", default=str(ROOT / "cache"))
     ap.add_argument("--report", action="store_true", help="no network: write and print the report of what is held")
     ap.add_argument("--keep-zips", action="store_true")
+    ap.add_argument("--inyear", action="store_true",
+                    help="quarterly and half-year reports instead, into data/inyear (then: python -m pipeline.inyear)")
     args = ap.parse_args(argv)
+    if args.inyear:
+        return in_year_main(args)
     out = Path(args.out)
     archive = Archive(out)
     universe = wide_universe(DATA)

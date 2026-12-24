@@ -463,8 +463,8 @@ def write_in_year(r: Report, kind: str, q: int, cur: list[dict[str, float]], pre
            ("CurrentFiscalYearEndDateDEI", c.year_end(year).isoformat()), ("CurrentPeriodEndDateDEI", end.isoformat()),
            ("EDINETCodeDEI", c.edinet), ("SecurityCodeDEI", c.code + "0"),
            ("WhetherConsolidatedFinancialStatementsArePreparedDEI", "false" if c.parent_only else "true")]
-    if modern:  # older reports go without: the reader has to manage from the dates
-        dei.append(("TypeOfCurrentPeriodDEI", "HY" if kind == "half_year" else f"Q{q}"))
+    if modern:  # every real report looked at has these; the reader's fallbacks are tested by hand-written reports
+        dei.append(("TypeOfCurrentPeriodDEI", "HY" if interim_names else f"Q{q}"))
         if prev is not None:
             prev_start = c.year_end(year - 2) + dt.timedelta(days=1)
             dei += [("ComparativePeriodEndDateDEI", add_months(prev_start, 3 * q).isoformat()),
@@ -575,16 +575,19 @@ def in_year_reports(c: Company, true: dict[int, dict[str, float]],
             def put(doc_type: str, day: dt.date, figures: list[dict[str, float]], csv: bool = True) -> None:
                 world["n"] += 1
                 r = Report(c, year, f"SYQ{world['n']:05d}", doc_type, day)
-                r.form = "jpcrp040300-q%dr-001" % q if kind == "quarterly" else "jpcrp050000-ssr-001"
+                # as in the real files: the first half-year reports came on the quarterly form (period "Q2",
+                # year-to-date names), those of years from April 2025 on a form of their own ("HY", Interim)
+                own_form = kind == "half_year" and fy_start >= dt.date(2025, 4, 1)
+                r.form = "jpcrp040300-ssr-001" if own_form else "jpcrp040300-q%dr-001" % q
                 write_in_year(r, kind, q, figures, before, after.get(year - 1, {}).get((year - 1, std)),
-                              modern=end >= dt.date(2019, 1, 1),
-                              quarter_columns=std == "IFRS" or int(c.code) % 4 == 0,
-                              interim_names=kind == "half_year" and int(c.code) % 2 == 1)
+                              modern=True, quarter_columns=std == "IFRS" or int(c.code) % 4 == 0,
+                              interim_names=own_form)
                 world["lists"].setdefault(day.isoformat(), []).append({
                     "docID": r.doc_id, "secCode": c.code + "0", "edinetCode": c.edinet, "filerName": c.name_ja,
                     "docTypeCode": doc_type, "submitDateTime": f"{day.isoformat()} 15:00",
-                    "periodStart": fy_start.isoformat() if doc_type in ("140", "160") else None,
-                    "periodEnd": end.isoformat() if doc_type in ("140", "160") else None,
+                    # the list's period: the quarter for a quarterly report, the fiscal year for a half-year one
+                    "periodStart": {"140": quarter_start.isoformat(), "160": fy_start.isoformat()}.get(doc_type),
+                    "periodEnd": {"140": end.isoformat(), "160": c.year_end(year).isoformat()}.get(doc_type),
                     "docDescription": "SYNTHETIC " + ("四半期報告書" if kind == "quarterly" else "半期報告書"),
                     "withdrawalStatus": "0", "csvFlag": "1" if csv else "0", "parentDocID": None})
                 if csv:

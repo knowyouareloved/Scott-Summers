@@ -3,9 +3,9 @@ synthetic world.
 
 Every report here is SYNTHETIC: rows in the layout of EDINET's "XBRL to CSV"
 files with invented numbers. The context and DEI names of quarterly and
-half-year reports are written from memory until real extracts are held
-(pipeline/inyear.py marks each VERIFY); tests/test_inyear_real.py checks
-them against real files once those exist.
+half-year reports are those seen in real reports (pipeline/inyear.py says
+where); tests/test_inyear_real.py checks the real extracts themselves once
+they are held.
 """
 import datetime as dt
 import io
@@ -144,6 +144,29 @@ def test_a_half_year_report_is_read_under_either_set_of_context_names():
         now = one(rows, metric="revenue", rel_year=0, source="statement")
         assert (now["period"], now["basis"], now["doc_kind"], now["value"]) == ("H1", "ytd", "half_year", 700 * M)
         assert one(rows, metric="revenue", rel_year=1, source="statement")["value"] == 650 * M
+
+
+def test_edinets_list_period_is_not_trusted_for_a_half_year_report():
+    # the list gives a half-year report its whole fiscal year (2025-04-01 to 2026-03-31), an amendment nothing
+    bare = {"CurrentFiscalYearStartDateDEI": "2025-04-01", "CurrentFiscalYearEndDateDEI": "2026-03-31",
+            "TypeOfCurrentPeriodDEI": "HY"}
+    span = iy.period_of(report([], bare), meta("HY", "2025-11-10", doc_type="160", period_end="2026-03-31"))
+    assert (span["period"], span["end"], span["months"]) == ("H1", "2025-09-30", 6)
+    span = iy.period_of(report([], bare), meta("HYX", "2026-01-10", doc_type="170"))
+    assert (span["period"], span["end"]) == ("H1", "2025-09-30")
+    # for a quarterly report the list's end is the quarter's end and may stand in
+    quarter = {"CurrentFiscalYearStartDateDEI": "2022-04-01", "CurrentFiscalYearEndDateDEI": "2023-03-31"}
+    span = iy.period_of(report([], quarter), meta("Q3", "2023-02-10", period_end="2022-12-31"))
+    assert (span["period"], span["end"]) == ("Q3", "2022-12-31")
+    # and a listed half-year report that is not held is matched to the half year it is about
+    universe = {"sectors": {"s": {"name_en": "S", "name_ja": "S", "companies": {"9999": {"name_en": "N", "name_ja": "N"}}}}}
+    rows = iy.build_facts([("9999", report(quarterly(1, 1), dei(start="2024-04-01", end="2025-03-31",
+                                                                period_end="2024-09-30", label="Q2")),
+                            meta("H24", "2024-11-10", doc_type="160"))], [])
+    index = {"filings": {"X": {"code": "9999", "status": "no_csv", "doc_type": "160", "period_start": "2025-04-01",
+                               "period_end": "2026-03-31"}}}
+    got = iy.coverage(rows, index, universe, dt.date(2026, 1, 15), 3.0)
+    assert got["companies"]["9999"]["years"]["2026-03-31"]["H1"] == "no_csv"
 
 
 def test_a_nine_month_year_is_marked_and_its_whole_year_is_never_taken_for_a_third_quarter():
@@ -498,7 +521,9 @@ def test_the_in_year_archive_holds_in_year_reports_only_and_a_second_run_asks_fo
     census = iy.context_census(archive.filings())
     used = census["140"]["contexts"]
     assert used["CurrentYTDDuration"] + used["CurrentYTDDuration_NonConsolidatedMember"] == census["140"]["documents"]
-    assert set(census["140"]["period_types"]) == {"Q1", "Q2", "Q3", "(absent)"}
+    assert set(census["140"]["period_types"]) == {"Q1", "Q2", "Q3"}
+    assert set(census["160"]["period_types"]) == {"Q2", "HY"}  # the quarterly form first, then its own
+    assert {"CurrentYTDDuration", "InterimDuration"} <= set(census["160"]["contexts"])
 
 
 def test_quarterly_filing_days_come_first_in_the_search(tmp_path):
@@ -506,3 +531,17 @@ def test_quarterly_filing_days_come_first_in_the_search(tmp_path):
     days = ar.days_to_scan(archive, dt.date(2026, 12, 1), 1.0, {3: 10}, ar.in_year_weight)
     first = {d.strftime("%m") for d in days[:30]}
     assert first <= {"08", "11", "02"}  # 35 to 46 days after June, September and December
+
+
+def test_the_archive_command_for_in_year_reports_says_what_is_held_without_the_network(tmp_path, capsys):
+    archive = ar.Archive(tmp_path, keep=iy.keep)
+    archive.index["filings"] = {
+        "A": {"code": "7203", "doc_id": "A", "doc_type": "140", "filing_date": "2023-08-04", "status": "held",
+              "filer_name": "トヨタ自動車株式会社", "edinet_code": "E02144", "period_end": "2023-06-30"},
+        "B": {"code": "7203", "doc_id": "B", "doc_type": "160", "filing_date": "2024-11-13", "status": "no_csv",
+              "filer_name": "トヨタ自動車株式会社", "edinet_code": "E02144", "period_end": "2025-03-31"}}
+    archive.save()
+    assert ar.main(["--inyear", "--report", "--out", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "type 140 filed 2023: 1 held" in out and "type 160 filed 2024: 1 no_csv" in out
+    assert "- 7203 B (2024-11-13, type 160): no_csv" in out
