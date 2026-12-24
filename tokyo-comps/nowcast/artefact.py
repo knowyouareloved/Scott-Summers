@@ -5,7 +5,7 @@ at each information point reached, the forecast of the full year by the entry th
 that point (report.py decides which, by the protocol's rule), as seven quantiles in yen, with
 the mechanical rule's middle and range beside it. EVERY POINT NAMES THE RULE THAT MADE IT
 (`rule`), and the numbers printed are that rule's row of the fold table at that point: round
-1's fault was a label taken from another horizon, and tests/test_nowcast_artefact.py checks
+1's fault was a label taken from another horizon, and tests/test_nowcast_study.py checks
 every published point against the table.
 
 Beside the forecasts stands the record of ranges made the same way at the same point, as

@@ -1,6 +1,7 @@
 """Findings made after the registered run (nowcast/analysis/after_run.py): the counts docs/NOWCAST.md prints for them, and
-two faults that cannot be repaired without changing a registered rule or the run, pinned as expected failures."""
+three faults that cannot be repaired without changing a registered rule or a published output, pinned as expected failures."""
 import importlib.util
+import json
 import re
 from pathlib import Path
 
@@ -92,3 +93,27 @@ def test_outcomes_on_another_basis_and_the_reading_without_any_of_these_cells(af
     left = module.without(folds, cells, "R")
     assert left["rest"]["share"] == pytest.approx(0.249, abs=5e-4) and left["share"]["share"] == pytest.approx(0.025, abs=5e-4)
     assert left["carried"]["p"] > 0.05 and left["share"]["p"] > 0.9
+
+
+def _last_years(facts):
+    """(company, its `last_year` block in the published file, the day that block's document was filed)"""
+    published = json.loads((ROOT / "data" / "nowcast.json").read_text(encoding="utf-8"))["companies"]
+    filed = facts.drop_duplicates("doc_id").set_index("doc_id").filed_on
+    return [(code, company["last_year"], filed[company["last_year"]["doc_id"]]) for code, company in published.items()]
+
+
+@pytest.mark.xfail(strict=True, reason="data/nowcast.json pairs last year's newest document and figures with the first filing's day (nowcast/artefact.py, "
+                                       "build). The file is a published output of the registered run and is not rewritten; docs/SPEC.md says how to read it.")
+def test_last_years_document_is_published_with_its_own_filing_day(after):
+    assert all(block["filed"] == day for _, block, day in _last_years(after[2]))
+
+
+def test_what_the_wrong_filing_day_touches(after):
+    facts = after[2]
+    wrong = [code for code, block, day in _last_years(facts) if block["filed"] != day]
+    assert len(wrong) == 17
+    first = facts[(facts.doc_kind == "annual") & (facts.rel_year == 0) & (facts.amendment == 0) & (facts.source == "statement")]
+    first = {(r.code, r.fiscal_year_end, r.metric): r.value for r in first.itertuples()}
+    changed = [(code, metric) for code, block, _ in _last_years(facts) for metric in ("revenue", "operating_income")
+               if metric in block and abs(first.get((code, block["fy_end"], metric), block[metric]["value"]) - block[metric]["value"]) > 1]
+    assert changed == [("4568", "operating_income")], "for the others the amended report repeats the figure"

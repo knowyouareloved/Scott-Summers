@@ -857,7 +857,7 @@ added to Spendscape.
 | Up to when | Reports filed up to 24 December 2026. The files carry `as_of` 2026-12-25 because it was already the 25th in Japan when they were built |
 | Information points with a report | start 1,332; Q1 978; H1 1,339; Q3 1,050 |
 | The change of regime, as found | No quarterly report was filed for a quarter starting on or after 1 April 2024. Scored H1 cells from quarterly reports: 577 (revenue), 609 (profit); from half-year reports: 248 and 234 |
-| Late reports | Of 2,951 list entries of original quarterly reports found by securities code, 2,877 were filed within 45 days of the quarter's end, 62 within 60, 12 later (the probe's count) |
+| Late reports | Of 2,951 list entries of original quarterly reports found by securities code, 2,877 were filed within 45 days of the quarter's end, 62 within 60, 12 later (the probe's count; one of the 12 is a second listing of a report filed in time) |
 
 What became of the information points (one company-year at one point counted once):
 
@@ -1324,7 +1324,7 @@ the method; none of this is a statement about a real ledger.
   company-years of section 1, `carry` saves 24.9% against `rest` at the half year for revenue, is still level with
   `share` (+2.5%), and no verdict changes. Among the years in progress in `data/nowcast.json` one is touched: Zensho
   (fiscal year to March 2027), whose sum is 3.9% higher than its half-year report's own basis would make it.
-- **Companies in trouble.** The universe was chosen in 2026 from companies listed then. Twelve quarterly
+- **Companies in trouble.** The universe was chosen in 2026 from companies listed then. Eleven quarterly
   reports in ten years were filed more than 60 days after the quarter's end; a point without a report is
   not scored. The ranges are too narrow for "a listed company" in general.
 - **Operating profit of IFRS filers before fiscal 2019**, and of the seven companies that present none.
