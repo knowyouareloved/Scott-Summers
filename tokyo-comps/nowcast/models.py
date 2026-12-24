@@ -74,6 +74,7 @@ class CarryFit:
     sector_syy: Mapping[str, float]
     weight: float                       # sum over sectors of S_yy / (1 + lam S_yy): precision of b, in units of 1 / v
     n: int
+    winsorised: int = 0                 # training rows whose y or r was moved in by `winsorise`
 
     def carry_of(self, sector: str) -> float:
         return self.sector_b.get(sector, self.b)
@@ -96,7 +97,9 @@ def fit_carry(y: np.ndarray, r: np.ndarray, sector: Sequence[str]) -> CarryFit |
     n = len(y)
     if n < config.CARRY_MIN_ROWS:
         return None
-    y, r = winsorise(np.asarray(y, dtype=float)), winsorise(np.asarray(r, dtype=float))
+    raw_y, raw_r = np.asarray(y, dtype=float), np.asarray(r, dtype=float)
+    y, r = winsorise(raw_y), winsorise(raw_r)
+    moved = int(np.sum((y != raw_y) | (r != raw_r)))
     names, index = np.unique(np.asarray(sector), return_inverse=True)
     syy = np.bincount(index, weights=y * y, minlength=len(names))
     syr = np.bincount(index, weights=y * r, minlength=len(names))
@@ -131,7 +134,7 @@ def fit_carry(y: np.ndarray, r: np.ndarray, sector: Sequence[str]) -> CarryFit |
         own = np.where(syy > 0, syr / np.where(syy > 0, syy, 1), b)
     sector_b = b + shrink * (own - b)
     return CarryFit(b, math.sqrt(v / weight), v, tau, dict(zip(map(str, names), map(float, sector_b))),
-                    dict(zip(map(str, names), map(float, syy))), weight, n)
+                    dict(zip(map(str, names), map(float, syy))), weight, n, moved)
 
 
 @dataclass(frozen=True)
@@ -162,22 +165,22 @@ def fit_bayes(y: np.ndarray, r: np.ndarray, m0: np.ndarray, s0: np.ndarray) -> B
     if not reference > 0:
         return None
     grid = np.array(config.BAYES_GRID)
+    sds = grid * reference * 0.25
     best: tuple[float, float, float, float] | None = None
     s2 = np.asarray(s0, dtype=float) ** 2
     for k in grid:
         a = (k * k) * s2                                         # (n,)
-        for w in grid * reference * 0.25:
+        for w in sds:
             vy = a + w * w
             # log density of dy, then of dr given dy: mean (a / vy) dy, variance a (1 - a / vy) + p^2
-            head = -0.5 * (np.log(vy) + dy * dy / vy)
+            head = float(np.sum(-0.5 * (np.log(vy) + dy * dy / vy)))
             gain = a / vy
             left = dr - gain * dy
-            base = a * (1 - gain)
-            for p in grid * reference * 0.25:
-                vr = base + p * p
-                likelihood = float(np.sum(head - 0.5 * (np.log(vr) + left * left / vr)))
-                if best is None or likelihood > best[0]:
-                    best = (likelihood, float(k), float(w), float(p))
+            vr = (a * (1 - gain))[None, :] + (sds * sds)[:, None]        # every p at once: (grid, n)
+            tail = -0.5 * np.sum(np.log(vr) + (left * left)[None, :] / vr, axis=1)
+            at = int(np.argmax(tail))                                   # the first of equals
+            if best is None or head + float(tail[at]) > best[0]:
+                best = (head + float(tail[at]), float(k), float(w), float(sds[at]))
     assert best is not None
     return BayesFit(best[1], best[2], best[3], n)
 

@@ -35,7 +35,7 @@ from lab.facts import crosses_asbj29
 
 from . import config, engine, models
 from .engine import START, Made, Task, Training
-from .panel import FY, OPERATING_INCOME, REVENUE, Completed, Panel, cohort
+from .panel import FY, OPERATING_INCOME, REVENUE, Completed, Evidence, Panel, cohort
 from .prior import Prior
 
 QCOLS = [f"q{int(round(q * 100)):02d}" for q in config.QUANTILES]
@@ -74,6 +74,7 @@ class Cell:
     truth_filed_on: dt.date | None = None
     truth_sensitivity: float | None = None      # the outcome of a year left out by date (asbj29, ifrs15): scored in a sensitivity row only
     fit: dict[str, float | None] = field(default_factory=dict)
+    two_truths: bool = False                    # the year's revenue differs between the statements and the table by more than TWO_TRUTHS_BY
 
     @property
     def floor(self) -> float | None:
@@ -123,12 +124,13 @@ def task_of(root: Panel, cut: Panel, day: dt.date, code: str, fy_end: dt.date, p
         prev_end = max((d.fiscal_year_end for d in view.documents if d.period == FY and next_year_end(d.fiscal_year_end) == fy_end),
                        default=None)
     else:
-        found = view.evidence(fy_end, point)
+        found: object = "after_annual_report" if view.own(fy_end, FY) is not None else view.evidence(fy_end, point)
         if isinstance(found, str):
             reason = found
             report = view.own(fy_end, point)
             prev_end = None if report is None else report.previous_year_end()
         else:
+            assert isinstance(found, Evidence)
             evidence, prev_end = found, found.prev_end
     rev0 = rev_prev = op_prev = None
     if prev_end is not None:
@@ -185,6 +187,9 @@ def truth_of(root: Panel, cell: Cell) -> None:
         if stated is None or not stated[0] > 0:
             cell.truth_status = "not_comparable"
             return
+        both = [found[0].value for source in config.SOURCES
+                if (found := report.get(task.fy_end, FY, REVENUE, source)) is not None and found[0].value > 0]
+        cell.two_truths = len(both) == 2 and abs(both[0] / both[1] - 1) > config.TWO_TRUTHS_BY
         why = excluded(task.prev_end, stated[2])
         if why:
             cell.truth_status, cell.truth_sensitivity = "excluded_" + why, math.log(stated[0])
@@ -263,8 +268,9 @@ def layer(cells: Sequence[Cell]) -> pd.DataFrame:
                     "rest_prev_revenue": None if e is None else e.rest_prev,
                     "y": None if e is None else (e.y if target == "R" else e.y_op),
                     "share_prev": None if e is None else e.share,
-                    "from_comparative": bool(e is not None and e.from_comparative), "restated": bool(e is not None and e.restated),
-                    "floor": cell.floor, **cell.fit}
+                    "restated": bool(e is not None and e.restated), "standard": "" if e is None else e.standard,
+                    "source": "" if e is None else e.source,
+                    "floor": cell.floor, "two_truths": cell.two_truths, **cell.fit}
                 if cell.status != "ok":
                     rows.append({**common, "entry": "", "scored": False})
                     continue
@@ -281,7 +287,8 @@ def layer(cells: Sequence[Cell]) -> pd.DataFrame:
                     if forecast.native is not None and name in engine.NATIVE:
                         entries[name + "+native"] = (float(forecast.native[len(forecast.native) // 2]),
                                                      coherent(name, ranges.monotone(forecast.native), cell.floor), 0, forecast.fell_back)
-                scored = cell.truth is not None and all(name in entries and entries[name][1] is not None for name in engine.REQUIRED)
+                required = engine.REQUIRED_AT_START if point == START else engine.REQUIRED
+                scored = cell.truth is not None and all(name in entries and entries[name][1] is not None for name in required)
                 for name, (value, quantiles, n_errors, fell_back) in entries.items():
                     row = {**common, "entry": name, "value": value, "n_errors": n_errors, "scored": scored, "fell_back": fell_back}
                     if quantiles is not None:
@@ -289,10 +296,10 @@ def layer(cells: Sequence[Cell]) -> pd.DataFrame:
                     rows.append(row)
     columns = ["origin", "code", "sector", "target", "point", "fy_end", "cohort", "regime", "status", "truth", "truth_status",
                "truth_filed_on", "truth_sensitivity", "entry", "value", "n_errors", *QCOLS, "scored", "fell_back", "floor", "doc_id",
-               "ytd", "rest_prev", "rest_prev_revenue", "y", "share_prev", "rev0", "from_comparative", "restated",
-               "carry_b", "carry_b_sector", "carry_se", "carry_tau", "carry_n"]
+               "ytd", "rest_prev", "rest_prev_revenue", "y", "share_prev", "rev0", "restated", "standard", "source",
+               "carry_b", "carry_b_sector", "carry_se", "carry_tau", "carry_n", "carry_winsorised", "two_truths"]
     table = pd.DataFrame(rows, columns=columns)
-    for flag in ("scored", "fell_back", "from_comparative", "restated"):
+    for flag in ("scored", "fell_back", "restated", "two_truths"):
         table[flag] = table[flag].astype("boolean").fillna(False).astype(bool)
     # A cohort with only a handful of scored forecasts at a point is not a year (round 1, A8).
     counted = table[table.scored & (table.entry == "rw")].groupby(["target", "point", "cohort"]).size()

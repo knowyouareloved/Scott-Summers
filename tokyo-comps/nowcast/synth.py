@@ -46,6 +46,7 @@ class World:
     first_report: int = 2014        # first fiscal year with documents in the panel
     last_cohort: int = 2025
     half_year_from: int = 2024      # from this fiscal year on, only the half-year report
+    growth: float = 0.03            # the mean yearly growth every company shares
     level_sd: float = 0.02
     year_sd: float = 0.03
     news_sd: float = 0.05
@@ -71,7 +72,7 @@ def make(world: World = World(), seed: int = 1) -> tuple[Panel, annual_facts.Fac
     n, years = world.companies, world.last_cohort - world.first_cohort + 1
     sector = np.arange(n) % world.sectors
     scale = np.array(world.carry_by_sector)[sector] if world.carry_by_sector else np.ones(n)
-    level = rng.normal(0.03, world.level_sd, n)
+    level = rng.normal(world.growth, world.level_sd, n)
     year = rng.normal(0, world.year_sd, years)
     news = rng.normal(0, world.news_sd, (n, years))
     shared = level[:, None] + scale[:, None] * (year[None, :] + news)

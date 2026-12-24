@@ -1,6 +1,6 @@
 """Round 1's start-of-year forecasts, as the nowcast uses them: read from round 1's own fold table.
 
-Two uses (docs/NOWCAST.md): the baseline `r1` ("the start-of-year forecast, held": the point of
+Two uses (docs/NOWCAST.md): the baseline `start` ("the start-of-year forecast, held": the point of
 round 1's shipped rule, the nested choice among its simple rules), and the prior of the
 exploratory `bayes` entry (round 1's `pool` with its own Student-t range).
 
@@ -60,7 +60,10 @@ def from_table(table: pd.DataFrame) -> dict[tuple[str, dt.date], Prior]:
     return {key: Prior(**slot) for key, slot in found.items()}          # type: ignore[arg-type]
 
 
-def compute(facts: annual_facts.Facts) -> pd.DataFrame:
-    """Round 1's backtest on an annual panel held in memory (the package's own tests; a registered run reads the file)."""
+def compute(facts: annual_facts.Facts, with_pool: bool = True) -> pd.DataFrame:
+    """Round 1's backtest on an annual panel held in memory (the package's own tests; a registered run reads the file).
+    Without `pool` only the simple rules are replayed: `start` exists, the exploratory `bayes` does not."""
+    if not with_pool:
+        return round1_backtest.run(facts, round1_methods.BASELINES)
     points: Mapping[str, round1_methods.Method] = {**round1_methods.BASELINES, "pool": round1_methods.pool}
     return round1_backtest.run(facts, points, {"pool": round1_methods.pool_native})

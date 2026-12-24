@@ -13,9 +13,11 @@ Three ideas carry the module (docs/NOWCAST.md, "What a forecast may see"):
   tests/test_nowcast_leak.py plants all three and checks that no forecast moves.
 * One basis per ratio (the in-year twin of round 1's A5). The year-to-date change is measured
   inside one document: the in-year report of year T states the same period of year T - 1 again
-  on its own basis. Last year's rest of the year, and every historical share of a year, is
-  taken from that year's OWN documents (its in-year report and its annual report), never from
-  a later comparative.
+  on its own basis. Last year's rest of the year is last year's annual report minus that
+  comparative column (docs/NOWCAST.md, section 2); a year in which the in-year report names
+  another accounting standard than last year's annual report is no evidence at all. A past
+  share of a year is taken from that year's own report where it is held, otherwise from the
+  comparative column of the next year's report.
 * A document about fiscal year T and period k is "the report of (T, k)". Its latest version
   known on a day is the original or the newest amendment filed by then. The first filing of
   the ORIGINAL fixes the information point; an amendment never moves it.
@@ -103,9 +105,11 @@ class Evidence:
     """What the in-year report of (fiscal year, period) says about its year, as known in one view.
 
     Revenue: `ytd` and `ytd_prev` are the report's own two columns (this year, the same period last
-    year), so their ratio is inside one document. `fy_prev` and `rest_prev` = fy_prev - (last year's
-    year-to-date) come from last year's own documents; where last year's in-year report is not held
-    the report's comparative stands in (`from_comparative`). Operating profit likewise, in yen.
+    year), so their ratio is inside one document. `fy_prev` is last year's full year from last year's
+    annual report and `rest_prev` = fy_prev - ytd_prev, last year's rest of the year as a reader with
+    the two documents in hand works it out: one rule for every year (the first cohort of the window
+    has no in-year report of its own for the year before). Where the comparative differs from the
+    figure last year's own report gave, the evidence says `restated`. Operating profit likewise, in yen.
     """
     code: str
     fy_end: dt.date
@@ -119,8 +123,7 @@ class Evidence:
     ytd_prev: float
     fy_prev: float
     rest_prev: float
-    from_comparative: bool
-    restated: bool                              # the comparative differs from last year's original by more than RESTATED_BY
+    restated: bool                              # the comparative differs from the figure first reported by more than RESTATED_BY
     op_ytd: float | None = None
     op_ytd_prev: float | None = None
     op_fy_prev: float | None = None
@@ -165,6 +168,8 @@ class View:
         self._evidence: dict[tuple[dt.date, str], Evidence | str] = {}
         self._completed: dict[tuple[dt.date, str], Completed | str] = {}
         self._training: dict[str, list[Completed]] = {}
+        self._shares: dict[tuple[str, str], list[tuple[dt.date, float | None]]] = {}
+        self._monotone: bool | None = None
 
     def own(self, year_end: dt.date, period: str) -> Document | None:
         """The latest version known of the report of (year, period): the original or its newest amendment."""
@@ -194,6 +199,8 @@ class View:
         annual = self.own(prev_end, FY)
         if annual is None:
             return "no_base_year"
+        if report.scope() != annual.scope():
+            return "scope_changed"              # the company started or stopped consolidating (protocol, Part I-A, D4)
         before = self.own(prev_end, period)
         reason = "no_revenue"
         for source in config.SOURCES:
@@ -204,21 +211,16 @@ class View:
             if not (now[0].regular(period) and then[0].regular(period) and full[0].regular(FY)):
                 reason = "irregular_period"
                 continue
-            if now[1] != then[1]:
-                reason = "not_comparable"
+            if not now[1] == then[1] == full[1]:
+                reason = "standard_changed"     # the in-year report names another standard than last year's annual report
                 continue
-            original = None if before is None else before.get(prev_end, period, REVENUE, source)
-            usable = original is not None and original[0].regular(period) and original[1] == full[1]
-            last = original[0].value if usable and original is not None else then[0].value
-            if not usable and then[1] != full[1]:
-                reason = "not_comparable"       # no report of last year's own, and the comparative is on another standard
-                continue
-            if not (now[0].value > 0 and then[0].value > 0 and full[0].value > 0 and 0 < last < full[0].value):
+            if not (now[0].value > 0 and then[0].value > 0 and 0 < then[0].value < full[0].value):
                 reason = "not_positive"
                 continue
+            original = None if before is None else before.get(prev_end, period, REVENUE, source)
+            restated = original is not None and abs(then[0].value / original[0].value - 1) > config.RESTATED_BY
             evidence = Evidence(report.code, year_end, prev_end, period, report.doc_id, report.kind, source, now[1],
-                                now[0].value, then[0].value, full[0].value, full[0].value - last, not usable,
-                                abs(then[0].value / last - 1) > config.RESTATED_BY)
+                                now[0].value, then[0].value, full[0].value, full[0].value - then[0].value, restated)
             return self._with_profit(evidence, report, annual, before)
         return reason
 
@@ -227,15 +229,11 @@ class View:
             now, then, full = (report.get(e.fy_end, e.period, OPERATING_INCOME, source),
                                report.get(e.prev_end, e.period, OPERATING_INCOME, source),
                                annual.get(e.prev_end, FY, OPERATING_INCOME, source))
-            if now is None or then is None or full is None or now[1] != then[1]:
+            if now is None or then is None or full is None or not now[1] == then[1] == full[1]:
                 continue
             if not (now[0].regular(e.period) and then[0].regular(e.period) and full[0].regular(FY)):
                 continue
-            original = None if before is None else before.get(e.prev_end, e.period, OPERATING_INCOME, source)
-            usable = original is not None and original[0].regular(e.period) and original[1] == full[1]
-            if not usable and then[1] != full[1]:
-                continue
-            last = original[0].value if usable and original is not None else then[0].value
+            last = then[0].value
             progress = last / full[0].value if full[0].value > 0 else None
             return Evidence(**{**e.__dict__, "op_ytd": now[0].value, "op_ytd_prev": then[0].value, "op_fy_prev": full[0].value,
                                "op_rest_prev": full[0].value - last, "op_progress_prev": progress})
@@ -271,40 +269,54 @@ class View:
                     break
         return Completed(evidence, fy, r, evidence.ytd / fy, op_fy, r_op, progress, rest >= 0)
 
-    def shares(self, period: str) -> list[tuple[dt.date, float]]:
-        """Year-to-date / full-year revenue of every year whose in-year report and annual report are both known,
-        each from that year's own documents and one source."""
-        found = []
-        for year_end in self.years(period):
-            report, annual = self.own(year_end, period), self.own(year_end, FY)
-            if report is None or annual is None:
-                continue
-            for source in config.SOURCES:
-                part, whole = report.get(year_end, period, REVENUE, source), annual.get(year_end, FY, REVENUE, source)
-                if part is None or whole is None or part[1] != whole[1] or not (part[0].regular(period) and whole[0].regular(FY)):
-                    continue
-                if 0 < part[0].value < whole[0].value:
-                    found.append((year_end, part[0].value / whole[0].value))
-                break
+    def _part(self, year_end: dt.date, period: str, metric: str, source: str) -> tuple[Fact, str] | None:
+        """A year-to-date figure of a past year: from that year's own report where it is held, otherwise from the
+        comparative column of the next year's report."""
+        report = self.own(year_end, period)
+        found = None if report is None else report.get(year_end, period, metric, source)
+        if found is not None:
+            return found
+        for document in self.documents:
+            if document.period == period and consecutive(year_end, document.fiscal_year_end):
+                found = document.get(year_end, period, metric, source) or found
         return found
+
+    def shares(self, period: str) -> list[tuple[dt.date, float]]:
+        """Year-to-date / full-year revenue of every year whose annual report is known, one source and one standard."""
+        return [(year_end, share) for year_end, share in self._share_of(period, REVENUE) if share is not None]
 
     def progress(self, period: str) -> list[tuple[dt.date, float | None]]:
         """Year-to-date / full-year operating profit of every such year; None where the year's profit was not positive."""
+        return self._share_of(period, OPERATING_INCOME)
+
+    def _share_of(self, period: str, metric: str) -> list[tuple[dt.date, float | None]]:
+        key = (period, metric)
+        if key in self._shares:
+            return self._shares[key]
         found: list[tuple[dt.date, float | None]] = []
-        for year_end in self.years(period):
-            report, annual = self.own(year_end, period), self.own(year_end, FY)
-            if report is None or annual is None:
-                continue
+        for year_end in self.years(FY):
+            annual = self.own(year_end, FY)
+            assert annual is not None
             for source in config.SOURCES:
-                part, whole = report.get(year_end, period, OPERATING_INCOME, source), annual.get(year_end, FY, OPERATING_INCOME, source)
+                part, whole = self._part(year_end, period, metric, source), annual.get(year_end, FY, metric, source)
                 if part is None or whole is None or part[1] != whole[1] or not (part[0].regular(period) and whole[0].regular(FY)):
                     continue
-                found.append((year_end, part[0].value / whole[0].value if whole[0].value > 0 else None))
+                if metric == REVENUE:
+                    if 0 < part[0].value < whole[0].value:
+                        found.append((year_end, part[0].value / whole[0].value))
+                else:
+                    found.append((year_end, part[0].value / whole[0].value if whole[0].value > 0 else None))
                 break
+        self._shares[key] = found
         return found
 
     def monotone(self) -> bool:
         """Whether, in every year known, revenue to date never fell from one report to the next (no negative period)."""
+        if self._monotone is None:
+            self._monotone = self._never_fell()
+        return self._monotone
+
+    def _never_fell(self) -> bool:
         latest: dict[tuple[dt.date, str], float] = {}
         for document in self.documents:
             for source in config.SOURCES:

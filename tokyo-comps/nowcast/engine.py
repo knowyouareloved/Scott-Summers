@@ -14,7 +14,7 @@ The two identities every in-year entry rests on (docs/NOWCAST.md), exact, in yen
 Entries (target R: log of the year's revenue; O: operating profit / last year's revenue as known at the start):
 
     rw        no change: last year's figure
-    r1        the start-of-year forecast of round 1's shipped rule, held
+    start     the start-of-year forecast of round 1's shipped rule, held
     rest      r = 0: year-to-date plus last year's rest                          (the mechanical rule)
     carried   r = y: the change so far carries. Profit: year-to-date / last year's progress rate
     share     year-to-date / the company's own mean share of the year at this period
@@ -23,8 +23,8 @@ Entries (target R: log of the year's revenue; O: operating profit / last year's 
     sharepool revenue only: the share from a company level shrunk to its sector (models.fit_share)
     qreg      r on (1, y, |y|), one line per quantile (lab.qreg.quantile_line)
 
-At the start point no in-year report exists: the in-year entries are then "no change" by their own
-definitions (nothing reported, last year's rest is the whole year), `bayes` is round 1's `pool`.
+At the start point no in-year report exists: only `rw` and `start` are made there, and `bayes`
+(which is then round 1's `pool` with its own range, the prior before any evidence).
 A profit progress-rate rule applies only where every share it uses lies in PROGRESS_RATE_BETWEEN
 and last year's profit is positive; otherwise it is the mechanical rule, under its own name, counted.
 A fitted entry (`carry`, `bayes`, `sharepool`, `qreg`) makes NO forecast until it can be fitted: a
@@ -51,9 +51,10 @@ from .prior import Prior
 
 START = "start"
 IN_YEAR_AWARE = ("rest", "carried", "share", "carry", "bayes", "sharepool", "qreg")
-ENTRIES = {"R": ("rw", "r1", "rest", "carried", "share", "carry", "bayes", "sharepool", "qreg"),
-           "O": ("rw", "r1", "rest", "carried", "share", "carry", "bayes", "qreg")}
-REQUIRED = ("rw", "r1", "rest", "carried", "share", "carry")      # the baselines and the candidate: one scored set for all of them
+ENTRIES = {"R": ("rw", "start", "rest", "carried", "share", "carry", "bayes", "sharepool", "qreg"),
+           "O": ("rw", "start", "rest", "carried", "share", "carry", "bayes", "qreg")}
+REQUIRED = ("rw", "start", "rest", "carried", "share", "carry")      # the baselines and the candidate: one scored set for all of them
+REQUIRED_AT_START = ("rw", "start")                                  # before any report about the year only these two exist
 NATIVE = ("carry", "bayes", "sharepool", "qreg")
 _Z = stats.norm.ppf(models.LEVELS)
 
@@ -196,14 +197,12 @@ def forecast(task: Task, target: str, training: Training | None) -> dict[str, Ma
     if target == "R":
         assert prior.growth is not None
         made["rw"] = Made(math.log(task.rev_prev))
-        made["r1"] = Made(math.log(task.rev0) + prior.growth)
+        made["start"] = Made(math.log(task.rev0) + prior.growth)
     else:
         assert prior.profit is not None and task.op_prev is not None
         made["rw"] = Made(task.op_prev / task.rev0)
-        made["r1"] = Made(prior.profit)
+        made["start"] = Made(prior.profit)
     if task.point == START or e is None or training is None:
-        for name in REQUIRED:
-            made.setdefault(name, Made(made["rw"].point))
         if target == "R" and prior.growth_pool is not None:
             native = None if prior.growth_sd is None else math.log(task.rev0) + prior.growth_pool + prior.growth_sd * _Z
             made["bayes"] = Made(math.log(task.rev0) + prior.growth_pool, native)
@@ -220,6 +219,7 @@ def forecast(task: Task, target: str, training: Training | None) -> dict[str, Ma
     made["rest"] = Made(mechanical)
     if target == "R":
         made["carried"] = Made(float(level(y)))
+        # with no past share of its own on file the rule is `carried` (last year's share from the comparative column)
         made["share"] = (Made(math.log(e.ytd / float(np.mean(task.shares)))) if len(task.shares) >= config.SHARE_MIN_YEARS
                          else Made(math.log(e.ytd / e.share), fell_back=True))
     else:
@@ -275,8 +275,9 @@ def fitted(training: Training | None, target: str, sector: str) -> dict[str, flo
     """The carry as fitted that day, for the fold table (the paper estimates it with an interval over years)."""
     fit = None if training is None else training.carry(target)
     if fit is None:
-        return {"carry_b": None, "carry_b_sector": None, "carry_se": None, "carry_tau": None, "carry_n": None}
-    return {"carry_b": fit.b, "carry_b_sector": fit.carry_of(sector), "carry_se": fit.b_se, "carry_tau": fit.tau, "carry_n": float(fit.n)}
+        return {"carry_b": None, "carry_b_sector": None, "carry_se": None, "carry_tau": None, "carry_n": None, "carry_winsorised": None}
+    return {"carry_b": fit.b, "carry_b_sector": fit.carry_of(sector), "carry_se": fit.b_se, "carry_tau": fit.tau, "carry_n": float(fit.n),
+            "carry_winsorised": float(fit.winsorised)}
 
 
 def entries_of(target: str) -> Sequence[str]:

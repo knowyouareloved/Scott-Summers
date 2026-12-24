@@ -51,25 +51,27 @@ def test_evidence_and_identities_by_hand():
     e = t.evidence
     assert reason == "" and isinstance(e, Evidence)
     assert (e.ytd, e.ytd_prev, e.fy_prev, e.rest_prev) == (440, 400, 1000, 600) and e.share == pytest.approx(0.4)
-    assert e.y == pytest.approx(math.log(1.1)) and not e.restated and not e.from_comparative
+    assert e.y == pytest.approx(math.log(1.1)) and not e.restated
     assert (e.op_ytd, e.op_rest_prev) == (45, 70) and e.op_progress_prev == pytest.approx(0.3)
     assert e.y_op == pytest.approx(15 / 400), "change of profit so far per unit of last year's revenue in the same months"
-    assert t.rev0 == 1000 and t.shares == (0.4,) and t.progress == (pytest.approx(0.3),)
+    assert t.rev0 == 1000
+    assert t.shares == (pytest.approx(380 / 900), pytest.approx(0.4)), "FY2017 from the next year's comparative, FY2018 from its own report"
+    assert t.progress == (pytest.approx(25 / 80), pytest.approx(0.3))
 
 
 def test_baselines_are_the_arithmetic_they_are_named_for():
     t, _ = task(small())
     revenue = engine.forecast(t, "R", _empty())
     assert revenue["rw"].point == pytest.approx(math.log(1000))
-    assert revenue["r1"].point == pytest.approx(math.log(1000) + 0.02)
+    assert revenue["start"].point == pytest.approx(math.log(1000) + 0.02)
     assert revenue["rest"].point == pytest.approx(math.log(440 + 600)), "year to date plus last year's rest"
     assert revenue["carried"].point == pytest.approx(math.log(440 + 600 * 1.1)), "the rest grows like the year to date"
-    assert revenue["share"].point == pytest.approx(math.log(440 / 0.4)), "year to date over the own mean share"
+    assert revenue["share"].point == pytest.approx(math.log(440 / ((380 / 900 + 0.4) / 2))), "year to date over the own mean share"
     profit = engine.forecast(t, "O", _empty())
-    assert profit["rw"].point == pytest.approx(0.100) and profit["r1"].point == pytest.approx(0.11)
+    assert profit["rw"].point == pytest.approx(0.100) and profit["start"].point == pytest.approx(0.11)
     assert profit["rest"].point == pytest.approx((45 + 70) / 1000)
     assert profit["carried"].point == pytest.approx(45 / 0.3 / 1000) and not profit["carried"].fell_back
-    assert profit["share"].point == pytest.approx(45 / 0.3 / 1000)
+    assert profit["share"].point == pytest.approx(45 / ((25 / 80 + 0.3) / 2) / 1000)
     assert "carry" not in revenue and "bayes" not in revenue and "qreg" not in revenue, "nothing fitted, nothing forecast under those names"
 
 
@@ -78,28 +80,47 @@ def _empty():
 
 
 def test_profit_progress_rules_fall_back_outside_the_band_and_say_so():
+    # last year's profit to date, as this year's report prints it, is 5 of 100: outside [0.10, 1.00]
+    thin = doc("H19", D(2018, 11, 12), Y19, "H1", {(Y19, "H1", REVENUE): 440, (Y18, "H1", REVENUE): 400,
+                                                    (Y19, "H1", OPERATING_INCOME): 45, (Y18, "H1", OPERATING_INCOME): 5})
+    t, _ = task(small(extra=[thin], drop=("H19",)))
+    profit = engine.forecast(t, "O", _empty())
+    assert t.evidence.op_progress_prev == pytest.approx(0.05)
+    assert profit["carried"].fell_back and profit["carried"].point == profit["rest"].point == pytest.approx((45 + 95) / 1000)
+    assert not profit["share"].fell_back, "its own past rates (25 of 80, 30 of 100) are inside the band"
+    # one past rate outside the band: the share rule falls back, the carried rule does not
     low = doc("H18", D(2017, 11, 10), Y18, "H1", {(Y18, "H1", REVENUE): 400, (D(2017, 3, 31), "H1", REVENUE): 380,
                                                    (Y18, "H1", OPERATING_INCOME): 5, (D(2017, 3, 31), "H1", OPERATING_INCOME): 25})
     t, _ = task(small(extra=[low], drop=("H18",)))
     profit = engine.forecast(t, "O", _empty())
-    assert t.evidence.op_progress_prev == pytest.approx(0.05)
-    assert profit["carried"].fell_back and profit["carried"].point == profit["rest"].point
-    assert profit["share"].fell_back and profit["share"].point == profit["rest"].point
+    assert profit["share"].fell_back and profit["share"].point == profit["rest"].point and not profit["carried"].fell_back
 
 
 def test_one_basis_per_ratio_when_the_comparative_was_restated():
-    """The change so far is measured inside this year's report; last year's rest comes from last year's own reports."""
+    """The change so far is measured inside this year's report; last year's rest is last year's annual report minus
+    the comparative column as this year's report prints it (docs/NOWCAST.md, section 2), and the restatement is flagged."""
     restated = doc("H19", D(2018, 11, 12), Y19, "H1", {(Y19, "H1", REVENUE): 440, (Y18, "H1", REVENUE): 420,
                                                         (Y19, "H1", OPERATING_INCOME): 45, (Y18, "H1", OPERATING_INCOME): 30})
     t, _ = task(small(extra=[restated], drop=("H19",)))
-    assert t.evidence.y == pytest.approx(math.log(440 / 420)) and t.evidence.rest_prev == 600 and t.evidence.restated
+    assert t.evidence.y == pytest.approx(math.log(440 / 420)) and t.evidence.rest_prev == 580 and t.evidence.restated
 
 
-def test_without_last_years_own_report_the_comparative_stands_in_and_is_flagged():
+def test_without_last_years_own_report_nothing_changes_but_the_share_history():
     t, _ = task(small(drop=("H18",)))
-    assert t.evidence.from_comparative and t.evidence.rest_prev == 600 and t.shares == ()
-    revenue = engine.forecast(t, "R", _empty())
-    assert revenue["share"].fell_back and revenue["share"].point == pytest.approx(math.log(440 / 0.4))
+    assert t.evidence.rest_prev == 600 and not t.evidence.restated
+    assert t.shares == (pytest.approx(0.4),), "a past share comes from the next year's comparative column where the own report is not held"
+    assert engine.forecast(t, "R", _empty())["share"].point == pytest.approx(math.log(440 / 0.4))
+
+
+def test_a_past_share_prefers_the_years_own_report():
+    restated = doc("H19", D(2018, 11, 12), Y19, "H1", {(Y19, "H1", REVENUE): 440, (Y18, "H1", REVENUE): 420})
+    assert task(small(extra=[restated], drop=("H19",)))[0].shares[-1] == pytest.approx(0.4), "400 of 1000 as first reported, not the restated 420"
+
+
+def test_an_in_year_report_filed_after_its_years_annual_report_is_no_information_point():
+    panel = small()
+    _, reason = backtest.task_of(panel, panel.as_of(D(2019, 7, 1)), D(2019, 7, 1), "0001", Y19, "H1", PRIORS)
+    assert reason == "after_annual_report"
 
 
 def test_an_information_point_is_the_first_filing_and_an_amendment_never_moves_it():
@@ -127,14 +148,18 @@ def test_a_span_that_is_not_three_six_or_nine_months_is_no_evidence(months, reas
     assert task(small(extra=[odd], drop=("H19",)))[1] == reason
 
 
-def test_a_change_of_standard_between_the_two_columns_is_not_comparable():
+def test_a_year_in_which_the_accounting_standard_changes_is_no_evidence():
     panel = small()
     report = panel.by_code["0001"][3]
     assert report.doc_id == "H19"
     mixed = Document("H19", "0001", "quarterly", False, report.filed_on, Y19, "H1")
     mixed.add(Y19, "H1", REVENUE, "statement", "IFRS", "consolidated", Fact(440, 6.0))
     mixed.add(Y18, "H1", REVENUE, "statement", "JGAAP", "consolidated", Fact(400, 6.0))
-    assert task(small(extra=[mixed], drop=("H19",)))[1] == "not_comparable"
+    assert task(small(extra=[mixed], drop=("H19",)))[1] == "standard_changed"
+    other = Document("H19", "0001", "quarterly", False, report.filed_on, Y19, "H1")
+    other.add(Y19, "H1", REVENUE, "statement", "IFRS", "consolidated", Fact(440, 6.0))
+    other.add(Y18, "H1", REVENUE, "statement", "IFRS", "consolidated", Fact(400, 6.0))
+    assert task(small(extra=[other], drop=("H19",)))[1] == "standard_changed", "restated comparative, but last year's annual report is on the old standard"
 
 
 def test_completed_year_gives_the_rest_of_the_year_and_the_share():
@@ -171,7 +196,7 @@ def test_the_floor_holds_for_in_year_entries_only_and_only_for_revenue():
     for name in ("rest", "carried", "share", "carry", "carry+native", "qreg+native"):
         out = backtest.coherent(name, low, floor)
         assert out.min() == pytest.approx(floor) and np.all(np.diff(out) >= 0) and np.array_equal(out[low >= floor], low[low >= floor])
-    for name in ("rw", "r1"):
+    for name in ("rw", "start"):
         assert np.array_equal(backtest.coherent(name, low, floor), low), "the two rules that use no in-year report stay as stated"
 
 

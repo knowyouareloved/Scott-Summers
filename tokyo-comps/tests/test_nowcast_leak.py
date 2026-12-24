@@ -25,8 +25,8 @@ from nowcast.panel import FY, OPERATING_INCOME, REVENUE, Document, Fact, Panel
 CUT = dt.date(2021, 9, 30)
 WORLD = synth.World(companies=20, sectors=3, first_report=2015, last_cohort=2023, half_year_from=2022)
 FORECAST = ["origin", "code", "target", "point", "fy_end", "status", "entry", "value", "n_errors", *backtest.QCOLS,
-            "fell_back", "floor", "doc_id", "ytd", "rest_prev", "y", "share_prev", "rev0", "from_comparative", "restated",
-            "carry_b", "carry_b_sector", "carry_se", "carry_tau", "carry_n"]
+            "fell_back", "floor", "doc_id", "ytd", "rest_prev", "y", "share_prev", "rev0", "restated", "standard", "source",
+            "carry_b", "carry_b_sector", "carry_se", "carry_tau", "carry_n", "carry_winsorised"]
 
 
 def made_by(table: pd.DataFrame, day: dt.date = CUT) -> pd.DataFrame:
