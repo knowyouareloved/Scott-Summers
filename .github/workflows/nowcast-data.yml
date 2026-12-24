@@ -1,0 +1,26 @@
+# Runs only from the branch nowcast-data and can change only that branch.
+# Step one of the data route: does this repository hold the EDINET key at all?
+# It answers with one word. The value is never printed, passed to a command line or written anywhere.
+name: Nowcast data
+on:
+  push:
+    branches: [nowcast-data]
+    paths: [".github/workflows/nowcast-data.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nowcast-data
+  cancel-in-progress: false
+jobs:
+  secret:
+    if: github.ref == 'refs/heads/nowcast-data'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Is the EDINET key here?
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+        run: |
+          if [ -z "$EDINET_API_KEY" ]; then echo "absent"; echo "EDINET key: absent" >> "$GITHUB_STEP_SUMMARY"
+          else echo "present"; echo "EDINET key: present" >> "$GITHUB_STEP_SUMMARY"; fi
