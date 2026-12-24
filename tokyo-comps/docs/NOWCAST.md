@@ -531,6 +531,28 @@ mergers. Real data make detection harder, not easier.
 
 ---
 
+# Part I-A. Clarifications from review (agreed before any real in-year value was read)
+
+The pipeline's author (DATA) reviewed Part I on 24 December 2026 at the commit that registered it, when the
+real in-year panel did not exist: only EDINET's lists had been counted and the names of elements in 29
+reports looked at. Part I is left as registered; where a line below differs from it, the line below holds.
+None was prompted by a result.
+
+| # | Part I said | Agreed instead | Why |
+|---|---|---|---|
+| A1 | §2: statements on both sides where the in-year report carries statement figures, otherwise the summary table | The branch is chosen **per company-year and point**: statements if the in-year report at that point has the statement figure for the target, otherwise the summary table; the truth is read under the same branch. Where a company-year's two truths (table and statement) differ by more than 0.1%, it carries the flag `two_truths` and is left out of every statement that compares two points | An IFRS filer's first-quarter report can have the table only and its third-quarter report the statements; two points of one year must not be compared against two different outcomes without saying so |
+| A2 | §2: last year's full year "from the annual report of t−1" | As known on D from year t−1's own documents: the annual report or its latest amendment filed by D. **The truth stays the first annual report** | An amendment is public; using a figure the company has withdrawn would be a choice to be wrong |
+| A3 | §2 rule 1: twelve months by the documents' own dates | For the first cohort of the window the length of year t−1 comes from the in-year report's own statement of the previous fiscal year's dates | No earlier report is held |
+| A4 | §2 rule 2: another accounting standard | Another accounting standard **or another scope** (a company that starts or stops presenting consolidated accounts). One more counted reason | The same break in definition |
+| A5 | §3: the day of the original document | Where the original of a report is not held, the point is not dated by its amendment: it is dropped (`original_not_held`) and listed | An amendment's day is not the day the figures became known |
+| A6 | §5 floor: "no negative single-quarter revenue in its history" | That history is built from each year's own documents only; a three-month figure obtained as the difference of a restated and an unrestated cumulative figure is ignored | Such a difference can be negative without any quarter having been |
+| A7 | §3: Q1 and Q3 exist only for company-years with quarterly reports | They exist where a first-quarter or third-quarter **report** exists, by document. In the year of the change some companies filed a first-quarter report and then a half-year report. The "regime" printed beside an H1 number is the type of that H1 document. Half-year reports come on two forms (the quarterly form in 2024–25, then one of their own); both are read, and the form is never used to decide anything | From the probe's counts |
+| A8 | §2: operating profit missing for IFRS filers before about 2022 | Also for US-GAAP filers that do not print it in their summary table, and the year in which IFRS detail begins differs by company. Part II prints the matrix (company × cohort: operating profit available at Q1, H1, Q3). The constant-set rule is unchanged | Sharper than Part I's wording |
+| A9 | §3: the parser is frozen with the panel | The freeze covers, by hash stored in the run's output, the panel **and** the pipeline's code that makes it (`pipeline/inyear.py`, `panel.py`, `parse.py`, `history.py`, `archive.py`, `elements.yaml`) | A silent edit that reproduces today's panel could change tomorrow's |
+| A10 | Part H, H2: `median6`, the median of the last six complete months | The start-of-month rule is **the shipped next-month forecast made at the end of the month before, held through the month** (it knows the bills; it ignores the rows so far). H5 and H6 read "`last`, `pace`" as before; this entry is reported beside them | Proposed by the package's author before anything was run; it is the harder and the truer "start of month" |
+
+---
+
 # Part R. The FY2026 confirmation test (registered 24 December 2026; to be run in July 2027)
 
 Round 1 ended with an unexpected observation: the pooled model with its **own** Student-t range
