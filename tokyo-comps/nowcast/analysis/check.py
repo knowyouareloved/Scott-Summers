@@ -392,11 +392,21 @@ def carry(folds: pd.DataFrame, target: str, point: str) -> dict:
     cohort = rows.cohort.to_numpy()[ok]
     y, r = y[ok], r[ok]
     fit = lambda m: float((y[m] @ r[m]) / (y[m] @ y[m])) if m.sum() > 1 and (y[m] @ y[m]) > 0 else float("nan")   # noqa: E731
+    def with_intercept(m: np.ndarray) -> tuple[float, float]:
+        if m.sum() < 3 or np.var(y[m]) == 0:
+            return float("nan"), float("nan")
+        slope = float(np.cov(y[m], r[m], ddof=0)[0, 1] / np.var(y[m]))
+        return slope, float(r[m].mean() - slope * y[m].mean())
+
     each = {int(c): fit(cohort == c) for c in np.unique(cohort)}
     values = np.array(list(each.values()))
     e = len(values)
     out = {"n": int(ok.sum()), "dropped": int((~ok).sum()), "all": fit(np.ones(len(y), bool)), "by_cohort": each,
            "without_pandemic": fit(~np.isin(cohort, PANDEMIC))}
+    slope, intercept = with_intercept(np.ones(len(y), bool))
+    slopes = np.array([with_intercept(cohort == c)[0] for c in np.unique(cohort)])
+    out.update({"slope_with_intercept": slope, "intercept": intercept, "sd_y": float(np.std(y)), "mean_y": float(np.mean(y)),
+                "slope_by_cohort": {int(c): float(v) for c, v in zip(np.unique(cohort), slopes)}})
     if e >= MIN_COHORTS:
         half = stats.t.ppf(0.975, e - 1) * values.std(ddof=1) / math.sqrt(e)
         out.update({"cohort_mean": float(values.mean()), "lo": float(values.mean() - half), "hi": float(values.mean() + half)})
@@ -425,6 +435,32 @@ def narrowing(folds: pd.DataFrame, target: str) -> dict:
                       "by_cohort": ratio_by_cohort,
                       "median_width_share_of_start": float(np.median((here.q90 - here.q10).to_numpy(float) / start_width.loc[both].to_numpy(float))),
                       "mean_share_of_year_unreported": float(1 - here.share_prev.mean())}
+    return out
+
+
+def funnel(folds: pd.DataFrame) -> dict:
+    """What became of every information point: one company-year x point x target counted once."""
+    out: dict = {}
+    for (target, point), group in folds.groupby(["target", "point"]):
+        cells = group.drop_duplicates(["code", "fy_end"])
+        made = group[group.entry == "rw"]
+        count = {"information_points": int(len(cells))}
+        for status, n in cells[cells.status != "ok"].status.value_counts().items():
+            count[f"no_forecast:{status}"] = int(n)
+        count["forecast_made"] = int(len(made))
+        for status, n in made[made.truth.isna()].truth_status.value_counts().items():
+            count[f"outcome:{status}"] = int(n)
+        count["scored"] = int(made.scored.sum())
+        count["made_with_outcome_not_scored"] = int((made.truth.notna() & ~made.scored).sum())
+        count["restated_comparative_among_scored"] = int((made.scored & made.restated).sum()) if "restated" in made else 0
+        count["by_cohort_scored"] = {int(c): int(n) for c, n in made[made.scored].groupby("cohort").size().items()}
+        if "standard" in made:
+            count["by_cohort_and_standard_scored"] = {f"{int(c)} {st}": int(n) for (c, st), n in made[made.scored].groupby(["cohort", "standard"]).size().items()}
+        if "regime" in made:
+            count["by_regime_scored"] = {str(k): int(n) for k, n in made[made.scored].groupby("regime").size().items()}
+        fell = group[group.scored & group.fell_back].groupby("entry").size() if "fell_back" in group else {}
+        count["fell_back_among_scored"] = {str(k): int(n) for k, n in dict(fell).items()}
+        out.setdefault(target, {})[point] = count
     return out
 
 
@@ -466,6 +502,15 @@ def study(folds: pd.DataFrame) -> dict:
                 constant = keys.code.isin(counts[counts == keys.cohort.nunique()].index).to_numpy()
                 cell["constant_set"] = {"companies": int(keys.code[constant].nunique()), "n": int(constant.sum()),
                                         "candidate": compare(keys, scores, constant, rng)}
+                # Sensitivity rows (Part I-B, B7): the candidate against each baseline, never a verdict.
+                truth = keys.truth.to_numpy(float)
+                centre = np.abs(truth - np.median(truth))
+                trimmed = centre <= np.quantile(centre, 0.99)
+                rows_here = {"without the largest 1% of outcomes": trimmed}
+                if "restated" in keys:
+                    rows_here["without restated comparatives"] = ~keys.restated.to_numpy(bool)
+                cell["sensitivity"] = {name: {"n": int(mask.sum()), "candidate": compare(keys, scores, mask, rng)}
+                                       for name, mask in rows_here.items()}
                 cell["carry"] = carry(folds, target, point)
                 shipped = MECHANICAL
                 by_cohort = keys.groupby("cohort")[f"held80_{shipped}"].agg(["sum", "count"])
@@ -476,6 +521,7 @@ def study(folds: pd.DataFrame) -> dict:
             block["points"][point] = cell
         block["arithmetic"] = narrowing(folds, target)
         result["targets"][target] = block
+    result["funnel"] = funnel(folds)
     result["verdicts"] = decide(per_point)
     result["verdicts_without_pandemic"] = decide(per_point_calm)
     for target, block in result["targets"].items():
@@ -517,12 +563,104 @@ def show(result: dict) -> None:
                   f"({a['company_years_with_both']} company-years with both); about {a['mean_share_of_year_unreported']:.0%} of the year unreported")
 
 
+NAMES = {"R": "Revenue", "O": "Operating profit"}
+
+
+def markdown(result: dict) -> str:
+    """The tables of Part II, as markdown, from this recomputation."""
+    out: list[str] = []
+    f5 = lambda x: "" if x is None else f"{x:+.5f}"                                       # noqa: E731
+    for target, block in result["targets"].items():
+        name = NAMES.get(target, target)
+        fun = result["funnel"].get(target, {})
+        keys = sorted({k for point in fun.values() for k in point if not k.startswith("by_") and k != "fell_back_among_scored"})
+        out += [f"### {name}: what became of the information points", "", "| | " + " | ".join(p for p in POINTS if p in fun) + " |",
+                "|---|" + "---:|" * len([p for p in POINTS if p in fun])]
+        for key in keys:
+            out.append(f"| {key} | " + " | ".join(str(fun[p].get(key, "")) for p in POINTS if p in fun) + " |")
+        out.append("")
+        for point, cell in block["points"].items():
+            if point == "start":
+                continue
+            out += [f"### {name} at {point}: {cell['n']} scored forecasts, {cell['companies']} companies, {len(cell['cohorts'])} cohorts "
+                    f"({cell['cohorts'][0]} to {cell['cohorts'][-1]})", "",
+                    "| `carry` against | Mean CRPS saved | As a share | 95% interval over years | p | 95% interval over companies | Cohorts ahead | "
+                    "Smallest edge found 8 times in 10 | Without fiscal 2019-21: share (years interval) |", "|---|---:|---:|---|---:|---|---:|---:|---|"]
+            calm = cell.get("candidate_without_pandemic", {})
+            for base in BASELINES:
+                c = cell["candidate"].get(base)
+                if c is None:
+                    continue
+                years = "too few cohorts" if c["lo"] is None else f"{f5(c['lo'])} to {f5(c['hi'])}"
+                k = calm.get(base)
+                calm_text = "" if k is None else (f"{pct(k['share'])} ({'too few cohorts' if k['lo'] is None else f5(k['lo']) + ' to ' + f5(k['hi'])}; {k['cohorts']} cohorts)")
+                out.append(f"| `{base}` | {f5(c['mean'])} | {pct(c['share'])} | {years} | {'' if c['p'] is None else format(c['p'], '.3f')} | "
+                           f"{f5(c['company_lo'])} to {f5(c['company_hi'])} | {c['wins']} of {c['cohorts']} | "
+                           f"{'' if c['detectable'] is None else format(c['detectable'], '.5f')} | {calm_text} |")
+            out += ["", f"Verdict by the registered rule: **{result['verdicts'][target].get(point)}**. Without fiscal 2019 to 2021: "
+                    f"{result['verdicts_without_pandemic'][target].get(point)}.", ""]
+        entries = sorted({e for cell in block["points"].values() for e in cell["entries"]})
+        out += [f"### {name}: every entry (skill against `rest` on the same cells; at the start against `rw`)", "",
+                "| Entry | " + " | ".join(f"{p}: n | skill | 80% held" for p in block["points"]) + " |", "|---|" + "---:|---:|---:|" * len(block["points"])]
+        for entry in entries:
+            cells = []
+            for point, cell in block["points"].items():
+                e = cell["entries"].get(entry)
+                cells.append(" | | " if e is None else f"{e['n']} | {pct(e['skill'])} | {e['held80']:.1%}")
+            out.append(f"| `{entry}` | " + " | ".join(cells) + " |")
+        out += ["", f"### {name}: the mechanical rule's 80% range, by cohort (held of scored)", "",
+                "| Point | All | " + " | ".join(str(c) for c in sorted({c for cell in block['points'].values() for c in cell.get('mechanical_held80_by_cohort', {})})) + " | Shown |",
+                "|---|---|" + "---|" * len({c for cell in block['points'].values() for c in cell.get('mechanical_held80_by_cohort', {})}) + "---|"]
+        cohorts = sorted({c for cell in block["points"].values() for c in cell.get("mechanical_held80_by_cohort", {})})
+        for point, cell in block["points"].items():
+            by = cell.get("mechanical_held80_by_cohort")
+            if by is None:
+                continue
+            e = cell["entries"][MECHANICAL]
+            out.append(f"| {point} | {e['held80_n']} of {e['n']} = {e['held80']:.1%} | "
+                       + " | ".join("" if c not in by else f"{by[c][0]}/{by[c][1]} = {by[c][0] / by[c][1]:.0%}" for c in cohorts)
+                       + f" | {'yes' if cell['range_shown_for_mechanical'] else 'no'} |")
+        out += ["", f"### {name}: the carry", "", "| Point | n | b, all cohorts | Mean of cohorts (95% interval) | Without fiscal 2019-21 | By cohort | "
+                "With an intercept: slope | intercept | mean and sd of the change so far |", "|---|---:|---:|---|---:|---|---:|---:|---|"]
+        for point, cell in block["points"].items():
+            b = cell.get("carry")
+            if b is None:
+                continue
+            interval = f"{b['cohort_mean']:.2f} ({b['lo']:.2f} to {b['hi']:.2f})" if "lo" in b else "too few cohorts"
+            out.append(f"| {point} | {b['n']} | {b['all']:.2f} | {interval} | {b['without_pandemic']:.2f} | "
+                       + ", ".join(f"{c}: {v:.2f}" for c, v in b["by_cohort"].items())
+                       + f" | {b['slope_with_intercept']:.2f} | {b['intercept']:+.4f} | {b['mean_y']:+.4f}, {b['sd_y']:.4f} |")
+        out += ["", f"### {name}: what is arithmetic", "", "| Point | Company-years with both points | `rest`'s CRPS as a share of `rw`'s at the start | "
+                "Share of the year still unreported (last year's shares) | Median width of the 80% range as a share of the start's |", "|---|---:|---:|---:|---:|"]
+        for point, a in block["arithmetic"].items():
+            out.append(f"| {point} | {a['company_years_with_both']} | {a['crps_share_of_start']:.1%} | {a['mean_share_of_year_unreported']:.1%} | "
+                       f"{a['median_width_share_of_start']:.1%} |")
+        out += ["", f"### {name}: sensitivity of `carry` against `rest` and against the nearer mechanical rule (never a verdict)", "",
+                "| Point | Reading | n | Against `rest`: share (years interval) | Against `carried`: share (years interval) |", "|---|---|---:|---|---|"]
+        for point, cell in block["points"].items():
+            if point == "start":
+                continue
+            readings = {"as registered": {"n": cell["n"], "candidate": cell["candidate"]},
+                        "without fiscal 2019 to 2021": {"n": sum(v["n"] for k, v in list(cell["candidate_without_pandemic"].items())[:1]), "candidate": cell["candidate_without_pandemic"]},
+                        f"constant set ({cell['constant_set']['companies']} companies)": cell["constant_set"], **cell.get("sensitivity", {}),
+                        **{f"H1, {regime} reports only": {"n": sum(v["n"] for k, v in list(c.items())[:1]), "candidate": c} for regime, c in cell.get("by_regime", {}).items()}}
+            for reading, found in readings.items():
+                texts = []
+                for base in (MECHANICAL, "carried"):
+                    c = found["candidate"].get(base)
+                    texts.append("" if c is None else f"{pct(c['share'])} ({'too few cohorts' if c['lo'] is None else f5(c['lo']) + ' to ' + f5(c['hi'])})")
+                out.append(f"| {point} | {reading} | {found['n']} | {texts[0]} | {texts[1]} |")
+        out.append("")
+    return "\n".join(out) + "\n"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("folds")
     ap.add_argument("--results", help="the package's own results.json, to compare numbers")
     ap.add_argument("--facts", help="the in-year panel's facts.csv: check the evidence and the truth against the filings")
     ap.add_argument("--json")
+    ap.add_argument("--markdown", help="write the tables of Part II here")
     args = ap.parse_args()
     folds = pd.read_csv(args.folds, dtype={"code": str, "truth_filed_on": str, "origin": str, "fy_end": str, "entry": str}, low_memory=False)
     folds["truth_filed_on"] = folds.truth_filed_on.fillna("")
@@ -559,6 +697,9 @@ def main() -> int:
         with open(args.json, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=1, sort_keys=True, default=float)
             handle.write("\n")
+    if args.markdown:
+        with open(args.markdown, "w", encoding="utf-8") as handle:
+            handle.write(markdown(result))
     return 1 if problems else 0
 
 
