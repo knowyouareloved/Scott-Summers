@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE: the month in progress, by day (not shipped)</title>
+<!-- A PROTOTYPE. No shipped file links here and index.html does not know this page (tools/land-check.sh checks that).
+     It shows what the forecast card would gain IF the bar registered in tokyo-comps/docs/NOWCAST.md, Part H, is
+     passed: under the tile of the month in progress, which ships today and is not changed, one block "by day".
+     EVERY NUMBER ON THIS PAGE IS MADE UP. The block's real numbers would be the counts of the confirmation run. -->
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../styles/forecast.css">
+<link rel="stylesheet" href="month.css">
+</head>
+<body>
+<main class="proto">
+  <p class="proto-flag" role="note"><strong>Prototype, not shipped.</strong> Every number here is made up. Nothing below is a result of any test.</p>
+
+  <section class="card" aria-labelledby="p-h">
+    <h2 id="p-h">What the card shows today (unchanged)</h2>
+    <div class="fc-tile proto-tile">
+      <p class="fc-tile-label">December 2026 <span class="badge">in progress</span></p>
+      <p class="fc-tile-value">about €2,140</p>
+      <p class="fc-tile-band">likely €1,960 to €2,390</p>
+      <p class="fc-tile-note">€842 spent by the 12th</p>
+      <p class="fc-tile-parts">+ €610 bills still due + €688 everything else</p>
+    </div>
+    <p class="fc-method">Replayed from the same day of 6 earlier months: 5 of 6 landed inside their range.</p>
+  </section>
+
+  <section class="card" aria-labelledby="p-new">
+    <h2 id="p-new">What would be added: the same month, by day</h2>
+    <p class="proto-lead">On day 12, €842 of this month is spent and counted, not guessed. The range is only about the 19 days that are left.</p>
+
+    <!-- One picture, drawn by hand: five days of the month from left to right. The solid bar is what a
+         typical simulated household had spent by that day; the band is how wide the range for the whole month
+         still was, both as a share of a typical month. The day nearest to today is marked. -->
+    <figure class="proto-fig">
+      <svg viewBox="0 0 320 150" role="img" aria-labelledby="p-svg-t p-svg-d">
+        <title id="p-svg-t">How the range for a month narrows as its days pass (made-up numbers)</title>
+        <desc id="p-svg-d">Five days of a month. By day 5 a quarter of a typical month is spent and the range is 46% of a month wide; by day 25, 86% is spent and the range is 11% wide. The table below has the numbers.</desc>
+        <line class="p-axis" x1="34" x2="314" y1="120" y2="120"/>
+        <line class="p-grid" x1="34" x2="314" y1="40" y2="40"/>
+        <text class="p-tick" x="30" y="124" text-anchor="end">0</text>
+        <text class="p-tick" x="30" y="44" text-anchor="end">1</text>
+        <g><rect class="p-spent" x="52" y="100" width="10" height="20"/><rect class="p-band" x="68" y="21.5" width="22" height="37"/><text class="p-day" x="71" y="138" text-anchor="middle">day 5</text></g>
+        <g class="p-now"><rect class="p-spent" x="108" y="85" width="10" height="35"/><rect class="p-band" x="124" y="27" width="22" height="26"/><text class="p-day" x="127" y="138" text-anchor="middle">day 10</text></g>
+        <g><rect class="p-spent" x="164" y="72" width="10" height="48"/><rect class="p-band" x="180" y="30.5" width="22" height="19"/><text class="p-day" x="183" y="138" text-anchor="middle">day 15</text></g>
+        <g><rect class="p-spent" x="220" y="61" width="10" height="59"/><rect class="p-band" x="236" y="33" width="22" height="14"/><text class="p-day" x="239" y="138" text-anchor="middle">day 20</text></g>
+        <g><rect class="p-spent" x="276" y="51" width="10" height="69"/><rect class="p-band" x="292" y="35.5" width="22" height="9"/><text class="p-day" x="295" y="138" text-anchor="middle">day 25</text></g>
+      </svg>
+      <figcaption>
+        <span><i class="p-key p-key-spent"></i> spent by that day</span>
+        <span><i class="p-key p-key-band"></i> width of the range for the whole month</span>
+        <span>both as a share of a typical month, simulated households</span>
+      </figcaption>
+    </figure>
+
+    <table class="proto-table">
+      <caption>The range at five days of the month, tested on 1,800 simulated households (not on your months)</caption>
+      <thead><tr><th scope="col">Day</th><th scope="col">Ranges that held</th><th scope="col">Width of the range</th><th scope="col">Already spent</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">5</th><td>1,462 of 1,800</td><td>46% of a month</td><td>25%</td></tr>
+        <tr class="is-now"><th scope="row">10 <span class="badge">nearest to today</span></th><td>1,478 of 1,800</td><td>33% of a month</td><td>44%</td></tr>
+        <tr><th scope="row">15</th><td>1,490 of 1,800</td><td>24% of a month</td><td>60%</td></tr>
+        <tr><th scope="row">20</th><td>1,503 of 1,800</td><td>17% of a month</td><td>74%</td></tr>
+        <tr><th scope="row">25</th><td>1,511 of 1,800</td><td>11% of a month</td><td>86%</td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>How much of the narrowing is only the calendar?</strong> From day 5 to day 25 the range went from 46% to 11% of a month. Over the same days the part of the month still to be spent went from 75% to 14%. Measured against what was still to be spent, the range was 61% wide on day 5 and 79% wide on day 25: it did not get tighter at all. All of the narrowing is days that have simply been spent.</p>
+    <p class="fc-method">These counts are from made-up households produced by this project's own simulator. They say how the method behaves there, not how it behaves on your statement. The count from your own months is the one in the card above.</p>
+  </section>
+
+  <section class="card" aria-labelledby="p-rules">
+    <h2 id="p-rules">What this block would and would not do</h2>
+    <ul class="proto-list">
+      <li>It adds a block. No number and no sentence of today's card changes; the forecast itself is not touched.</li>
+      <li>Every new figure opens a sheet: for a count, the day, the number of simulated households, how many held, how many missed below and above, and the commit of the run.</li>
+      <li>The record is the one for the tested day nearest to today (5, 10, 15, 20 or 25), named as such; days 1 to 2 and 28 to 31 say that they were not tested.</li>
+      <li>One hue. No colour says a month is good or bad.</li>
+      <li>The vault and the learning of categories are not involved.</li>
+      <li>If the registered bar fails on either run, none of this ships, and the design document says so in one paragraph.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
