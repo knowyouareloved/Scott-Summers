@@ -23,6 +23,11 @@ package's one output table (a row per day x company x target x point x entry) an
   D. What is arithmetic: the mechanical rule's error at each point as a share of "no change"
        at the start, within company-years that have both.
   E. Does the package's own results file say the same? (--results)
+  F. Is the evidence what the filings say, and was it known when the table says? (--facts, the in-year panel's
+       facts.csv, read here with pandas alone) For every scored cell: the forecast's day is the day its
+       in-year report was first filed; the year-to-date figure is that report's own; the comparative is that
+       report's; the truth is the full-year figure of the FIRST annual report for the year, filed on the day
+       the table gives, and after the forecast.
 
 Usage:  python nowcast/analysis/check.py nowcast/out/real/folds.csv.gz [--results nowcast/out/real/results.json]
                                          [--json out.json]
@@ -220,6 +225,62 @@ def rebuild_ranges(folds: pd.DataFrame) -> tuple[int, int, float, int]:
             largest = max(largest, gap)
             differ += gap > 2e-6                        # the table is rounded to six decimals
     return compared, differ, largest, missing
+
+
+# ---------------------------------------------------------------- F. the filings
+
+def from_filings(folds: pd.DataFrame, facts_path: str) -> tuple[dict[str, int], list[str]]:
+    facts = pd.read_csv(facts_path, dtype=str, keep_default_na=False)
+    facts = facts[(facts.basis == "ytd") & facts.metric.isin(["revenue", "operating_income"]) & (facts.value != "")]
+    facts = facts.assign(number=facts.value.astype(float))
+    own = facts[facts.rel_year == "0"]
+    in_year = own[own.period != "FY"].set_index(["doc_id", "fiscal_year_end", "period", "metric", "source"]).sort_index()
+    comparative = facts[(facts.rel_year == "1") & (facts.period != "FY")].set_index(["doc_id", "period", "metric", "source"]).sort_index()
+    annual = own[(own.period == "FY") & (own.doc_type == "120")]
+    first_day = annual.groupby(["code", "fiscal_year_end"]).filed_on.min()
+    annual = annual.set_index(["code", "fiscal_year_end", "filed_on", "metric", "source"]).sort_index()
+    cells = folds[folds.scored & (folds.entry == MECHANICAL) & folds.point.isin(IN_YEAR)]
+    count = {"cells": 0, "day_is_the_filing_day": 0, "ytd_is_the_report's": 0, "comparative_is_the_report's": 0,
+             "truth_is_the_first_annual_report's": 0, "truth_day_is_its_filing_day": 0, "truth_after_forecast": 0, "not_found": 0}
+    examples: list[str] = []
+
+    def one(frame: pd.DataFrame, key: tuple) -> pd.DataFrame | None:
+        try:
+            found = frame.loc[key]
+        except KeyError:
+            return None
+        return found if isinstance(found, pd.DataFrame) else found.to_frame().T
+
+    for row in cells.itertuples():
+        count["cells"] += 1
+        metric = "revenue" if row.target == "R" else "operating_income"
+        mine = one(in_year, (row.doc_id, row.fy_end, row.point, metric, row.source))
+        if mine is None:
+            count["not_found"] += 1
+            examples.append(f"{row.code} {row.fy_end} {row.point} {row.target}: no {row.source} row in document {row.doc_id}")
+            continue
+        count["day_is_the_filing_day"] += int((mine.filed_on == row.origin).any())
+        count["ytd_is_the_report's"] += int((np.abs(mine.number - row.ytd) <= 0.5).any())
+        before = one(comparative, (row.doc_id, row.point, metric, row.source))
+        if before is not None:
+            if row.target == "R":
+                expected = row.ytd * math.exp(-row.y)                            # y = log(this year so far / the comparative)
+                count["comparative_is_the_report's"] += int((np.abs(before.number - expected) <= 1e-6 * abs(expected)).any())
+            else:
+                count["comparative_is_the_report's"] += 1                        # profit: the table does not carry last year's profit to compare
+        day = first_day.get((row.code, row.fy_end))
+        truth = None if day is None else one(annual, (row.code, row.fy_end, day, metric, row.source))
+        if truth is None:
+            examples.append(f"{row.code} {row.fy_end} {row.target}: no first annual report under source {row.source}")
+            continue
+        value = math.log(truth.number.iloc[0]) if row.target == "R" else truth.number.iloc[0] / row.rev0
+        ok = abs(value - row.truth) < 1e-6
+        count["truth_is_the_first_annual_report's"] += int(ok)
+        if not ok and len(examples) < 40:
+            examples.append(f"{row.code} {row.fy_end} {row.point} {row.target}: truth {row.truth:.6f}, first annual report gives {value:.6f}")
+        count["truth_day_is_its_filing_day"] += int(day == row.truth_filed_on)
+        count["truth_after_forecast"] += int(day > row.origin)
+    return count, examples
 
 
 # ---------------------------------------------------------------- B. the scores
@@ -460,6 +521,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("folds")
     ap.add_argument("--results", help="the package's own results.json, to compare numbers")
+    ap.add_argument("--facts", help="the in-year panel's facts.csv: check the evidence and the truth against the filings")
     ap.add_argument("--json")
     args = ap.parse_args()
     folds = pd.read_csv(args.folds, dtype={"code": str, "truth_filed_on": str, "origin": str, "fy_end": str, "entry": str}, low_memory=False)
@@ -483,6 +545,16 @@ def main() -> int:
     result["audit"] = {"problems": problems, "points": points, "ranges": [compared, int(differ), largest, missing]}
     print("\nB to D. Scores, verdicts, the carry, and what is arithmetic")
     show(result)
+    if args.facts:
+        count, examples = from_filings(folds, args.facts)
+        result["filings"] = count
+        print("\nF. The evidence and the truth, read again from the filings")
+        for name, value in count.items():
+            print(f"   {name}: {value}" + ("" if name in ("cells", "not_found") else f" of {count['cells']}"))
+        for example in examples[:12]:
+            print("   differs:", example)
+        if any(value != count["cells"] for name, value in count.items() if name not in ("cells", "not_found")) or count["not_found"]:
+            problems.append("the evidence or the truth differs from the filings")
     if args.json:
         with open(args.json, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=1, sort_keys=True, default=float)
