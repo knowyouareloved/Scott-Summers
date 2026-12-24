@@ -13,8 +13,9 @@ python -m nowcast.study --registered        # the real panel (data/inyear) -> no
 python -m nowcast.study --registered --publish   # ... and data/nowcast.json for the pages (refused for a synthetic panel)
 ```
 
-`--registered` is refused before the protocol is on file, refused when the in-year panel was not built beside
-the annual panel round 1 forecast from, and refused a second time into the same directory: a second run is a
+`--registered` is refused before the protocol is on file, refused while the in-year panel is not frozen
+(`data/inyear/FROZEN.json`) or differs from what was frozen, refused when the panel was not built beside the
+annual panel round 1 forecast from, and refused a second time into the same directory: a second run is a
 deviation and both results are printed (protocol, section 11).
 
 | File | What it does |

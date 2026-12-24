@@ -22,8 +22,9 @@ same library versions (lab/requirements.txt) give the same bytes. Each output ca
 of the in-year panel, of round 1's fold table, of the protocol (docs/NOWCAST.md, Part I and
 what was added before the first score) and of the constants (nowcast/config.py).
 
-A real outcome is scored only by `--registered`, and only when the protocol is on file and the
-in-year panel was built beside the annual panel round 1 forecast from. A synthetic panel is run
+A real outcome is scored only by `--registered`, and only when the protocol is on file, the in-year
+panel is frozen (data/inyear/FROZEN.json, and nothing differs from it) and was built beside the
+annual panel round 1 forecast from. A synthetic panel is run
 the same way and every output says so; nothing from it is a finding.
 """
 from __future__ import annotations
@@ -91,10 +92,19 @@ def run(panel_directory: Path, round1: Path, out: Path, to_page: bool, quick_kno
     protocol = protocol_hashes(ROOT / "docs" / "NOWCAST.md") if not panel.synthetic else {"protocol_sha256": "", "protocol_added_sha256": ""}
     hashes = {"panel_sha256": sha256(panel_directory / "facts.csv"), "round1_folds_sha256": sha256(round1 / "folds.csv.gz"),
               **protocol, "config_sha256": config.config_hash()}
-    if not panel.synthetic:         # the freeze covers the pipeline's code as well as the panel (protocol, Part I-A, D10)
-        hashes["pipeline_sha256"] = hashlib.sha256("".join(
-            sha256(ROOT / "pipeline" / name) for name in ("inyear.py", "panel.py", "parse.py", "history.py", "archive.py", "elements.yaml")
-        ).encode("ascii")).hexdigest()
+    frozen = panel_directory / "FROZEN.json"
+    freeze: dict[str, Any] | None = None
+    if frozen.exists():             # the freeze covers the pipeline's code as well as the panel (protocol, Part I-A, A9)
+        from pipeline import inyear as pipeline_inyear
+        record = json.loads(frozen.read_text(encoding="utf-8"))
+        problems = pipeline_inyear.frozen_problems(panel_directory)
+        if problems:
+            raise SystemExit("refused: the in-year panel or its parser differs from what was frozen: " + "; ".join(problems))
+        hashes["frozen_sha256"] = sha256(frozen)
+        freeze = {"panel": record.get("panel"), "parser": record.get("parser"), "deviations": record.get("deviations", [])}
+    elif not panel.synthetic:
+        raise SystemExit(f"refused: {panel_directory} is not frozen (no FROZEN.json): no real outcome is scored before the panel is "
+                         "complete and frozen (python -m pipeline.inyear --freeze)")
     priors = prior.from_table(read_folds(round1 / "folds.csv.gz"))
     table = backtest.run(panel, priors, progress=None if quiet else lambda line: print(line, file=sys.stderr))
     results = report.build(table)
@@ -105,6 +115,8 @@ def run(panel_directory: Path, round1: Path, out: Path, to_page: bool, quick_kno
     artefact.check(nowcast, table)
     results = {"schema": SCHEMA, "synthetic": panel.synthetic, **hashes, "seed": config.SEED, "as_of": as_of.isoformat(), **results,
                "known": known.table(quick=quick_known)}
+    if freeze is not None:
+        results["freeze"] = freeze
 
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "folds.csv.gz", "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, filename="") as packed:

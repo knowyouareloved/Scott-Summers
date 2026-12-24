@@ -295,3 +295,16 @@ def test_protocol_hash_covers_part_one_only(tmp_path):
     assert study.protocol_hashes(path) == first and first["protocol_sha256"] and first["protocol_added_sha256"]
     path.write_text(text.replace("rules", "other rules"), encoding="utf-8")
     assert study.protocol_hashes(path)["protocol_sha256"] != first["protocol_sha256"]
+
+
+def test_a_panel_that_is_not_frozen_is_never_scored_as_real(tmp_path):
+    """A copy of the synthetic panel that claims to be real, with no FROZEN.json beside it."""
+    import shutil
+    panel = tmp_path / "inyear"
+    shutil.copytree(ROOT / "data" / "inyear_synthetic", panel)
+    manifest = json.loads((panel / "manifest.json").read_text(encoding="utf-8"))
+    manifest["synthetic"] = False
+    (panel / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(SystemExit, match="not frozen"):
+        study.run(panel, ROOT / "lab" / "out" / "smoke", tmp_path / "out", False, True, True)
+    assert not (tmp_path / "out").exists(), "nothing was computed, nothing was written"

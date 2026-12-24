@@ -8,6 +8,8 @@ panel's own figures. A disagreement is a fault in one of the two; neither is tru
 """
 import collections
 import datetime as dt
+import json
+import os
 from pathlib import Path
 
 import pytest
@@ -18,7 +20,10 @@ from nowcast import panel as mine
 from pipeline import inyear as iy
 
 ROOT = Path(__file__).resolve().parents[1]
-PANEL = ROOT / "data" / "inyear_synthetic"
+# NOWCAST_REVIEW_PANEL=data/inyear runs the same comparison on the real panel (it reads no outcome against a forecast).
+PANEL = ROOT / os.environ.get("NOWCAST_REVIEW_PANEL", "data/inyear_synthetic")
+ANNUAL = ROOT / "data" / ("history_synthetic" if PANEL.name.endswith("synthetic") else "history")
+SYNTHETIC = bool(json.loads((PANEL / "manifest.json").read_text(encoding="utf-8")).get("synthetic"))
 
 
 @pytest.fixture(scope="module")
@@ -77,7 +82,9 @@ def test_the_two_loaders_read_the_same_evidence_on_the_same_day(both):
                         assert any(float(own[source][key(e.fy_end, period, "operating_income")]["value"]) == e.op_ytd
                                    for source in config.SOURCES if key(e.fy_end, period, "operating_income") in own[source])
                     checked += 1
-    assert checked > 3000 and reasons["standard_changed"] > 0 and reasons["irregular_period"] > 0, "the panel's traps are met on the way"
+    assert checked > 3000
+    if SYNTHETIC:
+        assert reasons["standard_changed"] > 0 and reasons["irregular_period"] > 0, "the panel's traps are met on the way"
 
 
 def test_a_past_share_is_the_years_own_report_over_its_own_annual_report(both):
@@ -98,7 +105,7 @@ def test_a_past_share_is_the_years_own_report_over_its_own_annual_report(both):
 
 def test_the_full_year_rows_are_the_annual_panels_figures(both):
     _, panel = both
-    old = annual.read(ROOT / "data" / "history_synthetic")
+    old = annual.read(ANNUAL)
     checked = 0
     for document in old.documents():
         twin = next(d for d in panel.by_code[document.code] if d.doc_id == document.doc_id)
@@ -113,7 +120,7 @@ def test_the_full_year_rows_are_the_annual_panels_figures(both):
 def test_the_nine_month_year_is_no_evidence_here_and_irregular_there(both):
     rows, panel = both
     odd = {(r["code"], r["fiscal_year_end"]) for r in rows if "irregular_period" in r["flags"]}
-    assert odd, "the synthetic panel plants a moved year end"
+    assert odd or not SYNTHETIC, "the synthetic panel plants a moved year end"
     for code, fy_end in sorted(odd):
         view = panel.view(code)
         for period in config.IN_YEAR:
