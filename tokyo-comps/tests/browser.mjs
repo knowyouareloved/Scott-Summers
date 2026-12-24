@@ -59,6 +59,7 @@ const origin = `http://127.0.0.1:${server.address().port}`, shots = process.env.
 if (shots) await mkdir(shots, { recursive: true });
 
 const axe = await readFile(process.env.AXE || path.join(ROOT, "../spendscape/node_modules/axe-core/axe.min.js"), "utf8").catch(() => null);
+if (!axe && process.env.AXE) { console.error(`browser test: AXE names a file that can't be read: ${process.env.AXE}`); process.exit(1); }
 if (!axe) console.log("browser test: axe-core not found, the accessibility rules are NOT checked in this run");
 /** Runs in the page: what axe finds wrong in one section. What it cannot decide (contrast over a picture) is not counted. */
 const audit = async (part) => (await globalThis.axe.run(document.querySelector(part), { resultTypes: ["violations"] })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`);

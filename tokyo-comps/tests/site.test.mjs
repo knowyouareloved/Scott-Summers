@@ -4,6 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { build } from "../tools/static.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -94,4 +96,11 @@ test("text has 4.5:1 and marks have 3:1 in both themes", () => {
     for (const [a, b] of [["ink", "paper"], ["muted", "paper"], ["link", "paper"], ["ink", "panel"], ["muted", "panel"], ["on-today", "today"], ["chalk", "pitch"], ["chalk", "pitch-2"], ["chalk-2", "pitch"], ["chalk-2", "pitch-2"]]) need(a, b, 4.5);
     for (const [a, b] of [["green", "paper"], ["red", "paper"], ["today", "pitch"], ["today", "pitch-2"]]) need(a, b, 3);
   }
+});
+
+test("the browser test refuses to run without the accessibility rules it was told to use (AXE, as CI sets it)", () => {
+  const nothing = fileURLToPath(new URL("package.json", ROOT)); // stands in for Playwright: it is never reached
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL("tests/browser.mjs", ROOT))], { env: { ...process.env, PLAYWRIGHT: nothing, AXE: "/no/such/axe.min.js" }, encoding: "utf8" });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /AXE names a file that can't be read/);
 });
