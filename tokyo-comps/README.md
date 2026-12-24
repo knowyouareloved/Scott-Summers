@@ -19,8 +19,9 @@ Comps are the first thing an analyst builds on a deal, and for Japanese companie
 5. **P/B against ROE** for every company.
 6. **What the price takes for granted.** Three sliders read the share price backwards: which long-run return on equity would it need?
 7. **What next year may bring.** Margin and operating profit as a range, with the record of earlier ranges next to it, and EV over next year's operating profit. Sales, and EV over them, have no range for now because the record was too poor; the page says so. It does not forecast the share price.
-8. **The comps table**, which sorts, exports to CSV and fits a phone.
-9. **How far off the method usually is**, and how old and how solid the numbers are.
+8. **This year so far.** For the fiscal year in progress: what the company has reported since the year began, the full year as plain arithmetic on that report (reported so far plus what the rest of last year brought), a range where earlier ranges at that point of the year held often enough, and how often they held. It says how much of the narrowing is only the calendar, and that the figure has not been compared with the company's own forecast.
+9. **The comps table**, which sorts, exports to CSV and fits a phone.
+10. **How far off the method usually is**, and how old and how solid the numbers are.
 
 Underlined numbers open their source: the formula, the XBRL element, the raw value and the filing. A link holds the whole view, for example [`#7203&ev=industrial`](https://hiroyukisen.com/tokyo-comps/#7203&ev=industrial).
 
@@ -41,6 +42,26 @@ I tested that before putting a forecast on the page. The question, the methods a
 - **So the page uses a simple rule,** the one with the best record on the day of the forecast. That choice did slightly worse than always saying "nothing changes" (3.9% for sales, 5.1% for margin). It stays because the plan said so beforehand.
 - **The ranges ran too narrow.** They were built to hold 8 times in 10 and held about 7 in 10 (69% to 72% one year ahead), and 35% in the pandemic year for sales. Ranges were tested for three figures (sales, operating margin, operating profit), one and two years ahead. Three of those six fell below the limit of 70% set in advance and are not shown: sales one year ahead (68.8%), and margin and profit two years ahead. Sales two years ahead passed narrowly (70.6%) but is not shown either, because it would make no sense without the first year. Margin and operating profit one year ahead are shown, with a warning that they are somewhat too narrow.
 
+## Can the year in progress be forecast?
+
+The first study had one figure per company per year. A second one asks what the reports filed during the year add, with the same discipline: [docs/NOWCAST.md](docs/NOWCAST.md) holds the protocol as registered (before any in-year figure was read), the reviews of it, the paper, and what went against expectation.
+
+**The data:** every quarterly and half-year report these 136 companies filed with EDINET in ten years, 3,459 documents, each figure with its document, element, context and filing day, and the first version of a figure kept apart from later restatements ([data/INYEAR.md](data/INYEAR.md)). A forecast "made" on the day a half-year report was filed sees that report and nothing filed later; a test plants absurd later values and checks that no earlier forecast moves.
+
+**The answer:** no method tested could be shown to beat arithmetic on the reports filed so far.
+
+| After the half-year report | Forecasts tested | The tested rule against "reported so far + the rest of last year" | Against "reported so far ÷ the company's usual share of the year" |
+|---|---:|---:|---:|
+| Full-year revenue | 825, over 7 fiscal years | saved 24% of the error (interval over years: 11% to 39%) | level (22% worse to 18% better) |
+| Full-year operating profit | 843, over 7 fiscal years | 13% (2% worse to 28% better) | 10% (14% worse to 34% better) |
+
+- **The rule for "better" was fixed beforehand**: the tested rule had to beat every one of five obvious rules. It did not, for either figure, so the verdict is "no clear difference" twice and the page shows the plain sum.
+- **About half of the change so far carries into the rest of the year** (revenue 0.43, 0.55, 0.64 after the first quarter, the half year and the third quarter; operating profit 0.34, 0.46, 0.40). That is what the tested rule estimates, and it is the study's one positive description.
+- **The ranges ran narrow.** Built to hold 8 times in 10, they held 74.9% (revenue) and 72.8% (profit) after the half-year report, and 60.4% and 65.7% after the first quarter, where the page therefore shows none.
+- **Getting closer through the year is arithmetic.** After the half-year report the error is 50% of the start-of-year error with 52% of the year unreported.
+- **Not compared with the companies' own forecasts.** Most listed companies publish one outside EDINET. They are not in this data, and no sentence here says the figure matches or beats them.
+- **Quarterly reports ended.** For quarters starting on or after 1 April 2024 none is filed with EDINET; a company files one half-year report. The page can show two points for a year in progress; the quarter results describe the years to 2024.
+
 ## How it works
 
 ```
@@ -51,11 +72,14 @@ price feed ───────────► data/quotes.json ─────
 
 ten years of reports ─► data/history/ ─► lab/ (forecasts, tested) ─► data/forecasts.json ─► the page
                                                                   └► data/snapshot/ ─► Spendscape
+
+quarterly and half-year reports ─► data/inyear/ (frozen) ─► nowcast/ (tested) ─► data/nowcast.json ─► the page
 ```
 
 - **Two halves.** The left half needs a key and a network. The right half is a pure function of committed files, so every number can be rebuilt from its commit with `python -m pipeline.build --from-facts`. CI checks that on every push.
 - **Monthly refresh.** A GitHub Actions workflow reads the new filings and prices on the 3rd of each month, or on demand. If a company loses a number or something jumps more than a year can explain, it publishes nothing, and the page keeps the data it had.
 - **The forecasting study is one command,** `python -m lab.study`, and gives the same numbers every time. CI repeats it on made-up companies on every push.
+- **The in-year study is one command too,** `python -m nowcast.study`. The panel it ran on is frozen with the hashes of the reader that made it (`python -m pipeline.inyear --frozen`), and the registered run refuses to run twice.
 - **It feeds a second project.** [Spendscape](https://github.com/knowyouareloved/spendscape), a personal finance page, shows which listed companies your money went to. It gets the figures as [a file with a fixed format](docs/SNAPSHOT.md).
 - **Checked against itself.** An annual report states most figures twice. `python -m pipeline.checks` compares the two places for every number; the result is in [data/QUALITY.md](data/QUALITY.md).
 - **Three accounting standards.** The element mappings in `pipeline/elements.yaml` cover Japanese GAAP, IFRS and US GAAP. A missing number stays missing, with the reason. A debt-like line that no mapping knows blocks the debt figure instead of making it too small.
@@ -111,6 +135,8 @@ python -m http.server 8000              # open http://localhost:8000
 
 pip install -r lab/requirements.txt
 python -m lab.study --smoke --check     # the study on made-up companies, about a minute
+python -m nowcast.study --smoke --check # the in-year study on a made-up panel, under a minute
+python -m pipeline.inyear --check       # the real in-year panel rebuilt from the kept reports
 python -m pytest                        # tests use synthetic fixtures or the committed facts
 node --test tests/*.test.mjs
 ```
@@ -130,9 +156,11 @@ On GitHub the key is the repository secret `EDINET_API_KEY`, and the job is **Ac
 |---|---|---|
 | CI | every push and pull request | nothing |
 | Refresh comps data | the 3rd of each month, or by hand | commits `data/` to the branch it runs on, normally `main`: first the comps, then the history, the forecasts and the snapshot. If the first part fails, nothing is committed. If only the second fails, its old files stay ([tested](tests/test_workflows.py)) |
-| Fetch filing history | a push to the branch `weave-data`, or by hand there | `data/history/` on that branch only. It brought in the ten years |
+| Fetch filing history | a push to the branch `weave-data`, or by hand there | `data/history/` and `data/inyear/` on that branch only. It brought in the ten years of annual reports, and in December 2026 the quarterly and half-year reports |
 
 Only the last two get the EDINET key. A test checks that no workflow prints it.
+
+These three files run in the repository this project came from. In the joined repository only its own CI runs, read-only and without the key; [docs/DATA-ROUTE.md](../docs/DATA-ROUTE.md) there says how the in-year reports were fetched and copied, run by run.
 
 ## Data and credits
 
