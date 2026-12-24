@@ -210,22 +210,29 @@ limits, is in [NOWCAST.md](NOWCAST.md). This is what a reader of the page needs.
   the year. None of those are in this project's data. The range has not been compared with
   the company's forecast and does not stand for it, and the page says so directly under the range.
 - **What the count beside a range counts.** Ranges made the same way AT THE SAME POINT of earlier years, over all the
-  companies tested: "124 of 156 held after the half-year report". A range made late in a year is easier to get right
-  than one made at its start, so one count for all ranges together would flatter the early ones. Each point has its
-  own count, and where the count comes from two kinds of year (with quarterly reports, with a half-year report only)
+  companies tested: "618 of 825 held after the half-year report" (sales). Ranges made at different points of the year
+  held differently often (for sales 60% after the first quarter, 75% after the half year), so one count for all of
+  them would hide that. Each point has its own count, and where the count comes from two kinds of year (with quarterly reports, with a half-year report only)
   both are printed.
-- **When no range is shown.** Where fewer than 100 earlier ranges from fewer than 4 fiscal years could be checked at
+- **When no range is shown.** Where fewer than 100 earlier ranges, or fewer than 4 fiscal years, could be checked at
   that point, and where fewer than 7 or more than 9 in 10 held. These limits were set before the test. The reported
   figures stay; so does the plain sum "reported so far + what the remaining months brought last year", marked as
   addition and not as a tested forecast.
+- **The start of the year has no range today.** Made on the day of last year's annual report, the ranges held 633 of
+  914 times for sales and 646 of 931 for operating profit (69.3% and 69.4%), just under the limit. The page then
+  shows the middle estimate, the count and the reason. For nearly every company that middle is last year's result,
+  because the start-of-year rule expects no change.
 - **Which count decides.** The one over all companies. A sector's own count is printed from 20 ranges over 4 years
   on, and never decides. If a sector's own count is under 7 in 10, the page says that for this sector the range
   should not be read as 8 in 10.
 - **How much of a narrow range is only the calendar.** Any range for a full year narrows as the year goes on, because
   the months already reported are no longer guessed. The section takes that part out by subtraction, for sales: it
   asks how wide the range would be now if it were as wide, for each yen still to come, as it was at the start for each
-  yen of the whole year. What is left over, if anything, is the range for the remaining months being tighter. For
-  profit the sum is not done, because profit reported so far is no floor: a later quarter can lose money.
+  yen of the whole year. What is left over, if anything, is the range for the remaining months being tighter. While
+  the start has no range there is nothing to subtract from: the page then says how much is reported and how wide the
+  range is for what is still to come, and gives what the study measured over 825 company-years: after the half-year
+  report the plain sum's error for sales was 50% of the error of "no change" at the start of the year, with 52% of the
+  year still unreported. For profit the sum is not done, because profit reported so far is no floor: a later quarter can lose money.
 - **The plainest rule stands beside it.** "Reported so far + the rest of last year" is addition. Its range at the
   same point, and its own count, are printed next to the range shown. Where no method could be shown to beat that
   sum, the range shown IS that sum, and the page says so.
