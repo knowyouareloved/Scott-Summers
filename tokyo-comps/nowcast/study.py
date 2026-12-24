@@ -156,7 +156,11 @@ def tables(results: dict[str, Any]) -> str:
              + ("" if results["synthetic"] else f"protocol `{results['protocol_sha256'][:12]}` · added before the first score "
                                                 f"`{results['protocol_added_sha256'][:12]}` · ")
              + f"constants `{results['config_sha256'][:12]}` · panel day {results['as_of']}", ""]
-    lines += ["## The confirmatory tests (`carry` against all five baselines)", "",
+    lines += ["How to read a share beside an interval over fiscal years: the share ('CRPS saved, as a share') weighs every forecast alike; the "
+              "interval is around the mean of the yearly means, each fiscal year counting once. Years hold different numbers of forecasts, so "
+              "the share is not the centre of its interval and can even lie on the other side of zero from that centre (`cohort_mean` in "
+              "results.json is the centre).", "",
+              "## The confirmatory tests (`carry` against all five baselines)", "",
               "| target | point | p (largest of five, by fiscal years) | compared with | every company interval above zero | verdict |",
               "|---|---|---:|---:|---|---|"]
     for target, by_point in results["confirmatory"].items():

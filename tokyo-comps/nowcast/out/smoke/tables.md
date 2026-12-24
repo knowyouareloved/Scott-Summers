@@ -2,6 +2,8 @@
 
 in-year panel `07989268b7db` · round 1's forecasts `b1bbf7371d57` · constants `243d3ca41dcf` · panel day 2026-12-01
 
+How to read a share beside an interval over fiscal years: the share ('CRPS saved, as a share') weighs every forecast alike; the interval is around the mean of the yearly means, each fiscal year counting once. Years hold different numbers of forecasts, so the share is not the centre of its interval and can even lie on the other side of zero from that centre (`cohort_mean` in results.json is the centre).
+
 ## The confirmatory tests (`carry` against all five baselines)
 
 | target | point | p (largest of five, by fiscal years) | compared with | every company interval above zero | verdict |

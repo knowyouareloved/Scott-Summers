@@ -62,4 +62,10 @@ also writes the published file.
 `ytd`, `rest_prev`, `y`, the fitted carry and its row count), `results.json`, `tables.md`, `nowcast.json`,
 four figures, `SHA256SUMS`. Every number in `results.json` can be recomputed from `folds.csv.gz` alone.
 
+Reading `tables.md`: a share printed beside an interval over fiscal years weighs every forecast alike, while the
+interval is centred on the mean of the yearly means (`cohort_mean` in `results.json`); the two can differ and, near
+zero, differ in sign. In the registered run (`nowcast/out/real`, written once and never rewritten, so its `tables.md`
+does not carry this note) `carry` against `share` for revenue at the half year is printed as +0.9% and its interval is
+centred on -1.6%: read it as level.
+
 Nothing computed from a synthetic panel is a finding about a real company, and every output of such a run says so.

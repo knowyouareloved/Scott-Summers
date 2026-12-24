@@ -326,3 +326,14 @@ def test_a_panel_that_is_not_frozen_is_never_scored_as_real(tmp_path):
     with pytest.raises(SystemExit, match="not frozen"):
         study.run(panel, ROOT / "lab" / "out" / "smoke", tmp_path / "out", False, True, True)
     assert not (tmp_path / "out").exists(), "nothing was computed, nothing was written"
+
+
+def test_the_registered_run_on_file_is_as_it_was_written():
+    """nowcast/out/real is written once (protocol, section 11): every file still has the bytes its SHA256SUMS names."""
+    real = ROOT / "nowcast" / "out" / "real"
+    if not real.exists():
+        pytest.skip("no registered run in this checkout")
+    sums = dict(reversed(line.split("  ")) for line in (real / "SHA256SUMS").read_text(encoding="utf-8").splitlines())
+    assert set(sums) == set(study.FILES) and all(study.sha256(real / name) == sums[name] for name in study.FILES)
+    published = json.loads((ROOT / "data" / "nowcast.json").read_text(encoding="utf-8"))
+    assert published["synthetic"] is False and published["panel_sha256"] == json.loads((real / "results.json").read_text(encoding="utf-8"))["panel_sha256"]
