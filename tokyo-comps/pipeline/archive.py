@@ -449,6 +449,18 @@ def year_end_months(data: Path, archive: Archive) -> dict[int, int]:
     return out
 
 
+def mark_for_reparse(archive: Archive) -> int:
+    """Every report that was read (held, or found empty) becomes wanted
+    again. The index of what exists and the days searched are kept, so the
+    next fetch reads each report once more and searches nothing."""
+    n = 0
+    for rec in archive.index["filings"].values():
+        if rec["status"] in ("held", "empty"):
+            rec["status"] = "wanted"
+            n += 1
+    return n
+
+
 def in_year_summary(archive: Archive) -> list[str]:
     """Counts only: reports by kind, year of filing and what became of them."""
     table: dict[tuple[str, str], dict[str, int]] = {}
@@ -473,6 +485,9 @@ def in_year_main(args: argparse.Namespace) -> int:
     archive = Archive(out, keep=iy.keep)
     universe = wide_universe(DATA)
     codes = [c for sec in universe["sectors"].values() for c in sec["companies"]]
+    if args.reparse:
+        print(f"{mark_for_reparse(archive)} reports will be read again")
+        archive.save()
     if not args.report:
         try:
             client = ed.Edinet(cache_dir=args.cache)
@@ -510,6 +525,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cache", default=str(ROOT / "cache"))
     ap.add_argument("--report", action="store_true", help="no network: write and print the report of what is held")
     ap.add_argument("--keep-zips", action="store_true")
+    ap.add_argument("--reparse", action="store_true",
+                    help="with --inyear: read every held report again from the kept downloads (after a change "
+                         "to what is kept of a report); EDINET is asked only for what the cache lacks")
     ap.add_argument("--inyear", action="store_true",
                     help="quarterly and half-year reports instead, into data/inyear (then: python -m pipeline.inyear)")
     args = ap.parse_args(argv)

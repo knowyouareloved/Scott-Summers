@@ -619,3 +619,27 @@ def test_the_archive_command_for_in_year_reports_says_what_is_held_without_the_n
     out = capsys.readouterr().out
     assert "type 140 filed 2023: 1 held" in out and "type 160 filed 2024: 1 no_csv" in out
     assert "- 7203 B (2024-11-13, type 160): no_csv" in out
+
+
+def test_reading_the_held_reports_again_keeps_the_index_and_asks_for_no_list(made, tmp_path):
+    world = made[0]
+    both = {**world, "lists": world["in_year"]["lists"], "zips": world["in_year"]["zips"]}
+    codes = [c.code for c in world["companies"]][:3]
+    archive = ar.Archive(tmp_path, keep=iy.keep)
+    client = sy.FakeEdinet(both, tmp_path / ".cache")
+    quiet = lambda *a, **k: None  # noqa: E731
+    args = dict(log=quiet, doc_types=ed.IN_YEAR_REPORTS, weight=ar.in_year_weight)
+    ar.collect(client, archive, codes, 10.0, {3: 1}, world["universe"], **args)
+    held = {d for d, r in archive.index["filings"].items() if r["status"] == "held"}
+    before = {d: archive.path(d).read_bytes() for d in held}
+    assert len(held) > 50
+    # a narrower filter: what is kept of a report changes, so every report has to be read again
+    again = ar.Archive(tmp_path, keep=lambda f: iy.keep(f) and "Prior1" not in f.context)
+    assert ar.mark_for_reparse(again) == len(held)
+    asked = len(client.asked)
+    ar.collect(client, again, codes, 10.0, {3: 1}, world["universe"], **args)
+    new = client.asked[asked:]
+    assert {d for d in new if d.startswith("SYQ")} == held             # each report once
+    assert len([d for d in new if not d.startswith("SYQ")]) <= 3       # and no day of lists but the newest
+    assert {d for d, r in again.index["filings"].items() if r["status"] == "held"} == held
+    assert all(len(again.path(d).read_bytes()) < len(before[d]) for d in held)
