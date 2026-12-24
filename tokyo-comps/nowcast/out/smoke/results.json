@@ -3,16 +3,22 @@
  "carry": {
   "O": {
    "H1": {
+    "about_the_average_change": {
+     "intercept": -0.0001904993757,
+     "mean_y": 0.004755164035,
+     "sd_y": 0.04464844092,
+     "slope": 0.9760093506
+    },
     "by_cohort": {
-     "2019": 0.9941742501,
-     "2020": 1.01087161,
+     "2019": 0.9903016862,
+     "2020": 1.00370502,
      "2021": 0.9478641205,
-     "2022": 0.9120250451,
+     "2022": 0.9146446716,
      "2023": 0.9504950312,
-     "2024": 1.030067957,
+     "2024": 1.004660832,
      "2025": 0.9647948394
     },
-    "mean_of_years": 0.972898979,
+    "mean_of_years": 0.9680666001,
     "model_last": {
      "b": 0.9689343482,
      "origin": "2026-11-16",
@@ -21,23 +27,29 @@
      "tau": 0.0,
      "winsorised_rows": 0
     },
-    "n": 260,
-    "pooled": 0.9796589123,
-    "pooled_without_FY2019_to_FY2021": 0.9576457009,
+    "n": 265,
+    "pooled": 0.9755600385,
+    "pooled_without_FY2019_to_FY2021": 0.954538476,
     "year_interval": [
-     0.9350238566,
-     1.010774101
+     0.9371957235,
+     0.9989374767
     ]
    },
    "Q1": {
+    "about_the_average_change": {
+     "intercept": -0.001297763847,
+     "mean_y": 0.003991477179,
+     "sd_y": 0.04953113003,
+     "slope": 0.9512235934
+    },
     "by_cohort": {
-     "2019": 0.8863554303,
-     "2020": 1.006391455,
+     "2019": 0.8752780676,
+     "2020": 1.000166956,
      "2021": 0.8976684376,
-     "2022": 0.8968258467,
+     "2022": 0.8966944842,
      "2023": 0.9277290922
     },
-    "mean_of_years": 0.9229940524,
+    "mean_of_years": 0.9195074076,
     "model_last": {
      "b": 0.9192066618,
      "origin": "2024-07-15",
@@ -46,23 +58,29 @@
      "tau": 0.15,
      "winsorised_rows": 0
     },
-    "n": 174,
-    "pooled": 0.9523380143,
-    "pooled_without_FY2019_to_FY2021": 0.9063693902,
+    "n": 178,
+    "pooled": 0.949125805,
+    "pooled_without_FY2019_to_FY2021": 0.9061641334,
     "year_interval": [
-     0.8620193171,
-     0.9839687877
+     0.8589097408,
+     0.9801050745
     ]
    },
    "Q3": {
+    "about_the_average_change": {
+     "intercept": -0.0004754878309,
+     "mean_y": 0.003248242482,
+     "sd_y": 0.04815010854,
+     "slope": 0.9897747371
+    },
     "by_cohort": {
-     "2019": 0.9276919162,
-     "2020": 1.017413347,
+     "2019": 0.9281703216,
+     "2020": 1.00803448,
      "2021": 0.9822217893,
-     "2022": 0.9716485171,
+     "2022": 0.9761515202,
      "2023": 0.9540601189
     },
-    "mean_of_years": 0.9706071377,
+    "mean_of_years": 0.9697276459,
     "model_last": {
      "b": 0.9657965727,
      "origin": "2024-07-12",
@@ -71,17 +89,23 @@
      "tau": 0.05,
      "winsorised_rows": 0
     },
-    "n": 182,
-    "pooled": 0.9930579569,
-    "pooled_without_FY2019_to_FY2021": 0.9659943258,
+    "n": 186,
+    "pooled": 0.9891115725,
+    "pooled_without_FY2019_to_FY2021": 0.9691156893,
     "year_interval": [
-     0.9292282033,
-     1.011986072
+     0.9322854235,
+     1.007169868
     ]
    }
   },
   "R": {
    "H1": {
+    "about_the_average_change": {
+     "intercept": 0.01347954969,
+     "mean_y": 0.03026420004,
+     "sd_y": 0.1211138574,
+     "slope": 0.6716094382
+    },
     "by_cohort": {
      "2019": 0.9586562869,
      "2020": 0.5803000758,
@@ -109,6 +133,12 @@
     ]
    },
    "Q1": {
+    "about_the_average_change": {
+     "intercept": 0.01540201664,
+     "mean_y": 0.01468177953,
+     "sd_y": 0.1702777208,
+     "slope": 0.5243206267
+    },
     "by_cohort": {
      "2019": 0.9603790279,
      "2020": 0.5158610988,
@@ -134,6 +164,12 @@
     ]
    },
    "Q3": {
+    "about_the_average_change": {
+     "intercept": 0.01096162544,
+     "mean_y": 0.02463250536,
+     "sd_y": 0.125035761,
+     "slope": 0.6393211381
+    },
     "by_cohort": {
      "2019": 0.9766690363,
      "2020": 0.5620432557,
@@ -167,21 +203,21 @@
     "companies_above_zero": true,
     "holm_stopped_before": false,
     "level": 0.025,
-    "p": 0.01480095442,
+    "p": 0.01494422151,
     "verdict": "better"
    },
    "Q1": {
     "companies_above_zero": true,
     "holm_stopped_before": false,
     "level": 0.0125,
-    "p": 0.01680805443,
+    "p": 0.01798357706,
     "verdict": "no clear difference"
    },
    "Q3": {
     "companies_above_zero": true,
     "holm_stopped_before": true,
     "level": null,
-    "p": 0.01763497825,
+    "p": 0.01931814768,
     "verdict": "no clear difference"
    }
   },
@@ -212,64 +248,68 @@
  "funnel": {
   "O": {
    "H1": {
-    "carry_not_fitted_yet": 0,
-    "forecast_made": 334,
+    "carry_not_fitted_yet": 36,
+    "forecast_made": 378,
     "information_points": 417,
     "no_forecast:irregular_period": 2,
     "no_forecast:no_base_year": 10,
     "no_forecast:no_comparative": 1,
-    "no_forecast:short_history": 64,
+    "no_forecast:no_operating_income": 20,
     "no_forecast:standard_changed": 6,
-    "not_scored:too_few_past_errors_or_thin_year": 37,
-    "outcome:no_report": 37,
+    "not_scored:too_few_past_errors_or_thin_year": 39,
+    "outcome:no_report": 38,
     "restated_comparative": 12,
-    "scored": 260,
-    "source:summary_table": 0,
+    "scored": 265,
+    "source:summary_table": 1,
+    "start_is_no_change:round_1_made_no_forecast": 5,
     "two_truths": 0
    },
    "Q1": {
-    "carry_not_fitted_yet": 5,
-    "forecast_made": 230,
+    "carry_not_fitted_yet": 41,
+    "forecast_made": 274,
     "information_points": 306,
     "no_forecast:irregular_period": 2,
     "no_forecast:no_base_year": 8,
     "no_forecast:no_comparative": 1,
-    "no_forecast:short_history": 59,
+    "no_forecast:no_operating_income": 15,
     "no_forecast:standard_changed": 6,
-    "not_scored:too_few_past_errors_or_thin_year": 48,
-    "outcome:no_report": 3,
+    "not_scored:too_few_past_errors_or_thin_year": 51,
+    "outcome:no_report": 4,
     "restated_comparative": 9,
-    "scored": 174,
-    "source:summary_table": 0,
+    "scored": 178,
+    "source:summary_table": 1,
+    "start_is_no_change:round_1_made_no_forecast": 4,
     "two_truths": 0
    },
    "Q3": {
-    "carry_not_fitted_yet": 0,
-    "forecast_made": 217,
+    "carry_not_fitted_yet": 34,
+    "forecast_made": 261,
     "information_points": 324,
     "no_forecast:irregular_period": 1,
     "no_forecast:no_base_year": 41,
     "no_forecast:no_comparative": 1,
-    "no_forecast:short_history": 58,
+    "no_forecast:no_operating_income": 14,
     "no_forecast:standard_changed": 6,
-    "not_scored:too_few_past_errors_or_thin_year": 33,
-    "outcome:no_report": 2,
+    "not_scored:too_few_past_errors_or_thin_year": 38,
+    "outcome:no_report": 3,
     "restated_comparative": 10,
-    "scored": 182,
-    "source:summary_table": 0,
+    "scored": 186,
+    "source:summary_table": 1,
+    "start_is_no_change:round_1_made_no_forecast": 4,
     "two_truths": 0
    },
    "start": {
-    "forecast_made": 346,
+    "forecast_made": 391,
     "information_points": 414,
-    "no_forecast:no_base_year": 1,
-    "no_forecast:short_history": 67,
-    "not_scored:too_few_past_errors_or_thin_year": 72,
-    "outcome:no_report": 44,
+    "no_forecast:no_base_year": 2,
+    "no_forecast:no_operating_income": 21,
+    "not_scored:too_few_past_errors_or_thin_year": 74,
+    "outcome:no_report": 45,
     "outcome:not_comparable": 1,
     "restated_comparative": 0,
-    "scored": 229,
+    "scored": 271,
     "source:summary_table": 0,
+    "start_is_no_change:round_1_made_no_forecast": 6,
     "two_truths": 0
    }
   },
@@ -289,6 +329,7 @@
     "restated_comparative": 11,
     "scored": 247,
     "source:summary_table": 1,
+    "start_is_no_change:round_1_made_no_forecast": 0,
     "two_truths": 0
    },
    "Q1": {
@@ -306,6 +347,7 @@
     "restated_comparative": 8,
     "scored": 155,
     "source:summary_table": 1,
+    "start_is_no_change:round_1_made_no_forecast": 0,
     "two_truths": 0
    },
    "Q3": {
@@ -323,6 +365,7 @@
     "restated_comparative": 8,
     "scored": 165,
     "source:summary_table": 1,
+    "start_is_no_change:round_1_made_no_forecast": 0,
     "two_truths": 0
    },
    "start": {
@@ -337,6 +380,7 @@
     "restated_comparative": 0,
     "scored": 253,
     "source:summary_table": 0,
+    "start_is_no_change:round_1_made_no_forecast": 0,
     "two_truths": 0
    }
   }
@@ -551,118 +595,118 @@
  "narrowing": {
   "O": {
    "all_four": {
-    "company_years": 147,
+    "company_years": 177,
     "points": {
      "H1": {
       "carry": {
-       "crps": 0.003566743677,
-       "crps_share_of_start": 0.121857387,
-       "inside80": 119,
-       "n": 147,
-       "width80": 0.01610460313,
-       "width_share_of_start": 0.156959242
+       "crps": 0.00351927484,
+       "crps_share_of_start": 0.1298908124,
+       "inside80": 146,
+       "n": 177,
+       "width80": 0.01617305713,
+       "width_share_of_start": 0.201844966
       },
       "rest": {
-       "crps": 0.01531096341,
-       "crps_share_of_start": 0.5230973018,
-       "inside80": 108,
-       "n": 147,
-       "width80": 0.05295008749,
-       "width_share_of_start": 0.5160639806
+       "crps": 0.01430995867,
+       "crps_share_of_start": 0.5281577146,
+       "inside80": 132,
+       "n": 177,
+       "width80": 0.04812652995,
+       "width_share_of_start": 0.6006346064
       }
      },
      "Q1": {
       "carry": {
-       "crps": 0.00666329227,
-       "crps_share_of_start": 0.2276506131,
-       "inside80": 121,
-       "n": 147,
-       "width80": 0.03022181724,
-       "width_share_of_start": 0.2945489242
+       "crps": 0.006491908313,
+       "crps_share_of_start": 0.2396059652,
+       "inside80": 145,
+       "n": 177,
+       "width80": 0.02854537941,
+       "width_share_of_start": 0.3562555361
       },
       "rest": {
-       "crps": 0.02292122066,
-       "crps_share_of_start": 0.7831008642,
-       "inside80": 108,
-       "n": 147,
-       "width80": 0.0793797798,
-       "width_share_of_start": 0.7736539652
+       "crps": 0.02123347338,
+       "crps_share_of_start": 0.7836935827,
+       "inside80": 130,
+       "n": 177,
+       "width80": 0.06496212732,
+       "width_share_of_start": 0.8107482881
       }
      },
      "Q3": {
       "carry": {
-       "crps": 0.002210958446,
-       "crps_share_of_start": 0.07553714071,
-       "inside80": 115,
-       "n": 147,
-       "width80": 0.009070791137,
-       "width_share_of_start": 0.08840605943
+       "crps": 0.002184657945,
+       "crps_share_of_start": 0.08063223483,
+       "inside80": 138,
+       "n": 177,
+       "width80": 0.00910047569,
+       "width_share_of_start": 0.11357687
       },
       "rest": {
-       "crps": 0.008348475747,
-       "crps_share_of_start": 0.2852247125,
-       "inside80": 108,
-       "n": 147,
-       "width80": 0.02926269331,
-       "width_share_of_start": 0.2852010773
+       "crps": 0.007768519501,
+       "crps_share_of_start": 0.2867236448,
+       "inside80": 129,
+       "n": 177,
+       "width80": 0.02599695248,
+       "width_share_of_start": 0.3244503466
       }
      },
      "start": {
       "carry": {
-       "crps": 0.02926981913,
+       "crps": 0.02709410138,
        "crps_share_of_start": 1.0,
-       "inside80": 107,
-       "n": 147,
-       "width80": 0.1026037264,
+       "inside80": 132,
+       "n": 177,
+       "width80": 0.08012613566,
        "width_share_of_start": 1.0
       },
       "rest": {
-       "crps": 0.02926981913,
+       "crps": 0.02709410138,
        "crps_share_of_start": 1.0,
-       "inside80": 107,
-       "n": 147,
-       "width80": 0.1026037264,
+       "inside80": 132,
+       "n": 177,
+       "width80": 0.08012613566,
        "width_share_of_start": 1.0
       }
      }
     }
    },
    "start_and_H1": {
-    "company_years": 227,
+    "company_years": 265,
     "points": {
      "H1": {
       "carry": {
-       "crps": 0.003340749119,
-       "crps_share_of_start": 0.130460915,
-       "inside80": 191,
-       "n": 227,
+       "crps": 0.003349624691,
+       "crps_share_of_start": 0.1372013868,
+       "inside80": 226,
+       "n": 265,
        "width80": 0.01587082524,
-       "width_share_of_start": 0.1570342051
+       "width_share_of_start": 0.168387833
       },
       "rest": {
-       "crps": 0.01351053083,
-       "crps_share_of_start": 0.5276050824,
-       "inside80": 174,
-       "n": 227,
-       "width80": 0.05090498027,
-       "width_share_of_start": 0.5036803689
+       "crps": 0.01297209291,
+       "crps_share_of_start": 0.5313398666,
+       "inside80": 205,
+       "n": 265,
+       "width80": 0.05068667384,
+       "width_share_of_start": 0.537780427
       }
      },
      "start": {
       "carry": {
-       "crps": 0.02560727954,
+       "crps": 0.02441392736,
        "crps_share_of_start": 1.0,
-       "inside80": 174,
-       "n": 227,
-       "width80": 0.1010660399,
+       "inside80": 206,
+       "n": 265,
+       "width80": 0.09425161516,
        "width_share_of_start": 1.0
       },
       "rest": {
-       "crps": 0.02560727954,
+       "crps": 0.02441392736,
        "crps_share_of_start": 1.0,
-       "inside80": 174,
-       "n": 227,
-       "width80": 0.1010660399,
+       "inside80": 206,
+       "n": 265,
+       "width80": 0.09425161516,
        "width_share_of_start": 1.0
       }
      }
@@ -791,8 +835,8 @@
   }
  },
  "panel_sha256": "174b1aa161b95d8fe5f4ecc14814b73b8c306e4ffbc3499ce85c367e578f4072",
- "protocol_added_sha256": "24c0b752a78a5822d24b93c961552e7685def546b9945562e13709f12c4d8902",
- "protocol_sha256": "fad90964f8c1c9ff8f06f699a597d0d0ec0709ee5677a69e24a69967b8a83272",
+ "protocol_added_sha256": "",
+ "protocol_sha256": "",
  "record": {
   "all": {
    "O": {
@@ -804,16 +848,16 @@
         "n": 75
        },
        "quarterly": {
-        "inside": 136,
-        "n": 185
+        "inside": 143,
+        "n": 190
        }
       },
       "companies": 42,
-      "inside": 198,
-      "miss": 0.01624844979,
-      "n": 260,
+      "inside": 205,
+      "miss": 0.01627547593,
+      "n": 265,
       "rule": "rest",
-      "width": 0.05090498027,
+      "width": 0.05068667384,
       "years": 7
      },
      "by_regime": {
@@ -822,14 +866,14 @@
        "n": 75
       },
       "quarterly": {
-       "inside": 155,
-       "n": 185
+       "inside": 158,
+       "n": 190
       }
      },
      "companies": 42,
-     "inside": 223,
-     "miss": 0.004575380764,
-     "n": 260,
+     "inside": 226,
+     "miss": 0.004564130626,
+     "n": 265,
      "rule": "carry",
      "width": 0.01587082524,
      "years": 7
@@ -838,60 +882,60 @@
      "baseline": {
       "by_regime": {
        "quarterly": {
-        "inside": 128,
-        "n": 174
+        "inside": 131,
+        "n": 178
        }
       },
       "companies": 41,
-      "inside": 128,
-      "miss": 0.02647680908,
-      "n": 174,
+      "inside": 131,
+      "miss": 0.02636746486,
+      "n": 178,
       "rule": "rest",
-      "width": 0.0793797798,
+      "width": 0.06496212732,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
-       "inside": 128,
-       "n": 174
+       "inside": 131,
+       "n": 178
       }
      },
      "companies": 41,
-     "inside": 128,
-     "miss": 0.02647680908,
-     "n": 174,
+     "inside": 131,
+     "miss": 0.02636746486,
+     "n": 178,
      "rule": "rest",
-     "width": 0.0793797798,
+     "width": 0.06496212732,
      "years": 5
     },
     "Q3": {
      "baseline": {
       "by_regime": {
        "quarterly": {
-        "inside": 133,
-        "n": 182
+        "inside": 136,
+        "n": 186
        }
       },
       "companies": 41,
-      "inside": 133,
-      "miss": 0.009535217869,
-      "n": 182,
+      "inside": 136,
+      "miss": 0.009502473416,
+      "n": 186,
       "rule": "rest",
-      "width": 0.02926269331,
+      "width": 0.02599695248,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
-       "inside": 133,
-       "n": 182
+       "inside": 136,
+       "n": 186
       }
      },
      "companies": 41,
-     "inside": 133,
-     "miss": 0.009535217869,
-     "n": 182,
+     "inside": 136,
+     "miss": 0.009502473416,
+     "n": 186,
      "rule": "rest",
-     "width": 0.02926269331,
+     "width": 0.02599695248,
      "years": 5
     },
     "start": {
@@ -902,17 +946,17 @@
         "n": 75
        },
        "quarterly": {
-        "inside": 112,
-        "n": 154
+        "inside": 147,
+        "n": 196
        }
       },
       "companies": 42,
-      "inside": 175,
-      "miss": 0.03260387539,
-      "n": 229,
+      "inside": 210,
+      "miss": 0.0312187039,
+      "n": 271,
       "rule": "rw",
-      "width": 0.1010660399,
-      "years": 6
+      "width": 0.09425161516,
+      "years": 7
      },
      "by_regime": {
       "half_year": {
@@ -920,17 +964,17 @@
        "n": 75
       },
       "quarterly": {
-       "inside": 109,
-       "n": 154
+       "inside": 144,
+       "n": 196
       }
      },
      "companies": 42,
-     "inside": 171,
-     "miss": 0.03409898213,
-     "n": 229,
+     "inside": 206,
+     "miss": 0.03248209667,
+     "n": 271,
      "rule": "start",
-     "width": 0.1020935423,
-     "years": 6
+     "width": 0.09713800826,
+     "years": 7
     }
    },
    "R": {
@@ -1082,16 +1126,16 @@
         "n": 10
        },
        "quarterly": {
-        "inside": 13,
-        "n": 22
+        "inside": 14,
+        "n": 24
        }
       },
       "companies": 6,
-      "inside": 16,
-      "miss": 0.02508937192,
-      "n": 32,
+      "inside": 17,
+      "miss": 0.02540006301,
+      "n": 34,
       "rule": "rest",
-      "width": 0.05090498027,
+      "width": 0.0505385206,
       "years": 7
      },
      "by_regime": {
@@ -1100,16 +1144,16 @@
        "n": 10
       },
       "quarterly": {
-       "inside": 16,
-       "n": 22
+       "inside": 18,
+       "n": 24
       }
      },
      "companies": 6,
-     "inside": 23,
-     "miss": 0.005698624502,
-     "n": 32,
+     "inside": 25,
+     "miss": 0.005724012351,
+     "n": 34,
      "rule": "carry",
-     "width": 0.01587082524,
+     "width": 0.01578604837,
      "years": 7
     },
     "Q1": {
@@ -1117,59 +1161,59 @@
       "by_regime": {
        "quarterly": {
         "inside": 12,
-        "n": 19
+        "n": 20
        }
       },
       "companies": 5,
       "inside": 12,
-      "miss": 0.03003601018,
-      "n": 19,
+      "miss": 0.03100682183,
+      "n": 20,
       "rule": "rest",
-      "width": 0.08022217172,
+      "width": 0.06627683075,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
        "inside": 12,
-       "n": 19
+       "n": 20
       }
      },
      "companies": 5,
      "inside": 12,
-     "miss": 0.03003601018,
-     "n": 19,
+     "miss": 0.03100682183,
+     "n": 20,
      "rule": "rest",
-     "width": 0.08022217172,
+     "width": 0.06627683075,
      "years": 5
     },
     "Q3": {
      "baseline": {
       "by_regime": {
        "quarterly": {
-        "inside": 14,
-        "n": 21
+        "inside": 13,
+        "n": 22
        }
       },
       "companies": 5,
-      "inside": 14,
-      "miss": 0.01188390161,
-      "n": 21,
+      "inside": 13,
+      "miss": 0.01200461804,
+      "n": 22,
       "rule": "rest",
-      "width": 0.02926269331,
+      "width": 0.02599695248,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
-       "inside": 14,
-       "n": 21
+       "inside": 13,
+       "n": 22
       }
      },
      "companies": 5,
-     "inside": 14,
-     "miss": 0.01188390161,
-     "n": 21,
+     "inside": 13,
+     "miss": 0.01200461804,
+     "n": 22,
      "rule": "rest",
-     "width": 0.02926269331,
+     "width": 0.02599695248,
      "years": 5
     },
     "start": {
@@ -1180,17 +1224,17 @@
         "n": 10
        },
        "quarterly": {
-        "inside": 13,
-        "n": 20
+        "inside": 15,
+        "n": 26
        }
       },
       "companies": 6,
-      "inside": 18,
-      "miss": 0.04813888079,
-      "n": 30,
+      "inside": 20,
+      "miss": 0.04842505892,
+      "n": 36,
       "rule": "rw",
-      "width": 0.1014383705,
-      "years": 6
+      "width": 0.09477524805,
+      "years": 7
      },
      "by_regime": {
       "half_year": {
@@ -1198,17 +1242,17 @@
        "n": 10
       },
       "quarterly": {
-       "inside": 10,
-       "n": 20
+       "inside": 12,
+       "n": 26
       }
      },
      "companies": 6,
-     "inside": 14,
-     "miss": 0.05317984125,
-     "n": 30,
+     "inside": 16,
+     "miss": 0.05262585938,
+     "n": 36,
      "rule": "start",
-     "width": 0.1025627022,
-     "years": 6
+     "width": 0.09759758638,
+     "years": 7
     }
    },
    "R": {
@@ -1360,16 +1404,16 @@
         "n": 10
        },
        "quarterly": {
-        "inside": 22,
-        "n": 26
+        "inside": 23,
+        "n": 27
        }
       },
       "companies": 6,
-      "inside": 31,
-      "miss": 0.01316549458,
-      "n": 36,
+      "inside": 32,
+      "miss": 0.01307580404,
+      "n": 37,
       "rule": "rest",
-      "width": 0.05090498027,
+      "width": 0.05068667384,
       "years": 7
      },
      "by_regime": {
@@ -1378,14 +1422,14 @@
        "n": 10
       },
       "quarterly": {
-       "inside": 23,
-       "n": 26
+       "inside": 24,
+       "n": 27
       }
      },
      "companies": 6,
-     "inside": 33,
-     "miss": 0.004082768081,
-     "n": 36,
+     "inside": 34,
+     "miss": 0.003979185982,
+     "n": 37,
      "rule": "carry",
      "width": 0.01587082524,
      "years": 7
@@ -1394,30 +1438,30 @@
      "baseline": {
       "by_regime": {
        "quarterly": {
-        "inside": 20,
-        "n": 26
+        "inside": 21,
+        "n": 27
        }
       },
       "companies": 6,
-      "inside": 20,
-      "miss": 0.02215157634,
-      "n": 26,
+      "inside": 21,
+      "miss": 0.02182607346,
+      "n": 27,
       "rule": "rest",
-      "width": 0.0793797798,
+      "width": 0.06496212732,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
-       "inside": 20,
-       "n": 26
+       "inside": 21,
+       "n": 27
       }
      },
      "companies": 6,
-     "inside": 20,
-     "miss": 0.02215157634,
-     "n": 26,
+     "inside": 21,
+     "miss": 0.02182607346,
+     "n": 27,
      "rule": "rest",
-     "width": 0.0793797798,
+     "width": 0.06496212732,
      "years": 5
     },
     "Q3": {
@@ -1425,29 +1469,29 @@
       "by_regime": {
        "quarterly": {
         "inside": 21,
-        "n": 26
+        "n": 27
        }
       },
       "companies": 6,
       "inside": 21,
-      "miss": 0.007971299623,
-      "n": 26,
+      "miss": 0.007892272763,
+      "n": 27,
       "rule": "rest",
-      "width": 0.02926269331,
+      "width": 0.02599695248,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
        "inside": 21,
-       "n": 26
+       "n": 27
       }
      },
      "companies": 6,
      "inside": 21,
-     "miss": 0.007971299623,
-     "n": 26,
+     "miss": 0.007892272763,
+     "n": 27,
      "rule": "rest",
-     "width": 0.02926269331,
+     "width": 0.02599695248,
      "years": 5
     },
     "start": {
@@ -1458,17 +1502,17 @@
         "n": 10
        },
        "quarterly": {
-        "inside": 17,
-        "n": 22
+        "inside": 23,
+        "n": 29
        }
       },
       "companies": 6,
-      "inside": 26,
-      "miss": 0.02594689176,
-      "n": 32,
+      "inside": 32,
+      "miss": 0.02527009888,
+      "n": 39,
       "rule": "rw",
-      "width": 0.09815539979,
-      "years": 6
+      "width": 0.09425161516,
+      "years": 7
      },
      "by_regime": {
       "half_year": {
@@ -1476,17 +1520,17 @@
        "n": 10
       },
       "quarterly": {
-       "inside": 19,
-       "n": 22
+       "inside": 25,
+       "n": 29
       }
      },
      "companies": 6,
-     "inside": 29,
-     "miss": 0.02458826944,
-     "n": 32,
+     "inside": 35,
+     "miss": 0.02415533196,
+     "n": 39,
      "rule": "start",
-     "width": 0.1017435807,
-     "years": 6
+     "width": 0.09713800826,
+     "years": 7
     }
    },
    "R": {
@@ -1638,16 +1682,16 @@
         "n": 8
        },
        "quarterly": {
-        "inside": 17,
+        "inside": 18,
         "n": 18
        }
       },
       "companies": 4,
-      "inside": 25,
+      "inside": 26,
       "miss": 0.007804836257,
       "n": 26,
       "rule": "rest",
-      "width": 0.0506539772,
+      "width": 0.05042942887,
       "years": 7
      },
      "by_regime": {
@@ -1665,7 +1709,7 @@
      "miss": 0.003500709758,
      "n": 26,
      "rule": "carry",
-     "width": 0.01587082524,
+     "width": 0.0157012715,
      "years": 7
     },
     "Q1": {
@@ -1681,7 +1725,7 @@
       "miss": 0.009625222415,
       "n": 16,
       "rule": "rest",
-      "width": 0.06920229394,
+      "width": 0.06137427504,
       "years": 5
      },
      "by_regime": {
@@ -1695,7 +1739,7 @@
      "miss": 0.009625222415,
      "n": 16,
      "rule": "rest",
-     "width": 0.06920229394,
+     "width": 0.06137427504,
      "years": 5
     },
     "Q3": {
@@ -1711,7 +1755,7 @@
       "miss": 0.003673541374,
       "n": 18,
       "rule": "rest",
-      "width": 0.02926269331,
+      "width": 0.02599695248,
       "years": 5
      },
      "by_regime": {
@@ -1725,7 +1769,7 @@
      "miss": 0.003673541374,
      "n": 18,
      "rule": "rest",
-     "width": 0.02926269331,
+     "width": 0.02599695248,
      "years": 5
     },
     "start": {
@@ -1736,17 +1780,17 @@
         "n": 8
        },
        "quarterly": {
-        "inside": 14,
-        "n": 14
+        "inside": 18,
+        "n": 18
        }
       },
       "companies": 4,
-      "inside": 22,
-      "miss": 0.0141663029,
-      "n": 22,
+      "inside": 26,
+      "miss": 0.01426866286,
+      "n": 26,
       "rule": "rw",
-      "width": 0.1010660399,
-      "years": 6
+      "width": 0.09425161516,
+      "years": 7
      },
      "by_regime": {
       "half_year": {
@@ -1754,17 +1798,17 @@
        "n": 8
       },
       "quarterly": {
-       "inside": 14,
-       "n": 14
+       "inside": 18,
+       "n": 18
       }
      },
      "companies": 4,
-     "inside": 22,
-     "miss": 0.0136472003,
-     "n": 22,
+     "inside": 26,
+     "miss": 0.01382942235,
+     "n": 26,
      "rule": "start",
-     "width": 0.1022188265,
-     "years": 6
+     "width": 0.09713800826,
+     "years": 7
     }
    },
    "R": {
@@ -1925,7 +1969,7 @@
       "miss": 0.02976491702,
       "n": 28,
       "rule": "rest",
-      "width": 0.05090498027,
+      "width": 0.05068667384,
       "years": 7
      },
      "by_regime": {
@@ -1959,7 +2003,7 @@
       "miss": 0.05970762605,
       "n": 20,
       "rule": "rest",
-      "width": 0.0793797798,
+      "width": 0.06496212732,
       "years": 5
      },
      "by_regime": {
@@ -1973,37 +2017,37 @@
      "miss": 0.05970762605,
      "n": 20,
      "rule": "rest",
-     "width": 0.0793797798,
+     "width": 0.06496212732,
      "years": 5
     },
     "Q3": {
      "baseline": {
       "by_regime": {
        "quarterly": {
-        "inside": 11,
+        "inside": 12,
         "n": 20
        }
       },
       "companies": 4,
-      "inside": 11,
+      "inside": 12,
       "miss": 0.01886668207,
       "n": 20,
       "rule": "rest",
-      "width": 0.02926269331,
+      "width": 0.02599695248,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
-       "inside": 11,
+       "inside": 12,
        "n": 20
       }
      },
      "companies": 4,
-     "inside": 11,
+     "inside": 12,
      "miss": 0.01886668207,
      "n": 20,
      "rule": "rest",
-     "width": 0.02926269331,
+     "width": 0.02599695248,
      "years": 5
     },
     "start": {
@@ -2014,17 +2058,17 @@
         "n": 8
        },
        "quarterly": {
-        "inside": 7,
-        "n": 16
+        "inside": 11,
+        "n": 20
        }
       },
       "companies": 4,
-      "inside": 15,
-      "miss": 0.06893222451,
-      "n": 24,
+      "inside": 19,
+      "miss": 0.06049208374,
+      "n": 28,
       "rule": "rw",
-      "width": 0.102052511,
-      "years": 6
+      "width": 0.09425161516,
+      "years": 7
      },
      "by_regime": {
       "half_year": {
@@ -2032,17 +2076,17 @@
        "n": 8
       },
       "quarterly": {
-       "inside": 7,
-       "n": 16
+       "inside": 11,
+       "n": 20
       }
      },
      "companies": 4,
-     "inside": 15,
-     "miss": 0.0694458565,
-     "n": 24,
+     "inside": 19,
+     "miss": 0.0609323395,
+     "n": 28,
      "rule": "start",
-     "width": 0.1020935423,
-     "years": 6
+     "width": 0.09713800826,
+     "years": 7
     }
    },
    "R": {
@@ -2194,16 +2238,16 @@
         "n": 9
        },
        "quarterly": {
-        "inside": 11,
-        "n": 22
+        "inside": 13,
+        "n": 23
        }
       },
       "companies": 6,
-      "inside": 20,
-      "miss": 0.01696810832,
-      "n": 31,
+      "inside": 22,
+      "miss": 0.01691434223,
+      "n": 32,
       "rule": "rest",
-      "width": 0.0506539772,
+      "width": 0.05042942887,
       "years": 7
      },
      "by_regime": {
@@ -2212,76 +2256,76 @@
        "n": 9
       },
       "quarterly": {
-       "inside": 17,
-       "n": 22
+       "inside": 18,
+       "n": 23
       }
      },
      "companies": 6,
-     "inside": 26,
-     "miss": 0.004683137857,
-     "n": 31,
+     "inside": 27,
+     "miss": 0.004584633571,
+     "n": 32,
      "rule": "carry",
-     "width": 0.01587082524,
+     "width": 0.01578604837,
      "years": 7
     },
     "Q1": {
      "baseline": {
       "by_regime": {
        "quarterly": {
-        "inside": 9,
-        "n": 19
+        "inside": 10,
+        "n": 20
        }
       },
       "companies": 6,
-      "inside": 9,
-      "miss": 0.03526604664,
-      "n": 19,
+      "inside": 10,
+      "miss": 0.03463128635,
+      "n": 20,
       "rule": "rest",
-      "width": 0.05902480809,
+      "width": 0.06137427504,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
-       "inside": 9,
-       "n": 19
+       "inside": 10,
+       "n": 20
       }
      },
      "companies": 6,
-     "inside": 9,
-     "miss": 0.03526604664,
-     "n": 19,
+     "inside": 10,
+     "miss": 0.03463128635,
+     "n": 20,
      "rule": "rest",
-     "width": 0.05902480809,
+     "width": 0.06137427504,
      "years": 5
     },
     "Q3": {
      "baseline": {
       "by_regime": {
        "quarterly": {
-        "inside": 10,
-        "n": 21
+        "inside": 12,
+        "n": 22
        }
       },
       "companies": 6,
-      "inside": 10,
-      "miss": 0.01201949575,
-      "n": 21,
+      "inside": 12,
+      "miss": 0.01189954273,
+      "n": 22,
       "rule": "rest",
-      "width": 0.02926269331,
+      "width": 0.02599695248,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
-       "inside": 10,
-       "n": 21
+       "inside": 12,
+       "n": 22
       }
      },
      "companies": 6,
-     "inside": 10,
-     "miss": 0.01201949575,
-     "n": 21,
+     "inside": 12,
+     "miss": 0.01189954273,
+     "n": 22,
      "rule": "rest",
-     "width": 0.02926269331,
+     "width": 0.02599695248,
      "years": 5
     },
     "start": {
@@ -2292,17 +2336,17 @@
         "n": 9
        },
        "quarterly": {
-        "inside": 8,
-        "n": 17
+        "inside": 14,
+        "n": 23
        }
       },
       "companies": 6,
-      "inside": 17,
-      "miss": 0.03518860265,
-      "n": 26,
+      "inside": 23,
+      "miss": 0.03241859104,
+      "n": 32,
       "rule": "rw",
-      "width": 0.1010660399,
-      "years": 6
+      "width": 0.09352721401,
+      "years": 7
      },
      "by_regime": {
       "half_year": {
@@ -2310,17 +2354,17 @@
        "n": 9
       },
       "quarterly": {
-       "inside": 7,
-       "n": 17
+       "inside": 13,
+       "n": 23
       }
      },
      "companies": 6,
-     "inside": 16,
-     "miss": 0.04065226558,
-     "n": 26,
+     "inside": 22,
+     "miss": 0.03685781716,
+     "n": 32,
      "rule": "start",
-     "width": 0.1018893807,
-     "years": 6
+     "width": 0.09497041052,
+     "years": 7
     }
    },
    "R": {
@@ -2472,16 +2516,16 @@
         "n": 12
        },
        "quarterly": {
-        "inside": 32,
-        "n": 34
+        "inside": 34,
+        "n": 35
        }
       },
       "companies": 7,
-      "inside": 44,
-      "miss": 0.009400165532,
-      "n": 46,
+      "inside": 46,
+      "miss": 0.009254787477,
+      "n": 47,
       "rule": "rest",
-      "width": 0.05090498027,
+      "width": 0.05068667384,
       "years": 7
      },
      "by_regime": {
@@ -2491,75 +2535,75 @@
       },
       "quarterly": {
        "inside": 33,
-       "n": 34
+       "n": 35
       }
      },
      "companies": 7,
      "inside": 43,
-     "miss": 0.004063567199,
-     "n": 46,
+     "miss": 0.004101660459,
+     "n": 47,
      "rule": "carry",
-     "width": 0.0159627936,
+     "width": 0.01587082524,
      "years": 7
     },
     "Q1": {
      "baseline": {
       "by_regime": {
        "quarterly": {
-        "inside": 32,
-        "n": 32
+        "inside": 33,
+        "n": 33
        }
       },
       "companies": 7,
-      "inside": 32,
-      "miss": 0.01413003003,
-      "n": 32,
+      "inside": 33,
+      "miss": 0.01373390437,
+      "n": 33,
       "rule": "rest",
-      "width": 0.0793797798,
+      "width": 0.06496212732,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
-       "inside": 32,
-       "n": 32
+       "inside": 33,
+       "n": 33
       }
      },
      "companies": 7,
-     "inside": 32,
-     "miss": 0.01413003003,
-     "n": 32,
+     "inside": 33,
+     "miss": 0.01373390437,
+     "n": 33,
      "rule": "rest",
-     "width": 0.0793797798,
+     "width": 0.06496212732,
      "years": 5
     },
     "Q3": {
      "baseline": {
       "by_regime": {
        "quarterly": {
-        "inside": 29,
-        "n": 33
+        "inside": 30,
+        "n": 34
        }
       },
       "companies": 7,
-      "inside": 29,
-      "miss": 0.005794432611,
-      "n": 33,
+      "inside": 30,
+      "miss": 0.005691438609,
+      "n": 34,
       "rule": "rest",
-      "width": 0.02926269331,
+      "width": 0.02599695248,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
-       "inside": 29,
-       "n": 33
+       "inside": 30,
+       "n": 34
       }
      },
      "companies": 7,
-     "inside": 29,
-     "miss": 0.005794432611,
-     "n": 33,
+     "inside": 30,
+     "miss": 0.005691438609,
+     "n": 34,
      "rule": "rest",
-     "width": 0.02926269331,
+     "width": 0.02599695248,
      "years": 5
     },
     "start": {
@@ -2570,17 +2614,17 @@
         "n": 12
        },
        "quarterly": {
-        "inside": 28,
-        "n": 30
+        "inside": 36,
+        "n": 37
        }
       },
       "companies": 7,
-      "inside": 40,
-      "miss": 0.01806630877,
-      "n": 42,
+      "inside": 48,
+      "miss": 0.01693209464,
+      "n": 49,
       "rule": "rw",
-      "width": 0.1015592755,
-      "years": 6
+      "width": 0.09239600948,
+      "years": 7
      },
      "by_regime": {
       "half_year": {
@@ -2588,17 +2632,17 @@
        "n": 12
       },
       "quarterly": {
-       "inside": 28,
-       "n": 30
+       "inside": 36,
+       "n": 37
       }
      },
      "companies": 7,
-     "inside": 40,
-     "miss": 0.01713255938,
-     "n": 42,
+     "inside": 48,
+     "miss": 0.01613173802,
+     "n": 49,
      "rule": "start",
-     "width": 0.1022188265,
-     "years": 6
+     "width": 0.09979131614,
+     "years": 7
     }
    },
    "R": {
@@ -2759,7 +2803,7 @@
       "miss": 0.006752733206,
       "n": 28,
       "rule": "rest",
-      "width": 0.05090498027,
+      "width": 0.05068667384,
       "years": 7
      },
      "by_regime": {
@@ -2768,12 +2812,12 @@
        "n": 8
       },
       "quarterly": {
-       "inside": 15,
+       "inside": 14,
        "n": 20
       }
      },
      "companies": 4,
-     "inside": 23,
+     "inside": 22,
      "miss": 0.004615086062,
      "n": 28,
      "rule": "carry",
@@ -2793,7 +2837,7 @@
       "miss": 0.01008707972,
       "n": 19,
       "rule": "rest",
-      "width": 0.0793797798,
+      "width": 0.06496212732,
       "years": 5
      },
      "by_regime": {
@@ -2807,37 +2851,37 @@
      "miss": 0.01008707972,
      "n": 19,
      "rule": "rest",
-     "width": 0.0793797798,
+     "width": 0.06496212732,
      "years": 5
     },
     "Q3": {
      "baseline": {
       "by_regime": {
        "quarterly": {
-        "inside": 18,
+        "inside": 19,
         "n": 20
        }
       },
       "companies": 4,
-      "inside": 18,
+      "inside": 19,
       "miss": 0.0038562481,
       "n": 20,
       "rule": "rest",
-      "width": 0.02926269331,
+      "width": 0.02599695248,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
-       "inside": 18,
+       "inside": 19,
        "n": 20
       }
      },
      "companies": 4,
-     "inside": 18,
+     "inside": 19,
      "miss": 0.0038562481,
      "n": 20,
      "rule": "rest",
-     "width": 0.02926269331,
+     "width": 0.02599695248,
      "years": 5
     },
     "start": {
@@ -2848,17 +2892,17 @@
         "n": 8
        },
        "quarterly": {
-        "inside": 16,
-        "n": 16
+        "inside": 19,
+        "n": 20
        }
       },
       "companies": 4,
-      "inside": 24,
-      "miss": 0.01075233748,
-      "n": 24,
+      "inside": 27,
+      "miss": 0.01169419795,
+      "n": 28,
       "rule": "rw",
-      "width": 0.09815539979,
-      "years": 6
+      "width": 0.09425161516,
+      "years": 7
      },
      "by_regime": {
       "half_year": {
@@ -2866,17 +2910,17 @@
        "n": 8
       },
       "quarterly": {
-       "inside": 16,
-       "n": 16
+       "inside": 19,
+       "n": 20
       }
      },
      "companies": 4,
-     "inside": 24,
-     "miss": 0.01118578636,
-     "n": 24,
+     "inside": 27,
+     "miss": 0.01206572548,
+     "n": 28,
      "rule": "start",
-     "width": 0.1017435807,
-     "years": 6
+     "width": 0.09713800826,
+     "years": 7
     }
    },
    "R": {
@@ -3037,7 +3081,7 @@
       "miss": 0.02314970656,
       "n": 33,
       "rule": "rest",
-      "width": 0.05090498027,
+      "width": 0.05068667384,
       "years": 7
      },
      "by_regime": {
@@ -3071,7 +3115,7 @@
       "miss": 0.03470926781,
       "n": 23,
       "rule": "rest",
-      "width": 0.0793797798,
+      "width": 0.06496212732,
       "years": 5
      },
      "by_regime": {
@@ -3085,37 +3129,37 @@
      "miss": 0.03470926781,
      "n": 23,
      "rule": "rest",
-     "width": 0.0793797798,
+     "width": 0.06496212732,
      "years": 5
     },
     "Q3": {
      "baseline": {
       "by_regime": {
        "quarterly": {
-        "inside": 12,
+        "inside": 11,
         "n": 23
        }
       },
       "companies": 5,
-      "inside": 12,
+      "inside": 11,
       "miss": 0.01366895187,
       "n": 23,
       "rule": "rest",
-      "width": 0.02926269331,
+      "width": 0.02599695248,
       "years": 5
      },
      "by_regime": {
       "quarterly": {
-       "inside": 12,
+       "inside": 11,
        "n": 23
       }
      },
      "companies": 5,
-     "inside": 12,
+     "inside": 11,
      "miss": 0.01366895187,
      "n": 23,
      "rule": "rest",
-     "width": 0.02926269331,
+     "width": 0.02599695248,
      "years": 5
     },
     "start": {
@@ -3126,17 +3170,17 @@
         "n": 10
        },
        "quarterly": {
-        "inside": 9,
-        "n": 19
+        "inside": 11,
+        "n": 23
        }
       },
       "companies": 5,
-      "inside": 13,
-      "miss": 0.04462219712,
-      "n": 29,
+      "inside": 15,
+      "miss": 0.04461103356,
+      "n": 33,
       "rule": "rw",
-      "width": 0.1009281828,
-      "years": 6
+      "width": 0.09425161516,
+      "years": 7
      },
      "by_regime": {
       "half_year": {
@@ -3144,17 +3188,17 @@
        "n": 10
       },
       "quarterly": {
-       "inside": 8,
-       "n": 19
+       "inside": 10,
+       "n": 23
       }
      },
      "companies": 5,
-     "inside": 11,
-     "miss": 0.04877664874,
-     "n": 29,
+     "inside": 13,
+     "miss": 0.04826191521,
+     "n": 33,
      "rule": "start",
-     "width": 0.1020935423,
-     "years": 6
+     "width": 0.09713800826,
+     "years": 7
     }
    },
    "R": {
@@ -3304,364 +3348,364 @@
   "O": {
    "H1": {
     "as_registered": {
-     "cohort_mean": 0.00966225463,
+     "cohort_mean": 0.009616720842,
      "cohorts": 7,
      "companies": 42,
      "company_interval": [
-      0.007535105082,
-      0.0119904414
+      0.007512254925,
+      0.01191515745
      ],
-     "mean": 0.009663307638,
-     "n": 260,
-     "skill": 0.7420198209,
+     "mean": 0.009622468215,
+     "n": 265,
+     "skill": 0.7417822463,
      "wins": 7,
      "year_interval": [
-      0.005013517804,
-      0.01431099146
+      0.005018490941,
+      0.01421495074
      ],
      "year_interval_skill": [
-      0.3849747645,
-      1.098903162
+      0.3868682546,
+      1.095810125
      ],
-     "year_p": 0.002252573037
+     "year_p": 0.002183658108
     },
     "constant_set_of_companies": {
-     "cohort_mean": 0.010111207,
+     "cohort_mean": 0.009770383859,
      "cohorts": 7,
-     "companies": 27,
+     "companies": 28,
      "company_interval": [
-      0.007446747914,
-      0.01311587775
+      0.007124244304,
+      0.0128745131
      ],
-     "mean": 0.010111207,
-     "n": 189,
-     "skill": 0.7514709368,
+     "mean": 0.009770383859,
+     "n": 196,
+     "skill": 0.7457506917,
      "wins": 7,
      "year_interval": [
-      0.004199316684,
-      0.01602309732
+      0.004099042685,
+      0.01544172503
      ],
      "year_interval_skill": [
-      0.3120957212,
-      1.190846152
+      0.3128704012,
+      1.178630982
      ],
-     "year_p": 0.005781304578
+     "year_p": 0.005589311519
     },
     "half_year_reports_only": {
-     "cohort_mean": 0.007358150712,
+     "cohort_mean": 0.007401351281,
      "cohorts": 2,
      "companies": 40,
      "company_interval": [
-      0.005145788934,
-      0.01016247123
+      0.005161869535,
+      0.01021767827
      ],
-     "mean": 0.00740481327,
+     "mean": 0.007443674011,
      "n": 75,
-     "skill": 0.7182270373,
+     "skill": 0.7189449871,
      "wins": 2,
      "year_interval": null,
      "year_interval_skill": null,
      "year_p": null
     },
     "largest_1pct_left_out": {
-     "cohort_mean": 0.00884210411,
+     "cohort_mean": 0.008830938525,
      "cohorts": 7,
      "companies": 42,
      "company_interval": [
-      0.006999542907,
-      0.01075073638
+      0.006994065762,
+      0.01073787044
      ],
-     "mean": 0.008810070929,
-     "n": 257,
-     "skill": 0.7261882512,
+     "mean": 0.008797504029,
+     "n": 262,
+     "skill": 0.7264366999,
      "wins": 7,
      "year_interval": [
-      0.005782320594,
-      0.01190188763
+      0.005731461389,
+      0.01193041566
      ],
      "year_interval_skill": [
-      0.4766196905,
-      0.9810376137
+      0.4732642217,
+      0.9851307544
      ],
-     "year_p": 0.000400886347
+     "year_p": 0.0004329010293
     },
     "quarterly_reports_only": {
-     "cohort_mean": 0.009823810928,
+     "cohort_mean": 0.01005120877,
      "cohorts": 6,
-     "companies": 41,
+     "companies": 42,
      "company_interval": [
-      0.007844012362,
-      0.01346215434
+      0.007840582566,
+      0.01332758256
      ],
-     "mean": 0.01057891346,
-     "n": 185,
-     "skill": 0.7490612926,
+     "mean": 0.01048251856,
+     "n": 190,
+     "skill": 0.7484462976,
      "wins": 6,
      "year_interval": [
-      0.00401532993,
-      0.01563229193
+      0.004494332854,
+      0.01560808468
      ],
      "year_interval_skill": [
-      0.2843135297,
-      1.106875941
+      0.3208929959,
+      1.114409016
      ],
-     "year_p": 0.007375911478
+     "year_p": 0.005583952848
     },
     "without_FY2019_to_FY2021": {
-     "cohort_mean": 0.007242260556,
+     "cohort_mean": 0.007315186844,
      "cohorts": 4,
      "companies": 41,
      "company_interval": [
-      0.005460303849,
-      0.009336156929
+      0.005501080852,
+      0.009422875835
      ],
-     "mean": 0.007239147272,
-     "n": 152,
-     "skill": 0.7019290677,
+     "mean": 0.007321400298,
+     "n": 154,
+     "skill": 0.7049515719,
      "wins": 4,
      "year_interval": [
-      0.004846228823,
-      0.009638292289
+      0.004917802718,
+      0.00971257097
      ],
      "year_interval_skill": [
-      0.4699046382,
-      0.9345572437
+      0.4735177173,
+      0.9351888838
      ],
-     "year_p": 0.002384509338
+     "year_p": 0.002319463752
     },
     "without_restated_comparatives": {
-     "cohort_mean": 0.009589077033,
+     "cohort_mean": 0.009533847005,
      "cohorts": 7,
      "companies": 42,
      "company_interval": [
-      0.007519246611,
-      0.01191727916
+      0.007445112793,
+      0.01184722146
      ],
-     "mean": 0.009628201405,
-     "n": 248,
-     "skill": 0.741101066,
+     "mean": 0.009582622187,
+     "n": 253,
+     "skill": 0.7408360385,
      "wins": 7,
      "year_interval": [
-      0.004778221374,
-      0.01439993269
+      0.004774715447,
+      0.01429297856
      ],
      "year_interval_skill": [
-      0.3677888326,
-      1.108390344
+      0.3691350037,
+      1.104995419
      ],
-     "year_p": 0.002774006328
+     "year_p": 0.002705871434
     }
    },
    "Q1": {
     "as_registered": {
-     "cohort_mean": 0.01453858914,
+     "cohort_mean": 0.01428175357,
      "cohorts": 5,
      "companies": 41,
      "company_interval": [
-      0.01103693533,
-      0.01926406164
+      0.0108718704,
+      0.0188504841
      ],
-     "mean": 0.01492765982,
-     "n": 174,
-     "skill": 0.6951863445,
+     "mean": 0.01468101265,
+     "n": 178,
+     "skill": 0.6934689898,
      "wins": 5,
      "year_interval": [
-      0.004321276898,
-      0.02475590138
+      0.004037343174,
+      0.02452616396
      ],
      "year_interval_skill": [
-      0.2012433781,
-      1.152890995
+      0.1907070282,
+      1.158512328
      ],
-     "year_p": 0.01680805443
+     "year_p": 0.01798357706
     },
     "constant_set_of_companies": {
-     "cohort_mean": 0.0168243099,
+     "cohort_mean": 0.0159421072,
      "cohorts": 5,
-     "companies": 22,
+     "companies": 23,
      "company_interval": [
-      0.01125881168,
-      0.02306327705
+      0.01064815798,
+      0.02186266669
      ],
-     "mean": 0.0168243099,
-     "n": 110,
-     "skill": 0.729077504,
+     "mean": 0.0159421072,
+     "n": 115,
+     "skill": 0.7206234655,
      "wins": 5,
      "year_interval": [
-      0.001528928794,
-      0.03211969101
+      0.001430369538,
+      0.03045384487
      ],
      "year_interval_skill": [
-      0.0662557689,
-      1.391899239
+      0.06465631176,
+      1.376590619
      ],
-     "year_p": 0.03788060675
+     "year_p": 0.03802417001
     },
     "largest_1pct_left_out": {
-     "cohort_mean": 0.01332782563,
+     "cohort_mean": 0.01311966601,
      "cohorts": 5,
      "companies": 41,
      "company_interval": [
-      0.01039545554,
-      0.0172859166
+      0.01028173853,
+      0.0169924665
      ],
-     "mean": 0.01358194495,
-     "n": 172,
-     "skill": 0.6777891125,
+     "mean": 0.01338177003,
+     "n": 176,
+     "skill": 0.6763727619,
      "wins": 5,
      "year_interval": [
-      0.005974766916,
-      0.02068088434
+      0.005576023376,
+      0.02066330865
      ],
      "year_interval_skill": [
-      0.2981628905,
-      1.032052353
+      0.2818364329,
+      1.044413341
      ],
-     "year_p": 0.007320798569
+     "year_p": 0.008469238566
     },
     "without_FY2019_to_FY2021": {
-     "cohort_mean": 0.01017439567,
+     "cohort_mean": 0.01022847048,
      "cohorts": 2,
      "companies": 38,
      "company_interval": [
-      0.007712985852,
-      0.01268971379
+      0.007714496364,
+      0.01286255104
      ],
-     "mean": 0.01014700941,
-     "n": 73,
-     "skill": 0.6652581073,
+     "mean": 0.01022847048,
+     "n": 74,
+     "skill": 0.6688912324,
      "wins": 2,
      "year_interval": null,
      "year_interval_skill": null,
      "year_p": null
     },
     "without_restated_comparatives": {
-     "cohort_mean": 0.01478382417,
+     "cohort_mean": 0.01453111368,
      "cohorts": 5,
      "companies": 41,
      "company_interval": [
-      0.01110333924,
-      0.01953698435
+      0.01093762786,
+      0.01918447814
      ],
-     "mean": 0.01516283538,
-     "n": 165,
-     "skill": 0.7032694347,
+     "mean": 0.01493545153,
+     "n": 169,
+     "skill": 0.7019923122,
      "wins": 5,
      "year_interval": [
-      0.004709247943,
-      0.0248584004
+      0.004357922925,
+      0.02470430444
      ],
      "year_interval_skill": [
-      0.2184202397,
-      1.152960693
+      0.2048299903,
+      1.161145464
      ],
-     "year_p": 0.0151697104
+     "year_p": 0.01659688185
     }
    },
    "Q3": {
     "as_registered": {
-     "cohort_mean": 0.00551062707,
+     "cohort_mean": 0.005416190768,
      "cohorts": 5,
      "companies": 41,
      "company_interval": [
-      0.004124428024,
-      0.007099542195
+      0.004046985368,
+      0.007001833498
      ],
-     "mean": 0.005537581658,
-     "n": 182,
-     "skill": 0.7180928329,
+     "mean": 0.005435438456,
+     "n": 186,
+     "skill": 0.7141417698,
      "wins": 5,
      "year_interval": [
-      0.001908554047,
-      0.009112700092
+      0.00193429193,
+      0.008898089606
      ],
      "year_interval_skill": [
-      0.247494135,
-      1.181700791
+      0.2541393253,
+      1.169086452
      ],
-     "year_p": 0.01318391388
+     "year_p": 0.01245882319
     },
     "constant_set_of_companies": {
-     "cohort_mean": 0.005879650372,
+     "cohort_mean": 0.005674710381,
      "cohorts": 5,
-     "companies": 28,
+     "companies": 29,
      "company_interval": [
-      0.004152943641,
-      0.007853302425
+      0.003973397053,
+      0.007493296088
      ],
-     "mean": 0.005879650372,
-     "n": 140,
-     "skill": 0.7318761974,
+     "mean": 0.005674710381,
+     "n": 145,
+     "skill": 0.7274267139,
      "wins": 5,
      "year_interval": [
-      0.001542823257,
-      0.01021647749
+      0.001554238676,
+      0.009795182085
      ],
      "year_interval_skill": [
-      0.1920446875,
-      1.271707707
+      0.1992339092,
+      1.255619519
      ],
-     "year_p": 0.0197037177
+     "year_p": 0.01871854115
     },
     "largest_1pct_left_out": {
-     "cohort_mean": 0.005147085291,
+     "cohort_mean": 0.005068955442,
      "cohorts": 5,
      "companies": 41,
      "company_interval": [
-      0.003948581806,
-      0.006497723996
+      0.003875932718,
+      0.006426446214
      ],
-     "mean": 0.005148071303,
-     "n": 180,
-     "skill": 0.7042905379,
+     "mean": 0.005062654256,
+     "n": 184,
+     "skill": 0.7005895845,
      "wins": 5,
      "year_interval": [
-      0.002295050037,
-      0.007999120546
+      0.002277854806,
+      0.007860056077
      ],
      "year_interval_skill": [
-      0.3139781735,
-      1.094333116
+      0.3152183166,
+      1.087704817
      ],
-     "year_p": 0.007434163991
+     "year_p": 0.007270103359
     },
     "without_FY2019_to_FY2021": {
-     "cohort_mean": 0.003898379028,
+     "cohort_mean": 0.003904113883,
      "cohorts": 2,
      "companies": 38,
      "company_interval": [
-      0.002889799326,
-      0.004998847767
+      0.002911944438,
+      0.005037931331
      ],
-     "mean": 0.003867915873,
-     "n": 72,
-     "skill": 0.6592745576,
+     "mean": 0.003888598781,
+     "n": 73,
+     "skill": 0.661886291,
      "wins": 2,
      "year_interval": null,
      "year_interval_skill": null,
      "year_p": null
     },
     "without_restated_comparatives": {
-     "cohort_mean": 0.005505184263,
+     "cohort_mean": 0.005410248116,
      "cohorts": 5,
      "companies": 41,
      "company_interval": [
-      0.004060066719,
-      0.007122875189
+      0.003999509522,
+      0.006981293053
      ],
-     "mean": 0.005546190502,
-     "n": 172,
-     "skill": 0.7166399611,
+     "mean": 0.005442049527,
+     "n": 176,
+     "skill": 0.7125480629,
      "wins": 5,
      "year_interval": [
-      0.001914697334,
-      0.009095671193
+      0.00193251932,
+      0.008887976912
      ],
      "year_interval_skill": [
-      0.2474038031,
-      1.17527904
+      0.2530320408,
+      1.163736328
      ],
-     "year_p": 0.01308443541
+     "year_p": 0.01245455639
     }
    }
   },
@@ -4099,40 +4143,40 @@
  "ships": {
   "O": {
    "H1": {
-    "cov80": 0.8576923077,
+    "cov80": 0.8528301887,
     "entry": "carry",
-    "inside80": 223,
+    "inside80": 226,
     "kept": true,
-    "n": 260,
+    "n": 265,
     "show_range": true,
     "years": 7
    },
    "Q1": {
-    "cov80": 0.7356321839,
+    "cov80": 0.7359550562,
     "entry": "rest",
-    "inside80": 128,
+    "inside80": 131,
     "kept": false,
-    "n": 174,
+    "n": 178,
     "show_range": true,
     "years": 5
    },
    "Q3": {
-    "cov80": 0.7307692308,
+    "cov80": 0.7311827957,
     "entry": "rest",
-    "inside80": 133,
+    "inside80": 136,
     "kept": false,
-    "n": 182,
+    "n": 186,
     "show_range": true,
     "years": 5
    },
    "start": {
-    "cov80": 0.7467248908,
+    "cov80": 0.7601476015,
     "entry": "start",
-    "inside80": 171,
+    "inside80": 206,
     "kept": false,
-    "n": 229,
+    "n": 271,
     "show_range": true,
-    "years": 6
+    "years": 7
    }
   },
   "R": {
@@ -4188,41 +4232,41 @@
         2024,
         2025
        ],
-       "cohort_mean": -4.552209758e-05,
+       "cohort_mean": -4.469391397e-05,
        "cohort_means": [
-        -0.0001122276506,
-        -0.0001257051429,
-        -5.959488411e-05,
-        8.610541545e-05,
-        -1.618822568e-05
+        -0.0001069204974,
+        -0.0001412947037,
+        -5.270857865e-05,
+        9.131029658e-05,
+        -1.385608666e-05
        ],
-       "cohort_spread": 8.553255683e-05,
+       "cohort_spread": 9.043811695e-05,
        "cohorts": 5,
        "companies": 42,
        "company_interval": [
-        -8.668421253e-05,
-        5.477607187e-07
+        -8.699400546e-05,
+        3.324788218e-06
        ],
        "company_interval_skill": [
-        -0.02656077263,
-        0.0001678384965
+        -0.02664783892,
+        0.001018442827
        ],
-       "detectable": 0.0001421958358,
-       "detectable_skill": 0.04357000142,
-       "mean": -4.287238885e-05,
+       "detectable": 0.0001503512125,
+       "detectable_skill": 0.04605529853,
+       "mean": -4.191014122e-05,
        "n": 188,
        "sign_flip_p": 0.3125,
-       "skill": -0.01313646094,
+       "skill": -0.01283783505,
        "wins": 1,
        "year_interval": [
-        -0.0001517247941,
-        6.068059892e-05
+        -0.0001569876679,
+        6.759983992e-05
        ],
        "year_interval_skill": [
-        -0.04648975448,
-        0.01859304646
+        -0.04808816497,
+        0.02070705488
        ],
-       "year_p": 0.299819896
+       "year_p": 0.3311327293
       },
       "rest": {
        "cohort_keys": [
@@ -4232,41 +4276,41 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.008416022436,
+       "cohort_mean": 0.008432268156,
        "cohort_means": [
-        0.01322645279,
-        0.008724060297,
-        0.00541593222,
-        0.006671766018,
-        0.008041900852
+        0.01326858598,
+        0.008749768747,
+        0.00535980697,
+        0.006760842942,
+        0.008022336142
        ],
-       "cohort_spread": 0.002975653973,
+       "cohort_spread": 0.002995517523,
        "cohorts": 5,
        "companies": 42,
        "company_interval": [
-        0.006611061071,
-        0.01026921889
+        0.00659483499,
+        0.01030773894
        ],
        "company_interval_skill": [
-        0.5664635875,
-        0.8799099735
+        0.5642870391,
+        0.8819816564
        ],
-       "detectable": 0.004946953761,
-       "detectable_skill": 0.4238758567,
-       "mean": 0.008364270597,
+       "detectable": 0.004979976439,
+       "detectable_skill": 0.4261116713,
+       "mean": 0.00838053164,
        "n": 188,
        "sign_flip_p": 0.0625,
-       "skill": 0.716685972,
+       "skill": 0.7170801684,
        "wins": 5,
        "year_interval": [
-        0.004721260026,
-        0.01211078485
+        0.004712841891,
+        0.01215169442
        ],
        "year_interval_skill": [
-        0.4045374659,
-        1.03770311
+        0.4032543044,
+        1.039759702
        ],
-       "year_p": 0.003198761119
+       "year_p": 0.003255085709
       },
       "rw": {
        "cohort_keys": [
@@ -4276,41 +4320,41 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.01871824636,
+       "cohort_mean": 0.01868511542,
        "cohort_means": [
-        0.02853222907,
-        0.01994419869,
-        0.01289908529,
-        0.01454603387,
-        0.01766968486
+        0.02824996729,
+        0.02012028004,
+        0.01275613869,
+        0.01468611583,
+        0.01761307527
        ],
-       "cohort_spread": 0.006127533957,
+       "cohort_spread": 0.006038214177,
        "cohorts": 5,
        "companies": 42,
        "company_interval": [
-        0.01514285332,
-        0.02230983229
+        0.01503631383,
+        0.02231545773
        ],
        "company_interval_skill": [
-        0.6912999422,
-        1.018486111
+        0.6874232001,
+        1.020207714
        ],
-       "detectable": 0.01018687906,
-       "detectable_skill": 0.4650503284,
-       "mean": 0.01859840569,
+       "detectable": 0.01003838706,
+       "detectable_skill": 0.4589303092,
+       "mean": 0.01856695512,
        "n": 188,
        "sign_flip_p": 0.0625,
-       "skill": 0.8490524549,
+       "skill": 0.8488354161,
        "wins": 5,
        "year_interval": [
-        0.01110990804,
-        0.02632658467
+        0.01118768227,
+        0.02618254858
        ],
        "year_interval_skill": [
-        0.5071883501,
-        1.201858466
+        0.5114732527,
+        1.197001575
        ],
-       "year_p": 0.002402453307
+       "year_p": 0.002289217863
       }
      },
      "bayes+native": {
@@ -4323,42 +4367,42 @@
         2024,
         2025
        ],
-       "cohort_mean": -3.165533186e-05,
+       "cohort_mean": -2.983003704e-05,
        "cohort_means": [
-        -0.0002816891344,
-        -2.801539891e-06,
-        -0.0001455893042,
-        5.463504059e-05,
-        0.00016911649,
-        1.639645672e-05
+        -0.0002783718267,
+        5.999156507e-06,
+        -0.0001611788649,
+        6.152134605e-05,
+        0.0001743213711,
+        1.872859575e-05
        ],
-       "cohort_spread": 0.0001589935351,
+       "cohort_spread": 0.0001629049296,
        "cohorts": 6,
        "companies": 42,
        "company_interval": [
-        -0.0001142788164,
-        5.534305735e-05
+        -0.0001128504169,
+        5.904138117e-05
        ],
        "company_interval_skill": [
-        -0.03420754216,
-        0.01656606209
+        -0.0337598296,
+        0.01766255742
        ],
-       "detectable": 0.0002265400013,
-       "detectable_skill": 0.06781113853,
-       "mean": -2.739377077e-05,
+       "detectable": 0.0002321131041,
+       "detectable_skill": 0.06943792552,
+       "mean": -2.540039951e-05,
        "n": 227,
-       "sign_flip_p": 0.71875,
-       "skill": -0.008199888646,
-       "wins": 3,
+       "sign_flip_p": 0.75,
+       "skill": -0.007598670727,
+       "wins": 4,
        "year_interval": [
-        -0.0001985088141,
-        0.0001351981504
+        -0.000200788276,
+        0.000141128202
        ],
        "year_interval_skill": [
-        -0.05942044943,
-        0.04046941136
+        -0.06006692906,
+        0.04221928622
        ],
-       "year_p": 0.6464010836
+       "year_p": 0.6725376721
       },
       "rest": {
        "cohort_keys": [
@@ -4369,42 +4413,42 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.01021107841,
+       "cohort_mean": 0.0101775826,
        "cohort_means": [
-        0.0193239732,
-        0.01287889638,
-        0.008704176136,
-        0.005530162145,
-        0.006754777092,
-        0.008074485534
+        0.01900010934,
+        0.01296268993,
+        0.008729884585,
+        0.005474036895,
+        0.006843854016,
+        0.008054920825
        ],
-       "cohort_spread": 0.00511575769,
+       "cohort_spread": 0.005008640771,
        "cohorts": 6,
        "companies": 42,
        "company_interval": [
-        0.007831480011,
-        0.01268701992
+        0.007784857492,
+        0.01268423726
        ],
        "company_interval_skill": [
-        0.579657462,
-        0.9390467394
+        0.5774966553,
+        0.9409426696
        ],
-       "detectable": 0.007289125015,
-       "detectable_skill": 0.539514332,
-       "mean": 0.01014238794,
+       "detectable": 0.007136500778,
+       "detectable_skill": 0.5294002278,
+       "mean": 0.0101122079,
        "n": 227,
        "sign_flip_p": 0.03125,
-       "skill": 0.7507024015,
+       "skill": 0.7501442698,
        "wins": 6,
        "year_interval": [
-        0.00484241997,
-        0.01557973686
+        0.004921336465,
+        0.01543382873
        ],
        "year_interval_skill": [
-        0.3584181873,
-        1.15315505
+        0.3650748072,
+        1.14491299
        ],
-       "year_p": 0.00451669878
+       "year_p": 0.004185146837
       },
       "rw": {
        "cohort_keys": [
@@ -4415,42 +4459,42 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.02249190947,
+       "cohort_mean": 0.02236926276,
        "cohort_means": [
-        0.04215524164,
-        0.02752727095,
-        0.01992431453,
-        0.01301331521,
-        0.01462904495,
-        0.01770226954
+        0.04149494464,
+        0.02733508057,
+        0.02010039588,
+        0.01287036861,
+        0.0147691269,
+        0.01764565995
        ],
-       "cohort_spread": 0.01089222731,
+       "cohort_spread": 0.01063863045,
        "cohorts": 6,
        "companies": 42,
        "company_interval": [
-        0.01753666928,
-        0.02759748569
+        0.01740677767,
+        0.02752320863
        ],
        "company_interval_skill": [
-        0.6824528269,
-        1.073977152
+        0.6805501207,
+        1.076070672
        ],
-       "detectable": 0.01551965738,
-       "detectable_skill": 0.6039592743,
-       "mean": 0.02232838672,
+       "detectable": 0.01515832298,
+       "detectable_skill": 0.5926426318,
+       "mean": 0.02220936734,
        "n": 227,
        "sign_flip_p": 0.03125,
-       "skill": 0.8689261569,
+       "skill": 0.8683162333,
        "wins": 6,
        "year_interval": [
-        0.01106121793,
-        0.03392260101
+        0.0112047048,
+        0.03353382071
        ],
        "year_interval_skill": [
-        0.4304557111,
-        1.320123827
+        0.4380686276,
+        1.311066652
        ],
-       "year_p": 0.003906389468
+       "year_p": 0.003613653671
       }
      },
      "carry": {
@@ -4464,43 +4508,43 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.003764155431,
+       "cohort_mean": 0.003784453589,
        "cohort_means": [
-        0.001085736612,
-        0.006123131028,
-        0.009240760763,
-        0.003786291226,
-        0.002477626503,
-        0.00193947666,
-        0.001696065221
+        0.001015031548,
+        0.006144084645,
+        0.009325919253,
+        0.003711668448,
+        0.002454994202,
+        0.002171793353,
+        0.001667683676
        ],
-       "cohort_spread": 0.002943750318,
+       "cohort_spread": 0.002966466661,
        "cohorts": 7,
        "companies": 42,
        "company_interval": [
-        0.002550447435,
-        0.005205865258
+        0.002568139628,
+        0.005231977018
        ],
        "company_interval_skill": [
-        0.3562026153,
-        0.7270656884
+        0.3589503382,
+        0.7312764071
        ],
-       "detectable": 0.003730230363,
-       "detectable_skill": 0.5209743957,
-       "mean": 0.003800432917,
-       "n": 260,
+       "detectable": 0.003759015818,
+       "detectable_skill": 0.5253997815,
+       "mean": 0.003804957306,
+       "n": 265,
        "sign_flip_p": 0.015625,
-       "skill": 0.5307790805,
+       "skill": 0.5318210494,
        "wins": 7,
        "year_interval": [
-        0.001041640465,
-        0.006486670396
+        0.00104092951,
+        0.006527977668
        ],
        "year_interval_skill": [
-        0.1454784179,
-        0.9059465129
+        0.1454913104,
+        0.9124191561
        ],
-       "year_p": 0.01480095442
+       "year_p": 0.01494422151
       },
       "rest": {
        "cohort_keys": [
@@ -4512,43 +4556,43 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.00966225463,
+       "cohort_mean": 0.009616720842,
        "cohort_means": [
-        0.006179379928,
-        0.01960566234,
-        0.01288169792,
-        0.00884976544,
-        0.005475527104,
-        0.006585660602,
-        0.008058089077
+        0.005768997756,
+        0.01933060999,
+        0.01295669077,
+        0.008898900845,
+        0.005412515549,
+        0.006913138752,
+        0.008036192229
        ],
-       "cohort_spread": 0.005026499645,
+       "cohort_spread": 0.004971888458,
        "cohorts": 7,
        "companies": 42,
        "company_interval": [
-        0.007535105082,
-        0.0119904414
+        0.007512254925,
+        0.01191515745
        ],
        "company_interval_skill": [
-        0.5786007786,
-        0.9207142639
+        0.5791089363,
+        0.9185223643
        ],
-       "detectable": 0.006369426606,
-       "detectable_skill": 0.4890914133,
-       "mean": 0.009663307638,
-       "n": 260,
+       "detectable": 0.00630022498,
+       "detectable_skill": 0.4856752896,
+       "mean": 0.009622468215,
+       "n": 265,
        "sign_flip_p": 0.015625,
-       "skill": 0.7420198209,
+       "skill": 0.7417822463,
        "wins": 7,
        "year_interval": [
-        0.005013517804,
-        0.01431099146
+        0.005018490941,
+        0.01421495074
        ],
        "year_interval_skill": [
-        0.3849747645,
-        1.098903162
+        0.3868682546,
+        1.095810125
        ],
-       "year_p": 0.002252573037
+       "year_p": 0.002183658108
       },
       "rw": {
        "cohort_keys": [
@@ -4560,43 +4604,43 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.02130371486,
+       "cohort_mean": 0.02121056775,
        "cohort_means": [
-        0.01398461518,
-        0.04243693077,
-        0.02753007249,
-        0.02006990383,
-        0.01295868017,
-        0.01445992846,
-        0.01768587308
+        0.01329969017,
+        0.04197965529,
+        0.02732908141,
+        0.02026266842,
+        0.01280884726,
+        0.01516710032,
+        0.01762693136
        ],
-       "cohort_spread": 0.01056754189,
+       "cohort_spread": 0.0104261415,
        "cohorts": 7,
        "companies": 42,
        "company_interval": [
-        0.01702200321,
-        0.02600630783
+        0.01693226577,
+        0.02592724351
        ],
        "company_interval_skill": [
-        0.6904649818,
-        1.054896104
+        0.6895062388,
+        1.055794682
        ],
-       "detectable": 0.01339086585,
-       "detectable_skill": 0.5431748444,
-       "mean": 0.02129328644,
-       "n": 260,
+       "detectable": 0.0132116876,
+       "detectable_skill": 0.5379989397,
+       "mean": 0.02120746386,
+       "n": 265,
        "sign_flip_p": 0.015625,
-       "skill": 0.8637214109,
+       "skill": 0.8635984602,
        "wins": 7,
        "year_interval": [
-        0.01153036867,
-        0.03107706104
+        0.01156799511,
+        0.03085314038
        ],
        "year_interval_skill": [
-        0.467707337,
-        1.260581502
+        0.471065415,
+        1.256384295
        ],
-       "year_p": 0.001771845834
+       "year_p": 0.001691772201
       },
       "share": {
        "cohort_keys": [
@@ -4608,43 +4652,43 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.003859190069,
+       "cohort_mean": 0.003869247725,
        "cohort_means": [
-        0.001094562244,
-        0.005935581856,
-        0.007950804688,
-        0.005631568938,
-        0.002182283286,
-        0.001895638919,
-        0.00232389055
+        0.001047723471,
+        0.005963246856,
+        0.007906068153,
+        0.005536799592,
+        0.002159501682,
+        0.002174312752,
+        0.002297081568
        ],
-       "cohort_spread": 0.002609658375,
+       "cohort_spread": 0.002571971436,
        "cohorts": 7,
        "companies": 42,
        "company_interval": [
-        0.002239627792,
-        0.005705991691
+        0.002236840145,
+        0.005689307877
        ],
        "company_interval_skill": [
-        0.3091169289,
-        0.7875498928
+        0.3092271442,
+        0.7865061036
        ],
-       "detectable": 0.003306879272,
-       "detectable_skill": 0.4564206464,
-       "mean": 0.003885574565,
-       "n": 260,
+       "detectable": 0.003259123535,
+       "detectable_skill": 0.4505505077,
+       "mean": 0.003884022767,
+       "n": 265,
        "sign_flip_p": 0.015625,
-       "skill": 0.5362930754,
+       "skill": 0.536938355,
        "wins": 7,
        "year_interval": [
-        0.001445658616,
-        0.006272721521
+        0.001490570878,
+        0.006247924572
        ],
        "year_interval_skill": [
-        0.199532062,
-        0.8657708299
+        0.206060758,
+        0.8637308645
        ],
-       "year_p": 0.007869102154
+       "year_p": 0.007281236506
       },
       "start": {
        "cohort_keys": [
@@ -4656,43 +4700,43 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.02271810596,
+       "cohort_mean": 0.02260412592,
        "cohort_means": [
-        0.01369197742,
-        0.04241924328,
-        0.03366787317,
-        0.02055659346,
-        0.0128903417,
-        0.01825734807,
-        0.01754336461
+        0.01297866035,
+        0.04197859684,
+        0.03348150932,
+        0.02070106406,
+        0.01266264681,
+        0.01891579518,
+        0.01751060889
        ],
-       "cohort_spread": 0.0110863024,
+       "cohort_spread": 0.01101770946,
        "cohorts": 7,
        "companies": 42,
        "company_interval": [
-        0.01810361952,
-        0.02783030199
+        0.01800684993,
+        0.02764731142
        ],
        "company_interval_skill": [
-        0.692580125,
-        1.064688419
+        0.6923295828,
+        1.062987233
        ],
-       "detectable": 0.01404822331,
-       "detectable_skill": 0.5374350829,
-       "mean": 0.02277971628,
-       "n": 260,
+       "detectable": 0.01396130444,
+       "detectable_skill": 0.5367859516,
+       "mean": 0.02265944726,
+       "n": 265,
        "sign_flip_p": 0.015625,
-       "skill": 0.8714709639,
+       "skill": 0.8712132175,
        "wins": 7,
        "year_interval": [
-        0.01246498632,
-        0.0329712256
+        0.01241444417,
+        0.03279380767
        ],
        "year_interval_skill": [
-        0.476866064,
-        1.26136188
+        0.4773120775,
+        1.260860354
        ],
-       "year_p": 0.001630202098
+       "year_p": 0.001620436137
       }
      },
      "carry+native": {
@@ -4706,43 +4750,43 @@
         2024,
         2025
        ],
-       "cohort_mean": 3.311045363e-05,
+       "cohort_mean": 3.122004609e-05,
        "cohort_means": [
-        6.227257993e-05,
-        -6.268517145e-05,
-        6.483288492e-05,
-        -4.200023427e-05,
-        7.990010914e-05,
-        9.016546834e-05,
-        3.928753881e-05
+        4.646100088e-05,
+        -7.081805322e-05,
+        7.363358132e-05,
+        -4.311546624e-05,
+        8.67864146e-05,
+        8.397316749e-05,
+        4.161967783e-05
        ],
-       "cohort_spread": 6.076986976e-05,
+       "cohort_spread": 6.317621156e-05,
        "cohorts": 7,
        "companies": 42,
        "company_interval": [
-        1.908074184e-06,
-        6.482372732e-05
+        3.952178297e-07,
+        6.409157242e-05
        ],
        "company_interval_skill": [
-        0.0005679349771,
-        0.0192946702
+        0.0001179886901,
+        0.01913395629
        ],
-       "detectable": 7.700572021e-05,
-       "detectable_skill": 0.02292061929,
-       "mean": 3.4073315e-05,
-       "n": 260,
-       "sign_flip_p": 0.21875,
-       "skill": 0.01014186321,
+       "detectable": 8.005496294e-05,
+       "detectable_skill": 0.0238996814,
+       "mean": 3.2140059e-05,
+       "n": 265,
+       "sign_flip_p": 0.203125,
+       "skill": 0.009595122428,
        "wins": 5,
        "year_interval": [
-        -2.309230204e-05,
-        8.93132093e-05
+        -2.720820457e-05,
+        8.964829675e-05
        ],
        "year_interval_skill": [
-        -0.00687338372,
-        0.02658392211
+        -0.008122762122,
+        0.026763684
        ],
-       "year_p": 0.1995179009
+       "year_p": 0.2389193779
       },
       "rest": {
        "cohort_keys": [
@@ -4754,43 +4798,43 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.009695365083,
+       "cohort_mean": 0.009647940888,
        "cohort_means": [
-        0.006241652508,
-        0.01954297717,
-        0.0129465308,
-        0.008807765206,
-        0.005555427213,
-        0.006675826071,
-        0.008097376616
+        0.005815458757,
+        0.01925979194,
+        0.01303032435,
+        0.008855785379,
+        0.005499301964,
+        0.00699711192,
+        0.008077811907
        ],
-       "cohort_spread": 0.004984505574,
+       "cohort_spread": 0.004930298036,
        "cohorts": 7,
        "companies": 42,
        "company_interval": [
-        0.007570044937,
-        0.01201335709
+        0.007564666194,
+        0.01194555086
        ],
        "company_interval_skill": [
-        0.5812837176,
-        0.9224738994
+        0.5831492457,
+        0.920865349
        ],
-       "detectable": 0.006316213004,
-       "detectable_skill": 0.4850052816,
-       "mean": 0.009697380953,
-       "n": 260,
+       "detectable": 0.006247522869,
+       "detectable_skill": 0.4816125597,
+       "mean": 0.009654608274,
+       "n": 265,
        "sign_flip_p": 0.015625,
-       "skill": 0.7446362205,
+       "skill": 0.7442598772,
        "wins": 7,
        "year_interval": [
-        0.005085466295,
-        0.01430526387
+        0.005088175712,
+        0.01420770606
        ],
        "year_interval_skill": [
-        0.3904994988,
-        1.098463356
+        0.3922401534,
+        1.095251643
        ],
-       "year_p": 0.002123009367
+       "year_p": 0.002059569068
       },
       "rw": {
        "cohort_keys": [
@@ -4802,43 +4846,43 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.02133682531,
+       "cohort_mean": 0.02124178779,
        "cohort_means": [
-        0.01404688776,
-        0.0423742456,
-        0.02759490537,
-        0.0200279036,
-        0.01303858028,
-        0.01455009393,
-        0.01772516062
+        0.01334615117,
+        0.04190883723,
+        0.02740271499,
+        0.02021955295,
+        0.01289563368,
+        0.01525107349,
+        0.01766855103
        ],
-       "cohort_spread": 0.01052424027,
+       "cohort_spread": 0.01038255721,
        "cohorts": 7,
        "companies": 42,
        "company_interval": [
-        0.01704849388,
-        0.02604306458
+        0.01698447537,
+        0.02595220676
        ],
        "company_interval_skill": [
-        0.691539525,
-        1.056387071
+        0.6916322889,
+        1.056811222
        ],
-       "detectable": 0.01333599537,
-       "detectable_skill": 0.5409491281,
-       "mean": 0.02132735975,
-       "n": 260,
+       "detectable": 0.01315645893,
+       "detectable_skill": 0.5357499486,
+       "mean": 0.02123960392,
+       "n": 265,
        "sign_flip_p": 0.015625,
-       "skill": 0.8651035297,
+       "skill": 0.8649072497,
        "wins": 7,
        "year_interval": [
-        0.01160352644,
-        0.03107012418
+        0.0116395239,
+        0.03084405169
        ],
        "year_interval_skill": [
-        0.470674842,
-        1.260300122
+        0.4739781702,
+        1.25601419
        ],
-       "year_p": 0.001721581392
+       "year_p": 0.001643644423
       }
      },
      "qreg": {
@@ -4851,42 +4895,42 @@
         2024,
         2025
        ],
-       "cohort_mean": -9.270098049e-05,
+       "cohort_mean": -8.655774945e-05,
        "cohort_means": [
-        -0.0002807114816,
-        -0.000157560754,
-        -3.487225081e-05,
-        2.307164949e-05,
-        4.888158441e-06,
-        -0.0001110212044
+        -0.0002384741778,
+        -0.0001784478389,
+        -3.738547593e-05,
+        1.948232237e-05,
+        2.2253823e-05,
+        -0.0001067751494
        ],
-       "cohort_spread": 0.0001150317115,
+       "cohort_spread": 0.000107176024,
        "cohorts": 6,
        "companies": 42,
        "company_interval": [
-        -0.0001738035014,
-        -4.502722553e-06
+        -0.0001674702846,
+        2.68877681e-06
        ],
        "company_interval_skill": [
-        -0.05225653779,
-        -0.001353808694
+        -0.05040774995,
+        0.0008093088838
        ],
-       "detectable": 0.0001639015326,
-       "detectable_skill": 0.04927936759,
-       "mean": -8.955494775e-05,
-       "n": 224,
-       "sign_flip_p": 0.125,
-       "skill": -0.02692599099,
+       "detectable": 0.000152708452,
+       "detectable_skill": 0.04596450937,
+       "mean": -8.418879957e-05,
+       "n": 227,
+       "sign_flip_p": 0.15625,
+       "skill": -0.02534042363,
        "wins": 2,
        "year_interval": [
-        -0.0002134193582,
-        2.801739726e-05
+        -0.0001990320888,
+        2.59165899e-05
        ],
        "year_interval_skill": [
-        -0.06416761844,
-        0.008423835926
+        -0.05990770117,
+        0.007800768874
        ],
-       "year_p": 0.1053864232
+       "year_p": 0.1048106576
       },
       "rest": {
        "cohort_keys": [
@@ -4897,42 +4941,42 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.01034137585,
+       "cohort_mean": 0.01034622293,
        "cohort_means": [
-        0.02047300936,
-        0.01272413716,
-        0.008814893189,
-        0.005498598753,
-        0.006590548761,
-        0.007947067873
+        0.02014077175,
+        0.01277824293,
+        0.008861515369,
+        0.005431997872,
+        0.006935392575,
+        0.00792941708
        ],
-       "cohort_spread": 0.005548181737,
+       "cohort_spread": 0.005397714084,
        "cohorts": 6,
        "companies": 42,
        "company_interval": [
-        0.007795668424,
-        0.01268889744
+        0.007817212504,
+        0.01270296969
        ],
        "company_interval_skill": [
-        0.5758144175,
-        0.9372448504
+        0.5761638133,
+        0.9362661501
        ],
-       "detectable": 0.00790525915,
-       "detectable_skill": 0.5839091589,
-       "mean": 0.01012298698,
-       "n": 224,
+       "detectable": 0.007690867147,
+       "detectable_skill": 0.5668515907,
+       "mean": 0.01016118982,
+       "n": 227,
        "sign_flip_p": 0.03125,
-       "skill": 0.7477180319,
+       "skill": 0.7489255119,
        "wins": 6,
        "year_interval": [
-        0.004518916199,
-        0.0161638355
+        0.004681669397,
+        0.01601077646
        ],
        "year_interval_skill": [
-        0.3337824234,
-        1.19391552
+        0.3450601465,
+        1.180066426
        ],
-       "year_p": 0.006025720531
+       "year_p": 0.005360418741
       },
       "rw": {
        "cohort_keys": [
@@ -4943,42 +4987,42 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.0228047059,
+       "cohort_mean": 0.02279179419,
        "cohort_means": [
-        0.04439927178,
-        0.02737251173,
-        0.02003503158,
-        0.01298175182,
-        0.01446481662,
-        0.01757485188
+        0.04383700869,
+        0.02715063357,
+        0.02022528294,
+        0.01282832959,
+        0.01518935414,
+        0.01752015621
        ],
-       "cohort_spread": 0.01173249142,
+       "cohort_spread": 0.01143105772,
        "cohorts": 6,
        "companies": 42,
        "company_interval": [
-        0.01750912739,
-        0.02762395509
+        0.01757374613,
+        0.02763595876
        ],
        "company_interval_skill": [
-        0.6801443271,
-        1.073056123
+        0.6814586427,
+        1.071641915
        ],
-       "detectable": 0.01671689745,
-       "detectable_skill": 0.6493700524,
-       "mean": 0.02232773127,
-       "n": 224,
+       "detectable": 0.01628740332,
+       "detectable_skill": 0.6315780185,
+       "mean": 0.02238192547,
+       "n": 227,
        "sign_flip_p": 0.03125,
-       "skill": 0.8673236204,
+       "skill": 0.8679058206,
        "wins": 6,
        "year_interval": [
-        0.01049221126,
-        0.03511720054
+        0.01079563482,
+        0.03478795356
        ],
        "year_interval_skill": [
-        0.4075713089,
-        1.364132215
+        0.4186232461,
+        1.348975423
        ],
-       "year_p": 0.005054375074
+       "year_p": 0.004537517505
       }
      },
      "qreg+native": {
@@ -4992,43 +5036,43 @@
         2024,
         2025
        ],
-       "cohort_mean": -8.14951353e-05,
+       "cohort_mean": -7.484024682e-05,
        "cohort_means": [
-        -2.599446658e-05,
-        -0.0004902214933,
-        -0.0001006068866,
-        4.263909977e-06,
-        2.547775368e-06,
-        7.589625349e-05,
-        -3.635103947e-05
+        -2.638873099e-05,
+        -0.0004624301983,
+        -9.180619021e-05,
+        -5.036211278e-06,
+        9.43408083e-06,
+        8.636442263e-05,
+        -3.401890044e-05
        ],
-       "cohort_spread": 0.0001878521947,
+       "cohort_spread": 0.0001791133052,
        "cohorts": 7,
        "companies": 42,
        "company_interval": [
-        -0.0001541386382,
-        -1.025387291e-05
+        -0.0001456920261,
+        -7.720326356e-06
        ],
        "company_interval_skill": [
-        -0.04587909876,
-        -0.003052047516
+        -0.0434950299,
+        -0.002304833248
        ],
-       "detectable": 0.0002380405553,
-       "detectable_skill": 0.07085235913,
-       "mean": -7.952222684e-05,
-       "n": 260,
+       "detectable": 0.0002269669018,
+       "detectable_skill": 0.06775890518,
+       "mean": -7.304687653e-05,
+       "n": 265,
        "sign_flip_p": 0.3125,
-       "skill": -0.02366965313,
-       "wins": 3,
+       "skill": -0.02180748091,
+       "wins": 2,
        "year_interval": [
-        -0.0002552294389,
-        9.223916827e-05
+        -0.0002404924256,
+        9.081193195e-05
        ],
        "year_interval_skill": [
-        -0.07596860056,
-        0.02745482873
+        -0.07179682733,
+        0.02711107671
        ],
-       "year_p": 0.2947494079
+       "year_p": 0.3112917309
       },
       "rest": {
        "cohort_keys": [
@@ -5040,43 +5084,43 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.009580759494,
+       "cohort_mean": 0.009541880595,
        "cohort_means": [
-        0.006153385462,
-        0.01911544085,
-        0.01278109103,
-        0.00885402935,
-        0.005478074879,
-        0.006661556856,
-        0.008021738038
+        0.005742609025,
+        0.0188681798,
+        0.01286488458,
+        0.008893864634,
+        0.00542194963,
+        0.006999503175,
+        0.008002173329
        ],
-       "cohort_spread": 0.004851316194,
+       "cohort_spread": 0.004807716263,
        "cohorts": 7,
        "companies": 42,
        "company_interval": [
-        0.007464443336,
-        0.01189269332
+        0.007456265715,
+        0.01183006902
        ],
        "company_interval_skill": [
-        0.5731748502,
-        0.9132084479
+        0.5747928086,
+        0.9119630198
        ],
-       "detectable": 0.006147439494,
-       "detectable_skill": 0.4720456104,
-       "mean": 0.009583785411,
-       "n": 260,
+       "detectable": 0.006092190995,
+       "detectable_skill": 0.4696382488,
+       "mean": 0.009549421339,
+       "n": 265,
        "sign_flip_p": 0.015625,
-       "skill": 0.7359135195,
+       "skill": 0.7361511676,
        "wins": 7,
        "year_interval": [
-        0.005094040339,
-        0.01406747865
+        0.005095484651,
+        0.01398827654
        ],
        "year_interval_skill": [
-        0.3911578769,
-        1.080204458
+        0.392803589,
+        1.078336136
        ],
-       "year_p": 0.001966593133
+       "year_p": 0.001917900282
       },
       "rw": {
        "cohort_keys": [
@@ -5088,58 +5132,58 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.02122221972,
+       "cohort_mean": 0.0211357275,
        "cohort_means": [
-        0.01395862071,
-        0.04194670928,
-        0.0274294656,
-        0.02007416774,
-        0.01296122795,
-        0.01453582471,
-        0.01764952204
+        0.01327330144,
+        0.04151722509,
+        0.02723727522,
+        0.02025763221,
+        0.01281828135,
+        0.01525346474,
+        0.01759291246
        ],
-       "cohort_spread": 0.01039092789,
+       "cohort_spread": 0.01025959378,
        "cohorts": 7,
        "companies": 42,
        "company_interval": [
-        0.01694523888,
-        0.02597481851
+        0.01688702394,
+        0.02580688399
        ],
        "company_interval_skill": [
-        0.6873511834,
-        1.0536188
+        0.6876639266,
+        1.05089347
        ],
-       "detectable": 0.013167066,
-       "detectable_skill": 0.5340968317,
-       "mean": 0.02121376421,
-       "n": 260,
+       "detectable": 0.01300064343,
+       "detectable_skill": 0.5294049172,
+       "mean": 0.02113441699,
+       "n": 265,
        "sign_flip_p": 0.015625,
-       "skill": 0.8604957439,
+       "skill": 0.8606238862,
        "wins": 7,
        "year_interval": [
-        0.01161221424,
-        0.0308322252
+        0.01164718581,
+        0.03062426919
        ],
        "year_interval_skill": [
-        0.4710272458,
-        1.250650205
+        0.4742901743,
+        1.24706433
        ],
-       "year_p": 0.001658195638
+       "year_p": 0.00158664822
       }
      }
     },
     "by_cohort": {
-     "2019": 33,
-     "2020": 36,
+     "2019": 35,
+     "2020": 37,
      "2021": 39,
-     "2022": 36,
+     "2022": 37,
      "2023": 37,
-     "2024": 39,
+     "2024": 40,
      "2025": 40
     },
     "by_regime": {
      "half_year": 75,
-     "quarterly": 185
+     "quarterly": 190
     },
     "cohorts": [
      2019,
@@ -5198,8 +5242,8 @@
       "interval80": 0.02029656329,
       "mae": 0.004403779861,
       "n": 188,
-      "skill": 0.716685972,
-      "skill_rw": 0.8490524549,
+      "skill": 0.7170801684,
+      "skill_rw": 0.8488354161,
       "width80": 0.01673832558
      },
      "bayes+native": {
@@ -5252,23 +5296,23 @@
       "interval80": 0.01973073718,
       "mae": 0.004594024098,
       "n": 227,
-      "skill": 0.7507024015,
-      "skill_rw": 0.8689261569,
+      "skill": 0.7501442698,
+      "skill_rw": 0.8683162333,
       "width80": 0.01590975762
      },
      "carried": {
-      "above": 32,
-      "below": 11,
-      "cov50": 0.5153846154,
-      "cov80": 0.8346153846,
+      "above": 33,
+      "below": 13,
+      "cov50": 0.4641509434,
+      "cov80": 0.8264150943,
       "cov80_by_cohort": {
        "2019": [
-        29,
-        33
+        31,
+        35
        ],
        "2020": [
         25,
-        36
+        37
        ],
        "2021": [
         24,
@@ -5276,7 +5320,7 @@
        ],
        "2022": [
         30,
-        36
+        37
        ],
        "2023": [
         34,
@@ -5284,7 +5328,7 @@
        ],
        "2024": [
         37,
-        39
+        40
        ],
        "2025": [
         38,
@@ -5297,52 +5341,52 @@
         75
        ],
        "quarterly": [
-        146,
-        185
+        148,
+        190
        ]
       },
-      "cov90": 0.9038461538,
-      "crps": 0.007160103057,
+      "cov90": 0.9094339623,
+      "crps": 0.007154581997,
       "fell_back": 43,
-      "inside50": 134,
-      "inside80": 217,
-      "inside90": 235,
-      "interval80": 0.05253835375,
-      "mae": 0.008782956142,
-      "n": 260,
-      "skill": 0.4501946345,
-      "skill_rw": 0.7095641233,
-      "width80": 0.02442542352
+      "inside50": 123,
+      "inside80": 219,
+      "inside90": 241,
+      "interval80": 0.05211849209,
+      "mae": 0.008790434789,
+      "n": 265,
+      "skill": 0.4484635557,
+      "skill_rw": 0.7086551208,
+      "width80": 0.02471443925
      },
      "carry": {
-      "above": 17,
+      "above": 19,
       "below": 20,
-      "cov50": 0.5653846154,
-      "cov80": 0.8576923077,
+      "cov50": 0.5433962264,
+      "cov80": 0.8528301887,
       "cov80_by_cohort": {
        "2019": [
-        32,
-        33
+        34,
+        35
        ],
        "2020": [
-        29,
-        36
+        28,
+        37
        ],
        "2021": [
         26,
         39
        ],
        "2022": [
-        31,
-        36
+        32,
+        37
        ],
        "2023": [
         34,
         37
        ],
        "2024": [
-        35,
-        39
+        36,
+        40
        ],
        "2025": [
         36,
@@ -5355,52 +5399,52 @@
         75
        ],
        "quarterly": [
-        155,
-        185
+        158,
+        190
        ]
       },
-      "cov90": 0.9423076923,
-      "crps": 0.00335967014,
+      "cov90": 0.9396226415,
+      "crps": 0.003349624691,
       "fell_back": 0,
-      "inside50": 147,
-      "inside80": 223,
-      "inside90": 245,
-      "interval80": 0.02012068813,
-      "mae": 0.004575380764,
-      "n": 260,
-      "skill": 0.7420198209,
-      "skill_rw": 0.8637214109,
+      "inside50": 144,
+      "inside80": 226,
+      "inside90": 249,
+      "interval80": 0.01998659344,
+      "mae": 0.004564130626,
+      "n": 265,
+      "skill": 0.7417822463,
+      "skill_rw": 0.8635984602,
       "width80": 0.01587082524
      },
      "carry+native": {
       "above": 21,
       "below": 28,
-      "cov50": 0.5,
-      "cov80": 0.8115384615,
+      "cov50": 0.4981132075,
+      "cov80": 0.8150943396,
       "cov80_by_cohort": {
        "2019": [
-        28,
-        33
+        30,
+        35
        ],
        "2020": [
-        27,
-        36
+        28,
+        37
        ],
        "2021": [
         27,
         39
        ],
        "2022": [
-        29,
-        36
+        30,
+        37
        ],
        "2023": [
         30,
         37
        ],
        "2024": [
-        34,
-        39
+        35,
+        40
        ],
        "2025": [
         36,
@@ -5413,48 +5457,48 @@
         75
        ],
        "quarterly": [
-        144,
-        185
+        149,
+        190
        ]
       },
-      "cov90": 0.9153846154,
-      "crps": 0.003325596825,
+      "cov90": 0.9169811321,
+      "crps": 0.003317484632,
       "fell_back": 0,
-      "inside50": 130,
-      "inside80": 211,
-      "inside90": 238,
-      "interval80": 0.01929904409,
-      "mae": 0.004575380764,
-      "n": 260,
-      "skill": 0.7446362205,
-      "skill_rw": 0.8651035297,
-      "width80": 0.01510059482
+      "inside50": 132,
+      "inside80": 216,
+      "inside90": 243,
+      "interval80": 0.01922700022,
+      "mae": 0.004564130626,
+      "n": 265,
+      "skill": 0.7442598772,
+      "skill_rw": 0.8649072497,
+      "width80": 0.01510731558
      },
      "qreg": {
       "above": 20,
       "below": 18,
-      "cov50": 0.5892857143,
-      "cov80": 0.8303571429,
+      "cov50": 0.5947136564,
+      "cov80": 0.8325991189,
       "cov80_by_cohort": {
        "2020": [
-        23,
-        33
+        24,
+        34
        ],
        "2021": [
         26,
         39
        ],
        "2022": [
-        33,
-        36
+        34,
+        37
        ],
        "2023": [
         33,
         37
        ],
        "2024": [
-        35,
-        39
+        36,
+        40
        ],
        "2025": [
         36,
@@ -5467,52 +5511,52 @@
         75
        ],
        "quarterly": [
-        118,
-        149
+        121,
+        152
        ]
       },
-      "cov90": 0.9375,
-      "crps": 0.003415521587,
+      "cov90": 0.9383259912,
+      "crps": 0.003406501038,
       "fell_back": 0,
-      "inside50": 132,
-      "inside80": 186,
-      "inside90": 210,
-      "interval80": 0.02005354122,
-      "mae": 0.004665555313,
-      "n": 224,
-      "skill": 0.7477180319,
-      "skill_rw": 0.8673236204,
+      "inside50": 135,
+      "inside80": 189,
+      "inside90": 213,
+      "interval80": 0.01997792185,
+      "mae": 0.004652522797,
+      "n": 227,
+      "skill": 0.7489255119,
+      "skill_rw": 0.8679058206,
       "width80": 0.01585370866
      },
      "qreg+native": {
       "above": 33,
       "below": 31,
-      "cov50": 0.5038461538,
-      "cov80": 0.7538461538,
+      "cov50": 0.5056603774,
+      "cov80": 0.758490566,
       "cov80_by_cohort": {
        "2019": [
-        21,
-        33
+        23,
+        35
        ],
        "2020": [
-        21,
-        36
+        22,
+        37
        ],
        "2021": [
         26,
         39
        ],
        "2022": [
-        29,
-        36
+        30,
+        37
        ],
        "2023": [
         31,
         37
        ],
        "2024": [
-        33,
-        39
+        34,
+        40
        ],
        "2025": [
         35,
@@ -5525,36 +5569,36 @@
         75
        ],
        "quarterly": [
-        131,
-        185
+        136,
+        190
        ]
       },
-      "cov90": 0.9115384615,
-      "crps": 0.003439192367,
+      "cov90": 0.9132075472,
+      "crps": 0.003422671568,
       "fell_back": 0,
-      "inside50": 131,
-      "inside80": 196,
-      "inside90": 237,
-      "interval80": 0.02072176575,
-      "mae": 0.004697551011,
-      "n": 260,
-      "skill": 0.7359135195,
-      "skill_rw": 0.8604957439,
-      "width80": 0.01416242725
+      "inside50": 134,
+      "inside80": 201,
+      "inside90": 242,
+      "interval80": 0.02063605763,
+      "mae": 0.004672668881,
+      "n": 265,
+      "skill": 0.7361511676,
+      "skill_rw": 0.8606238862,
+      "width80": 0.01417067959
      },
      "rest": {
-      "above": 33,
-      "below": 29,
-      "cov50": 0.5153846154,
-      "cov80": 0.7615384615,
+      "above": 34,
+      "below": 26,
+      "cov50": 0.4943396226,
+      "cov80": 0.7735849057,
       "cov80_by_cohort": {
        "2019": [
-        24,
-        33
+        29,
+        35
        ],
        "2020": [
-        18,
-        36
+        19,
+        37
        ],
        "2021": [
         25,
@@ -5562,15 +5606,15 @@
        ],
        "2022": [
         30,
-        36
+        37
        ],
        "2023": [
         36,
         37
        ],
        "2024": [
-        33,
-        39
+        34,
+        40
        ],
        "2025": [
         32,
@@ -5583,36 +5627,36 @@
         75
        ],
        "quarterly": [
-        136,
-        185
+        143,
+        190
        ]
       },
-      "cov90": 0.8615384615,
-      "crps": 0.01302297778,
+      "cov90": 0.8754716981,
+      "crps": 0.01297209291,
       "fell_back": 0,
-      "inside50": 134,
-      "inside80": 198,
-      "inside90": 224,
-      "interval80": 0.09075302342,
-      "mae": 0.01624844979,
-      "n": 260,
+      "inside50": 131,
+      "inside80": 205,
+      "inside90": 232,
+      "interval80": 0.08808039004,
+      "mae": 0.01627547593,
+      "n": 265,
       "skill": 0.0,
-      "skill_rw": 0.4717478312,
-      "width80": 0.05090498027
+      "skill_rw": 0.4717577013,
+      "width80": 0.05068667384
      },
      "rw": {
-      "above": 27,
-      "below": 33,
-      "cov50": 0.4769230769,
-      "cov80": 0.7692307692,
+      "above": 29,
+      "below": 30,
+      "cov50": 0.4754716981,
+      "cov80": 0.7773584906,
       "cov80_by_cohort": {
        "2019": [
-        24,
-        33
+        29,
+        35
        ],
        "2020": [
-        18,
-        36
+        19,
+        37
        ],
        "2021": [
         28,
@@ -5620,7 +5664,7 @@
        ],
        "2022": [
         30,
-        36
+        37
        ],
        "2023": [
         34,
@@ -5628,7 +5672,7 @@
        ],
        "2024": [
         35,
-        39
+        40
        ],
        "2025": [
         31,
@@ -5637,56 +5681,56 @@
       },
       "cov80_by_regime": {
        "half_year": [
-        63,
+        62,
         75
        ],
        "quarterly": [
-        137,
-        185
+        144,
+        190
        ]
       },
-      "cov90": 0.8692307692,
-      "crps": 0.02465295658,
+      "cov90": 0.8754716981,
+      "crps": 0.02455708855,
       "fell_back": 0,
-      "inside50": 124,
-      "inside80": 200,
-      "inside90": 226,
-      "interval80": 0.1707470658,
-      "mae": 0.03086260416,
-      "n": 260,
-      "skill": -0.8930352947,
+      "inside50": 126,
+      "inside80": 206,
+      "inside90": 232,
+      "interval80": 0.1669858584,
+      "mae": 0.0309473562,
+      "n": 265,
+      "skill": -0.8930706657,
       "skill_rw": 0.0,
-      "width80": 0.09560120279
+      "width80": 0.09286472917
      },
      "share": {
-      "above": 28,
-      "below": 21,
-      "cov50": 0.5153846154,
-      "cov80": 0.8115384615,
+      "above": 29,
+      "below": 24,
+      "cov50": 0.4716981132,
+      "cov80": 0.8,
       "cov80_by_cohort": {
        "2019": [
-        27,
-        33
+        29,
+        35
        ],
        "2020": [
-        26,
-        36
+        25,
+        37
        ],
        "2021": [
         28,
         39
        ],
        "2022": [
-        26,
-        36
+        27,
+        37
        ],
        "2023": [
         33,
         37
        ],
        "2024": [
-        37,
-        39
+        36,
+        40
        ],
        "2025": [
         34,
@@ -5695,40 +5739,40 @@
       },
       "cov80_by_regime": {
        "half_year": [
-        67,
+        66,
         75
        ],
        "quarterly": [
-        144,
-        185
+        146,
+        190
        ]
       },
-      "cov90": 0.9,
-      "crps": 0.007245244705,
+      "cov90": 0.9132075472,
+      "crps": 0.007233647458,
       "fell_back": 88,
-      "inside50": 134,
-      "inside80": 211,
-      "inside90": 234,
-      "interval80": 0.0548702792,
-      "mae": 0.00866078885,
-      "n": 260,
-      "skill": 0.4436568327,
-      "skill_rw": 0.7061105153,
-      "width80": 0.02671063388
+      "inside50": 125,
+      "inside80": 212,
+      "inside90": 242,
+      "interval80": 0.05471523399,
+      "mae": 0.008667571524,
+      "n": 265,
+      "skill": 0.4423685129,
+      "skill_rw": 0.7054354615,
+      "width80": 0.02565399278
      },
      "start": {
-      "above": 29,
-      "below": 35,
-      "cov50": 0.4692307692,
-      "cov80": 0.7538461538,
+      "above": 30,
+      "below": 32,
+      "cov50": 0.4754716981,
+      "cov80": 0.7660377358,
       "cov80_by_cohort": {
        "2019": [
-        24,
-        33
+        29,
+        35
        ],
        "2020": [
-        18,
-        36
+        19,
+        37
        ],
        "2021": [
         26,
@@ -5736,15 +5780,15 @@
        ],
        "2022": [
         29,
-        36
+        37
        ],
        "2023": [
         34,
         37
        ],
        "2024": [
-        33,
-        39
+        34,
+        40
        ],
        "2025": [
         32,
@@ -5757,25 +5801,25 @@
         75
        ],
        "quarterly": [
-        134,
-        185
+        141,
+        190
        ]
       },
-      "cov90": 0.8846153846,
-      "crps": 0.02613938642,
-      "fell_back": 0,
-      "inside50": 122,
-      "inside80": 196,
+      "cov90": 0.8679245283,
+      "crps": 0.02600907195,
+      "fell_back": 5,
+      "inside50": 126,
+      "inside80": 203,
       "inside90": 230,
-      "interval80": 0.1853951489,
-      "mae": 0.03224027089,
-      "n": 260,
-      "skill": -1.007174309,
-      "skill_rw": -0.06029418179,
-      "width80": 0.09827973443
+      "interval80": 0.1821515767,
+      "mae": 0.03229902922,
+      "n": 265,
+      "skill": -1.005001979,
+      "skill_rw": -0.05912685424,
+      "width80": 0.09713800826
      }
     },
-    "n": 260,
+    "n": 265,
     "reference": "rest"
    },
    "Q1": {
@@ -5787,29 +5831,29 @@
         2022,
         2023
        ],
-       "cohort_mean": -0.0006633874671,
+       "cohort_mean": -0.000674681175,
        "cohort_means": [
-        -0.001424261737,
-        -0.000319070484,
-        -0.0002468301807
+        -0.0014132339,
+        -0.0003472102912,
+        -0.0002635993334
        ],
-       "cohort_spread": 0.000659925682,
+       "cohort_spread": 0.0006409701976,
        "cohorts": 3,
        "companies": 38,
        "company_interval": [
-        -0.0009565844495,
-        -0.000251696024
+        -0.0009643805272,
+        -0.0002700983815
        ],
        "company_interval_skill": [
-        -0.1665662792,
-        -0.04382683644
+        -0.1682943972,
+        -0.04713496696
        ],
        "detectable": null,
        "detectable_skill": null,
-       "mean": -0.0006150204486,
+       "mean": -0.0006276676003,
        "n": 103,
        "sign_flip_p": 0.25,
-       "skill": -0.1070910862,
+       "skill": -0.1095345016,
        "wins": 0,
        "year_interval": null,
        "year_interval_skill": null,
@@ -5821,29 +5865,29 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.01187148595,
+       "cohort_mean": 0.01178269655,
        "cohort_means": [
-        0.01583156718,
-        0.01185452188,
-        0.007928368796
+        0.01554066219,
+        0.01197871725,
+        0.007828710201
        ],
-       "cohort_spread": 0.0039516265,
+       "cohort_spread": 0.003859710996,
        "cohorts": 3,
        "companies": 38,
        "company_interval": [
-        0.008575784932,
-        0.01492462174
+        0.008450918526,
+        0.01496907608
        ],
        "company_interval_skill": [
-        0.4774801622,
-        0.8309689277
+        0.4725570133,
+        0.83703823
        ],
        "detectable": null,
        "detectable_skill": null,
-       "mean": 0.01160251892,
+       "mean": 0.01152539771,
        "n": 103,
        "sign_flip_p": 0.25,
-       "skill": 0.6460018129,
+       "skill": 0.6444752134,
        "wins": 3,
        "year_interval": null,
        "year_interval_skill": null,
@@ -5855,29 +5899,29 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.01691490277,
+       "cohort_mean": 0.0168831312,
        "cohort_means": [
-        0.02223676924,
-        0.01707751436,
-        0.01143042472
+        0.02200811362,
+        0.01728571025,
+        0.01135556971
        ],
-       "cohort_spread": 0.005405007154,
+       "cohort_spread": 0.005337670409,
        "cohorts": 3,
        "companies": 38,
        "company_interval": [
-        0.01249686191,
-        0.02094034653
+        0.01243118474,
+        0.02105552533
        ],
        "company_interval_skill": [
-        0.5454851032,
-        0.9140412344
+        0.5431095319,
+        0.9199007773
        ],
        "detectable": null,
        "detectable_skill": null,
-       "mean": 0.01655164377,
+       "mean": 0.01653092288,
        "n": 103,
        "sign_flip_p": 0.25,
-       "skill": 0.7224753843,
+       "skill": 0.7222241466,
        "wins": 3,
        "year_interval": null,
        "year_interval_skill": null,
@@ -5892,40 +5936,40 @@
         2022,
         2023
        ],
-       "cohort_mean": -0.0005245084031,
+       "cohort_mean": -0.000520943308,
        "cohort_means": [
-        -0.002095543112,
-        -0.000234533129,
-        0.0001776033075,
-        5.443932118e-05
+        -0.002073278697,
+        -0.0001976282042,
+        0.0001494635003,
+        3.767016846e-05
        ],
-       "cohort_spread": 0.001061504756,
+       "cohort_spread": 0.001044951693,
        "cohorts": 4,
        "companies": 41,
        "company_interval": [
-        -0.00102855707,
-        -5.475485949e-05
+        -0.001026675758,
+        -5.175567495e-05
        ],
        "company_interval_skill": [
-        -0.1539520298,
-        -0.008195580002
+        -0.1535789504,
+        -0.007742057002
        ],
-       "detectable": 0.00220841745,
-       "detectable_skill": 0.3305507869,
-       "mean": -0.0005039648095,
+       "detectable": 0.002173979476,
+       "detectable_skill": 0.3252024641,
+       "mean": -0.0004999848442,
        "n": 147,
        "sign_flip_p": 0.5,
-       "skill": -0.07543228041,
+       "skill": -0.07479201396,
        "wins": 2,
        "year_interval": [
-        -0.002213599347,
-        0.001164582541
+        -0.002183694635,
+        0.001141808019
        ],
        "year_interval_skill": [
-        -0.3313264011,
-        0.1743120057
+        -0.3266557407,
+        0.1708014198
        ],
-       "year_p": 0.3958954222
+       "year_p": 0.3922168767
       },
       "rest": {
        "cohort_keys": [
@@ -5934,40 +5978,40 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.01565579093,
+       "cohort_mean": 0.01545278629,
        "cohort_means": [
-        0.0254852701,
-        0.01655705965,
-        0.01235119567,
-        0.008229638298
+        0.02470549674,
+        0.01650027766,
+        0.01247539104,
+        0.008129979703
        ],
-       "cohort_spread": 0.007382389831,
+       "cohort_spread": 0.007052145481,
        "cohorts": 4,
        "companies": 41,
        "company_interval": [
-        0.01112066069,
-        0.02047423584
+        0.01086392076,
+        0.02029319306
        ],
        "company_interval_skill": [
-        0.4889967865,
-        0.9002914315
+        0.4818473967,
+        0.9000638411
        ],
-       "detectable": 0.01535876165,
-       "detectable_skill": 0.6753542168,
-       "mean": 0.01555679892,
+       "detectable": 0.01467170171,
+       "detectable_skill": 0.650733877,
+       "mean": 0.01536140504,
        "n": 147,
        "sign_flip_p": 0.125,
-       "skill": 0.6840622956,
+       "skill": 0.6813242837,
        "wins": 4,
        "year_interval": [
-        0.003908761308,
-        0.02740282055
+        0.004231249122,
+        0.02667432345
        ],
        "year_interval_skill": [
-        0.171875734,
-        1.204954594
+        0.1876685609,
+        1.18308607
        ],
-       "year_p": 0.02399999779
+       "year_p": 0.02199725568
       },
       "rw": {
        "cohort_keys": [
@@ -5976,40 +6020,40 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.02197442843,
+       "cohort_mean": 0.02179289836,
        "cohort_means": [
-        0.03595072579,
-        0.02264110557,
-        0.01757418815,
-        0.01173169423
+        0.03503750871,
+        0.02269486146,
+        0.01778238405,
+        0.01165683921
        ],
-       "cohort_spread": 0.01032887643,
+       "cohort_spread": 0.009917277196,
        "cohorts": 4,
        "companies": 41,
        "company_interval": [
-        0.01583923375,
-        0.02867259992
+        0.01553641103,
+        0.02854708525
        ],
        "company_interval_skill": [
-        0.5460248249,
-        0.9884285818
+        0.5387620386,
+        0.9899381403
        ],
-       "detectable": 0.02148880711,
-       "detectable_skill": 0.7407821824,
-       "mean": 0.02182327877,
+       "detectable": 0.02063249166,
+       "detectable_skill": 0.7154807662,
+       "mean": 0.02165225359,
        "n": 147,
        "sign_flip_p": 0.125,
-       "skill": 0.752312401,
+       "skill": 0.7508434389,
        "wins": 4,
        "year_interval": [
-        0.00553888112,
-        0.03840997575
+        0.006012297272,
+        0.03757349944
        ],
        "year_interval_skill": [
-        0.1909414711,
-        1.324104475
+        0.2084907208,
+        1.302950541
        ],
-       "year_p": 0.02379744257
+       "year_p": 0.02183036064
       }
      },
      "carry": {
@@ -6021,41 +6065,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.007133067529,
+       "cohort_mean": 0.007239066761,
        "cohort_means": [
-        0.003768626522,
-        0.009646650364,
-        0.0123526319,
-        0.005710452148,
-        0.00418697671
+        0.00378695638,
+        0.009759454957,
+        0.0125697611,
+        0.005936567683,
+        0.004142593687
        ],
-       "cohort_spread": 0.003727757364,
+       "cohort_spread": 0.003806913914,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.005250044238,
-        0.009867385961
+        0.005303946671,
+        0.009907411691
        ],
        "company_interval_skill": [
-        0.3764898321,
-        0.707607463
+        0.3798602409,
+        0.7095530979
        ],
-       "detectable": 0.00619730771,
-       "detectable_skill": 0.4444197485,
-       "mean": 0.007399487141,
-       "n": 174,
+       "detectable": 0.006328903587,
+       "detectable_skill": 0.4532660282,
+       "mean": 0.00747350711,
+       "n": 178,
        "sign_flip_p": 0.0625,
-       "skill": 0.5306301329,
+       "skill": 0.5352407155,
        "wins": 5,
        "year_interval": [
-        0.002504445417,
-        0.01176168964
+        0.002512158809,
+        0.01196597471
        ],
        "year_interval_skill": [
-        0.1795981504,
-        0.843451285
+        0.179916826,
+        0.8569841136
        ],
-       "year_p": 0.01286073492
+       "year_p": 0.01313696796
       },
       "rest": {
        "cohort_keys": [
@@ -6065,41 +6109,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.01453858914,
+       "cohort_mean": 0.01428175357,
        "cohort_means": [
-        0.007808321338,
-        0.02774424025,
-        0.01679159278,
-        0.01217359236,
-        0.008175198976
+        0.006922218896,
+        0.02733170211,
+        0.01669790586,
+        0.01236463143,
+        0.008092309534
        ],
-       "cohort_spread": 0.008228725531,
+       "cohort_spread": 0.008250549591,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.01103693533,
-        0.01926406164
+        0.0108718704,
+        0.0188504841
        ],
        "company_interval_skill": [
-        0.5139939425,
-        0.8971340955
+        0.5135412091,
+        0.8904171994
        ],
-       "detectable": 0.01368005994,
-       "detectable_skill": 0.6370851812,
-       "mean": 0.01492765982,
-       "n": 174,
+       "detectable": 0.01371634192,
+       "detectable_skill": 0.6479020217,
+       "mean": 0.01468101265,
+       "n": 178,
        "sign_flip_p": 0.0625,
-       "skill": 0.6951863445,
+       "skill": 0.6934689898,
        "wins": 5,
        "year_interval": [
-        0.004321276898,
-        0.02475590138
+        0.004037343174,
+        0.02452616396
        ],
        "year_interval_skill": [
-        0.2012433781,
-        1.152890995
+        0.1907070282,
+        1.158512328
        ],
-       "year_p": 0.01680805443
+       "year_p": 0.01798357706
       },
       "rw": {
        "cohort_keys": [
@@ -6109,41 +6153,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.02030750464,
+       "cohort_mean": 0.02009027172,
        "cohort_means": [
-        0.01137591089,
-        0.03821213385,
-        0.0228756387,
-        0.01739658484,
-        0.0116772549
+        0.01041972619,
+        0.03782850906,
+        0.02289248967,
+        0.01769146466,
+        0.01161916904
        ],
-       "cohort_spread": 0.0110668321,
+       "cohort_spread": 0.01110777651,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.01557970531,
-        0.02667703526
+        0.01551266588,
+        0.02632545063
        ],
        "company_interval_skill": [
-        0.5694186114,
-        0.9750120479
+        0.57242098,
+        0.9714152525
        ],
-       "detectable": 0.01839834442,
-       "detectable_skill": 0.672436322,
-       "mean": 0.02081549366,
-       "n": 174,
+       "detectable": 0.01846641353,
+       "detectable_skill": 0.6814149553,
+       "mean": 0.02061071749,
+       "n": 178,
        "sign_flip_p": 0.0625,
-       "skill": 0.7607800829,
+       "skill": 0.7605402702,
        "wins": 5,
        "year_interval": [
-        0.006566217642,
-        0.03404879163
+        0.00629814553,
+        0.03388239792
        ],
        "year_interval_skill": [
-        0.2399869868,
-        1.244440461
+        0.2324030353,
+        1.250268366
        ],
-       "year_p": 0.01481473338
+       "year_p": 0.01554864957
       },
       "share": {
        "cohort_keys": [
@@ -6153,41 +6197,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.007399333956,
+       "cohort_mean": 0.00737458731,
        "cohort_means": [
-        0.00352877264,
-        0.01076413065,
-        0.01126256606,
-        0.007141636306,
-        0.004299564134
+        0.002998742682,
+        0.01064851155,
+        0.01138495678,
+        0.007545866817,
+        0.004294858718
        ],
-       "cohort_spread": 0.003567304478,
+       "cohort_spread": 0.003723698576,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.004949709774,
-        0.0107269923
+        0.004931616894,
+        0.0106802261
        ],
        "company_interval_skill": [
-        0.3481836279,
-        0.7545822414
+        0.3490105355,
+        0.755839618
        ],
-       "detectable": 0.005930558615,
-       "detectable_skill": 0.4171807051,
-       "mean": 0.00767057269,
-       "n": 174,
+       "detectable": 0.006190560072,
+       "detectable_skill": 0.4381059463,
+       "mean": 0.007640898212,
+       "n": 178,
        "sign_flip_p": 0.0625,
-       "skill": 0.5395806924,
+       "skill": 0.5407463788,
        "wins": 5,
        "year_interval": [
-        0.002969940415,
-        0.0118287275
+        0.002751004848,
+        0.01199816977
        ],
        "year_interval_skill": [
-        0.2089182347,
-        0.8320829788
+        0.1946886175,
+        0.849110494
        ],
-       "year_p": 0.009748070146
+       "year_p": 0.01143605197
       },
       "start": {
        "cohort_keys": [
@@ -6197,41 +6241,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.02163137358,
+       "cohort_mean": 0.02138935201,
        "cohort_means": [
-        0.01137591061,
-        0.03821213381,
-        0.0289400875,
-        0.01798784935,
-        0.0116408866
+        0.01041972599,
+        0.03782850906,
+        0.02900142094,
+        0.01825598053,
+        0.01144112353
        ],
-       "cohort_spread": 0.01168972336,
+       "cohort_spread": 0.01180367993,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.01675103558,
-        0.02837965271
+        0.01661566438,
+        0.02788258662
        ],
        "company_interval_skill": [
-        0.5809353761,
-        0.9842223868
+        0.5826192449,
+        0.9776877524
        ],
-       "detectable": 0.01943388628,
-       "detectable_skill": 0.6739781538,
-       "mean": 0.02228936372,
-       "n": 174,
+       "detectable": 0.01962333637,
+       "detectable_skill": 0.6880816293,
+       "mean": 0.02202952489,
+       "n": 178,
        "sign_flip_p": 0.0625,
-       "skill": 0.7730077243,
+       "skill": 0.7724533225,
        "wins": 5,
        "year_interval": [
-        0.007116664936,
-        0.03614608221
+        0.006733147593,
+        0.03604555643
        ],
        "year_interval_skill": [
-        0.24680996,
-        1.253566549
+        0.2360941625,
+        1.263917854
        ],
-       "year_p": 0.01440276289
+       "year_p": 0.01545072296
       }
      },
      "carry+native": {
@@ -6243,41 +6287,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.0001504327756,
+       "cohort_mean": 0.0001564209487,
        "cohort_means": [
-        0.0006560575703,
-        -0.0002692820105,
-        0.0001763913543,
-        1.248102937e-05,
-        0.0001765159347
+        0.0006971974342,
+        -0.0002534321942,
+        0.0002132962791,
+        -3.470355744e-05,
+        0.000159746782
        ],
-       "cohort_spread": 0.000336229757,
+       "cohort_spread": 0.0003536217072,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        -6.483749325e-06,
-        0.0002400215567
+        2.746875501e-06,
+        0.000243259802
        ],
        "company_interval_skill": [
-        -0.0009906067879,
-        0.03667121775
+        0.0004232876446,
+        0.03748581565
        ],
-       "detectable": 0.0005589739519,
-       "detectable_skill": 0.08540172719,
-       "mean": 0.0001219713443,
-       "n": 174,
-       "sign_flip_p": 0.4375,
-       "skill": 0.01863515006,
-       "wins": 4,
+       "detectable": 0.0005878876543,
+       "detectable_skill": 0.09059223122,
+       "mean": 0.0001297173661,
+       "n": 178,
+       "sign_flip_p": 0.5,
+       "skill": 0.01998916891,
+       "wins": 3,
        "year_interval": [
-        -0.0002670516087,
-        0.00056791716
+        -0.0002826583941,
+        0.0005955002915
        ],
        "year_interval_skill": [
-        -0.04080095067,
-        0.08676809751
+        -0.04355705449,
+        0.09176532235
        ],
-       "year_p": 0.3737118313
+       "year_p": 0.3786053598
       },
       "rest": {
        "cohort_keys": [
@@ -6287,41 +6331,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.01468902192,
+       "cohort_mean": 0.01443817452,
        "cohort_means": [
-        0.008464378909,
-        0.02747495824,
-        0.01696798413,
-        0.01218607339,
-        0.008351714911
+        0.00761941633,
+        0.02707826992,
+        0.01691120214,
+        0.01232992787,
+        0.008252056316
        ],
-       "cohort_spread": 0.007966276239,
+       "cohort_spread": 0.007985864118,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.01116121412,
-        0.01929626557
+        0.01099207134,
+        0.01896346694
        ],
        "company_interval_skill": [
-        0.5197816492,
-        0.8986338439
+        0.5192189935,
+        0.8957540312
        ],
-       "detectable": 0.01324374425,
-       "detectable_skill": 0.6167658067,
-       "mean": 0.01504963117,
-       "n": 174,
+       "detectable": 0.01327630863,
+       "detectable_skill": 0.627116709,
+       "mean": 0.01481073001,
+       "n": 178,
        "sign_flip_p": 0.0625,
-       "skill": 0.7008665927,
+       "skill": 0.69959629,
        "wins": 5,
        "year_interval": [
-        0.004797583511,
-        0.02458046032
+        0.004522414545,
+        0.02435393449
        ],
        "year_interval_skill": [
-        0.2234251439,
-        1.144720643
+        0.2136197496,
+        1.150376936
        ],
-       "year_p": 0.01457572133
+       "year_p": 0.01556878102
       },
       "rw": {
        "cohort_keys": [
@@ -6331,41 +6375,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.02045793741,
+       "cohort_mean": 0.02024669267,
        "cohort_means": [
-        0.01203196846,
-        0.03794285184,
-        0.02305203005,
-        0.01740906587,
-        0.01185377084
+        0.01111692362,
+        0.03757507686,
+        0.02310578595,
+        0.01765676111,
+        0.01177891582
        ],
-       "cohort_spread": 0.01080249742,
+       "cohort_spread": 0.01084217444,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.01573296806,
-        0.02671393241
+        0.01559891079,
+        0.0264139346
        ],
        "company_interval_skill": [
-        0.5750201719,
-        0.9763605922
+        0.5756034371,
+        0.9746803317
        ],
-       "detectable": 0.01795889432,
-       "detectable_skill": 0.656374974,
-       "mean": 0.020937465,
-       "n": 174,
+       "detectable": 0.01802485642,
+       "detectable_skill": 0.6651213952,
+       "mean": 0.02074043485,
+       "n": 178,
        "sign_flip_p": 0.0625,
-       "skill": 0.765237982,
+       "skill": 0.7653268712,
        "wins": 5,
        "year_interval": [
-        0.007044865277,
-        0.03387100955
+        0.006784355009,
+        0.03370903034
        ],
        "year_interval_skill": [
-        0.2574809552,
-        1.237942749
+        0.2503442782,
+        1.243871062
        ],
-       "year_p": 0.01331986746
+       "year_p": 0.0139674262
       }
      },
      "qreg": {
@@ -6376,40 +6420,40 @@
         2022,
         2023
        ],
-       "cohort_mean": -0.0002814851024,
+       "cohort_mean": -0.0002854055646,
        "cohort_means": [
-        0.0001947196398,
-        -0.001702829274,
-        0.0003675356879,
-        1.463353622e-05
+        0.0001730559081,
+        -0.001694791742,
+        0.0003482825275,
+        3.183104779e-05
        ],
-       "cohort_spread": 0.0009584543884,
+       "cohort_spread": 0.0009484647217,
        "cohorts": 4,
        "companies": 41,
        "company_interval": [
-        -0.00100367482,
-        0.0003929221237
+        -0.0009803442377,
+        0.0003874327633
        ],
        "company_interval_skill": [
-        -0.1560174689,
-        0.0610782636
+        -0.1535431782,
+        0.0606803769
        ],
-       "detectable": 0.001994025354,
-       "detectable_skill": 0.3099637278,
-       "mean": -0.000340864646,
-       "n": 139,
+       "detectable": 0.001973242259,
+       "detectable_skill": 0.3090525514,
+       "mean": -0.0003346603561,
+       "n": 141,
        "sign_flip_p": 1.0,
-       "skill": -0.05298612484,
+       "skill": -0.05241507292,
        "wins": 3,
        "year_interval": [
-        -0.001806599916,
-        0.001243629711
+        -0.001794624589,
+        0.00122381346
        ],
        "year_interval_skill": [
-        -0.2808291497,
-        0.1933175526
+        -0.2810771488,
+        0.191675741
        ],
-       "year_p": 0.5982341996
+       "year_p": 0.5897315846
       },
       "rest": {
        "cohort_keys": [
@@ -6418,40 +6462,40 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.01698754501,
+       "cohort_mean": 0.01686115126,
        "cohort_means": [
-        0.03213045599,
-        0.0150887635,
-        0.01254112805,
-        0.008189832513
+        0.03160443639,
+        0.01500311412,
+        0.01271291396,
+        0.008124140582
        ],
-       "cohort_spread": 0.01048941519,
+       "cohort_spread": 0.01023653565,
        "cohorts": 4,
        "companies": 41,
        "company_interval": [
-        0.01089981847,
-        0.02176105103
+        0.01101266611,
+        0.02168079243
        ],
        "company_interval_skill": [
-        0.4806604747,
-        0.9596193867
+        0.4870015137,
+        0.9587668078
        ],
-       "detectable": 0.02182280147,
-       "detectable_skill": 0.9623424595,
-       "mean": 0.01590279497,
-       "n": 139,
+       "detectable": 0.02129669589,
+       "detectable_skill": 0.9417813118,
+       "mean": 0.01589373537,
+       "n": 141,
        "sign_flip_p": 0.125,
-       "skill": 0.7012818608,
+       "skill": 0.7028518895,
        "wins": 4,
        "year_interval": [
-        0.0002965447072,
-        0.03367854532
+        0.0005725387252,
+        0.0331497638
        ],
        "year_interval_skill": [
-        0.01307703611,
-        1.485157356
+        0.02531877595,
+        1.465947027
        ],
-       "year_p": 0.04788771389
+       "year_p": 0.04592916323
       },
       "rw": {
        "cohort_keys": [
@@ -6460,40 +6504,40 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.02357629946,
+       "cohort_mean": 0.02352448192,
        "cohort_means": [
-        0.04367637944,
-        0.02117280942,
-        0.01776412053,
-        0.01169188844
+        0.04320948248,
+        0.02119769792,
+        0.01803974719,
+        0.01165100009
        ],
-       "cohort_spread": 0.01396197967,
+       "cohort_spread": 0.013711006,
        "cohorts": 4,
        "companies": 41,
        "company_interval": [
-        0.01552282717,
-        0.03003741342
+        0.01578695619,
+        0.02995391198
        ],
        "company_interval_skill": [
-        0.5369095243,
-        1.038945623
+        0.5452339999,
+        1.034518057
        ],
-       "detectable": 0.02904733057,
-       "detectable_skill": 1.004700256,
-       "mean": 0.02213748219,
-       "n": 139,
+       "detectable": 0.02852519006,
+       "detectable_skill": 0.9851742977,
+       "mean": 0.02223498849,
+       "n": 141,
        "sign_flip_p": 0.125,
-       "skill": 0.7656997591,
+       "skill": 0.7679296484,
        "wins": 4,
        "year_interval": [
-        0.001359674154,
-        0.04579292476
+        0.001707211729,
+        0.04534175211
        ],
        "year_interval_skill": [
-        0.04702893325,
-        1.583903317
+        0.05896196004,
+        1.565967788
        ],
-       "year_p": 0.04318005296
+       "year_p": 0.04149334065
       }
      },
      "qreg+native": {
@@ -6505,41 +6549,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.0001548278045,
+       "cohort_mean": 0.0001677269797,
        "cohort_means": [
-        0.0006177033071,
-        -0.0003259364977,
-        -0.0003512908139,
-        0.000552924244,
-        0.0002807387829
+        0.0006495078737,
+        -0.0002935000182,
+        -0.0003143858891,
+        0.0005330433021,
+        0.0002639696302
        ],
-       "cohort_spread": 0.0004679418903,
+       "cohort_spread": 0.0004527677812,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        -0.0002262659976,
-        0.0004973248379
+        -0.0001935387482,
+        0.0004955348258
        ],
        "company_interval_skill": [
-        -0.03456960191,
-        0.07598278951
+        -0.02982390751,
+        0.0763608577
        ],
-       "detectable": 0.0007779422322,
-       "detectable_skill": 0.1188563618,
-       "mean": 0.0001202232073,
-       "n": 174,
-       "sign_flip_p": 0.5625,
-       "skill": 0.01836806441,
+       "detectable": 0.0007527156378,
+       "detectable_skill": 0.1159918712,
+       "mean": 0.0001379502731,
+       "n": 178,
+       "sign_flip_p": 0.5,
+       "skill": 0.02125784228,
        "wins": 3,
        "year_interval": [
-        -0.0004261987939,
-        0.0007358544029
+        -0.0003944584738,
+        0.0007299124332
        ],
        "year_interval_skill": [
-        -0.06511593788,
-        0.1124260563
+        -0.06078520785,
+        0.1124779461
        ],
-       "year_p": 0.5004624033
+       "year_p": 0.4540365412
       },
       "rest": {
        "cohort_keys": [
@@ -6549,41 +6593,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.01469341695,
+       "cohort_mean": 0.01444948055,
        "cohort_means": [
-        0.008426024646,
-        0.02741830375,
-        0.01644030196,
-        0.01272651661,
-        0.008455937759
+        0.00757172677,
+        0.02703820209,
+        0.01638351997,
+        0.01289767473,
+        0.008356279165
        ],
-       "cohort_spread": 0.007858584499,
+       "cohort_spread": 0.007890740144,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.0110572138,
-        0.01952202206
+        0.01093289736,
+        0.01921781907
        ],
        "company_interval_skill": [
-        0.5149383182,
-        0.9091474022
+        0.5164238646,
+        0.9077685507
        ],
-       "detectable": 0.0130647093,
-       "detectable_skill": 0.6084280865,
-       "mean": 0.01504788303,
-       "n": 174,
+       "detectable": 0.0131181673,
+       "detectable_skill": 0.6196467805,
+       "mean": 0.01481896292,
+       "n": 178,
        "sign_flip_p": 0.0625,
-       "skill": 0.7007851814,
+       "skill": 0.6999851777,
        "wins": 5,
        "year_interval": [
-        0.004935695496,
-        0.0244511384
+        0.004651832591,
+        0.0242471285
        ],
        "year_interval_skill": [
-        0.2298570673,
-        1.138698076
+        0.2197329111,
+        1.145331873
        ],
-       "year_p": 0.01390888246
+       "year_p": 0.01491789495
       },
       "rw": {
        "cohort_keys": [
@@ -6593,53 +6637,53 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.02046233244,
+       "cohort_mean": 0.0202579987,
        "cohort_means": [
-        0.0119936142,
-        0.03788619735,
-        0.02252434788,
-        0.01794950909,
-        0.01195799369
+        0.01106923406,
+        0.03753500904,
+        0.02257810378,
+        0.01822450797,
+        0.01188313867
        ],
-       "cohort_spread": 0.01070280598,
+       "cohort_spread": 0.01075389156,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.01558135986,
-        0.02699641541
+        0.01554000734,
+        0.0267083078
        ],
        "company_interval_skill": [
-        0.5694790833,
-        0.9866849902
+        0.5734298862,
+        0.9855427713
        ],
-       "detectable": 0.01779315968,
-       "detectable_skill": 0.6503175818,
-       "mean": 0.02093571687,
-       "n": 174,
+       "detectable": 0.01787808823,
+       "detectable_skill": 0.6597056151,
+       "mean": 0.02074866776,
+       "n": 178,
        "sign_flip_p": 0.0625,
-       "skill": 0.7651740898,
+       "skill": 0.7656306673,
        "wins": 5,
        "year_interval": [
-        0.007173043573,
-        0.03375162131
+        0.006905278716,
+        0.03361071869
        ],
        "year_interval_skill": [
-        0.2621657105,
-        1.23357926
+        0.2548063911,
+        1.240243339
        ],
-       "year_p": 0.01289813036
+       "year_p": 0.01356146437
       }
      }
     },
     "by_cohort": {
-     "2019": 26,
-     "2020": 36,
+     "2019": 28,
+     "2020": 37,
      "2021": 39,
-     "2022": 36,
+     "2022": 37,
      "2023": 37
     },
     "by_regime": {
-     "quarterly": 174
+     "quarterly": 178
     },
     "cohorts": [
      2019,
@@ -6684,8 +6728,8 @@
       "interval80": 0.04673978334,
       "mae": 0.007637207172,
       "n": 103,
-      "skill": 0.6460018129,
-      "skill_rw": 0.7224753843,
+      "skill": 0.6444752134,
+      "skill_rw": 0.7222241466,
       "width80": 0.04257905083
      },
      "bayes+native": {
@@ -6726,349 +6770,31 @@
       "interval80": 0.04730996696,
       "mae": 0.009311217262,
       "n": 147,
-      "skill": 0.6840622956,
-      "skill_rw": 0.752312401,
+      "skill": 0.6813242837,
+      "skill_rw": 0.7508434389,
       "width80": 0.02726650619
      },
      "carried": {
-      "above": 24,
-      "below": 21,
-      "cov50": 0.5229885057,
-      "cov80": 0.7413793103,
+      "above": 27,
+      "below": 20,
+      "cov50": 0.4719101124,
+      "cov80": 0.7359550562,
       "cov80_by_cohort": {
        "2019": [
-        19,
-        26
+        22,
+        28
        ],
        "2020": [
         22,
-        36
+        37
        ],
        "2021": [
         23,
         39
        ],
        "2022": [
-        30,
-        36
-       ],
-       "2023": [
-        35,
-        37
-       ]
-      },
-      "cov80_by_regime": {
-       "quarterly": [
-        129,
-        174
-       ]
-      },
-      "cov90": 0.8850574713,
-      "crps": 0.0139447172,
-      "fell_back": 42,
-      "inside50": 91,
-      "inside80": 129,
-      "inside90": 154,
-      "interval80": 0.1017405645,
-      "mae": 0.01721437131,
-      "n": 174,
-      "skill": 0.3505896376,
-      "skill_rw": 0.4903381451,
-      "width80": 0.05022029713
-     },
-     "carry": {
-      "above": 14,
-      "below": 17,
-      "cov50": 0.5402298851,
-      "cov80": 0.8218390805,
-      "cov80_by_cohort": {
-       "2019": [
-        21,
-        26
-       ],
-       "2020": [
-        26,
-        36
-       ],
-       "2021": [
         29,
-        39
-       ],
-       "2022": [
-        32,
-        36
-       ],
-       "2023": [
-        35,
         37
-       ]
-      },
-      "cov80_by_regime": {
-       "quarterly": [
-        143,
-        174
-       ]
-      },
-      "cov90": 0.908045977,
-      "crps": 0.006545230059,
-      "fell_back": 0,
-      "inside50": 94,
-      "inside80": 143,
-      "inside90": 158,
-      "interval80": 0.04037929209,
-      "mae": 0.008518221058,
-      "n": 174,
-      "skill": 0.6951863445,
-      "skill_rw": 0.7607800829,
-      "width80": 0.02854537941
-     },
-     "carry+native": {
-      "above": 17,
-      "below": 27,
-      "cov50": 0.4597701149,
-      "cov80": 0.7471264368,
-      "cov80_by_cohort": {
-       "2019": [
-        19,
-        26
-       ],
-       "2020": [
-        23,
-        36
-       ],
-       "2021": [
-        27,
-        39
-       ],
-       "2022": [
-        27,
-        36
-       ],
-       "2023": [
-        34,
-        37
-       ]
-      },
-      "cov80_by_regime": {
-       "quarterly": [
-        130,
-        174
-       ]
-      },
-      "cov90": 0.8735632184,
-      "crps": 0.006423258715,
-      "fell_back": 0,
-      "inside50": 80,
-      "inside80": 130,
-      "inside90": 152,
-      "interval80": 0.03959787068,
-      "mae": 0.008518221058,
-      "n": 174,
-      "skill": 0.7008665927,
-      "skill_rw": 0.765237982,
-      "width80": 0.02412515123
-     },
-     "qreg": {
-      "above": 18,
-      "below": 3,
-      "cov50": 0.5755395683,
-      "cov80": 0.8489208633,
-      "cov80_by_cohort": {
-       "2020": [
-        20,
-        27
-       ],
-       "2021": [
-        27,
-        39
-       ],
-       "2022": [
-        36,
-        36
-       ],
-       "2023": [
-        35,
-        37
-       ]
-      },
-      "cov80_by_regime": {
-       "quarterly": [
-        118,
-        139
-       ]
-      },
-      "cov90": 0.9064748201,
-      "crps": 0.006773957216,
-      "fell_back": 0,
-      "inside50": 80,
-      "inside80": 118,
-      "inside90": 126,
-      "interval80": 0.04397068818,
-      "mae": 0.008481185314,
-      "n": 139,
-      "skill": 0.7012818608,
-      "skill_rw": 0.7656997591,
-      "width80": 0.03263220364
-     },
-     "qreg+native": {
-      "above": 19,
-      "below": 22,
-      "cov50": 0.4540229885,
-      "cov80": 0.7643678161,
-      "cov80_by_cohort": {
-       "2019": [
-        18,
-        26
-       ],
-       "2020": [
-        24,
-        36
-       ],
-       "2021": [
-        27,
-        39
-       ],
-       "2022": [
-        31,
-        36
-       ],
-       "2023": [
-        33,
-        37
-       ]
-      },
-      "cov80_by_regime": {
-       "quarterly": [
-        133,
-        174
-       ]
-      },
-      "cov90": 0.8275862069,
-      "crps": 0.006425006852,
-      "fell_back": 0,
-      "inside50": 79,
-      "inside80": 133,
-      "inside90": 144,
-      "interval80": 0.04012331074,
-      "mae": 0.008639014341,
-      "n": 174,
-      "skill": 0.7007851814,
-      "skill_rw": 0.7651740898,
-      "width80": 0.02301666861
-     },
-     "rest": {
-      "above": 23,
-      "below": 23,
-      "cov50": 0.3908045977,
-      "cov80": 0.7356321839,
-      "cov80_by_cohort": {
-       "2019": [
-        19,
-        26
-       ],
-       "2020": [
-        19,
-        36
-       ],
-       "2021": [
-        25,
-        39
-       ],
-       "2022": [
-        30,
-        36
-       ],
-       "2023": [
-        35,
-        37
-       ]
-      },
-      "cov80_by_regime": {
-       "quarterly": [
-        128,
-        174
-       ]
-      },
-      "cov90": 0.8448275862,
-      "crps": 0.02147288988,
-      "fell_back": 0,
-      "inside50": 68,
-      "inside80": 128,
-      "inside90": 147,
-      "interval80": 0.1495077741,
-      "mae": 0.02647680908,
-      "n": 174,
-      "skill": 0.0,
-      "skill_rw": 0.2151929129,
-      "width80": 0.0793797798
-     },
-     "rw": {
-      "above": 20,
-      "below": 26,
-      "cov50": 0.3908045977,
-      "cov80": 0.7356321839,
-      "cov80_by_cohort": {
-       "2019": [
-        19,
-        26
-       ],
-       "2020": [
-        18,
-        36
-       ],
-       "2021": [
-        28,
-        39
-       ],
-       "2022": [
-        29,
-        36
-       ],
-       "2023": [
-        34,
-        37
-       ]
-      },
-      "cov80_by_regime": {
-       "quarterly": [
-        128,
-        174
-       ]
-      },
-      "cov90": 0.8448275862,
-      "crps": 0.02736072372,
-      "fell_back": 0,
-      "inside50": 68,
-      "inside80": 128,
-      "inside90": 147,
-      "interval80": 0.1889451361,
-      "mae": 0.0339650839,
-      "n": 174,
-      "skill": -0.2741984832,
-      "skill_rw": 0.0,
-      "width80": 0.1006803531
-     },
-     "share": {
-      "above": 21,
-      "below": 22,
-      "cov50": 0.4942528736,
-      "cov80": 0.7528735632,
-      "cov80_by_cohort": {
-       "2019": [
-        19,
-        26
-       ],
-       "2020": [
-        21,
-        36
-       ],
-       "2021": [
-        27,
-        39
-       ],
-       "2022": [
-        29,
-        36
        ],
        "2023": [
         35,
@@ -7078,43 +6804,89 @@
       "cov80_by_regime": {
        "quarterly": [
         131,
-        174
+        178
        ]
       },
-      "cov90": 0.8735632184,
-      "crps": 0.01421580275,
-      "fell_back": 75,
-      "inside50": 86,
+      "cov90": 0.8876404494,
+      "crps": 0.01396288977,
+      "fell_back": 43,
+      "inside50": 84,
       "inside80": 131,
-      "inside90": 152,
-      "interval80": 0.1057728161,
-      "mae": 0.01708248523,
-      "n": 174,
-      "skill": 0.3379650887,
-      "skill_rw": 0.4804303097,
-      "width80": 0.04997068639
+      "inside90": 158,
+      "interval80": 0.1004551383,
+      "mae": 0.01729056501,
+      "n": 178,
+      "skill": 0.3404520999,
+      "skill_rw": 0.4847661192,
+      "width80": 0.04947879212
      },
-     "start": {
-      "above": 21,
-      "below": 28,
-      "cov50": 0.408045977,
-      "cov80": 0.7183908046,
+     "carry": {
+      "above": 14,
+      "below": 18,
+      "cov50": 0.5449438202,
+      "cov80": 0.8202247191,
       "cov80_by_cohort": {
        "2019": [
-        19,
-        26
+        23,
+        28
        ],
        "2020": [
-        18,
-        36
+        27,
+        37
        ],
        "2021": [
-        26,
+        28,
+        39
+       ],
+       "2022": [
+        33,
+        37
+       ],
+       "2023": [
+        35,
+        37
+       ]
+      },
+      "cov80_by_regime": {
+       "quarterly": [
+        146,
+        178
+       ]
+      },
+      "cov90": 0.9101123596,
+      "crps": 0.006489382659,
+      "fell_back": 0,
+      "inside50": 97,
+      "inside80": 146,
+      "inside90": 162,
+      "interval80": 0.04001607141,
+      "mae": 0.008451915691,
+      "n": 178,
+      "skill": 0.6934689898,
+      "skill_rw": 0.7605402702,
+      "width80": 0.02854537941
+     },
+     "carry+native": {
+      "above": 17,
+      "below": 27,
+      "cov50": 0.4662921348,
+      "cov80": 0.7528089888,
+      "cov80_by_cohort": {
+       "2019": [
+        21,
+        28
+       ],
+       "2020": [
+        24,
+        37
+       ],
+       "2021": [
+        27,
         39
        ],
        "2022": [
         28,
-        36
+        37
        ],
        "2023": [
         34,
@@ -7123,25 +6895,297 @@
       },
       "cov80_by_regime": {
        "quarterly": [
-        125,
-        174
+        134,
+        178
        ]
       },
-      "cov90": 0.8563218391,
-      "crps": 0.02883459378,
+      "cov90": 0.8764044944,
+      "crps": 0.006359665293,
       "fell_back": 0,
-      "inside50": 71,
-      "inside80": 125,
-      "inside90": 149,
-      "interval80": 0.2058784845,
-      "mae": 0.03515345501,
-      "n": 174,
-      "skill": -0.3428371278,
-      "skill_rw": -0.05386809475,
-      "width80": 0.1006803532
+      "inside50": 83,
+      "inside80": 134,
+      "inside90": 156,
+      "interval80": 0.03921196111,
+      "mae": 0.008451915691,
+      "n": 178,
+      "skill": 0.69959629,
+      "skill_rw": 0.7653268712,
+      "width80": 0.02408004871
+     },
+     "qreg": {
+      "above": 18,
+      "below": 3,
+      "cov50": 0.5602836879,
+      "cov80": 0.8510638298,
+      "cov80_by_cohort": {
+       "2020": [
+        21,
+        28
+       ],
+       "2021": [
+        27,
+        39
+       ],
+       "2022": [
+        37,
+        37
+       ],
+       "2023": [
+        35,
+        37
+       ]
+      },
+      "cov80_by_regime": {
+       "quarterly": [
+        120,
+        141
+       ]
+      },
+      "cov90": 0.9078014184,
+      "crps": 0.006719471775,
+      "fell_back": 0,
+      "inside50": 79,
+      "inside80": 120,
+      "inside90": 128,
+      "interval80": 0.04358765897,
+      "mae": 0.008380654863,
+      "n": 141,
+      "skill": 0.7028518895,
+      "skill_rw": 0.7679296484,
+      "width80": 0.03263220364
+     },
+     "qreg+native": {
+      "above": 19,
+      "below": 22,
+      "cov50": 0.4662921348,
+      "cov80": 0.7696629213,
+      "cov80_by_cohort": {
+       "2019": [
+        20,
+        28
+       ],
+       "2020": [
+        25,
+        37
+       ],
+       "2021": [
+        27,
+        39
+       ],
+       "2022": [
+        32,
+        37
+       ],
+       "2023": [
+        33,
+        37
+       ]
+      },
+      "cov80_by_regime": {
+       "quarterly": [
+        137,
+        178
+       ]
+      },
+      "cov90": 0.8314606742,
+      "crps": 0.006351432386,
+      "fell_back": 0,
+      "inside50": 83,
+      "inside80": 137,
+      "inside90": 148,
+      "interval80": 0.03980433694,
+      "mae": 0.008538627907,
+      "n": 178,
+      "skill": 0.6999851777,
+      "skill_rw": 0.7656306673,
+      "width80": 0.02313346617
+     },
+     "rest": {
+      "above": 25,
+      "below": 22,
+      "cov50": 0.404494382,
+      "cov80": 0.7359550562,
+      "cov80_by_cohort": {
+       "2019": [
+        23,
+        28
+       ],
+       "2020": [
+        19,
+        37
+       ],
+       "2021": [
+        25,
+        39
+       ],
+       "2022": [
+        30,
+        37
+       ],
+       "2023": [
+        34,
+        37
+       ]
+      },
+      "cov80_by_regime": {
+       "quarterly": [
+        131,
+        178
+       ]
+      },
+      "cov90": 0.8707865169,
+      "crps": 0.02117039531,
+      "fell_back": 0,
+      "inside50": 72,
+      "inside80": 131,
+      "inside90": 155,
+      "interval80": 0.1450571039,
+      "mae": 0.02636746486,
+      "n": 178,
+      "skill": 0.0,
+      "skill_rw": 0.218807488,
+      "width80": 0.06496212732
+     },
+     "rw": {
+      "above": 22,
+      "below": 23,
+      "cov50": 0.4101123596,
+      "cov80": 0.7471910112,
+      "cov80_by_cohort": {
+       "2019": [
+        23,
+        28
+       ],
+       "2020": [
+        18,
+        37
+       ],
+       "2021": [
+        28,
+        39
+       ],
+       "2022": [
+        30,
+        37
+       ],
+       "2023": [
+        34,
+        37
+       ]
+      },
+      "cov80_by_regime": {
+       "quarterly": [
+        133,
+        178
+       ]
+      },
+      "cov90": 0.8595505618,
+      "crps": 0.02710010015,
+      "fell_back": 0,
+      "inside50": 73,
+      "inside80": 133,
+      "inside90": 153,
+      "interval80": 0.1848463043,
+      "mae": 0.03386060613,
+      "n": 178,
+      "skill": -0.2800941953,
+      "skill_rw": 0.0,
+      "width80": 0.08796339741
+     },
+     "share": {
+      "above": 24,
+      "below": 19,
+      "cov50": 0.4494382022,
+      "cov80": 0.7584269663,
+      "cov80_by_cohort": {
+       "2019": [
+        25,
+        28
+       ],
+       "2020": [
+        22,
+        37
+       ],
+       "2021": [
+        26,
+        39
+       ],
+       "2022": [
+        27,
+        37
+       ],
+       "2023": [
+        35,
+        37
+       ]
+      },
+      "cov80_by_regime": {
+       "quarterly": [
+        135,
+        178
+       ]
+      },
+      "cov90": 0.8764044944,
+      "crps": 0.01413028087,
+      "fell_back": 76,
+      "inside50": 80,
+      "inside80": 135,
+      "inside90": 156,
+      "interval80": 0.1031891884,
+      "mae": 0.01708617738,
+      "n": 178,
+      "skill": 0.3325452517,
+      "skill_rw": 0.4785893485,
+      "width80": 0.0480582247
+     },
+     "start": {
+      "above": 23,
+      "below": 25,
+      "cov50": 0.4213483146,
+      "cov80": 0.7303370787,
+      "cov80_by_cohort": {
+       "2019": [
+        23,
+        28
+       ],
+       "2020": [
+        18,
+        37
+       ],
+       "2021": [
+        26,
+        39
+       ],
+       "2022": [
+        29,
+        37
+       ],
+       "2023": [
+        34,
+        37
+       ]
+      },
+      "cov80_by_regime": {
+       "quarterly": [
+        130,
+        178
+       ]
+      },
+      "cov90": 0.8539325843,
+      "crps": 0.02851890755,
+      "fell_back": 4,
+      "inside50": 75,
+      "inside80": 130,
+      "inside90": 152,
+      "interval80": 0.2025124518,
+      "mae": 0.03502227227,
+      "n": 178,
+      "skill": -0.3471126604,
+      "skill_rw": -0.05235432313,
+      "width80": 0.08796339742
      }
     },
-    "n": 174,
+    "n": 178,
     "reference": "rest"
    },
    "Q3": {
@@ -7154,40 +7198,40 @@
         2022,
         2023
        ],
-       "cohort_mean": -0.000208932985,
+       "cohort_mean": -0.0002059935288,
        "cohort_means": [
-        -0.0007132140945,
-        -8.269750775e-05,
-        -1.899368565e-07,
-        -3.963040101e-05
+        -0.0006937610481,
+        -8.287291248e-05,
+        -1.3072743e-05,
+        -3.426741164e-05
        ],
-       "cohort_spread": 0.0003378717006,
+       "cohort_spread": 0.0003264884521,
        "cohorts": 4,
        "companies": 41,
        "company_interval": [
-        -0.0003416973234,
-        -8.477883331e-05
+        -0.0003403030607,
+        -7.926119685e-05
        ],
        "company_interval_skill": [
-        -0.1539539327,
-        -0.03819765008
+        -0.1531265365,
+        -0.03566524651
        ],
-       "detectable": 0.0007029283247,
-       "detectable_skill": 0.3167088899,
-       "mean": -0.0002031552653,
+       "detectable": 0.0006792459393,
+       "detectable_skill": 0.3056410302,
+       "mean": -0.0002002679487,
        "n": 146,
        "sign_flip_p": 0.125,
-       "skill": -0.09153291494,
+       "skill": -0.09011478555,
        "wins": 0,
        "year_interval": [
-        -0.0007465622577,
-        0.0003286962876
+        -0.0007255095128,
+        0.0003135224552
        ],
        "year_interval_skill": [
-        -0.3363684398,
-        0.1480962321
+        -0.3264583005,
+        0.1410760384
        ],
-       "year_p": 0.3041683187
+       "year_p": 0.2961803235
       },
       "rest": {
        "cohort_keys": [
@@ -7196,40 +7240,40 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.005904722096,
+       "cohort_mean": 0.005824666392,
        "cohort_means": [
-        0.008898585381,
-        0.006963365285,
-        0.00499486264,
-        0.002762075077
+        0.008595447288,
+        0.006933615598,
+        0.005032358671,
+        0.002737244013
        ],
-       "cohort_spread": 0.002632363785,
+       "cohort_spread": 0.002521039706,
        "cohorts": 4,
        "companies": 41,
        "company_interval": [
-        0.004287192331,
-        0.0076644806
+        0.004189637879,
+        0.007614684169
        ],
        "company_interval_skill": [
-        0.5157022683,
-        0.9219530464
+        0.5087359372,
+        0.9246296696
        ],
-       "detectable": 0.005476525741,
-       "detectable_skill": 0.6587660474,
-       "mean": 0.00589067606,
+       "detectable": 0.005244920523,
+       "detectable_skill": 0.6368759391,
+       "mean": 0.005812755105,
        "n": 146,
        "sign_flip_p": 0.125,
-       "skill": 0.7085837935,
+       "skill": 0.7058264943,
        "wins": 4,
        "year_interval": [
-        0.001716043895,
-        0.0100934003
+        0.001813129644,
+        0.009836203141
        ],
        "year_interval_skill": [
-        0.2064212801,
-        1.214125475
+        0.2201632302,
+        1.194382467
        ],
-       "year_p": 0.02065958808
+       "year_p": 0.01907804735
       },
       "rw": {
        "cohort_keys": [
@@ -7238,40 +7282,40 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.02692964398,
+       "cohort_mean": 0.02672331428,
        "cohort_means": [
-        0.04241152455,
-        0.02944967962,
-        0.02174385139,
-        0.01411352036
+        0.04182327937,
+        0.02916117531,
+        0.02193188403,
+        0.01397691841
        ],
-       "cohort_spread": 0.01207179461,
+       "cohort_spread": 0.01182343046,
        "cohorts": 4,
        "companies": 41,
        "company_interval": [
-        0.02000899739,
-        0.03463749512
+        0.01975547458,
+        0.03449820743
        ],
        "company_interval_skill": [
-        0.6841675625,
-        1.184359723
+        0.6803287507,
+        1.188031311
        ],
-       "detectable": 0.02511487746,
-       "detectable_skill": 0.8587528981,
-       "mean": 0.02682312271,
+       "detectable": 0.02459816597,
+       "detectable_skill": 0.847098836,
+       "mean": 0.02661549683,
        "n": 146,
        "sign_flip_p": 0.125,
-       "skill": 0.9171629207,
+       "skill": 0.9165706263,
        "wins": 4,
        "year_interval": [
-        0.007720724906,
-        0.04613856305
+        0.007909597985,
+        0.04553703058
        ],
        "year_interval_skill": [
-        0.2639947138,
-        1.57761569
+        0.2723866184,
+        1.568180557
        ],
-       "year_p": 0.02096770211
+       "year_p": 0.02024270239
       }
      },
      "bayes+native": {
@@ -7283,41 +7327,41 @@
         2022,
         2023
        ],
-       "cohort_mean": -0.0001351732664,
+       "cohort_mean": -0.0001358318019,
        "cohort_means": [
-        2.439195143e-05,
-        -0.0007124394085,
-        -3.276230866e-06,
-        -2.236189362e-05,
-        3.781924977e-05
+        1.266066508e-05,
+        -0.0006963055782,
+        -3.451635601e-06,
+        -3.524469977e-05,
+        4.318223914e-05
        ],
-       "cohort_spread": 0.0003235532808,
+       "cohort_spread": 0.0003145906734,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        -0.0002769926685,
-        -3.144635024e-05
+        -0.0002820270098,
+        -2.573425722e-05
        ],
        "company_interval_skill": [
-        -0.1273334079,
-        -0.01445587338
+        -0.1296460604,
+        -0.01182987781
        ],
-       "detectable": 0.0005378996126,
-       "detectable_skill": 0.2472722154,
-       "mean": -0.0001408066842,
+       "detectable": 0.0005229994915,
+       "detectable_skill": 0.2404196098,
+       "mean": -0.0001407793005,
        "n": 174,
-       "sign_flip_p": 0.75,
-       "skill": -0.06472877083,
+       "sign_flip_p": 0.6875,
+       "skill": -0.06471536788,
        "wins": 2,
        "year_interval": [
-        -0.0005369177266,
-        0.0002665711939
+        -0.0005264477152,
+        0.0002547841114
        ],
        "year_interval_skill": [
-        -0.2468208428,
-        0.1225426606
+        -0.2420047367,
+        0.1171226696
        ],
-       "year_p": 0.4030972454
+       "year_p": 0.388980827
       },
       "rest": {
        "cohort_keys": [
@@ -7327,41 +7371,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.005406339249,
+       "cohort_mean": 0.005328035828,
        "cohort_means": [
-        0.003196671141,
-        0.00898002313,
-        0.007042786562,
-        0.004972690683,
-        0.002839524728
+        0.003081587711,
+        0.008720674175,
+        0.007013036875,
+        0.005010186714,
+        0.002814693663
        ],
-       "cohort_spread": 0.002603286255,
+       "cohort_spread": 0.002540357727,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.004160800119,
-        0.007025584927
+        0.004082436938,
+        0.006943832886
        ],
        "company_interval_skill": [
-        0.5298541014,
-        0.8946680642
+        0.5249503455,
+        0.8928900869
        ],
-       "detectable": 0.00432790131,
-       "detectable_skill": 0.5511334825,
-       "mean": 0.005536587461,
+       "detectable": 0.004223284133,
+       "detectable_skill": 0.5430615337,
+       "mean": 0.005460665386,
        "n": 174,
        "sign_flip_p": 0.0625,
-       "skill": 0.7050527519,
+       "skill": 0.7021732912,
        "wins": 5,
        "year_interval": [
-        0.002173932429,
-        0.008638746068
+        0.002173765096,
+        0.00848230656
        ],
        "year_interval_skill": [
-        0.2768378631,
-        1.100094911
+        0.2795190116,
+        1.090718565
        ],
-       "year_p": 0.009706912139
+       "year_p": 0.009378917115
       },
       "rw": {
        "cohort_keys": [
@@ -7371,41 +7415,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.02463320414,
+       "cohort_mean": 0.0244028015,
        "cohort_means": [
-        0.01520897988,
-        0.04251529048,
-        0.02952910089,
-        0.02172167943,
-        0.01419097001
+        0.01475275404,
+        0.04205657673,
+        0.02924059659,
+        0.02190971208,
+        0.01405436806
        ],
-       "cohort_spread": 0.01172680743,
+       "cohort_spread": 0.01163495839,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.01946440601,
-        0.03138177828
+        0.01921549612,
+        0.03113650167
        ],
        "company_interval_skill": [
-        0.7083649073,
-        1.142071865
+        0.7049916163,
+        1.14235784
        ],
-       "detectable": 0.01949553766,
-       "detectable_skill": 0.7094978765,
-       "mean": 0.02516179609,
+       "detectable": 0.01934284083,
+       "detectable_skill": 0.7096637283,
+       "mean": 0.02494020649,
        "n": 174,
        "sign_flip_p": 0.0625,
-       "skill": 0.9157090819,
+       "skill": 0.9150238106,
        "wins": 5,
        "year_interval": [
-        0.01007244954,
-        0.03919395873
+        0.009956092548,
+        0.03884951045
        ],
        "year_interval_skill": [
-        0.3665649897,
-        1.426379255
+        0.3652761154,
+        1.425338123
        ],
-       "year_p": 0.009328725605
+       "year_p": 0.009378722012
       }
      },
      "carry": {
@@ -7417,41 +7461,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.003293528522,
+       "cohort_mean": 0.003263184168,
        "cohort_means": [
-        0.001381469503,
-        0.004183701173,
-        0.005322987249,
-        0.004239343835,
-        0.001340140849
+        0.001227143067,
+        0.004276999148,
+        0.005374689789,
+        0.004128230548,
+        0.001308858287
        ],
-       "cohort_spread": 0.001821906266,
+       "cohort_spread": 0.001884106887,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.002190346494,
-        0.004592540081
+        0.002168930266,
+        0.004521950148
        ],
        "company_interval_skill": [
-        0.3985718028,
-        0.8356928845
+        0.3974622238,
+        0.8286593581
        ],
-       "detectable": 0.003028875716,
-       "detectable_skill": 0.551156841,
-       "mean": 0.00332155727,
-       "n": 182,
+       "detectable": 0.003132282764,
+       "detectable_skill": 0.5739991242,
+       "mean": 0.003281237742,
+       "n": 186,
        "sign_flip_p": 0.0625,
-       "skill": 0.6044153621,
+       "skill": 0.601295519,
        "wins": 5,
        "year_interval": [
-        0.001031333103,
-        0.005555723941
+        0.000923756477,
+        0.005602611859
        ],
        "year_interval_skill": [
-        0.1876690721,
-        1.010961011
+        0.1692808245,
+        1.026693483
        ],
-       "year_p": 0.01557536133
+       "year_p": 0.01795125663
       },
       "rest": {
        "cohort_keys": [
@@ -7461,41 +7505,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.00551062707,
+       "cohort_mean": 0.005416190768,
        "cohort_means": [
-        0.003017851962,
-        0.009692462538,
-        0.007046062793,
-        0.004995052577,
-        0.002801705478
+        0.002907743767,
+        0.009348493797,
+        0.007016488511,
+        0.005036716341,
+        0.002771511424
        ],
-       "cohort_spread": 0.002901004642,
+       "cohort_spread": 0.002804219856,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.004124428024,
-        0.007099542195
+        0.004046985368,
+        0.007001833498
        ],
        "company_interval_skill": [
-        0.5348403665,
-        0.9206420205
+        0.5317181525,
+        0.9199445099
        ],
-       "detectable": 0.004822851028,
-       "detectable_skill": 0.6254092438,
-       "mean": 0.005537581658,
-       "n": 182,
+       "detectable": 0.00466194863,
+       "detectable_skill": 0.6125158573,
+       "mean": 0.005435438456,
+       "n": 186,
        "sign_flip_p": 0.0625,
-       "skill": 0.7180928329,
+       "skill": 0.7141417698,
        "wins": 5,
        "year_interval": [
-        0.001908554047,
-        0.009112700092
+        0.00193429193,
+        0.008898089606
        ],
        "year_interval_skill": [
-        0.247494135,
-        1.181700791
+        0.2541393253,
+        1.169086452
        ],
-       "year_p": 0.01318391388
+       "year_p": 0.01245882319
       },
       "rw": {
        "cohort_keys": [
@@ -7505,41 +7549,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.02469065312,
+       "cohort_mean": 0.02447158195,
        "cohort_means": [
-        0.01479596652,
-        0.04322772989,
-        0.02953237712,
-        0.02174404132,
-        0.01415315076
+        0.01429739136,
+        0.04295959393,
+        0.02924404823,
+        0.02184569041,
+        0.01401118582
        ],
-       "cohort_spread": 0.01209020064,
+       "cohort_spread": 0.01208731121,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.01909202751,
-        0.03108048765
+        0.01897273016,
+        0.03069319716
        ],
        "company_interval_skill": [
-        0.7082387398,
-        1.152963214
+        0.7102506266,
+        1.149010308
        ],
-       "detectable": 0.02009967022,
-       "detectable_skill": 0.7456183006,
-       "mean": 0.02478311998,
-       "n": 182,
+       "detectable": 0.0200948666,
+       "detectable_skill": 0.7522581874,
+       "mean": 0.02453701649,
+       "n": 186,
        "sign_flip_p": 0.0625,
-       "skill": 0.9193557707,
+       "skill": 0.9185515839,
        "wins": 5,
        "year_interval": [
-        0.009678686254,
-        0.03970261999
+        0.009463202785,
+        0.03947996111
        ],
        "year_interval_skill": [
-        0.3590409951,
-        1.472810237
+        0.354258225,
+        1.477945814
        ],
-       "year_p": 0.01028797596
+       "year_p": 0.01060098255
       },
       "share": {
        "cohort_keys": [
@@ -7549,41 +7593,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.00261230741,
+       "cohort_mean": 0.002593248744,
        "cohort_means": [
-        0.0008346304227,
-        0.003622907666,
-        0.004282659318,
-        0.003061430801,
-        0.001259908842
+        0.0007515141606,
+        0.00368092061,
+        0.004274403776,
+        0.003009231686,
+        0.001250173489
        ],
-       "cohort_spread": 0.001500184785,
+       "cohort_spread": 0.001531191656,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.001431312211,
-        0.003944416037
+        0.001413635604,
+        0.003898793955
        ],
        "company_interval_skill": [
-        0.2973450741,
-        0.8194247693
+        0.2954430851,
+        0.8148293032
        ],
-       "detectable": 0.002494021425,
-       "detectable_skill": 0.5181154604,
-       "mean": 0.002639709667,
-       "n": 182,
+       "detectable": 0.00254556961,
+       "detectable_skill": 0.5320118825,
+       "mean": 0.002609089213,
+       "n": 186,
        "sign_flip_p": 0.0625,
-       "skill": 0.5483811709,
+       "skill": 0.5452871759,
        "wins": 5,
        "year_interval": [
-        0.000749581972,
-        0.004475032848
+        0.0006920231904,
+        0.004494474298
        ],
        "year_interval_skill": [
-        0.1557203978,
-        0.9296566906
+        0.1446295394,
+        0.9393236481
        ],
-       "year_p": 0.01763497825
+       "year_p": 0.01931814768
       },
       "start": {
        "cohort_keys": [
@@ -7593,41 +7637,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.02590717738,
+       "cohort_mean": 0.02569324669,
        "cohort_means": [
-        0.01450272309,
-        0.04322735925,
-        0.03561626466,
-        0.02215760047,
-        0.01403193941
+        0.01398221343,
+        0.04295825137,
+        0.03545561478,
+        0.02223298198,
+        0.0138371719
        ],
-       "cohort_spread": 0.013032625,
+       "cohort_spread": 0.01306782747,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.02018285828,
-        0.03251255447
+        0.02000489943,
+        0.0321380357
        ],
        "company_interval_skill": [
-        0.7142058008,
-        1.150513703
+        0.714651323,
+        1.148093236
        ],
-       "detectable": 0.02166642824,
-       "detectable_skill": 0.7667045231,
-       "mean": 0.02608523262,
-       "n": 182,
+       "detectable": 0.02172495149,
+       "detectable_skill": 0.7760981444,
+       "mean": 0.02581682197,
+       "n": 186,
        "sign_flip_p": 0.0625,
-       "skill": 0.9230716582,
+       "skill": 0.9222753675,
        "wins": 5,
        "year_interval": [
-        0.009725036111,
-        0.04208931864
+        0.009467395795,
+        0.04191909759
        ],
        "year_interval_skill": [
-        0.3441374412,
-        1.489404281
+        0.3382114943,
+        1.49751008
        ],
-       "year_p": 0.01129010744
+       "year_p": 0.01172368775
       }
      },
      "carry+native": {
@@ -7639,41 +7683,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 1.812575928e-05,
+       "cohort_mean": 1.954883218e-05,
        "cohort_means": [
-        2.639070137e-05,
-        3.681039972e-05,
-        2.715224642e-06,
-        -7.210432046e-06,
-        3.192290273e-05
+        1.816180204e-05,
+        5.771535351e-05,
+        2.539819906e-06,
+        -1.795870665e-05,
+        3.72858921e-05
        ],
-       "cohort_spread": 1.928207323e-05,
+       "cohort_spread": 2.94505198e-05,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        -5.415279527e-06,
-        4.148288619e-05
+        -6.724044572e-06,
+        4.441081264e-05
        ],
        "company_interval_skill": [
-        -0.002491008504,
-        0.01908197384
+        -0.00309050703,
+        0.0204121087
        ],
-       "detectable": 3.205598687e-05,
-       "detectable_skill": 0.01474563511,
-       "mean": 1.804134603e-05,
-       "n": 182,
+       "detectable": 4.896078677e-05,
+       "detectable_skill": 0.02250336893,
+       "mean": 1.956759301e-05,
+       "n": 186,
        "sign_flip_p": 0.1875,
-       "skill": 0.008298952285,
+       "skill": 0.008993661942,
        "wins": 4,
        "year_interval": [
-        -5.816096859e-06,
-        4.206761542e-05
+        -1.701881798e-05,
+        5.611648234e-05
        ],
        "year_interval_skill": [
-        -0.002675382991,
-        0.01935094712
+        -0.007822193333,
+        0.0257922715
        ],
-       "year_p": 0.1034225134
+       "year_p": 0.2119025301
       },
       "rest": {
        "cohort_keys": [
@@ -7683,41 +7727,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.005528752829,
+       "cohort_mean": 0.0054357396,
        "cohort_means": [
-        0.003044242663,
-        0.009729272938,
-        0.007048778018,
-        0.004987842145,
-        0.002833628381
+        0.002925905569,
+        0.00940620915,
+        0.00701902833,
+        0.005018757635,
+        0.002808797316
        ],
-       "cohort_spread": 0.002901892343,
+       "cohort_spread": 0.002812712136,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.004153248384,
-        0.007102369342
+        0.004070382117,
+        0.006992175539
        ],
        "company_interval_skill": [
-        0.5385776828,
-        0.9210086343
+        0.534792163,
+        0.9186755871
        ],
-       "detectable": 0.00482432681,
-       "detectable_skill": 0.6256006176,
-       "mean": 0.005555623005,
-       "n": 182,
+       "detectable": 0.004676066843,
+       "detectable_skill": 0.6143707961,
+       "mean": 0.005455006049,
+       "n": 186,
        "sign_flip_p": 0.0625,
-       "skill": 0.720432367,
+       "skill": 0.7167126821,
        "wins": 5,
        "year_interval": [
-        0.00192557758,
-        0.009131928078
+        0.001943296204,
+        0.008928182997
        ],
        "year_interval_skill": [
-        0.2497016829,
-        1.184194204
+        0.255322363,
+        1.173040309
        ],
-       "year_p": 0.01305143399
+       "year_p": 0.01243427076
       },
       "rw": {
        "cohort_keys": [
@@ -7727,41 +7771,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.02470877888,
+       "cohort_mean": 0.02449113078,
        "cohort_means": [
-        0.01482235722,
-        0.04326454029,
-        0.02953509235,
-        0.02173683089,
-        0.01418507366
+        0.01431555316,
+        0.04301730928,
+        0.02924658805,
+        0.0218277317,
+        0.01404847171
        ],
-       "cohort_spread": 0.01209268129,
+       "cohort_spread": 0.01209874856,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.01910796195,
-        0.03110326336
+        0.01901177072,
+        0.03069468553
        ],
        "company_interval_skill": [
-        0.7088298446,
-        1.153808103
+        0.7117121236,
+        1.149066026
        ],
-       "detectable": 0.02010379423,
-       "detectable_skill": 0.745771285,
-       "mean": 0.02480116133,
-       "n": 182,
+       "detectable": 0.02011388092,
+       "detectable_skill": 0.7529699949,
+       "mean": 0.02455658408,
+       "n": 186,
        "sign_flip_p": 0.0625,
-       "skill": 0.9200250333,
+       "skill": 0.9192841034,
        "wins": 5,
        "year_interval": [
-        0.00969373189,
-        0.03972382588
+        0.009468550273,
+        0.03951371129
        ],
        "year_interval_skill": [
-        0.3595991287,
-        1.473596891
+        0.35445841,
+        1.479209264
        ],
-       "year_p": 0.01026917492
+       "year_p": 0.0106063721
       }
      },
      "qreg": {
@@ -7772,40 +7816,40 @@
         2022,
         2023
        ],
-       "cohort_mean": -0.0001575513678,
+       "cohort_mean": -0.000166505701,
        "cohort_means": [
-        -0.0004142771469,
-        -0.0001507640124,
-        -9.152990676e-05,
-        2.636559503e-05
+        -0.0004346822311,
+        -0.0001572893306,
+        -0.0001020625009,
+        2.801125861e-05
        ],
-       "cohort_spread": 0.0001863137823,
+       "cohort_spread": 0.0001949302152,
        "cohorts": 4,
        "companies": 41,
        "company_interval": [
-        -0.0002426677127,
-        -7.840008296e-05
+        -0.0002615612577,
+        -8.391939212e-05
        ],
        "company_interval_skill": [
-        -0.1093355029,
-        -0.03532366298
+        -0.1172269979,
+        -0.03761114506
        ],
-       "detectable": 0.0003876182427,
-       "detectable_skill": 0.174643899,
-       "mean": -0.0001548460024,
-       "n": 146,
+       "detectable": 0.0004055443808,
+       "detectable_skill": 0.1817576146,
+       "mean": -0.0001650045789,
+       "n": 148,
        "sign_flip_p": 0.25,
-       "skill": -0.06976686497,
+       "skill": -0.07395205085,
        "wins": 1,
        "year_interval": [
-        -0.0004540181718,
-        0.0001389154362
+        -0.0004766831726,
+        0.0001436717706
        ],
        "year_interval_skill": [
-        -0.2045608153,
-        0.06258924566
+        -0.2136407271,
+        0.06439107419
        ],
-       "year_p": 0.1893682282
+       "year_p": 0.1861036129
       },
       "rest": {
        "cohort_keys": [
@@ -7814,40 +7858,40 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.005956103713,
+       "cohort_mean": 0.005845265668,
        "cohort_means": [
-        0.009197522329,
-        0.00689529878,
-        0.00490352267,
-        0.002828071073
+        0.008787686967,
+        0.00685919918,
+        0.00493465384,
+        0.002799522683
        ],
-       "cohort_spread": 0.002725276565,
+       "cohort_spread": 0.002568505954,
        "cohorts": 4,
        "companies": 41,
        "company_interval": [
-        0.004332288225,
-        0.007747521114
+        0.00425204536,
+        0.007642694737
        ],
        "company_interval_skill": [
-        0.5211268102,
-        0.9319419105
+        0.5159321941,
+        0.927344826
        ],
-       "detectable": 0.005669826999,
-       "detectable_skill": 0.682018071,
-       "mean": 0.005938985323,
-       "n": 146,
+       "detectable": 0.005343672121,
+       "detectable_skill": 0.6483873638,
+       "mean": 0.005845239029,
+       "n": 148,
        "sign_flip_p": 0.125,
-       "skill": 0.7143948686,
+       "skill": 0.7092461962,
        "wins": 4,
        "year_interval": [
-        0.001619580546,
-        0.01029262688
+        0.001758199527,
+        0.009932331809
        ],
        "year_interval_skill": [
-        0.194817796,
-        1.238090251
+        0.2133353863,
+        1.20516347
        ],
-       "year_p": 0.0221512657
+       "year_p": 0.01987257705
       },
       "rw": {
        "cohort_keys": [
@@ -7856,40 +7900,40 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.0269810256,
+       "cohort_mean": 0.02679273671,
        "cohort_means": [
-        0.0427104615,
-        0.02938161311,
-        0.02165251142,
-        0.01417951636
+        0.04230136296,
+        0.02908675889,
+        0.02174362791,
+        0.01403919708
        ],
-       "cohort_spread": 0.01218536932,
+       "cohort_spread": 0.01202672439,
        "cohorts": 4,
        "companies": 41,
        "company_interval": [
-        0.02000610806,
-        0.03472184337
+        0.01996948012,
+        0.03460684371
        ],
        "company_interval_skill": [
-        0.6840687676,
-        1.187243842
+        0.6850756499,
+        1.187226999
        ],
-       "detectable": 0.02535116503,
-       "detectable_skill": 0.866832278,
-       "mean": 0.02687143198,
-       "n": 146,
+       "detectable": 0.02502111072,
+       "detectable_skill": 0.8583775633,
+       "mean": 0.0267530646,
+       "n": 148,
        "sign_flip_p": 0.125,
-       "skill": 0.9188147591,
+       "skill": 0.9177942042,
        "wins": 4,
        "year_interval": [
-        0.00759138381,
-        0.04637066738
+        0.007655534407,
+        0.04592993901
        ],
        "year_interval_skill": [
-        0.2595721543,
-        1.585552032
+        0.262631785,
+        1.575678617
        ],
-       "year_p": 0.0213911841
+       "year_p": 0.02104413769
       }
      },
      "qreg+native": {
@@ -7901,41 +7945,41 @@
         2022,
         2023
        ],
-       "cohort_mean": -7.281583804e-05,
+       "cohort_mean": -7.628071916e-05,
        "cohort_means": [
-        1.870290434e-05,
-        -0.0003598193805,
-        -6.546549692e-05,
-        -3.112699948e-06,
-        4.561548282e-05
+        2.228778433e-05,
+        -0.0003690188741,
+        -6.564090166e-05,
+        -2.001007655e-05,
+        5.097847219e-05
        ],
-       "cohort_spread": 0.000165593815,
+       "cohort_spread": 0.0001694740909,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        -0.0001324253661,
-        -2.072568516e-05
+        -0.0001385432897,
+        -2.068241593e-05
        ],
        "company_interval_skill": [
-        -0.06091517741,
-        -0.009533738329
+        -0.06367730108,
+        -0.009506057128
        ],
-       "detectable": 0.0002752957681,
-       "detectable_skill": 0.1266350326,
-       "mean": -7.292979153e-05,
-       "n": 182,
-       "sign_flip_p": 0.4375,
-       "skill": -0.03354743371,
+       "detectable": 0.0002817466342,
+       "detectable_skill": 0.1294964577,
+       "mean": -7.646884286e-05,
+       "n": 186,
+       "sign_flip_p": 0.5,
+       "skill": -0.03514662848,
        "wins": 2,
        "year_interval": [
-        -0.0002784277165,
-        0.0001327960404
+        -0.0002867105965,
+        0.0001341491582
        ],
        "year_interval_skill": [
-        -0.1280757173,
-        0.06108568623
+        -0.1317779953,
+        0.06165766928
        ],
-       "year_p": 0.3811497643
+       "year_p": 0.3711365276
       },
       "rest": {
        "cohort_keys": [
@@ -7945,41 +7989,41 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.005437811232,
+       "cohort_mean": 0.005339910049,
        "cohort_means": [
-        0.003036554866,
-        0.009332643158,
-        0.006980597296,
-        0.004991939877,
-        0.002847320961
+        0.002930031551,
+        0.008979474922,
+        0.006950847609,
+        0.005016706265,
+        0.002822489896
        ],
-       "cohort_spread": 0.002748880582,
+       "cohort_spread": 0.002650043942,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.004092017006,
-        0.006982498829
+        0.0040068185,
+        0.006868921408
        ],
        "company_interval_skill": [
-        0.5306374271,
-        0.9054642756
+        0.526440779,
+        0.9024816914
        ],
-       "detectable": 0.004569948407,
-       "detectable_skill": 0.5926137797,
-       "mean": 0.005464651867,
-       "n": 182,
+       "detectable": 0.00440563485,
+       "detectable_skill": 0.5788397559,
+       "mean": 0.005358969613,
+       "n": 186,
        "sign_flip_p": 0.0625,
-       "skill": 0.7086355709,
+       "skill": 0.7040948168,
        "wins": 5,
        "year_interval": [
-        0.002024625178,
-        0.008850997285
+        0.002049445892,
+        0.008630374205
        ],
        "year_interval_skill": [
-        0.2625458041,
-        1.147764152
+        0.2692689704,
+        1.133912335
        ],
-       "year_p": 0.01148084775
+       "year_p": 0.01077512789
       },
       "rw": {
        "cohort_keys": [
@@ -7989,53 +8033,53 @@
         2022,
         2023
        ],
-       "cohort_mean": 0.02461783729,
+       "cohort_mean": 0.02439530123,
        "cohort_means": [
-        0.01481466943,
-        0.04286791051,
-        0.02946691163,
-        0.02174092862,
-        0.01419876624
+        0.01431967914,
+        0.04259057505,
+        0.02917840732,
+        0.02182568033,
+        0.01406216429
        ],
-       "cohort_spread": 0.01193225083,
+       "cohort_spread": 0.01192519313,
        "cohorts": 5,
        "companies": 41,
        "company_interval": [
-        0.01903444772,
-        0.03094295336
+        0.01893785234,
+        0.03059076348
        ],
        "company_interval_skill": [
-        0.7061027573,
-        1.147861236
+        0.7089449638,
+        1.145175668
        ],
-       "detectable": 0.01983708242,
-       "detectable_skill": 0.7358773315,
-       "mean": 0.02471019019,
-       "n": 182,
+       "detectable": 0.01982534916,
+       "detectable_skill": 0.7421687099,
+       "mean": 0.02446054764,
+       "n": 186,
        "sign_flip_p": 0.0625,
-       "skill": 0.9166503638,
+       "skill": 0.9156889466,
        "wins": 5,
        "year_interval": [
-        0.009801991013,
-        0.03943368356
+        0.009588218252,
+        0.03920238421
        ],
        "year_interval_skill": [
-        0.3636151142,
-        1.462833758
+        0.3589382216,
+        1.467554628
        ],
-       "year_p": 0.009930907964
+       "year_p": 0.0102273575
       }
      }
     },
     "by_cohort": {
-     "2019": 35,
-     "2020": 36,
+     "2019": 37,
+     "2020": 37,
      "2021": 39,
-     "2022": 35,
+     "2022": 36,
      "2023": 37
     },
     "by_regime": {
-     "quarterly": 182
+     "quarterly": 186
     },
     "cohorts": [
      2019,
@@ -8084,8 +8128,8 @@
       "interval80": 0.01497580514,
       "mae": 0.003262861676,
       "n": 146,
-      "skill": 0.7085837935,
-      "skill_rw": 0.9171629207,
+      "skill": 0.7058264943,
+      "skill_rw": 0.9165706263,
       "width80": 0.01010118536
      },
      "bayes+native": {
@@ -8130,31 +8174,31 @@
       "interval80": 0.01419658189,
       "mae": 0.003132194244,
       "n": 174,
-      "skill": 0.7050527519,
-      "skill_rw": 0.9157090819,
+      "skill": 0.7021732912,
+      "skill_rw": 0.9150238106,
       "width80": 0.01007980972
      },
      "carried": {
-      "above": 24,
-      "below": 21,
-      "cov50": 0.5,
-      "cov80": 0.7527472527,
+      "above": 28,
+      "below": 22,
+      "cov50": 0.4247311828,
+      "cov80": 0.7311827957,
       "cov80_by_cohort": {
        "2019": [
-        28,
-        35
+        30,
+        37
        ],
        "2020": [
         19,
-        36
+        37
        ],
        "2021": [
         27,
         39
        ],
        "2022": [
-        29,
-        35
+        26,
+        36
        ],
        "2023": [
         34,
@@ -8163,44 +8207,44 @@
       },
       "cov80_by_regime": {
        "quarterly": [
-        137,
-        182
+        136,
+        186
        ]
       },
-      "cov90": 0.8791208791,
-      "crps": 0.005495487836,
+      "cov90": 0.8494623656,
+      "crps": 0.00545694694,
       "fell_back": 36,
-      "inside50": 91,
-      "inside80": 137,
-      "inside90": 160,
-      "interval80": 0.03987263918,
-      "mae": 0.006728019752,
-      "n": 182,
-      "skill": 0.2873657363,
-      "skill_rw": 0.7961391278,
-      "width80": 0.01907137797
+      "inside50": 79,
+      "inside80": 136,
+      "inside90": 158,
+      "interval80": 0.03969387612,
+      "mae": 0.006683591313,
+      "n": 186,
+      "skill": 0.2830323115,
+      "skill_rw": 0.7957173295,
+      "width80": 0.01765154062
      },
      "carry": {
       "above": 21,
-      "below": 16,
-      "cov50": 0.5164835165,
-      "cov80": 0.7967032967,
+      "below": 20,
+      "cov50": 0.4946236559,
+      "cov80": 0.7795698925,
       "cov80_by_cohort": {
        "2019": [
-        30,
-        35
+        32,
+        37
        ],
        "2020": [
-        24,
-        36
+        20,
+        37
        ],
        "2021": [
-        34,
+        35,
         39
        ],
        "2022": [
-        31,
-        35
+        32,
+        36
        ],
        "2023": [
         26,
@@ -8210,43 +8254,43 @@
       "cov80_by_regime": {
        "quarterly": [
         145,
-        182
+        186
        ]
       },
-      "cov90": 0.8901098901,
-      "crps": 0.002173930565,
+      "cov90": 0.8924731183,
+      "crps": 0.002175709198,
       "fell_back": 0,
-      "inside50": 94,
+      "inside50": 92,
       "inside80": 145,
-      "inside90": 162,
-      "interval80": 0.01273719927,
-      "mae": 0.002929668491,
-      "n": 182,
-      "skill": 0.7180928329,
-      "skill_rw": 0.9193557707,
-      "width80": 0.009150691077
+      "inside90": 166,
+      "interval80": 0.01278086741,
+      "mae": 0.00293245311,
+      "n": 186,
+      "skill": 0.7141417698,
+      "skill_rw": 0.9185515839,
+      "width80": 0.00910047569
      },
      "carry+native": {
       "above": 15,
-      "below": 21,
+      "below": 22,
       "cov50": 0.5,
-      "cov80": 0.8021978022,
+      "cov80": 0.8010752688,
       "cov80_by_cohort": {
        "2019": [
-        30,
-        35
+        32,
+        37
        ],
        "2020": [
         23,
-        36
+        37
        ],
        "2021": [
         33,
         39
        ],
        "2022": [
-        31,
-        35
+        32,
+        36
        ],
        "2023": [
         29,
@@ -8255,40 +8299,40 @@
       },
       "cov80_by_regime": {
        "quarterly": [
-        146,
-        182
+        149,
+        186
        ]
       },
-      "cov90": 0.9120879121,
-      "crps": 0.002155889219,
+      "cov90": 0.9139784946,
+      "crps": 0.002156141605,
       "fell_back": 0,
-      "inside50": 91,
-      "inside80": 146,
-      "inside90": 166,
-      "interval80": 0.01275934712,
-      "mae": 0.002929668491,
-      "n": 182,
-      "skill": 0.720432367,
-      "skill_rw": 0.9200250333,
-      "width80": 0.009644164307
+      "inside50": 93,
+      "inside80": 149,
+      "inside90": 170,
+      "interval80": 0.01275286785,
+      "mae": 0.00293245311,
+      "n": 186,
+      "skill": 0.7167126821,
+      "skill_rw": 0.9192841034,
+      "width80": 0.009647208656
      },
      "qreg": {
       "above": 10,
-      "below": 14,
-      "cov50": 0.5479452055,
-      "cov80": 0.8356164384,
+      "below": 19,
+      "cov50": 0.5202702703,
+      "cov80": 0.8040540541,
       "cov80_by_cohort": {
        "2020": [
-        23,
-        35
+        19,
+        36
        ],
        "2021": [
         35,
         39
        ],
        "2022": [
-        33,
-        35
+        34,
+        36
        ],
        "2023": [
         31,
@@ -8297,44 +8341,44 @@
       },
       "cov80_by_regime": {
        "quarterly": [
-        122,
-        146
+        119,
+        148
        ]
       },
-      "cov90": 0.9520547945,
-      "crps": 0.002374323722,
+      "cov90": 0.9324324324,
+      "crps": 0.002396241942,
       "fell_back": 0,
-      "inside50": 80,
-      "inside80": 122,
-      "inside90": 139,
-      "interval80": 0.01371653143,
-      "mae": 0.003191206182,
-      "n": 146,
-      "skill": 0.7143948686,
-      "skill_rw": 0.9188147591,
+      "inside50": 77,
+      "inside80": 119,
+      "inside90": 138,
+      "interval80": 0.01458737759,
+      "mae": 0.003203316552,
+      "n": 148,
+      "skill": 0.7092461962,
+      "skill_rw": 0.9177942042,
       "width80": 0.01038694207
      },
      "qreg+native": {
       "above": 19,
-      "below": 26,
-      "cov50": 0.4395604396,
-      "cov80": 0.7527472527,
+      "below": 27,
+      "cov50": 0.4408602151,
+      "cov80": 0.752688172,
       "cov80_by_cohort": {
        "2019": [
-        28,
-        35
+        30,
+        37
        ],
        "2020": [
         17,
-        36
+        37
        ],
        "2021": [
         34,
         39
        ],
        "2022": [
-        30,
-        35
+        31,
+        36
        ],
        "2023": [
         28,
@@ -8343,90 +8387,136 @@
       },
       "cov80_by_regime": {
        "quarterly": [
-        137,
-        182
+        140,
+        186
        ]
       },
-      "cov90": 0.8846153846,
-      "crps": 0.002246860357,
+      "cov90": 0.8817204301,
+      "crps": 0.002252178041,
       "fell_back": 0,
-      "inside50": 80,
-      "inside80": 137,
-      "inside90": 161,
-      "interval80": 0.013438833,
-      "mae": 0.0030658109,
-      "n": 182,
-      "skill": 0.7086355709,
-      "skill_rw": 0.9166503638,
-      "width80": 0.008653851065
+      "inside50": 82,
+      "inside80": 140,
+      "inside90": 164,
+      "interval80": 0.01359697647,
+      "mae": 0.003065040148,
+      "n": 186,
+      "skill": 0.7040948168,
+      "skill_rw": 0.9156889466,
+      "width80": 0.008633349549
      },
      "rest": {
-      "above": 27,
+      "above": 28,
       "below": 22,
-      "cov50": 0.4340659341,
-      "cov80": 0.7307692308,
+      "cov50": 0.3978494624,
+      "cov80": 0.7311827957,
       "cov80_by_cohort": {
        "2019": [
-        25,
-        35
+        30,
+        37
        ],
        "2020": [
         19,
-        36
+        37
        ],
        "2021": [
         22,
         39
        ],
        "2022": [
-        31,
-        35
+        30,
+        36
        ],
        "2023": [
-        36,
+        35,
         37
        ]
       },
       "cov80_by_regime": {
        "quarterly": [
-        133,
-        182
+        136,
+        186
        ]
       },
-      "cov90": 0.8241758242,
-      "crps": 0.007711512224,
+      "cov90": 0.8387096774,
+      "crps": 0.007611147653,
       "fell_back": 0,
-      "inside50": 79,
-      "inside80": 133,
-      "inside90": 150,
-      "interval80": 0.05465754617,
-      "mae": 0.009535217869,
-      "n": 182,
+      "inside50": 74,
+      "inside80": 136,
+      "inside90": 156,
+      "interval80": 0.0525345395,
+      "mae": 0.009502473416,
+      "n": 186,
       "skill": 0.0,
-      "skill_rw": 0.7139333841,
-      "width80": 0.02926269331
+      "skill_rw": 0.7150740908,
+      "width80": 0.02599695248
      },
      "rw": {
-      "above": 21,
-      "below": 26,
-      "cov50": 0.4010989011,
-      "cov80": 0.7417582418,
+      "above": 24,
+      "below": 24,
+      "cov50": 0.4193548387,
+      "cov80": 0.7419354839,
       "cov80_by_cohort": {
        "2019": [
-        26,
-        35
+        31,
+        37
        ],
        "2020": [
         18,
-        36
+        37
        ],
        "2021": [
-        28,
+        27,
         39
        ],
        "2022": [
+        28,
+        36
+       ],
+       "2023": [
+        34,
+        37
+       ]
+      },
+      "cov80_by_regime": {
+       "quarterly": [
+        138,
+        186
+       ]
+      },
+      "cov90": 0.8655913978,
+      "crps": 0.02671272568,
+      "fell_back": 0,
+      "inside50": 78,
+      "inside80": 138,
+      "inside90": 161,
+      "interval80": 0.1821803773,
+      "mae": 0.03336328926,
+      "n": 186,
+      "skill": -2.509684334,
+      "skill_rw": 0.0,
+      "width80": 0.08796095682
+     },
+     "share": {
+      "above": 29,
+      "below": 22,
+      "cov50": 0.435483871,
+      "cov80": 0.7258064516,
+      "cov80_by_cohort": {
+       "2019": [
         29,
-        35
+        37
+       ],
+       "2020": [
+        19,
+        37
+       ],
+       "2021": [
+        29,
+        39
+       ],
+       "2022": [
+        24,
+        36
        ],
        "2023": [
         34,
@@ -8436,89 +8526,43 @@
       "cov80_by_regime": {
        "quarterly": [
         135,
-        182
+        186
        ]
       },
-      "cov90": 0.8516483516,
-      "crps": 0.02695705055,
-      "fell_back": 0,
-      "inside50": 73,
-      "inside80": 135,
-      "inside90": 155,
-      "interval80": 0.1873920893,
-      "mae": 0.03345224456,
-      "n": 182,
-      "skill": -2.495689271,
-      "skill_rw": 0.0,
-      "width80": 0.1006779126
-     },
-     "share": {
-      "above": 29,
-      "below": 21,
-      "cov50": 0.4505494505,
-      "cov80": 0.7252747253,
-      "cov80_by_cohort": {
-       "2019": [
-        27,
-        35
-       ],
-       "2020": [
-        19,
-        36
-       ],
-       "2021": [
-        29,
-        39
-       ],
-       "2022": [
-        23,
-        35
-       ],
-       "2023": [
-        34,
-        37
-       ]
-      },
-      "cov80_by_regime": {
-       "quarterly": [
-        132,
-        182
-       ]
-      },
-      "cov90": 0.8626373626,
-      "crps": 0.004813640232,
+      "cov90": 0.8655913978,
+      "crps": 0.00478479841,
       "fell_back": 58,
-      "inside50": 82,
-      "inside80": 132,
-      "inside90": 157,
-      "interval80": 0.03557897722,
-      "mae": 0.005818599117,
-      "n": 182,
-      "skill": 0.3757851777,
-      "skill_rw": 0.8214329782,
-      "width80": 0.0144683642
+      "inside50": 81,
+      "inside80": 135,
+      "inside90": 161,
+      "interval80": 0.03546052691,
+      "mae": 0.005795939962,
+      "n": 186,
+      "skill": 0.3713433731,
+      "skill_rw": 0.820879439,
+      "width80": 0.01429814753
      },
      "start": {
-      "above": 22,
-      "below": 28,
-      "cov50": 0.4065934066,
-      "cov80": 0.7252747253,
+      "above": 25,
+      "below": 25,
+      "cov50": 0.435483871,
+      "cov80": 0.7311827957,
       "cov80_by_cohort": {
        "2019": [
-        26,
-        35
+        31,
+        37
        ],
        "2020": [
         18,
-        36
+        37
        ],
        "2021": [
-        26,
+        25,
         39
        ],
        "2022": [
         28,
-        35
+        36
        ],
        "2023": [
         34,
@@ -8527,25 +8571,25 @@
       },
       "cov80_by_regime": {
        "quarterly": [
-        132,
-        182
+        136,
+        186
        ]
       },
-      "cov90": 0.8626373626,
-      "crps": 0.02825916319,
-      "fell_back": 0,
-      "inside50": 74,
-      "inside80": 132,
-      "inside90": 157,
-      "interval80": 0.2029577433,
-      "mae": 0.0344452959,
-      "n": 182,
-      "skill": -2.664542358,
-      "skill_rw": -0.04830323112,
-      "width80": 0.1006779112
+      "cov90": 0.8602150538,
+      "crps": 0.02799253116,
+      "fell_back": 4,
+      "inside50": 81,
+      "inside80": 136,
+      "inside90": 160,
+      "interval80": 0.1988408797,
+      "mae": 0.03433498466,
+      "n": 186,
+      "skill": -2.677833152,
+      "skill_rw": -0.0479099548,
+      "width80": 0.08796095536
      }
     },
-    "n": 182,
+    "n": 186,
     "reference": "rest"
    },
    "start": {
@@ -8553,6 +8597,7 @@
      "bayes": {
       "rw": {
        "cohort_keys": [
+        2019,
         2020,
         2021,
         2022,
@@ -8560,58 +8605,61 @@
         2024,
         2025
        ],
-       "cohort_mean": 0.001666425614,
+       "cohort_mean": 0.001349380333,
        "cohort_means": [
-        0.0005145262422,
-        0.005961302927,
-        0.00152187951,
-        0.000834074216,
-        0.001404003524,
-        -0.0002372327349
+        0.0001047179264,
+        -0.000889535336,
+        0.006497125535,
+        0.001670965506,
+        0.0007879291706,
+        0.001540021342,
+        -0.0002655618125
        ],
-       "cohort_spread": 0.00219906008,
-       "cohorts": 6,
+       "cohort_spread": 0.002453712667,
+       "cohorts": 7,
        "companies": 42,
        "company_interval": [
-        0.0006630744309,
-        0.002793052852
+        0.0005050349901,
+        0.002507940724
        ],
        "company_interval_skill": [
-        0.02543681372,
-        0.107146893
+        0.01976031454,
+        0.0981272556
        ],
-       "detectable": 0.003133303962,
-       "detectable_skill": 0.1201995817,
-       "mean": 0.001676704808,
-       "n": 229,
-       "sign_flip_p": 0.0625,
-       "skill": 0.06432162948,
+       "detectable": 0.00310926964,
+       "detectable_skill": 0.1216552265,
+       "mean": 0.001474279496,
+       "n": 246,
+       "sign_flip_p": 0.15625,
+       "skill": 0.05768358063,
        "wins": 5,
        "year_interval": [
-        -0.0006413464086,
-        0.003974197636
+        -0.0009199253943,
+        0.00361868606
        ],
        "year_interval_skill": [
-        -0.02460328489,
-        0.1524578845
+        -0.0359935757,
+        0.1415869716
        ],
-       "year_p": 0.122568157
+       "year_p": 0.1959119801
       }
      }
     },
     "by_cohort": {
-     "2020": 37,
+     "2019": 38,
+     "2020": 39,
      "2021": 39,
-     "2022": 37,
+     "2022": 38,
      "2023": 37,
-     "2024": 39,
+     "2024": 40,
      "2025": 40
     },
     "by_regime": {
      "half_year": 75,
-     "quarterly": 154
+     "quarterly": 196
     },
     "cohorts": [
+     2019,
      2020,
      2021,
      2022,
@@ -8622,11 +8670,15 @@
     "companies": 42,
     "entries": {
      "bayes": {
-      "above": 26,
-      "below": 24,
-      "cov50": 0.5021834061,
-      "cov80": 0.7816593886,
+      "above": 27,
+      "below": 28,
+      "cov50": 0.4918699187,
+      "cov80": 0.7764227642,
       "cov80_by_cohort": {
+       "2019": [
+        12,
+        17
+       ],
        "2020": [
         18,
         37
@@ -8658,48 +8710,52 @@
         75
        ],
        "quarterly": [
-        113,
-        154
+        125,
+        171
        ]
       },
-      "cov90": 0.8515283843,
-      "crps": 0.02439080656,
+      "cov90": 0.8414634146,
+      "crps": 0.02408376458,
       "fell_back": 0,
-      "inside50": 115,
-      "inside80": 179,
-      "inside90": 195,
-      "interval80": 0.1666732395,
-      "mae": 0.03020414017,
-      "n": 229,
-      "skill": 0.06432162948,
-      "skill_rw": 0.06432162948,
-      "width80": 0.09254327977
+      "inside50": 121,
+      "inside80": 191,
+      "inside90": 207,
+      "interval80": 0.1630996324,
+      "mae": 0.02996550175,
+      "n": 246,
+      "skill": 0.05768358063,
+      "skill_rw": 0.05768358063,
+      "width80": 0.09221705994
      },
      "rw": {
-      "above": 26,
-      "below": 28,
-      "cov50": 0.4890829694,
-      "cov80": 0.7641921397,
+      "above": 30,
+      "below": 31,
+      "cov50": 0.4649446494,
+      "cov80": 0.7749077491,
       "cov80_by_cohort": {
+       "2019": [
+        31,
+        38
+       ],
        "2020": [
-        18,
-        37
+        20,
+        39
        ],
        "2021": [
         27,
         39
        ],
        "2022": [
-        30,
-        37
+        31,
+        38
        ],
        "2023": [
         34,
         37
        ],
        "2024": [
-        35,
-        39
+        36,
+        40
        ],
        "2025": [
         31,
@@ -8712,48 +8768,52 @@
         75
        ],
        "quarterly": [
-        112,
-        154
+        147,
+        196
        ]
       },
-      "cov90": 0.8733624454,
-      "crps": 0.02606751137,
+      "cov90": 0.8745387454,
+      "crps": 0.02473785917,
       "fell_back": 0,
-      "inside50": 112,
-      "inside80": 175,
-      "inside90": 200,
-      "interval80": 0.1793797144,
-      "mae": 0.03260387539,
-      "n": 229,
+      "inside50": 126,
+      "inside80": 210,
+      "inside90": 237,
+      "interval80": 0.1665923531,
+      "mae": 0.0312187039,
+      "n": 271,
       "skill": 0.0,
       "skill_rw": 0.0,
-      "width80": 0.1010660399
+      "width80": 0.09425161516
      },
      "start": {
-      "above": 28,
-      "below": 30,
-      "cov50": 0.4978165939,
-      "cov80": 0.7467248908,
+      "above": 32,
+      "below": 33,
+      "cov50": 0.4723247232,
+      "cov80": 0.7601476015,
       "cov80_by_cohort": {
+       "2019": [
+        31,
+        38
+       ],
        "2020": [
-        18,
-        37
+        20,
+        39
        ],
        "2021": [
         25,
         39
        ],
        "2022": [
-        29,
-        37
+        30,
+        38
        ],
        "2023": [
         34,
         37
        ],
        "2024": [
-        33,
-        39
+        34,
+        40
        ],
        "2025": [
         32,
@@ -8766,25 +8826,25 @@
         75
        ],
        "quarterly": [
-        109,
-        154
+        144,
+        196
        ]
       },
-      "cov90": 0.8602620087,
-      "crps": 0.02775211899,
-      "fell_back": 0,
-      "inside50": 114,
-      "inside80": 171,
-      "inside90": 197,
-      "interval80": 0.195844194,
-      "mae": 0.03409898213,
-      "n": 229,
-      "skill": -0.06462479679,
-      "skill_rw": -0.06462479679,
-      "width80": 0.1020935423
+      "cov90": 0.8671586716,
+      "crps": 0.02615028843,
+      "fell_back": 6,
+      "inside50": 128,
+      "inside80": 206,
+      "inside90": 235,
+      "interval80": 0.1816467728,
+      "mae": 0.03248209667,
+      "n": 271,
+      "skill": -0.05709585637,
+      "skill_rw": -0.05709585637,
+      "width80": 0.09713800826
      }
     },
-    "n": 229,
+    "n": 271,
     "reference": "rw"
    }
   },

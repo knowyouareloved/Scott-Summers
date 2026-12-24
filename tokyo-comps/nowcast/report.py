@@ -248,6 +248,15 @@ def _slope(rows: pd.DataFrame) -> float | None:
     return float(y @ r) / float(y @ y) if len(y) and float(y @ y) > 0 else None
 
 
+def _line(y: np.ndarray, r: np.ndarray) -> dict[str, float] | None:
+    """Exploratory, beside the registered carry: the slope of r on y WITH an intercept, and the intercept. The registered
+    carry has none, so a change every company shares every year counts as carry; this line says how much of it is that."""
+    if len(y) < 3 or not float(np.var(y)) > 0:
+        return None
+    slope = float(np.cov(y, r, ddof=0)[0, 1] / np.var(y))
+    return {"slope": slope, "intercept": float(np.mean(r) - slope * np.mean(y)), "mean_y": float(np.mean(y)), "sd_y": float(np.std(y))}
+
+
 def carry(table: pd.DataFrame) -> dict[str, dict[str, Any]]:
     """How much of the change so far carried into the rest of the year: per target and point, the slope through the
     origin of the realised r on y in each scored fiscal year, their mean and a Student-t interval over years; and the
@@ -272,6 +281,7 @@ def carry(table: pd.DataFrame) -> dict[str, dict[str, Any]]:
             "n": int(len(rows)), "by_cohort": slopes, "mean_of_years": float(values.mean()) if len(values) else None,
             "year_interval": interval, "pooled": float(y @ r) / float(y @ y) if float(y @ y) > 0 else None,
             "pooled_without_FY2019_to_FY2021": _slope(rows[~rows.cohort.isin(config.PANDEMIC_COHORTS)]),
+            "about_the_average_change": _line(y, r),
             "model_last": None if last is None else {"origin": str(last.origin), "b": float(last.carry_b), "se": float(last.carry_se),
                                                       "tau": float(last.carry_tau), "rows": int(last.carry_n),
                                                       "winsorised_rows": int(last.carry_winsorised)}}
@@ -337,6 +347,8 @@ def funnel(table: pd.DataFrame) -> dict[str, dict[str, dict[str, int]]]:
                                                                      - (0 if point == engine.START else int((~fitted).sum())))
         counts["restated_comparative"] = int(with_truth[with_truth.scored].restated.sum())
         counts["two_truths"] = int(with_truth[with_truth.scored].two_truths.sum())
+        behind = table[(table.target == target) & (table.point == point) & (table.entry == "start") & table.scored]
+        counts["start_is_no_change:round_1_made_no_forecast"] = int(behind.fell_back.sum())
         counts["source:summary_table"] = int((with_truth[with_truth.scored].source == "summary").sum())
         out.setdefault(str(target), {})[str(point)] = counts
     return out

@@ -91,6 +91,10 @@ def test_sign_flip_test_by_hand():
 
 @pytest.fixture(scope="module")
 def worlds():
+    """Two made-up worlds through the whole backtest and report. The exploratory quantile regression is left out here
+    (nineteen linear programmes per fit; the verdict does not read it), as is round 1's pool."""
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(config, "QREG_MIN_ROWS", 10 ** 9)
     out = {}
     for name, world in (("middle", synth.World(companies=40, first_report=2011, first_cohort=2007, half_year_from=2099, restate=0, amend=0,
                                                late=0, missing_q3=0)),
@@ -98,6 +102,7 @@ def worlds():
                                                  late=0, missing_q3=0, growth=0.0, level_sd=0.0, year_sd=0.0, news_sd=0.0))):
         panel, annual, _ = synth.make(world, seed=11)
         out[name] = report.build(backtest.run(panel, prior.from_table(prior.compute(annual, with_pool=False))))
+    monkeypatch.undo()
     return out
 
 

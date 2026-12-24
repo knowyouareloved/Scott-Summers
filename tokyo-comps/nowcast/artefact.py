@@ -35,7 +35,6 @@ SCHEMA = "tokyo-comps/nowcast@1"
 TARGETS = {"R": "revenue", "O": "operating_income"}
 SHOWN = ("q05", "q10", "q25", "q50", "q75", "q90", "q95")
 REASONS = {
-    "short_history": "fewer than three usable years of this figure had been filed when the year began",
     "no_base_year": "last year's annual report, or a usable figure in it, was not on file on the day",
     "no_report": "no report about this year has been filed yet",
     "no_comparative": "the report does not give the same period of last year",
@@ -68,8 +67,18 @@ def _figures(document: Document, year_end: dt.date, period: str) -> dict[str, An
             found = document.get(year_end, period, metric, source)
             if found is not None:
                 out[metric] = {"value": found[0].value, "element": found[0].element, "context": found[0].context, "source": source}
+                out.setdefault("_span", (found[0].months, found[0].period_end))
                 break
     return out
+
+
+def _report(document: Document, first: Document, fy_end: dt.date, last_end: dt.date) -> dict[str, Any]:
+    """One in-year report of the year in progress: what it says so far, and the same months of last year beside it."""
+    ytd, before = _figures(document, fy_end, document.period), _figures(document, last_end, document.period)
+    months, period_end = ytd.pop("_span", (None, ""))
+    before.pop("_span", None)
+    return {"period": document.period, "months": months, "period_end": period_end, "filed": first.filed_on.isoformat(),
+            "doc_id": document.doc_id, "amended": document.amendment, "ytd": ytd, "last_year_same_period": before}
 
 
 def _yen(target: str, value: float, rev0: float) -> float:
@@ -84,6 +93,7 @@ def _point(rows: pd.DataFrame, target: str, rule: str) -> dict[str, Any] | None:
     row = made.iloc[0]
     rev0 = float(row.rev0)
     out: dict[str, Any] = {"point": str(row.point), "made": str(row.origin), "doc_id": str(row.doc_id), "rule": rule,
+                           "fell_back": bool(row.fell_back),         # the rule could not be applied; a simpler one stands under its name
                            "n_errors": int(row.n_errors),
                            "ytd": None if pd.isna(row.ytd) else float(row.ytd),
                            "q50": _yen(target, float(row.value), rev0), "has_range": bool(pd.notna(row.q10))}
@@ -130,11 +140,10 @@ def build(table: pd.DataFrame, panel: Panel, shipped: dict[str, dict[str, Any]],
             "regime": next((d.kind for d in current.values()), ""),
             "last_year": {"fy_end": last.fiscal_year_end.isoformat(), "doc_id": latest.doc_id, "filed": last.filed_on.isoformat(),
                           **_figures(latest, last.fiscal_year_end, FY)},
-            "reports": [{"period": period, "filed": (first[period] or document).filed_on.isoformat(), "doc_id": document.doc_id,
-                         "amended": document.amendment, "ytd": _figures(document, fy_end, period),
-                         "last_year_same_period": _figures(document, last.fiscal_year_end, period)}
+            "reports": [_report(document, first[period] or document, fy_end, last.fiscal_year_end)
                         for period, document in sorted(current.items(), key=lambda item: config.POINTS.index(item[0]))],
         })
+        company["last_year"].pop("_span", None)
         if run_report is not None:
             years = run_report.get("companies", {}).get(code, {}).get("years", {}).get(fy_end.isoformat(), {})
             company["missing"] = [{"period": period, "reason": why} for period, why in years.items()

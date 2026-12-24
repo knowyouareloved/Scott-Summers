@@ -177,10 +177,10 @@ def _in_band(share: float | None) -> bool:
 
 def forecastable(task: Task, target: str) -> str | None:
     """None when the task can be forecast for the target, else the reason (counted in the paper)."""
-    if task.prior is None or (task.prior.growth if target == "R" else task.prior.profit) is None:
-        return "short_history"                  # round 1 made no start-of-year forecast: fewer than three usable years
-    if task.rev0 is None or task.rev_prev is None or (target == "O" and task.op_prev is None):
+    if task.rev0 is None or task.rev_prev is None:
         return "no_base_year"
+    if target == "O" and task.op_prev is None:
+        return "no_operating_income"            # last year's annual report gives none: there is no "no change" to start from
     if task.point != START:
         if task.evidence is None:
             return "no_evidence"
@@ -191,17 +191,18 @@ def forecastable(task: Task, target: str) -> str | None:
 
 def forecast(task: Task, target: str, training: Training | None) -> dict[str, Made]:
     """Every entry's forecast. `training` is None at the start point."""
-    prior, e = task.prior, task.evidence
-    assert prior is not None and task.rev0 is not None and task.rev_prev is not None
+    prior, e = task.prior or Prior(task.day), task.evidence
+    assert task.rev0 is not None and task.rev_prev is not None
     made: dict[str, Made] = {}
+    # Where round 1 made no start-of-year forecast (fewer than three usable years), `start` is "no change" under its
+    # own name, counted: the baseline never removes a cell (protocol, Part I-A, A11).
     if target == "R":
-        assert prior.growth is not None
         made["rw"] = Made(math.log(task.rev_prev))
-        made["start"] = Made(math.log(task.rev0) + prior.growth)
+        made["start"] = Made(made["rw"].point, fell_back=True) if prior.growth is None else Made(math.log(task.rev0) + prior.growth)
     else:
-        assert prior.profit is not None and task.op_prev is not None
+        assert task.op_prev is not None
         made["rw"] = Made(task.op_prev / task.rev0)
-        made["start"] = Made(prior.profit)
+        made["start"] = Made(made["rw"].point, fell_back=True) if prior.profit is None else Made(prior.profit)
     if task.point == START or e is None or training is None:
         if target == "R" and prior.growth_pool is not None:
             native = None if prior.growth_sd is None else math.log(task.rev0) + prior.growth_pool + prior.growth_sd * _Z
@@ -235,7 +236,7 @@ def forecast(task: Task, target: str, training: Training | None) -> dict[str, Ma
     if fit is not None:                         # not fitted: no forecast under its name (a fall-back would sit in its error pool for good)
         made["carry"] = Made(float(level(fit.carry_of(task.sector) * y)), np.asarray(level(fit.quantiles(task.sector, y))))
 
-    centre = prior_of(prior, e, target)
+    centre = prior_of(task.prior, e, target)
     bayes = training.bayes(target)
     if bayes is not None and centre is not None:
         made["bayes"] = Made(float(level(bayes.predict(y, *centre)[0])), np.asarray(level(bayes.quantiles(y, *centre))))

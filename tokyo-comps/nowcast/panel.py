@@ -50,6 +50,7 @@ class Fact:
     flags: frozenset[str] = frozenset()
     element: str = ""
     context: str = ""
+    period_end: str = ""                        # the day the span ends, as the row gives it
 
     def regular(self, period: str) -> bool:
         return "irregular_period" not in self.flags and (self.months is None or self.months == config.MONTHS[period])
@@ -436,7 +437,7 @@ def read(directory: str | Path) -> Panel:
             document.add(dt.date.fromisoformat(row["fiscal_year_end"]), row["period"], row["metric"], row["source"], row["standard"],
                          row["scope"], Fact(float(row["value"]), float(months) if months else None,
                                             frozenset(f for f in (row.get("flags") or "").split(";") if f),
-                                            row.get("element", ""), row.get("context", "")))
+                                            row.get("element", ""), row.get("context", ""), row.get("period_end", "")))
     manifest = directory / "manifest.json"
     synthetic = bool(json.loads(manifest.read_text(encoding="utf-8")).get("synthetic")) if manifest.exists() else False
     return Panel(documents.values(), {code: sector.get(code, "") for code in {d.code for d in documents.values()}}, synthetic)

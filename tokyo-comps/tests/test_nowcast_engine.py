@@ -79,6 +79,20 @@ def _empty():
     return engine.Training([], [], [])
 
 
+def test_where_round_1_made_no_forecast_start_is_no_change_under_its_own_name():
+    """The baseline never removes a cell (protocol, Part I-A): fewer than three usable years at the start of the year."""
+    panel = small()
+    t, reason = backtest.task_of(panel, panel.as_of(D(2018, 11, 12)), D(2018, 11, 12), "0001", Y19, "H1", {})
+    assert reason == "" and t.prior is None
+    for target in ("R", "O"):
+        assert engine.forecastable(t, target) is None
+        made = engine.forecast(t, target, _empty())
+        assert made["start"].fell_back and made["start"].point == made["rw"].point and not made["rw"].fell_back
+    half = {("0001", Y18): Prior(D(2018, 6, 25), growth=0.02, growth_rule="rw")}          # growth, but no margin history
+    t, _ = backtest.task_of(panel, panel.as_of(D(2018, 11, 12)), D(2018, 11, 12), "0001", Y19, "H1", half)
+    assert not engine.forecast(t, "R", _empty())["start"].fell_back and engine.forecast(t, "O", _empty())["start"].fell_back
+
+
 def test_profit_progress_rules_fall_back_outside_the_band_and_say_so():
     # last year's profit to date, as this year's report prints it, is 5 of 100: outside [0.10, 1.00]
     thin = doc("H19", D(2018, 11, 12), Y19, "H1", {(Y19, "H1", REVENUE): 440, (Y18, "H1", REVENUE): 400,
@@ -121,6 +135,18 @@ def test_an_in_year_report_filed_after_its_years_annual_report_is_no_information
     panel = small()
     _, reason = backtest.task_of(panel, panel.as_of(D(2019, 7, 1)), D(2019, 7, 1), "0001", Y19, "H1", PRIORS)
     assert reason == "after_annual_report"
+
+
+def test_a_start_point_after_the_years_own_annual_report_is_no_forecast_and_no_error_for_any_range():
+    """An annual report for an old year that arrives late (tests/test_nowcast_leak.py plants one) would otherwise make a
+    'forecast' whose truth was filed years before, and that error would sit in the pools of every forecast since."""
+    late = doc("A18", D(2019, 9, 1), Y18, FY, {(Y18, FY, REVENUE): 1000, (Y18, FY, OPERATING_INCOME): 100})
+    panel = small(extra=[late], drop=("A18", "H19"))
+    assert (D(2019, 9, 1), "0001", Y19, "start") in backtest.calendar(panel)
+    _, reason = backtest.task_of(panel, panel.as_of(D(2019, 9, 1)), D(2019, 9, 1), "0001", Y19, "start", PRIORS)
+    assert reason == "after_annual_report"
+    table = backtest.run(panel, PRIORS)
+    assert set(table[(table.point == "start") & (table.fy_end == Y19.isoformat())].status) == {"after_annual_report"}
 
 
 def test_an_information_point_is_the_first_filing_and_an_amendment_never_moves_it():

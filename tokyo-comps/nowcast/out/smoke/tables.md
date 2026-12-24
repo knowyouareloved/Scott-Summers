@@ -1,6 +1,6 @@
 # Nowcast results (SYNTHETIC PANEL: made-up companies, not a finding)
 
-in-year panel `174b1aa161b9` · round 1's forecasts `b1bbf7371d57` · protocol `fad90964f8c1` · added before the first score `24c0b752a78a` · constants `243d3ca41dcf` · panel day 2026-12-01
+in-year panel `174b1aa161b9` · round 1's forecasts `b1bbf7371d57` · constants `243d3ca41dcf` · panel day 2026-12-01
 
 ## The confirmatory tests (`carry` against all five baselines)
 
@@ -10,8 +10,8 @@ in-year panel `174b1aa161b9` · round 1's forecasts `b1bbf7371d57` · protocol `
 | Revenue, full year | after Q1 | 1.000 |  | no | **no verdict: not kept at the half-year point, so this point is reported with intervals only** |
 | Revenue, full year | after Q3 | 1.000 |  | no | **no verdict: not kept at the half-year point, so this point is reported with intervals only** |
 | Operating profit, full year | after H1 | 0.015 | 0.025 | yes | **better** |
-| Operating profit, full year | after Q1 | 0.017 | 0.0125 | yes | **no clear difference** |
-| Operating profit, full year | after Q3 | 0.018 | (Holm had stopped) | yes | **no clear difference** |
+| Operating profit, full year | after Q1 | 0.018 | 0.0125 | yes | **no clear difference** |
+| Operating profit, full year | after Q3 | 0.019 | (Holm had stopped) | yes | **no clear difference** |
 
 ## What ships
 
@@ -21,21 +21,21 @@ in-year panel `174b1aa161b9` · round 1's forecasts `b1bbf7371d57` · protocol `
 | Revenue, full year | after Q1 | reported so far + last year's rest | 120 of 155 (77.4%) | 5 | yes |
 | Revenue, full year | after H1 | reported so far + last year's rest | 194 of 247 (78.5%) | 7 | yes |
 | Revenue, full year | after Q3 | reported so far + last year's rest | 124 of 165 (75.2%) | 5 | yes |
-| Operating profit, full year | start | start-of-year forecast, held | 171 of 229 (74.7%) | 6 | yes |
-| Operating profit, full year | after Q1 | reported so far + last year's rest | 128 of 174 (73.6%) | 5 | yes |
-| Operating profit, full year | after H1 | carry (the candidate) | 223 of 260 (85.8%) | 7 | yes |
-| Operating profit, full year | after Q3 | reported so far + last year's rest | 133 of 182 (73.1%) | 5 | yes |
+| Operating profit, full year | start | start-of-year forecast, held | 206 of 271 (76.0%) | 7 | yes |
+| Operating profit, full year | after Q1 | reported so far + last year's rest | 131 of 178 (73.6%) | 5 | yes |
+| Operating profit, full year | after H1 | carry (the candidate) | 226 of 265 (85.3%) | 7 | yes |
+| Operating profit, full year | after Q3 | reported so far + last year's rest | 136 of 186 (73.1%) | 5 | yes |
 
 ## The carry: how much of the change so far showed again in the rest of the year
 
-| target | point | company-years | all years together | mean of the yearly values | 95% interval over fiscal years | without FY2019 to FY2021 | by fiscal year | the model's last fit (b, standard error, sd between sectors, rows) |
-|---|---|---:|---:|---:|---|---:|---|---|
-| Revenue, full year | after Q1 | 155 | 0.532 | 0.746 | 0.349 to 1.144 | 0.976 | FY2019: 0.96, FY2020: 0.52, FY2021: 0.30, FY2022: 1.00, FY2023: 0.96 | 0.703, 0.078, 0.20, 232 (6 moved in by the 8-deviation guard; 2024-07-15) |
-| Revenue, full year | after H1 | 247 | 0.698 | 0.838 | 0.606 to 1.071 | 0.985 | FY2019: 0.96, FY2020: 0.58, FY2021: 0.38, FY2022: 1.00, FY2023: 0.99, FY2024: 0.99, FY2025: 0.97 | 0.771, 0.076, 0.20, 319 (0 moved in by the 8-deviation guard; 2026-11-16) |
-| Revenue, full year | after Q3 | 165 | 0.656 | 0.797 | 0.388 to 1.206 | 1.034 | FY2019: 0.98, FY2020: 0.56, FY2021: 0.34, FY2022: 1.13, FY2023: 0.97 | 0.738, 0.116, 0.30, 232 (0 moved in by the 8-deviation guard; 2024-07-12) |
-| Operating profit, full year | after Q1 | 174 | 0.952 | 0.923 | 0.862 to 0.984 | 0.906 | FY2019: 0.89, FY2020: 1.01, FY2021: 0.90, FY2022: 0.90, FY2023: 0.93 | 0.919, 0.060, 0.15, 220 (0 moved in by the 8-deviation guard; 2024-07-15) |
-| Operating profit, full year | after H1 | 260 | 0.980 | 0.973 | 0.935 to 1.011 | 0.958 | FY2019: 0.99, FY2020: 1.01, FY2021: 0.95, FY2022: 0.91, FY2023: 0.95, FY2024: 1.03, FY2025: 0.96 | 0.969, 0.015, 0.00, 303 (0 moved in by the 8-deviation guard; 2026-11-16) |
-| Operating profit, full year | after Q3 | 182 | 0.993 | 0.971 | 0.929 to 1.012 | 0.966 | FY2019: 0.93, FY2020: 1.02, FY2021: 0.98, FY2022: 0.97, FY2023: 0.95 | 0.966, 0.030, 0.05, 220 (0 moved in by the 8-deviation guard; 2024-07-12) |
+| target | point | company-years | all years together | mean of the yearly values | 95% interval over fiscal years | without FY2019 to FY2021 | by fiscal year | the model's last fit (b, standard error, sd between sectors, rows) | exploratory: slope with an intercept, and the intercept |
+|---|---|---:|---:|---:|---|---:|---|---|---|
+| Revenue, full year | after Q1 | 155 | 0.532 | 0.746 | 0.349 to 1.144 | 0.976 | FY2019: 0.96, FY2020: 0.52, FY2021: 0.30, FY2022: 1.00, FY2023: 0.96 | 0.703, 0.078, 0.20, 232 (6 moved in by the 8-deviation guard; 2024-07-15) | 0.524, +0.0154 |
+| Revenue, full year | after H1 | 247 | 0.698 | 0.838 | 0.606 to 1.071 | 0.985 | FY2019: 0.96, FY2020: 0.58, FY2021: 0.38, FY2022: 1.00, FY2023: 0.99, FY2024: 0.99, FY2025: 0.97 | 0.771, 0.076, 0.20, 319 (0 moved in by the 8-deviation guard; 2026-11-16) | 0.672, +0.0135 |
+| Revenue, full year | after Q3 | 165 | 0.656 | 0.797 | 0.388 to 1.206 | 1.034 | FY2019: 0.98, FY2020: 0.56, FY2021: 0.34, FY2022: 1.13, FY2023: 0.97 | 0.738, 0.116, 0.30, 232 (0 moved in by the 8-deviation guard; 2024-07-12) | 0.639, +0.0110 |
+| Operating profit, full year | after Q1 | 178 | 0.949 | 0.920 | 0.859 to 0.980 | 0.906 | FY2019: 0.88, FY2020: 1.00, FY2021: 0.90, FY2022: 0.90, FY2023: 0.93 | 0.919, 0.060, 0.15, 220 (0 moved in by the 8-deviation guard; 2024-07-15) | 0.951, -0.0013 |
+| Operating profit, full year | after H1 | 265 | 0.976 | 0.968 | 0.937 to 0.999 | 0.955 | FY2019: 0.99, FY2020: 1.00, FY2021: 0.95, FY2022: 0.91, FY2023: 0.95, FY2024: 1.00, FY2025: 0.96 | 0.969, 0.015, 0.00, 303 (0 moved in by the 8-deviation guard; 2026-11-16) | 0.976, -0.0002 |
+| Operating profit, full year | after Q3 | 186 | 0.989 | 0.970 | 0.932 to 1.007 | 0.969 | FY2019: 0.93, FY2020: 1.01, FY2021: 0.98, FY2022: 0.98, FY2023: 0.95 | 0.966, 0.030, 0.05, 220 (0 moved in by the 8-deviation guard; 2024-07-12) | 0.990, -0.0005 |
 
 ## Revenue, full year, start: 253 forecasts, 44 companies, 7 fiscal years (FY2019: 40, FY2020: 41, FY2021: 20, FY2022: 29, FY2023: 39, FY2024: 42, FY2025: 42); by kind of report: half_year 79, quarterly 174
 
@@ -192,134 +192,134 @@ in-year panel `174b1aa161b9` · round 1's forecasts `b1bbf7371d57` · protocol `
 | quantile regression, own range | no change | 165 | +0.05213 | +83.3% | +0.01061 to +0.08781 | 0.024 | +0.04173 to +0.06423 | 5 of 5 | 0.05168 | 0.062 | exploratory: never 'better' |
 | quantile regression, own range | carry (the candidate) | 165 | -0.00100 | -10.6% | -0.00459 to +0.00180 | 0.292 | -0.00175 to -0.00031 | 2 of 5 | 0.00428 | 0.438 | exploratory: never 'better' |
 
-## Operating profit, full year, start: 229 forecasts, 42 companies, 6 fiscal years (FY2020: 37, FY2021: 39, FY2022: 37, FY2023: 37, FY2024: 39, FY2025: 40); by kind of report: half_year 75, quarterly 154
+## Operating profit, full year, start: 271 forecasts, 42 companies, 7 fiscal years (FY2019: 38, FY2020: 39, FY2021: 39, FY2022: 38, FY2023: 37, FY2024: 40, FY2025: 40); by kind of report: half_year 75, quarterly 196
 
 | entry | forecasts | CRPS | skill vs no change | skill vs no change | abs. error of the middle | interval score 80% | inside 50 / 80 / 90% | below / above the 80% range | median width of the 80% range | fell back |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| no change | 229 | 0.02607 | +0.0% | +0.0% | 0.03260 | 0.17938 | 112 / 175 / 200 (49 / 76 / 87%) | 28 / 26 | 0.10107 | 0 |
-| start-of-year forecast, held | 229 | 0.02775 | -6.5% | -6.5% | 0.03410 | 0.19584 | 114 / 171 / 197 (50 / 75 / 86%) | 30 / 28 | 0.10209 | 0 |
-| start-of-year prior, updated | 229 | 0.02439 | +6.4% | +6.4% | 0.03020 | 0.16667 | 115 / 179 / 195 (50 / 78 / 85%) | 24 / 26 | 0.09254 | 0 |
+| no change | 271 | 0.02474 | +0.0% | +0.0% | 0.03122 | 0.16659 | 126 / 210 / 237 (46 / 77 / 87%) | 31 / 30 | 0.09425 | 0 |
+| start-of-year forecast, held | 271 | 0.02615 | -5.7% | -5.7% | 0.03248 | 0.18165 | 128 / 206 / 235 (47 / 76 / 87%) | 33 / 32 | 0.09714 | 6 |
+| start-of-year prior, updated | 246 | 0.02408 | +5.8% | +5.8% | 0.02997 | 0.16310 | 121 / 191 / 207 (49 / 78 / 84%) | 28 / 27 | 0.09222 | 0 |
 
 | entry | against | forecasts | CRPS saved | as a share | interval over fiscal years | p | interval over companies | years won | smallest edge this test finds 8 times in 10 | sign-flip p (information only) | |
 |---|---|---:|---:|---:|---|---:|---|---:|---:|---:|---|
-| start-of-year prior, updated | no change | 229 | +0.00168 | +6.4% | -0.00064 to +0.00397 | 0.123 | +0.00066 to +0.00279 | 5 of 6 | 0.00313 | 0.062 | exploratory: never 'better' |
+| start-of-year prior, updated | no change | 246 | +0.00147 | +5.8% | -0.00092 to +0.00362 | 0.196 | +0.00051 to +0.00251 | 5 of 7 | 0.00311 | 0.156 | exploratory: never 'better' |
 
-## Operating profit, full year, after Q1: 174 forecasts, 41 companies, 5 fiscal years (FY2019: 26, FY2020: 36, FY2021: 39, FY2022: 36, FY2023: 37); by kind of report: quarterly 174
+## Operating profit, full year, after Q1: 178 forecasts, 41 companies, 5 fiscal years (FY2019: 28, FY2020: 37, FY2021: 39, FY2022: 37, FY2023: 37); by kind of report: quarterly 178
 
 | entry | forecasts | CRPS | skill vs reported so far + last year's rest | skill vs no change | abs. error of the middle | interval score 80% | inside 50 / 80 / 90% | below / above the 80% range | median width of the 80% range | fell back |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| no change | 174 | 0.02736 | -27.4% | +0.0% | 0.03397 | 0.18895 | 68 / 128 / 147 (39 / 74 / 84%) | 26 / 20 | 0.10068 | 0 |
-| start-of-year forecast, held | 174 | 0.02883 | -34.3% | -5.4% | 0.03515 | 0.20588 | 71 / 125 / 149 (41 / 72 / 86%) | 28 / 21 | 0.10068 | 0 |
-| reported so far + last year's rest | 174 | 0.02147 | +0.0% | +21.5% | 0.02648 | 0.14951 | 68 / 128 / 147 (39 / 74 / 84%) | 23 / 23 | 0.07938 | 0 |
-| change so far carried | 174 | 0.01394 | +35.1% | +49.0% | 0.01721 | 0.10174 | 91 / 129 / 154 (52 / 74 / 89%) | 21 / 24 | 0.05022 | 42 |
-| reported so far ÷ usual share | 174 | 0.01422 | +33.8% | +48.0% | 0.01708 | 0.10577 | 86 / 131 / 152 (49 / 75 / 87%) | 22 / 21 | 0.04997 | 75 |
-| carry (the candidate) | 174 | 0.00655 | +69.5% | +76.1% | 0.00852 | 0.04038 | 94 / 143 / 158 (54 / 82 / 91%) | 17 / 14 | 0.02855 | 0 |
-| start-of-year prior, updated | 103 | 0.00636 | +64.6% | +72.2% | 0.00764 | 0.04674 | 68 / 93 / 100 (66 / 90 / 97%) | 1 / 9 | 0.04258 | 0 |
-| quantile regression | 139 | 0.00677 | +70.1% | +76.6% | 0.00848 | 0.04397 | 80 / 118 / 126 (58 / 85 / 91%) | 3 / 18 | 0.03263 | 0 |
-| carry, own range | 174 | 0.00642 | +70.1% | +76.5% | 0.00852 | 0.03960 | 80 / 130 / 152 (46 / 75 / 87%) | 27 / 17 | 0.02413 | 0 |
-| prior updated, own range | 147 | 0.00718 | +68.4% | +75.2% | 0.00931 | 0.04731 | 75 / 118 / 127 (51 / 80 / 86%) | 18 / 11 | 0.02727 | 0 |
-| quantile regression, own range | 174 | 0.00643 | +70.1% | +76.5% | 0.00864 | 0.04012 | 79 / 133 / 144 (45 / 76 / 83%) | 22 / 19 | 0.02302 | 0 |
+| no change | 178 | 0.02710 | -28.0% | +0.0% | 0.03386 | 0.18485 | 73 / 133 / 153 (41 / 75 / 86%) | 23 / 22 | 0.08796 | 0 |
+| start-of-year forecast, held | 178 | 0.02852 | -34.7% | -5.2% | 0.03502 | 0.20251 | 75 / 130 / 152 (42 / 73 / 85%) | 25 / 23 | 0.08796 | 4 |
+| reported so far + last year's rest | 178 | 0.02117 | +0.0% | +21.9% | 0.02637 | 0.14506 | 72 / 131 / 155 (40 / 74 / 87%) | 22 / 25 | 0.06496 | 0 |
+| change so far carried | 178 | 0.01396 | +34.0% | +48.5% | 0.01729 | 0.10046 | 84 / 131 / 158 (47 / 74 / 89%) | 20 / 27 | 0.04948 | 43 |
+| reported so far ÷ usual share | 178 | 0.01413 | +33.3% | +47.9% | 0.01709 | 0.10319 | 80 / 135 / 156 (45 / 76 / 88%) | 19 / 24 | 0.04806 | 76 |
+| carry (the candidate) | 178 | 0.00649 | +69.3% | +76.1% | 0.00845 | 0.04002 | 97 / 146 / 162 (54 / 82 / 91%) | 18 / 14 | 0.02855 | 0 |
+| start-of-year prior, updated | 103 | 0.00636 | +64.4% | +72.2% | 0.00764 | 0.04674 | 68 / 93 / 100 (66 / 90 / 97%) | 1 / 9 | 0.04258 | 0 |
+| quantile regression | 141 | 0.00672 | +70.3% | +76.8% | 0.00838 | 0.04359 | 79 / 120 / 128 (56 / 85 / 91%) | 3 / 18 | 0.03263 | 0 |
+| carry, own range | 178 | 0.00636 | +70.0% | +76.5% | 0.00845 | 0.03921 | 83 / 134 / 156 (47 / 75 / 88%) | 27 / 17 | 0.02408 | 0 |
+| prior updated, own range | 147 | 0.00718 | +68.1% | +75.1% | 0.00931 | 0.04731 | 75 / 118 / 127 (51 / 80 / 86%) | 18 / 11 | 0.02727 | 0 |
+| quantile regression, own range | 178 | 0.00635 | +70.0% | +76.6% | 0.00854 | 0.03980 | 83 / 137 / 148 (47 / 77 / 83%) | 22 / 19 | 0.02313 | 0 |
 
 | entry | against | forecasts | CRPS saved | as a share | interval over fiscal years | p | interval over companies | years won | smallest edge this test finds 8 times in 10 | sign-flip p (information only) | |
 |---|---|---:|---:|---:|---|---:|---|---:|---:|---:|---|
-| carry (the candidate) | no change | 174 | +0.02082 | +76.1% | +0.00657 to +0.03405 | 0.015 | +0.01558 to +0.02668 | 5 of 5 | 0.01840 | 0.062 | confirmatory |
-| carry (the candidate) | start-of-year forecast, held | 174 | +0.02229 | +77.3% | +0.00712 to +0.03615 | 0.014 | +0.01675 to +0.02838 | 5 of 5 | 0.01943 | 0.062 | confirmatory |
-| carry (the candidate) | reported so far + last year's rest | 174 | +0.01493 | +69.5% | +0.00432 to +0.02476 | 0.017 | +0.01104 to +0.01926 | 5 of 5 | 0.01368 | 0.062 | confirmatory |
-| carry (the candidate) | change so far carried | 174 | +0.00740 | +53.1% | +0.00250 to +0.01176 | 0.013 | +0.00525 to +0.00987 | 5 of 5 | 0.00620 | 0.062 | confirmatory |
-| carry (the candidate) | reported so far ÷ usual share | 174 | +0.00767 | +54.0% | +0.00297 to +0.01183 | 0.010 | +0.00495 to +0.01073 | 5 of 5 | 0.00593 | 0.062 | confirmatory |
-| start-of-year prior, updated | reported so far + last year's rest | 103 | +0.01160 | +64.6% | too few years |  | +0.00858 to +0.01492 | 3 of 3 |  | 0.250 | exploratory: never 'better' |
-| start-of-year prior, updated | no change | 103 | +0.01655 | +72.2% | too few years |  | +0.01250 to +0.02094 | 3 of 3 |  | 0.250 | exploratory: never 'better' |
-| start-of-year prior, updated | carry (the candidate) | 103 | -0.00062 | -10.7% | too few years |  | -0.00096 to -0.00025 | 0 of 3 |  | 0.250 | exploratory: never 'better' |
-| quantile regression | reported so far + last year's rest | 139 | +0.01590 | +70.1% | +0.00030 to +0.03368 | 0.048 | +0.01090 to +0.02176 | 4 of 4 | 0.02182 | 0.125 | exploratory: never 'better' |
-| quantile regression | no change | 139 | +0.02214 | +76.6% | +0.00136 to +0.04579 | 0.043 | +0.01552 to +0.03004 | 4 of 4 | 0.02905 | 0.125 | exploratory: never 'better' |
-| quantile regression | carry (the candidate) | 139 | -0.00034 | -5.3% | -0.00181 to +0.00124 | 0.598 | -0.00100 to +0.00039 | 3 of 4 | 0.00199 | 1.000 | exploratory: never 'better' |
-| carry, own range | reported so far + last year's rest | 174 | +0.01505 | +70.1% | +0.00480 to +0.02458 | 0.015 | +0.01116 to +0.01930 | 5 of 5 | 0.01324 | 0.062 | exploratory: never 'better' |
-| carry, own range | no change | 174 | +0.02094 | +76.5% | +0.00704 to +0.03387 | 0.013 | +0.01573 to +0.02671 | 5 of 5 | 0.01796 | 0.062 | exploratory: never 'better' |
-| carry, own range | carry (the candidate) | 174 | +0.00012 | +1.9% | -0.00027 to +0.00057 | 0.374 | -0.00001 to +0.00024 | 4 of 5 | 0.00056 | 0.438 | exploratory: never 'better' |
-| prior updated, own range | reported so far + last year's rest | 147 | +0.01556 | +68.4% | +0.00391 to +0.02740 | 0.024 | +0.01112 to +0.02047 | 4 of 4 | 0.01536 | 0.125 | exploratory: never 'better' |
-| prior updated, own range | no change | 147 | +0.02182 | +75.2% | +0.00554 to +0.03841 | 0.024 | +0.01584 to +0.02867 | 4 of 4 | 0.02149 | 0.125 | exploratory: never 'better' |
-| prior updated, own range | carry (the candidate) | 147 | -0.00050 | -7.5% | -0.00221 to +0.00116 | 0.396 | -0.00103 to -0.00005 | 2 of 4 | 0.00221 | 0.500 | exploratory: never 'better' |
-| quantile regression, own range | reported so far + last year's rest | 174 | +0.01505 | +70.1% | +0.00494 to +0.02445 | 0.014 | +0.01106 to +0.01952 | 5 of 5 | 0.01306 | 0.062 | exploratory: never 'better' |
-| quantile regression, own range | no change | 174 | +0.02094 | +76.5% | +0.00717 to +0.03375 | 0.013 | +0.01558 to +0.02700 | 5 of 5 | 0.01779 | 0.062 | exploratory: never 'better' |
-| quantile regression, own range | carry (the candidate) | 174 | +0.00012 | +1.8% | -0.00043 to +0.00074 | 0.500 | -0.00023 to +0.00050 | 3 of 5 | 0.00078 | 0.562 | exploratory: never 'better' |
+| carry (the candidate) | no change | 178 | +0.02061 | +76.1% | +0.00630 to +0.03388 | 0.016 | +0.01551 to +0.02633 | 5 of 5 | 0.01847 | 0.062 | confirmatory |
+| carry (the candidate) | start-of-year forecast, held | 178 | +0.02203 | +77.2% | +0.00673 to +0.03605 | 0.015 | +0.01662 to +0.02788 | 5 of 5 | 0.01962 | 0.062 | confirmatory |
+| carry (the candidate) | reported so far + last year's rest | 178 | +0.01468 | +69.3% | +0.00404 to +0.02453 | 0.018 | +0.01087 to +0.01885 | 5 of 5 | 0.01372 | 0.062 | confirmatory |
+| carry (the candidate) | change so far carried | 178 | +0.00747 | +53.5% | +0.00251 to +0.01197 | 0.013 | +0.00530 to +0.00991 | 5 of 5 | 0.00633 | 0.062 | confirmatory |
+| carry (the candidate) | reported so far ÷ usual share | 178 | +0.00764 | +54.1% | +0.00275 to +0.01200 | 0.011 | +0.00493 to +0.01068 | 5 of 5 | 0.00619 | 0.062 | confirmatory |
+| start-of-year prior, updated | reported so far + last year's rest | 103 | +0.01153 | +64.4% | too few years |  | +0.00845 to +0.01497 | 3 of 3 |  | 0.250 | exploratory: never 'better' |
+| start-of-year prior, updated | no change | 103 | +0.01653 | +72.2% | too few years |  | +0.01243 to +0.02106 | 3 of 3 |  | 0.250 | exploratory: never 'better' |
+| start-of-year prior, updated | carry (the candidate) | 103 | -0.00063 | -11.0% | too few years |  | -0.00096 to -0.00027 | 0 of 3 |  | 0.250 | exploratory: never 'better' |
+| quantile regression | reported so far + last year's rest | 141 | +0.01589 | +70.3% | +0.00057 to +0.03315 | 0.046 | +0.01101 to +0.02168 | 4 of 4 | 0.02130 | 0.125 | exploratory: never 'better' |
+| quantile regression | no change | 141 | +0.02223 | +76.8% | +0.00171 to +0.04534 | 0.041 | +0.01579 to +0.02995 | 4 of 4 | 0.02853 | 0.125 | exploratory: never 'better' |
+| quantile regression | carry (the candidate) | 141 | -0.00033 | -5.2% | -0.00179 to +0.00122 | 0.590 | -0.00098 to +0.00039 | 3 of 4 | 0.00197 | 1.000 | exploratory: never 'better' |
+| carry, own range | reported so far + last year's rest | 178 | +0.01481 | +70.0% | +0.00452 to +0.02435 | 0.016 | +0.01099 to +0.01896 | 5 of 5 | 0.01328 | 0.062 | exploratory: never 'better' |
+| carry, own range | no change | 178 | +0.02074 | +76.5% | +0.00678 to +0.03371 | 0.014 | +0.01560 to +0.02641 | 5 of 5 | 0.01802 | 0.062 | exploratory: never 'better' |
+| carry, own range | carry (the candidate) | 178 | +0.00013 | +2.0% | -0.00028 to +0.00060 | 0.379 | +0.00000 to +0.00024 | 3 of 5 | 0.00059 | 0.500 | exploratory: never 'better' |
+| prior updated, own range | reported so far + last year's rest | 147 | +0.01536 | +68.1% | +0.00423 to +0.02667 | 0.022 | +0.01086 to +0.02029 | 4 of 4 | 0.01467 | 0.125 | exploratory: never 'better' |
+| prior updated, own range | no change | 147 | +0.02165 | +75.1% | +0.00601 to +0.03757 | 0.022 | +0.01554 to +0.02855 | 4 of 4 | 0.02063 | 0.125 | exploratory: never 'better' |
+| prior updated, own range | carry (the candidate) | 147 | -0.00050 | -7.5% | -0.00218 to +0.00114 | 0.392 | -0.00103 to -0.00005 | 2 of 4 | 0.00217 | 0.500 | exploratory: never 'better' |
+| quantile regression, own range | reported so far + last year's rest | 178 | +0.01482 | +70.0% | +0.00465 to +0.02425 | 0.015 | +0.01093 to +0.01922 | 5 of 5 | 0.01312 | 0.062 | exploratory: never 'better' |
+| quantile regression, own range | no change | 178 | +0.02075 | +76.6% | +0.00691 to +0.03361 | 0.014 | +0.01554 to +0.02671 | 5 of 5 | 0.01788 | 0.062 | exploratory: never 'better' |
+| quantile regression, own range | carry (the candidate) | 178 | +0.00014 | +2.1% | -0.00039 to +0.00073 | 0.454 | -0.00019 to +0.00050 | 3 of 5 | 0.00075 | 0.500 | exploratory: never 'better' |
 
-## Operating profit, full year, after H1: 260 forecasts, 42 companies, 7 fiscal years (FY2019: 33, FY2020: 36, FY2021: 39, FY2022: 36, FY2023: 37, FY2024: 39, FY2025: 40); by kind of report: half_year 75, quarterly 185
+## Operating profit, full year, after H1: 265 forecasts, 42 companies, 7 fiscal years (FY2019: 35, FY2020: 37, FY2021: 39, FY2022: 37, FY2023: 37, FY2024: 40, FY2025: 40); by kind of report: half_year 75, quarterly 190
 
 | entry | forecasts | CRPS | skill vs reported so far + last year's rest | skill vs no change | abs. error of the middle | interval score 80% | inside 50 / 80 / 90% | below / above the 80% range | median width of the 80% range | fell back |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| no change | 260 | 0.02465 | -89.3% | +0.0% | 0.03086 | 0.17075 | 124 / 200 / 226 (48 / 77 / 87%) | 33 / 27 | 0.09560 | 0 |
-| start-of-year forecast, held | 260 | 0.02614 | -100.7% | -6.0% | 0.03224 | 0.18540 | 122 / 196 / 230 (47 / 75 / 88%) | 35 / 29 | 0.09828 | 0 |
-| reported so far + last year's rest | 260 | 0.01302 | +0.0% | +47.2% | 0.01625 | 0.09075 | 134 / 198 / 224 (52 / 76 / 86%) | 29 / 33 | 0.05090 | 0 |
-| change so far carried | 260 | 0.00716 | +45.0% | +71.0% | 0.00878 | 0.05254 | 134 / 217 / 235 (52 / 83 / 90%) | 11 / 32 | 0.02443 | 43 |
-| reported so far ÷ usual share | 260 | 0.00725 | +44.4% | +70.6% | 0.00866 | 0.05487 | 134 / 211 / 234 (52 / 81 / 90%) | 21 / 28 | 0.02671 | 88 |
-| carry (the candidate) | 260 | 0.00336 | +74.2% | +86.4% | 0.00458 | 0.02012 | 147 / 223 / 245 (57 / 86 / 94%) | 20 / 17 | 0.01587 | 0 |
+| no change | 265 | 0.02456 | -89.3% | +0.0% | 0.03095 | 0.16699 | 126 / 206 / 232 (48 / 78 / 88%) | 30 / 29 | 0.09286 | 0 |
+| start-of-year forecast, held | 265 | 0.02601 | -100.5% | -5.9% | 0.03230 | 0.18215 | 126 / 203 / 230 (48 / 77 / 87%) | 32 / 30 | 0.09714 | 5 |
+| reported so far + last year's rest | 265 | 0.01297 | +0.0% | +47.2% | 0.01628 | 0.08808 | 131 / 205 / 232 (49 / 77 / 88%) | 26 / 34 | 0.05069 | 0 |
+| change so far carried | 265 | 0.00715 | +44.8% | +70.9% | 0.00879 | 0.05212 | 123 / 219 / 241 (46 / 83 / 91%) | 13 / 33 | 0.02471 | 43 |
+| reported so far ÷ usual share | 265 | 0.00723 | +44.2% | +70.5% | 0.00867 | 0.05472 | 125 / 212 / 242 (47 / 80 / 91%) | 24 / 29 | 0.02565 | 88 |
+| carry (the candidate) | 265 | 0.00335 | +74.2% | +86.4% | 0.00456 | 0.01999 | 144 / 226 / 249 (54 / 85 / 94%) | 20 / 19 | 0.01587 | 0 |
 | start-of-year prior, updated | 188 | 0.00331 | +71.7% | +84.9% | 0.00440 | 0.02030 | 112 / 166 / 177 (60 / 88 / 94%) | 6 / 16 | 0.01674 | 0 |
-| quantile regression | 224 | 0.00342 | +74.8% | +86.7% | 0.00467 | 0.02005 | 132 / 186 / 210 (59 / 83 / 94%) | 18 / 20 | 0.01585 | 0 |
-| carry, own range | 260 | 0.00333 | +74.5% | +86.5% | 0.00458 | 0.01930 | 130 / 211 / 238 (50 / 81 / 92%) | 28 / 21 | 0.01510 | 0 |
-| prior updated, own range | 227 | 0.00337 | +75.1% | +86.9% | 0.00459 | 0.01973 | 123 / 186 / 216 (54 / 82 / 95%) | 25 / 16 | 0.01591 | 0 |
-| quantile regression, own range | 260 | 0.00344 | +73.6% | +86.0% | 0.00470 | 0.02072 | 131 / 196 / 237 (50 / 75 / 91%) | 31 / 33 | 0.01416 | 0 |
+| quantile regression | 227 | 0.00341 | +74.9% | +86.8% | 0.00465 | 0.01998 | 135 / 189 / 213 (59 / 83 / 94%) | 18 / 20 | 0.01585 | 0 |
+| carry, own range | 265 | 0.00332 | +74.4% | +86.5% | 0.00456 | 0.01923 | 132 / 216 / 243 (50 / 82 / 92%) | 28 / 21 | 0.01511 | 0 |
+| prior updated, own range | 227 | 0.00337 | +75.0% | +86.8% | 0.00459 | 0.01973 | 123 / 186 / 216 (54 / 82 / 95%) | 25 / 16 | 0.01591 | 0 |
+| quantile regression, own range | 265 | 0.00342 | +73.6% | +86.1% | 0.00467 | 0.02064 | 134 / 201 / 242 (51 / 76 / 91%) | 31 / 33 | 0.01417 | 0 |
 
 | entry | against | forecasts | CRPS saved | as a share | interval over fiscal years | p | interval over companies | years won | smallest edge this test finds 8 times in 10 | sign-flip p (information only) | |
 |---|---|---:|---:|---:|---|---:|---|---:|---:|---:|---|
-| carry (the candidate) | no change | 260 | +0.02129 | +86.4% | +0.01153 to +0.03108 | 0.002 | +0.01702 to +0.02601 | 7 of 7 | 0.01339 | 0.016 | confirmatory |
-| carry (the candidate) | start-of-year forecast, held | 260 | +0.02278 | +87.1% | +0.01246 to +0.03297 | 0.002 | +0.01810 to +0.02783 | 7 of 7 | 0.01405 | 0.016 | confirmatory |
-| carry (the candidate) | reported so far + last year's rest | 260 | +0.00966 | +74.2% | +0.00501 to +0.01431 | 0.002 | +0.00754 to +0.01199 | 7 of 7 | 0.00637 | 0.016 | confirmatory |
-| carry (the candidate) | change so far carried | 260 | +0.00380 | +53.1% | +0.00104 to +0.00649 | 0.015 | +0.00255 to +0.00521 | 7 of 7 | 0.00373 | 0.016 | confirmatory |
-| carry (the candidate) | reported so far ÷ usual share | 260 | +0.00389 | +53.6% | +0.00145 to +0.00627 | 0.008 | +0.00224 to +0.00571 | 7 of 7 | 0.00331 | 0.016 | confirmatory |
-| start-of-year prior, updated | reported so far + last year's rest | 188 | +0.00836 | +71.7% | +0.00472 to +0.01211 | 0.003 | +0.00661 to +0.01027 | 5 of 5 | 0.00495 | 0.062 | exploratory: never 'better' |
-| start-of-year prior, updated | no change | 188 | +0.01860 | +84.9% | +0.01111 to +0.02633 | 0.002 | +0.01514 to +0.02231 | 5 of 5 | 0.01019 | 0.062 | exploratory: never 'better' |
-| start-of-year prior, updated | carry (the candidate) | 188 | -0.00004 | -1.3% | -0.00015 to +0.00006 | 0.300 | -0.00009 to +0.00000 | 1 of 5 | 0.00014 | 0.312 | exploratory: never 'better' |
-| quantile regression | reported so far + last year's rest | 224 | +0.01012 | +74.8% | +0.00452 to +0.01616 | 0.006 | +0.00780 to +0.01269 | 6 of 6 | 0.00791 | 0.031 | exploratory: never 'better' |
-| quantile regression | no change | 224 | +0.02233 | +86.7% | +0.01049 to +0.03512 | 0.005 | +0.01751 to +0.02762 | 6 of 6 | 0.01672 | 0.031 | exploratory: never 'better' |
-| quantile regression | carry (the candidate) | 224 | -0.00009 | -2.7% | -0.00021 to +0.00003 | 0.105 | -0.00017 to -0.00000 | 2 of 6 | 0.00016 | 0.125 | exploratory: never 'better' |
-| carry, own range | reported so far + last year's rest | 260 | +0.00970 | +74.5% | +0.00509 to +0.01431 | 0.002 | +0.00757 to +0.01201 | 7 of 7 | 0.00632 | 0.016 | exploratory: never 'better' |
-| carry, own range | no change | 260 | +0.02133 | +86.5% | +0.01160 to +0.03107 | 0.002 | +0.01705 to +0.02604 | 7 of 7 | 0.01334 | 0.016 | exploratory: never 'better' |
-| carry, own range | carry (the candidate) | 260 | +0.00003 | +1.0% | -0.00002 to +0.00009 | 0.200 | +0.00000 to +0.00006 | 5 of 7 | 0.00008 | 0.219 | exploratory: never 'better' |
-| prior updated, own range | reported so far + last year's rest | 227 | +0.01014 | +75.1% | +0.00484 to +0.01558 | 0.005 | +0.00783 to +0.01269 | 6 of 6 | 0.00729 | 0.031 | exploratory: never 'better' |
-| prior updated, own range | no change | 227 | +0.02233 | +86.9% | +0.01106 to +0.03392 | 0.004 | +0.01754 to +0.02760 | 6 of 6 | 0.01552 | 0.031 | exploratory: never 'better' |
-| prior updated, own range | carry (the candidate) | 227 | -0.00003 | -0.8% | -0.00020 to +0.00014 | 0.646 | -0.00011 to +0.00006 | 3 of 6 | 0.00023 | 0.719 | exploratory: never 'better' |
-| quantile regression, own range | reported so far + last year's rest | 260 | +0.00958 | +73.6% | +0.00509 to +0.01407 | 0.002 | +0.00746 to +0.01189 | 7 of 7 | 0.00615 | 0.016 | exploratory: never 'better' |
-| quantile regression, own range | no change | 260 | +0.02121 | +86.0% | +0.01161 to +0.03083 | 0.002 | +0.01695 to +0.02597 | 7 of 7 | 0.01317 | 0.016 | exploratory: never 'better' |
-| quantile regression, own range | carry (the candidate) | 260 | -0.00008 | -2.4% | -0.00026 to +0.00009 | 0.295 | -0.00015 to -0.00001 | 3 of 7 | 0.00024 | 0.312 | exploratory: never 'better' |
+| carry (the candidate) | no change | 265 | +0.02121 | +86.4% | +0.01157 to +0.03085 | 0.002 | +0.01693 to +0.02593 | 7 of 7 | 0.01321 | 0.016 | confirmatory |
+| carry (the candidate) | start-of-year forecast, held | 265 | +0.02266 | +87.1% | +0.01241 to +0.03279 | 0.002 | +0.01801 to +0.02765 | 7 of 7 | 0.01396 | 0.016 | confirmatory |
+| carry (the candidate) | reported so far + last year's rest | 265 | +0.00962 | +74.2% | +0.00502 to +0.01421 | 0.002 | +0.00751 to +0.01192 | 7 of 7 | 0.00630 | 0.016 | confirmatory |
+| carry (the candidate) | change so far carried | 265 | +0.00380 | +53.2% | +0.00104 to +0.00653 | 0.015 | +0.00257 to +0.00523 | 7 of 7 | 0.00376 | 0.016 | confirmatory |
+| carry (the candidate) | reported so far ÷ usual share | 265 | +0.00388 | +53.7% | +0.00149 to +0.00625 | 0.007 | +0.00224 to +0.00569 | 7 of 7 | 0.00326 | 0.016 | confirmatory |
+| start-of-year prior, updated | reported so far + last year's rest | 188 | +0.00838 | +71.7% | +0.00471 to +0.01215 | 0.003 | +0.00659 to +0.01031 | 5 of 5 | 0.00498 | 0.062 | exploratory: never 'better' |
+| start-of-year prior, updated | no change | 188 | +0.01857 | +84.9% | +0.01119 to +0.02618 | 0.002 | +0.01504 to +0.02232 | 5 of 5 | 0.01004 | 0.062 | exploratory: never 'better' |
+| start-of-year prior, updated | carry (the candidate) | 188 | -0.00004 | -1.3% | -0.00016 to +0.00007 | 0.331 | -0.00009 to +0.00000 | 1 of 5 | 0.00015 | 0.312 | exploratory: never 'better' |
+| quantile regression | reported so far + last year's rest | 227 | +0.01016 | +74.9% | +0.00468 to +0.01601 | 0.005 | +0.00782 to +0.01270 | 6 of 6 | 0.00769 | 0.031 | exploratory: never 'better' |
+| quantile regression | no change | 227 | +0.02238 | +86.8% | +0.01080 to +0.03479 | 0.005 | +0.01757 to +0.02764 | 6 of 6 | 0.01629 | 0.031 | exploratory: never 'better' |
+| quantile regression | carry (the candidate) | 227 | -0.00008 | -2.5% | -0.00020 to +0.00003 | 0.105 | -0.00017 to +0.00000 | 2 of 6 | 0.00015 | 0.156 | exploratory: never 'better' |
+| carry, own range | reported so far + last year's rest | 265 | +0.00965 | +74.4% | +0.00509 to +0.01421 | 0.002 | +0.00756 to +0.01195 | 7 of 7 | 0.00625 | 0.016 | exploratory: never 'better' |
+| carry, own range | no change | 265 | +0.02124 | +86.5% | +0.01164 to +0.03084 | 0.002 | +0.01698 to +0.02595 | 7 of 7 | 0.01316 | 0.016 | exploratory: never 'better' |
+| carry, own range | carry (the candidate) | 265 | +0.00003 | +1.0% | -0.00003 to +0.00009 | 0.239 | +0.00000 to +0.00006 | 5 of 7 | 0.00008 | 0.203 | exploratory: never 'better' |
+| prior updated, own range | reported so far + last year's rest | 227 | +0.01011 | +75.0% | +0.00492 to +0.01543 | 0.004 | +0.00778 to +0.01268 | 6 of 6 | 0.00714 | 0.031 | exploratory: never 'better' |
+| prior updated, own range | no change | 227 | +0.02221 | +86.8% | +0.01120 to +0.03353 | 0.004 | +0.01741 to +0.02752 | 6 of 6 | 0.01516 | 0.031 | exploratory: never 'better' |
+| prior updated, own range | carry (the candidate) | 227 | -0.00003 | -0.8% | -0.00020 to +0.00014 | 0.673 | -0.00011 to +0.00006 | 4 of 6 | 0.00023 | 0.750 | exploratory: never 'better' |
+| quantile regression, own range | reported so far + last year's rest | 265 | +0.00955 | +73.6% | +0.00510 to +0.01399 | 0.002 | +0.00746 to +0.01183 | 7 of 7 | 0.00609 | 0.016 | exploratory: never 'better' |
+| quantile regression, own range | no change | 265 | +0.02113 | +86.1% | +0.01165 to +0.03062 | 0.002 | +0.01689 to +0.02581 | 7 of 7 | 0.01300 | 0.016 | exploratory: never 'better' |
+| quantile regression, own range | carry (the candidate) | 265 | -0.00007 | -2.2% | -0.00024 to +0.00009 | 0.311 | -0.00015 to -0.00001 | 2 of 7 | 0.00023 | 0.312 | exploratory: never 'better' |
 
-## Operating profit, full year, after Q3: 182 forecasts, 41 companies, 5 fiscal years (FY2019: 35, FY2020: 36, FY2021: 39, FY2022: 35, FY2023: 37); by kind of report: quarterly 182
+## Operating profit, full year, after Q3: 186 forecasts, 41 companies, 5 fiscal years (FY2019: 37, FY2020: 37, FY2021: 39, FY2022: 36, FY2023: 37); by kind of report: quarterly 186
 
 | entry | forecasts | CRPS | skill vs reported so far + last year's rest | skill vs no change | abs. error of the middle | interval score 80% | inside 50 / 80 / 90% | below / above the 80% range | median width of the 80% range | fell back |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| no change | 182 | 0.02696 | -249.6% | +0.0% | 0.03345 | 0.18739 | 73 / 135 / 155 (40 / 74 / 85%) | 26 / 21 | 0.10068 | 0 |
-| start-of-year forecast, held | 182 | 0.02826 | -266.5% | -4.8% | 0.03445 | 0.20296 | 74 / 132 / 157 (41 / 73 / 86%) | 28 / 22 | 0.10068 | 0 |
-| reported so far + last year's rest | 182 | 0.00771 | +0.0% | +71.4% | 0.00954 | 0.05466 | 79 / 133 / 150 (43 / 73 / 82%) | 22 / 27 | 0.02926 | 0 |
-| change so far carried | 182 | 0.00550 | +28.7% | +79.6% | 0.00673 | 0.03987 | 91 / 137 / 160 (50 / 75 / 88%) | 21 / 24 | 0.01907 | 36 |
-| reported so far ÷ usual share | 182 | 0.00481 | +37.6% | +82.1% | 0.00582 | 0.03558 | 82 / 132 / 157 (45 / 73 / 86%) | 21 / 29 | 0.01447 | 58 |
-| carry (the candidate) | 182 | 0.00217 | +71.8% | +91.9% | 0.00293 | 0.01274 | 94 / 145 / 162 (52 / 80 / 89%) | 16 / 21 | 0.00915 | 0 |
-| start-of-year prior, updated | 146 | 0.00242 | +70.9% | +91.7% | 0.00326 | 0.01498 | 76 / 114 / 139 (52 / 78 / 95%) | 17 / 15 | 0.01010 | 0 |
-| quantile regression | 146 | 0.00237 | +71.4% | +91.9% | 0.00319 | 0.01372 | 80 / 122 / 139 (55 / 84 / 95%) | 14 / 10 | 0.01039 | 0 |
-| carry, own range | 182 | 0.00216 | +72.0% | +92.0% | 0.00293 | 0.01276 | 91 / 146 / 166 (50 / 80 / 91%) | 21 / 15 | 0.00964 | 0 |
-| prior updated, own range | 174 | 0.00232 | +70.5% | +91.6% | 0.00313 | 0.01420 | 92 / 141 / 158 (53 / 81 / 91%) | 22 / 11 | 0.01008 | 0 |
-| quantile regression, own range | 182 | 0.00225 | +70.9% | +91.7% | 0.00307 | 0.01344 | 80 / 137 / 161 (44 / 75 / 88%) | 26 / 19 | 0.00865 | 0 |
+| no change | 186 | 0.02671 | -251.0% | +0.0% | 0.03336 | 0.18218 | 78 / 138 / 161 (42 / 74 / 87%) | 24 / 24 | 0.08796 | 0 |
+| start-of-year forecast, held | 186 | 0.02799 | -267.8% | -4.8% | 0.03433 | 0.19884 | 81 / 136 / 160 (44 / 73 / 86%) | 25 / 25 | 0.08796 | 4 |
+| reported so far + last year's rest | 186 | 0.00761 | +0.0% | +71.5% | 0.00950 | 0.05253 | 74 / 136 / 156 (40 / 73 / 84%) | 22 / 28 | 0.02600 | 0 |
+| change so far carried | 186 | 0.00546 | +28.3% | +79.6% | 0.00668 | 0.03969 | 79 / 136 / 158 (42 / 73 / 85%) | 22 / 28 | 0.01765 | 36 |
+| reported so far ÷ usual share | 186 | 0.00478 | +37.1% | +82.1% | 0.00580 | 0.03546 | 81 / 135 / 161 (44 / 73 / 87%) | 22 / 29 | 0.01430 | 58 |
+| carry (the candidate) | 186 | 0.00218 | +71.4% | +91.9% | 0.00293 | 0.01278 | 92 / 145 / 166 (49 / 78 / 89%) | 20 / 21 | 0.00910 | 0 |
+| start-of-year prior, updated | 146 | 0.00242 | +70.6% | +91.7% | 0.00326 | 0.01498 | 76 / 114 / 139 (52 / 78 / 95%) | 17 / 15 | 0.01010 | 0 |
+| quantile regression | 148 | 0.00240 | +70.9% | +91.8% | 0.00320 | 0.01459 | 77 / 119 / 138 (52 / 80 / 93%) | 19 / 10 | 0.01039 | 0 |
+| carry, own range | 186 | 0.00216 | +71.7% | +91.9% | 0.00293 | 0.01275 | 93 / 149 / 170 (50 / 80 / 91%) | 22 / 15 | 0.00965 | 0 |
+| prior updated, own range | 174 | 0.00232 | +70.2% | +91.5% | 0.00313 | 0.01420 | 92 / 141 / 158 (53 / 81 / 91%) | 22 / 11 | 0.01008 | 0 |
+| quantile regression, own range | 186 | 0.00225 | +70.4% | +91.6% | 0.00307 | 0.01360 | 82 / 140 / 164 (44 / 75 / 88%) | 27 / 19 | 0.00863 | 0 |
 
 | entry | against | forecasts | CRPS saved | as a share | interval over fiscal years | p | interval over companies | years won | smallest edge this test finds 8 times in 10 | sign-flip p (information only) | |
 |---|---|---:|---:|---:|---|---:|---|---:|---:|---:|---|
-| carry (the candidate) | no change | 182 | +0.02478 | +91.9% | +0.00968 to +0.03970 | 0.010 | +0.01909 to +0.03108 | 5 of 5 | 0.02010 | 0.062 | confirmatory |
-| carry (the candidate) | start-of-year forecast, held | 182 | +0.02609 | +92.3% | +0.00973 to +0.04209 | 0.011 | +0.02018 to +0.03251 | 5 of 5 | 0.02167 | 0.062 | confirmatory |
-| carry (the candidate) | reported so far + last year's rest | 182 | +0.00554 | +71.8% | +0.00191 to +0.00911 | 0.013 | +0.00412 to +0.00710 | 5 of 5 | 0.00482 | 0.062 | confirmatory |
-| carry (the candidate) | change so far carried | 182 | +0.00332 | +60.4% | +0.00103 to +0.00556 | 0.016 | +0.00219 to +0.00459 | 5 of 5 | 0.00303 | 0.062 | confirmatory |
-| carry (the candidate) | reported so far ÷ usual share | 182 | +0.00264 | +54.8% | +0.00075 to +0.00448 | 0.018 | +0.00143 to +0.00394 | 5 of 5 | 0.00249 | 0.062 | confirmatory |
-| start-of-year prior, updated | reported so far + last year's rest | 146 | +0.00589 | +70.9% | +0.00172 to +0.01009 | 0.021 | +0.00429 to +0.00766 | 4 of 4 | 0.00548 | 0.125 | exploratory: never 'better' |
-| start-of-year prior, updated | no change | 146 | +0.02682 | +91.7% | +0.00772 to +0.04614 | 0.021 | +0.02001 to +0.03464 | 4 of 4 | 0.02511 | 0.125 | exploratory: never 'better' |
-| start-of-year prior, updated | carry (the candidate) | 146 | -0.00020 | -9.2% | -0.00075 to +0.00033 | 0.304 | -0.00034 to -0.00008 | 0 of 4 | 0.00070 | 0.125 | exploratory: never 'better' |
-| quantile regression | reported so far + last year's rest | 146 | +0.00594 | +71.4% | +0.00162 to +0.01029 | 0.022 | +0.00433 to +0.00775 | 4 of 4 | 0.00567 | 0.125 | exploratory: never 'better' |
-| quantile regression | no change | 146 | +0.02687 | +91.9% | +0.00759 to +0.04637 | 0.021 | +0.02001 to +0.03472 | 4 of 4 | 0.02535 | 0.125 | exploratory: never 'better' |
-| quantile regression | carry (the candidate) | 146 | -0.00015 | -7.0% | -0.00045 to +0.00014 | 0.189 | -0.00024 to -0.00008 | 1 of 4 | 0.00039 | 0.250 | exploratory: never 'better' |
-| carry, own range | reported so far + last year's rest | 182 | +0.00556 | +72.0% | +0.00193 to +0.00913 | 0.013 | +0.00415 to +0.00710 | 5 of 5 | 0.00482 | 0.062 | exploratory: never 'better' |
-| carry, own range | no change | 182 | +0.02480 | +92.0% | +0.00969 to +0.03972 | 0.010 | +0.01911 to +0.03110 | 5 of 5 | 0.02010 | 0.062 | exploratory: never 'better' |
-| carry, own range | carry (the candidate) | 182 | +0.00002 | +0.8% | -0.00001 to +0.00004 | 0.103 | -0.00001 to +0.00004 | 4 of 5 | 0.00003 | 0.188 | exploratory: never 'better' |
-| prior updated, own range | reported so far + last year's rest | 174 | +0.00554 | +70.5% | +0.00217 to +0.00864 | 0.010 | +0.00416 to +0.00703 | 5 of 5 | 0.00433 | 0.062 | exploratory: never 'better' |
-| prior updated, own range | no change | 174 | +0.02516 | +91.6% | +0.01007 to +0.03919 | 0.009 | +0.01946 to +0.03138 | 5 of 5 | 0.01950 | 0.062 | exploratory: never 'better' |
-| prior updated, own range | carry (the candidate) | 174 | -0.00014 | -6.5% | -0.00054 to +0.00027 | 0.403 | -0.00028 to -0.00003 | 2 of 5 | 0.00054 | 0.750 | exploratory: never 'better' |
-| quantile regression, own range | reported so far + last year's rest | 182 | +0.00546 | +70.9% | +0.00202 to +0.00885 | 0.011 | +0.00409 to +0.00698 | 5 of 5 | 0.00457 | 0.062 | exploratory: never 'better' |
-| quantile regression, own range | no change | 182 | +0.02471 | +91.7% | +0.00980 to +0.03943 | 0.010 | +0.01903 to +0.03094 | 5 of 5 | 0.01984 | 0.062 | exploratory: never 'better' |
-| quantile regression, own range | carry (the candidate) | 182 | -0.00007 | -3.4% | -0.00028 to +0.00013 | 0.381 | -0.00013 to -0.00002 | 2 of 5 | 0.00028 | 0.438 | exploratory: never 'better' |
+| carry (the candidate) | no change | 186 | +0.02454 | +91.9% | +0.00946 to +0.03948 | 0.011 | +0.01897 to +0.03069 | 5 of 5 | 0.02009 | 0.062 | confirmatory |
+| carry (the candidate) | start-of-year forecast, held | 186 | +0.02582 | +92.2% | +0.00947 to +0.04192 | 0.012 | +0.02000 to +0.03214 | 5 of 5 | 0.02172 | 0.062 | confirmatory |
+| carry (the candidate) | reported so far + last year's rest | 186 | +0.00544 | +71.4% | +0.00193 to +0.00890 | 0.012 | +0.00405 to +0.00700 | 5 of 5 | 0.00466 | 0.062 | confirmatory |
+| carry (the candidate) | change so far carried | 186 | +0.00328 | +60.1% | +0.00092 to +0.00560 | 0.018 | +0.00217 to +0.00452 | 5 of 5 | 0.00313 | 0.062 | confirmatory |
+| carry (the candidate) | reported so far ÷ usual share | 186 | +0.00261 | +54.5% | +0.00069 to +0.00449 | 0.019 | +0.00141 to +0.00390 | 5 of 5 | 0.00255 | 0.062 | confirmatory |
+| start-of-year prior, updated | reported so far + last year's rest | 146 | +0.00581 | +70.6% | +0.00181 to +0.00984 | 0.019 | +0.00419 to +0.00761 | 4 of 4 | 0.00524 | 0.125 | exploratory: never 'better' |
+| start-of-year prior, updated | no change | 146 | +0.02662 | +91.7% | +0.00791 to +0.04554 | 0.020 | +0.01976 to +0.03450 | 4 of 4 | 0.02460 | 0.125 | exploratory: never 'better' |
+| start-of-year prior, updated | carry (the candidate) | 146 | -0.00020 | -9.0% | -0.00073 to +0.00031 | 0.296 | -0.00034 to -0.00008 | 0 of 4 | 0.00068 | 0.125 | exploratory: never 'better' |
+| quantile regression | reported so far + last year's rest | 148 | +0.00585 | +70.9% | +0.00176 to +0.00993 | 0.020 | +0.00425 to +0.00764 | 4 of 4 | 0.00534 | 0.125 | exploratory: never 'better' |
+| quantile regression | no change | 148 | +0.02675 | +91.8% | +0.00766 to +0.04593 | 0.021 | +0.01997 to +0.03461 | 4 of 4 | 0.02502 | 0.125 | exploratory: never 'better' |
+| quantile regression | carry (the candidate) | 148 | -0.00017 | -7.4% | -0.00048 to +0.00014 | 0.186 | -0.00026 to -0.00008 | 1 of 4 | 0.00041 | 0.250 | exploratory: never 'better' |
+| carry, own range | reported so far + last year's rest | 186 | +0.00546 | +71.7% | +0.00194 to +0.00893 | 0.012 | +0.00407 to +0.00699 | 5 of 5 | 0.00468 | 0.062 | exploratory: never 'better' |
+| carry, own range | no change | 186 | +0.02456 | +91.9% | +0.00947 to +0.03951 | 0.011 | +0.01901 to +0.03069 | 5 of 5 | 0.02011 | 0.062 | exploratory: never 'better' |
+| carry, own range | carry (the candidate) | 186 | +0.00002 | +0.9% | -0.00002 to +0.00006 | 0.212 | -0.00001 to +0.00004 | 4 of 5 | 0.00005 | 0.188 | exploratory: never 'better' |
+| prior updated, own range | reported so far + last year's rest | 174 | +0.00546 | +70.2% | +0.00217 to +0.00848 | 0.009 | +0.00408 to +0.00694 | 5 of 5 | 0.00422 | 0.062 | exploratory: never 'better' |
+| prior updated, own range | no change | 174 | +0.02494 | +91.5% | +0.00996 to +0.03885 | 0.009 | +0.01922 to +0.03114 | 5 of 5 | 0.01934 | 0.062 | exploratory: never 'better' |
+| prior updated, own range | carry (the candidate) | 174 | -0.00014 | -6.5% | -0.00053 to +0.00025 | 0.389 | -0.00028 to -0.00003 | 2 of 5 | 0.00052 | 0.688 | exploratory: never 'better' |
+| quantile regression, own range | reported so far + last year's rest | 186 | +0.00536 | +70.4% | +0.00205 to +0.00863 | 0.011 | +0.00401 to +0.00687 | 5 of 5 | 0.00441 | 0.062 | exploratory: never 'better' |
+| quantile regression, own range | no change | 186 | +0.02446 | +91.6% | +0.00959 to +0.03920 | 0.010 | +0.01894 to +0.03059 | 5 of 5 | 0.01983 | 0.062 | exploratory: never 'better' |
+| quantile regression, own range | carry (the candidate) | 186 | -0.00008 | -3.5% | -0.00029 to +0.00013 | 0.371 | -0.00014 to -0.00002 | 2 of 5 | 0.00028 | 0.500 | exploratory: never 'better' |
 
 ## Other readings of `carry` against the mechanical rule (never a verdict)
 
@@ -345,23 +345,23 @@ in-year panel `174b1aa161b9` · round 1's forecasts `b1bbf7371d57` · protocol `
 | Revenue, full year | after Q3 | constant set of companies | 30 | 6 | 5 | +19.8% | -28.8% to +68.4% | 4 of 5 |
 | Revenue, full year | after Q3 | with years left out by date | 196 | 43 | 5 | +40.0% | +19.6% to +61.1% | 5 of 5 |
 | Revenue, full year | after Q3 | largest 1pct left out | 163 | 43 | 5 | +40.6% | +3.0% to +68.7% | 4 of 5 |
-| Operating profit, full year | after Q1 | as registered | 174 | 41 | 5 | +69.5% | +20.1% to +115.3% | 5 of 5 |
-| Operating profit, full year | after Q1 | without FY2019 to FY2021 | 73 | 38 | 2 | +66.5% | too few years | 2 of 2 |
-| Operating profit, full year | after Q1 | without restated comparatives | 165 | 41 | 5 | +70.3% | +21.8% to +115.3% | 5 of 5 |
-| Operating profit, full year | after Q1 | constant set of companies | 110 | 22 | 5 | +72.9% | +6.6% to +139.2% | 5 of 5 |
-| Operating profit, full year | after Q1 | largest 1pct left out | 172 | 41 | 5 | +67.8% | +29.8% to +103.2% | 5 of 5 |
-| Operating profit, full year | after H1 | as registered | 260 | 42 | 7 | +74.2% | +38.5% to +109.9% | 7 of 7 |
-| Operating profit, full year | after H1 | without FY2019 to FY2021 | 152 | 41 | 4 | +70.2% | +47.0% to +93.5% | 4 of 4 |
-| Operating profit, full year | after H1 | without restated comparatives | 248 | 42 | 7 | +74.1% | +36.8% to +110.8% | 7 of 7 |
-| Operating profit, full year | after H1 | constant set of companies | 189 | 27 | 7 | +75.1% | +31.2% to +119.1% | 7 of 7 |
-| Operating profit, full year | after H1 | quarterly reports only | 185 | 41 | 6 | +74.9% | +28.4% to +110.7% | 6 of 6 |
-| Operating profit, full year | after H1 | half year reports only | 75 | 40 | 2 | +71.8% | too few years | 2 of 2 |
-| Operating profit, full year | after H1 | largest 1pct left out | 257 | 42 | 7 | +72.6% | +47.7% to +98.1% | 7 of 7 |
-| Operating profit, full year | after Q3 | as registered | 182 | 41 | 5 | +71.8% | +24.7% to +118.2% | 5 of 5 |
-| Operating profit, full year | after Q3 | without FY2019 to FY2021 | 72 | 38 | 2 | +65.9% | too few years | 2 of 2 |
-| Operating profit, full year | after Q3 | without restated comparatives | 172 | 41 | 5 | +71.7% | +24.7% to +117.5% | 5 of 5 |
-| Operating profit, full year | after Q3 | constant set of companies | 140 | 28 | 5 | +73.2% | +19.2% to +127.2% | 5 of 5 |
-| Operating profit, full year | after Q3 | largest 1pct left out | 180 | 41 | 5 | +70.4% | +31.4% to +109.4% | 5 of 5 |
+| Operating profit, full year | after Q1 | as registered | 178 | 41 | 5 | +69.3% | +19.1% to +115.9% | 5 of 5 |
+| Operating profit, full year | after Q1 | without FY2019 to FY2021 | 74 | 38 | 2 | +66.9% | too few years | 2 of 2 |
+| Operating profit, full year | after Q1 | without restated comparatives | 169 | 41 | 5 | +70.2% | +20.5% to +116.1% | 5 of 5 |
+| Operating profit, full year | after Q1 | constant set of companies | 115 | 23 | 5 | +72.1% | +6.5% to +137.7% | 5 of 5 |
+| Operating profit, full year | after Q1 | largest 1pct left out | 176 | 41 | 5 | +67.6% | +28.2% to +104.4% | 5 of 5 |
+| Operating profit, full year | after H1 | as registered | 265 | 42 | 7 | +74.2% | +38.7% to +109.6% | 7 of 7 |
+| Operating profit, full year | after H1 | without FY2019 to FY2021 | 154 | 41 | 4 | +70.5% | +47.4% to +93.5% | 4 of 4 |
+| Operating profit, full year | after H1 | without restated comparatives | 253 | 42 | 7 | +74.1% | +36.9% to +110.5% | 7 of 7 |
+| Operating profit, full year | after H1 | constant set of companies | 196 | 28 | 7 | +74.6% | +31.3% to +117.9% | 7 of 7 |
+| Operating profit, full year | after H1 | quarterly reports only | 190 | 42 | 6 | +74.8% | +32.1% to +111.4% | 6 of 6 |
+| Operating profit, full year | after H1 | half year reports only | 75 | 40 | 2 | +71.9% | too few years | 2 of 2 |
+| Operating profit, full year | after H1 | largest 1pct left out | 262 | 42 | 7 | +72.6% | +47.3% to +98.5% | 7 of 7 |
+| Operating profit, full year | after Q3 | as registered | 186 | 41 | 5 | +71.4% | +25.4% to +116.9% | 5 of 5 |
+| Operating profit, full year | after Q3 | without FY2019 to FY2021 | 73 | 38 | 2 | +66.2% | too few years | 2 of 2 |
+| Operating profit, full year | after Q3 | without restated comparatives | 176 | 41 | 5 | +71.3% | +25.3% to +116.4% | 5 of 5 |
+| Operating profit, full year | after Q3 | constant set of companies | 145 | 29 | 5 | +72.7% | +19.9% to +125.6% | 5 of 5 |
+| Operating profit, full year | after Q3 | largest 1pct left out | 184 | 41 | 5 | +70.1% | +31.5% to +108.8% | 5 of 5 |
 
 ## How much of the narrowing is arithmetic
 
@@ -381,18 +381,18 @@ The same company-years at every point compared. The mechanical rule is addition;
 | Revenue, full year | start and H1 | 247 | start | carry (the candidate) | 0.05610 | 100.0% | 0.20721 | 100.0% | 196 of 247 |
 | Revenue, full year | start and H1 | 247 | after H1 | reported so far + last year's rest | 0.02688 | 47.9% | 0.10634 | 51.3% | 194 of 247 |
 | Revenue, full year | start and H1 | 247 | after H1 | carry (the candidate) | 0.01243 | 22.2% | 0.03777 | 18.2% | 190 of 247 |
-| Operating profit, full year | all four | 147 | start | reported so far + last year's rest | 0.02927 | 100.0% | 0.10260 | 100.0% | 107 of 147 |
-| Operating profit, full year | all four | 147 | start | carry (the candidate) | 0.02927 | 100.0% | 0.10260 | 100.0% | 107 of 147 |
-| Operating profit, full year | all four | 147 | after Q1 | reported so far + last year's rest | 0.02292 | 78.3% | 0.07938 | 77.4% | 108 of 147 |
-| Operating profit, full year | all four | 147 | after Q1 | carry (the candidate) | 0.00666 | 22.8% | 0.03022 | 29.5% | 121 of 147 |
-| Operating profit, full year | all four | 147 | after H1 | reported so far + last year's rest | 0.01531 | 52.3% | 0.05295 | 51.6% | 108 of 147 |
-| Operating profit, full year | all four | 147 | after H1 | carry (the candidate) | 0.00357 | 12.2% | 0.01610 | 15.7% | 119 of 147 |
-| Operating profit, full year | all four | 147 | after Q3 | reported so far + last year's rest | 0.00835 | 28.5% | 0.02926 | 28.5% | 108 of 147 |
-| Operating profit, full year | all four | 147 | after Q3 | carry (the candidate) | 0.00221 | 7.6% | 0.00907 | 8.8% | 115 of 147 |
-| Operating profit, full year | start and H1 | 227 | start | reported so far + last year's rest | 0.02561 | 100.0% | 0.10107 | 100.0% | 174 of 227 |
-| Operating profit, full year | start and H1 | 227 | start | carry (the candidate) | 0.02561 | 100.0% | 0.10107 | 100.0% | 174 of 227 |
-| Operating profit, full year | start and H1 | 227 | after H1 | reported so far + last year's rest | 0.01351 | 52.8% | 0.05090 | 50.4% | 174 of 227 |
-| Operating profit, full year | start and H1 | 227 | after H1 | carry (the candidate) | 0.00334 | 13.0% | 0.01587 | 15.7% | 191 of 227 |
+| Operating profit, full year | all four | 177 | start | reported so far + last year's rest | 0.02709 | 100.0% | 0.08013 | 100.0% | 132 of 177 |
+| Operating profit, full year | all four | 177 | start | carry (the candidate) | 0.02709 | 100.0% | 0.08013 | 100.0% | 132 of 177 |
+| Operating profit, full year | all four | 177 | after Q1 | reported so far + last year's rest | 0.02123 | 78.4% | 0.06496 | 81.1% | 130 of 177 |
+| Operating profit, full year | all four | 177 | after Q1 | carry (the candidate) | 0.00649 | 24.0% | 0.02855 | 35.6% | 145 of 177 |
+| Operating profit, full year | all four | 177 | after H1 | reported so far + last year's rest | 0.01431 | 52.8% | 0.04813 | 60.1% | 132 of 177 |
+| Operating profit, full year | all four | 177 | after H1 | carry (the candidate) | 0.00352 | 13.0% | 0.01617 | 20.2% | 146 of 177 |
+| Operating profit, full year | all four | 177 | after Q3 | reported so far + last year's rest | 0.00777 | 28.7% | 0.02600 | 32.4% | 129 of 177 |
+| Operating profit, full year | all four | 177 | after Q3 | carry (the candidate) | 0.00218 | 8.1% | 0.00910 | 11.4% | 138 of 177 |
+| Operating profit, full year | start and H1 | 265 | start | reported so far + last year's rest | 0.02441 | 100.0% | 0.09425 | 100.0% | 206 of 265 |
+| Operating profit, full year | start and H1 | 265 | start | carry (the candidate) | 0.02441 | 100.0% | 0.09425 | 100.0% | 206 of 265 |
+| Operating profit, full year | start and H1 | 265 | after H1 | reported so far + last year's rest | 0.01297 | 53.1% | 0.05069 | 53.8% | 205 of 265 |
+| Operating profit, full year | start and H1 | 265 | after H1 | carry (the candidate) | 0.00335 | 13.7% | 0.01587 | 16.8% | 226 of 265 |
 
 ## What became of every information point
 
@@ -401,20 +401,21 @@ The same company-years at every point compared. The mechanical rule is addition;
 | | start | after Q1 | after H1 | after Q3 |
 |---|---:|---:|---:|---:|
 | information points | 414 | 306 | 417 | 324 |
-| carry not fitted yet |  | 5 | 0 | 0 |
-| forecast made | 346 | 230 | 334 | 217 |
+| carry not fitted yet |  | 41 | 36 | 34 |
+| forecast made | 391 | 274 | 378 | 261 |
 | no forecast:irregular period |  | 2 | 2 | 1 |
-| no forecast:no base year | 1 | 8 | 10 | 41 |
+| no forecast:no base year | 2 | 8 | 10 | 41 |
 | no forecast:no comparative |  | 1 | 1 | 1 |
-| no forecast:short history | 67 | 59 | 64 | 58 |
+| no forecast:no operating income | 21 | 15 | 20 | 14 |
 | no forecast:standard changed |  | 6 | 6 | 6 |
-| not scored:too few past errors or thin year | 72 | 48 | 37 | 33 |
-| outcome:no report | 44 | 3 | 37 | 2 |
+| not scored:too few past errors or thin year | 74 | 51 | 39 | 38 |
+| outcome:no report | 45 | 4 | 38 | 3 |
 | outcome:not comparable | 1 |  |  |  |
 | restated comparative | 0 | 9 | 12 | 10 |
-| source:summary table | 0 | 0 | 0 | 0 |
+| source:summary table | 0 | 1 | 1 | 1 |
+| start is no change:round 1 made no forecast | 6 | 4 | 5 | 4 |
 | two truths | 0 | 0 | 0 | 0 |
-| scored | 229 | 174 | 260 | 182 |
+| scored | 271 | 178 | 265 | 186 |
 
 **Revenue, full year**
 
@@ -434,6 +435,7 @@ The same company-years at every point compared. The mechanical rule is addition;
 | outcome:not comparable | 1 |  |  |  |
 | restated comparative | 0 | 8 | 11 | 8 |
 | source:summary table | 0 | 1 | 1 | 1 |
+| start is no change:round 1 made no forecast | 0 | 0 | 0 | 0 |
 | two truths | 0 | 0 | 0 | 0 |
 | scored | 253 | 155 | 247 | 165 |
 

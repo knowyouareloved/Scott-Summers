@@ -123,6 +123,8 @@ def task_of(root: Panel, cut: Panel, day: dt.date, code: str, fy_end: dt.date, p
     if point == START:
         prev_end = max((d.fiscal_year_end for d in view.documents if d.period == FY and next_year_end(d.fiscal_year_end) == fy_end),
                        default=None)
+        if view.own(fy_end, FY) is not None:    # last year's report arrived after this year's: nothing is left to forecast
+            reason = "after_annual_report"
     else:
         found: object = "after_annual_report" if view.own(fy_end, FY) is not None else view.evidence(fy_end, point)
         if isinstance(found, str):
@@ -248,6 +250,9 @@ def layer(cells: Sequence[Cell]) -> pd.DataFrame:
                            key=lambda c: (c.task.day, c.task.code, c.task.fy_end))
             made = [c for c in group if c.status == "ok"]
             names = list(engine.ENTRIES[target])
+            # An error is known on a day if its truth had been filed by then. Every forecast precedes its truth (a point on or
+            # after the day of the year's annual report is no forecast: "after_annual_report"), so it was also made by then.
+            assert all(c.truth_filed_on is None or c.task.day < c.truth_filed_on for c in made)
             arrived = sorted((c for c in made if c.truth is not None),
                              key=lambda c: (c.truth_filed_on, c.task.day, c.task.code, c.task.fy_end))
             errors, error_filed = {}, {}

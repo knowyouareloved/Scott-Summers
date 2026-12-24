@@ -86,8 +86,11 @@ def run(panel_directory: Path, round1: Path, out: Path, to_page: bool, quick_kno
     if beside and before.get("panel_sha256") and beside != before["panel_sha256"]:
         raise SystemExit(f"refused: the in-year panel was built beside annual panel {beside[:12]}, round 1's forecasts were made from "
                          f"{before['panel_sha256'][:12]}")
+    # A synthetic run is no registered run: it pins the panel and the constants, not the protocol's text (so an
+    # addition to docs/NOWCAST.md does not change the smoke run's bytes).
+    protocol = protocol_hashes(ROOT / "docs" / "NOWCAST.md") if not panel.synthetic else {"protocol_sha256": "", "protocol_added_sha256": ""}
     hashes = {"panel_sha256": sha256(panel_directory / "facts.csv"), "round1_folds_sha256": sha256(round1 / "folds.csv.gz"),
-              **protocol_hashes(ROOT / "docs" / "NOWCAST.md"), "config_sha256": config.config_hash()}
+              **protocol, "config_sha256": config.config_hash()}
     if not panel.synthetic:         # the freeze covers the pipeline's code as well as the panel (protocol, Part I-A, D10)
         hashes["pipeline_sha256"] = hashlib.sha256("".join(
             sha256(ROOT / "pipeline" / name) for name in ("inyear.py", "panel.py", "parse.py", "history.py", "archive.py", "elements.yaml")
@@ -137,9 +140,10 @@ def _pct_pair(value: list[float] | None) -> str:
 def tables(results: dict[str, Any]) -> str:
     names, labels, points = figures.NAMES, figures.LABELS, figures.POINT_NAMES
     lines = ["# Nowcast results" + (" (SYNTHETIC PANEL: made-up companies, not a finding)" if results["synthetic"] else ""), "",
-             f"in-year panel `{results['panel_sha256'][:12]}` · round 1's forecasts `{results['round1_folds_sha256'][:12]}` · protocol "
-             f"`{results['protocol_sha256'][:12]}` · added before the first score `{results['protocol_added_sha256'][:12]}` · constants "
-             f"`{results['config_sha256'][:12]}` · panel day {results['as_of']}", ""]
+             f"in-year panel `{results['panel_sha256'][:12]}` · round 1's forecasts `{results['round1_folds_sha256'][:12]}` · "
+             + ("" if results["synthetic"] else f"protocol `{results['protocol_sha256'][:12]}` · added before the first score "
+                                                f"`{results['protocol_added_sha256'][:12]}` · ")
+             + f"constants `{results['config_sha256'][:12]}` · panel day {results['as_of']}", ""]
     lines += ["## The confirmatory tests (`carry` against all five baselines)", "",
               "| target | point | p (largest of five, by fiscal years) | compared with | every company interval above zero | verdict |",
               "|---|---|---:|---:|---|---|"]
@@ -158,8 +162,9 @@ def tables(results: dict[str, Any]) -> str:
             lines.append(f"| {names[target]} | {points[point]} | {labels[s['entry']]} | {held} | {s['years']} | {'yes' if s['show_range'] else 'no'} |")
     lines += ["", "## The carry: how much of the change so far showed again in the rest of the year", "",
               "| target | point | company-years | all years together | mean of the yearly values | 95% interval over fiscal years | "
-              "without FY2019 to FY2021 | by fiscal year | the model's last fit (b, standard error, sd between sectors, rows) |",
-              "|---|---|---:|---:|---:|---|---:|---|---|"]
+              "without FY2019 to FY2021 | by fiscal year | the model's last fit (b, standard error, sd between sectors, rows) | "
+              "exploratory: slope with an intercept, and the intercept |",
+              "|---|---|---:|---:|---:|---|---:|---|---|---|"]
     for target, by_point in results["carry"].items():
         for point in config.IN_YEAR:
             c = by_point.get(point)
@@ -171,7 +176,9 @@ def tables(results: dict[str, Any]) -> str:
                    f"({last['winsorised_rows']} moved in by the 8-deviation guard; {last['origin']})")
             interval = "too few years" if c["year_interval"] is None else f"{c['year_interval'][0]:.3f} to {c['year_interval'][1]:.3f}"
             lines.append(f"| {names[target]} | {points[point]} | {c['n']} | {num(c['pooled'])} | {num(c['mean_of_years'])} | {interval} | "
-                         f"{num(c['pooled_without_FY2019_to_FY2021'])} | {', '.join(f'FY{y}: {v:.2f}' for y, v in c['by_cohort'].items())} | {fit} |")
+                         f"{num(c['pooled_without_FY2019_to_FY2021'])} | {', '.join(f'FY{y}: {v:.2f}' for y, v in c['by_cohort'].items())} | {fit} | "
+                         + ("" if c["about_the_average_change"] is None else
+                            f"{c['about_the_average_change']['slope']:.3f}, {c['about_the_average_change']['intercept']:+.4f}") + " |")
     for target, by_point in results["targets"].items():
         for point, cell in by_point.items():
             lines += ["", f"## {names[target]}, {points[point]}: {cell['n']} forecasts, {cell['companies']} companies, "
