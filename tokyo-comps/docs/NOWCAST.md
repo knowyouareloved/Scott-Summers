@@ -875,6 +875,12 @@ What became of the information points (one company-year at one point counted onc
 | **Scored** | **914** | **588** | **825** | **566** | **931** | **629** | **843** | **600** |
 | Companies / cohorts scored | 136 / 8 | 134 / 6 | 136 / 7 | 134 / 5 | 128 / 8 | 126 / 6 | 128 / 7 | 126 / 5 |
 
+- **Late reports by fiscal year** (first filed more than 45 days after the period's end, of all held; quarterly and
+  half-year reports, those found by filer included). Q1, fiscal 2017 to 2024: 1, 1, 3, 9, 5, 8, 0, 3 of 47 to 135 a
+  year. H1, fiscal 2017 to 2026: 2, 1, 1, 4, 5, 0, 1, 4, 1, 6 of 131 to 135. Q3, fiscal 2016 to 2024: 2, 3, 4, 1,
+  10, 0, 3, 3, 2 of 10 to 135. No report that was due is missing for a company that was still filing
+  (`data/inyear/run_report.json`). Which reports give no operating income, by fiscal year, point and standard, is in
+  `data/inyear/checks.json`.
 - **Cohorts.** H1: fiscal 2019 to 2025. Q3: fiscal 2019 to 2023. Q1: fiscal 2019 to 2024, one more than
   section 9 counted: 43 to 44 companies with a year end other than March filed a first-quarter report for
   fiscal 2024 before the regime ended, enough to make a cohort by the registered minimum of 20.
@@ -883,11 +889,11 @@ What became of the information points (one company-year at one point counted onc
   its listing, whose annual reports round 1's panel does not hold (I-C).
 - **Operating profit is not missing at random**, as section 2 said, but less than feared: IFRS filers'
   in-year reports carry it from fiscal 2019 or 2020 for most companies. Scored H1 profit cells by cohort,
-  Japanese GAAP / IFRS: 77/24, 83/38, 83/41, 81/42, 81/43, 79/44, 75/50. Seven companies present no
+  Japanese GAAP / IFRS: 77/24, 83/38, 83/41, 81/42, 81/43, 79/44, 75/50, and one US-GAAP cell in each of the first two years. Seven companies present no
   operating income at all.
 - Restated comparatives (more than 1% from the figure first reported) touch 8 to 11 scored cells per point.
   No company-year had two differing truths (A1). Revenue came from the summary table instead of the
-  statements at 41 to 66 forecast points per in-year point.
+  statements at 41 to 66 scored cells per in-year point (133 to 155 of the forecasts made).
 - `start` was "no change" under its own name (A11) in 2 scored revenue cells per in-year point and in 31 to
   36 scored profit cells. The profit progress-rate rules fell back to the mechanical rule under their own
   names (section 4's guard) in 108 to 129 scored cells (`carried`) and 203 to 264 (`share`) per point: a
@@ -960,6 +966,36 @@ against `rest` (p = 0.084; ahead in 6 of 7 years) and against `share` (p = 0.35)
 companies scored in every cohort the same comparison gives +14.6% against `rest` with a year interval that
 again includes zero: the same reading. Reading the company column alone would have announced a model that
 beats arithmetic for profit. That is the case the year interval exists for (round 1, section 8).
+
+### The half-year point by kind of report
+
+Part I (section 3) asked for every half-year number split by the kind of report, because the first half was
+reported in a quarterly report until 2024 and in a half-year report since. The share of each rule's error that
+`carry` saved, and what the shipped rule's 80% range held:
+
+| | Kind of report | n | `rw` | `start` | `rest` | `carried` | `share` | Range held | b | Ended above the middle |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Revenue | quarterly (fiscal 2019 to 2024) | 577 | +62.1% | +64.0% | +23.4% | +18.7% | −0.8% | 388 of 577 = 67% | 0.53 | 396 of 577 = 69% |
+| Revenue | half-year (fiscal 2024 and 2025) | 248 | +60.4% | +61.1% | +27.0% | +12.2% | +7.7% | 230 of 248 = 93% | 0.72 | 214 of 248 = 86% |
+| Operating profit | quarterly (fiscal 2019 to 2024) | 609 | +54.2% | +54.9% | +15.3% | +32.3% | +13.4% | 414 of 609 = 68% | 0.47 | 359 of 609 = 59% |
+| Operating profit | half-year (fiscal 2024 and 2025) | 234 | +35.8% | +41.7% | +5.1% | +28.2% | −1.4% | 200 of 234 = 85% | 0.36 | 160 of 234 = 68% |
+
+Against `share` the two halves have opposite signs for both targets. By Part I neither half nor the pooled
+figure is then a headline, which "level" and "no clear difference" are not. The ranges matter more to a reader of
+the page: **the pooled 75% and 73% are an average of a time when they held too rarely and two years when they held
+93% and 85%.** Of the four halves only profit from half-year reports lies inside the band of 70% to 90%. All
+half-year reports are from the two latest and calm years, so the kind of report and the years cannot be told apart.
+The rule of Part I uses the pooled count, and nothing changes on the page's rule.
+
+Beside each verdict Part I also asked for the spread of the yearly means and an exact sign-flip test over them
+(information only; with seven years its smallest possible p is 0.016):
+
+| At H1, `carry` against | `rw` | `start` | `rest` | `carried` | `share` |
+|---|---:|---:|---:|---:|---:|
+| Revenue: spread of the yearly means | 0.0286 | 0.0253 | 0.0062 | 0.0080 | 0.0067 |
+| Revenue: sign-flip p | 0.016 | 0.016 | 0.016 | 0.016 | 0.781 |
+| Operating profit: spread | 0.0117 | 0.0110 | 0.0034 | 0.0061 | 0.0051 |
+| Operating profit: sign-flip p | 0.016 | 0.016 | 0.047 | 0.031 | 0.297 |
 
 ### The first and third quarter: reported, no verdict
 
@@ -1054,15 +1090,16 @@ The 80% range of the rule that ships (`rest`, the shared layer), by point; "held
 | Revenue | Q3 | 386 of 566 = 68.2% | 96 / 84 | 55%, 60%, 80%, 64%, 84% | **outside** | no range |
 | Profit | Q1 | 413 of 629 = 65.7% | 103 / 113 | 62%, 51%, 65%, 64%, 77%, 88% | **outside** | no range |
 | Profit | H1 | 614 of 843 = 72.8% | 109 / 120 | 66%, 54%, 69%, 68%, 79%, 89%, 84% | inside | range |
-| Profit | Q3 | 421 of 600 = 70.2% | 84 / 95 | 68%, 66%, 68%, 66%, 82% | inside, by one forecast | range |
+| Profit | Q3 | 421 of 600 = 70.2% | 84 / 95 | 68%, 66%, 68%, 66%, 82% | inside, with one forecast to spare | range |
 
 **N3 is refuted at three of six points.** I expected every point inside the band and below 80%; all six are
 below 80%, and the first quarter (both targets) and revenue after the third quarter are outside. The
 pattern is round 1's: a layer built from earlier years' errors is too narrow while a shock is arriving and
 working through (fiscal 2019 to 2022 held 44% to 71%, with one cohort at 80%) and too wide once calm returns (fiscal 2024 and 2025
 held 84% to 93%). Averaged, it lands near 70%, not 80%. The band was applied by the letter: profit after
-the third quarter shows a range on the strength of one forecast (420 of 600 would be 70.0%), and nobody
-should read 70.2% as a pass with room. Every range on the page should be read as somewhat too narrow.
+the third quarter shows a range with one forecast to spare (420 of 600 is the limit itself, 70.0%), and nobody
+should read 70.2% as a pass with room. Over all the years scored the ranges were somewhat too narrow; over the two
+latest, whose half-year reports are what the page shows, they were too wide for revenue (section 3).
 
 At the start of the year the page repeats round 1's forecast (section 6 of Part I). With this study's range layer
 its ranges held 633 of 914 times for revenue (69.3%) and 646 of 931 for profit (69.4%), just outside the band
@@ -1275,7 +1312,8 @@ the method; none of this is a statement about a real ledger.
   companies are listed by EDINET without a securities code and are in neither round's annual panel (I-C,
   C1). Round 1's published numbers stand as numbers about the panel it had; its limits should have said so.
 - **Three nine-month years in round 1's annual history** (its section 8) reach this study only through
-  `start`, a baseline far behind at every in-year point; no in-year evidence touches them.
+  `start`, a baseline far behind at every in-year point: at most the 135 scored cells of those three companies (72 for
+  revenue, 63 for profit, the start of the year included). No in-year evidence touches them.
 - **Whether quarterly figures published at the exchange would change any of this.** They exist after 2024
   (from general knowledge, not from our data); this project reads statutory reports only.
 - **Households.** All of section 7a is simulation by the project that wrote the method.
@@ -1358,5 +1396,11 @@ Part I is as registered. What was done differently, or in addition:
    measure it from the mechanical rule's middle, and the row is among the numbers compared. For revenue after the
    first quarter the share fell from 17.2% to 15.4% and its interval over years now includes zero. No verdict
    rests on it.
+
+10. **Tables Part I asked for and the first version of this part did not print**, added after a clause-by-clause reading
+   against Part I on the day of the run: every half-year number by kind of report, the spread of the yearly means
+   and the sign-flip test beside each verdict (section 3), late reports by fiscal year, and the count of cells that
+   round 1's three nine-month years can reach. The first of them matters: the pooled record of the half-year ranges
+   hides two different stretches. No verdict or display rule rests on them.
 
 Nothing else. The study was run once.
