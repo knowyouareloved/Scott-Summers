@@ -1,6 +1,6 @@
 # Nowcast results (SYNTHETIC PANEL: made-up companies, not a finding)
 
-in-year panel `174b1aa161b9` · round 1's forecasts `b1bbf7371d57` · constants `243d3ca41dcf` · panel day 2026-12-01
+in-year panel `2dbbd72662b2` · round 1's forecasts `b1bbf7371d57` · constants `243d3ca41dcf` · panel day 2026-12-01
 
 ## The confirmatory tests (`carry` against all five baselines)
 
