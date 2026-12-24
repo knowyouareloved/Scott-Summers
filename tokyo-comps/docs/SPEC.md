@@ -223,6 +223,15 @@ only place that creates elements, and data goes in as text.
 - "What the price takes for granted" (`src/view/outlook.js`) reads P/B backwards with
   `src/forecast.js`. When `data/forecast.json` has companies in it, a fan chart appears under it with its
   backtest beside it.
+- "This year so far" is fetched the same way, through a second door in `src/view/ahead.js`: its code
+  (`src/view/nowcast.js`, rules in `src/nowcast.js`), its words (`src/words-nowcast.js`), its stylesheet (`nowcast.css`)
+  and `data/nowcast.json`, which the nowcast study writes (`nowcast/artefact.py`). A first visit fetches none of them and
+  stays under 130 KB; the four files together have a cap of their own (`tests/site.test.mjs`). The page applies the display
+  rule itself from the counts in the file (a range only where at least 100 earlier ranges from at least 4 fiscal years were
+  checked at that point of the year and 70 to 90% of them held), and a test holds its limits equal to the file's. A missing
+  file, a file that is not JSON, a file of another version and a damaged entry each have a sentence of their own;
+  `tests/nowcast.test.mjs` damages the file in a few thousand ways, and `tests/browser.mjs` checks every state in three
+  browsers. What the section says and does not say, for a reader: METHODS.md, "This year so far, in plain words".
 - "What next year may bring" is fetched when a reader gets near it or presses its button (`src/view/ahead.js`):
   code, words (`src/words-forward.js`) and data. The section itself (`src/view/forward.js`, rules in `src/forward.js`) reads `data/forecasts.json`, written by
   the lab. A range is drawn only beside its own record, and only when such ranges held between 70% and 90% of the

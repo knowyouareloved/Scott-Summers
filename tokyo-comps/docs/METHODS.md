@@ -195,6 +195,47 @@ The page has a section on the next fiscal year. The full protocol, with its hypo
 - **Which doubt is bigger?** Two things are unsure when a company is priced on next year: which peer to compare with
   and what the year brings. The page moves one at a time. It is arithmetic on a multiple, not a guess at the price.
 
+## This year so far, in plain words
+
+The page has a section on the fiscal year that is running now. The full protocol, with its hypotheses, results and
+limits, is in [NOWCAST.md](NOWCAST.md). This is what a reader of the page needs.
+
+- **What is shown.** For sales and for operating profit: what the company has reported since the year began (the
+  figures of its quarterly or half-year reports, each with the document it was read from), and a range for the full
+  year. The range is made again each time a report is filed: on the day last year's annual report came out ("start
+  of the year"), and after the first-quarter, half-year and third-quarter reports where they exist. A year that began
+  on or after 1 April 2024 has one in-year report in EDINET, the half-year report, so the section then has two rows.
+- **Whose arithmetic it is.** Ours, from statutory filings alone. A company publishes its own forecast for the year in
+  its earnings summaries. Those are not in EDINET and not in this project's data. The range has not been compared with
+  the company's forecast and does not stand for it, and the page says so directly under the range.
+- **What the count beside a range counts.** Ranges made the same way AT THE SAME POINT of earlier years, over all the
+  companies tested: "124 of 156 held after the half-year report". A range made late in a year is easier to get right
+  than one made at its start, so one count for all ranges together would flatter the early ones. Each point has its
+  own count, and where the count comes from two kinds of year (with quarterly reports, with a half-year report only)
+  both are printed.
+- **When no range is shown.** Where fewer than 100 earlier ranges from fewer than 4 fiscal years could be checked at
+  that point, and where fewer than 7 or more than 9 in 10 held. These limits were set before the test. The reported
+  figures stay; so does the plain sum "reported so far + what the remaining months brought last year", marked as
+  addition and not as a tested forecast.
+- **Which count decides.** The one over all companies. A sector's own count is printed from 20 ranges over 4 years
+  on, and never decides. If a sector's own count is under 7 in 10, the page says that for this sector the range
+  should not be read as 8 in 10.
+- **How much of a narrow range is only the calendar.** Any range for a full year narrows as the year goes on, because
+  the months already reported are no longer guessed. The section takes that part out by subtraction, for sales: it
+  asks how wide the range would be now if it were as wide, for each yen still to come, as it was at the start for each
+  yen of the whole year. What is left over, if anything, is the range for the remaining months being tighter. For
+  profit the sum is not done, because profit reported so far is no floor: a later quarter can lose money.
+- **The plainest rule stands beside it.** "Reported so far + the rest of last year" is addition. Its range at the
+  same point, and its own count, are printed next to the range shown. Where no method could be shown to beat that
+  sum, the range shown IS that sum, and the page says so.
+- **What not to conclude.** That the range is the company's guidance, or better than it (never compared). That a
+  narrow range late in the year shows skill (most of it is reported months). That a count over a handful of years
+  describes a year unlike any of them. That any of this says where a share price will go: nothing here forecasts
+  prices, and nothing is advice.
+- **Made-up and old data.** A file of test data is marked in a red frame in the section and inside each picture. The
+  section prints the day its reports go up to, and flags the file once that day is more than two months back. Three
+  months after a fiscal year has ended, or once its annual report is on the page, the year is no longer shown here.
+
 ## 5. Are the numbers comparable?
 
 - **Goodwill.** Japanese GAAP writes goodwill off every year; IFRS doesn't. Adding it back moves Seven & i's P/E
