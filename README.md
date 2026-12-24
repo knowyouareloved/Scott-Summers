@@ -73,10 +73,12 @@ cd tokyo-comps
 pip install -r requirements-dev.txt -r lab/requirements.txt
 python -m pytest -q                # pipeline and lab tests
 python -m lab.study --smoke --check   # the study on made-up companies, reproduced byte for byte
-python -m nowcast.study --smoke --check   # the in-year study on a made-up panel, likewise
+python -m nowcast.study --smoke --check   # the in-year study on a made-up panel, likewise (see the note on pictures)
 python -m pipeline.inyear --check     # the real in-year panel rebuilt from the kept reports
 python -m pipeline.inyear --frozen    # ... and unchanged since the registered run
 ```
+
+A note on that check: it also compares four pictures, and a PNG's bytes depend on the machine that drew it. If it reports that only `skill.png`, `coverage.png`, `narrowing.png` and `carry.png` differ, the numbers were reproduced; CI compares the four data files and redraws the pictures.
 
 No key and no network are needed for any of this. Where the real filings came from, and how to fetch them again with a key of your own: [docs/DATA-ROUTE.md](docs/DATA-ROUTE.md).
 
