@@ -616,6 +616,20 @@ it checks the hash of the frozen file, refuses to read any cohort-2026 outcome b
 check of R3, and prints R6, R7, R9 and R10. The script is committed with this registration or directly
 after it and is not changed afterwards except to repair a fault, which is then listed.
 
+**Part R-A. Clarifications (24 December 2026, the day of registration; nothing computed on cohort 2026).**
+
+- *R-A1, to R1.* The SHA-256 given in R1 is that of the **uncompressed** table, as round 1's own
+  `lab/out/real/SHA256SUMS` records it (a gzip file's bytes depend on the tool that wrote it). The script
+  checks that hash.
+- *R-A2, to R3.* The outcome reader is round 1's own function (`lab.facts.truth`), because the registered
+  definition of an outcome is that function. Run today on the cohorts before 2026 (`--selfcheck`, which
+  asks for no outcome of cohort 2026), it reproduced 1,764 of 1,764 frozen outcomes. The scoring is written
+  separately in the script and checked on made-up rows with a known answer (`--selftest`).
+- *R-A3, to R4 and R11.* The script reads the panel's own `generated_at` and refuses a panel generated
+  outside 1 to 31 July 2027, or any run before 1 July 2027. If the owner must run it later than July 2027,
+  `--deviation "reason"` prints the reason at the head of the output; that reason is then listed as a
+  deviation. Before 1 July 2027 nothing unlocks it.
+
 ---
 
 # Part H. The household parallel: a month in progress (bar registered 24 December 2026)
