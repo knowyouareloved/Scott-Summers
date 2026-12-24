@@ -79,3 +79,10 @@ def test_known_on_a_day_never_shows_a_later_document(rows):
         assert all(r["filed_on"] <= day for r in known.values())
         own = iy.as_of(rows, day, own=True)
         assert all(r["rel_year"] == 0 for r in own.values()) and set(own) <= set(known)
+
+
+def test_a_frozen_panel_and_its_parser_are_as_frozen_or_the_change_is_a_listed_deviation():
+    problems = iy.frozen_problems(OUT)
+    if problems is None:
+        pytest.skip("the real in-year panel is not frozen yet")
+    assert problems == [], "run `python -m pipeline.inyear --deviate REASON AGREED_WITH` once THINKER has agreed"

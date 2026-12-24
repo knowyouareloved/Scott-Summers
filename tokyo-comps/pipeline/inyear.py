@@ -1039,6 +1039,75 @@ def render(rows: list[Row], universe: dict[str, Any], report: dict[str, Any], *,
     return files
 
 
+# -- the freeze ---------------------------------------------------------------
+FROZEN = "FROZEN.json"
+# What decides the panel's rows: the files that read a report, and the mappings.
+PARSER_FILES = ("inyear.py", "panel.py", "parse.py", "history.py", "archive.py", "facts.py", "notes.py", "elements.yaml")
+PANEL_FILES = ("facts.csv", "panel.csv", "companies.csv", "checks.json", "filings.json")
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def state(out: Path = OUT, code: Path | None = None) -> dict[str, Any]:
+    """The hashes a freeze holds: the panel's files and the parser's."""
+    code = code or Path(__file__).parent
+    manifest = fs.read_json(out / "manifest.json", {})
+    return {"panel": {name: _sha(out / name) for name in PANEL_FILES if (out / name).exists()},
+            "parser": {name: _sha(code / name) for name in PARSER_FILES},
+            "parser_version": PARSER, "annual_parser_version": pn.PARSER,
+            "annual_facts_sha256": (manifest.get("annual_panel") or {}).get("facts_sha256"),
+            "counts": manifest.get("counts")}
+
+
+def freeze(out: Path = OUT, when: str = "", note: str = "", code: Path | None = None) -> dict[str, Any]:
+    """Record the panel and the parser as they are (data/inyear/FROZEN.json).
+    From then on `frozen_problems` reports any difference. A frozen panel is
+    changed only by `deviate`: a numbered entry with its reason and who
+    agreed, which is what the research protocol asks for (docs/NOWCAST.md,
+    section 3 and A9): no parser fix prompted by a forecast error can pass
+    unseen."""
+    if (out / FROZEN).exists():
+        raise ValueError(f"{out / FROZEN} exists: a frozen panel changes only through a listed deviation")
+    record = {"schema": "tokyo-comps/inyear-freeze@1", "frozen_at": when, "note": note, **state(out, code),
+              "deviations": []}
+    fs.write_json(out / FROZEN, record)
+    return record
+
+
+def deviate(out: Path, when: str, reason: str, agreed_with: str, code: Path | None = None) -> dict[str, Any]:
+    """Add a deviation to a frozen panel: the present state becomes the valid
+    one, the one before stays on record."""
+    record = fs.read_json(out / FROZEN, None)
+    if record is None:
+        raise ValueError(f"no {out / FROZEN}: nothing is frozen")
+    if len(reason.strip()) < 30 or not agreed_with.strip():
+        raise ValueError("a deviation needs its reason in a full sentence and the name of who agreed to it")
+    now = state(out, code)
+    last = record["deviations"][-1] if record["deviations"] else record
+    changed = sorted(f"{part}/{name}" for part in ("panel", "parser")
+                     for name in {*now[part], *last[part]} if now[part].get(name) != last[part].get(name))
+    if not changed:
+        raise ValueError("nothing differs from the frozen state: no deviation to record")
+    record["deviations"].append({"n": len(record["deviations"]) + 1, "at": when, "reason": reason.strip(),
+                                 "agreed_with": agreed_with.strip(), "changed": changed, **now})
+    fs.write_json(out / FROZEN, record)
+    return record
+
+
+def frozen_problems(out: Path = OUT, code: Path | None = None) -> list[str] | None:
+    """None if the panel is not frozen; else what differs from the frozen
+    state (or from its last listed deviation): an empty list is good."""
+    record = fs.read_json(out / FROZEN, None)
+    if record is None:
+        return None
+    last = record["deviations"][-1] if record["deviations"] else record
+    now = state(out, code)
+    return sorted(f"{part}/{name} differs from the frozen state" for part in ("panel", "parser")
+                  for name in {*now[part], *last[part]} if now[part].get(name) != last[part].get(name))
+
+
 def archive_of(out: Path = OUT) -> ar.Archive:
     return ar.Archive(out, keep=keep)
 
@@ -1051,12 +1120,34 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--contexts", action="store_true", help="print which context names the held reports use")
     ap.add_argument("--checks", action="store_true", help="print the panel's checks against itself (checks.json)")
     ap.add_argument("--years", type=float, default=10.0)
+    ap.add_argument("--freeze", metavar="NOTE", help="record the panel and the parser as they are (FROZEN.json)")
+    ap.add_argument("--deviate", nargs=2, metavar=("REASON", "AGREED_WITH"),
+                    help="a frozen panel was changed on purpose: list the change with its reason and who agreed")
+    ap.add_argument("--frozen", action="store_true", help="exit 1 if panel or parser differ from the frozen state")
     args = ap.parse_args(argv)
     out, annual_dir = Path(args.out), Path(args.annual)
     archive = archive_of(out)
     if args.contexts:
         print(json.dumps(context_census(archive.filings()), ensure_ascii=False, indent=1))
         return 0
+    stamp = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    if args.freeze is not None or args.deviate or args.frozen:
+        try:
+            if args.freeze is not None:
+                freeze(out, stamp, args.freeze)
+                print(f"frozen: {out / FROZEN}")
+            elif args.deviate:
+                made = deviate(out, stamp, *args.deviate)["deviations"][-1]
+                print(f"deviation {made['n']}: {', '.join(made['changed'])}")
+        except ValueError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        problems_ = frozen_problems(out)
+        if problems_ is None:
+            print("the panel is not frozen")
+            return 1
+        print("\n".join(problems_) if problems_ else "panel and parser are as frozen")
+        return 1 if problems_ else 0
     if args.checks:
         got = fs.read_json(out / "checks.json", None)
         if got is None:

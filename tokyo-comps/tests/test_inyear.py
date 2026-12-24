@@ -643,3 +643,34 @@ def test_reading_the_held_reports_again_keeps_the_index_and_asks_for_no_list(mad
     assert len([d for d in new if not d.startswith("SYQ")]) <= 3       # and no day of lists but the newest
     assert {d for d, r in again.index["filings"].items() if r["status"] == "held"} == held
     assert all(len(again.path(d).read_bytes()) < len(before[d]) for d in held)
+
+
+def test_a_frozen_panel_changes_only_through_a_listed_deviation(made, tmp_path):
+    out, code = tmp_path / "panel", tmp_path / "code"
+    out.mkdir()
+    code.mkdir()
+    for name, text in made[2].items():
+        (out / name).write_text(text, encoding="utf-8")
+    for name in iy.PARSER_FILES:
+        (code / name).write_text((ROOT / "pipeline" / name).read_text(encoding="utf-8"), encoding="utf-8")
+    assert iy.frozen_problems(out, code) is None
+    record = iy.freeze(out, "2026-12-24T18:00:00Z", "complete", code)
+    assert set(record["parser"]) == set(iy.PARSER_FILES) and "facts.csv" in record["panel"]
+    assert record["counts"]["companies"] == 44 and iy.frozen_problems(out, code) == []
+    with pytest.raises(ValueError, match="listed deviation"):
+        iy.freeze(out, "2026-12-25T00:00:00Z", "again", code)
+    # a parser edit, even one that leaves today's panel as it is, shows
+    (code / "inyear.py").write_text((code / "inyear.py").read_text(encoding="utf-8") + "# a fix\n", encoding="utf-8")
+    assert iy.frozen_problems(out, code) == ["parser/inyear.py differs from the frozen state"]
+    with pytest.raises(ValueError, match="full sentence"):
+        iy.deviate(out, "2026-12-26T00:00:00Z", "fix", "THINKER", code)
+    with pytest.raises(ValueError, match="who agreed"):
+        iy.deviate(out, "2026-12-26T00:00:00Z", "The reader took a parent-only column for the group's.", "", code)
+    done = iy.deviate(out, "2026-12-26T00:00:00Z", "The reader took a parent-only column for the group's.", "THINKER", code)
+    assert done["deviations"][0]["changed"] == ["parser/inyear.py"] and done["deviations"][0]["n"] == 1
+    assert iy.frozen_problems(out, code) == [] and done["parser"] != done["deviations"][0]["parser"]
+    with pytest.raises(ValueError, match="nothing differs"):
+        iy.deviate(out, "2026-12-27T00:00:00Z", "Nothing changed at all, but somebody asked for an entry.", "THINKER", code)
+    # and a changed panel file shows as well
+    (out / "facts.csv").write_text((out / "facts.csv").read_text(encoding="utf-8") + "x\n", encoding="utf-8")
+    assert iy.frozen_problems(out, code) == ["panel/facts.csv differs from the frozen state"]
