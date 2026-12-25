@@ -69,6 +69,8 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
       assert.deepEqual(await p.evaluate(layout), []);
       for (const v of [r.half, 100, 118, 160]) { await p.fill("#g-exact", String(v)); if (v < 119) assert.deepEqual(await p.evaluate(layout), [], `at ${v}`); }
       if (width !== 768) assert.deepEqual(await rules(p), []);
+      await p.fill("#g-exact", "1000"); assert.ok((await p.textContent(".why-not")).includes("300")); assert.deepEqual(await p.evaluate(layout), []);
+      if (width < 700) assert.ok((await p.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector(".why-not")); return r.getBoundingClientRect().left; })) > width / 2, "said on the open ground, in its ink");
       await say(p, 104); assert.match(await p.textContent(".who"), new RegExp(ja ? r.name.ja : r.name.en));
       assert.deepEqual(await p.evaluate(layout), []);
       if (width !== 768) assert.deepEqual(await rules(p), []);
@@ -137,8 +139,8 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   await check(`${engine}: exact entry, odd entry, and what cannot be`, async () => {
     const p = await open("home/play.html"), lock = p.locator(".controls .go");
     assert.ok(await lock.isDisabled());
-    for (const [typed, ok] of [["", false], ["abc", false], ["12", false], ["１０４．５", true], ["104,5", true], ["-5", false], ["1e2", false]]) { await p.fill("#g-exact", typed); assert.equal(await lock.isEnabled(), ok, typed); }
-    await p.fill("#g-exact", "104,5"); await p.press("#g-exact", "Enter"); await p.waitForSelector(".verdict"); assert.match(await p.textContent(".misses"), /You said 104\.5/);
+    for (const [typed, says] of [["", /^$/], ["abc", /Type a number/], ["12", /less than the 56\.1 already reported/], ["１０４．５", null], ["1000", /up to 300/], ["104,5", null], ["-5", /Type a number/], ["1e2", /Type a number/]]) { await p.fill("#g-exact", typed); assert.equal(await lock.isEnabled(), !says, typed); assert.match(await p.textContent(".why-not"), says ?? /^$/, typed); assert.equal(await p.getAttribute("#g-exact", "aria-invalid") ?? "false", String(!!says && typed !== ""), typed); }
+    await p.fill("#g-exact", "104,5"); await p.press("#g-exact", "Enter"); await p.waitForSelector(".verdict"); assert.match(await p.textContent(".misses"), /You: 104\.5/);
     await p.context().close();
   });
   await check(`${engine}: the front page's round counts, a reload goes on, another day starts anew`, async () => {

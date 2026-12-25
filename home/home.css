@@ -120,6 +120,8 @@ html[data-js] .hero:not([data-playing], [data-still])::before { transform: scale
 .misses caption { text-align: left; font-weight: 700; padding-bottom: 4px; }
 .misses th { text-align: left; font-weight: 700; width: 34%; padding: 7px 16px 7px 0; vertical-align: top; }
 .misses small { display: block; font-size: 15px; font-weight: 400; line-height: 1.35; }
+.misses .key { width: 26px; height: 12px; margin-right: 8px; fill: none; stroke: currentColor; stroke-width: 2; } .misses .key.own { display: none; } .misses .key.you { stroke-width: 3; } .misses .key.you path { stroke-dasharray: 3 5; stroke-linecap: round; }
+.why-not { flex-basis: 100%; min-height: 1.5em; font-size: 15px; font-weight: 700; margin: 0; }
 .misses td { padding: 7px 0; } .misses .off { width: 8.5em; padding-left: 16px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
 .misses .bar span { position: relative; display: block; height: 22px; }
 .misses .bar span::after { content: ""; position: absolute; left: calc(50% - 1.5px); top: -8px; bottom: -8px; width: 3px; background: var(--on-sun); }
@@ -178,10 +180,11 @@ footer { margin: 80px var(--edge) 0; padding: 20px 0 48px; border-top: 2px solid
   .field { height: 300px; margin-top: 0; } .hero .field, .play .split:not([data-under-way]) .field { margin-top: -72px; } .field text { font-size: 13px; } .field .num { font-size: 16px; }
   .handle-v { font-size: 28px; }
   .split[data-asking] .foot { display: flex; flex-direction: column-reverse; align-items: stretch; } .split[data-asking] .how { width: calc(50vw - 30px); font-size: 14px; }
-  .controls { justify-content: space-between; } .controls label { display: none; } .go { padding-inline: 18px; }
+  .controls { justify-content: space-between; } .controls label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .go { padding-inline: 18px; }
   .dial input { width: 4.4em; }
   .how { font-size: 15px; }
-  .misses th { width: 44%; padding-right: 10px; } .misses .off { width: 6.1em; padding-left: 8px; white-space: normal; } .misses small { font-size: 14px; }
+  .misses th { width: 44%; padding-right: 10px; } .why-not { padding-left: calc(50% + 14px); font-size: 14px; line-height: 1.35; }
+  .misses .key { width: 20px; margin-right: 5px; } .misses .off { width: 6.7em; padding-left: 8px; white-space: normal; } .misses small { font-size: 14px; }
   .verdict { font-size: 22px; }
   .bar .marks { gap: 2px; } .bar .marks li { width: auto; flex: 1; height: 19px; border-width: 1.5px; font-size: 12px; }
   .play .split h1 { font-size: 31px; } .play .split h1:lang(ja) { font-size: 20px; } .play .split[data-under-way] .about > p { display: none; } .play .split[data-under-way] .bar { margin-top: 0; }

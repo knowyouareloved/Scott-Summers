@@ -1,6 +1,6 @@
 // The game on a page. The same code runs in two places: the front page plays the first round of the day in its
 // opening, home/play.html plays all ten and then more at random. The rules are in game.js, the picture in plot.js.
-import { ROUNDS, KEY, readCases, daily, random, dayNumber, score, total, clamp, minus, mark, signed, readKept, meet, record } from "./game.js";
+import { ROUNDS, KEY, LIMIT, readCases, daily, random, dayNumber, score, total, clamp, minus, mark, signed, readKept, meet, record } from "./game.js";
 import { frame, roof, shapes } from "./plot.js";
 import { WORDS, day, yearName, yen } from "./words.js";
 
@@ -76,7 +76,7 @@ export async function game(host, { home, first = false }) {
     if (shown) return;
     guess = clamp(set[i], v);
     if (guess > top * 0.985) top = Math.max(top * 1.25, guess * 1.06); // pulled to the ceiling: there is more room above
-    if (from !== field2) field2.value = guess.toFixed(1);
+    if (from !== field2) { field2.value = guess.toFixed(1); field2.removeAttribute("aria-invalid"); foot.querySelector(".why-not").textContent = ""; }
     lock.disabled = false;
     draw();
   };
@@ -119,11 +119,16 @@ export async function game(host, { home, first = false }) {
     const r = set[i];
     delete host.dataset.shown; host.dataset.asking = "";
     fill(says, !first && h("p", { class: "count" }, w.round(i + 1, ROUNDS)), h("p", { class: "sector" }, w.clue(r.sector[lang])), h("p", null, w.usual(r.usual)), h("p", { class: "ask" }, w.ask));
-    field2 = h("input", { id: "g-exact", type: "text", inputmode: "decimal", autocomplete: "off", size: "5", maxlength: "6", placeholder: "?", on: { input: () => { const v = typed(field2.value); if (v >= r.half) put(v, field2); else { guess = null; lock.disabled = true; draw(); } }, change: () => { if (guess !== null) field2.value = guess.toFixed(1); } } });
+    const why = h("p", { id: "g-why", class: "why-not", role: "status" });
+    field2 = h("input", { id: "g-exact", type: "text", inputmode: "decimal", autocomplete: "off", size: "5", maxlength: "6", placeholder: "?", "aria-describedby": "g-why", on: { input: () => {
+      const v = typed(field2.value), no = !field2.value.trim() ? "" : Number.isNaN(v) ? w.whyNot.odd : v < r.half ? w.whyNot.low(r.half.toFixed(1)) : v > LIMIT ? w.whyNot.high(LIMIT) : null;
+      why.textContent = no ?? ""; field2.setAttribute("aria-invalid", !!no);
+      if (no === null) put(v, field2); else { guess = null; lock.disabled = true; draw(); }
+    }, change: () => { if (guess !== null) field2.value = guess.toFixed(1); } } });
     lock = h("button", { type: "submit", class: "go", disabled: true }, w.lock);
     const step = (by, sign, label) => h("button", { type: "button", class: "step", "aria-label": label, on: { click: () => put((guess ?? 100) + by) } }, sign);
     foot.replaceChildren(h("form", { class: "controls", novalidate: true, on: { submit: (e) => { e.preventDefault(); if (guess !== null) answer(); } } },
-      h("label", { for: "g-exact" }, w.exact), h("span", { class: "dial" }, step(-0.5, "−", w.less), field2, step(0.5, "+", w.more)), lock));
+      h("label", { for: "g-exact" }, w.exact), h("span", { class: "dial" }, step(-0.5, "−", w.less), field2, step(0.5, "+", w.more)), lock, why));
     foot.prepend(h("p", { class: "how" }, w.how, lang === "ja" ? "" : " ", w.hidden));
     progress(); draw();
     if (focus) { handle.focus({ preventScroll: true }); see(host); }
@@ -149,19 +154,21 @@ export async function game(host, { home, first = false }) {
     const next = first ? h("a", { class: "go", href: `${home}${lang === "ja" ? "play.ja.html" : "play.html"}` }, guesses.length >= ROUNDS ? w.goDone : w.go(ROUNDS - guesses.length))
       : h("button", { type: "button", class: "go", on: { click: () => (last ? finish(true) : ask(i + 1, true)) } }, last ? w.finish : w.next);
     foot.replaceChildren(h("div", { class: "after" }, h("p", { class: "verdict" }, sign(mark(s.gain)), " ", verdict), next),
-      misses(r, [["you", w.you, w.youHow(guess), guess], ["sum", w.sum, w.sumHow(r), r.sum], ["own", w.own, w.ownHow(r), r.own]]),
+      misses(r, [["you", w.you, null, guess], ["sum", w.sum, w.sumHow(r), r.sum], ["own", w.own, w.ownHow(r), r.own]]),
       h("p", { class: "range-says" }, w.range(r)), source(r));
     progress(); draw();
     if (now) { live.textContent = `${r.name[lang]}. ${w.at(r.full.toFixed(1))} ${verdict}.`; next.focus({ preventScroll: true }); see(says); } // on a phone the controls were pressed below the picture
   };
 
+  /** The line each one has in the picture above. The own-share rule has none there. */
+  const key = (cls) => { const [el] = svg([["svg", { viewBox: "0 0 26 12", class: `key ${cls}`, "aria-hidden": "true" }]]); el.append(...svg(cls === "you" ? [["path", { d: "M1 6h14" }], ["circle", { cx: 20, cy: 6, r: 4.5 }]] : cls === "sum" ? [["path", { d: "M1 6h24" }]] : [])); return el; };
   /** Three misses on one scale. The upright line is what happened. */
   const misses = (r, rows) => {
     const most = Math.max(...rows.map(([, , , v]) => Math.abs(minus(v, r.full))), 1);
     return h("table", { class: "misses" }, h("caption", null, w.miss), h("tbody", null, rows.map(([cls, name, how, v]) => {
       const d = minus(v, r.full), i2 = h("i", { class: d < 0 ? "low" : "high" });
       i2.style.width = `${(Math.abs(d) / most) * 50}%`;
-      return h("tr", { class: cls }, h("th", { scope: "row" }, name, h("small", null, how)), h("td", { class: "bar", "aria-hidden": "true" }, h("span", null, i2)), h("td", { class: "off" }, d === 0 ? w.exactly : d < 0 ? w.low(Math.abs(d).toFixed(1)) : w.high(d.toFixed(1))));
+      return h("tr", { class: cls }, h("th", { scope: "row" }, key(cls), w.named(name, v), how && h("small", null, how)), h("td", { class: "bar", "aria-hidden": "true" }, h("span", null, i2)), h("td", { class: "off" }, d === 0 ? w.exactly : d < 0 ? w.low(Math.abs(d).toFixed(1)) : w.high(d.toFixed(1))));
     })));
   };
   let filings = null;
