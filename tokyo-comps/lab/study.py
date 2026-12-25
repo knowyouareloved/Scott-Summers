@@ -60,6 +60,7 @@ def publish(forecasts: dict[str, Any], root: Path = ROOT) -> None:
     """data/forecasts.json: the run's forecasts.json for the page. Same forecasts and record for every company; the
     reported years (for the page's plots) only for the companies the page shows (data/universe.json), and no indentation:
     readers download this file."""
+    forecasts = artefact.with_every_name(forecasts)
     shown: set[str] = set()
     universe = root / "data" / "universe.json"
     if universe.exists():
