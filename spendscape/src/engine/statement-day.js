@@ -18,8 +18,9 @@
 // and a monthly statement downloaded in the middle of the next month ends with its month.
 // Only a file that reaches the ledger's last row is asked. An older or narrower export knows less than the ledger does.
 //
-// A claim is believed only if the silence it implies, from the last row to that day, is no longer
-// than silences this ledger has had before. An old file opened today, whose date was lost on the way,
+// A claim is believed only if the silence it implies, from the last row to that day, is believable. A day that
+// whoever made the export wrote into it, in a title or the name, is taken up to a month after the last row. The file's date
+// is taken only as far as this ledger has been silent before: an old file opened today, whose date was lost on the way,
 // claims months of silence, and is not believed: then the last row counts, as it did before this
 // existed, and the claim is handed on as a question (`asked`) for the page to put to the person.
 // What the person says goes before everything, for as long as the ledger ends with the same row.
@@ -31,7 +32,7 @@ import { MONTH_NAMES, isCalendarDay } from './date-cell.js';
 
 export const STATEMENT = Object.freeze({
   QUIET: 3,         // days without a row that are believed in any ledger: a weekend, a slow bank
-  HOLE: 31,         // a longer gap between two rows is a hole between exports, not a quiet stretch
+  HOLE: 31,         // a longer gap between two rows is a hole between exports, not a quiet stretch; the export's own words are believed as far
   LOOK_BACK: 366,   // days before the last row in which the ledger's own silences are looked for
 });
 
@@ -146,7 +147,7 @@ export function statementDay({ day, n }, files, answer = null) {
     const claim = claimOf(file);
     if (!claim) continue;
     // A later export with the same last row shows that nothing happened until it was made.
-    if (claim.day - lastRow <= quiet) { if (!believed || claim.day > believed.day) believed = claim; }
+    if (claim.day - lastRow <= (claim.source === 'file' ? quiet : STATEMENT.HOLE)) { if (!believed || claim.day > believed.day) believed = claim; }
     else if (!asked || claim.day < asked.day) asked = claim;
   }
   if (answer && answer.lastRow === lastRow && answer.day >= lastRow) return { ...base, day: answer.day, source: 'you', file: null, asked: null };

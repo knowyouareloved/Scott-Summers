@@ -21,10 +21,12 @@ nothing leaves the tab. No backend, no build step, no runtime dependencies.
    rows behind it, and adds them up again.
 3. **Look at the forecast.** Every month is a range, and under it stands what the same method
    would have said about the past months, misses included.
-4. **Correct a category** in the table at the bottom. Every row of that merchant and every chart
+4. **Ask under *Plan ahead*** how likely it is to stay under an amount, by the end of a month or in all of the year, and what
+   one subscription less would change. The answer counts 1,000 simulated futures.
+5. **Correct a category** in the table at the bottom. Every row of that merchant and every chart
    follow, and the same list takes the correction back. (Learning needs merchants with similar
    names, which the demo does not have: [three lines that show it](#learning-from-corrections).)
-5. **Then try your own file** (*New file*, or drop it on the page).
+6. **Then try your own file** (*New file*, or drop it on the page).
 
 ## Privacy
 
@@ -46,6 +48,7 @@ files ─► ingest.js ─► ledger.js ─► batch.js ─► kernels.js + dete
          quarantine    canonical    distinct     anomalies, monthly         the ridges,
          bad rows      order        description  footers, forecast          the forecast
                  └──────────── src/engine/engine.js, inside one Web Worker ─────────┘
+                              plan.js: the months ahead, asked for after that
 ```
 
 - **Columns and a dictionary.** Dates are `Int32` day numbers, amounts are integer cents in a
@@ -66,9 +69,28 @@ The analysis is deliberately simple. A charge is **recurring** when a merchant's
 steady interval and a steady amount. It is **unusual** by the modified z-score (median and MAD, so
 one laptop cannot hide itself by moving the average). The **forecast** adds the bills that fall
 due to the median of everything else; its ranges come from how far it missed in the past, and
-should hold 8 times in 10. It knows no trend and no season.
+should hold 8 times in 10. It knows no trend and no season. It starts from the day the statement was made, where the file says
+so or you do, and names that day.
 
 Why it is built this way, and what was rejected: [docs/DESIGN.md](docs/DESIGN.md).
+
+## Plan ahead
+
+A forecast of one month cannot say how likely it is to stay under €12,000 until December, nor what cancelling
+a gym would change. The card draws 1,000 possible futures from your own rows instead, day by day, and counts them: bills on their
+days at their latest price, everyday spending in stretches of two weeks at today's level, large irregular amounts at the rate they came.
+
+- **"About 7 in 10"** is the answer to an amount you type, with the likely range under it.
+- **What if** a subscription stops, or costs more? A second fan from the *same* futures. Only that bill differs, so the difference is that
+  bill and not chance.
+- **Tested before it was shown**, on 3,600 made-up households from two simulators, against a bar signed before the one confirmation run: the 80% range
+  held 79% to 88% of the time up to six months ahead, and when the plan said about 7 in 10, 7 to 8 in 10 came true. Eleven months ahead failed, so the card
+  stops at six.
+- **What it cannot do:** see a change of life coming. Where a job was lost, somebody moved or a child arrived in the months ahead, the range held about half the time.
+  And no real bank statement was tested.
+
+The bar, the results and what failed: [docs/PLAN-AHEAD.md](docs/PLAN-AHEAD.md). Why it is built this way:
+[docs/DESIGN.md](docs/DESIGN.md#18-plan-ahead-why-paths).
 
 ## Learning from corrections
 
@@ -153,6 +175,7 @@ Off by default. *Keep on this device* stores the ledger in the browser under a p
 | Forecast and learning | 1,800 simulated households and 60 invented people, neither of them real statements, `npm run bench:forecast`, `npm run bench:learn` |
 | The forecast, written twice | A second version in Python, written from the design document, gives the same result field for field on 64 fixed calls and on 3,400 random ledgers ([in Tokyo Comps' lab](../tokyo-comps/lab)) |
 | The month in progress, day by day | Studied on 2 × 1,800 simulated households against a bar written down first, and **not shipped**: the figure the card already shows beat "last month" and "pace so far" on days 5 to 25 and its 80% range held 76 to 85% of the time, inside the 75 to 90% asked, but late in the month it lost to plain addition. The reason was the day it counted from; that is mended ([section 17](docs/DESIGN.md#17-which-day-is-it)) and the by-day view is still not built. [DESIGN.md, section 16](docs/DESIGN.md) and [the study](../tokyo-comps/docs/NOWCAST.md) |
+| Plan ahead | 2 × 3,600 simulated households to build it, 3,600 more, once, to confirm it, counted twice by two programs: passed up to six months ahead, failed at eleven, `node bench/plan-study.mjs`, [the bar and the results](docs/PLAN-AHEAD.md) |
 | Types | JSDoc checked by `tsc`, 0 errors in the code of versions 2 and 3, `npm run typecheck` |
 | What reviews found | [docs/REVIEW.md](docs/REVIEW.md) |
 
@@ -243,7 +266,7 @@ Every module starts with a comment that says what it does and why.
 ## Not built
 
 Budgets, syncing between devices (the snapshot file is how a ledger moves), and trends or seasons in
-the forecast. [Known limits](docs/DESIGN.md#known-limits) lists what is read wrongly or not at all.
+the forecast of single months (*Plan ahead* has both, as far as the rows support them). [Known limits](docs/DESIGN.md#known-limits) lists what is read wrongly or not at all.
 
 ## How this was built
 

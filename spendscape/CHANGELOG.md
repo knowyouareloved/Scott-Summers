@@ -1,6 +1,14 @@
 # What changed
 
-## 3.2.0, December 2026: which day it is
+## 3.2.0, December 2026: Plan ahead, and which day it is
+
+- **Plan ahead, a new card.** Type an amount and choose a month, or the whole year: the card says how likely it is to stay at or under it,
+  counted in 1,000 simulated futures drawn from your own rows, and draws them as a fan. "What if" cancels one bill or gives it another
+  price, in the same futures, and says the difference. Under it stands how such plans would have done on your own earlier months.
+- **It was tested before it was shown**: two simulators, a bar signed by the round's statistician, a confirmation seed nobody chose, one run. Six
+  months ahead passed, eleven did not, so the card reaches six months and says why. [docs/PLAN-AHEAD.md](docs/PLAN-AHEAD.md) has the results and what they do not
+  show: all of it is simulation.
+- What is typed there is stored nowhere, also not in a kept ledger.
 
 - **The forecast is counted from the day the statement was made, not from its last row**, wherever something says that day: a
   title line, the file's name, the file's own date, or you. The card names the day and who said so, and one control changes it.

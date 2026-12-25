@@ -16,7 +16,8 @@ import { openTrace, closeTrace } from './ui/trace.js';
 import { explanation, learningText } from './ui/learned.js';
 import { rangeChart } from './ui/range.js';
 import { forecastView, forecastCard } from './ui/forecast.js';
-import { dayLine, fileDays } from './ui/statement-day.js';
+import { dayLine, dayName, fileDays } from './ui/statement-day.js';
+import { planCard } from './ui/plan.js';
 import { upstreamView, upstreamCard } from './ui/upstream.js';
 import { installTooltip } from './ui/tooltip.js';
 import { fitDonutTotal, fitFigures } from './ui/fit.js';
@@ -83,6 +84,11 @@ const COMPANIES = 'spendscape.companies';
 
 // ---------- State ----------
 
+/** Nothing asked yet: the card then starts with this month and a round amount near its middle. */
+function newQuestion() {
+  return { amount: /** @type {string | null} */ (null), period: '', change: /** @type {import('./engine/types.js').PlanChange | null} */ (null), open: false };
+}
+
 // ?engine=sync runs the same engine on the main thread (also what happens if the worker fails).
 const forceSync = params.get('engine') === 'sync';
 const client = createClient({ forceSync });
@@ -99,6 +105,8 @@ const state = {
   companies: storedCompanies(store.get(COMPANIES, {})),   // corrections of the Upstream card, { answer key: { code | null, name } }
   /** @type {{ day: string, lastRow: string } | null} */
   day: null,        // the day the person says the statement was made; about this ledger only, so never in localStorage
+  /** The question of the Plan ahead card: what was typed and chosen, for as long as this ledger is open. */
+  question: newQuestion(),
   snapshot: null,   // data/companies.json as it was read (loadSnapshot)
   /** @type {{ currency: string, overrides: any, companies: any } | null} your own settings, while the Tokyo demo is open with its own */
   tokyo: null,
@@ -114,6 +122,7 @@ const seq = {
   table: 0,     // transactions-table requests
   load: 0,      // imports
   quarantine: 0,   // "Show all" requests for the quarantined rows
+  plan: 0,      // requests for the plan ahead
 };
 
 /**
@@ -334,6 +343,8 @@ function startOver() {
   state.run = state.results = null;
   state.table = { rows: [], total: 0 };
   state.emptyRun = state.quarantineAll = state.day = null;
+  state.question = newQuestion();
+  $('#plan').replaceChildren();
   if (state.tokyo) leaveTokyo();
   vault.cleared();
   resetStrip();   // the next ledger's receipt starts closed
@@ -568,6 +579,7 @@ function render() {
   renderKpis(summary, recurring);
   renderRange(footers);
   renderForecast(state.results.forecast);
+  renderPlan();
   renderBars();
 
   const ring = donut({ entries: byCategory, colors: COLORS, fmt: fmtMoney, centerLabel: 'total spent' });
@@ -669,6 +681,46 @@ function renderForecast(forecast) {
   $('#forecast').replaceChildren(node);
   traceMarks(node.querySelector('.fc-chart'), marks, mark => view.chart.columns[mark.dataset.index].trace, linearMove);
 }
+
+/**
+ * The Plan ahead card (src/ui/plan.js). Its futures are asked for when the dashboard is on screen, so that no import waits
+ * for them, and its record after that. A card that is already there stands until the new one has its figures; the
+ * engine keeps a plan while the rows and the day stand, so a redraw for a currency or a category asks for nothing new.
+ */
+async function renderPlan() {
+  const current = latest('plan');
+  try {
+    // The change that was being tried may be about a bill this ledger no longer has: then the plan has no \`changed\`.
+    const plan = await client.plan(state.question.change);
+    if (!current()) return;
+    if (plan.status === 'ok' && !plan.changed) state.question.change = null;
+    const card = planCard(plan, { fmt: fmtMoney, daily: state.results.daily, traceButton, traceMarks: planMarks, onChange: tryChange, state: state.question, shortLabel: shortMonth });
+    $('#planAsOf').textContent = plan.status === 'ok' ? `${plan.paths.toLocaleString()} futures from ${dayName(plan.asOf)} · “likely” means 8 times in 10` : '';
+    $('#plan').replaceChildren(card.node);
+    if (plan.status !== 'ok') return;
+    plannedOn = card;
+    const record = await client.planRecord();
+    if (current() || plannedOn === card) card.setRecord(record);
+  } catch (err) {
+    if (current()) $('#plan').replaceChildren(h('p', 'fc-none', `The plan could not be made: ${err.message}`));
+  }
+}
+/** @type {ReturnType<typeof planCard> | null} the card on screen */
+let plannedOn = null;
+
+/** One bill changed in the card: the same futures again, drawn into the card that asked. */
+async function tryChange(change) {
+  const current = latest('plan'), card = plannedOn;
+  try {
+    const plan = await client.plan(change);
+    if (current() && card === plannedOn && plan.status === 'ok') card?.setPlan(plan);
+  } catch (err) {
+    if (current()) showNotice(`Could not try that change: ${err.message}`);
+  }
+}
+
+/** The month ends of the fan as one tab stop with arrow keys, like every chart. */
+const planMarks = (root, marks, spec) => traceMarks(root, marks, spec, linearMove);
 
 /** The Upstream card (src/ui/upstream.js). A redraw gives the focus back to the control that was used. */
 function renderUpstream(upstream) {

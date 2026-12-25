@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="styles/evidence.css">
   <link rel="stylesheet" href="styles/vault.css">
   <link rel="stylesheet" href="styles/forecast.css">
+  <link rel="stylesheet" href="styles/plan.css">
   <link rel="stylesheet" href="styles/learn.css">
   <link rel="stylesheet" href="styles/upstream.css">
 </head>
@@ -65,6 +66,7 @@
         <li><strong>Categories that learn</strong><span>A word list knows 100+ common merchants. Correct one and similar merchants follow, marked, with the reason.</span></li>
         <li><strong>Subscriptions and unusual charges</strong><span>Finds what repeats weekly, monthly, quarterly or yearly, price rises, and charges far above your usual.</span></li>
         <li><strong>A forecast with its record</strong><span>What the coming months will cost, as ranges, beside how the same method did on your earlier months.</span></li>
+        <li><strong>Plan ahead</strong><span>How likely it is to stay under an amount, and what one subscription less would change, in a thousand futures drawn from your own rows.</span></li>
         <li><strong>Upstream</strong><span>Which companies on the Tokyo Stock Exchange your money went to, what they earned, and, where it held up in tests, a range for their next year.</span></li>
         <li><strong>Kept only if you ask</strong><span>Close the tab and the ledger is gone. Or keep it on this device, encrypted with a passphrase only you have.</span></li>
       </ul>
@@ -97,6 +99,11 @@
       <article class="card" id="forecastCard">
         <header><h2>Forecast</h2><span class="muted" id="forecastAsOf"></span></header>
         <div id="forecast"></div>
+      </article>
+
+      <article class="card" id="planCard">
+        <header><h2>Plan ahead</h2><span class="muted" id="planAsOf"></span></header>
+        <div id="plan"></div>
       </article>
 
       <div class="grid two">

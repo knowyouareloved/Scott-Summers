@@ -43,12 +43,14 @@ export function dayText({ day, lastRow, silence, quiet, source, file, asked }) {
   if (!asked) {
     return { text: `The forecast starts from the last row, ${dayName(day)}: nothing here says when the statement was made.`, ask: null, change: 'Say which day it was made' };
   }
-  const whose = asked.source === 'file' ? `${asked.file} is dated ${dayName(asked.day)}` : `${asked.file} names ${dayName(asked.day)}`;
+  const after = `${days(asked.silence)} after its last row.`;
+  const doubt = asked.source === 'file'
+    ? `${asked.file} is dated ${dayName(asked.day)}, ${after} This ledger was never quiet for more than ${days(quiet)}, so that may only be the day the file was copied or opened.`
+    : `${asked.source === 'name' ? `The name of ${asked.file}` : `The first lines of ${asked.file}`} say${asked.source === 'name' ? 's' : ''} ${dayName(asked.day)}, ${after} That may be the end of the period asked for, and not the day it was made.`;
   return {
     text: `The forecast starts from the last row, ${dayName(day)}.`,
     ask: {
-      day: asked.day, yes: `It was made on ${dayName(asked.day)}`,
-      text: `${whose}, ${days(asked.silence)} after its last row. This ledger was never quiet for more than ${days(quiet)}, so that may only be the day the file was copied or opened.`,
+      day: asked.day, yes: `It was made on ${dayName(asked.day)}`, text: doubt,
     },
     change: 'Another day',
   };

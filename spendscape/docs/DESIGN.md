@@ -24,6 +24,7 @@ Contents:
 - [15. Upstream: from a merchant to the company behind it](#15-upstream-from-a-merchant-to-the-company-behind-it)
 - [16. The month in progress, day by day: studied, not shipped](#16-the-month-in-progress-day-by-day-studied-not-shipped)
 - [17. Which day is it?](#17-which-day-is-it)
+- [18. Plan ahead: why paths?](#18-plan-ahead-why-paths)
 - [Known limits](#known-limits)
 
 ## 1. Why keep the old code at all?
@@ -1027,7 +1028,7 @@ unreadable; `push()` after `finish()` on a file parser threw a `TypeError`; and
 `ledgerFromTransactions` built a receipt without three fields every other receipt has.
 
 **Accessibility.** `npm run test:a11y` runs axe-core 4.14 against the real page at 390×844
-and 1280×800, light and dark, in ten states each: landing, the demo dashboard, a trace
+and 1280×800, light and dark, in twelve states each: landing, the demo dashboard, the plan with a changed bill, a trace
 sheet, the vault's dialog (form, refused form, choices), a kept ledger, the locked landing
 page, learned categories and the sheet that explains one.
 
@@ -1163,10 +1164,11 @@ before the file's last row is the best of them. That one rule also reads a May s
 June as ending in May, and a file named for the whole month but made on the 14th as made on the 14th. The day a file is
 opened is only ever a limit, never an answer.
 
-**When is it believed?** When the silence it implies is one this ledger has had before: no longer than its longest gap
+**When is it believed?** A day in a title line or in the name was put there by whoever made the export, and is taken up to a
+month after the last row. The file's own date is taken only when the silence it implies is one this ledger has had before: no longer than its longest gap
 between two rows in the last year (gaps over a month are holes between exports), and three days in any ledger. An old
 export whose date was lost claims months of silence. It is not believed, the last row counts as it did before, and the
-card asks. So the page never quietly takes today for the day of an old file; the worst it can do unasked is to count a
+card asks, with the reason that fits the source. So the page never quietly takes today for the day of an old file; the worst it can do unasked is to count a
 few quiet days too many, and the line under the forecast names the day, who said so, and the last row.
 
 **Which file is asked?** Only those that reach the ledger's last row. An older or narrower export knows less than the ledger
@@ -1204,6 +1206,55 @@ The loss to plain addition late in the month is gone. The gain is small, and it 
 
 **Not built.** A date read out of the rows ("statement balance", pending rows): banks word those too differently. A question
 at every import: most files say enough, and a question nobody needs teaches people to click it away.
+
+## 18. Plan ahead: why paths?
+
+"What will next month cost?" has an answer in section 11: a number and a range. "How likely is it that I stay under 12,000
+until December?" has not, because ranges of single months do not add up: three months that are each likely to stay under 2,000
+are not likely to stay under 6,000 by the same measure, and a yearly bill in November belongs to one of them. Paths add up.
+So the Plan ahead card draws 1,000 possible futures, day by day, and counts (`src/engine/plan.js`).
+
+**What is a future made of?** Three things that behave differently, each from the person's own rows.
+
+- *Bills* come on days they have come on before, at their latest price. A price changes about as often as this ledger's prices have
+  changed; one that has moved the same way nearly every time, by at most 6%, goes on creeping. The rules for what is a bill are those of
+  section 11, and one more: a merchant that charged once in each of the last four months, always within the same week, is a bill
+  at any amount (electricity), and draws from its last six.
+- *Everyday spending* is drawn two weeks at a time from the last 52 weeks and laid on the same weekdays, so that a busy
+  fortnight stays one. Drawing single days would average busy and quiet stretches away and make the fan too narrow.
+- *Irregular amounts* (above 8% of a typical month and four usual rows) come at the rate they came at, in sizes like those that came.
+  The rate itself is uncertain, most of all when few were seen, and each future draws its own.
+
+**Where does everyday spending stand today?** The answer decides most of a fan's width. The level is estimated on periods of 28 days counted back from
+today: four of each weekday in every one, and no half month at the end. It is a local level with a slope, on logarithms, by the
+Kalman filter, for five amounts of wandering that are weighed by how well they explain the rows; every future draws its own
+level, slope, wandering and noise from what is known. A test works the same answer out the long way round, as one big
+normal distribution. Old weeks are divided by the level of their own time, so a week from before a pay rise is not laid on today
+at its old size.
+
+**And seasons?** Section 11 rejected them, because a ledger holds one or two Decembers. Here a calendar month gets a factor only
+when it was seen in two years and lay on the same side of the level in both, pulled towards none by how noisy the ledger is.
+Until then it makes the futures less certain of that month and moves nothing.
+
+**What if?** Each part of a future draws from a random stream of its own, seeded by the ledger's checksum, the future's number and,
+for a bill, its merchant. So cancelling one bill leaves every other number in all 1,000 futures where it was. The difference is computed future by
+future, and its range is how much that bill itself is uncertain (its price can change). Two independent simulations would have differed
+by chance by more than a subscription costs. A test takes 50 futures apart day by day to see that only that bill moved.
+The same ledger gives the same futures again, in any import order. (Two browsers can differ in the last digits, because their logarithms do.)
+
+**Does it hold?** It was tested before it was shown, against a bar signed before the confirmation run:
+[PLAN-AHEAD.md](PLAN-AHEAD.md). Six months ahead passed, eleven did not, so the card stops at six and says so. Beside every fan stands the
+record of the same function on the person's own earlier months, with counts, and with the remark that such plans overlap.
+
+**What it costs.** Nothing on an import: the page asks for a plan when the dashboard is drawn, and for its record after that. On two years of an ordinary
+account, 1,000 futures take about 45 ms on the two shared cores this was built on, and 0.2 to 0.35 s with the processor slowed down four to six
+times, which is the nearest thing to a phone here; the record takes 0.15 s, and 0.6 to 1 s slowed down. In the worker, so the page does not wait. A phone has not been measured. Typing an
+amount costs nothing: the totals of all futures are on the page and are counted there.
+
+**Rejected.** *Simulating month totals* from the misses of section 11: it cannot place a bill, nor follow a cancelled one. *A trend for everything*: a slope
+has to earn its place against a prior of none, and fades. *Bills that end by chance*, and new ones that begin: the two nearly cancel, both are small, and the
+person knows better. *Colours for "safe" and "over"*: how much somebody spends is not for this page to judge, so there is one hue, and lines. *Keeping the
+amount somebody typed*: it is nobody's business, also not the browser's; it goes with the tab.
 
 ## Known limits
 
@@ -1381,6 +1432,19 @@ The vault and the snapshot (section 9):
   they are (`new-password`, `current-password`). That stores it in the password manager,
   which is the user's decision to make.
 - **Not run on a phone or in Safari itself**, like the rest of the page (under "The page").
+
+Plan ahead:
+
+- No change of life is seen coming. On simulated households whose life changed in the months ahead the likely range held about half the time, and one time in
+  five where all spending halved or doubled.
+- It takes four complete months without a gap of more than 31 days, and reads nothing from before such a gap. Between four and
+  eleven months, yearly bills and seasons are unknown to it.
+- A bill it does not recognise (a changing name, a payment by the 31st that slips to the 1st) is everyday or irregular spending: its sum is about right, its day is not.
+- A bill goes on until it has missed a month. New subscriptions, and a price rise somebody has read about, are not in it: "What if" is for the second.
+- "What if" offers bills of steady price only, one at a time, from the next charge on.
+- Income is no part of it: it says what may be spent, not what will be left.
+- The chance is a count of simulated futures. On simulated households it was right on average; for one person it is as good as the record under it, which is a dozen
+  or two overlapping plans.
 
 The forecast:
 

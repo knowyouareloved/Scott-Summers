@@ -71,6 +71,10 @@ test('statement day: a day is believed only if this ledger has been that quiet b
   eq(decide(weekly, [{ lastRow: weekly.at(-1), made: '2026-06-18' }]), '2026-06-18 file');
   // An old export opened months later, its date lost on the way: never silently today.
   eq(decide(everyDay, [{ made: '2026-12-25', opened: '2026-12-25' }]), '2026-06-12 row (asks 2026-12-25)');
+  // What the export itself says is taken up to a month after the last row, and no further.
+  eq(decide(everyDay, [{ name: 'x_2026-06-30.csv', opened: '2026-07-05' }]), '2026-06-30 name');
+  eq(decide(everyDay, [{ titles: ['Statement generated 13/07/2026'], made: '2026-12-25' }]), '2026-07-13 title');
+  eq(decide(everyDay, [{ titles: ['Statement generated 14/07/2026'], made: '2026-12-25' }]), '2026-06-12 row (asks 2026-07-14)');
   // A hole between two exports is not a quiet stretch.
   const holed = [...daily('2026-01-01', '2026-02-10'), ...daily('2026-05-01', '2026-06-12')];
   eq(longestSilence(holed, holed.length), 3);
@@ -202,5 +206,8 @@ test('page: the line says which day, who says so and what was not believed', () 
   ok(line({ source: 'you', silence: 0, day: '2026-06-12' }).text.endsWith('as you said.'));
   eq(line({ source: 'row', silence: 0, day: '2026-06-12', file: null }).ask, null);
   const asked = line({ source: 'row', silence: 0, day: '2026-06-12', file: null, asked: { day: '2026-12-25', silence: 196, source: 'file', file: 'a.csv' } });
+  const own = source => line({ source: 'row', silence: 0, day: '2026-06-12', file: null, asked: { day: '2026-08-25', silence: 74, source, file: 'a.csv' } }).ask.text;
+  eq(own('name'), `The name of a.csv says ${dayName('2026-08-25')}, 74 days after its last row. That may be the end of the period asked for, and not the day it was made.`);
+  ok(own('title').startsWith(`The first lines of a.csv say ${dayName('2026-08-25')}`));
   ok(asked.ask.text.startsWith(`a.csv is dated ${dayName('2026-12-25')}, 196 days after its last row.`) && asked.ask.text.includes('more than 3 days'), asked.ask.text);
 });

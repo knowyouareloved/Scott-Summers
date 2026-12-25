@@ -13,6 +13,7 @@ import path from 'node:path';
 import { PREFIX, TIMEOUT, startServer, findChrome, launch, connect, openPage, sleep } from './chrome.mjs';
 import { checkPage } from './patrol-page.mjs';
 import { checkUpstream, checkUpstreamFits } from './upstream-page.mjs';
+import { checkPlan } from './plan-page.mjs';
 import { syntheticSnapshot } from './snapshot-fixture.js';
 
 // ---------- checks ----------
@@ -1559,6 +1560,8 @@ try {
   await checkLearning(cdp, origin, 'worker');
   await checkLearning(cdp, origin, 'in-process');
   await checkPage(cdp, origin, { check, checkClean });
+  await checkPlan(cdp, origin, 'worker', { check, checkClean });
+  await checkPlan(cdp, origin, 'in-process', { check, checkClean });
   await checkUpstream(cdp, origin, 'worker', { check, checkClean });
   await checkUpstream(cdp, origin, 'in-process', { check, checkClean });
   await checkUpstreamFits(cdp, origin, { check, checkClean });

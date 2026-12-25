@@ -7,7 +7,7 @@
 //   bills        each on a day it has come on before, at its latest price, which changes about as often as
 //                prices in this ledger have changed; a price that has moved the same way nearly every time
 //                goes on moving; a bill with another amount every month (electricity) draws from its last six
-//   everyday     two weeks at a time, drawn from the last year and laid on the same weekdays, so that good and bad
+//   everyday     two weeks at a time, drawn from the last year and laid on the same weekdays, so that busy and quiet
 //                stretches stay together; brought to today's level first, and the level itself goes on drifting
 //   irregular    amounts far above the usual: at the rate they came at, in sizes like those that came
 //
