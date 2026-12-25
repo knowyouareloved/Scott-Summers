@@ -6,10 +6,10 @@
 Each rule guards something that was broken once or would be expensive to break. Standard library only, a
 second or two. `tools/test_land_check.py` plants a fault for every rule and expects this script to see it.
 
-1. A test that needs scipy, pandas, matplotlib, the lab or the nowcast runs only where their pinned
-   versions are installed: such a file under tokyo-comps/tests must be named test_lab_*.py or
-   test_nowcast_*.py (the plain test job skips both patterns). Any import form, anywhere in the file,
-   in any subfolder, conftest.py included.
+1. A test that needs scipy, pandas, matplotlib, scikit-learn, the lab, the nowcast or the arena runs only
+   where their pinned versions are installed: such a file under tokyo-comps/tests must be named
+   test_lab_*.py, test_nowcast_*.py or test_arena_*.py (the plain test job skips the three patterns). Any
+   import form, anywhere in the file, in any subfolder, conftest.py included.
 2. The workflow that runs here only reads: one file, no secret, no write permission, and it says so itself.
 3. Spendscape ships nothing that loads a test file or a prototype.
 4. The two copies of the company file are one file.
@@ -24,8 +24,8 @@ import re
 import sys
 from pathlib import Path
 
-PINNED = {"scipy", "pandas", "matplotlib", "lab", "nowcast"}
-PINNED_TESTS = ("test_lab_", "test_nowcast_")
+PINNED = {"scipy", "pandas", "matplotlib", "sklearn", "lab", "nowcast", "arena"}
+PINNED_TESTS = ("test_lab_", "test_nowcast_", "test_arena_")
 SHIPPED = ("index.html", "styles.css", "src", "styles")  # what a visitor's browser can be told to load
 PANEL_FILES = ("facts.csv", "panel.csv")
 
@@ -56,7 +56,7 @@ def rule_test_names(root: Path) -> list[str]:
             continue
         if needs:
             out.append(f"{path.relative_to(root)} imports {', '.join(sorted(needs))}: only a file named "
-                       "test_lab_* or test_nowcast_* may (the plain test job has no pinned packages)")
+                       "test_lab_*, test_nowcast_* or test_arena_* may (the plain test job has no pinned packages)")
     return out
 
 

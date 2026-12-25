@@ -25,6 +25,7 @@ def tree(root: Path) -> None:
         "tokyo-comps/tests/test_plain.py": "import json\nfrom pipeline import panel\n",
         "tokyo-comps/tests/test_lab_x.py": "import scipy\nfrom lab import study\n",
         "tokyo-comps/tests/test_nowcast_x.py": "import pandas as pd\nimport nowcast.study\n",
+        "tokyo-comps/tests/test_arena_x.py": "from sklearn import ensemble\nfrom arena import score\n",
         "tokyo-comps/data/snapshot/companies.json": "{}",
         "spendscape/data/companies.json": "{}",
         "tokyo-comps/data/history/manifest.json": '{"synthetic": false}',
@@ -74,7 +75,8 @@ class Rules(unittest.TestCase):
         for text in ("import scipy\n", "import numpy as np, scipy.stats\n", "from scipy import stats\n",
                      "def test_x():\n    import pandas\n", "from lab.study import main\n", "import nowcast\n",
                      "import importlib\nm = importlib.import_module('scipy.stats')\n",
-                     "import pytest\nnp = pytest.importorskip('matplotlib')\n", "import matplotlib.pyplot as plt\n"):
+                     "import pytest\nnp = pytest.importorskip('matplotlib')\n", "import matplotlib.pyplot as plt\n",
+                     "from sklearn.ensemble import HistGradientBoostingRegressor\n", "from arena import record\n"):
             with self.subTest(text=text):
                 self.caught("tokyo-comps/tests/test_other.py", text, "test_other.py imports")
                 (self.root / "tokyo-comps/tests/test_other.py").unlink()
