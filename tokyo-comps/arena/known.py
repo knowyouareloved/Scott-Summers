@@ -1,6 +1,6 @@
 """The hierarchical model against worlds with a known answer, before it sees a real number.
 
-    python -m arena.known            # writes arena/out/known/known.json and known.md (about half an hour of computing)
+    python -m arena.known            # writes arena/out/known: known.json, known.md, calibration.png (about half an hour of computing)
     python -m arena.known --quick    # the few repetitions the smoke run uses, printed
 
 Three questions, each with its own table:
@@ -26,7 +26,7 @@ from scipy import special, stats
 
 from lab.scores import RANGES, holm
 
-from . import config, hier, native
+from . import config, figures, hier, native
 
 HERE = Path(__file__).resolve().parent
 LEVELS = np.array(config.QUANTILES)
@@ -218,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
         out.mkdir(parents=True, exist_ok=True)
         (out / "known.json").write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         (out / "known.md").write_text(markdown(found), encoding="utf-8")
+        figures.calibration(found, out / "calibration.png")
     print(markdown(found))
     return 0
 

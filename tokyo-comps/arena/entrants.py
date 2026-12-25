@@ -50,23 +50,26 @@ ABOUT: dict[str, dict[str, str]] = {
                         "company, learned together by sector; sampled by Hamiltonian Monte Carlo.",
              "what_ja": "単純な規則をすべて特別な場合として含む回帰です。会社ごとのいつもの形と不確かさを、業種の中で分け合いながら推定します（ハミルトニアン・モンテカルロ法）。"},
     "trees": {"kind": "model", "name_en": "Boosted quantiles", "name_ja": "勾配ブースティング",
-              "what_en": "Gradient-boosted trees for each quantile of the error the previous rule makes, from nine numbers known on the day.",
-              "what_ja": "当日わかっている9つの数字から、上の規則の外れ方を分位点ごとに勾配ブースティング木で予測します。"},
+              "what_en": "Gradient-boosted trees for each quantile of the error left when half of the change is carried by sector, "
+                         "from nine numbers known on the day.",
+              "what_ja": "「伸びの一部が続く」とした予測の外れ方を、当日わかっている9つの数字から、分位点ごとに勾配ブースティング木で予測します。"},
     "equal": {"kind": "combination", "name_en": "Equal mean of six", "name_ja": "6つの単純平均",
-              "what_en": "The plain mean of six forecasts (four rules, two models). The yardstick for the two weighted ones.",
-              "what_ja": "6つの予測（規則4つ、モデル2つ）の単純平均です。重み付けをする次の2つの比較の基準です。"},
+              "what_en": "The plain mean of six forecasts (four rules, two models). The yardstick for the mixtures that weigh the same six.",
+              "what_ja": "6つの予測（規則4つ、モデル2つ）の単純平均です。同じ6つに重みを付ける方法の比較の基準です。"},
     "pool": {"kind": "combination", "name_en": "Best past mixture of six", "name_ja": "6つの最適な混合",
-             "what_en": "A mixture of the same six with the weights that fitted the known outcomes best, pulled towards equal weights.",
-             "what_ja": "同じ6つを、これまでの結果に最もよく合った重みで混ぜます。重みは均等に近づけてあります。"},
+             "what_en": "A mixture of six forecasts (four rules, two models) with the weights that fitted the outcomes filed by that day best, pulled towards equal weights. "
+                        "For an open year they rest on the finished ones.",
+             "what_ja": "6つの予測（規則4つ、モデル2つ）を、その日までに提出された結果に最もよく合った重みで混ぜます。重みは均等に近づけてあり、進行中の年度の重みは終わった年度にもとづきます。"},
     "online": {"kind": "combination", "name_en": "Six, reweighted as outcomes arrive", "name_ja": "6つを結果が出るたびに調整",
-               "what_en": "The mean of the same six, with weights that move a little with every outcome filed.",
-               "what_ja": "同じ6つの平均で、結果が提出されるたびに重みを少しずつ動かします。"},
+               "what_en": "The mean of six forecasts (four rules, two models), with weights that move a little with every outcome filed. For an open year they rest on "
+                          "the finished ones.",
+               "what_ja": "6つの予測（規則4つ、モデル2つ）の平均で、結果が提出されるたびに重みを少しずつ動かします。進行中の年度の重みは終わった年度にもとづきます。"},
     "simple+adapt": {"kind": "model", "name_en": "Simple rule, self-correcting range", "name_ja": "単純な規則と自己修正する範囲",
                      "what_en": "Own usual share for revenue, plain sum for operating profit, with a range that widens or narrows after its own misses.",
                      "what_ja": "売上高はいつもの割合、営業利益は単純な足し算を使い、自分の外れ方に応じて範囲を広げたり狭めたりします。"},
     "hier+adapt": {"kind": "model", "name_en": "Hierarchical Bayes, self-correcting range", "name_ja": "階層ベイズと自己修正する範囲",
-                   "what_en": "The hierarchical model, with its range corrected in the same way. A step on top of it, not a second model.",
-                   "what_ja": "階層ベイズの範囲を同じ方法で修正します。別のモデルではなく、その上の一段です。"},
+                   "what_en": "The hierarchical Bayesian model, with a range that widens or narrows after its own misses. A step on top of it, not a second model.",
+                   "what_ja": "階層ベイズの範囲を、自分の外れ方に応じて広げたり狭めたりします。別のモデルではなく、その上の一段です。"},
 }
 
 
@@ -80,6 +83,8 @@ class Settings:
     use: int = 400                              # posterior draws a predictive distribution is mixed from
     ablations: tuple[str, ...] = ()             # variants of the hierarchical model, on the scored cases only and with half the chains
     cache: bool = False
+    shift: int = 0                              # another seed for the sampler and the forecast draws (arena.study --seeds)
+    insist: bool = True                         # a fit with R-hat above 1.05 or fewer than 100 effective draws is made again, twice as long
 
 
 @dataclass
@@ -108,7 +113,7 @@ def seed_of(*parts: object) -> int:
 def _fitted(known: Known, target: str, flags: int, settings: Settings) -> hier.Fit:
     """A posterior, from the private cache when the same data, model, code and settings have been sampled before."""
     data, unit = known.data(target), config.UNIT[target]
-    seed = (config.SEED, config.TARGETS.index(target), known.day.toordinal())
+    seed = (config.SEED + settings.shift, config.TARGETS.index(target), known.day.toordinal())
     make = lambda: hier.fit(data, unit, seed, flags, settings.chains, settings.warmup, settings.draws)      # noqa: E731
     if not settings.cache:
         return make()
@@ -130,11 +135,20 @@ def _fitted(known: Known, target: str, flags: int, settings: Settings) -> hier.F
     return fit
 
 
-def hier_fine(fit: hier.Fit, case: Case, use: int) -> np.ndarray:
+def hier_fine(fit: hier.Fit, case: Case, use: int, shift: int = 0) -> np.ndarray:
     """The model's distribution of the year, at the FINE levels."""
-    rng = np.random.default_rng(seed_of(config.SEED, case.target, case.code, case.fy_end))
+    rng = np.random.default_rng(seed_of(config.SEED + shift, case.target, case.code, case.fy_end))
     parts = fit.predictive(case.code, case.sector, case.cohort, case.half, case.before, case.y, rng, use)
     return case.year(hier.mixture_quantiles(*parts, FINE))
+
+
+def believed(known: Known, target: str, flags: int, settings: Settings) -> hier.Fit:
+    """The posterior; sampled once more with twice the warm-up and twice the draws where the first run had not mixed.
+    The rule looks at the sampler's own numbers only, never at a score."""
+    fit = _fitted(known, target, flags, settings)
+    if settings.insist and (fit.diagnostics["rhat_max"] > 1.05 or fit.diagnostics["ess_min"] < 100):
+        fit = _fitted(known, target, flags, replace(settings, warmup=2 * settings.warmup, draws=2 * settings.draws))
+    return fit
 
 
 def _hier(made: Made, fits: Sequence[Known], use: dict[tuple[str, dt.date], int], name: str, flags: int, settings: Settings,
@@ -144,9 +158,9 @@ def _hier(made: Made, fits: Sequence[Known], use: dict[tuple[str, dt.date], int]
         wanted = [k for k, case in enumerate(made.cases) if use.get((case.code, case.fy_end)) == slot and (flags == hier.FULL or case.scored)]
         if not wanted:
             continue
-        fit = _fitted(known, made.target, flags, settings)
+        fit = believed(known, made.target, flags, settings)
         for k in wanted:
-            out[k] = hier_fine(fit, made.cases[k], settings.use)
+            out[k] = hier_fine(fit, made.cases[k], settings.use, settings.shift)
         made.fits.append({"entrant": name, "target": made.target, "day": known.day.isoformat(), "rows": len(known.linked()),
                           "loose": len(known.rows) - len(known.linked()), **dict(fit.diagnostics), "posterior": fit.summary()})
         say(f"{made.target} {name} {known.day} ({slot + 1}/{len(fits)}): R-hat {fit.diagnostics['rhat_max']:.3f}, "
@@ -181,7 +195,7 @@ def _combinations(made: Made) -> None:
     for name in ("equal", "pool", "online"):
         made.quantiles[name] = [None] * len(made.cases)
         made.weights[name] = [None] * len(made.cases)
-    cache: dict[tuple[int, int], np.ndarray] = {}
+    cache: dict[int, np.ndarray] = {}
     never = dt.date.max.toordinal()
     online, facts = combine.run_online(cube, truth, [c.day.toordinal() for c in picked],
                                        [c.truth_filed_on.toordinal() if c.truth_filed_on and c.truth is not None else never for c in picked],
@@ -191,7 +205,7 @@ def _combinations(made: Made) -> None:
         day = picked[slot].day
         past = [j for j in range(slot) if _known_by(picked[j], day)]
         years = len({picked[j].cohort for j in past})
-        key = (len(past), int(sum(past)))
+        key = len(past)                         # what is known only grows, so its size names it
         if key not in cache:
             cache[key] = combine.pool_weights(cube[past], truth[past], years)
         equal = np.full(len(config.EXPERTS), 1 / len(config.EXPERTS))
@@ -216,6 +230,15 @@ def _adaptive(made: Made) -> None:
         for slot, k in enumerate(at):
             made.quantiles[name][k] = published[slot]
         made.levels[name] = levels
+
+
+def hier_alone(panel: Panel, everything: Sequence[Case], target: str, settings: Settings, say: Callable[[str], None] = lambda line: None) -> Made:
+    """Only the hierarchical model's forecasts, as `forecast_all` makes them."""
+    own = [case for case in everything if case.target == target]
+    made = Made(target, own, {}, {})
+    fits, use = cases.refits(own, panel, target, settings.refit_after)
+    _hier(made, fits, use, "hier", hier.FULL, settings, say)
+    return made
 
 
 def forecast_all(panel: Panel, everything: Sequence[Case], target: str, settings: Settings,

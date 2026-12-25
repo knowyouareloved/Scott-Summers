@@ -3,15 +3,18 @@
     python -m arena.study --smoke              # the synthetic panel -> arena/out/smoke (CI), small sampler settings
     python -m arena.study --smoke --check      # ... and fail unless every number equals the committed one, byte for byte
     python -m arena.study --workshop           # the real panel -> arena/out/real, and the open years' forecasts -> arena/out/entries
-    python -m arena.study --workshop --check   # the same, compared with the committed files
+    python -m arena.study --ablation           # the hierarchical model without each of its parts -> arena/out/ablation
+    python -m arena.study --seeds              # the same model sampled with a second seed -> arena/out/seeds
+    (--workshop --check and --ablation --check compare with the committed files)
 
 It reads data/inyear and nowcast/out/real (both frozen and only read; their hashes are in results.json) and writes
 
     folds.csv.gz     one row per forecast: entrant, company, year, 19 quantiles, outcome (fiscal 2019 to 2025 only)
     results.json     every number of the tables, and the diagnostics of every fit
     tables.md        the same for reading
-    skill.png, coverage.png, ablation.png
+    skill.png, coverage.png
     SHA256SUMS
+    ablation.json, ablation.md, ablation.png    (their own folder in the real run)
 
 WORKSHOP means exploratory: these years had been looked at before a line of this package was written. Outcomes of
 fiscal 2026 that were already on file are used where any forecaster would have had them (in fits made after they were
@@ -23,7 +26,6 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
-import os
 import sys
 import tempfile
 from pathlib import Path
@@ -38,13 +40,15 @@ from . import cases, config, entrants, figures, native, report
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "arena" / "out"
 NUMBERS = ("folds.csv.gz", "results.json", "tables.md")
-PICTURES = ("skill.png", "coverage.png", "ablation.png")
+PICTURES = ("skill.png", "coverage.png")
 SCHEMA = "tokyo-comps/arena-workshop@1"
-SMOKE = entrants.Settings(chains=2, warmup=150, draws=100, refit_after=40, use=100, ablations=("hier-company_scale",))
-WORKSHOP = entrants.Settings(ablations=tuple(entrants.ABLATIONS), cache=True)
+SMOKE = entrants.Settings(chains=2, warmup=150, draws=100, refit_after=40, use=100, ablations=("hier-company_scale",), insist=False)
+WORKSHOP = entrants.Settings(cache=True)
+ABLATION = entrants.Settings(ablations=tuple(entrants.ABLATIONS), cache=True)
 
 
-def run(panel_directory: Path, study2: Path, out: Path, settings: entrants.Settings, say: bool, entries: Path) -> dict[str, Any]:
+def run(panel_directory: Path, study2: Path, out: Path, settings: entrants.Settings, say: bool, entries: Path | None) -> dict[str, Any]:
+    """`entries` None: only the ablation is written."""
     panel = inyear.read(panel_directory)
     if not panel.synthetic:
         from pipeline import inyear as pipeline_inyear
@@ -62,11 +66,21 @@ def run(panel_directory: Path, study2: Path, out: Path, settings: entrants.Setti
                "settings": {"chains": settings.chains, "warmup": settings.warmup, "draws": settings.draws, "mixed_from": settings.use},
                "targets": targets}
     out.mkdir(parents=True, exist_ok=True)
+    if settings.ablations:
+        parts = report.ablation(results)
+        dump(out / "ablation.json", parts)
+        (out / "ablation.md").write_text(report.ablation_tables(parts), encoding="utf-8", newline="\n")
+        figures.ablation(parts, out / "ablation.png")
+    for cell in targets.values():
+        del cell["ablation"]
+        cell["fits"] = [f for f in cell["fits"] if f["entrant"] == "hier"]
+    if entries is None:
+        return results
     with open(out / "folds.csv.gz", "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, filename="") as packed:
-        packed.write(report.table(mades).to_csv(index=False, float_format="%.7g", lineterminator="\n").encode("utf-8"))
+        packed.write(report.table(mades).to_csv(index=False, float_format="%.8g", lineterminator="\n").encode("utf-8"))
     dump(out / "results.json", results)
     (out / "tables.md").write_text(report.tables(results), encoding="utf-8", newline="\n")
-    for draw, name in ((figures.skill, "skill.png"), (figures.coverage, "coverage.png"), (figures.ablation, "ablation.png")):
+    for draw, name in ((figures.skill, "skill.png"), (figures.coverage, "coverage.png")):
         draw(results, out / name)
     (out / "SHA256SUMS").write_text("".join(f"{sha256(out / name)}  {name}\n" for name in (*NUMBERS, *PICTURES)), encoding="utf-8", newline="\n")
     entries.mkdir(parents=True, exist_ok=True)
@@ -78,33 +92,52 @@ def run(panel_directory: Path, study2: Path, out: Path, settings: entrants.Setti
     return results
 
 
+def two_seeds(panel_directory: Path, study2: Path, out: Path) -> None:
+    panel = inyear.read(panel_directory)
+    everything = cases.build(panel, read_folds(study2 / "folds.csv.gz"))
+    tell = lambda line: print(line, file=sys.stderr, flush=True)                                    # noqa: E731
+    pair = {target: [entrants.hier_alone(panel, everything, target, entrants.Settings(cache=True, shift=shift), tell) for shift in (0, 1)]
+            for target in config.TARGETS}
+    found = {"label": report.NOTE, "targets": {target: report.seeds(*two) for target, two in pair.items()}}
+    out.mkdir(parents=True, exist_ok=True)
+    dump(out / "seeds.json", found)
+    (out / "seeds.md").write_text(report.seeds_tables(found), encoding="utf-8", newline="\n")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--smoke", action="store_true", help="the synthetic panel (CI)")
     parser.add_argument("--workshop", action="store_true", help="the real panel, fiscal 2019 to 2025: exploratory")
+    parser.add_argument("--ablation", action="store_true", help="the real panel: the hierarchical model without each of its parts")
+    parser.add_argument("--seeds", action="store_true", help="the real panel: the hierarchical model with a second seed")
     parser.add_argument("--check", action="store_true", help="compare with the committed numbers instead of replacing them")
     parser.add_argument("--out", type=Path, help="another output directory")
     args = parser.parse_args(argv)
-    if args.smoke == args.workshop:
-        parser.error("say which: --smoke (synthetic panel) or --workshop (real panel)")
-    final = args.out or OUT / ("smoke" if args.smoke else "real")
-    source = (ROOT / "data" / "inyear_synthetic", ROOT / "nowcast" / "out" / "smoke") if args.smoke else (ROOT / "data" / "inyear", ROOT / "nowcast" / "out" / "real")
-    settings = SMOKE if args.smoke else WORKSHOP
-    os.environ.setdefault("OMP_NUM_THREADS", "1")
-    entries = OUT / "entries" if args.workshop and args.out is None else final / "entries"
-    if not args.check:
-        run(*source, final, settings, args.workshop, entries)
+    if args.smoke + args.workshop + args.ablation + args.seeds != 1:
+        parser.error("say which: --smoke (synthetic panel), --workshop, --ablation or --seeds (real panel)")
+    data, frozen = ROOT / "data", ROOT / "nowcast" / "out"
+    source = (data / "inyear_synthetic", frozen / "smoke") if args.smoke else (data / "inyear", frozen / "real")
+    if args.seeds:
+        two_seeds(*source, args.out or OUT / "seeds")
         return 0
+    settings = SMOKE if args.smoke else WORKSHOP if args.workshop else ABLATION
+    final = args.out or OUT / ("smoke" if args.smoke else "real" if args.workshop else "ablation")
+    entries = None if args.ablation else OUT / "entries" if args.workshop and args.out is None else final / "entries"
+    if not args.check:
+        run(*source, final, settings, not args.smoke, entries)
+        return 0
+    parts = ("ablation.json", "ablation.md")
     with tempfile.TemporaryDirectory() as scratch:
-        run(*source, Path(scratch), settings, args.workshop, Path(scratch) / "entries")
-        pairs = [(final / name, Path(scratch) / name) for name in NUMBERS]
-        pairs += [(entries / name, Path(scratch) / "entries" / name) for name in ("forecasts.csv", "entrants.json")]
-        differ = [old.name for old, new in pairs if not old.exists() or old.read_bytes() != new.read_bytes()]
-        differ += [name for name in PICTURES if not (Path(scratch) / name).stat().st_size]
+        fresh = Path(scratch)
+        run(*source, fresh, settings, not args.smoke, fresh / "entries" if entries else None)
+        pairs = [(final / name, fresh / name) for name in (*(NUMBERS if entries else ()), *(parts if settings.ablations else ()))]
+        pairs += [(entries / name, fresh / "entries" / name) for name in ("forecasts.csv", "entrants.json")] if entries else []
+        differ = [old.name for old, new in pairs if not old.exists() or sha256(old) != sha256(new)]        # of a .gz: its content
+        differ += [name for name in PICTURES if entries and not (fresh / name).stat().st_size]
     if differ:
         print(f"FAILED: these outputs differ from the committed ones in {final}: {', '.join(differ)}", file=sys.stderr)
         return 1
-    print(f"ok: {len(pairs)} files equal the committed bytes in {final} (pictures are drawn from them)")
+    print(f"ok: {len(pairs)} files equal the committed ones, byte for byte, in {final} (pictures are drawn from them)")
     return 0
 
 

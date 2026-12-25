@@ -87,7 +87,7 @@ def table(mades: Iterable[Made]) -> pd.DataFrame:
         inside = set(common_set(made))
         for name, column in made.quantiles.items():
             for k, (case, q) in enumerate(zip(made.cases, column)):
-                if q is None or (name in ABLATIONS and k not in inside):
+                if q is None or name in ABLATIONS:
                     continue
                 shown = case.truth is not None and case.cohort in config.WORKSHOP       # later outcomes are not repeated here
                 rows.append({"label": "workshop", "origin": case.day.isoformat(), "code": case.code, "sector": case.sector, "target": case.target,
@@ -115,6 +115,35 @@ def entries_table(mades: Iterable[Made], versions: dict[str, str], from_cohort: 
                          f"{case.scale:.0f}", f"{case.ytd:.0f}", *(f"{v:.6f}" for v in q)]
                 rows.append(((case.target, case.fy_end.isoformat(), case.code, name), ",".join(cells)))
     return "\n".join([",".join(ENTRY_COLUMNS), *(line for _, line in sorted(rows))]) + "\n"
+
+
+def seeds(first: Made, second: Made) -> dict[str, Any]:
+    """The same model sampled with two seeds: how far apart its scores and its forecasts for the open years are."""
+    a, b = first.quantiles["hier"], second.quantiles["hier"]
+    scored = [k for k, case in enumerate(first.cases) if case.scored]
+    still = [k for k, case in enumerate(first.cases) if case.truth is None and case.cohort > max(config.WORKSHOP)]
+    truth = np.array([first.cases[k].truth for k in scored], dtype=float)
+    out: dict[str, Any] = {"n": len(scored), "open": len(still)}
+    for name, q in (("first", a), ("second", b)):
+        values = np.array([q[k] for k in scored], dtype=float)
+        out[name] = {"crps": float(scores.crps(values, truth).mean()), "cov80": float(scores.covered(values, truth).mean())}
+    x, y = (np.array([q[k] for k in still], dtype=float) for q in (a, b))
+    width = x[:, 17] - x[:, 1]
+    for label, at in (("q10", 1), ("q50", 9), ("q90", 17)):
+        apart = np.abs(x[:, at] - y[:, at]) / width
+        out[label] = {"typical": float(np.median(apart)), "largest": float(np.max(apart))}
+    return out
+
+
+def seeds_tables(found: dict[str, Any]) -> str:
+    lines = ["# The hierarchical model sampled twice, with two seeds", "", f"**{NOTE}**", "",
+             "How far a forecast for an open year moves is given as a share of the width of its own 80% range (typical company, furthest company).", "",
+             "| target | CRPS, first seed | second seed | 80% range held | lower end moved | middle | upper end |", "|---|---:|---:|---:|---:|---:|---:|"]
+    for target, row in found["targets"].items():
+        moved = " | ".join(f"{100 * row[q]['typical']:.1f}%, {100 * row[q]['largest']:.1f}%" for q in ("q10", "q50", "q90"))
+        lines.append(f"| {NAMES[target]} | {row['first']['crps']:.5f} | {row['second']['crps']:.5f} | {100 * row['first']['cov80']:.1f}%, "
+                     f"{100 * row['second']['cov80']:.1f}% | {moved} |")
+    return "\n".join(lines) + "\n"
 
 
 # ---------- tables a person can read ----------
@@ -162,17 +191,6 @@ def tables(results: dict[str, Any]) -> str:
         for name in ("pool", "online"):
             c = cell["against_equal"][name]
             lines.append(f"`{name}` against the plain mean of the same six: {_pct(c['skill'])}, ahead in {c['wins']} of {c['cohorts']} years.")
-        if cell["ablation"]:
-            full = cell["entries"]["hier"]
-            lines += ["", "What each part of the hierarchical model is worth (the model fitted again without it; positive: worse without):", "",
-                      "| switched off | CRPS | worse by | interval over fiscal years | 80% range held | years worse |", "|---|---:|---:|---|---:|---:|",
-                      f"| nothing | {full['crps']:.5f} | | | {100 * full['cov80']:.0f}% | |"]
-            for name, m in cell["ablation"].items():
-                c = m["against_full"]
-                pair = c["year_interval_skill"]
-                lines.append(f"| {', '.join(ABLATIONS[name]).replace('_', ' ')} | {m['crps']:.5f} | {_pct(-c['skill'])} | "
-                             f"{'too few years' if pair is None else _pct(-pair[1]) + ' to ' + _pct(-pair[0])} | {100 * m['cov80']:.0f}% | "
-                             f"{c['cohorts'] - c['wins']} of {c['cohorts']} |")
         fits = [f for f in cell["fits"] if f["entrant"] == "hier"]
         if fits:
             last = fits[-1]
@@ -181,4 +199,34 @@ def tables(results: dict[str, Any]) -> str:
                       f"The newest posterior ({last['day']}, {last['rows']} finished company-years), mean and 80% range:", "", "| | mean | 80% range |", "|---|---:|---|"]
             lines += [f"| {k.replace('_', ' ')} | {v[0]:.3f} | {v[1]:.3f} to {v[2]:.3f} |" for k, v in last["posterior"].items()]
         lines.append("")
+    return "\n".join(lines)
+
+
+def ablation(results: dict[str, Any]) -> dict[str, Any]:
+    """The part of a run that says what each piece of the hierarchical model is worth, taken out of its results."""
+    kept = {key: results[key] for key in ("label", "synthetic", "panel_sha256", "study2_folds_sha256", "config_sha256", "settings")}
+    return {**kept, "schema": "tokyo-comps/arena-ablation@1", "targets": {
+        target: {"n": cell["n"], "full": cell["entries"]["hier"], "ablation": cell["ablation"],
+                 "fits": [{k: v for k, v in f.items() if k != "posterior"} for f in cell["fits"] if f["entrant"] in ABLATIONS]}
+        for target, cell in results["targets"].items()}}
+
+
+def ablation_tables(found: dict[str, Any]) -> str:
+    lines = ["# What each part of the hierarchical model is worth" + (" (SYNTHETIC PANEL: made-up companies)" if found["synthetic"] else ""), "",
+             f"**{NOTE}**", "", "The model fitted again without one part at a time, on the same forecasts; positive: worse without it. The variants use half "
+             "the chains, so differences of a few tenths of a percent are the sampler's.", ""]
+    for target, cell in found["targets"].items():
+        full = cell["full"]
+        lines += [f"## {NAMES[target]}, {cell['n']} forecasts", "",
+                  "| switched off | CRPS | worse by | 95% interval over fiscal years | years worse | 80% range held | by fiscal year |", "|---|---:|---:|---|---:|---:|---|",
+                  f"| nothing | {full['crps']:.5f} | | | | {100 * full['cov80']:.0f}% | {' '.join(format(100 * v, '.0f') for v in full['cov80_by_year'].values())} |"]
+        for name, m in cell["ablation"].items():
+            c = m["against_full"]
+            pair = c["year_interval_skill"]
+            lines.append(f"| {' and '.join(ABLATIONS[name]).replace('_', ' ')} | {m['crps']:.5f} | {_pct(-c['skill'])} | "
+                         f"{'too few years' if pair is None else _pct(-pair[1]) + ' to ' + _pct(-pair[0])} | {c['cohorts'] - c['wins']} of {c['cohorts']} | "
+                         f"{100 * m['cov80']:.0f}% | {' '.join(format(100 * v, '.0f') for v in m['cov80_by_year'].values())} |")
+        fits = cell["fits"]
+        lines += ["", f"{len(fits)} fits: largest R-hat {max(f['rhat_max'] for f in fits):.3f}, divergences {sum(f['divergences'] for f in fits):.0f} "
+                      f"in {sum(f['draws'] for f in fits):.0f} draws.", ""]
     return "\n".join(lines)

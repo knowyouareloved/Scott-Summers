@@ -31,7 +31,7 @@ def skill(results: dict[str, Any], path: Path) -> None:
             ax.plot([m["mean_yearly_ratio"]], [row], "o", color=colour, markersize=9, markeredgecolor="white", markeredgewidth=1.5)
         ax.axvline(1, color=INK, linewidth=0.8)
         ax.set_yticks(range(len(names)), [ABOUT[n]["name_en"] for n in names], color=INK, fontsize=8)
-        ax.set_xlabel("CRPS as a share of the plain sum's (left is better)\nlarge: mean of fiscal years; small: each year; blue: new, grey: study 2's",
+        ax.set_xlabel("CRPS as a share of the plain sum's: left is better\nlarge: mean of the years, small: each year\nblue: new entrants, grey: study 2's rules",
                       fontsize=8, color=MUTED)
     _save(fig, path, _stamp(results))
 
