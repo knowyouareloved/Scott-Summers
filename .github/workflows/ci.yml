@@ -168,8 +168,9 @@ jobs:
       run: python -m pytest -q --ignore-glob='tests/test_lab_*' --ignore-glob='tests/test_nowcast_*' --ignore-glob='tests/test_arena_*'
     - name: comps.json is what the committed facts and mappings produce
       run: python -m pipeline.build --from-facts --check
-    - name: The history panel is what the kept reports produce
-      run: python -m pipeline.panel --check
+    # Not `pipeline.panel --check`: that one also reads data/facts, which every refresh renews.
+    - name: The frozen panels are what their kept reports produce, and later reports only extend them
+      run: python -m pipeline.extend --check
     - name: The in-year panel is what the kept quarterly and half-year reports produce
       run: python -m pipeline.inyear --check
     # The registered study stands on this panel and this reader: neither may move without a listed deviation.
