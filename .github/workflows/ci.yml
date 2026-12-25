@@ -254,10 +254,13 @@ jobs:
     - name: Types
       run: mypy --config-file arena/mypy.ini
     - name: Tests, the planted-leak tests and the lock's among them
+      if: '!cancelled()'  # each step says its own, whatever the one before found
       run: python -m pytest -q tests/test_arena_*.py
     - name: The models on made-up companies give the committed result, byte for byte
+      if: '!cancelled()'  # each step says its own, whatever the one before found
       run: python -m arena.study --smoke --check
     - name: The running score is what the lock and the held reports give
+      if: '!cancelled()'  # each step says its own, whatever the one before found
       run: python -m arena.score --check
   tokyo-browser:
     name: 'tokyo-comps: browser'
