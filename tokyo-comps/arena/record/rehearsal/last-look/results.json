@@ -1,0 +1,203 @@
+{
+ "schema": "tokyo-comps/arena-results@1",
+ "read_until": "2026-08-01",
+ "scorer_differs_from_lock": [],
+ "claims": [
+  {
+   "id": "P1",
+   "target": "R",
+   "entrant": "share",
+   "reference": "rest",
+   "needed": 20.0,
+   "after": null,
+   "state": "open",
+   "since": null,
+   "evidence": 1.6692,
+   "against": 0.1603,
+   "trail": [
+    {
+     "fiscal_year": 2025,
+     "evidence": 1.6692,
+     "against": 0.1603,
+     "crps_saved": 0.00627597
+    }
+   ],
+   "years": [
+    {
+     "fiscal_year": 2025,
+     "n_locked": 119,
+     "n_scored": 118,
+     "closed": true,
+     "counts": true,
+     "ahead": 89,
+     "mean_z": 0.14921964,
+     "crps_entrant": 0.01970939,
+     "crps_reference": 0.02598536,
+     "without_restated": {
+      "n": 115,
+      "mean_z": 0.14326434
+     }
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "target": "R",
+   "entrant": "carry",
+   "reference": "share",
+   "needed": 40.0,
+   "after": "P1",
+   "state": "open",
+   "since": null,
+   "evidence": 0.4384,
+   "against": 0.3637,
+   "trail": [
+    {
+     "fiscal_year": 2025,
+     "evidence": 0.4384,
+     "against": 0.3637,
+     "crps_saved": 0.00053012
+    }
+   ],
+   "years": [
+    {
+     "fiscal_year": 2025,
+     "n_locked": 119,
+     "n_scored": 118,
+     "closed": true,
+     "counts": true,
+     "ahead": 51,
+     "mean_z": 0.00866033,
+     "crps_entrant": 0.01917927,
+     "crps_reference": 0.01970939,
+     "without_restated": {
+      "n": 115,
+      "mean_z": 0.01452166
+     }
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "target": "O",
+   "entrant": "carry",
+   "reference": "rest",
+   "needed": 40.0,
+   "after": "P1",
+   "state": "open",
+   "since": null,
+   "evidence": 0.4157,
+   "against": 0.3825,
+   "trail": [
+    {
+     "fiscal_year": 2025,
+     "evidence": 0.4157,
+     "against": 0.3825,
+     "crps_saved": 0.00014537
+    }
+   ],
+   "years": [
+    {
+     "fiscal_year": 2025,
+     "n_locked": 112,
+     "n_scored": 111,
+     "closed": true,
+     "counts": true,
+     "ahead": 60,
+     "mean_z": 0.00119138,
+     "crps_entrant": 0.01481745,
+     "crps_reference": 0.01496282,
+     "without_restated": {
+      "n": 108,
+      "mean_z": 0.00102245
+     }
+    }
+   ]
+  }
+ ],
+ "locks": [
+  {
+   "fiscal_year": 2025,
+   "rehearsal": true,
+   "locked_on": "2025-12-25",
+   "closes": "2026-07-31",
+   "closed": true,
+   "forecasts_sha256": "cc1ca95e25196cc93cc7e2a905a43bff8ce9d3f49e12d403c5909b46d8214597",
+   "outcomes": {
+    "evidence": {
+     "waiting": 0,
+     "scored": 118,
+     "left_out": 1
+    },
+    "outside": {
+     "waiting": 0,
+     "scored": 4,
+     "left_out": 0
+    }
+   },
+   "entrants": [
+    {
+     "target": "R",
+     "entrant": "rest",
+     "n": 118,
+     "crps": 0.02598536,
+     "inside80": 109,
+     "above_middle": 96
+    },
+    {
+     "target": "R",
+     "entrant": "share",
+     "n": 118,
+     "crps": 0.01970939,
+     "inside80": 108,
+     "above_middle": 54
+    },
+    {
+     "target": "R",
+     "entrant": "carry",
+     "n": 118,
+     "crps": 0.01917927,
+     "inside80": 110,
+     "above_middle": 84
+    },
+    {
+     "target": "O",
+     "entrant": "rest",
+     "n": 111,
+     "crps": 0.01496282,
+     "inside80": 92,
+     "above_middle": 73
+    },
+    {
+     "target": "O",
+     "entrant": "share",
+     "n": 111,
+     "crps": 0.01374033,
+     "inside80": 94,
+     "above_middle": 63
+    },
+    {
+     "target": "O",
+     "entrant": "carry",
+     "n": 111,
+     "crps": 0.01481745,
+     "inside80": 94,
+     "above_middle": 62
+    }
+   ],
+   "left_out": [
+    {
+     "code": "3141",
+     "target": "R",
+     "reason": "no_report_by_close"
+    },
+    {
+     "code": "3141",
+     "target": "O",
+     "reason": "no_report_by_close"
+    }
+   ]
+  }
+ ],
+ "sentence": "REHEARSAL on a year already known. Fiscal 2025, revenue: 118 of 119 outcomes; own share was closer than the plain sum for 89, mean CRPS 0.0197 against 0.0260. Evidence 1.7 of 20 needed after 1 closed year: open. EDINET read until 1 August 2026."
+}

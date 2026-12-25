@@ -115,10 +115,10 @@ def simulate(world: str, mean: float, selected: bool, past: dict[int, np.ndarray
             keep &= before.mean(1) > 2.447 * sd / math.sqrt(len(seen))
         ss_all.append((sd[keep] ** 2 * (len(seen) - 1))[:want])
         new_all.append(new[keep][:want])
-        want -= int(min(keep.sum(), want))
+        want -= min(int(keep.sum()), want)
     ss, new = np.concatenate(ss_all), np.concatenate(new_all)
     if fixed_past:                      # what the record can do with the past we in fact have
-        ss = np.full(len(ss), sq.scatter(seen)[0])
+        ss = np.full(len(ss), sq.scatter(seen.tolist())[0])
     reached = np.zeros(len(new), dtype=bool)
     by_year = []
     for t in range(1, HORIZON + 1):
