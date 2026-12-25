@@ -94,7 +94,7 @@ function study(k, sim, kind, rows, first, before, rand, groupAt) {
       apart = { name, varies: bill.varies, lo: cents(quantile(differences, 0.1) / 100), hi: cents(quantile(differences, 0.9) / 100), truth: cents(really / 100) };
     }
     rowsOut.push({
-      k, sim, kind, group: groupAt(lead), lead, before, months: Math.round(1000 * months) / 1000, typical: cents(typical), truth: cents(truth),
+      k, sim, kind, group: groupAt(lead), lead, before, day: dayOfMonth, months: Math.round(1000 * months) / 1000, typical: cents(typical), truth: cents(truth),
       lo: cents(quantile(sorted, 0.1) / 100), mid: cents(quantile(sorted, 0.5) / 100), hi: cents(quantile(sorted, 0.9) / 100),
       shipped: [added('lo'), added('point'), added('hi')].map(cents), plain: [Math.max(0, plain - reach), plain, plain + reach].map(cents),
       asked: cents(asked), chance: under / PATHS, bill: apart,
@@ -126,12 +126,20 @@ for (let k = 0; k < N; k++) {
 
 // ---------- the scores and the bar (docs/PLAN-AHEAD.md) ----------
 
-export const BAR = { heldFrom: 0.75, heldTo: 0.9, brokenBefore: 0.65, chanceApart: 0.08, chanceAverage: 0.05, chanceCases: 100, missMargin: 1.02, billHeld: 0.75 };
+export const BAR = { heldFrom: 0.75, heldTo: 0.9, kindFrom: 0.65, partFrom: 0.7, brokenBefore: 0.65, chanceApart: 0.08, chanceAverage: 0.05, chanceCases: 100, missMargin: 1.02, billHeld: 0.75 };
 const GROUPS = ['everyday', 'hard', 'second', 'broken before', 'unseen', 'broken after'];
 const held = (rows, lo, hi) => mean(rows.map(row => +(row.truth >= lo(row) && row.truth <= hi(row))));
 const miss = (rows, point) => mean(rows.map(row => Math.abs(point(row) - row.truth) / row.typical));
 /** Gneiting and Raftery's interval score at 80%, per month of the horizon, as a share of a typical month: smaller is better. */
 const intervalScore = (rows, lo, hi) => mean(rows.map(row => (hi(row) - lo(row) + 10 * (Math.max(0, lo(row) - row.truth) + Math.max(0, row.truth - hi(row)))) / row.typical / Math.max(1, row.months)));
+/** A share of ones with its 95% interval: households drawn again, 2,000 times. At one lead every household is one row. */
+const again = mulberry32(SEED ^ 0x2545f491);
+function share(ones) {
+  if (!ones.length) return { n: 0, share: null, from: null, to: null };
+  const p = mean(ones), draws = Array.from({ length: 2000 }, () => { let sum = 0; for (let i = 0; i < ones.length; i++) if (again() < p) sum++; return sum / ones.length; }).sort((a, b) => a - b);
+  return { n: ones.length, share: p, from: draws[49], to: draws[1949] };
+}
+const inside = row => +(row.truth >= row.lo && row.truth <= row.hi);
 const summary = { seed: SEED, households: 2 * N, withoutPlan, paths: PATHS, leads: {} };
 for (const lead of LEADS) {
   const at = rowsOut.filter(row => row.lead === lead), groups = {};
@@ -139,7 +147,7 @@ for (const lead of LEADS) {
     const rows = at.filter(row => row.group === group);
     if (!rows.length) continue;
     groups[group] = {
-      n: rows.length, held: held(rows, r => r.lo, r => r.hi), below: mean(rows.map(r => +(r.truth < r.lo))), above: mean(rows.map(r => +(r.truth > r.hi))),
+      n: rows.length, held: held(rows, r => r.lo, r => r.hi), interval: (({ from, to }) => [from, to])(share(rows.map(inside))), below: mean(rows.map(r => +(r.truth < r.lo))), above: mean(rows.map(r => +(r.truth > r.hi))),
       shippedHeld: held(rows, r => r.shipped[0], r => r.shipped[2]), plainHeld: held(rows, r => r.plain[0], r => r.plain[2]),
       miss: miss(rows, r => r.mid), shippedMiss: miss(rows, r => r.shipped[1]), plainMiss: miss(rows, r => r.plain[1]),
       score: intervalScore(rows, r => r.lo, r => r.hi), shippedScore: intervalScore(rows, r => r.shipped[0], r => r.shipped[2]), plainScore: intervalScore(rows, r => r.plain[0], r => r.plain[2]),
@@ -154,16 +162,26 @@ for (const lead of LEADS) {
   }
   const bills = at.filter(row => row.bill && ['everyday', 'hard', 'second'].includes(row.group));
   const e = groups.everyday, inBand = group => group.held >= BAR.heldFrom && group.held <= BAR.heldTo;
-  const bill = mean(bills.map(row => +(row.bill.truth >= row.bill.lo - 0.005 && row.bill.truth <= row.bill.hi + 0.005)));
+  const billInside = row => +(row.bill.truth >= row.bill.lo - 0.005 && row.bill.truth <= row.bill.hi + 0.005);
+  // A range that is one number is right by construction where the bill cannot move (it is paid already, or not due).
+  const point = row => row.bill.hi - row.bill.lo < 0.005, bill = mean(bills.map(billInside));
+  const kinds = Object.fromEntries(SHAPES.map(kind => [kind, share(at.filter(row => row.kind === kind && row.group !== 'unseen').map(inside))]));
+  const hardWithUnseen = share(at.filter(row => row.group === 'hard' || row.group === 'unseen').map(inside));
+  const fellOut = { first: at.filter(row => row.group === 'unseen').length / at.filter(row => row.sim === 'first').length, ofBigShift: at.filter(row => row.group === 'unseen').length / at.filter(row => row.kind === 'big shift').length,
+    second: at.filter(row => row.group === 'broken after').length / at.filter(row => row.sim === 'second').length };
+  // This month: by the part of it the plan was made in.
+  const parts = lead ? null : Object.fromEntries([[1, 10], [11, 20], [21, 31]].map(([from, to]) => [`${from} to ${to === 31 ? 'the end' : to}`, share(at.filter(row => row.group === 'everyday' && row.day >= from && row.day <= to).map(inside))]));
   const bar = {
-    a: inBand(e) && inBand(groups.hard) && inBand(groups.second),
+    a: inBand(e) && inBand(groups.hard) && inBand(groups.second) && Object.values(kinds).every(kind => (kind.share ?? 0) >= BAR.kindFrom)
+      && (!parts || Object.values(parts).every(part => (part.share ?? 0) >= BAR.partFrom)),
     b: chances.everyday.average <= BAR.chanceAverage && chances.everyday.fifths.every(f => f.n < BAR.chanceCases || Math.abs((f.happened ?? 0) - (f.stated ?? 0)) <= BAR.chanceApart),
     c: e.miss <= BAR.missMargin * Math.min(e.shippedMiss, e.plainMiss),
     d: e.score <= Math.min(e.shippedScore, e.plainScore),
     e: groups['broken before'].held >= BAR.brokenBefore,
     f: bill >= BAR.billHeld,
   };
-  summary.leads[lead] = { groups, chances, bill: { n: bills.length, held: bill }, bar, passes: Object.values(bar).every(Boolean) };
+  summary.leads[lead] = { groups, kinds, hardWithUnseen, fellOut, ...(parts && { parts }), chances,
+    bill: { ...share(bills.map(billInside)), held: bill, points: mean(bills.map(row => +point(row))), without: share(bills.filter(row => !point(row)).map(billInside)) }, bar, passes: Object.values(bar).every(Boolean) };
 }
 
 const pct = value => (value === null ? '–' : `${(100 * value).toFixed(1)}%`);
@@ -171,8 +189,15 @@ const table = (header, rows) => `${[`| ${header.join(' | ')} |`, `|${header.map(
 const name = lead => (lead === 0 ? 'this month' : `${lead} ahead`);
 log(`# Plan ahead, seed ${SEED}: ${2 * N} simulated households, ${PATHS} paths each, ${withoutPlan} without a plan\n`);
 log(table(['to the end of', 'households', 'n', '80% fan held', 'below / above', 'shipped, added up', 'plain rule', 'miss: plan', 'shipped', 'plain', 'interval score: plan', 'shipped', 'plain'],
-  LEADS.flatMap(lead => Object.entries(summary.leads[lead].groups).map(([group, g]) => [name(lead), group, g.n, `**${pct(g.held)}**`, `${pct(g.below)} / ${pct(g.above)}`, pct(g.shippedHeld), pct(g.plainHeld),
+  LEADS.flatMap(lead => Object.entries(summary.leads[lead].groups).map(([group, g]) => [name(lead), group, g.n, `**${pct(g.held)}** (${pct(g.interval[0])} to ${pct(g.interval[1])})`, `${pct(g.below)} / ${pct(g.above)}`, pct(g.shippedHeld), pct(g.plainHeld),
     g.miss.toFixed(3), g.shippedMiss.toFixed(3), g.plainMiss.toFixed(3), g.score.toFixed(3), g.shippedScore.toFixed(3), g.plainScore.toFixed(3)]))));
+const withInterval = s => (s.n ? `${pct(s.share)} (${pct(s.from)} to ${pct(s.to)}) of ${s.n}` : '–');
+log(table(['80% fan held, by kind', ...LEADS.map(name)], [...SHAPES.map(kind => [kind, ...LEADS.map(lead => withInterval(summary.leads[lead].kinds[kind]))]),
+  ['the hard kinds with the unseen', ...LEADS.map(lead => withInterval(summary.leads[lead].hardWithUnseen))],
+  ['left out as unseen: first simulator (of big shift)', ...LEADS.map(lead => `${pct(summary.leads[lead].fellOut.first)} (${pct(summary.leads[lead].fellOut.ofBigShift)})`)],
+  ['left out as broken after: second simulator', ...LEADS.map(lead => pct(summary.leads[lead].fellOut.second))]]));
+log(table(['this month, everyday kinds, made on day', '80% fan held'], Object.entries(summary.leads[0].parts ?? {}).map(([days, s]) => [days, withInterval(s)])));
+log(table(['one bill cancelled', 'held', 'the range is one number', 'held without those'], LEADS.map(lead => { const { bill } = summary.leads[lead]; return [name(lead), withInterval(bill), pct(bill.points), withInterval(bill.without)]; })));
 log(table(['to the end of', 'households', ...['under 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'over 80%'].map(t => `stated ${t}: happened (n)`), 'apart on average'],
   LEADS.flatMap(lead => Object.entries(summary.leads[lead].chances).map(([group, { fifths, average }]) => [name(lead), group, ...fifths.map(f => (f.n ? `${pct(f.stated)} → ${pct(f.happened)} (${f.n})` : '–')), pct(average)]))));
 log(table(['to the end of', '', 'a held', 'b chances', 'c middle', 'd score', 'e after a break', 'f one bill', 'passes'],
@@ -185,5 +210,6 @@ if (OUT) {
   const code = ['src/engine/plan.js', 'src/engine/forecast.js', 'bench/plan-study.mjs', 'bench/lives.mjs', 'bench/forecast.mjs'];
   const { readFileSync } = await import('node:fs');
   summary.code = Object.fromEntries(code.map(f => [f, createHash('sha256').update(readFileSync(new URL(`../${f}`, import.meta.url))).digest('hex').slice(0, 16)]));
+  summary.rows = createHash('sha256').update(readFileSync(file)).digest('hex');
   writeFileSync(path.join(OUT, `${SEED}.json`), `${JSON.stringify(summary, null, 1)}\n`);
 }

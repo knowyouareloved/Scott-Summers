@@ -36,11 +36,18 @@ a month).
    undisturbed. A quarter had a change of life three to eight months **before** the cut, a quarter have one in the six months **after** it: a job is lost,
    somebody moves, a child arrives.
 
+The first simulator shares ideas with the method (bills on their days, regular weeks), which flatters it. The confirmation seed
+draws new households from the same two simulators. It can catch a method tuned to two seeds; it cannot catch a wrong
+simulator.
+
 **What nobody can know is counted apart.** When a life changes after the day of the plan and inside its horizon, no method
 that reads the past can have it inside a fan of honest width. Those cases are left out of the bar, counted, and
 said on the page: the second simulator's breaks after the cut ("broken after"), and in the first simulator the
 "big shift" households whose rent moves within the horizon, in the month of the cut or in the two months before it ("unseen"; a household whose shift
-comes after the horizon is still a hard one there).
+comes after the horizon is still a hard one there). In the first simulator this cut was made after the development seeds had been
+seen, where the fan held for one in five of these cases or fewer. It is defined by what the simulator did and not by how the plan did.
+Its price is printed with the results: the hard kinds with the unseen cases left in, the share of households that fall out at each horizon, and
+how often the fan held for them. The sentence on the page covers both cases, a change still to come and one of the last two months.
 
 ## 3. What is compared
 
@@ -60,19 +67,27 @@ A horizon ships only if all of these hold on the development seeds **and** on th
 
 | | |
 |---|---|
-| **a. The fan holds** | 75% to 90% of truths inside the 80% fan, for the everyday kinds, the hard kinds and the second simulator's undisturbed households, each on its own |
+| **a. The fan holds** | 75% to 90% of truths inside the 80% fan, for the everyday kinds, the hard kinds and the second simulator's undisturbed households, each on its own; **no single one of the nine kinds below 65%** ("unseen" cases left out as above), because a pooled share can hide a kind the fan fails on; and for **this month**, everyday kinds: at least 70% each for plans made on days 1 to 10, 11 to 20 and 21 to the end, because the study before this one failed late in the month |
 | **b. The chances are true** | everyday kinds, for an amount drawn without looking at the plan (0.7 to 1.4 times the typical month × months): in each fifth of stated chance with 100 cases or more, what happened is within 8 points of what was stated; on average over the fifths, weighted by cases, within 5 |
 | **c. The middle is no worse** | everyday kinds: mean miss at most 2% above the better of the shipped forecast and the plain rule |
 | **d. The fan is worth its width** | everyday kinds: interval score not above the better of the two |
 | **e. It recovers** | second simulator, a change of life three to eight months before the cut: at least 65% inside |
 | **f. What if** | a monthly bill of steady price, chosen at random, cancelled: the true difference (what that merchant really went on to charge) inside the stated 80% range at least 75% of the time, all undisturbed households |
 
+The bar stands on the point estimates. Printed beside them, with no bar: 95% intervals for every share in (a), (e) and (f), households drawn again 2,000
+times; for (b) also the hard kinds and the second simulator; for (f) how often the stated range is a single number (a bill paid
+already this month, a difference of 0) and the share held without those, since a point that is right by construction is no evidence.
+
 If a horizon fails, it is not shown, and the page says which were tested and failed. Horizons between two that pass (2, 4 and 5
 months) are shown; nothing beyond the longest that passes is.
 
-**Seeds.** Development: 11 and 12, as often as needed; every constant of the method was settled on them. Confirmation: **CONFIRM**, named by the
-round's statistician after the method was frozen, run **once**. The study's code and the method's are identified by the hashes
-in the result files.
+**Seeds.** Development: 11 and 12, as often as needed; every constant of the method was settled on them. Confirmation: nobody chooses it.
+It is the first seven hexadecimal digits, read as a number, of the commit on the round's trunk that lands the method, the study and this bar
+(afde4c4 would be 184411332). Run **once**, with 1,000 paths. The study's code and the method's are identified by the hashes in the
+result files, the row files by theirs in Part 2, and a second program that shares no code with the study counts them again
+(`tokyo-comps/lab/household/plan_check.py`).
+
+Signed by the round's statistician (STATS), 25 December 2026, before the confirmation run.
 
 **What I expect.** This month and 1, 3 and 6 months pass; 11 months fails (a), because one width cannot serve both simulators that far out: on the development seeds the
 fan was already too wide for the second simulator there while it was right for the hard kinds. Most in doubt: (a) for the hard kinds at 6 months, about two points
