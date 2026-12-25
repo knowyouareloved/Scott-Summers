@@ -51,8 +51,8 @@ if Path("pipeline/edinet.py").exists():
         return lines(next(store.get(c).facts for c, meta in store.manifest.items() if meta["doc_id"] == doc))
 
     def made():
-        for doc, part, code, kinds, move in (("S900RHA1", "history", "2695", ("120",), True), ("S900RHH1", "inyear", "3349", ("160",), True),
-                                              ("S900RHA2", "comps", "7203", ("120",), False)):
+        for doc, part, code, kinds, move in (("S100ZZZ1", "history", "2695", ("120",), True), ("S100ZZZ3", "inyear", "3349", ("160",), True),
+                                              ("S100ZZZ2", "comps", "7203", ("120",), False)):
             if part == "comps":
                 facts = fs.FactStore(Path("data/facts")).get(code).facts
                 rec = {**json.loads(Path("data/filings.json").read_text())["originals"][code], "code": code}
@@ -78,7 +78,7 @@ if Path("pipeline/edinet.py").exists():
                 return Answer({"StatusCode": 401, "message": "Access denied due to invalid subscription key " + params["Subscription-Key"]})
             if url.endswith("documents.json"):
                 hits = [e for e, _ in made()] if params["date"] == filed else []
-                hits += [{"docID": "S900X", "secCode": None, "docTypeCode": "350", "submitDateTime": params["date"]}]
+                hits += [{"docID": "S100ZZZ9", "secCode": None, "docTypeCode": "350", "submitDateTime": params["date"]}]
                 return Answer({"metadata": {"status": "200", "resultset": {"count": len(hits)}}, "results": hits})
             doc = url.rsplit("/", 1)[1]
             rows = next((r for e, r in made() if e["docID"] == doc), None) or held(doc)

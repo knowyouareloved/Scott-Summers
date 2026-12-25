@@ -3,7 +3,7 @@
 // The file used here is SYNTHETIC (tests/fixtures/nowcast.mjs).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
 class El {
@@ -434,7 +434,8 @@ test("a start-of-year range names its rule and is told apart from the range in t
 
 // ---------- found by use of the page on real companies ----------
 test("the published file: every document a panel names was filed on the day the panel says", () => {
-  const archive = { ...json("history/filings.json").filings, ...json("inyear/filings.json").filings };
+  // the frozen reports, and those a refresh has brought since (pipeline/extend.py)
+  const archive = Object.assign({}, ...["history", "inyear", "live/history", "live/inyear"].map((part) => (existsSync(new URL(`../data/${part}/filings.json`, import.meta.url)) ? json(`${part}/filings.json`).filings : {})));
   let pairs = 0;
   for (const code of Object.keys(real.companies).filter((c) => comps.companies[c]?.financials?.revenue)) for (const panel of draw(code, "en", real).traces) {
     const [, doc, day] = /Document (S100\w+)[\s\S]*?filed (?:by )?(\d+ \w+ \d{4})/.exec(panel);
