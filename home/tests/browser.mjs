@@ -44,11 +44,12 @@ const rules = async (p) => { if (!axe) return []; await p.evaluate(await readFil
 
 for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split(",")) {
   const b = await pw[engine].launch(engine === "chromium" && process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+  const byShot = engine === "webkit" && process.env.SHOTS; // taking a picture there adds a style of Playwright's own, which our policy refuses
   const open = async (path, o = {}) => {
     const { keep, ...options } = o;
     const c = keep ?? await b.newContext({ viewport: { width: 1280, height: 800 }, ...options }), p = await c.newPage(), errors = [];
     p.errors = errors; p.asked = [];
-    p.on("pageerror", (e) => errors.push(e.message)); p.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/preload/i.test(m.text())) errors.push(m.text()); });
+    p.on("pageerror", (e) => errors.push(e.message)); p.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/preload/i.test(m.text()) && !(byShot && /Refused to apply a stylesheet/.test(m.text()))) errors.push(m.text()); });
     p.on("request", (r) => p.asked.push(r.url()));
     if (options.javaScriptEnabled !== false) await p.clock.setFixedTime(new Date(`${day}T12:00:00`));
     await p.goto(site.base + path, { waitUntil: "load" });
