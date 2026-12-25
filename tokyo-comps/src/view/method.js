@@ -1,14 +1,14 @@
 // Definitions and limits, and the foot of the page.
 import { h } from "./dom.js";
 
-const REPO = "https://github.com/knowyouareloved/tokyo-comps";
+const REPO = "https://github.com/knowyouareloved/Scott-Summers/tree/main/tokyo-comps";
 
 export function method(ctx) {
   const { L } = ctx;
   return h("section", { class: "wrap two", "aria-labelledby": "me-h" },
     h("div", null, h("h2", { id: "me-h" }, L("me_title")),
       h("dl", { class: "defs" }, L("me_items").map(([term, text]) => h("div", null, h("dt", null, term), h("dd", null, text)))),
-      h("p", null, h("a", { href: `${REPO}/blob/main/docs/METHODS.md` }, L("methods_link")))),
+      h("p", null, h("a", { href: `${REPO}/docs/METHODS.md` }, L("methods_link")))),
     h("div", null, h("h2", null, L("lim_title")), h("ul", { class: "limits" }, L("limits").map((x) => h("li", null, x)))));
 }
 

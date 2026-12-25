@@ -9,7 +9,7 @@ import { MORE, raw, breakable } from "./tracepanel.js";
 import { h, s } from "./dom.js";
 import "../words-nowcast.js";
 
-const PAPER = "https://github.com/knowyouareloved/Scott-Summer/blob/main/tokyo-comps/docs/NOWCAST.md";
+const PAPER = "https://github.com/knowyouareloved/Scott-Summers/blob/main/tokyo-comps/docs/NOWCAST.md";
 const pct = (v, d = 0) => `${(v * 100).toFixed(d)}%`;
 const held = ({ inside, n }) => pct(inside / n, 1);
 /** Between two sentences: a space in English, nothing in Japanese. */
