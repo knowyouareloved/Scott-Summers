@@ -93,7 +93,10 @@ def world(tmp_path, monkeypatch):
     w.universe = lambda *codes: (data / "universe.json").write_text(json.dumps({"sectors": {"s": {
         "companies": {c: {"name_en": c, "name_ja": c} for c in codes}}}}))
     w.universe("1111")
-    w.file("1111", "S1", (today - dt.timedelta(days=20)).isoformat(), BASE)
+    # Filings arrive on working days. An empty weekend list is cached for good (EDINET takes no filing then),
+    # so a made-up filing on a Saturday would vanish in the tests that first show the client an empty world.
+    w.ago = lambda days: next(d for d in (today - dt.timedelta(days=days + i) for i in range(3)) if d.weekday() < 5)
+    w.file("1111", "S1", w.ago(20).isoformat(), BASE)
     w.comps = lambda: json.loads((data / "comps.json").read_text())
     w.files = lambda: {str(p.relative_to(data)): p.read_bytes() for p in data.rglob("*") if p.is_file()}
     return w
@@ -152,7 +155,7 @@ def test_a_failed_download_keeps_the_filing_we_have(world):
 
 
 def test_a_company_added_later_is_looked_for_in_the_past_once(world):
-    world.file("2222", "S9", (world.today - dt.timedelta(days=25)).isoformat(), BASE)
+    world.file("2222", "S9", world.ago(25).isoformat(), BASE)
     assert world.run() == 0                       # 2222 has filed, but nobody asked for it yet
     world.universe("1111", "2222", "3333")
     assert build.main(["--from-facts"]) == 0

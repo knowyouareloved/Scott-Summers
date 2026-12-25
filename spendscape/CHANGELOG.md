@@ -1,5 +1,24 @@
 # What changed
 
+## Unreleased, December 2026: a study, and nothing shipped
+
+No file a visitor loads has changed, and every number of 3.1.0 is unchanged.
+
+- **The month in progress was studied day by day, and the page was left as it is.** The question, with the bar
+  written down before any run: on days 5, 10, 15, 20 and 25 of a month, does the figure the forecast card already
+  shows beat the rules anyone can apply by hand, and does its range hold as often as it says? On two runs of 1,800
+  simulated households it beat "last month's total" and "pace so far" on every day and its 80% range held for 76 to
+  85% of months, but on days 20 and 25 it missed by more than plain addition (spent so far plus what the rest of a
+  month usually brings): 2.4% and 5.4% more in the first run, 2.8% and 5.3% in the second, where 2% was the limit.
+  So the by-day view was not built. The reason was measured: the engine counts the month from its last row, not
+  from the day. Telling it the day removes the loss; that is a proposal for the owner, not a change.
+  [docs/DESIGN.md](docs/DESIGN.md), section 16; the bar is Part H and the result section 7a of
+  [Tokyo Comps' NOWCAST.md](../tokyo-comps/docs/NOWCAST.md).
+- **A prototype of that view** is in `tests/proto/month.html`, with made-up numbers and a frame that says so. No
+  shipped file points at it, and a check fails if one ever does.
+
+All of it is simulation: no real bank statement was used.
+
 ## 3.1.0, December 2026: Upstream
 
 - **A card that shows which listed companies your money went to**, with your own forecast for each and what the

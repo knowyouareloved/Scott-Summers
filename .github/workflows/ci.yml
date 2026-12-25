@@ -163,12 +163,18 @@ jobs:
     - run: pip install -r requirements-dev.txt
     - name: Types
       run: mypy
+    # Tests of the lab and of the nowcast need their pinned packages: they run in their own jobs below.
     - name: Python tests
-      run: python -m pytest -q --ignore-glob='tests/test_lab_*'
+      run: python -m pytest -q --ignore-glob='tests/test_lab_*' --ignore-glob='tests/test_nowcast_*'
     - name: comps.json is what the committed facts and mappings produce
       run: python -m pipeline.build --from-facts --check
     - name: The history panel is what the kept reports produce
       run: python -m pipeline.panel --check
+    - name: The in-year panel is what the kept quarterly and half-year reports produce
+      run: python -m pipeline.inyear --check
+    # The registered study stands on this panel and this reader: neither may move without a listed deviation.
+    - name: The in-year panel and its reader are as they were frozen
+      run: python -m pipeline.inyear --frozen
     - name: The snapshot for Spendscape is what the committed data gives
       run: python -m tools.snapshot --check
     - uses: actions/setup-node@v4
@@ -199,6 +205,32 @@ jobs:
       run: python -m pytest -q tests/test_lab_*.py
     - name: The study on made-up companies gives the committed result, byte for byte
       run: python -m lab.study --smoke --check
+  # The nowcast (in-year study) at the lab's pinned versions: its results are compared to the last digit too.
+  tokyo-nowcast:
+    name: 'tokyo-comps: nowcast'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tokyo-comps
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: pip
+        cache-dependency-path: 'tokyo-comps/requirements-dev.txt
+
+          tokyo-comps/lab/requirements.txt'
+    - run: pip install -r requirements-dev.txt -r lab/requirements.txt
+    - name: Types
+      run: mypy --config-file nowcast/mypy.ini
+    - name: Tests, the planted-leak tests among them
+      run: python -m pytest -q tests/test_nowcast_*.py
+    # The fold table, the results, the tables and the published file, byte for byte. The pictures are drawn
+    # from results.json and not compared: a PNG's bytes depend on the machine that drew it.
+    - name: The study on a made-up in-year panel gives the committed result, byte for byte
+      run: python -m nowcast.study --smoke --check
   tokyo-browser:
     name: 'tokyo-comps: browser'
     needs:
@@ -213,9 +245,13 @@ jobs:
     - uses: actions/setup-node@v4
       with:
         node-version: '22'
-    - run: npm install --no-save --no-package-lock playwright@1.63.0
+    # axe-core at the version Spendscape pins: the page test audits the new section with it and says so
+    # when the file is not there, which must not happen here.
+    - run: npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1
     - run: npx playwright install --with-deps chromium firefox webkit
     - run: node tests/browser.mjs
+      env:
+        AXE: node_modules/axe-core/axe.min.js
   together:
     name: 'together: Spendscape carries the company file Tokyo Comps publishes'
     runs-on: ubuntu-latest
@@ -224,3 +260,8 @@ jobs:
     - uses: actions/checkout@v4
     - name: The two copies are the same file, byte for byte
       run: cmp tokyo-comps/data/snapshot/companies.json spendscape/data/companies.json
+    # Test names, this file's own permissions, prototypes kept out of what ships, synthetic data named as such.
+    - name: The rules that hold across both folders
+      run: tools/land-check.sh
+    - name: Each of those rules sees the fault it is there for
+      run: python3 -m unittest tools/test_land_check.py

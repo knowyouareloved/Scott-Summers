@@ -223,6 +223,15 @@ only place that creates elements, and data goes in as text.
 - "What the price takes for granted" (`src/view/outlook.js`) reads P/B backwards with
   `src/forecast.js`. When `data/forecast.json` has companies in it, a fan chart appears under it with its
   backtest beside it.
+- "This year so far" is fetched the same way, through a second door in `src/view/ahead.js`: its code
+  (`src/view/nowcast.js`, rules in `src/nowcast.js`), its words (`src/words-nowcast.js`), its stylesheet (`nowcast.css`)
+  and `data/nowcast.json`, which the nowcast study writes (`nowcast/artefact.py`). A first visit fetches none of them and
+  stays under 130 KB; the four files together have a cap of their own (`tests/site.test.mjs`). The page applies the display
+  rule itself from the counts in the file (a range only where at least 100 earlier ranges from at least 4 fiscal years were
+  checked at that point of the year and 70 to 90% of them held), and a test holds its limits equal to the file's. A missing
+  file, a file that is not JSON, a file of another version and a damaged entry each have a sentence of their own;
+  `tests/nowcast.test.mjs` damages the file in a few thousand ways, and `tests/browser.mjs` checks every state in three
+  browsers. What the section says and does not say, for a reader: METHODS.md, "This year so far, in plain words".
 - "What next year may bring" is fetched when a reader gets near it or presses its button (`src/view/ahead.js`):
   code, words (`src/words-forward.js`) and data. The section itself (`src/view/forward.js`, rules in `src/forward.js`) reads `data/forecasts.json`, written by
   the lab. A range is drawn only beside its own record, and only when such ranges held between 70% and 90% of the
@@ -305,3 +314,28 @@ companies.<code>.<variable> {history: [{year, value}], fan: [{year, p5, p10, p25
 ```
 There is no share price or P/B in this file and none may be derived from it on
 the page. `src/forecast.js` only reads prices backwards (`requiredReturn`).
+
+## data/nowcast.json (written by `python -m nowcast.study --registered --publish`)
+
+What "This year so far" reads, as far as the page uses it. `as_of` is the calendar day in Japan on which the in-year
+panel was built ([INYEAR.md](../data/INYEAR.md)): 2026-12-25 stands for "reports filed up to 24 December 2026".
+In `last_year` the document and the figures are those of the newest version of last year's annual report, but `filed` is
+the day the first version was filed. For 17 companies these differ, and for one (4568, operating income) so does the
+figure. Do not print the two together: take the day from the document. [NOWCAST.md](NOWCAST.md) says how the numbers are made.
+
+```
+{ schema: "tokyo-comps/nowcast@1", synthetic, as_of,   // as_of: the day in Japan on which the panel was built; the page says "filed by" the day before, the last one read to its end
+  methods:   { id: { name_en, note_en } },
+  rules:     { target: { point: { rule, kept } } },   // kept: it beat every plain rule in the registered test
+  companies: { "7203": { fy_end, regime: "quarterly" | "half_year" | "",
+    last_year: { fy_end, doc_id, filed, revenue: { value, element, context }, operating_income: { … } },
+    reports:   [{ period: "Q1" | "H1" | "Q3", kind: "quarterly" | "half_year", period_end, months,
+                  first:  { doc_id, filed, ytd: { revenue: { value, element, context }, … } },   // as first filed
+                  latest: { doc_id, filed, ytd } }],                                             // only if filed again
+    missing:   [{ period, reason }],   // not_filed_regime: this kind of year has no such report; not_due: not yet
+    nowcast:   { revenue: { status: "ok", points: [{ point: "start" | "Q1" | "H1" | "Q3", made, doc_id, rule, fell_back, has_range,
+                              q10, q25, q50, q75, q90, baseline: { rule, q10, q50, q90 } }] }
+                        | { status: "none", reason } } } },
+  record:    { sector | "all": { target: { point: { rule, n, inside, companies, years,
+                 by_regime: { quarterly: { n, inside }, half_year: { n, inside } }, baseline: { rule, n, inside } } } } } }
+```

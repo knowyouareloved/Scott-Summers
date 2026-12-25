@@ -94,6 +94,9 @@ export const STRINGS = {
     fc_bands: "The dark band holds half of the outcomes the model expects, the light band 80%. Only the first year ahead has been tested, so the later ones are drawn fainter.",
 
     // the year ahead: the rest of its words are in words-forward.js, loaded with the section
+    nc_title: "This year so far",
+    nc_sub: "The year after the last annual report has begun, and the company files reports during it. Each one turns part of the year from a guess into a reported figure. Here is what is reported, what that suggests for the full year, and how often ranges made at the same point of earlier years held.",
+    nc_open: "Show this year so far", nc_wait: "Loading this year's reports.", nc_lost: "This year's figures didn't load. Check the connection and try again.", nc_broken: "This year so far can't be shown: the file it comes in is damaged. The rest of this page doesn't use it.",
     fw_title: "What next year may bring",
     fw_sub: "Next year's sales and profit aren't in any report yet, so nobody can look them up. What can be given is a range, and how often ranges made the same way were right before. The second matters as much as the first.",
     fw_open: "Show the forecasts", fw_wait: "Loading the forecasts.", fw_lost: "The forecasts didn't load. Check the connection and try again.", fw_broken: "The forecasts can't be shown: the file they come in is damaged. The rest of this page doesn't use it.",
@@ -250,6 +253,9 @@ export const STRINGS = {
     fc_title: "幅つきの予測", fc_measure: "予測する項目", fc_year: "年度",
     fc_bands: "濃い帯にはモデルが想定する結果の半分が、薄い帯には80%が入ります。検証できているのは1年先だけなので、その先は薄く描いています。",
 
+    nc_title: "今期ここまで",
+    nc_sub: "直近の有価証券報告書の次の年度は、すでに始まっています。会社は期中にも報告書を提出し、そのたびに1年の一部が推測から実績に変わります。ここでは、これまでの実績、そこから計算した通期の数字、そして過去の年度の同じ時点で出した幅がどれだけ当たったかを示します。",
+    nc_open: "今期ここまでを表示", nc_wait: "今期の報告を読み込んでいます。", nc_lost: "今期の数字を読み込めませんでした。接続を確認して、もう一度お試しください。", nc_broken: "今期ここまでを表示できません。そのファイルが壊れています。このページのほかの部分は、そのファイルを使っていません。",
     fw_title: "来期はどうなりそうか",
     fw_sub: "来期の売上高や利益は、まだどの報告書にも載っていません。示せるのは幅と、同じ方法で出した幅が過去にどれだけ当たったかです。後者は前者と同じくらい大切です。",
     fw_open: "予測を表示", fw_wait: "予測を読み込んでいます。", fw_lost: "予測を読み込めませんでした。接続を確認して、もう一度お試しください。", fw_broken: "予測を表示できません。予測のファイルが壊れています。このページのほかの部分は、そのファイルを使っていません。",

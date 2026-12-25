@@ -1,0 +1,3211 @@
+{
+ "today": "2026-12-01",
+ "window_from": "2016-12-01",
+ "periods": {
+  "after_last_filing": 3,
+  "before_listing": 3,
+  "held": 1461,
+  "no_csv": 1,
+  "not_due": 47,
+  "not_filed_regime": 240,
+  "not_found": 6,
+  "outside_window": 82
+ },
+ "cohorts": {
+  "2016": {
+   "Q1": {
+    "outside_window": 37
+   },
+   "H1": {
+    "outside_window": 37
+   },
+   "Q3": {
+    "held": 30,
+    "held_no_base_year": 30,
+    "outside_window": 7
+   },
+   "FY": {
+    "held": 37,
+    "held_late": 2
+   }
+  },
+  "2017": {
+   "Q1": {
+    "held": 39,
+    "held_no_base_year": 2,
+    "outside_window": 1
+   },
+   "H1": {
+    "held": 40,
+    "held_no_base_year": 3
+   },
+   "Q3": {
+    "held": 40,
+    "held_no_base_year": 3
+   },
+   "FY": {
+    "held": 39,
+    "not_found": 1
+   }
+  },
+  "2018": {
+   "Q1": {
+    "before_listing": 1,
+    "held": 40,
+    "held_no_base_year": 1
+   },
+   "H1": {
+    "held": 41,
+    "held_no_base_year": 2
+   },
+   "Q3": {
+    "held": 40,
+    "held_no_base_year": 2,
+    "not_found": 1
+   },
+   "FY": {
+    "held": 40,
+    "not_found": 1
+   }
+  },
+  "2019": {
+   "Q1": {
+    "before_listing": 1,
+    "held": 40,
+    "held_no_base_year": 1,
+    "no_csv": 1
+   },
+   "H1": {
+    "before_listing": 1,
+    "held": 41,
+    "held_no_base_year": 1
+   },
+   "Q3": {
+    "held": 42,
+    "held_no_base_year": 2
+   },
+   "FY": {
+    "held": 41,
+    "not_found": 1
+   }
+  },
+  "2020": {
+   "Q1": {
+    "held": 42,
+    "held_no_base_year": 1
+   },
+   "H1": {
+    "held": 42,
+    "held_no_base_year": 1
+   },
+   "Q3": {
+    "held": 42,
+    "held_no_base_year": 1
+   },
+   "FY": {
+    "held": 42
+   }
+  },
+  "2021": {
+   "Q1": {
+    "held": 43,
+    "held_no_base_year": 1
+   },
+   "H1": {
+    "held": 43,
+    "held_no_base_year": 1
+   },
+   "Q3": {
+    "held": 43,
+    "held_no_base_year": 1
+   },
+   "FY": {
+    "held": 43
+   }
+  },
+  "2022": {
+   "Q1": {
+    "held": 43
+   },
+   "H1": {
+    "after_last_filing": 1,
+    "held": 42
+   },
+   "Q3": {
+    "after_last_filing": 1,
+    "held": 40,
+    "not_found": 1
+   },
+   "FY": {
+    "after_last_filing": 1,
+    "held": 41,
+    "not_found": 1
+   }
+  },
+  "2023": {
+   "Q1": {
+    "held": 42,
+    "held_no_base_year": 2
+   },
+   "H1": {
+    "held": 42,
+    "held_no_base_year": 2
+   },
+   "Q3": {
+    "held": 42,
+    "held_no_base_year": 2
+   },
+   "FY": {
+    "held": 42
+   }
+  },
+  "2024": {
+   "Q1": {
+    "held": 17,
+    "not_filed_regime": 25
+   },
+   "H1": {
+    "held": 42
+   },
+   "Q3": {
+    "held": 5,
+    "not_filed_regime": 37
+   },
+   "FY": {
+    "held": 42,
+    "held_late": 1
+   }
+  },
+  "2025": {
+   "Q1": {
+    "not_filed_regime": 42
+   },
+   "H1": {
+    "held": 42
+   },
+   "Q3": {
+    "not_filed_regime": 42
+   },
+   "FY": {
+    "held": 42
+   }
+  },
+  "2026": {
+   "Q1": {
+    "not_filed_regime": 42
+   },
+   "H1": {
+    "held": 42
+   },
+   "Q3": {
+    "not_filed_regime": 42
+   },
+   "FY": {
+    "held": 5,
+    "not_due": 37
+   }
+  },
+  "2027": {
+   "Q1": {
+    "not_filed_regime": 5
+   },
+   "H1": {
+    "not_due": 5
+   },
+   "Q3": {
+    "not_filed_regime": 5
+   },
+   "FY": {
+    "not_due": 5
+   }
+  }
+ },
+ "cohorts_note": "cohort Y = fiscal years ending April to December of Y or January to March of Y+1, as in docs/NOWCAST.md. held_no_base_year (a subset of held): the annual report of the year before was not filed by the report's day or lies outside the window, so nothing can be said about a change from last year. held_late (a subset of held): first filed after the due day (45 days after a quarter or half year, three months after a year, moved to the next weekday; public holidays are not known here, so a report filed on the day after one counts as late).",
+ "companies": {
+  "0101": {
+   "sector": "retail",
+   "years": {
+    "2017-02-28": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-02-29": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-02-29": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-02-28": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-02-28": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0102": {
+   "sector": "retail",
+   "years": {
+    "2017-02-28": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-02-29": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-02-29": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-02-28": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-02-28": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0103": {
+   "sector": "retail",
+   "years": {
+    "2017-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_found",
+     "FY": "held"
+    },
+    "2023-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-08-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-08-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-08-31": {
+     "Q1": "not_filed_regime",
+     "H1": "not_due",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0104": {
+   "sector": "retail",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0105": {
+   "sector": "retail",
+   "years": {
+    "2017-02-28": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-02-29": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-02-29": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-02-28": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-02-28": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0106": {
+   "sector": "retail",
+   "years": {
+    "2019-02-28": {
+     "Q1": "before_listing",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-02-29": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-02-29": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-02-28": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-02-28": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0107": {
+   "sector": "retail",
+   "years": {
+    "2017-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-08-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-08-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-08-31": {
+     "Q1": "not_filed_regime",
+     "H1": "not_due",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0201": {
+   "sector": "restaurants",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0202": {
+   "sector": "restaurants",
+   "years": {
+    "2016-12-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "outside_window",
+     "FY": "held"
+    },
+    "2017-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2025-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0203": {
+   "sector": "restaurants",
+   "years": {
+    "2017-02-28": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-02-29": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-02-29": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-02-28": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-02-28": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-02-28": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0204": {
+   "sector": "restaurants",
+   "years": {
+    "2021-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-08-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-08-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-08-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-08-31": {
+     "Q1": "not_filed_regime",
+     "H1": "not_due",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0205": {
+   "sector": "restaurants",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "FY": "held"
+    },
+    "2023-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2025-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0206": {
+   "sector": "restaurants",
+   "years": {
+    "2016-12-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "outside_window",
+     "FY": "held"
+    },
+    "2017-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-12-31": {
+     "Q1": "held",
+     "H1": "after_last_filing",
+     "Q3": "after_last_filing",
+     "FY": "after_last_filing"
+    }
+   }
+  },
+  "0301": {
+   "sector": "telecom",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0302": {
+   "sector": "telecom",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "no_csv",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0303": {
+   "sector": "telecom",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0304": {
+   "sector": "telecom",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "not_found"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0401": {
+   "sector": "railways",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0402": {
+   "sector": "railways",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0403": {
+   "sector": "railways",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0404": {
+   "sector": "railways",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0405": {
+   "sector": "railways",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0501": {
+   "sector": "utilities",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_found",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0502": {
+   "sector": "utilities",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0503": {
+   "sector": "utilities",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0504": {
+   "sector": "utilities",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "not_found"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "not_found"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0505": {
+   "sector": "utilities",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0601": {
+   "sector": "ecommerce",
+   "years": {
+    "2016-12-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "outside_window",
+     "FY": "held"
+    },
+    "2017-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2025-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0602": {
+   "sector": "ecommerce",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0603": {
+   "sector": "ecommerce",
+   "years": {
+    "2017-06-30": {
+     "Q1": "outside_window",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-06-30": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-06-30": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-06-30": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-06-30": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-06-30": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-06-30": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-06-30": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-06-30": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-06-30": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-06-30": {
+     "Q1": "not_filed_regime",
+     "H1": "not_due",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0604": {
+   "sector": "ecommerce",
+   "years": {
+    "2016-12-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "outside_window",
+     "FY": "held"
+    },
+    "2017-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2025-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0605": {
+   "sector": "ecommerce",
+   "years": {
+    "2020-03-31": {
+     "Q1": "before_listing",
+     "H1": "before_listing",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0606": {
+   "sector": "ecommerce",
+   "years": {
+    "2023-06-30": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-06-30": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-06-30": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-06-30": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-06-30": {
+     "Q1": "not_filed_regime",
+     "H1": "not_due",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0701": {
+   "sector": "electronics",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0702": {
+   "sector": "electronics",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0703": {
+   "sector": "electronics",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0704": {
+   "sector": "electronics",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0705": {
+   "sector": "electronics",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    }
+   }
+  },
+  "0706": {
+   "sector": "electronics",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0801": {
+   "sector": "food",
+   "years": {
+    "2016-12-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "outside_window",
+     "FY": "held"
+    },
+    "2017-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2025-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0802": {
+   "sector": "food",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0803": {
+   "sector": "food",
+   "years": {
+    "2016-12-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "outside_window",
+     "FY": "held"
+    },
+    "2017-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2025-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0804": {
+   "sector": "food",
+   "years": {
+    "2017-03-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2023-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-03-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2025-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2027-03-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  },
+  "0805": {
+   "sector": "food",
+   "years": {
+    "2016-12-31": {
+     "Q1": "outside_window",
+     "H1": "outside_window",
+     "Q3": "outside_window",
+     "FY": "held"
+    },
+    "2017-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2018-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2019-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2020-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2021-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2022-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "not_found"
+    },
+    "2023-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "held",
+     "FY": "held"
+    },
+    "2024-12-31": {
+     "Q1": "held",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2025-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "held"
+    },
+    "2026-12-31": {
+     "Q1": "not_filed_regime",
+     "H1": "held",
+     "Q3": "not_filed_regime",
+     "FY": "not_due"
+    }
+   }
+  }
+ }
+}

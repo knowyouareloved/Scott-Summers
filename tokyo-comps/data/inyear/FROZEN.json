@@ -1,0 +1,42 @@
+{
+ "schema": "tokyo-comps/inyear-freeze@1",
+ "frozen_at": "2026-12-24T17:37:19Z",
+ "note": "Complete against EDINET's lists by securities code and by filer (3,459 in-year documents of 136 companies, 0 failed, 0 unreadable); checks.json: every finding explained by a rule or read (reviewed.json). Frozen before any outcome was scored.",
+ "panel": {
+  "facts.csv": "946b719cf8244b820e34c33f62ce73d5a4854295d9b84a2b2f61076e564ed5d1",
+  "panel.csv": "e57fe772a480f039b038b8abbab3e4d603bd8386c2da444b010593c08fd0be95",
+  "companies.csv": "7188440441648d2a086d94940175ea05b03017c6bfb6252d46fff0c4c7bb5246",
+  "checks.json": "ef9bbf79831d8754cae453f67830bc010456c9346851ae85acbf4413346da821",
+  "filings.json": "8f93fc5723febccc505baa632f91013886f3ce7a27eb7559fc67b6a06f090694"
+ },
+ "parser": {
+  "inyear.py": "001a59cb35e8ad3f36d7523d2144489c2137daa282dba256040581f1c63f2ef7",
+  "panel.py": "b810532016a90317d70974d7b8b1e009fc9eb331e574534cca1480a9c5704387",
+  "parse.py": "d02493690bba6d8b3e876bdb651128f0eef33680bc6d7fccef8e8b8af39552fc",
+  "history.py": "067226cf9888fe81fdb6fc75dca88cc7dd326ef9dec7404c33d4107fba72bbc1",
+  "archive.py": "fa72027d4056ded5f98b41bd83373a9889fdb61662f9c6b38e6b042b8340883a",
+  "facts.py": "99d14fafd2e66699cec62466bb61f02d8aefebdc9c895de262aca5e408716fa3",
+  "notes.py": "a93a9cc8bb8d7ad318acc60cc0be41dd5adf5ed82b00a754a0ab2410157a6535",
+  "elements.yaml": "55d0ca81c37a1bc4a88a54719c43dad490e7a6efe1231eb5f482099e1a7a94cc"
+ },
+ "parser_version": 2,
+ "annual_parser_version": 3,
+ "annual_facts_sha256": "738af94a7c4934f4386f94fc65ee91378f55132bbe3c0a63e2100d4c8d261237",
+ "counts": {
+  "companies": 136,
+  "facts": 89737,
+  "documents": {
+   "quarterly": 3063,
+   "half_year": 396,
+   "annual": 1612
+  },
+  "company_years": 1467,
+  "periods": {
+   "Q1": 978,
+   "H1": 1339,
+   "Q3": 1050,
+   "FY": 1332
+  }
+ },
+ "deviations": []
+}

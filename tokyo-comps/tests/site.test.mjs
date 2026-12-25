@@ -4,6 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { build } from "../tools/static.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -43,6 +45,15 @@ test("data can't become markup: nothing writes HTML from a string", () => {
   for (const f of js) assert.doesNotMatch(text(f), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|\beval\(|new Function/, f);
 });
 
+test("a section fetched on demand waits for every script it brings, so a lost one can be asked for again", () => {
+  const lists = [...text("src/view/ahead.js").matchAll(/code\(\[([^\]]+)\], \(\) => import\("\.\/([^"]+)"\)/g)];
+  assert.equal(lists.length, 2);
+  for (const [, names, entry] of lists) {
+    const named = [...names.matchAll(/"([^"]+)"/g)].map((n) => `src/${n[1]}.js`);
+    assert.deepEqual(named.sort(), [...modules(false, `src/view/${entry}`)].filter((f) => !first.includes(f)).sort(), entry);
+  }
+});
+
 test("a first visit stays light: page under 130 KB compressed, data under 60 KB", () => {
   const gz = (f) => gzipSync(read(f), { level: 9 }).length;
   const parts = { html: gz("index.html"), css: gz("styles.css"), js: first.concat("theme.js").reduce((n, f) => n + gz(f), 0), font: read("fonts/archivo.woff2").length };
@@ -50,8 +61,16 @@ test("a first visit stays light: page under 130 KB compressed, data under 60 KB"
   assert.ok(page < 130_000, `${page} bytes: ${JSON.stringify(parts)}`);
   // what a reader who scrolls to the forecasts adds, once; and it must really come later
   const later = js.filter((f) => !first.includes(f));
-  assert.deepEqual(later.sort(), ["src/forward.js", "src/view/forward.js", "src/view/forwardtrace.js", "src/words-forward.js"]);
-  assert.ok(later.reduce((n, f) => n + gz(f), 0) < 18_000);
+  const year = ["src/nowcast.js", "src/view/nowcast.js", "src/words-nowcast.js"], next = later.filter((f) => !year.includes(f));
+  assert.deepEqual(next.sort(), ["src/forward.js", "src/view/forward.js", "src/view/forwardtrace.js", "src/words-forward.js"]);
+  assert.ok(next.reduce((n, f) => n + gz(f), 0) < 18_000);
+  // and what "This year so far" adds, once, for a reader who gets to it: its code, words and stylesheet
+  assert.deepEqual(later.filter((f) => year.includes(f)).sort(), year);
+  assert.ok(year.concat("nowcast.css").reduce((n, f) => n + gz(f), 0) < 25_000);
+  assert.doesNotMatch(html, /nowcast/, "nothing of it is asked for by the page itself");
+  assert.match(text("src/view/ahead.js"), /sheet\("nowcast\.css"\)/);
+  for (const m of text("nowcast.css").matchAll(/var\(--([\w-]+)\)/g)) assert.match(css, new RegExp(`--${m[1]}:`), `nowcast.css uses a colour the page defines: ${m[1]}`);
+  assert.doesNotMatch(text("nowcast.css"), /#[0-9a-f]{3,6}\b|url\(/i, "no colour of its own, nothing fetched");
   // counted apart, because the monthly refresh changes it and more companies are coming
   assert.ok(gz("data/universe.json") + gz("data/comps.json") < 60_000);
 });
@@ -86,4 +105,11 @@ test("text has 4.5:1 and marks have 3:1 in both themes", () => {
     for (const [a, b] of [["ink", "paper"], ["muted", "paper"], ["link", "paper"], ["ink", "panel"], ["muted", "panel"], ["on-today", "today"], ["chalk", "pitch"], ["chalk", "pitch-2"], ["chalk-2", "pitch"], ["chalk-2", "pitch-2"]]) need(a, b, 4.5);
     for (const [a, b] of [["green", "paper"], ["red", "paper"], ["today", "pitch"], ["today", "pitch-2"]]) need(a, b, 3);
   }
+});
+
+test("the browser test refuses to run without the accessibility rules it was told to use (AXE, as CI sets it)", () => {
+  const nothing = fileURLToPath(new URL("package.json", ROOT)); // stands in for Playwright: it is never reached
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL("tests/browser.mjs", ROOT))], { env: { ...process.env, PLAYWRIGHT: nothing, AXE: "/no/such/axe.min.js" }, encoding: "utf8" });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /AXE names a file that can't be read/);
 });

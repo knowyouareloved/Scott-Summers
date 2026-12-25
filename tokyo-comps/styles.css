@@ -314,7 +314,7 @@ dialog { border: 0; background: var(--panel); color: var(--ink); width: min(560p
 dialog::backdrop { background: rgba(8, 20, 15, .55); }
 dialog[open] { animation: in .22s ease-out; }
 @keyframes in { from { translate: 40px 0; opacity: 0; } }
-.tr-top { display: flex; justify-content: space-between; gap: 20px; align-items: start; }
+.tr-top { display: flex; justify-content: space-between; gap: 20px; align-items: start; } .tr-top .plain { flex: none; }
 .tr-top h2 { font-size: 22px; margin: 6px 0 0; line-height: 1.25; }
 .tr-value { font-size: 44px; font-weight: 640; font-stretch: 85%; line-height: 1.2; margin-bottom: 14px; }
 .tr-line { display: grid; grid-template-columns: 1.1em minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 6px 0; }

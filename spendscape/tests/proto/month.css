@@ -1,0 +1,21 @@
+/* For the prototype page only (tests/proto/month.html). Nothing shipped loads this file. */
+.proto { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; display: grid; gap: 18px; }
+.proto .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: grid; gap: 12px; }
+.proto h2 { font-size: 17px; margin: 0; }
+.proto p { margin: 0; }
+.proto-flag { border: 2px solid var(--bad); border-radius: 10px; padding: 10px 14px; }
+.proto-tile { max-width: 300px; }
+.proto-lead { font-size: 17px; }
+.proto-fig { margin: 0; } .proto-fig svg { display: block; width: 100%; max-width: 420px; height: auto; }
+.proto-fig figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.p-axis { stroke: var(--muted); } .p-grid { stroke: var(--border); stroke-dasharray: 2 4; }
+.p-tick, .p-day { font-size: 11px; fill: var(--muted); } .p-now .p-day { fill: var(--text); font-weight: 600; }
+.p-spent { fill: var(--accent); } .p-band { fill: color-mix(in srgb, var(--accent) 46%, var(--surface)); }
+.p-key { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; } .p-key-spent { background: var(--accent); } .p-key-band { background: color-mix(in srgb, var(--accent) 46%, var(--surface)); }
+.proto-table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.proto-table caption { text-align: left; font-size: 13px; color: var(--muted); padding-bottom: 6px; }
+.proto-table th, .proto-table td { text-align: left; padding: 6px 10px 6px 0; border-top: 1px solid var(--border); font-weight: 400; vertical-align: top; }
+.proto-table thead th { color: var(--muted); font-size: 12px; border-top: 0; }
+.proto-table .is-now th, .proto-table .is-now td { font-weight: 600; }
+.proto-table .badge { font-weight: 400; white-space: nowrap; }
+.proto-list { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: 14px; }

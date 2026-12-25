@@ -1,0 +1,119 @@
+$ python nowcast/analysis/power.py --companies 130 --quarterly 7 --half 2 --reps 300
+companies 130, cohorts with quarterly reports 7, with a half-year report only 2, 300 simulated studies per world, seed 20261224, candidate before its first fit: none. ALL SIMULATION, assumed parameters.
+
+| World | Point | Scored cohorts | Fitted carry b | True gain of the candidate over each baseline (share of its CRPS) | Hardest baseline | Year interval holds the truth, lowest of four (share of studies where it lies wholly above the truth) | 'Better' against the hardest alone | 'Better' by the full rule at 5% / 2.5% |
+|---|---|---:|---:|---|---|---:|---:|---|
+| no memory beyond a company's mean growth | Q1 | 5 | 0.08 | rw +14%, rest -0%, carried +46%, share +64% | rest -0.2% | 96% (2%) | 0% | 0% / 0% |
+| no memory beyond a company's mean growth | H1 | 7 | 0.16 | rw +30%, rest -0%, carried +26%, share +54% | rest -0.2% | 94% (2%) | 1% | 1% / 1% |
+| no memory beyond a company's mean growth | Q3 | 5 | 0.21 | rw +49%, rest -0%, carried +12%, share +41% | rest -0.2% | 94% (2%) | 0% | 0% / 0% |
+| no memory beyond a company's mean growth | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 1%, Q1 0%, Q3 0% |
+| no memory beyond a company's mean growth | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 1%, Q3 0%, Q1 0% |
+| no memory beyond a company's mean growth | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 1%, Q1 0%, Q3 0% |
+| low persistence | Q1 | 5 | 0.24 | rw +20%, rest +3%, carried +32%, share +53% | rest +3.4% | 89% (1%) | 8% | 8% / 5% |
+| low persistence | H1 | 7 | 0.35 | rw +40%, rest +5%, carried +17%, share +46% | rest +4.6% | 90% (0%) | 25% | 24% / 12% |
+| low persistence | Q3 | 5 | 0.44 | rw +61%, rest +4%, carried +7%, share +35% | rest +4.3% | 88% (0%) | 21% | 16% / 8% |
+| low persistence | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 24%, Q1 7%, Q3 3% |
+| low persistence | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 24%, Q3 10%, Q1 3% |
+| low persistence | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 24%, Q1 5%, Q3 6% |
+| middle persistence | Q1 | 5 | 0.48 | rw +34%, rest +17%, carried +18%, share +39% | rest +17.3% | 87% (0%) | 52% | 43% / 25% |
+| middle persistence | H1 | 7 | 0.60 | rw +54%, rest +20%, carried +9%, share +36% | carried +9.1% | 89% (0%) | 72% | 69% / 53% |
+| middle persistence | Q3 | 5 | 0.68 | rw +72%, rest +18%, carried +4%, share +29% | carried +3.6% | 86% (0%) | 45% | 39% / 24% |
+| middle persistence | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 69%, Q1 38%, Q3 24% |
+| middle persistence | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 69%, Q3 36%, Q1 24% |
+| middle persistence | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 69%, Q1 30%, Q3 26% |
+| high persistence | Q1 | 5 | 0.74 | rw +53%, rest +40%, carried +8%, share +30% | carried +7.9% | 88% (0%) | 74% | 74% / 63% |
+| high persistence | H1 | 7 | 0.81 | rw +68%, rest +42%, carried +4%, share +30% | carried +4.2% | 88% (0%) | 73% | 73% / 66% |
+| high persistence | Q3 | 5 | 0.86 | rw +82%, rest +40%, carried +2%, share +25% | carried +1.7% | 86% (0%) | 31% | 31% / 21% |
+| high persistence | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 73%, Q1 65%, Q3 29% |
+| high persistence | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 73%, Q3 30%, Q1 29% |
+| high persistence | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 73%, Q1 58%, Q3 29% |
+| carry 1: one company-year effect, all quarters alike | Q1 | 5 | 1.00 | rw +96%, rest +95%, carried -0%, share +33% | carried -0.3% | 88% (0%) | 0% | 0% / 0% |
+| carry 1: one company-year effect, all quarters alike | H1 | 7 | 1.00 | rw +98%, rest +96%, carried -0%, share +37% | carried -0.2% | 91% (0%) | 0% | 0% / 0% |
+| carry 1: one company-year effect, all quarters alike | Q3 | 5 | 1.00 | rw +99%, rest +95%, carried -0%, share +33% | carried -0.3% | 88% (0%) | 0% | 0% / 0% |
+| carry 1: one company-year effect, all quarters alike | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 0%, Q1 0%, Q3 0% |
+| carry 1: one company-year effect, all quarters alike | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 0%, Q3 0%, Q1 0% |
+| carry 1: one company-year effect, all quarters alike | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 0%, Q1 0%, Q3 0% |
+| middle persistence, years correlated 0.5 | Q1 | 5 | 0.47 | rw +33%, rest +17%, carried +20%, share +40% | rest +16.5% | 85% (1%) | 61% | 59% / 36% |
+| middle persistence, years correlated 0.5 | H1 | 7 | 0.59 | rw +53%, rest +19%, carried +10%, share +36% | carried +10.1% | 84% (0%) | 88% | 86% / 75% |
+| middle persistence, years correlated 0.5 | Q3 | 5 | 0.67 | rw +72%, rest +17%, carried +4%, share +29% | carried +4.2% | 83% (1%) | 58% | 51% / 33% |
+| middle persistence, years correlated 0.5 | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 86%, Q1 57%, Q3 38% |
+| middle persistence, years correlated 0.5 | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 86%, Q3 50%, Q1 38% |
+| middle persistence, years correlated 0.5 | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 86%, Q1 44%, Q3 38% |
+| middle persistence, a shared break in the second half of one year in five | Q1 | 5 | 0.48 | rw +29%, rest +13%, carried +15%, share +35% | rest +13.4% | 87% (12%) | 31% | 21% / 12% |
+| middle persistence, a shared break in the second half of one year in five | H1 | 7 | 0.59 | rw +46%, rest +13%, carried +5%, share +30% | carried +5.2% | 86% (13%) | 40% | 27% / 18% |
+| middle persistence, a shared break in the second half of one year in five | Q3 | 5 | 0.74 | rw +70%, rest +17%, carried -1%, share +24% | carried -0.7% | 74% (25%) | 22% | 16% / 9% |
+| middle persistence, a shared break in the second half of one year in five | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 27%, Q1 13%, Q3 8% |
+| middle persistence, a shared break in the second half of one year in five | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 27%, Q3 12%, Q1 8% |
+| middle persistence, a shared break in the second half of one year in five | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 27%, Q1 9%, Q3 8% |
+| profit (additive), middle persistence | Q1 | 5 | 0.36 | rw +30%, rest +11%, carried +29%, share +35% | rest +11.4% | 78% (11%) | 31% | 31% / 14% |
+| profit (additive), middle persistence | H1 | 7 | 0.48 | rw +51%, rest +14%, carried +32%, share +38% | rest +13.6% | 81% (6%) | 71% | 71% / 54% |
+| profit (additive), middle persistence | Q3 | 5 | 0.58 | rw +71%, rest +12%, carried +32%, share +35% | rest +12.4% | 85% (2%) | 51% | 50% / 29% |
+| profit (additive), middle persistence | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 71%, Q1 30%, Q3 25% |
+| profit (additive), middle persistence | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 71%, Q3 47%, Q1 25% |
+| profit (additive), middle persistence | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 71%, Q1 22%, Q3 31% |
+| profit (additive), no memory | Q1 | 5 | 0.00 | rw +13%, rest -0%, carried +48%, share +55% | rest -0.2% | 85% (3%) | 0% | 0% / 0% |
+| profit (additive), no memory | H1 | 7 | -0.00 | rw +29%, rest -0%, carried +42%, share +52% | rest -0.2% | 88% (4%) | 0% | 0% / 0% |
+| profit (additive), no memory | Q3 | 5 | 0.01 | rw +50%, rest -0%, carried +31%, share +42% | rest -0.2% | 92% (2%) | 0% | 0% / 0% |
+| profit (additive), no memory | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 0%, Q1 0%, Q3 0% |
+| profit (additive), no memory | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 0%, Q3 0%, Q1 0% |
+| profit (additive), no memory | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 0%, Q1 0%, Q3 0% |
+
+$ python nowcast/analysis/power.py --companies 90 --quarterly 7 --half 2 --reps 300   (operating profit: companies whose in-year reports carry it in the early cohorts)
+companies 90, cohorts with quarterly reports 7, with a half-year report only 2, 300 simulated studies per world, seed 20261224, candidate before its first fit: none. ALL SIMULATION, assumed parameters.
+
+| World | Point | Scored cohorts | Fitted carry b | True gain of the candidate over each baseline (share of its CRPS) | Hardest baseline | Year interval holds the truth, lowest of four (share of studies where it lies wholly above the truth) | 'Better' against the hardest alone | 'Better' by the full rule at 5% / 2.5% |
+|---|---|---:|---:|---|---|---:|---:|---|
+| no memory beyond a company's mean growth | Q1 | 5 | 0.08 | rw +13%, rest -0%, carried +46%, share +64% | rest -0.4% | 96% (2%) | 0% | 0% / 0% |
+| no memory beyond a company's mean growth | H1 | 7 | 0.15 | rw +30%, rest -0%, carried +26%, share +53% | rest -0.3% | 92% (4%) | 0% | 0% / 0% |
+| no memory beyond a company's mean growth | Q3 | 5 | 0.21 | rw +49%, rest -0%, carried +12%, share +40% | rest -0.2% | 93% (4%) | 0% | 0% / 0% |
+| no memory beyond a company's mean growth | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 0%, Q1 0%, Q3 0% |
+| no memory beyond a company's mean growth | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 0%, Q3 0%, Q1 0% |
+| no memory beyond a company's mean growth | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 0%, Q1 0%, Q3 0% |
+| low persistence | Q1 | 5 | 0.24 | rw +20%, rest +3%, carried +32%, share +53% | rest +3.3% | 92% (7%) | 6% | 5% / 2% |
+| low persistence | H1 | 7 | 0.36 | rw +39%, rest +4%, carried +17%, share +45% | rest +4.3% | 90% (0%) | 18% | 18% / 8% |
+| low persistence | Q3 | 5 | 0.45 | rw +60%, rest +4%, carried +7%, share +35% | rest +4.0% | 88% (0%) | 13% | 8% / 3% |
+| low persistence | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 18%, Q1 3%, Q3 1% |
+| low persistence | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 18%, Q3 4%, Q1 1% |
+| low persistence | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 18%, Q1 2%, Q3 2% |
+| middle persistence | Q1 | 5 | 0.48 | rw +34%, rest +17%, carried +18%, share +39% | rest +16.9% | 88% (0%) | 50% | 43% / 25% |
+| middle persistence | H1 | 7 | 0.60 | rw +53%, rest +19%, carried +9%, share +35% | carried +9.1% | 87% (0%) | 75% | 68% / 53% |
+| middle persistence | Q3 | 5 | 0.68 | rw +72%, rest +18%, carried +3%, share +28% | carried +3.4% | 87% (0%) | 37% | 27% / 16% |
+| middle persistence | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 68%, Q1 38%, Q3 18% |
+| middle persistence | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 68%, Q3 24%, Q1 18% |
+| middle persistence | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 68%, Q1 26%, Q3 17% |
+| high persistence | Q1 | 5 | 0.74 | rw +53%, rest +39%, carried +8%, share +30% | carried +8.1% | 87% (1%) | 71% | 71% / 53% |
+| high persistence | H1 | 7 | 0.81 | rw +68%, rest +41%, carried +4%, share +30% | carried +4.1% | 87% (0%) | 68% | 68% / 57% |
+| high persistence | Q3 | 5 | 0.86 | rw +82%, rest +40%, carried +2%, share +25% | carried +1.6% | 88% (0%) | 20% | 20% / 12% |
+| high persistence | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 68%, Q1 61%, Q3 18% |
+| high persistence | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 68%, Q3 19%, Q1 18% |
+| high persistence | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 68%, Q1 50%, Q3 17% |
+| carry 1: one company-year effect, all quarters alike | Q1 | 5 | 1.00 | rw +96%, rest +95%, carried -0%, share +33% | carried -0.3% | 85% (0%) | 0% | 0% / 0% |
+| carry 1: one company-year effect, all quarters alike | H1 | 7 | 1.00 | rw +98%, rest +96%, carried -0%, share +37% | carried -0.3% | 88% (0%) | 0% | 0% / 0% |
+| carry 1: one company-year effect, all quarters alike | Q3 | 5 | 1.00 | rw +99%, rest +95%, carried -0%, share +32% | carried -0.5% | 86% (0%) | 0% | 0% / 0% |
+| carry 1: one company-year effect, all quarters alike | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 0%, Q1 0%, Q3 0% |
+| carry 1: one company-year effect, all quarters alike | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 0%, Q3 0%, Q1 0% |
+| carry 1: one company-year effect, all quarters alike | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 0%, Q1 0%, Q3 0% |
+| middle persistence, years correlated 0.5 | Q1 | 5 | 0.48 | rw +33%, rest +16%, carried +20%, share +40% | rest +16.4% | 86% (0%) | 60% | 56% / 38% |
+| middle persistence, years correlated 0.5 | H1 | 7 | 0.60 | rw +53%, rest +18%, carried +10%, share +36% | carried +9.9% | 83% (1%) | 87% | 82% / 68% |
+| middle persistence, years correlated 0.5 | Q3 | 5 | 0.68 | rw +72%, rest +17%, carried +4%, share +29% | carried +4.0% | 85% (1%) | 49% | 40% / 21% |
+| middle persistence, years correlated 0.5 | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 82%, Q1 54%, Q3 30% |
+| middle persistence, years correlated 0.5 | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 82%, Q3 39%, Q1 30% |
+| middle persistence, years correlated 0.5 | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 82%, Q1 41%, Q3 28% |
+| middle persistence, a shared break in the second half of one year in five | Q1 | 5 | 0.49 | rw +29%, rest +13%, carried +14%, share +35% | rest +12.7% | 85% (14%) | 30% | 23% / 10% |
+| middle persistence, a shared break in the second half of one year in five | H1 | 7 | 0.61 | rw +45%, rest +12%, carried +5%, share +31% | carried +4.6% | 81% (15%) | 40% | 25% / 14% |
+| middle persistence, a shared break in the second half of one year in five | Q3 | 5 | 0.75 | rw +70%, rest +17%, carried -1%, share +24% | carried -0.9% | 71% (27%) | 20% | 14% / 6% |
+| middle persistence, a shared break in the second half of one year in five | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 25%, Q1 15%, Q3 6% |
+| middle persistence, a shared break in the second half of one year in five | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 25%, Q3 9%, Q1 6% |
+| middle persistence, a shared break in the second half of one year in five | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 25%, Q1 9%, Q3 6% |
+| profit (additive), middle persistence | Q1 | 5 | 0.36 | rw +30%, rest +12%, carried +29%, share +35% | rest +11.5% | 81% (9%) | 29% | 28% / 17% |
+| profit (additive), middle persistence | H1 | 7 | 0.48 | rw +50%, rest +13%, carried +32%, share +37% | rest +13.4% | 81% (6%) | 71% | 71% / 49% |
+| profit (additive), middle persistence | Q3 | 5 | 0.57 | rw +71%, rest +12%, carried +33%, share +35% | rest +12.1% | 82% (3%) | 48% | 45% / 23% |
+| profit (additive), middle persistence | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 71%, Q1 28%, Q3 22% |
+| profit (additive), middle persistence | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 71%, Q3 43%, Q1 22% |
+| profit (additive), middle persistence | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 71%, Q1 22%, Q3 28% |
+| profit (additive), no memory | Q1 | 5 | 0.00 | rw +13%, rest -0%, carried +48%, share +55% | rest -0.3% | 81% (6%) | 0% | 0% / 0% |
+| profit (additive), no memory | H1 | 7 | 0.00 | rw +29%, rest -0%, carried +42%, share +52% | rest -0.3% | 85% (5%) | 0% | 0% / 0% |
+| profit (additive), no memory | Q3 | 5 | 0.01 | rw +50%, rest -0%, carried +30%, share +41% | rest -0.3% | 91% (2%) | 0% | 0% / 0% |
+| profit (additive), no memory | H1, then Q1, then Q3 (fixed order) at 5% | | | | | | | H1 0%, Q1 0%, Q3 0% |
+| profit (additive), no memory | H1, then Q3, then Q1 (fixed order) at 5% | | | | | | | H1 0%, Q3 0%, Q1 0% |
+| profit (additive), no memory | H1, then Q1 and Q3 together (Holm) at 5% | | | | | | | H1 0%, Q1 0%, Q3 0% |

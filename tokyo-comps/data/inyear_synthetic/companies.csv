@@ -1,0 +1,45 @@
+code,name_en,name_ja,sector,sector_en,sector_ja,fye_month,standard_latest,first_period,last_period,n_quarterly,n_half_year,n_annual
+0101,Synthetic retail 01,シンセティック0101株式会社,retail,Synthetic retail,シンセティック（retail）,2,IFRS,2017-02-28 Q3,2027-02-28 H1,23,3,10
+0102,Synthetic retail 02,シンセティック0102株式会社,retail,Synthetic retail,シンセティック（retail）,2,JGAAP,2017-02-28 Q3,2027-02-28 H1,23,3,10
+0103,Synthetic retail 03,シンセティック0103株式会社,retail,Synthetic retail,シンセティック（retail）,8,JGAAP,2017-08-31 Q1,2026-08-31 H1,23,2,10
+0104,Synthetic retail 04,シンセティック0104株式会社,retail,Synthetic retail,シンセティック（retail）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0105,Synthetic retail 05,シンセティック0105株式会社,retail,Synthetic retail,シンセティック（retail）,2,JGAAP,2017-02-28 Q3,2027-02-28 H1,23,3,10
+0106,Synthetic retail 06,シンセティック0106株式会社,retail,Synthetic retail,シンセティック（retail）,2,JGAAP,2019-02-28 H1,2027-02-28 H1,18,3,8
+0107,Synthetic retail 07,シンセティック0107株式会社,retail,Synthetic retail,シンセティック（retail）,8,JGAAP,2017-08-31 Q1,2026-08-31 H1,24,2,10
+0201,Synthetic restaurants 01,シンセティック0201株式会社,restaurants,Synthetic restaurants,シンセティック（restaurants）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0202,Synthetic restaurants 02,シンセティック0202株式会社,restaurants,Synthetic restaurants,シンセティック（restaurants）,12,JGAAP,2017-12-31 Q1,2026-12-31 H1,23,3,10
+0203,Synthetic restaurants 03,シンセティック0203株式会社,restaurants,Synthetic restaurants,シンセティック（restaurants）,2,JGAAP,2017-02-28 Q3,2027-02-28 H1,23,3,11
+0204,Synthetic restaurants 04,シンセティック0204株式会社,restaurants,Synthetic restaurants,シンセティック（restaurants）,8,JGAAP,2021-08-31 Q1,2026-08-31 H1,12,2,6
+0205,Synthetic restaurants 05,シンセティック0205株式会社,restaurants,Synthetic restaurants,シンセティック（restaurants）,12,JGAAP,2017-03-31 Q3,2026-12-31 H1,22,3,10
+0206,Synthetic restaurants 06,シンセティック0206株式会社,restaurants,Synthetic restaurants,シンセティック（restaurants）,12,JGAAP,2017-12-31 Q1,2022-12-31 Q1,16,0,6
+0301,Synthetic telecom 01,シンセティック0301株式会社,telecom,Synthetic telecom,シンセティック（telecom）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0302,Synthetic telecom 02,シンセティック0302株式会社,telecom,Synthetic telecom,シンセティック（telecom）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,21,3,10
+0303,Synthetic telecom 03,シンセティック0303株式会社,telecom,Synthetic telecom,シンセティック（telecom）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,11
+0304,Synthetic telecom 04,シンセティック0304株式会社,telecom,Synthetic telecom,シンセティック（telecom）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,9
+0401,Synthetic railways 01,シンセティック0401株式会社,railways,Synthetic railways,シンセティック（railways）,3,IFRS,2017-03-31 Q3,2027-03-31 H1,22,4,10
+0402,Synthetic railways 02,シンセティック0402株式会社,railways,Synthetic railways,シンセティック（railways）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0403,Synthetic railways 03,シンセティック0403株式会社,railways,Synthetic railways,シンセティック（railways）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0404,Synthetic railways 04,シンセティック0404株式会社,railways,Synthetic railways,シンセティック（railways）,3,IFRS,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0405,Synthetic railways 05,シンセティック0405株式会社,railways,Synthetic railways,シンセティック（railways）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0501,Synthetic utilities 01,シンセティック0501株式会社,utilities,Synthetic utilities,シンセティック（utilities）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,21,3,10
+0502,Synthetic utilities 02,シンセティック0502株式会社,utilities,Synthetic utilities,シンセティック（utilities）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0503,Synthetic utilities 03,シンセティック0503株式会社,utilities,Synthetic utilities,シンセティック（utilities）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0504,Synthetic utilities 04,シンセティック0504株式会社,utilities,Synthetic utilities,シンセティック（utilities）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,8
+0505,Synthetic utilities 05,シンセティック0505株式会社,utilities,Synthetic utilities,シンセティック（utilities）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0601,Synthetic e-commerce 01,シンセティック0601株式会社,ecommerce,Synthetic e-commerce,シンセティック（ecommerce）,12,JGAAP,2017-12-31 Q1,2026-12-31 H1,23,3,10
+0602,Synthetic e-commerce 02,シンセティック0602株式会社,ecommerce,Synthetic e-commerce,シンセティック（ecommerce）,3,IFRS,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0603,Synthetic e-commerce 03,シンセティック0603株式会社,ecommerce,Synthetic e-commerce,シンセティック（ecommerce）,6,JGAAP,2017-06-30 H1,2026-06-30 H1,23,2,10
+0604,Synthetic e-commerce 04,シンセティック0604株式会社,ecommerce,Synthetic e-commerce,シンセティック（ecommerce）,12,JGAAP,2017-12-31 Q1,2026-12-31 H1,22,3,11
+0605,Synthetic e-commerce 05,シンセティック0605株式会社,ecommerce,Synthetic e-commerce,シンセティック（ecommerce）,3,JGAAP,2020-03-31 Q3,2027-03-31 H1,13,3,7
+0606,Synthetic e-commerce 06,シンセティック0606株式会社,ecommerce,Synthetic e-commerce,シンセティック（ecommerce）,6,JGAAP,2023-06-30 Q1,2026-06-30 H1,6,2,4
+0701,Synthetic electronics 01,シンセティック0701株式会社,electronics,Synthetic electronics,シンセティック（electronics）,3,IFRS,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0702,Synthetic electronics 02,シンセティック0702株式会社,electronics,Synthetic electronics,シンセティック（electronics）,3,IFRS,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0703,Synthetic electronics 03,シンセティック0703株式会社,electronics,Synthetic electronics,シンセティック（electronics）,3,IFRS,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0704,Synthetic electronics 04,シンセティック0704株式会社,electronics,Synthetic electronics,シンセティック（electronics）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0705,Synthetic electronics 05,シンセティック0705株式会社,electronics,Synthetic electronics,シンセティック（electronics）,3,JGAAP,2017-03-31 Q3,2023-03-31 Q3,19,0,7
+0706,Synthetic electronics 06,シンセティック0706株式会社,electronics,Synthetic electronics,シンセティック（electronics）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0801,Synthetic food and drink 01,シンセティック0801株式会社,food,Synthetic food and drink,シンセティック（food）,12,IFRS,2017-12-31 Q1,2026-12-31 H1,22,3,10
+0802,Synthetic food and drink 02,シンセティック0802株式会社,food,Synthetic food and drink,シンセティック（food）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0803,Synthetic food and drink 03,シンセティック0803株式会社,food,Synthetic food and drink,シンセティック（food）,12,IFRS,2017-12-31 Q1,2026-12-31 H1,22,3,10
+0804,Synthetic food and drink 04,シンセティック0804株式会社,food,Synthetic food and drink,シンセティック（food）,3,JGAAP,2017-03-31 Q3,2027-03-31 H1,22,3,10
+0805,Synthetic food and drink 05,シンセティック0805株式会社,food,Synthetic food and drink,シンセティック（food）,12,JGAAP,2017-12-31 Q1,2026-12-31 H1,22,3,9
