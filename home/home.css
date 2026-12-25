@@ -166,6 +166,7 @@ footer { margin: 80px var(--edge) 0; padding: 20px 0 48px; border-top: 2px solid
 .lost .split { min-height: 100vh; min-height: 100svh; align-content: center; } .lost nav { display: flex; flex-wrap: wrap; gap: 8px 26px; padding-top: 28px; } .lost nav a { font-weight: 700; color: inherit; }
 .lost .foot { grid-column: 1; color: var(--on-sun); }
 
+@media (max-width: 1000px) { .found .cols { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   :root { --edge: 18px; }
   body { font-size: 16px; }
