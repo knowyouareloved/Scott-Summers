@@ -1,0 +1,412 @@
+{
+ "config_sha256": "e9065f30547bd6a721e9892cd7ea292abb9818582303fbfe554123d837c73036",
+ "label": "WORKSHOP: exploratory. Every fiscal year scored here had been looked at before these models were built, so nothing in this file shows that a model is better than another. The test is the locked forecasts in arena/record.",
+ "panel_sha256": "07989268b7db9f1744eafdbade632bac44b74187a0e945963a19f9e3a0044030",
+ "schema": "tokyo-comps/arena-ablation@1",
+ "settings": {
+  "chains": 2,
+  "draws": 100,
+  "mixed_from": 100,
+  "warmup": 150
+ },
+ "study2_folds_sha256": "759c6b6c0cbbc6966f44b6247e7a971fa95ea6a65e6f8f6f8f1d74e112c8d2d6",
+ "synthetic": true,
+ "targets": {
+  "O": {
+   "ablation": {
+    "hier-company_scale": {
+     "above": 22,
+     "above_middle": 0.4661654135,
+     "against_full": {
+      "cohort_means": [
+       7.200183899e-05,
+       0.0001568902562,
+       3.693027644e-05,
+       -4.450069113e-05,
+       -1.81226926e-05,
+       3.348870145e-05,
+       5.833395548e-06
+      ],
+      "cohorts": 7,
+      "companies": 42,
+      "company_interval": [
+       1.154103116e-05,
+       5.781781316e-05
+      ],
+      "detectable": 8.377477631e-05,
+      "mean": 3.405275783e-05,
+      "n": 266,
+      "skill": 0.01145568631,
+      "wins": 5,
+      "year_interval": [
+       -2.649729349e-05,
+       9.578903204e-05
+      ],
+      "year_interval_skill": [
+       -0.008905211688,
+       0.03219278255
+      ],
+      "year_p": 0.214913919
+     },
+     "below": 30,
+     "cov50": 0.4962406015,
+     "cov80": 0.8045112782,
+     "cov80_by_year": {
+      "2019": 0.8571428571,
+      "2020": 0.6486486486,
+      "2021": 0.75,
+      "2022": 0.8108108108,
+      "2023": 0.8648648649,
+      "2024": 0.85,
+      "2025": 0.85
+     },
+     "cov80_half_year": 0.8666666667,
+     "cov80_quarterly": 0.780104712,
+     "cov90": 0.8947368421,
+     "crps": 0.002938510991,
+     "interval80": 0.01808696385,
+     "mae": 0.003907207697,
+     "mean_year_miss": 0.06202426917,
+     "mean_yearly_ratio": 0.2379549473,
+     "skill": 0.7736323304,
+     "width80": 0.01232853643,
+     "worst_year_miss": 0.1513513514,
+     "yearly_ratio": {
+      "2019": 0.2979867652,
+      "2020": 0.1882129764,
+      "2021": 0.2004957306,
+      "2022": 0.2318510017,
+      "2023": 0.2572393349,
+      "2024": 0.2683169798,
+      "2025": 0.2215818428
+     }
+    }
+   },
+   "fits": [
+    {
+     "accept": 0.9589366141,
+     "at_max_depth": 0.0,
+     "day": "2019-08-05",
+     "divergences": 0.0,
+     "draws": 200.0,
+     "entrant": "hier-company_scale",
+     "ess_min": 50.39021292,
+     "ess_min_globals": 50.39021292,
+     "loose": 38,
+     "mean_depth": 6.0,
+     "rhat_max": 1.04963478,
+     "rows": 65,
+     "step": 0.06226982541,
+     "target": "O"
+    },
+    {
+     "accept": 0.9437432034,
+     "at_max_depth": 0.0,
+     "day": "2021-02-09",
+     "divergences": 0.0,
+     "draws": 200.0,
+     "entrant": "hier-company_scale",
+     "ess_min": 13.44967077,
+     "ess_min_globals": 13.44967077,
+     "loose": 42,
+     "mean_depth": 6.0,
+     "rhat_max": 1.122588914,
+     "rows": 106,
+     "step": 0.06955024094,
+     "target": "O"
+    },
+    {
+     "accept": 0.9387869345,
+     "at_max_depth": 0.0,
+     "day": "2022-04-12",
+     "divergences": 0.0,
+     "draws": 200.0,
+     "entrant": "hier-company_scale",
+     "ess_min": 25.20853576,
+     "ess_min_globals": 25.20853576,
+     "loose": 43,
+     "mean_depth": 6.06,
+     "rhat_max": 1.09424864,
+     "rows": 149,
+     "step": 0.0702220159,
+     "target": "O"
+    },
+    {
+     "accept": 0.9074511199,
+     "at_max_depth": 0.0,
+     "day": "2024-04-12",
+     "divergences": 0.0,
+     "draws": 200.0,
+     "entrant": "hier-company_scale",
+     "ess_min": 10.77953554,
+     "ess_min_globals": 18.25841235,
+     "loose": 78,
+     "mean_depth": 6.0,
+     "rhat_max": 1.133434036,
+     "rows": 192,
+     "step": 0.06444297414,
+     "target": "O"
+    },
+    {
+     "accept": 0.937038103,
+     "at_max_depth": 0.0,
+     "day": "2025-04-07",
+     "divergences": 0.0,
+     "draws": 200.0,
+     "entrant": "hier-company_scale",
+     "ess_min": 20.20722037,
+     "ess_min_globals": 20.20722037,
+     "loose": 82,
+     "mean_depth": 6.4,
+     "rhat_max": 1.122757221,
+     "rows": 232,
+     "step": 0.05093484848,
+     "target": "O"
+    }
+   ],
+   "full": {
+    "above": 26,
+    "above_middle": 0.4736842105,
+    "below": 29,
+    "cov50": 0.5,
+    "cov80": 0.7932330827,
+    "cov80_by_year": {
+     "2019": 0.8,
+     "2020": 0.6486486486,
+     "2021": 0.725,
+     "2022": 0.8108108108,
+     "2023": 0.8648648649,
+     "2024": 0.85,
+     "2025": 0.85
+    },
+    "cov80_half_year": 0.8666666667,
+    "cov80_quarterly": 0.7643979058,
+    "cov90": 0.8947368421,
+    "crps": 0.002972563749,
+    "interval80": 0.01828413217,
+    "mae": 0.003950709513,
+    "mean_year_miss": 0.05743243243,
+    "mean_yearly_ratio": 0.2400851553,
+    "skill": 0.7710090823,
+    "width80": 0.01198908791,
+    "worst_year_miss": 0.1513513514,
+    "yearly_ratio": {
+     "2019": 0.305818131,
+     "2020": 0.1950148449,
+     "2021": 0.2026727636,
+     "2022": 0.2281458858,
+     "2023": 0.2551562026,
+     "2024": 0.2716677316,
+     "2025": 0.2221205274
+    }
+   },
+   "n": 266
+  },
+  "R": {
+   "ablation": {
+    "hier-company_scale": {
+     "above": 32,
+     "above_middle": 0.5789473684,
+     "against_full": {
+      "cohort_means": [
+       -0.0001666781637,
+       0.0002287725492,
+       -4.632905764e-05,
+       -0.0001028233341,
+       -1.846172164e-05,
+       0.0001616187362,
+       -2.031499275e-05
+      ],
+      "cohorts": 7,
+      "companies": 44,
+      "company_interval": [
+       -5.006676907e-05,
+       8.207470292e-05
+      ],
+      "detectable": 0.0001788525807,
+      "mean": 1.685891877e-05,
+      "n": 247,
+      "skill": 0.001812489105,
+      "wins": 2,
+      "year_interval": [
+       -0.0001254238575,
+       0.000135647862
+      ],
+      "year_interval_skill": [
+       -0.01371471139,
+       0.01483267469
+      ],
+      "year_p": 0.9267798428
+     },
+     "below": 5,
+     "cov50": 0.5627530364,
+     "cov80": 0.8502024291,
+     "cov80_by_year": {
+      "2019": 0.972972973,
+      "2020": 0.4615384615,
+      "2021": 0.75,
+      "2022": 1.0,
+      "2023": 0.8717948718,
+      "2024": 0.9047619048,
+      "2025": 0.9761904762
+     },
+     "cov80_half_year": 0.9746835443,
+     "cov80_quarterly": 0.7916666667,
+     "cov90": 0.8987854251,
+     "crps": 0.009284669419,
+     "interval80": 0.06732020934,
+     "mae": 0.01155707234,
+     "mean_year_miss": 0.1591688235,
+     "mean_yearly_ratio": 0.3029132681,
+     "skill": 0.6545292053,
+     "width80": 0.03016300966,
+     "worst_year_miss": 0.3384615385,
+     "yearly_ratio": {
+      "2019": 0.2053440557,
+      "2020": 0.581786214,
+      "2021": 0.3565927755,
+      "2022": 0.2602014292,
+      "2023": 0.2749972469,
+      "2024": 0.2476385911,
+      "2025": 0.1938325645
+     }
+    }
+   },
+   "fits": [
+    {
+     "accept": 0.9416642683,
+     "at_max_depth": 0.0,
+     "day": "2019-08-05",
+     "divergences": 0.0,
+     "draws": 200.0,
+     "entrant": "hier-company_scale",
+     "ess_min": 12.07251695,
+     "ess_min_globals": 12.07251695,
+     "loose": 42,
+     "mean_depth": 7.37,
+     "rhat_max": 1.119189888,
+     "rows": 67,
+     "step": 0.03206481385,
+     "target": "R"
+    },
+    {
+     "accept": 0.923538388,
+     "at_max_depth": 3.0,
+     "day": "2020-08-05",
+     "divergences": 0.0,
+     "draws": 200.0,
+     "entrant": "hier-company_scale",
+     "ess_min": 46.1745525,
+     "ess_min_globals": 46.1745525,
+     "loose": 46,
+     "mean_depth": 7.55,
+     "rhat_max": 1.062561042,
+     "rows": 107,
+     "step": 0.02596100475,
+     "target": "R"
+    },
+    {
+     "accept": 0.9524997472,
+     "at_max_depth": 16.0,
+     "day": "2021-10-06",
+     "divergences": 0.0,
+     "draws": 200.0,
+     "entrant": "hier-company_scale",
+     "ess_min": 24.92725456,
+     "ess_min_globals": 29.88195948,
+     "loose": 47,
+     "mean_depth": 8.08,
+     "rhat_max": 1.118848511,
+     "rows": 147,
+     "step": 0.01768702795,
+     "target": "R"
+    },
+    {
+     "accept": 0.9333384325,
+     "at_max_depth": 5.0,
+     "day": "2023-08-07",
+     "divergences": 0.0,
+     "draws": 200.0,
+     "entrant": "hier-company_scale",
+     "ess_min": 36.64776353,
+     "ess_min_globals": 36.64776353,
+     "loose": 82,
+     "mean_depth": 8.025,
+     "rhat_max": 1.069093652,
+     "rows": 194,
+     "step": 0.02113914585,
+     "target": "R"
+    },
+    {
+     "accept": 0.949072127,
+     "at_max_depth": 189.0,
+     "day": "2024-10-07",
+     "divergences": 0.0,
+     "draws": 200.0,
+     "entrant": "hier-company_scale",
+     "ess_min": 10.35697011,
+     "ess_min_globals": 42.49933621,
+     "loose": 84,
+     "mean_depth": 8.945,
+     "rhat_max": 1.149154288,
+     "rows": 235,
+     "step": 0.01095064012,
+     "target": "R"
+    },
+    {
+     "accept": 0.9303615606,
+     "at_max_depth": 92.0,
+     "day": "2025-08-06",
+     "divergences": 0.0,
+     "draws": 200.0,
+     "entrant": "hier-company_scale",
+     "ess_min": 13.14219533,
+     "ess_min_globals": 13.14219533,
+     "loose": 86,
+     "mean_depth": 8.46,
+     "rhat_max": 1.128611106,
+     "rows": 275,
+     "step": 0.01396213275,
+     "target": "R"
+    }
+   ],
+   "full": {
+    "above": 30,
+    "above_middle": 0.5789473684,
+    "below": 5,
+    "cov50": 0.5668016194,
+    "cov80": 0.8582995951,
+    "cov80_by_year": {
+     "2019": 1.0,
+     "2020": 0.4615384615,
+     "2021": 0.75,
+     "2022": 0.9642857143,
+     "2023": 0.8974358974,
+     "2024": 0.9285714286,
+     "2025": 0.9761904762
+    },
+    "cov80_half_year": 0.9746835443,
+    "cov80_quarterly": 0.8035714286,
+    "cov90": 0.8947368421,
+    "crps": 0.009301528338,
+    "interval80": 0.06808520741,
+    "mae": 0.01150173387,
+    "mean_year_miss": 0.1649921507,
+    "mean_yearly_ratio": 0.3024124933,
+    "skill": 0.6539019062,
+    "width80": 0.03044085644,
+    "worst_year_miss": 0.3384615385,
+    "yearly_ratio": {
+     "2019": 0.1983506925,
+     "2020": 0.5863382647,
+     "2021": 0.3546028421,
+     "2022": 0.2555809821,
+     "2023": 0.2741498612,
+     "2024": 0.2549501547,
+     "2025": 0.1929146555
+    }
+   },
+   "n": 247
+  }
+ }
+}
