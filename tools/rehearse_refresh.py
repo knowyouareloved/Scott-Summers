@@ -43,16 +43,22 @@ if Path("pipeline/edinet.py").exists():
         rec = max((r for r in docs if r["code"] == code and r["doc_type"] in kinds), key=lambda r: r["filing_date"])
         return rec, fs.from_tsv(gzip.decompress(Path(f"data/{part}/filings/{rec['doc_id']}.tsv.gz").read_bytes()).decode())
 
+    def lines(facts, moved=str):
+        return [(f.element, f.label, f.context, "", "", "", "", f.unit, moved(f.raw) if f.element.startswith("jpdei") else f.raw) for f in facts]
+
+    def held(doc):              # a report the comparison page already stands on, asked for again
+        store = fs.FactStore(Path("data/facts"))
+        return lines(next(store.get(c).facts for c, meta in store.manifest.items() if meta["doc_id"] == doc))
+
     def made():
         for doc, part, code, kinds, move in (("S900RHA1", "history", "2695", ("120",), True), ("S900RHH1", "inyear", "3349", ("160",), True),
                                               ("S900RHA2", "comps", "7203", ("120",), False)):
             if part == "comps":
-                meta = json.loads(Path("data/facts/manifest.json").read_text())[code]
-                facts = fs.from_tsv((Path("data/facts") / meta["file"]).read_text(encoding="utf-8")) if meta["doc_id"] != doc else []
+                facts = fs.FactStore(Path("data/facts")).get(code).facts
                 rec = {**json.loads(Path("data/filings.json").read_text())["originals"][code], "code": code}
             else:
                 rec, facts = newest(part, code, kinds)
-            rows = [(f.element, f.label, f.context, "", "", "", "", f.unit, later(f.raw) if move and f.element.startswith("jpdei") else f.raw) for f in facts]
+            rows = lines(facts, later if move else str)
             entry = {"docID": doc, "secCode": code + "0", "docTypeCode": rec["doc_type"], "edinetCode": rec["edinet_code"], "filerName": rec["filer_name"],
                      "submitDateTime": filed + " 15:00", "periodStart": rec.get("period_start"), "docDescription": "MADE UP: a rehearsal",
                      "periodEnd": later(rec["period_end"]) if move else rec["period_end"], "csvFlag": "1", "withdrawalStatus": "0"}
@@ -74,7 +80,8 @@ if Path("pipeline/edinet.py").exists():
                 hits = [e for e, _ in made()] if params["date"] == filed else []
                 hits += [{"docID": "S900X", "secCode": None, "docTypeCode": "350", "submitDateTime": params["date"]}]
                 return Answer({"metadata": {"status": "200", "resultset": {"count": len(hits)}}, "results": hits})
-            rows = next(r for e, r in made() if e["docID"] == url.rsplit("/", 1)[1])
+            doc = url.rsplit("/", 1)[1]
+            rows = next((r for e, r in made() if e["docID"] == doc), None) or held(doc)
             text = "要素ID\\t項目名\\tコンテキストID\\t相対年度\\t連結・個別\\t期間・時点\\tユニットID\\t単位\\t値\\n" + "".join("\\t".join(r) + "\\n" for r in rows)
             buf = io.BytesIO()
             with zipfile.ZipFile(buf, "w") as zf:
@@ -82,6 +89,7 @@ if Path("pipeline/edinet.py").exists():
             return Answer(content=buf.getvalue())
 
     ed.requests.Session = Session
+    ed.time.sleep = lambda seconds: None        # nobody to be polite to
     quotes = json.loads(Path("data/quotes.json").read_text(encoding="utf-8"))["quotes"]
     px.fetch_all = lambda codes: {c: {**quotes[c], "price_date": filed} for c in codes if c in quotes}
 '''
@@ -109,10 +117,12 @@ def main() -> int:
     env = {**os.environ, "PATH": path, "PYTHONPATH": str(scratch / "stand-in"), "EDINET_API_KEY": KEY, "RUNNER_TEMP": str(scratch)}
     if "--key-refused" in sys.argv:
         env["REFUSE"] = "1"
-    done = subprocess.run([sys.executable, "tools/refresh.py", "--out", str(scratch / "out")], cwd=scratch / "fetch", env=env, text=True, capture_output=True)
-    (scratch / "log").write_text(done.stdout + done.stderr, encoding="utf-8")
-    print(done.stdout[-3500:], done.stderr[-1500:])
-    if KEY in done.stdout + done.stderr:
+    with open(scratch / "log", "w", encoding="utf-8") as log:       # (to follow it: tail -f SCRATCH_DIR/log)
+        done = subprocess.run([sys.executable, "-u", "tools/refresh.py", "--out", str(scratch / "out")], cwd=scratch / "fetch", env=env,
+                              stdout=log, stderr=subprocess.STDOUT)
+    said = (scratch / "log").read_text(encoding="utf-8")
+    print(said[-3500:])
+    if KEY in said:
         print("THE KEY WAS PRINTED")
         return 1
     if done.returncode or not (scratch / "out/refresh.patch").exists():
