@@ -1,0 +1,224 @@
+// Writes the pages that need no JavaScript: index.html (English), home/ja.html, home/play.html, home/play.ja.html and
+// 404.html. One template, two languages, and every figure that can be counted is counted from a committed file.
+//
+//   node home/build.mjs            write them
+//   node home/build.mjs --check    fail if a committed page is not what this script writes
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readCases, minus } from "./game.js";
+import { frame, roof, shapes } from "./plot.js";
+import { WORDS, yearName, yen } from "./words.js";
+import { TEXT } from "./text.mjs";
+
+const at = (p) => new URL(`../${p}`, import.meta.url), json = (p) => JSON.parse(readFileSync(at(p), "utf8"));
+/** Where GitHub Pages serves the repository. Only the 404 page and the absolute links a share needs know it. */
+export const PREFIX = "/Scott-Summers/", SITE = "https://hiroyukisen.com" + PREFIX;
+export const CODE = "https://github.com/knowyouareloved/Scott-Summers";
+const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'";
+
+const game = readCases(json("home/cases.json")), annual = json("tokyo-comps/data/history/manifest.json").counts, inyear = json("tokyo-comps/data/inyear/manifest.json").counts;
+export const FACTS = {
+  companies: annual.companies, annual: annual.filings, inyear: inyear.documents.quarterly + inyear.documents.half_year,
+  cases: game.rounds.length, scored: game.scored, standard: game.leftOut.filter((x) => x[2] === "standard").length, restated: game.leftOut.filter((x) => x[2] === "restated").length,
+  need: Math.round(game.need / 10) * 10,
+};
+/** The still picture: the case in the middle of the list when it is ordered by how far the plain sum was off. */
+export const TYPICAL = [...game.rounds].sort((a, b) => Math.abs(minus(a.sum, a.full)) - Math.abs(minus(b.sum, b.full)) || (a.id < b.id ? -1 : 1))[Math.floor(game.rounds.length / 2)];
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const attrs = (o) => Object.entries(o).filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => ` ${k}="${esc(v)}"`).join("");
+const still = (lang) => {
+  const r = TYPICAL, w = WORDS[lang], f = frame(1000, 330, { x: 90, t: 14, b: 28 }, roof(r, r.full, r.high));
+  return `<svg viewBox="0 0 1000 330" role="img"${attrs({ "aria-label": `${w.plot(r)} ${w.plotShown(r)}` })}>${shapes(f, r, { shown: true, w }).map(([tag, a, text]) => `<${tag}${attrs(a)}${text ? `>${esc(text)}</${tag}>` : "/>"}`).join("")}</svg>`;
+};
+const ICON = "home/icon.svg";
+
+/** base: the way back to the root of the site from this page. */
+function shell({ lang, base, path, other, title, about, main, script, cls }) {
+  const t = TEXT[lang], url = SITE + path;
+  return `<!DOCTYPE html>
+<!-- Written by home/build.mjs from home/text.mjs: change those, not this file. -->
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Everything comes from this site: no fonts, scripts, pictures or trackers from anyone else. -->
+<meta http-equiv="Content-Security-Policy" content="${POLICY}">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(about)}">
+<meta name="theme-color" content="#ffd23f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(about)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}home/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(t.shareAlt)}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="${lang}" href="${url}">
+<link rel="alternate" hreflang="${lang === "en" ? "ja" : "en"}" href="${SITE}${other}">
+<link rel="icon" href="${base}${ICON}" type="image/svg+xml">
+<script src="${base}home/js.js"></script>
+<link rel="preload" href="${base}tokyo-comps/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${base}home/home.css">
+<script type="module" src="${base}home/${script}"></script>
+</head>
+<body class="${cls}">
+<a class="skip" href="#main">${esc(t.skip)}</a>
+<header class="top">
+  <p class="brand"><a href="${lang === "ja" ? `${base}home/ja.html` : base || "./"}"${path === "" || path === "home/ja.html" ? ' aria-current="page"' : ""}>Scott Summers</a></p>
+  <p class="tagline">${t.tagline}</p>
+  <nav aria-label="${esc(t.nav)}">
+    <a href="${base}spendscape/">Spendscape</a>
+    <a href="${base}tokyo-comps/">Tokyo Comps</a>
+    <a href="${base}home/${lang === "ja" ? "play.ja" : "play"}.html"${script === "game-page.js" ? ' aria-current="page"' : ""}>${esc(t.play)}</a>
+  </nav>
+  <p class="lang"><a href="${base}${other || (base ? "" : "./")}" lang="${lang === "en" ? "ja" : "en"}" hreflang="${lang === "en" ? "ja" : "en"}">${lang === "en" ? "日本語" : "English"}</a></p>
+</header>
+<main id="main" tabindex="-1">
+${main}
+</main>
+<footer>
+  ${t.foot.map((p) => `<p>${p}</p>`).join("\n  ")}
+</footer>
+</body>
+</html>
+`;
+}
+
+const more = (links) => `<p class="more">${links.map(([href, text]) => `<a href="${href}">${text}</a>`).join("\n      ")}</p>`;
+
+function front(lang) {
+  const t = TEXT[lang].front(FACTS), base = lang === "ja" ? "../" : "", doc = (p) => `${CODE}/blob/main/${p}`, r = TYPICAL, w = WORDS[lang];
+  const main = `<section class="split hero" id="game" data-shown>
+  <h1><span>${t.h1[0]}</span> <span>${t.h1[1]}</span></h1>
+  <div class="about">
+    <p>${t.lead}</p>
+    ${more([[`${base}spendscape/`, t.openSpend], [`${base}tokyo-comps/`, t.openTokyo]])}
+  </div>
+  <div class="clue" data-g="clue">
+    <p class="who">${esc(r.name[lang])} <small>${esc(w.ended(yearName(r.fyEnd, lang)))}</small></p>
+    <p class="ask">${esc(w.at(r.full.toFixed(1)))}</p>
+    <p>${esc(w.was(yen(r.yen.lastFull, lang), yen(r.yen.full, lang)))}${lang === "ja" ? "" : " "}${esc(t.still(r))}</p>
+  </div>
+  <div class="field" data-g="plot">${still(lang)}</div>
+  <div class="foot" data-g="foot"><p class="how wide">${t.stillHow}</p></div>
+</section>
+
+<section class="doors" aria-label="${esc(t.doors)}">
+  <article class="spend">
+    ${ridges()}
+    <h2>Spendscape</h2>
+    <p>${t.spend}</p>
+    ${more([[`${base}spendscape/`, t.openSpend], [`${base}spendscape/?demo=tokyo`, t.demo]])}
+  </article>
+  <article class="tokyo">
+    ${pitch()}
+    <h2>Tokyo Comps</h2>
+    <p>${t.tokyo}</p>
+    ${more([[`${base}tokyo-comps/`, t.openTokyo], [`${base}tokyo-comps/#7203`, t.toyota]])}
+  </article>
+</section>
+
+<section class="found wrap" aria-labelledby="found">
+  <h2 id="found">${t.found}</h2>
+  <div class="cols">
+    <div><p>${t.foundHow}</p>
+      <table><caption>${t.tests}</caption>
+        <thead><tr>${t.heads.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead>
+        <tbody>${t.rows.map(([a, ...b]) => `<tr><th scope="row">${a}</th>${b.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table></div>
+    <div>${t.foundSo.map((p) => `<p>${p}</p>`).join("")}
+    ${more([[doc("tokyo-comps/docs/RESEARCH.md"), t.paper1], [doc("tokyo-comps/docs/NOWCAST.md"), t.paper2]])}</div>
+  </div>
+</section>
+
+<section class="record wrap" aria-labelledby="record">
+  <h2 id="record">${t.record}</h2>
+  <div class="cols"><div>${t.recordWhy.map((p) => `<p>${p}</p>`).join("")}</div>
+  <ol class="when">${t.when.map(([a, b]) => `<li><b>${a}</b> ${b}</li>`).join("")}</ol></div>
+</section>
+
+<section class="built wrap" aria-labelledby="built">
+  <h2 id="built">${t.built}</h2>
+  <dl>${t.how.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+  ${more([[CODE, t.code], [doc("README.md"), t.readme], ["https://hiroyukisen.com", t.author]])}
+</section>`;
+  return shell({ lang, base, path: lang === "ja" ? "home/ja.html" : "", other: lang === "ja" ? "" : "home/ja.html", title: t.title, about: t.about, main, script: "front-page.js", cls: "front" });
+}
+
+function play(lang) {
+  const t = TEXT[lang].game(FACTS), base = "../", doc = (p) => `${CODE}/blob/main/${p}`;
+  const main = `<section class="split" id="game">
+  <h1><span>${t.h1}</span></h1>
+  <div class="about">
+    <p>${t.lead}</p>
+    <div class="bar" data-g="bar"></div>
+  </div>
+  <div class="clue" data-g="clue"></div>
+  <div class="field" data-g="plot"></div>
+  <div class="foot" data-g="foot"><noscript><p>${t.noscript}</p></noscript></div>
+</section>
+<section class="rules wrap">
+  <h2>${t.rules}</h2>
+  <dl>${t.rule.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+  ${more([[doc("tokyo-comps/docs/NOWCAST.md"), t.paper], [doc("home/README.md"), t.data]])}
+</section>`;
+  return shell({ lang, base, path: lang === "ja" ? "home/play.ja.html" : "home/play.html", other: lang === "ja" ? "home/play.html" : "home/play.ja.html", title: t.title, about: t.about, main, script: "game-page.js", cls: "play" });
+}
+
+/** Served at whatever address failed, at any depth, so nothing in it can be relative. */
+function lost() {
+  const P = PREFIX, e = TEXT.en.lost, j = TEXT.ja.lost;
+  return `<!DOCTYPE html>
+<!-- Written by home/build.mjs. GitHub Pages answers any missing address with it, so its links start at ${P} -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="${POLICY}">
+<title>${esc(e.title)}</title>
+<link rel="icon" href="${P}${ICON}" type="image/svg+xml">
+<link rel="stylesheet" href="${P}home/home.css">
+</head>
+<body class="lost">
+<main class="split">
+  <h1><span>${e.h1[0]}</span> <span>${e.h1[1]}</span></h1>
+  <div class="about"><p>${e.say}</p></div>
+  <div class="clue"><p lang="ja">${j.say}</p></div>
+  <nav class="foot" aria-label="${esc(e.nav)}"><a href="${P}">Scott Summers</a> <a href="${P}spendscape/">Spendscape</a> <a href="${P}tokyo-comps/">Tokyo Comps</a> <a href="${P}home/play.html">${esc(TEXT.en.play)}</a> <a href="${P}home/ja.html" lang="ja">日本語</a></nav>
+</main>
+</body>
+</html>
+`;
+}
+
+// ---------- two ornaments, in the manner of the two apps; they show no data ----------
+/** Spendscape draws a year as ridges, one a month. */
+function ridges() {
+  const rows = Array.from({ length: 7 }, (_, k) => {
+    const y = 40 + k * 24, pts = Array.from({ length: 49 }, (_, i) => { const x = i / 48, peak = (c, s, a) => a * Math.exp(-(((x - c) / s) ** 2)); return [x * 640, y + 40 - peak(0.07 + 0.012 * k, 0.05, 56 - 3 * k) - peak(0.3 + 0.05 * (k % 3), 0.09, 14 + 5 * ((k * 5) % 4)) - peak(0.62 + 0.03 * ((k * 2) % 5), 0.07, 12 + 6 * ((k * 3) % 4)) - peak(0.9, 0.05, 8 + 4 * (k % 4))]; });
+    return `<path d="M0 ${y + 40}${pts.map(([x, v]) => `L${x.toFixed(0)} ${v.toFixed(1)}`).join("")}L640 ${y + 40}z"/>`;
+  });
+  return `<svg class="ornament" viewBox="0 0 640 230" preserveAspectRatio="none" aria-hidden="true">${rows.join("")}</svg>`;
+}
+/** Tokyo Comps draws a football field: what peers pay as marks and bars, the price today as the yellow line. */
+function pitch() {
+  const rows = [[120, 210, 330, 400, 470], [200, 260, 360, 430, 560], [90, 180, 300, 390, 420], [230, 310, 380, 500, 590]];
+  return `<svg class="ornament" viewBox="0 0 640 230" preserveAspectRatio="none" aria-hidden="true">${rows.map((xs, k) => { const y = 38 + k * 52; return `<path class="all" d="M${xs[0]} ${y}H${xs[4]}"/><path class="mid50" d="M${xs[1]} ${y}H${xs[3]}"/><path class="mid" d="M${xs[2]} ${y - 17}V${y + 17}"/>`; }).join("")}<path class="now" d="M345 0V230"/></svg>`;
+}
+
+export const PAGES = { "index.html": () => front("en"), "home/ja.html": () => front("ja"), "home/play.html": () => play("en"), "home/play.ja.html": () => play("ja"), "404.html": lost };
+
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").at(-1))) {
+  const check = process.argv.includes("--check"), stale = [];
+  for (const [path, make] of Object.entries(PAGES)) {
+    const made = make();
+    if (!check) writeFileSync(at(path), made);
+    else if (!existsSync(at(path)) || readFileSync(at(path), "utf8") !== made) stale.push(path);
+  }
+  if (stale.length) { console.error(`not what home/build.mjs writes: ${stale.join(", ")}`); process.exit(1); }
+  console.log(check ? "the pages are what home/build.mjs writes" : `wrote ${Object.keys(PAGES).join(", ")}`);
+}

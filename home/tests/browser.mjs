@@ -1,0 +1,186 @@
+// The front page and the game in real browsers: `node home/tests/browser.mjs` (not part of `node --test`).
+//
+//   PLAYWRIGHT=/path/to/node_modules/playwright   a copy that is somewhere else
+//   BROWSERS=chromium                             fewer engines (chromium, firefox, webkit)
+//   CHROMIUM=/path/to/chrome                      another Chrome
+//   AXE=/path/to/axe.min.js                       the accessibility rules; by default Spendscape's copy (cd spendscape && npm ci)
+//   SHOTS=dir                                     save the states as pictures
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { serve, browsers } from "./serve.mjs";
+import { readCases, daily, score, total, signed, ROUNDS } from "../game.js";
+
+const pw = await browsers(), site = await serve(), day = "2026-12-25";
+const AXE = process.env.AXE || fileURLToPath(new URL("../../spendscape/node_modules/axe-core/axe.min.js", import.meta.url)), axe = existsSync(AXE);
+if (process.env.AXE_REQUIRED && !axe) { console.error("the accessibility rules are missing"); process.exit(1); }
+const { rounds } = readCases(JSON.parse(await readFile(new URL("../cases.json", import.meta.url), "utf8"))), set = daily(rounds, day);
+if (process.env.SHOTS) mkdirSync(process.env.SHOTS, { recursive: true });
+let checks = 0, failed = 0;
+const check = async (name, run) => { try { await run(); checks += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.message).split("\n").slice(0, 6).join("\n  ")}`); } };
+
+/** Nothing wider than the page, no words over other words, no control without a hand's width. */
+const layout = () => {
+  const bad = [], W = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > W) bad.push(`page is ${document.documentElement.scrollWidth} wide in ${W}`);
+  const seen = (el) => el.checkVisibility?.({ visibilityProperty: true }) !== false && el.getClientRects().length > 0;
+  for (const el of document.querySelectorAll("a, button, input, textarea, p, h1 span, h2, th, td, li, dt, dd, .handle-v, svg text")) {
+    if (!seen(el) || el.closest(".vh, .skip, noscript")) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width && (r.left < -0.5 || r.right > W + 0.5)) bad.push(`off the page: ${el.tagName} ${el.textContent.slice(0, 30)} ${r.left.toFixed(0)}–${r.right.toFixed(0)}`);
+    if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth && !["TEXTAREA", "INPUT"].includes(el.tagName) && getComputedStyle(el).display !== "inline") bad.push(`runs over its box: ${el.tagName} ${el.textContent.slice(0, 30)}`);
+  }
+  // lines of text by the boxes of their words, so a block that is merely wide does not count
+  const boxes = [...document.querySelectorAll(".about p, .clue p, .clue h2, .field text, .handle-v, .pull, .foot p, .controls > *")].filter(seen).flatMap((el) => {
+    const range = document.createRange(); range.selectNodeContents(el);
+    return [...(el.matches(".controls > *") ? [el.getBoundingClientRect()] : range.getClientRects())].filter((r) => r.width > 1).map((r) => ({ el, l: r.left + 1, r: r.right - 1, t: r.top + r.height * 0.22, b: r.bottom - r.height * 0.22 }));
+  });
+  const knob = document.querySelector(".knob"); if (knob && seen(knob)) { const r = knob.getBoundingClientRect(); boxes.push({ el: knob, l: r.left, r: r.right, t: r.top, b: r.bottom }); }
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i], b = boxes[j]; if (a.el !== b.el && !a.el.contains(b.el) && !b.el.contains(a.el) && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) bad.push(`"${(a.el.textContent || a.el.className).slice(0, 25)}" lies over "${(b.el.textContent || b.el.className).slice(0, 25)}"`); }
+  return bad;
+};
+const rules = async (p) => { if (!axe) return []; await p.evaluate(await readFile(AXE, "utf8")); return p.evaluate(async () => (await globalThis.axe.run(document, { resultTypes: ["violations"] })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`)); };
+
+for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split(",")) {
+  const b = await pw[engine].launch(engine === "chromium" && process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+  const open = async (path, o = {}) => {
+    const { keep, ...options } = o;
+    const c = keep ?? await b.newContext({ viewport: { width: 1280, height: 800 }, ...options }), p = await c.newPage(), errors = [];
+    p.errors = errors; p.asked = [];
+    p.on("pageerror", (e) => errors.push(e.message)); p.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/preload/i.test(m.text())) errors.push(m.text()); });
+    p.on("request", (r) => p.asked.push(r.url()));
+    if (options.javaScriptEnabled !== false) await p.clock.setFixedTime(new Date(`${day}T12:00:00`));
+    await p.goto(site.base + path, { waitUntil: "load" });
+    if (options.javaScriptEnabled !== false && !o.broken) await p.waitForSelector("[data-playing]");
+    if (options.javaScriptEnabled !== false) await p.evaluate(() => document.fonts.ready);
+    return p;
+  };
+  const say = async (p, v) => { await p.fill("#g-exact", String(v)); await p.click(".controls .go"); await p.waitForSelector(".verdict"); };
+  const shot = (p, name) => (process.env.SHOTS ? p.screenshot({ path: `${process.env.SHOTS}/${engine}-${name}.png`, fullPage: true }) : null);
+
+  // every language, colour scheme and width in Chromium; the corners of that table in the other two
+  for (const lang of ["en", "ja"]) for (const colorScheme of ["light", "dark"]) for (const width of [320, 390, 768, 1280]) {
+    if (engine !== "chromium" && ((lang === "en") !== (colorScheme === "light") || width === 768 || (width === 390 && lang === "en"))) continue;
+    const o = { viewport: { width, height: width < 700 ? 780 : 800 }, colorScheme, reducedMotion: "reduce" }, tag = `${engine} ${lang} ${colorScheme} ${width}`, ja = lang === "ja";
+    await check(`${tag}: the front page before and after a guess`, async () => {
+      const p = await open(ja ? "home/ja.html" : "", o), r = set[0];
+      assert.deepEqual(await p.evaluate(layout), []);
+      for (const v of [r.half, 100, 118, 160]) { await p.fill("#g-exact", String(v)); if (v < 119) assert.deepEqual(await p.evaluate(layout), [], `at ${v}`); }
+      if (width !== 768) assert.deepEqual(await rules(p), []);
+      await say(p, 104); assert.match(await p.textContent(".who"), new RegExp(ja ? r.name.ja : r.name.en));
+      assert.deepEqual(await p.evaluate(layout), []);
+      if (width !== 768) assert.deepEqual(await rules(p), []);
+      await shot(p, `front-${lang}-${colorScheme}-${width}`);
+      assert.deepEqual(p.errors, []); assert.ok(p.asked.every((u) => u.startsWith(site.base) || u.startsWith("data:")), p.asked.join(" "));
+      await p.context().close();
+    });
+    await check(`${tag}: ten rounds, every state fits, the result adds up`, async () => {
+      const p = await open(ja ? "home/play.ja.html" : "home/play.html", o), said = [];
+      for (const [i, r] of set.entries()) {
+        if (i === 1) { assert.deepEqual(await p.evaluate(layout), []); if (width === 390) assert.deepEqual(await rules(p), []); }
+        const v = i % 3 === 0 ? r.sum : Math.max(r.half, 99.5 + i); said.push(v);
+        await say(p, v);
+        const s = score(r, v), shown = await p.textContent(".verdict");
+        if (s.gain) assert.ok(shown.includes(Math.abs(s.gain).toFixed(1)), `${shown} for ${s.gain}`);
+        assert.deepEqual(await p.evaluate(layout), [], r.id);
+        assert.ok((await p.textContent(".range-says")).includes(r.low.toFixed(1)));
+        await p.click(".after .go");
+      }
+      const t = total(set, said), text = await p.inputValue(".share textarea");
+      assert.ok(text.includes(signed(t.gain)), `${text} for ${t.gain}`); assert.match(text, /https:\/\/hiroyukisen\.com\/Scott-Summers\/home\/play(\.ja)?\.html$/); assert.match(text, /^[○×△]{10}$/m);
+      assert.deepEqual(await p.evaluate(layout), []); if (width === 390) assert.deepEqual(await rules(p), []);
+      await shot(p, `done-${lang}-${colorScheme}-${width}`);
+      assert.deepEqual(p.errors, []); await p.context().close();
+    });
+  }
+
+  await check(`${engine}: from the keyboard alone`, async () => {
+    const p = await open("home/play.html", { viewport: { width: 1280, height: 800 } });
+    for (let i = 0; i < 40 && !(await p.evaluate(() => document.activeElement.matches(".handle"))); i++) await p.keyboard.press("Tab");
+    await p.keyboard.press("ArrowUp"); assert.equal(await p.inputValue("#g-exact"), "100.0", "the first press starts from last year");
+    for (const k of ["PageUp", "ArrowDown", "Shift+ArrowUp"]) await p.keyboard.press(k);
+    assert.equal(await p.inputValue("#g-exact"), "109.1"); assert.equal(await p.getAttribute(".handle", "aria-valuetext"), "109.1, 9.1% above last year");
+    await p.keyboard.press("Enter"); await p.waitForSelector(".verdict");
+    assert.ok(await p.evaluate(() => document.activeElement.matches(".after .go")), "the next step has the focus"); assert.match(await p.textContent('[role="status"].vh'), /Yakult/);
+    await p.keyboard.press("Enter"); assert.ok(await p.evaluate(() => document.activeElement.matches(".handle")));
+    assert.equal(await p.getAttribute(".marks li:nth-child(2)", "aria-current"), "step");
+    await p.context().close();
+  });
+  await check(`${engine}: with a finger or a mouse, and only on the handle`, async () => {
+    const p = await open("home/play.html", { viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" }), box = async (s) => p.locator(s).boundingBox();
+    assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector(".handle")).touchAction), "none"); assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector(".field")).touchAction), "auto", "a swipe beside it scrolls the page");
+    let k = await box(".knob"); const x = k.x + k.width / 2, y = k.y + k.height / 2;
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y - 60, { steps: 6 }); await p.mouse.up();
+    k = await box(".knob"); assert.ok(Math.abs(k.y + k.height / 2 - (y - 60)) < 2, "the end follows the hand");
+    const v = +(await p.inputValue("#g-exact")); assert.ok(v > set[0].half + 10, `${v}`);
+    const f = await box(".field"); await p.touchscreen.tap(f.x + f.width * 0.7, f.y + 60); assert.notEqual(+(await p.inputValue("#g-exact")), v, "a tap puts it there");
+    const w = await p.inputValue("#g-exact"); await p.touchscreen.tap(f.x + f.width * 0.2, f.y + 60); assert.equal(await p.inputValue("#g-exact"), w, "the reported half does not react");
+    k = await box(".knob"); await p.mouse.move(k.x + 5, k.y + 5); await p.mouse.down(); await p.mouse.move(k.x + 5, 0, { steps: 9 }); await p.mouse.up(); // to the ceiling
+    assert.ok(+(await p.inputValue("#g-exact")) <= 300);
+    await p.context().close();
+  });
+  await check(`${engine}: exact entry, odd entry, and what cannot be`, async () => {
+    const p = await open("home/play.html"), lock = p.locator(".controls .go");
+    assert.ok(await lock.isDisabled());
+    for (const [typed, ok] of [["", false], ["abc", false], ["12", false], ["１０４．５", true], ["104,5", true], ["-5", false], ["1e2", false]]) { await p.fill("#g-exact", typed); assert.equal(await lock.isEnabled(), ok, typed); }
+    await p.fill("#g-exact", "104,5"); await p.press("#g-exact", "Enter"); await p.waitForSelector(".verdict"); assert.match(await p.textContent(".misses"), /You said 104\.5/);
+    await p.context().close();
+  });
+  await check(`${engine}: the front page's round counts, a reload goes on, another day starts anew`, async () => {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    let p = await open("", { keep: c }); await say(p, 110);
+    await Promise.all([p.waitForURL(/play\.html/), p.click(".after .go")]); await p.waitForSelector("[data-asking]");
+    assert.match(await p.textContent(".count"), /Round 2 of 10/); await say(p, 101); await p.reload({ waitUntil: "load" }); await p.waitForSelector("[data-asking]"); assert.match(await p.textContent(".count"), /Round 3 of 10/);
+    p = await open("", { keep: c }); assert.match(await p.textContent(".who"), /Yakult/); assert.match(await p.textContent(".after .go"), /other 8/);
+    await p.clock.setFixedTime(new Date("2026-12-26T12:00:00")); await p.reload({ waitUntil: "load" }); await p.waitForSelector("[data-asking]");
+    assert.deepEqual(Object.keys(await p.evaluate(() => ({ ...localStorage }))), ["scott-summers.sum"]);
+    await c.close();
+  });
+  await check(`${engine}: free play, forgetting, the filings, copying`, async () => {
+    const p = await open("home/play.html", { reducedMotion: "reduce" });
+    await say(p, 100); await p.click(".source .plain"); await p.waitForFunction(() => /S100/.test(document.querySelector(".source p").textContent));
+    await p.click(".after .go");
+    for (let i = 1; i < ROUNDS; i++) { await say(p, 100); await p.click(".after .go"); }
+    await p.click(".share .plain"); await p.waitForFunction(() => document.querySelector(".share [role=status]").textContent);
+    await p.click(".after .go"); await p.waitForSelector("[data-asking]"); assert.match(await p.textContent(".which"), /random/);
+    for (let i = 0; i < ROUNDS; i++) { await p.waitForSelector("#g-exact"); await say(p, 150); await p.click(".after .go"); }
+    assert.match(await p.textContent(".luck"), /met (1\d|20) company-years/);
+    await p.click(".after .plain"); assert.match(await p.textContent(".luck"), /Forgotten/); assert.equal(await p.evaluate(() => localStorage.length), 0);
+    await p.click(".after .second"); await p.waitForSelector("[data-asking]"); assert.match(await p.textContent(".count"), /Round 1 of 10/);
+    assert.deepEqual(p.errors, []); await p.context().close();
+  });
+  await check(`${engine}: without JavaScript everything but the game is there`, async () => {
+    for (const path of ["", "home/ja.html"]) for (const width of [320, 1280]) {
+      const p = await open(path, { javaScriptEnabled: false, viewport: { width, height: 800 } });
+      assert.ok(await p.locator(".field svg").isVisible()); assert.ok(await p.locator(".clue .who").isVisible()); assert.ok(await p.locator(".doors a").first().isVisible()); await p.context().close();
+    }
+    const p = await open("home/play.html", { javaScriptEnabled: false }); assert.ok(await p.locator("noscript p").isVisible()); await p.context().close();
+  });
+  await check(`${engine}: without its case file the front page keeps the still picture, and the game says so`, async () => {
+    for (const body of [404, "{", '{"schema":"scott-summers/cases@1","cases":[]}']) {
+      site.rules["home/cases.json"] = body;
+      const p = await open("", { broken: true }); await p.waitForSelector("[data-still]"); assert.ok(await p.locator(".field svg").isVisible()); assert.ok(await p.locator(".clue .who").isVisible()); await p.context().close();
+      const q = await open("home/play.html", { broken: true }); await q.waitForSelector("[role=alert]"); assert.match(await q.textContent(".foot"), /Try again/); await q.context().close();
+    }
+    delete site.rules["home/cases.json"];
+  });
+  await check(`${engine}: a font a quarter wider than ours`, async () => {
+    for (const path of ["", "home/play.html"]) for (const width of [320, 1280]) {
+      const p = await open(path, { viewport: { width, height: 800 }, reducedMotion: "reduce" });
+      const wide = async () => p.evaluate(() => { for (const s of document.styleSheets) for (const r of s.cssRules) if (r.selectorText === ":root") r.style.setProperty("--font", "Verdana, 'DejaVu Sans', sans-serif"); dispatchEvent(new Event("resize")); });
+      await wide(); assert.deepEqual(await p.evaluate(layout), [], `${path} ${width}`); await say(p, 104); assert.deepEqual(await p.evaluate(layout), [], `${path} ${width} after`); await shot(p, `wide-${path ? "play" : "front"}-${width}`); await p.context().close();
+    }
+  });
+  await check(`${engine}: a missing address, at any depth`, async () => {
+    for (const path of ["nothing", "a/b/c.html"]) {
+      const p = await open(path, { broken: true, viewport: { width: 390, height: 700 } }); assert.match(await p.textContent("h1"), /not on file/); assert.deepEqual(await p.evaluate(layout), []);
+      assert.ok(await p.evaluate(() => getComputedStyle(document.querySelector("h1")).fontFamily.startsWith("Archivo")), "its stylesheet arrived"); assert.deepEqual(await rules(p), []);
+      await Promise.all([p.waitForURL(site.base), p.click("nav a")]); await p.waitForSelector("[data-playing]"); await p.context().close();
+    }
+  });
+  await b.close();
+}
+site.close();
+console.log(`${checks} checks passed, ${failed} failed${axe ? "" : "; the accessibility rules were NOT run (no axe-core)"}`);
+process.exit(failed ? 1 : 0);
