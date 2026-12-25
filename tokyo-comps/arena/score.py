@@ -3,7 +3,7 @@
     python -m arena.score                     # score what has arrived -> arena/record/live/ (its last line is for people)
     python -m arena.score --check             # exit 1 unless the committed live files are what the committed data give
     python -m arena.score --lock              # ONCE a year: arena/out/entries -> arena/record/<fiscal year>/
-    python -m arena.score --rehearse          # fiscal 2025 treated as if it lay ahead -> arena/record/rehearsal/
+    python -m arena.score --rehearse 2025     # fiscal 2025 treated as if it lay ahead -> arena/record/rehearsal/
 
 docs/ARENA.md, Part I, is the rule; this is the rule carried out. No clock is read when scoring: a year is closed when
 EDINET's lists have been read beyond its closing day, and a report counts if it was filed by that day, so it does not
@@ -400,12 +400,12 @@ def main(argv: list[str] | None = None, say: Callable[[str], None] = print) -> i
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="write nothing; exit 1 if the committed files differ")
     parser.add_argument("--lock", action="store_true", help="once a year: put arena/out/entries on the record")
-    parser.add_argument("--rehearse", action="store_true", help="fiscal 2025 as if it lay ahead")
+    parser.add_argument("--rehearse", nargs="?", type=int, const=2025, metavar="YEAR", help="a past fiscal year (2025) as if it lay ahead")
     args = parser.parse_args(argv)
     try:
         if args.rehearse:
             with tempfile.TemporaryDirectory() as scratch:
-                files = rehearsal(Path(scratch))
+                files = rehearsal(Path(scratch), args.rehearse)
                 made = {f"lock/{p.name}": p.read_text(encoding="utf-8") for p in sorted((Path(scratch) / "lock").iterdir())}
             wrong = _differs(REHEARSAL, files) if args.check else []
             if args.check:                  # the rehearsal's lock names the code of its day; its forecasts and its results must repeat
