@@ -4,7 +4,7 @@
 
 Pick a Tokyo-listed company, choose its peers, and see where it trades against them on EV/Sales, EV/EBITDA, P/E and P/B, how much of that rests on who you compare it with, and which line of which annual report each number came from. In English and Japanese.
 
-🔗 **Live:** https://hiroyukisen.com/tokyo-comps/
+🔗 **Live:** https://hiroyukisen.com/Scott-Summers/tokyo-comps/
 
 ## Why I built it
 
@@ -23,7 +23,7 @@ Comps are the first thing an analyst builds on a deal, and for Japanese companie
 9. **The comps table**, which sorts, exports to CSV and fits a phone.
 10. **How far off the method usually is**, and how old and how solid the numbers are.
 
-Underlined numbers open their source: the formula, the XBRL element, the raw value and the filing. A link holds the whole view, for example [`#7203&ev=industrial`](https://hiroyukisen.com/tokyo-comps/#7203&ev=industrial).
+Underlined numbers open their source: the formula, the XBRL element, the raw value and the filing. A link holds the whole view, for example [`#7203&ev=industrial`](https://hiroyukisen.com/Scott-Summers/tokyo-comps/#7203&ev=industrial).
 
 ## Can next year be forecast?
 
@@ -80,13 +80,14 @@ quarterly and half-year reports ─► data/inyear/ (frozen) ─► nowcast/ (te
 ```
 
 - **Two halves.** The left half needs a key and a network. The right half is a pure function of committed files, so every number can be rebuilt from its commit with `python -m pipeline.build --from-facts`. CI checks that on every push.
-- **Monthly refresh.** A GitHub Actions workflow reads the new filings and prices on the 3rd of each month, or on demand. If a company loses a number or something jumps more than a year can explain, it publishes nothing, and the page keeps the data it had.
+- **Refresh by one click.** A GitHub Actions workflow reads the new filings and prices and proposes them as a pull request; it cannot write to `main`. If a company loses a number or something jumps more than a year can explain, that part keeps the data it had. It is built and rehearsed offline, and waits for the EDINET key to be added to this repository.
+- **What a study stood on stays as it was.** New reports go beside the frozen panels (`data/live/`), never into them. `pipeline/extend.py` gives the whole: the frozen rows byte for byte, plus the new documents' rows.
 - **The forecasting study is one command,** `python -m lab.study`, and gives the same numbers every time. CI repeats it on made-up companies on every push.
 - **The in-year study is one command too,** `python -m nowcast.study`. The panel it ran on is frozen with the hashes of the reader that made it (`python -m pipeline.inyear --frozen`), and the registered run refuses to run twice.
-- **It feeds a second project.** [Spendscape](https://github.com/knowyouareloved/spendscape), a personal finance page, shows which listed companies your money went to. It gets the figures as [a file with a fixed format](docs/SNAPSHOT.md).
+- **It feeds a second project.** [Spendscape](../spendscape/), a personal finance page, shows which listed companies your money went to. It gets the figures as [a file with a fixed format](docs/SNAPSHOT.md).
 - **Checked against itself.** An annual report states most figures twice. `python -m pipeline.checks` compares the two places for every number; the result is in [data/QUALITY.md](data/QUALITY.md).
 - **Three accounting standards.** The element mappings in `pipeline/elements.yaml` cover Japanese GAAP, IFRS and US GAAP. A missing number stays missing, with the reason. A debt-like line that no mapping knows blocks the debt figure instead of making it too small.
-- **The page is static:** no build step, no dependencies, no requests to other servers, and [a plain version](https://hiroyukisen.com/tokyo-comps/data/static.html) without JavaScript.
+- **The page is static:** no build step, no dependencies, no requests to other servers, and [a plain version](https://hiroyukisen.com/Scott-Summers/tokyo-comps/data/static.html) without JavaScript.
 
 ## Definitions
 
@@ -140,6 +141,7 @@ pip install -r lab/requirements.txt
 python -m lab.study --smoke --check     # the study on made-up companies, about a minute
 python -m nowcast.study --smoke --check # the in-year study on a made-up panel, under a minute
 python -m pipeline.inyear --check       # the real in-year panel rebuilt from the kept reports
+python -m pipeline.extend --check       # both frozen panels rebuilt, and later reports only extend them
 python -m pytest                        # tests use synthetic fixtures or the committed facts
 node --test tests/*.test.mjs
 ```
@@ -151,19 +153,9 @@ export EDINET_API_KEY=...
 python -m pipeline.build --report
 ```
 
-On GitHub the key is the repository secret `EDINET_API_KEY`, and the job is **Actions → Refresh comps data → Run workflow**.
+On GitHub the key is the repository secret `EDINET_API_KEY`, and the job is **Actions → Refresh the data → Run workflow**. What it does, what it may write and what it cannot touch: [docs/DATA-ROUTE.md](../docs/DATA-ROUTE.md).
 
-### What the workflows may write
-
-| Workflow | Starts | Writes |
-|---|---|---|
-| CI | every push and pull request | nothing |
-| Refresh comps data | the 3rd of each month, or by hand | commits `data/` to the branch it runs on, normally `main`: first the comps, then the history, the forecasts and the snapshot. If the first part fails, nothing is committed. If only the second fails, its old files stay ([tested](tests/test_workflows.py)) |
-| Fetch filing history | a push to the branch `weave-data`, or by hand there | `data/history/` and `data/inyear/` on that branch only. It brought in the ten years of annual reports, and in December 2026 the quarterly and half-year reports |
-
-Only the last two get the EDINET key. A test checks that no workflow prints it.
-
-These three files run in the repository this project came from. In the joined repository only its own CI runs, read-only and without the key; [docs/DATA-ROUTE.md](../docs/DATA-ROUTE.md) there says how the in-year reports were fetched and copied, run by run.
+The three workflow files in this folder's `.github/` are those of the repository this project came from, kept for reference. They do not run here.
 
 ## Data and credits
 
