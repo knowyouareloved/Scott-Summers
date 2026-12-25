@@ -1,5 +1,40 @@
 # What changed
 
+## Arena, December 2026
+
+Forecasts for years that are not over, put on record before anybody can know how they end.
+
+- **Why.** Two studies could not show that a model beats simple arithmetic, and by now every past year has been
+  looked at. A cleverer model that does well on those years proves nothing.
+- **The record** ([docs/ARENA.md](docs/ARENA.md)). Thirteen forecasters (five simple rules, the second study's candidate, seven new ones)
+  gave a range for the full year of 123 companies from their half-year reports. The forecasts are locked in one file with the hashes of
+  the data, the code and the protocol; a test keeps every byte. `python -m arena.score` holds new annual reports
+  against them and nothing else. Today it says that there is no outcome yet.
+- **How it will be judged** was written before the lock. The first claim is not about a model at all: that a company's own usual share
+  of the year forecasts sales better than the plain sum. The unit of evidence is the fiscal year, not the company,
+  because all companies share a year's luck. In simulation three years show that claim about 3 times in 10, even if
+  it is as true as it looked. One year cannot decide it.
+- **The models** ([arena/README.md](arena/README.md)): a hierarchical Bayesian model with a sampler of its own, checked against known answers before it saw
+  a real number; boosted quantiles; three ways of combining forecasts; ranges that learn from their own misses.
+  In the workshop, on the years they were built on, the best came 34% closer than the plain sum for sales and 19%
+  for operating profit. For sales the lead over the best simple rule is not clear even there (interval over years:
+  11% worse to 36% better).
+- **What did not work** is listed beside it: weights that chase outcomes lost to equal weights for sales, and
+  self-correcting ranges around a simple rule grew nearly three times as wide.
+- **A section "On the record"** on the page, in both languages: the locked forecasts for the company you picked, when
+  they were made, what is still to come.
+- **A new home.** The page's address is now https://hiroyukisen.com/Scott-Summers/tokyo-comps/, and its links to the
+  source and the papers lead to this repository.
+- **The refresh, rebuilt.** Started by hand, it proposes new filings and prices as a pull request and cannot write to
+  `main`. No job has both the EDINET key and the right to write. Every stage is all or nothing: each of its commands
+  was made to fail in a test, and the old files were back each time ([docs/DATA-ROUTE.md](../docs/DATA-ROUTE.md)).
+- **Reports filed after the freeze go beside the frozen panels, never into them** (`data/live/`,
+  `pipeline/extend.py`). The old monthly job extended `data/history` in place. Two registered studies and the locked
+  record stand on that folder by checksum, so the first refresh would have broken all three, and CI with them.
+
+Known limits: the refresh has never run on GitHub, because the key is not in this repository yet. It was rehearsed
+offline with three made-up filings (`tools/rehearse_refresh.py` at the root).
+
 ## Nowcast, December 2026
 
 The page can now say where a company's year in progress stands, and the study behind it says plainly that
