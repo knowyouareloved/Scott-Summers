@@ -83,7 +83,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
       await p.waitForSelector(".onrecord .rc-boxes", { timeout: 8000 }); assert.ok(await p.evaluate(() => !!document.activeElement.closest(".onrecord")), lost); await p.close();
     }
   });
-  await check(`${engine}: no file yet, a damaged one, an old one: said in words, and the rest of the page stands`, async () => {
+  if (!process.env.REAL) await check(`${engine}: no file yet, a damaged one, an old one: said in words, and the rest of the page stands`, async () => {
     for (const [file, says] of [[null, /Nothing is locked yet/], ["{ no", /damaged/], [JSON.stringify({ schema: "tokyo-comps/arena-page@9" }), /damaged/]]) {
       served = file; const p = await open(); assert.match(await p.textContent(".onrecord"), says); assert.ok(await p.locator(".comps").count()); assert.deepEqual(p.errors, []); await shot(p, `none-${says.source.slice(0, 7)}`); await p.close();
     }
