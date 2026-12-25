@@ -90,7 +90,7 @@ test("phones, screen readers, link previews", () => {
   assert.equal([...html.matchAll(/<h1/g)].length, 1);
   assert.match(html, /<main id="app"/);
   assert.match(html, /<noscript>[\s\S]*data\/static\.html[\s\S]*<\/noscript>/);
-  assert.match(html, /property="og:image" content="https:\/\/hiroyukisen\.com\/tokyo-comps\/share\.png"/);
+  assert.match(html, /property="og:image" content="https:\/\/hiroyukisen\.com\/Scott-Summers\/tokyo-comps\/share\.png"/);
   const png = read("share.png"); // drawn by tools/share.html
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
   assert.ok(png.length < 200_000);
