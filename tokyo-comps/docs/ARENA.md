@@ -258,3 +258,10 @@ against P1, not as an excuse.
 
 ---
 
+# Part I-A. Amendments made before the lock
+
+| # | Day | Part I said | Holds instead | Why |
+|---|---|---|---|---|
+| A1 | 25 Dec 2026 | Section 2: the chance that this registration ever announces something false is about 1 in 20 | That is the chance of announcing an entrant ahead when it is not. The mirror statement, "the other way", is judged by the same evidence computed for the reference and has its own 1 in 20 (1 in 40 for P2 and P3). If two rules are in truth equally good, one of the two false statements is therefore made in up to 1 study in 10 | Found on rereading: two directions were given one budget. The thresholds stay as they were |
+
+---
