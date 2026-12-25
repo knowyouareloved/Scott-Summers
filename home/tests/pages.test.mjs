@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
-import { PAGES, PREFIX, FACTS, TYPICAL } from "../build.mjs";
+import { PAGES, PREFIX, FACTS, TYPICAL, SHAPES } from "../build.mjs";
 import { TEXT, LOCKED } from "../text.mjs";
 import { WORDS } from "../words.js";
 
@@ -45,7 +45,8 @@ test("a first visit to the front page is under 100 KB, the case file and the typ
 test("both languages say the same things", () => {
   const shape = (v) => (typeof v === "function" ? "f" : Array.isArray(v) ? v.map(shape) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, shape(v[k])])) : typeof v);
   assert.deepEqual(shape(WORDS.en), shape(WORDS.ja));
-  for (const k of ["front", "game"]) assert.deepEqual(shape(TEXT.en[k](FACTS)), shape(TEXT.ja[k](FACTS)));
+  const given = { ...FACTS, n: 136, first: { name: "x", half: "39", q: [1, 2, 3, 4] }, middle: "5", under: 1 };
+  for (const k of ["front", "game", "shape"]) assert.deepEqual(shape(TEXT.en[k](given)), shape(TEXT.ja[k](given)));
   const numbers = (s) => [...s.replace(/<[^>]+>/g, " ").matchAll(/\d[\d,.]*\d|\d/g)].map((m) => m[0]).filter((n) => n.length > 2).sort();
   for (const [e, j] of [front, ["home/play.html", "home/play.ja.html"]]) {
     const body = (p) => numbers(text(p).split("<main")[1].split("</main>")[0].replace(/<svg.*?<\/svg>/gs, "")).filter((n) => !/^[\d.]+$/.test(n) || +n > 100);
@@ -79,6 +80,17 @@ test("the still picture is the middle case, not a chosen one", () => {
   const miss = (r) => Math.abs(r.sum - r.full);
   assert.ok(miss(TYPICAL) > 3 && miss(TYPICAL) < 5, `${miss(TYPICAL)}`);
   assert.match(text("index.html"), new RegExp(TYPICAL.name.en));
+});
+
+test("the shape of a year: shares that add up, and the ones the study's own-share rule used", () => {
+  assert.equal(SHAPES.length, 136); assert.ok(SHAPES.every((c, i) => !i || c.mean >= SHAPES[i - 1].mean));
+  for (const c of SHAPES) { if (c.quarters) assert.ok(Math.abs(c.quarters.reduce((a, b) => a + b, 0) - 100) <= 0.21, c.code); assert.ok(c.low > 0 && c.high < 100 && c.years <= 11, c.code); }
+  // the game's cases carry the usual share known on the day: this year's first half over the own-share rule's figure
+  const cases = JSON.parse(text("home/cases.json")).cases; let same = 0, all = 0;
+  for (const [code, fy, , , half, , own] of cases) { const before = SHAPES.find((c) => c.code === code).half.filter(([y]) => y < fy).map((x) => x[1]); all += 1; if (Math.abs((100 * half) / own - before.reduce((a, b) => a + b, 0) / before.length) < 0.15) same += 1; }
+  assert.ok(same / all > 0.9, `${same} of ${all}`); // the rest: a later amendment or a year reported anew
+  assert.equal(Math.round(SHAPES[0].mean), 39); assert.match(text("home/shape.html"), /On average 39% of the year's sales were in by the half year, and 41% came in the third quarter alone, October to December/);
+  assert.ok(gzipSync(read("home/shape.html"), { level: 9 }).length < 30_000);
 });
 
 test("the 404 page knows the address the site is served at", () => {

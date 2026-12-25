@@ -50,7 +50,7 @@ test("while outcomes arrive: counts, and no verdict or evidence before the year 
 
 test("after the close: the registered sentence, and 'shown' only when the file says so", () => {
   const file = syntheticRecord(universe, comps, { stage: "closed" }), text = draw(file, "7203", STAGES.closed).textContent;
-  assert.match(text, /In fiscal 2026, a year used for nothing else, the average error of “The own-share rule” was 2\.0% of sales against 2\.6% of sales for “The plain sum”, on 118 companies, and it was closer for 88 of them\. One year cannot tell a better rule from a kinder year\./);
+  assert.match(text, /In fiscal 2026, a year used for nothing else, the average error of “The own-share rule”, counting the whole range and not only the middle, was 2\.0% of sales against 2\.6% of sales for “The plain sum”, on 118 companies, and it was closer for 88 of them\. One year cannot tell a better rule from a kinder year\./);
   assert.match(text, /Evidence after 1 closed year: 1\.7\. It has to reach 20/); assert.doesNotMatch(text, /Shown, by|beats|proven|winner/i);
   file.claims[0].state = "shown"; assert.match(draw(file, "7203", STAGES.closed).textContent, /Shown, by the rule written down beforehand/);
 });

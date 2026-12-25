@@ -25,7 +25,7 @@ const layout = () => {
   const bad = [], W = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > W) bad.push(`page is ${document.documentElement.scrollWidth} wide in ${W}`);
   const seen = (el) => el.checkVisibility?.({ visibilityProperty: true }) !== false && el.getClientRects().length > 0;
-  for (const el of document.querySelectorAll("a, button, input, textarea, p, h1 span, h2, th, td, li, dt, dd, .handle-v, svg text")) {
+  for (const el of document.querySelectorAll("a, button, input, select, h3, textarea, p, h1 span, h2, th, td, li, dt, dd, .handle-v, svg text")) {
     if (!seen(el) || el.closest(".vh, .skip, noscript")) continue;
     const r = el.getBoundingClientRect();
     if (r.width && (r.left < -0.5 || r.right > W + 0.5)) bad.push(`off the page: ${el.tagName} ${el.textContent.slice(0, 30)} ${r.left.toFixed(0)}–${r.right.toFixed(0)}`);
@@ -95,6 +95,19 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     });
   }
 
+  await check(`${engine}: the shape of a year: fits, can be searched, filtered and ordered, and stands without JavaScript`, async () => {
+    for (const lang of ["en", "ja"]) for (const width of [320, 390, 1280]) for (const js of [true, false]) {
+      if (!js && width === 390) continue;
+      const p = await open(`home/shape${lang === "ja" ? ".ja" : ""}.html`, { viewport: { width, height: 800 }, colorScheme: width === 390 ? "dark" : "light", javaScriptEnabled: js, broken: true }), shown = () => p.locator("#shapes > li:visible").count();
+      if (!js) { assert.equal(await shown(), 136); assert.equal(await p.locator("#find").isVisible(), false); await p.context().close(); continue; }
+      await p.waitForSelector("#find:not([hidden])"); assert.equal(await shown(), 24); assert.deepEqual(await p.evaluate(layout), []); if (width === 390) assert.deepEqual(await rules(p), []);
+      await shot(p, `shape-${lang}-${width}`);
+      await p.fill("#q", "ＦＡＳＴ"); assert.equal(await shown(), 1); await p.fill("#q", "ファースト"); assert.equal(await shown(), 1); await p.fill("#q", "7974"); assert.equal(await shown(), 1); await p.fill("#q", "zzz"); assert.equal(await shown(), 0); assert.ok((await p.textContent("#count")).length > 10);
+      await p.fill("#q", ""); await p.selectOption("#sector", "railways"); const n = await shown(); assert.ok(n > 5 && n < 30, `${n}`); await p.selectOption("#sector", ""); await p.selectOption("#order", "wild");
+      const spread = await p.evaluate(() => [...document.querySelectorAll("#shapes > li")].map((x) => +x.dataset.spread)); assert.ok(spread.every((v, i) => !i || v <= spread[i - 1]));
+      await p.click("#all"); assert.equal(await shown(), 136); assert.equal(await p.locator("#all").isVisible(), false); assert.deepEqual(await p.evaluate(layout), []); assert.deepEqual(p.errors, []); await p.context().close();
+    }
+  });
   await check(`${engine}: from the keyboard alone`, async () => {
     const p = await open("home/play.html", { viewport: { width: 1280, height: 800 } });
     for (let i = 0; i < 40 && !(await p.evaluate(() => document.activeElement.matches(".handle"))); i++) await p.keyboard.press("Tab");

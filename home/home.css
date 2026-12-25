@@ -190,3 +190,20 @@ footer { margin: 80px var(--edge) 0; padding: 20px 0 48px; border-top: 2px solid
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print { .split::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .controls, .how { display: none; } }
+
+/* the shape of a year: the same two grounds, small */
+.bars { display: block; width: 100%; } .bars .ground { fill: var(--sun); } .bars .l { fill: var(--on-sun); } .bars .r { fill: var(--ink); }
+.bars .even { fill: none; stroke-width: 1.5; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; stroke: var(--on-sun); mix-blend-mode: normal; } .bars .even.r { stroke: var(--ink); }
+.example .field { margin-top: 24px; height: clamp(220px, 34vh, 320px); padding-inline: var(--edge); } .example .bars { height: 100%; } .example .ground { display: none; }
+.quarters { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px var(--edge) 0; text-align: center; } .quarters b { display: block; font-size: 1.2em; } .quarters li:nth-child(-n + 2) { color: var(--on-sun); }
+.example .foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 56px; } .example .foot :first-child { color: var(--on-sun); }
+.why, .every { padding-top: clamp(52px, 7vw, 92px); }
+#find { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-bottom: 14px; } #find label { min-width: 0; display: grid; gap: 2px; font-weight: 700; font-size: 15px; }
+#find input, #find select { height: 46px; background: var(--field); border: 2px solid var(--ink); padding: 0 10px; font-weight: 400; font-size: 17px; width: 100%; min-width: 0; }
+#count { min-height: 1.5em; color: var(--muted); }
+.shapes { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr)); gap: 40px 32px; font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.shapes h3 { font-size: 18px; margin: 0 0 6px; line-height: 1.25; } .shapes .bars { height: 84px; background: var(--field); }
+.shapes li { display: grid; grid-template-rows: subgrid; grid-row: span 5; gap: 0; align-content: start; } .shapes h3 { align-self: end; } .shapes b { white-space: nowrap; }
+.ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+.dots { display: block; width: 100%; height: auto; margin-top: 6px; } .dots circle { fill: var(--ink); opacity: .5; } .dots .axis { stroke: var(--muted); fill: none; }
+@media (max-width: 760px) { .example .foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 28px; } .shape .split h1 { font-size: 34px; } .shape .split h1:lang(ja) { font-size: 25px; } #find label { flex: 1 1 100%; } .shapes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 18px; font-size: 15px; } .shapes h3 { font-size: 16px; overflow-wrap: anywhere; } .shapes .bars { height: 70px; } .quarters { font-size: 14px; } }

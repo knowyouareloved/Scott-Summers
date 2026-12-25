@@ -1,5 +1,5 @@
 // Writes the pages that need no JavaScript: index.html (English), home/ja.html, home/play.html, home/play.ja.html and
-// 404.html. One template, two languages, and every figure that can be counted is counted from a committed file.
+// 404.html, and home/shape.html and home/shape.ja.html. One template, two languages, and every figure that can be counted is counted from a committed file.
 //
 //   node home/build.mjs            write them
 //   node home/build.mjs --check    fail if a committed page is not what this script writes
@@ -87,6 +87,61 @@ ${main}
 `;
 }
 
+// ---------- the shape of a year ----------
+const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+/** home/shape.json with what the page says about each company, the emptiest first half first. */
+export const SHAPES = json("home/shape.json").companies.map((c) => {
+  const half = c.half.map(([, v]) => v), last = c.half.at(-1)[0];
+  return { ...c, years: half.length, mean: mean(half), low: Math.min(...half), high: Math.max(...half), spread: Math.max(...half) - Math.min(...half), ends: +last.slice(5, 7), from: c.half[0][0].slice(0, 4), to: last.slice(0, 4), index: 0 };
+}).sort((a, b) => a.mean - b.mean || (a.code < b.code ? -1 : 1));
+const middle = (v) => { const s = [...v].sort((a, b) => a - b), k = s.length / 2; return s.length % 2 ? s[Math.floor(k)] : (s[k - 1] + s[k]) / 2; };
+const month = (m, lang) => (lang === "ja" ? `${m}月` : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]);
+/** Four quarters as bars on the two grounds; the dashes are an even year, 25 each. Two halves where the quarters are not known. */
+function bars(c, W, H, label) {
+  const parts = c.quarters ?? [c.mean / 2, 50 - c.mean / 2], w = W / parts.length, y = (v) => H - (v / 44) * H, gap = w * 0.16;
+  return `<svg class="bars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}"><path class="ground" d="M0 0h${W / 2}v${H}H0z"/>${parts.map((v, i) => `<path class="${i < parts.length / 2 ? "l" : "r"}" d="M${(i * w + gap).toFixed(1)} ${H}V${y(v).toFixed(1)}h${(w - 2 * gap).toFixed(1)}V${H}z"/>`).join("")}<path class="even l" d="M0 ${y(25).toFixed(1)}h${W / 2}"/><path class="even r" d="M${W / 2} ${y(25).toFixed(1)}h${W / 2}"/></svg>`;
+}
+const dots = (c) => `<svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M${((50 - 25) / 57 * 240).toFixed(1)} 2v12"/>${c.half.map(([, v]) => `<circle cx="${(((v - 25) / 57) * 240).toFixed(1)}" cy="8" r="4"/>`).join("")}</svg>`;
+
+function shape(lang) {
+  const base = "../", doc = (p) => `${CODE}/blob/main/${p}`, first = SHAPES[0], t = TEXT[lang].shape({ ...FACTS, n: SHAPES.length, first: { name: first[lang], half: first.mean.toFixed(0), q: first.quarters }, middle: middle(SHAPES.map((c) => c.spread)).toFixed(1), under: SHAPES.filter((c) => c.mean < 50).length });
+  const sectors = [...new Map(SHAPES.map((c) => [c.sector[0], c.sector[lang === "ja" ? 2 : 1]]))].sort((a, b) => (a[1] < b[1] ? -1 : 1));
+  const begins = (c) => month((c.ends % 12) + 1, lang), card = (c) => `<li data-k="${esc(`${c.en} ${c.ja} ${c.code}`.toLowerCase())}" data-sector="${c.sector[0]}" data-spread="${c.spread.toFixed(1)}">
+    <h3>${esc(c[lang])}</h3>
+    ${bars(c, 240, 84, c.quarters ? t.label(c.quarters) : t.labelHalf(c.mean.toFixed(1)))}
+    <p class="ends"><span>${begins(c)}</span><span>${month(c.ends, lang)}</span></p>
+    <p><b>${t.done(c.mean.toFixed(1))}</b> ${t.range(c.low.toFixed(1), c.high.toFixed(1), c.years)}</p>
+    ${dots(c)}${c.quarters ? "" : `<p class="small">${t.noQuarters}</p>`}
+  </li>`;
+  const main = `<section class="split example">
+  <h1><span>${t.h1}</span></h1>
+  <div class="about"><p>${t.lead}</p></div>
+  <div class="clue"><p class="who">${esc(first[lang])}</p><p>${t.example}</p></div>
+  <div class="field">${bars(first, 1000, 330, t.label(first.quarters))}</div>
+  <ol class="quarters">${first.quarters.map((v, i) => `<li><b>${v.toFixed(1)}%</b> ${month(((first.ends + 3 * i) % 12) + 1, lang)}${lang === "ja" ? "〜" : " to "}${month(((first.ends + 3 * i + 2) % 12) + 1, lang)}</li>`).join("")}</ol>
+  <div class="foot"><p class="how">${t.read}</p><p class="how">${t.dots}</p></div>
+</section>
+<section class="why wrap">
+  <h2>${t.why}</h2>
+  <div class="cols"><div>${t.whyText.map((p) => `<p>${p}</p>`).join("")}</div><div>${t.limits.map((p) => `<p>${p}</p>`).join("")}
+    ${more([[lang === "ja" ? "play.ja.html" : "play.html", t.play], [doc("tokyo-comps/docs/NOWCAST.md"), t.paper]])}</div></div>
+</section>
+<section class="every wrap">
+  <h2>${t.all}</h2>
+  <form id="find" hidden>
+    <label>${t.search} <input type="search" id="q" autocomplete="off"></label>
+    <label>${t.sector} <select id="sector"><option value="">${t.everySector}</option>${sectors.map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select></label>
+    <label>${t.order} <select id="order"><option value="">${t.byHalf}</option><option value="steady">${t.bySteady}</option><option value="wild">${t.byWild}</option></select></label>
+  </form>
+  <p id="count" role="status" data-some="${esc(t.count)}" data-none="${esc(t.none)}"></p>
+  <ul class="shapes" id="shapes">
+  ${SHAPES.map(card).join("\n  ")}
+  </ul>
+  <p><button type="button" class="go" id="all" hidden>${t.showAll}</button></p>
+</section>`;
+  return shell({ lang, base, path: lang === "ja" ? "home/shape.ja.html" : "home/shape.html", other: lang === "ja" ? "home/shape.html" : "home/shape.ja.html", title: t.title, about: t.about, main, script: "shape-page.js", cls: "shape" });
+}
+
 const more = (links) => `<p class="more">${links.map(([href, text]) => `<a href="${href}">${text}</a>`).join("\n      ")}</p>`;
 
 function front(lang) {
@@ -130,7 +185,7 @@ function front(lang) {
         <tbody>${t.rows.map(([a, ...b]) => `<tr><th scope="row">${a}</th>${b.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody>
       </table></div>
     <div>${t.foundSo.map((p) => `<p>${p}</p>`).join("")}
-    ${more([[doc("tokyo-comps/docs/RESEARCH.md"), t.paper1], [doc("tokyo-comps/docs/NOWCAST.md"), t.paper2]])}</div>
+    ${more([[doc("tokyo-comps/docs/RESEARCH.md"), t.paper1], [doc("tokyo-comps/docs/NOWCAST.md"), t.paper2], [`${base}home/${lang === "ja" ? "shape.ja" : "shape"}.html`, TEXT[lang].shapeName]])}</div>
   </div>
 </section>
 
@@ -163,7 +218,7 @@ function play(lang) {
 <section class="rules wrap">
   <h2>${t.rules}</h2>
   <dl>${t.rule.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
-  ${more([[doc("tokyo-comps/docs/NOWCAST.md"), t.paper], [doc("home/README.md"), t.data]])}
+  ${more([[lang === "ja" ? "shape.ja.html" : "shape.html", TEXT[lang].shapeName], [doc("tokyo-comps/docs/NOWCAST.md"), t.paper], [doc("home/README.md"), t.data]])}
 </section>`;
   return shell({ lang, base, path: lang === "ja" ? "home/play.ja.html" : "home/play.html", other: lang === "ja" ? "home/play.html" : "home/play.ja.html", title: t.title, about: t.about, main, script: "game-page.js", cls: "play" });
 }
@@ -210,7 +265,7 @@ function pitch() {
   return `<svg class="ornament" viewBox="0 0 640 230" preserveAspectRatio="none" aria-hidden="true">${rows.map((xs, k) => { const y = 38 + k * 52; return `<path class="all" d="M${xs[0]} ${y}H${xs[4]}"/><path class="mid50" d="M${xs[1]} ${y}H${xs[3]}"/><path class="mid" d="M${xs[2]} ${y - 17}V${y + 17}"/>`; }).join("")}<path class="now" d="M345 0V230"/></svg>`;
 }
 
-export const PAGES = { "index.html": () => front("en"), "home/ja.html": () => front("ja"), "home/play.html": () => play("en"), "home/play.ja.html": () => play("ja"), "404.html": lost };
+export const PAGES = { "index.html": () => front("en"), "home/ja.html": () => front("ja"), "home/play.html": () => play("en"), "home/play.ja.html": () => play("ja"), "home/shape.html": () => shape("en"), "home/shape.ja.html": () => shape("ja"), "404.html": lost };
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").at(-1))) {
   const check = process.argv.includes("--check"), stale = [];

@@ -6,12 +6,13 @@ half-year reports. No dependency, no build tool, no request to another site.
 | File | What it is |
 |---|---|
 | `text.mjs` | the words of the pages, English and Japanese (not read by a native speaker) |
-| `build.mjs` | puts them into `../index.html`, `ja.html`, `play.html`, `play.ja.html` and `../404.html`; `--check` compares |
+| `build.mjs` | puts them into `../index.html`, `ja.html`, `play.html`, `play.ja.html`, `shape.html`, `shape.ja.html` and `../404.html`; `--check` compares |
 | `home.css` | the look: yellow ground is what has been reported, open ground is what nobody knows yet |
 | `game.js` | the rules of the game: which cases, the day's ten, the score, what is kept |
 | `plot.js` | the picture of a year as a list of shapes, used by the page and by `build.mjs` |
 | `play.js`, `words.js` | the game on a page, and its words |
 | `cases.json`, `sources.json` | the cases and their filings, written by `tools/cases.py` |
+| `shape.json`, `shape-page.js` | "The shape of a year" (`shape.html`, `shape.ja.html`): how each company's sales spread over its fiscal year, written by `tools/shape.py` from the frozen in-year panel; search and order for the cards |
 | `share.png` | the picture a shared link shows, written by `tools/share.mjs` |
 
 The pages are committed as written, so they work without JavaScript. Only the game needs it. Change `text.mjs` or
@@ -21,6 +22,7 @@ The pages are committed as written, so they work without JavaScript. Only the ga
 node home/build.mjs                    # write the pages
 node --test home/tests/*.test.mjs      # rules, data, pages
 python3 home/tools/cases.py --check    # the cases are what the frozen files give (needs pandas)
+python3 home/tools/shape.py --check    # the same for the shape of a year (standard library and tokyo-comps/nowcast)
 node home/tests/browser.mjs            # three browsers, if Playwright is there (see the top of the file)
 ```
 
