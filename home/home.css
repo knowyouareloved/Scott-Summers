@@ -131,7 +131,7 @@ html[data-js] .hero:not([data-playing], [data-still])::before { transform: scale
 .share { margin-top: 20px; } .share textarea { width: min(100%, 560px); background: var(--field); border: 2px solid var(--on-sun); padding: 10px 12px; resize: none; color: var(--ink); line-height: 1.5; } .share h3 { font-size: 17px; } .small { font-size: 15px; }
 .bar .marks { display: flex; gap: 5px; margin: 6px 0; }
 .bar .marks li { width: 26px; height: 26px; display: grid; place-items: center; border: 2px solid var(--on-sun); font-size: 18px; }
-.bar .marks li[aria-current] { background: var(--on-sun); }
+.bar .marks li[aria-current]:empty { background: var(--on-sun); }
 .bar { margin-top: 12px; }
 .split[data-done] .foot { padding-top: 24px; } .split[data-done] .after { margin-top: 20px; justify-content: flex-start; }
 
@@ -174,13 +174,13 @@ footer { margin: 80px var(--edge) 0; padding: 20px 0 48px; border-top: 2px solid
   .about, .clue { font-size: 15px; line-height: 1.4; padding-top: 12px; }
   .about:lang(ja), .clue:lang(ja) { line-height: 1.6; }
   .clue .who { font-size: 20px; }
-  .field { height: 300px; margin-top: 0; } .hero .field { margin-top: -72px; } .field text { font-size: 13px; } .field .num { font-size: 16px; }
+  .field { height: 300px; margin-top: 0; } .hero .field, .play .split:not([data-under-way]) .field { margin-top: -72px; } .field text { font-size: 13px; } .field .num { font-size: 16px; }
   .handle-v { font-size: 28px; }
   .split[data-asking] .foot { display: flex; flex-direction: column-reverse; align-items: stretch; } .split[data-asking] .how { width: calc(50vw - 30px); font-size: 14px; }
   .controls { justify-content: space-between; } .controls label { display: none; } .go { padding-inline: 18px; }
   .dial input { width: 4.4em; }
   .how { font-size: 15px; }
-  .misses th { width: 44%; padding-right: 10px; } .misses .off { width: 5.6em; padding-left: 8px; white-space: normal; } .misses small { font-size: 14px; }
+  .misses th { width: 44%; padding-right: 10px; } .misses .off { width: 6.1em; padding-left: 8px; white-space: normal; } .misses small { font-size: 14px; }
   .verdict { font-size: 22px; }
   .bar .marks { gap: 2px; } .bar .marks li { width: auto; flex: 1; height: 19px; border-width: 1.5px; font-size: 12px; }
   .play .split h1 { font-size: 31px; } .play .split h1:lang(ja) { font-size: 20px; } .play .split[data-under-way] .about > p { display: none; } .play .split[data-under-way] .bar { margin-top: 0; }
