@@ -164,3 +164,35 @@ def test_the_readme_quotes_the_table_of_the_real_run():
         assert got == [f"{r['mean_yearly_ratio']:.3f}", got[1], f"{o['mean_yearly_ratio']:.3f}", got[3]], name
         for cell, m in ((got[1], r), (got[3], o)):
             assert cell.startswith(f"{100 * m['cov80']:.0f}% ({100 * m['worst_year_miss']:.0f}"), (name, cell)
+
+
+def test_the_readme_quotes_the_ablation_and_the_ablation_is_of_the_locked_model():
+    found = json.loads((study.OUT / "ablation" / "ablation.json").read_text(encoding="utf-8"))
+    real = json.loads((PLACES["real"][0] / "results.json").read_text(encoding="utf-8"))
+    readme = (ROOT / "arena" / "README.md").read_text(encoding="utf-8").replace("**", "")
+    names = {"own scale per company": "hier-company_scale", "own level per company": "hier-company_level", "year shock and year scale": "hier-year",
+             "fat tails": "hier-tails", "factor for half-year reports": "hier-regime", "sectors": "hier-sectors"}
+    assert set(names.values()) == set(entrants.ABLATIONS)
+    for target in config.TARGETS:
+        assert found["targets"][target]["full"] == real["targets"][target]["entries"]["hier"]
+    for words, name in names.items():
+        cells = [cell.strip() for cell in next(row for row in readme.splitlines() if row.startswith(f"| {words} |")).split("|")[2:6]]
+        for target, at in (("R", 0), ("O", 2)):
+            c = found["targets"][target]["ablation"][name]["against_full"]
+            lo, hi = c["year_interval_skill"]
+            assert cells[at] == f"{-100 * c['skill']:+.1f}% ({-100 * hi:+.1f}% to {-100 * lo:+.1f}%)", (words, target)
+            assert cells[at + 1] == f"{c['cohorts'] - c['wins']} of {c['cohorts']}", (words, target)
+
+
+def test_the_readme_quotes_the_second_seed():
+    found = json.loads((study.OUT / "seeds" / "seeds.json").read_text(encoding="utf-8"))["targets"]
+    real = json.loads((PLACES["real"][0] / "results.json").read_text(encoding="utf-8"))["targets"]
+    readme = " ".join((ROOT / "arena" / "README.md").read_text(encoding="utf-8").split())
+    for target, words in (("R", "revenue"), ("O", "profit")):
+        first, second = found[target]["first"]["crps"], found[target]["second"]["crps"]
+        assert first == real[target]["entries"]["hier"]["crps"]
+        assert f"from {first:.5f} to {second:.5f} for {words}" in readme
+    ends = [found[target][q] for target in config.TARGETS for q in ("q10", "q90")]
+    middles = [found[target]["q50"] for target in config.TARGETS]
+    assert max(row["typical"] for row in ends) < 0.0245 and max(row["typical"] for row in middles) < 0.01
+    assert f"{100 * max(row['largest'] for row in ends):.1f}% and {100 * max(row['largest'] for row in middles):.1f}%" in readme

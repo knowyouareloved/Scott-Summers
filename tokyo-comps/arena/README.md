@@ -88,7 +88,10 @@ foresee a common shock, only allow for one of the size it has seen (its prior an
 else: two carmakers miss together more often than it believes. A merger is just a large error to it. κ
 cannot be told from "the years since 2024 were calm", because every half-year report is from them.
 
-### Checked before it saw a real number
+### Checked against known answers
+
+The calibration passed first with an earlier form of the sampler, before any real data. The way company levels are sampled was then changed on how well real panels mixed (section 8, 2 to 4), and
+calibration and worlds were run in full with the locked form, alongside the first real run. The tables are of that second run; nothing was changed because of them.
 
 Full tables: [`out/known/known.md`](out/known/known.md) (`python -m arena.known`).
 
@@ -209,12 +212,33 @@ year (2019 to 2025) counting once; lower is better:
 - **Self-correcting ranges** did what they promise for the hierarchical model: held 82% and 80% instead of 76% and 70%, the furthest year 16 and 15 points from 80 instead of 21 and 24. The price is a CRPS 4% and 1%
   higher. They answer a year late: too wide in fiscal 2022 for profit (95%).
 - **What the model says** (its newest posterior): for revenue ρ is 0.51 (80% range 0.45 to 0.56) and c 0.22, so the usual shape and last year's shape count about alike and about four fifths of a change carries on once the
-  usual shape is known. For profit ρ is 0.71 and c 0.60, much nearer the plain sum. Companies differ in how predictable they are by a factor of about 1.8 (revenue) and 2.4 (profit) for one standard deviation.
+  usual shape is known. For profit ρ is 0.71 and c 0.60, much nearer the plain sum (a plain robust regression on the same rows gives c between 0.39 and 0.55, so 0.60 is this model's
+  number and no constant of nature). Companies differ in how predictable they are by a factor of about 1.8 (revenue) and 2.4 (profit) for one standard deviation.
   Error tails are fat (3.3 and 5.4 degrees of freedom). The factor for half-year reports is 0.91 (0.71 to 1.13) and 0.96 (0.78 to 1.16): **the data do not say whether the new reports made years easier to forecast.**
 - **The sampler.** In the first run the worst fits reached an R-hat of 1.05 and 83 effective draws of 3,000. A fit beyond 1.05 or below 100 is now made again, twice as long (two of 59 were);
   after that the worst are 1.035 and 100, with 8 divergences in 183,000 draws.
 
-The model without each of its parts, and the same model sampled with a second seed, are being computed (`--ablation`, `--seeds`); their tables are added here when they are done.
+**What each part of the hierarchical model is worth.** Fitted again without one part at a time, on the same company-years (`--ablation`, tables and picture in
+[`out/ablation`](out/ablation/ablation.md)); positive means worse without it:
+
+| Without | Revenue: CRPS worse by (95% interval over years) | years worse | Operating profit | years worse |
+|---|---:|---:|---:|---:|
+| own scale per company | +1.1% (-3.3% to +5.8%) | 5 of 7 | **+7.8%** (+2.2% to +13.1%) | 7 of 7 |
+| own level per company | +3.0% (-0.1% to +5.9%) | 5 of 7 | -0.6% (-2.7% to +1.6%) | 5 of 7 |
+| year shock and year scale | +4.3% (-1.8% to +10.7%) | 5 of 7 | -0.8% (-5.1% to +3.5%) | 3 of 7 |
+| fat tails | +1.2% (-0.9% to +3.0%) | 4 of 7 | -0.7% (-2.4% to +1.0%) | 3 of 7 |
+| factor for half-year reports | +0.5% (-0.8% to +1.8%) | 4 of 7 | -0.3% (-0.5% to -0.0%) | 1 of 7 |
+| sectors | +1.1% (-6.6% to +8.5%) | 3 of 7 | -3.1% (-20.6% to +14.4%) | 5 of 7 |
+
+**One part clearly earns its keep: a scale of its own for every company, for operating profit.** For revenue every part helps on average and none clearly; without the year shock the
+80% range held 70% instead of 76%. For profit the other five parts could go without a visible loss, and the factor for half-year reports did nothing. The full model was locked
+all the same, because it was written down before this table and choosing parts by it would be tuning on the workshop. A simpler profit model is the obvious entrant for the next lock.
+
+**How much is the sampler's own noise?** The same model was sampled again with a second seed (`--seeds`, [`out/seeds`](out/seeds/seeds.md)). Its CRPS went from 0.02680 to
+0.02699 for revenue (0.7%) and from 0.01702 to 0.01703 for profit. So parts of the table above that are worth less than about 1% cannot be told from noise, whatever their interval says,
+and the note in `ablation.md` that only a few tenths are the sampler's is too kind. The **locked forecasts** carry the same noise. With another seed the ends of the 80% range of a typical company would have moved
+by 1 to 2.4% of the range's width and its middle by less than 1%; for the company that moved most, 6.5% and 2.6%. The choice of `pool` over `trees` for profit rests on a gap far smaller than
+all of this: read it as a coin that the rule written beforehand has tossed.
 
 ## 8. Every variant tried, and why it was kept or dropped
 
