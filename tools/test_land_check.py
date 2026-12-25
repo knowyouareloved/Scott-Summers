@@ -6,6 +6,7 @@ The planted faults are the ones a review found passing the first version of the 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import tempfile
@@ -187,6 +188,31 @@ class Rules(unittest.TestCase):
         good = "[a](spendscape/index.html#x) [b](https://example.org/x.md) [c](#here)\n```\n[x](nothing.md)\n```\n"
         self.assertEqual(self.plant("README.md", good), [])
         self.caught("docs/A.md", "see [the paper](../nothing.md#part)\n", "not there")
+
+    # rule 7
+    def test_a_locked_year_cannot_change(self) -> None:
+        folder = self.root / "tokyo-comps/arena/record/2026"
+        folder.mkdir(parents=True)
+        (folder / "forecasts.csv").write_text("a,1\n")
+        sums = hashlib.sha256(b"a,1\n").hexdigest() + "  forecasts.csv\n"
+        (folder / "SHA256SUMS").write_text(sums)
+        pin = {"2026": hashlib.sha256(sums.encode()).hexdigest()}
+        look = lambda: " ".join(lc.rule_locked_record(self.root, pin))      # noqa: E731
+        self.assertEqual(look(), "")
+        (folder / "forecasts.csv").write_text("a,2\n")
+        self.assertIn("forecasts.csv is not what was locked", look())
+        (folder / "SHA256SUMS").write_text(hashlib.sha256(b"a,2\n").hexdigest() + "  forecasts.csv\n")     # and its own checksum with it
+        self.assertIn("is not the record that was locked", look())
+        (folder / "SHA256SUMS").write_text(sums)
+        (folder / "forecasts.csv").write_text("a,1\n")
+        (folder / "more.csv").write_text("")
+        self.assertIn("more.csv", look())
+        (folder / "more.csv").unlink()
+        (folder / "forecasts.csv").unlink()
+        self.assertIn("forecasts.csv", look())
+        (self.root / "tokyo-comps/arena/record/2027").mkdir()
+        self.assertIn("2027 is locked but not pinned", look())
+        self.assertIn("is not the record that was locked", " ".join(lc.rule_locked_record(self.root, {"2025": "x"})))
 
 
 if __name__ == "__main__":

@@ -18,10 +18,14 @@ second or two. `tools/test_land_check.py` plants a fault for every rule and expe
 5. Synthetic data cannot pass for data: a folder of tokyo-comps/data that holds a panel has a manifest,
    read as JSON; "synthetic": true if and only if the folder's name says synthetic.
 6. A link from one document of this repository to another leads to a file that is there.
+7. A locked year of forecasts (tokyo-comps/arena/record/<year>) is, file by file, what it was on the day of
+   the lock. Its checksum stands here as well, so nobody can change the record and its own checksums in one move
+   without this file showing it.
 """
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import re
 import sys
@@ -226,7 +230,33 @@ def rule_links(root: Path) -> list[str]:
     return out
 
 
-RULES = (rule_test_names, rule_workflow, rule_spendscape_ships_no_test, rule_company_files, rule_synthetic, rule_links)
+# sha256 of record/<year>/SHA256SUMS on the day of the lock; a new lock adds a line, no line ever changes
+LOCKED = {"2026": "36bb76df5998f3e44f47065a9782181543019ab10f099cacda30931d2d5d076f"}
+
+
+def rule_locked_record(root: Path, locked: dict[str, str] | None = None) -> list[str]:
+    locked = LOCKED if locked is None else locked
+    record = root / "tokyo-comps" / "arena" / "record"
+    if not record.is_dir():
+        return []
+    out = []
+    for year in sorted({p.name for p in record.iterdir() if p.is_dir() and p.name.isdigit()} | set(locked)):
+        folder, where = record / year, f"tokyo-comps/arena/record/{year}"
+        sums = folder / "SHA256SUMS"
+        if year not in locked:
+            out.append(f"{where} is locked but not pinned: add its checksum to LOCKED in tools/land_check.py")
+        elif not sums.is_file() or hashlib.sha256(sums.read_bytes()).hexdigest() != locked[year]:
+            out.append(f"{where} is not the record that was locked (its SHA256SUMS changed or is gone)")
+        else:
+            named = dict(reversed(line.split(maxsplit=1)) for line in sums.read_text(encoding="utf-8").splitlines())
+            there = {p.name for p in folder.iterdir()} - {"SHA256SUMS"}
+            wrong = [n for n in sorted(there | set(named)) if n not in named or n not in there
+                     or hashlib.sha256((folder / n).read_bytes()).hexdigest() != named[n]]
+            out += [f"{where}/{n} is not what was locked" for n in wrong]
+    return out
+
+
+RULES = (rule_test_names, rule_workflow, rule_spendscape_ships_no_test, rule_company_files, rule_synthetic, rule_links, rule_locked_record)
 
 
 def check(root: Path) -> list[str]:
