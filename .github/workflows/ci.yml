@@ -233,6 +233,32 @@ jobs:
     # from results.json and not compared: a PNG's bytes depend on the machine that drew it.
     - name: The study on a made-up in-year panel gives the committed result, byte for byte
       run: python -m nowcast.study --smoke --check
+  # The arena: the models, and the record of locked forecasts with the program that scores them (docs/ARENA.md).
+  tokyo-arena:
+    name: 'tokyo-comps: arena'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '1'
+    defaults:
+      run:
+        working-directory: tokyo-comps
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: pip
+        cache-dependency-path: tokyo-comps/**/requirements*.txt
+    - run: pip install -r requirements-dev.txt -r arena/requirements.txt
+    - name: Types
+      run: mypy --config-file arena/mypy.ini
+    - name: Tests, the planted-leak tests and the lock's among them
+      run: python -m pytest -q tests/test_arena_*.py
+    - name: The models on made-up companies give the committed result, byte for byte
+      run: python -m arena.study --smoke --check
+    - name: The running score is what the lock and the held reports give
+      run: python -m arena.score --check
   tokyo-browser:
     name: 'tokyo-comps: browser'
     needs:
@@ -252,6 +278,9 @@ jobs:
     - run: npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1
     - run: npx playwright install --with-deps chromium firefox webkit
     - run: node tests/browser.mjs
+      env:
+        AXE: node_modules/axe-core/axe.min.js
+    - run: node tests/browser-record.mjs
       env:
         AXE: node_modules/axe-core/axe.min.js
   # The front page and the game "Beat the sum" (home/README.md).
