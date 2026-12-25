@@ -263,7 +263,10 @@ def test_what_is_on_the_record_is_what_was_locked():
         assert locking.moved(lock)[0] == []
 
 
-LOCKED: dict[str, str] = {}
+LOCKED = {
+    "2026": "643c2e303fa01f23f96c1a533863cf237f9ba1558ef8a71dca02d8815216f82e  forecasts.csv\n"
+            "1aa7223a0df9f37db361e07231acc4fd734ed508372c8ec6b5b4e8a3a99a5488  lock.json\n",
+}
 
 
 def test_the_live_files_follow_from_the_committed_data():

@@ -2,11 +2,11 @@
 
 *Protocol of the prospective test (`arena/`), and later its results.*
 
-**Status, 25 December 2026: Part I is written before any forecast is locked and before any outcome it will use
-exists.** From the commit that adds the lock (`arena/record/2026/`) on, Part I and its dated amendments (Part I-A …)
-are frozen; a hash in the lock and a test hold them. What the past showed while the models were being built comes as
-Part II and is exploratory. Results on new years come as Part III, year by year. Anything done differently from
-Part I is listed under "Deviations", never edited into it.
+**Status: the forecasts for fiscal 2026 were locked on 25 December 2026** (`arena/record/2026/`; SHA-256 of the forecasts
+`643c2e30…216f82e`). No outcome that counts exists yet. Part I was written before the lock and before any outcome it will use existed; Part I and its dated
+amendments (Part I-A) are frozen since: a hash in the lock and a test hold them. What the past showed while the models were being built is
+Part II and is exploratory. Results on new years come as Part III, year by year. Anything done differently from Part I is listed
+under "Deviations", never edited into it.
 
 **In short.** Two studies ([`RESEARCH.md`](RESEARCH.md), [`NOWCAST.md`](NOWCAST.md)) could not show that a model beats
 simple arithmetic, and they used up every past year doing so. A cleverer model fitted on those same years proves
@@ -364,3 +364,12 @@ May: "On the years they were built on, the new models came closer than the simpl
 progress are on record." May not: "beats", "outperforms", "x% better" without the word *workshop* or its meaning in the same sentence.
 
 ---
+
+# Part III. Results on new years
+
+None yet. The first annual reports that count are due by 31 March 2027, most by 30 June 2027, and the year closes on 31 July 2027. What has arrived so
+far, at any time: `python -m arena.score`, or `arena/record/live/`.
+
+## Deviations from the protocol
+
+None so far.
