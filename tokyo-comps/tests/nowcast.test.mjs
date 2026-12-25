@@ -28,7 +28,8 @@ const { STRINGS, formatDate } = await import("../src/i18n.js");
 const { syntheticNowcast, compsThen, TODAY, PAST } = await import("./fixtures/nowcast.mjs");
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"));
-const universe = json("universe.json"), comps = json("comps.json"), then = compsThen(comps);
+// the comparison file of the day data/nowcast.json was frozen: a refresh renews data/comps.json, and the years named below would move on
+const universe = json("universe.json"), comps = json("../tests/fixtures/comps-2026-12.json"), then = compsThen(comps);
 const index = Object.fromEntries(Object.entries(universe.sectors).flatMap(([id, s]) => Object.entries(s.companies).map(([c, e]) => [c, { ...e, sector: id }])));
 // two made-up worlds: the year in progress as a reader meets it (one in-year report), and three years earlier (three)
 const file = syntheticNowcast(universe, comps), old = syntheticNowcast(universe, comps, { era: "past" });

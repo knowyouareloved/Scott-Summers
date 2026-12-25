@@ -7,7 +7,8 @@ import { valueOf } from "../src/trace.js";
 import { syntheticForecasts } from "./fixtures/forecasts.mjs";
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"));
-const universe = json("universe.json"), comps = json("comps.json");
+// the comparison file of the day these fixtures were written for: a refresh renews data/comps.json, and the years named below would move on
+const universe = json("universe.json"), comps = json("../tests/fixtures/comps-2026-12.json");
 const made = () => structuredClone(syntheticForecasts(universe, comps));
 const sectorOf = (code) => Object.keys(universe.sectors).find((s) => code in universe.sectors[s].companies);
 
