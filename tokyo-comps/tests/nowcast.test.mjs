@@ -20,7 +20,8 @@ globalThis.document ??= { createElement: (t) => new El(t), createElementNS: (_, 
 globalThis.requestAnimationFrame ??= () => 0;
 
 const { SCHEMA, ENOUGH, STUDY_H1, recordAt, nowcastFor, nowView, narrowing, hasNowcast, due } = await import("../src/nowcast.js");
-const { nowcast, yen } = await import("../src/view/nowcast.js");
+const { nowcast } = await import("../src/view/nowcast.js");
+const { yen } = await import("../src/yen.js");
 const { openTrace } = await import("../src/view/tracepanel.js");
 const { makeContext } = await import("../src/view/context.js");
 const { STRINGS, formatDate } = await import("../src/i18n.js");

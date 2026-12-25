@@ -1,5 +1,9 @@
 // The words of the front page, the game's page and the 404 page. home/build.mjs puts them into HTML, so a few
 // sentences carry a link or a <b>. No native reader has checked the Japanese.
+import { day } from "./words.js";
+
+/** The day the first forecasts were locked (tokyo-comps/arena/record/2026/lock.json), or null while that is still to come. */
+export const LOCKED = null;
 const N = (v) => v.toLocaleString("en-US");
 const EDINET = '出典：<a href="https://disclosure2.edinet-fsa.go.jp/">EDINET</a>（金融庁）';
 
@@ -38,9 +42,10 @@ export const TEXT = {
       record: "The test that counts is still to come",
       recordWhy: [
         "Every past year has now been looked at. A cleverer model that does well on them would convince nobody, us included.",
-        "So the next forecasts are for years that are not over. They are written into this repository before the results exist, together with the rule that will score them, and are never changed afterwards.",
+        LOCKED ? "So the next forecasts are for years whose results nobody had seen. They were written into this repository together with the rule that will score them, and a test fails if one of them is changed." : "So the next forecasts will be for years whose results nobody has seen. They will be written into this repository together with the rule that will score them, and a test will fail if one of them is changed.",
+        "One year cannot settle it, because all companies share its luck. We expect to need three or more. In our simulations three years gave an answer only about 3 times in 10, even if the rule is as good as it looked.",
       ],
-      when: [["December 2026", "The rule is written down and the forecasts are locked."], ["By the end of March 2027", "First annual reports due, for years that end in December."], ["By the end of June 2027", "Most of them due, for years that end in March."]],
+      when: [LOCKED ? [day(LOCKED, "en"), "The rule is written down and the forecasts are locked."] : ["Next", "The rule is written down, then the forecasts are locked."], ["By the end of March 2027", "First annual reports due, for years that end in December."], ["By the end of June 2027", "Most of them due, for years that end in March."], ["Each July from 2027", "One year closes and is added to the evidence."]],
       built: "How it is built",
       how: [
         ["The data", `A Python pipeline reads ${N(f.annual)} annual and ${N(f.inyear)} quarterly and half-year reports from EDINET, Japan's filing system. Each figure keeps its document, its element and the day it was filed.`],
@@ -103,9 +108,10 @@ export const TEXT = {
       record: "本当の試験は、これからです",
       recordWhy: [
         "過去の年は、もうすべて見てしまいました。そこで良い成績を出す賢いモデルを作っても、誰も納得しません。私たち自身もです。",
-        "そこで次は、まだ終わっていない年度を予測します。結果が出る前に、採点の規則と一緒にこのリポジトリに書き込み、あとから変えません。",
+        LOCKED ? "そこで次は、まだ誰も結果を見ていない年度を予測しました。採点の規則と一緒にこのリポジトリに書き込んであり、あとから変えるとテストが失敗します。" : "そこで次は、まだ誰も結果を見ていない年度を予測します。採点の規則と一緒にこのリポジトリに書き込み、あとから変えるとテストが失敗するようにします。",
+        "1年では決まりません。どの会社も、その年の運を分け合っているからです。3年以上かかると見ています。シミュレーションでは、その方法が見えたとおりに良いとしても、3年で答えが出たのは10回に3回ほどでした。",
       ],
-      when: [["2026年12月", "規則を書き、予測を固定します。"], ["2027年3月末まで", "12月期の会社の有価証券報告書が、最初に出そろいます。"], ["2027年6月末まで", "3月期の会社、つまり大半が出そろいます。"]],
+      when: [LOCKED ? [day(LOCKED, "ja"), "規則を書き、予測を固定しました。"] : ["次に", "規則を書き、そのあと予測を固定します。"], ["2027年3月末まで", "12月期の会社の有価証券報告書が、最初に出そろいます。"], ["2027年6月末まで", "3月期の会社、つまり大半が出そろいます。"], ["2027年から毎年7月", "1年分を締め切り、証拠に加えます。"]],
       built: "しくみ",
       how: [
         ["データ", `日本の開示システムEDINETから、有価証券報告書${N(f.annual)}件と、四半期・半期の報告書${N(f.inyear)}件をPythonで読み取っています。どの数字にも、書類、要素、提出日が付いています。`],

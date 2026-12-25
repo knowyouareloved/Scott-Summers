@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { readCases, minus } from "./game.js";
 import { frame, roof, shapes } from "./plot.js";
 import { WORDS, yearName, yen } from "./words.js";
-import { TEXT } from "./text.mjs";
+import { TEXT, LOCKED } from "./text.mjs";
 
 const at = (p) => new URL(`../${p}`, import.meta.url), json = (p) => JSON.parse(readFileSync(at(p), "utf8"));
 /** Where GitHub Pages serves the repository. Only the 404 page and the absolute links a share needs know it. */
@@ -137,7 +137,7 @@ function front(lang) {
 <section class="record wrap" aria-labelledby="record">
   <h2 id="record">${t.record}</h2>
   <div class="cols"><div>${t.recordWhy.map((p) => `<p>${p}</p>`).join("")}</div>
-  <ol class="when">${t.when.map(([a, b]) => `<li><b>${a}</b> ${b}</li>`).join("")}</ol></div>
+  <ol class="when">${t.when.map(([a, b], i) => `<li${LOCKED && !i ? ' class="done"' : ""}><b>${a}</b> ${b}</li>`).join("")}</ol></div>
 </section>
 
 <section class="built wrap" aria-labelledby="built">

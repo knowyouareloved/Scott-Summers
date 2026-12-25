@@ -156,7 +156,7 @@ h2:lang(ja) { font-size: clamp(24px, 2.8vw, 38px); line-height: 1.4; letter-spac
 /* what has happened is solid, what has not is open */
 .when li { position: relative; padding: 0 0 22px 34px; } .when b { display: block; }
 .when li::before { content: ""; position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); }
-.when li:first-child::before { background: var(--sun); }
+.when .done::before { background: var(--sun); }
 .when li:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 22px; bottom: -2px; border-left: 3px dashed var(--ink); }
 dl > div { display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr); gap: 2px 28px; padding: 13px 0; border-top: 1px solid var(--rule); }
 dt { font-weight: 700; } dl dd { max-width: 68ch; }

@@ -1,4 +1,4 @@
-// The doors to "What next year may bring" and "This year so far". Each of those sections has code,
+// The doors to "What next year may bring", "This year so far" and "On the record". Each of those sections has code,
 // words and a data file of its own, and most visitors look at the multiples first. So a section is
 // fetched when a reader gets near it, or presses its button, and the first visit stays as light as
 // it was. Until then a door stands in its place.
@@ -35,7 +35,9 @@ const DOORS = {
   fw: { id: "fw", cls: "forward", key: "forward", lost: "forwardLost", get: () => Promise.all([code(["words-forward", "forward", "view/forwardtrace", "view/forward"], () => import("./forward.js").then((m) => m.forward)), optional("data/forecasts.json")]) },
   nc: { id: "nc", cls: "nowcast", key: "nowcast", lost: "nowcastLost",
     // it says why the section above can show a range for the same year, so it waits for that section's file too
-    get: (ctx) => Promise.all([code(["words-nowcast", "nowcast", "forward", "view/nowcast"], () => import("./nowcast.js").then((m) => m.nowcast)), optional("data/nowcast.json"), sheet("nowcast.css"), ahead.load(ctx)]) },
+    get: (ctx) => Promise.all([code(["words-nowcast", "nowcast", "yen", "forward", "view/nowcast"], () => import("./nowcast.js").then((m) => m.nowcast)), optional("data/nowcast.json"), sheet("nowcast.css"), ahead.load(ctx)]) },
+  // written by arena/score.py; until the first lock there is no such file, and the section says so
+  rc: { id: "rc", cls: "onrecord", key: "record", lost: "recordLost", get: () => Promise.all([code(["words-record", "record", "yen", "view/record"], () => import("./record.js").then((m) => m.onrecord)), optional("arena/record/live/page.json"), sheet("record.css")]) },
 };
 
 function door(d) {
@@ -63,4 +65,4 @@ function door(d) {
   };
 }
 
-export const ahead = door(DOORS.fw), sofar = door(DOORS.nc);
+export const ahead = door(DOORS.fw), sofar = door(DOORS.nc), onrecord = door(DOORS.rc);

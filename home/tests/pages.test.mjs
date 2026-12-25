@@ -5,7 +5,7 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
 import { PAGES, PREFIX, FACTS, TYPICAL } from "../build.mjs";
-import { TEXT } from "../text.mjs";
+import { TEXT, LOCKED } from "../text.mjs";
 import { WORDS } from "../words.js";
 
 const at = (p) => new URL(`../../${p}`, import.meta.url), read = (p) => readFileSync(at(p)), text = (p) => read(p).toString("utf8");
@@ -67,6 +67,12 @@ test("what the front page claims is what the papers say", () => {
     assert.match(words, /not affiliated with or endorsed by Marvel|Marvelとは提携も承認もありません/); assert.match(words, /investment advice|投資の助言ではありません/); assert.match(words, /Nobody outside the project has reviewed|外の人による査読を受けていません/);
     assert.doesNotMatch(words, /independent|undervalued|outperform|\bAI\b|cutting-edge|powerful/i);
   }
+});
+
+test("the front page says 'locked' only when something is, and with the right day", () => {
+  if (LOCKED) assert.equal(JSON.parse(text("tokyo-comps/arena/record/2026/lock.json")).locked_on, LOCKED);
+  else assert.doesNotMatch(text("index.html"), /They were written into this repository/);
+  assert.match(text("index.html"), /One year cannot settle it/);
 });
 
 test("the still picture is the middle case, not a chosen one", () => {
