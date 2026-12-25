@@ -21,6 +21,9 @@ Contents:
 - [12. Where does the time go?](#12-where-does-the-time-go)
 - [13. What I decided not to build](#13-what-i-decided-not-to-build)
 - [14. How correctness is checked](#14-how-correctness-is-checked)
+- [15. Upstream: from a merchant to the company behind it](#15-upstream-from-a-merchant-to-the-company-behind-it)
+- [16. The month in progress, day by day: studied, not shipped](#16-the-month-in-progress-day-by-day-studied-not-shipped)
+- [17. Which day is it?](#17-which-day-is-it)
 - [Known limits](#known-limits)
 
 ## 1. Why keep the old code at all?
@@ -253,12 +256,13 @@ records exchanged, or one put in another's place, fail.
 **The manifest** (record 0) is UTF-8 JSON:
 
 ```
-{ "format": 1, "savedAt": "2026-12-21T10:00:00.000Z",
+{ "format": 2, "savedAt": "2026-12-21T10:00:00.000Z",
   "ledger":   { "rows": 379, "checksum": "e9f65cda973fc88d",
                 "totals": { "rowsRead": 460, "loaded": 379, "duplicates": 68, "quarantined": 13 } },
-  "settings": { "currency": "EUR", "overrides": { "merchant key": "Category" }, "learning": true },
+  "settings": { "currency": "EUR", "overrides": { "merchant key": "Category" }, "learning": true,
+                "day": { "day": "2026-06-15", "lastRow": "2026-06-12" } },
   "contents": [ { "digest": "…64 hex…", "bytes": 6397, "records": [218005461596232] } ],
-  "imports":  [ { "name": "statement.csv", "content": 0 } ] }
+  "imports":  [ { "name": "statement.csv", "content": 0, "made": "2026-06-14", "opened": "2026-06-15" } ] }
 ```
 
 `contents` has one entry per distinct file content: its size, the ids of its records in
@@ -268,7 +272,10 @@ at a content, so a file imported twice or under two names is stored once and the
 still shows every import. Because the manifest is authenticated and names every record by id
 and in order, nothing else has to be: dropping, adding, repeating or reordering records is
 detected against it. `settings.learning` was added without a new format number: a manifest
-without it is read as learning on, which is what such a save had.
+without it is read as learning on, which is what such a save had. The days (`made` and `opened` of
+each import, and `day` in the settings, all left out where there is nothing to say: section 17) did
+bring a new number, 2: read without it, an older page would have dropped them at its next save. A
+manifest without any day is still written, and read, as format 1.
 
 **A snapshot file** (`.spendscape`) is:
 
@@ -1130,10 +1137,73 @@ the second, where the limit set in advance was 2%.
 **Why.** The engine counts the month from the last row in the file, not from the day the file was made, and in three to
 four simulated households in ten the last row is before that day. A version that is told the day lost nothing to
 addition, but was not enough better than the shipped figure to replace it (5% on one day of five; three were needed).
-Giving the forecast the statement's date is a proposal for the owner, with these counts.
+Giving the forecast the statement's date was put to the owner as a proposal, with these counts, and accepted: section 17.
+The by-day view is still not built.
 
 What the view would have looked like is kept as a prototype with made-up numbers (`tests/proto/month.html`), which no page
 links to.
+
+## 17. Which day is it?
+
+The forecast of a month in progress has to know how far into the month it is. Until version 3.2 that was the day of
+the last row, and section 16 shows what it cost. Now it is the day the statement was made, wherever something says so
+(`src/engine/statement-day.js`).
+
+**Where does an honest date come from?** Nothing in a CSV has to say. Every source can be wrong, each in its own way:
+
+| source | how it goes wrong |
+|---|---|
+| a title line above the header, or a day in the file's name | the period asked for can end after the day it was asked |
+| the file's own date | copying, unzipping and some phones replace it with a later day; a browser that does not know it answers "now" |
+| the day it is opened here | an old file opened today |
+| the ledger's last row | the quiet days after it are lost |
+
+All but the last share one property: they are never *earlier* than the day the rows reach. So the earliest of them that is not
+before the file's last row is the best of them. That one rule also reads a May statement downloaded in the middle of
+June as ending in May, and a file named for the whole month but made on the 14th as made on the 14th. The day a file is
+opened is only ever a limit, never an answer.
+
+**When is it believed?** When the silence it implies is one this ledger has had before: no longer than its longest gap
+between two rows in the last year (gaps over a month are holes between exports), and three days in any ledger. An old
+export whose date was lost claims months of silence. It is not believed, the last row counts as it did before, and the
+card asks. So the page never quietly takes today for the day of an old file; the worst it can do unasked is to count a
+few quiet days too many, and the line under the forecast names the day, who said so, and the last row.
+
+**Which file is asked?** Only those that reach the ledger's last row. An older or narrower export knows less than the ledger
+does. Among those, the latest day counts, because the same export made again a week later shows that nothing happened until then. The
+answer depends on the set of files and not on their order.
+
+**What the person says goes first**, for as long as the ledger ends with the row it was said of. It is kept with the ledger (in the
+vault or a snapshot, never in the browser's readable storage), and so are each file's date and the day it was first
+opened, as calendar days and not as moments. A ledger opened weeks later or in another time zone is counted from the
+day it was, and a file taken out of the vault, which the browser dates "now", is not mistaken for a new one. A ledger saved
+before this existed has no days: its files say nothing, and the last row counts until somebody says otherwise. A manifest with days in it is
+format 2, so that an older copy of the page, which would drop them at its next save, says that it is newer and
+touches nothing.
+
+**What changes with the day.** The month in progress, its range and its replay: each earlier month is now cut on the same day of the
+month, where it used to be cut on its last row by then. Months ahead move only when the day completes a month or
+begins one. Upstream's own forecasts are told the same day. Rows, sums, the checksum, recurring and unusual
+charges do not know about it. Without a known day everything is as before, which the oracle shows: its first 42
+cases are unchanged to the byte. 12 new ones were given a day, and so were 1,651 of 3,400 random ledgers; both
+implementations agree on all of them.
+
+**Did it help?** On the simulated households of section 16, measured again with the method as it ships
+(`tokyo-comps/lab/household/statement_day.py`). Both seeds had been looked at before, so this describes the decision
+and is no new evidence for it. Miss as a share of a typical month, everyday kinds, first seed (second seed):
+
+| day | last row counts | the day is known | plain addition | 80% range held, day known: everyday | hard |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 10.7% (10.8%) | 10.7% (10.9%) | 13.0% (13.0%) | 82.9% (83.6%) | 80.5% (78.7%) |
+| 10 | 8.4% (8.9%) | 8.1% (8.7%) | 8.4% (9.0%) | 85.8% (83.9%) | 81.0% (77.3%) |
+| 15 | 7.3% (7.4%) | 7.2% (7.3%) | 7.3% (7.3%) | 84.7% (83.2%) | 81.2% (77.3%) |
+| 20 | 6.1% (5.8%) | 6.0% (5.6%) | 6.0% (5.6%) | 82.5% (84.0%) | 78.5% (79.3%) |
+| 25 | 4.2% (4.2%) | 3.9% (3.9%) | 3.9% (4.0%) | 83.4% (82.9%) | 82.0% (79.0%) |
+
+The loss to plain addition late in the month is gone. The gain is small, and it is not a skill beyond addition.
+
+**Not built.** A date read out of the rows ("statement balance", pending rows): banks word those too differently. A question
+at every import: most files say enough, and a question nobody needs teaches people to click it away.
 
 ## Known limits
 
@@ -1337,8 +1407,12 @@ The forecast:
   counts as complete when the ledger has rows in its first three days (or in the month
   before) and in its last three (or in the month after); a hole inside a month between two
   exports cannot be seen and makes that month look cheap.
-- "Today" is the ledger's last row. An export made on the 20th whose last row is from the
-  17th is forecast as of the 17th.
+- The day a statement was made is known only where a title line, the file's name, the file's own date or the
+  person says it (section 17); otherwise the last row counts, and an export made on the 20th whose last row is
+  from the 17th is forecast as of the 17th. A file copied within a few days of its last row is taken to be
+  as young as the copy. Banks post card payments days late: on the day of an export the last two or three days
+  may still be incomplete, and count as quiet. Several accounts in one ledger share one day.
+- Recurring charges, "next expected" and the insights still count from the last row.
 - The replay is what the page would have shown from the rows this ledger has now. Rows that
   a later export added to an old month were not on the page then.
 - The range assumes the months ahead resemble the months replayed. After a change of life

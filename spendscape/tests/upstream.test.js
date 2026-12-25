@@ -173,6 +173,15 @@ test('upstream, property: what an export adds around a name does not change the 
 
 // ---- the snapshot reader ----
 
+test('upstream: the forecast of a company is made on the day the statement was made, like the ledger\'s own', () => {
+  const engine = withSnapshot(), { results: untold } = engine.ingest([whole()]);
+  const { results } = engine.setDay({ day: '2026-10-30', lastRow: untold.statement.lastRow });
+  const seven = r => r.upstream.companies.find(c => c.code === '3382').forecast;
+  eq([untold.forecast.asOf, results.forecast.asOf, seven(untold).asOf, seven(results).asOf], ['2026-10-28', '2026-10-30', '2026-10-28', '2026-10-30']);
+  ok(untold.forecast.currentMonth && !results.forecast.currentMonth && !seven(results).currentMonth, 'on the 30th the month is over, for both');
+  eq(engine.setDay(null).results.upstream, untold.upstream);
+});
+
 test('upstream: a snapshot that cannot be used is refused whole, with a reason, and never throws', () => {
   ok(readSnapshot(SNAPSHOT).ok && readSnapshot(JSON.stringify(SNAPSHOT)).ok);
   const broken = [

@@ -13,6 +13,7 @@ import { loadTransactions } from '../src/csv.js';
 import { generateSampleCSV } from '../src/sample.js';
 import { generateDemoFiles } from '../src/demo.js';
 import { buildBatch } from '../src/engine/batch.js';
+import { dayOfIso } from '../src/engine/calendar.js';
 import { emptyLedger } from '../src/engine/ledger.js';
 import { createEngine } from '../src/engine/engine.js';
 import { forecastSpend, tQuantile, FORECAST } from '../src/engine/forecast.js';
@@ -824,8 +825,10 @@ test('engine: results.forecast is the forecast of the ledger, on every path that
   eq(engine.state().results.forecast.status, 'insufficient', 'an empty engine');
   const { results } = engine.ingest(generateDemoFiles());
   const rows = engine.rows({}, { limit: 1e9, order: 'asc' }).rows.map(({ date, description, amount }) => ({ date, description, amount }));
-  const expected = forecastOf(rows);
+  // the demo's last file is named after its period, so the day is known, and it is the last row's
+  const expected = forecastOf(rows, { through: dayOfIso('2026-09-30') });
   eq(results.forecast, expected);
+  eq(results.forecast.months, forecastOf(rows).months, 'told or not, the same months:');
   eq([expected.status, expected.asOf, expected.currentMonth, expected.months.map(m => m.month)],
     ['ok', '2026-09-30', null, ['2026-10', '2026-11', '2026-12']]);
   ok(Object.isFrozen(results.forecast) && Object.isFrozen(results.forecast.backtest.folds[0]), 'handed out frozen like every result');

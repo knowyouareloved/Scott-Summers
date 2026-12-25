@@ -10,6 +10,7 @@ export const SUITES = [
   'engine.test.js',
   'forecast.test.js',
   'forecast-oracle.test.js',
+  'statement-day.test.js',
   'demo.test.js',
   'client.test.js',
   'ui.test.js',

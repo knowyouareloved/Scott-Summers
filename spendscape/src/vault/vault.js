@@ -10,10 +10,11 @@
 // Records (container.js says how each is encrypted):
 //   record 0, the manifest, JSON:
 //     { format, savedAt, ledger: { rows, checksum, totals },
-//       settings: { currency, overrides, learning, companies, demo },   companies absent: none; learning absent (older saves): on;
+//       settings: { currency, overrides, learning, companies, day, demo },   companies absent: none; learning absent (older saves): on;
 //                                                                       demo 'tokyo': the files are the Tokyo demo, the rest is the visitor's own
 //       contents: [{ digest, bytes, records: [id, …] }],     one per distinct file content
-//       imports:  [{ name, content }] }                      the files in import order
+//       imports:  [{ name, content, made, opened }] }        the files in import order; the day of the file's own date and
+//                                                            the day it was first opened, left out where unknown
 //   every other record: one chunk (at most CHUNK_BYTES) of one content's bytes.
 // A content's digest is the SHA-256 of its chunks' SHA-256 digests. A file imported twice, or
 // under two names, is stored once. Record ids are random and never
@@ -28,7 +29,14 @@ import {
 } from './container.js';
 import { memoryStore, snapshotOf, snapshotStore } from './store.js';
 
-export const MANIFEST_FORMAT = 1;
+export const MANIFEST_FORMAT = 2;
+/**
+ * The format a manifest is written in. Format 2 is format 1 with days in it: when each file was made
+ * and first opened, and what the person said about it. A version that reads only format 1 would
+ * open the rest and drop the days at its next save without a word; the higher number makes it say
+ * that a newer version saved this, and touch nothing. Without a day the lower one is written.
+ */
+const formatOf = ({ settings, imports }) => (settings?.day || imports.some(i => i.made || i.opened) ? 2 : 1);
 /**
  * Plaintext bytes per data record. WebCrypto works off the main thread but copies its input
  * on the thread that calls it, so the size of a chunk is the length of a stall: 1 MiB is a
@@ -83,7 +91,8 @@ function parseManifest(bytes) {
   const sound = Array.isArray(contents) && Array.isArray(imports) && (begun || areFacts(ledger)) && isObject(settings)
     && contents.every(c => isObject(c) && typeof c.digest === 'string' && isCount(c.bytes)
       && Array.isArray(c.records) && c.records.every(id => Number.isInteger(id) && id > MANIFEST_ID))
-    && imports.every(i => isObject(i) && typeof i.name === 'string' && isCount(i.content) && i.content < contents.length);
+    && imports.every(i => isObject(i) && typeof i.name === 'string' && isCount(i.content) && i.content < contents.length
+      && [i.made, i.opened].every(day => day === undefined || typeof day === 'string'));
   if (!sound) throw damaged('the manifest is not complete');
   return manifest;
 }
@@ -242,10 +251,11 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
           indexOf.set(digest, contents.length);
           contents.push(held.get(digest) ?? { digest, bytes: blob.size, records });
         }
-        imports.push({ name: String(import_.name), content: indexOf.get(digest) });
+        const { made, opened } = import_;
+        imports.push({ name: String(import_.name), content: indexOf.get(digest), ...(made && { made }), ...(opened && { opened }) });
       }
       const next = {
-        format: MANIFEST_FORMAT, savedAt: new Date().toISOString(),
+        format: formatOf({ settings: state.settings, imports }), savedAt: new Date().toISOString(),
         ledger: state.ledger, settings: state.settings, contents, imports,
       };
       const keep = new Set(recordIds(next));
@@ -357,8 +367,8 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
       ledger: held.ledger,
       settings: held.settings,
       /** The files in the order they were imported; file() decrypts one. */
-      imports: held.imports.map(({ name, content }) => ({
-        name,
+      imports: held.imports.map(({ name, content, made, opened }) => ({
+        name, made, opened,
         bytes: held.contents[content].bytes,
         async file() {
           const file = new File([await blobOf(content)], name, { type: 'text/csv' });
@@ -383,7 +393,7 @@ export function createVault(store, { iterations = ITERATIONS, chunkBytes = CHUNK
     async create(passphrase, state) {
       const made = await createHeader(passphrase, { iterations });
       key = made.key;
-      manifest = { format: MANIFEST_FORMAT, savedAt: new Date().toISOString(), ledger: null, settings: state.settings, contents: [], imports: [] };
+      manifest = { format: formatOf({ settings: state.settings, imports: [] }), savedAt: new Date().toISOString(), ledger: null, settings: state.settings, contents: [], imports: [] };
       try {
         tag = await store.commit({ expect: null, header: made.header, manifest: await sealManifest(made.key, manifest) });
         await save(state);

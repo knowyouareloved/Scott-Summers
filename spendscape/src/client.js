@@ -8,7 +8,7 @@
 // `createClient({ forceSync: true })` skips the worker; that also works in Node, for tests.
 import { takeWorker, missedEvents } from './engine-worker.js';
 
-const STATE_OPS = new Set(['ingest', 'setOverrides', 'setOverride', 'setLearning', 'setCurrency', 'setSnapshot', 'setCompany', 'setCompanies', 'reset']);
+const STATE_OPS = new Set(['ingest', 'setOverrides', 'setOverride', 'setLearning', 'setCurrency', 'setSnapshot', 'setCompany', 'setCompanies', 'setDay', 'reset']);
 const COMPANY_OPS = new Set(['setCompany', 'setCompanies']);
 const OVERRIDE_OPS = new Set(['setOverrides', 'setOverride']);
 // How long the worker gets to load its modules before we stop waiting for it.
@@ -54,15 +54,15 @@ export function createClient(options = {}) {
   function record(op, args, result) {
     if (!STATE_OPS.has(op)) return;
     facts = factsOf(result) ?? facts;
-    if (op === 'reset') journal = journal.filter(e => e.op !== 'ingest');        // the ledger is gone
+    if (op === 'reset') journal = journal.filter(e => e.op !== 'ingest' && e.op !== 'setDay');   // the ledger is gone, and what was said of it
     if (op === 'setOverrides') journal = journal.filter(e => !OVERRIDE_OPS.has(e.op)); // the map was replaced
-    if (op === 'setCurrency' || op === 'setLearning' || op === 'setSnapshot') journal = journal.filter(e => e.op !== op);
+    if (op === 'setCurrency' || op === 'setLearning' || op === 'setSnapshot' || op === 'setDay') journal = journal.filter(e => e.op !== op);
     if (op === 'setCompanies') journal = journal.filter(e => !COMPANY_OPS.has(e.op));   // the answers were replaced
     journal.push({ op, args });
   }
 
   async function runOn(target, op, args) {
-    if (op === 'ingest') args = [await Promise.all(args[0].map(readFile))];
+    if (op === 'ingest') args = [await Promise.all(args[0].map(readFile)), args[1]];
     const reply = target.handle({ id: 0, op, args });
     if (!reply.ok) throw new Error(reply.error);
     return reply.result;
@@ -158,7 +158,10 @@ export function createClient(options = {}) {
   }
 
   return {
-    ingest: files => call('ingest', [[...files]]),
+    /** `about[k]`: { made, opened }, the date of file k and the day it was first opened, 'YYYY-MM-DD' or null. */
+    ingest: (files, about) => call('ingest', about ? [[...files], about] : [[...files]]),
+    /** The day the statement was made, as the person says it: { day, lastRow }, or null to take it back. */
+    setDay: said => call('setDay', [said ?? null]),
     setOverrides: map => call('setOverrides', [{ ...map }]),
     setOverride: (merchant, category) => call('setOverride', [merchant, category]),
     /** Whether similar merchants follow the corrections (src/engine/learn.js). On unless told otherwise. */

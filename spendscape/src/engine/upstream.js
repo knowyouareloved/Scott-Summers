@@ -351,9 +351,11 @@ const bySpent = (a, b) => b.spent - a.spent || (a.key < b.key ? -1 : a.key > b.k
  *        per company, its series and forecast from the last call on this batch, with a mark of
  *        which descriptions it was made of: an answer about one merchant then costs one
  *        company's forecast, not everybody's. Filled in here.
+ * @param {number | null} [through]   the day the statement was made, when it is known (statement-day.js):
+ *        the day every forecast of the page is made on. Another day needs another `kept`.
  * @returns {import('./types.js').Upstream}
  */
-export function upstream(batch, { snapshot, byCode }, choices, matches, kept = new Map()) {
+export function upstream(batch, { snapshot, byCode }, choices, matches, kept = new Map(), through = null) {
   const { n, cents, desc, merchantOfDesc, merchants, dict } = batch;
   // 1. per description: where its money goes. -1 nowhere, else an index into `targets`.
   /** @type {{ key: string, kind: 'company' | 'maybe' | 'outside', code: string, merchant: string, by: 'name' | 'you', match: Match, answer: string }[]} */
@@ -444,7 +446,7 @@ export function upstream(batch, { snapshot, byCode }, choices, matches, kept = n
     const rows = `${descriptions} ${a} ${b}`;
     let before = kept.get(company.code);
     if (before?.rows !== rows) {
-      before = { rows, own: ownSpending(batch, i => { const t = targetOfDesc[desc[i]]; return t !== -1 && mine[t] === 1; }) };
+      before = { rows, own: ownSpending(batch, i => { const t = targetOfDesc[desc[i]]; return t !== -1 && mine[t] === 1; }, through) };
       kept.set(company.code, before);
     }
     const { own } = before;
@@ -483,13 +485,13 @@ export function upstream(batch, { snapshot, byCode }, choices, matches, kept = n
 /**
  * The spending of some rows as a series of its own: per month, and forecast. The forecast
  * is the shipped one (forecast.js) on the ledger with every other row's amount set to zero:
- * the calendar, the complete months and "today" stay the ledger's, so a month without a
+ * the calendar, the complete months and "today" (`through`) stay the ledger's, so a month without a
  * purchase is a zero and not a hole, and the replay is of exactly what is shown.
  * `activeOfLast6`: in how many of the months the medians rest on there was any spending
  * (null without a forecast); a series with few of them is too irregular for a range, and
  * the page decides what to show.
  */
-function ownSpending(batch, isMine) {
+function ownSpending(batch, isMine, through) {
   const { n, cents, months: keys, monthStart } = batch;
   const masked = new Float64Array(n);
   const months = keys.map((month, m) => {
@@ -499,7 +501,7 @@ function ownSpending(batch, isMine) {
     }
     return { month, spent: units(sum) };
   });
-  const forecast = forecastSpend({ ...batch, cents: masked });
+  const forecast = forecastSpend({ ...batch, cents: masked }, through === null ? undefined : { through });
   let activeOfLast6 = null;
   if (forecast.status === 'ok' && forecast.basis) {
     const basis = new Set(forecast.basis.months.slice(-FORECAST.WINDOW));

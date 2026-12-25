@@ -106,6 +106,7 @@ export {};
  * @property {string} name
  * @property {number} bytes
  * @property {string[]} headers
+ * @property {string[]} titles   the lines above the header row
  * @property {Evidence} evidence
  * @property {Needs} needs
  * @property {(hints?: Hints) => Reading} reading
@@ -278,7 +279,18 @@ export {};
  * @property {Footer[]} footers
  * @property {string[]} usedCategories
  * @property {ForecastResult} forecast
+ * @property {Statement | null} statement
  * @property {Upstream} upstream
+ */
+
+/**
+ * The day the ledger reaches, which every forecast is made on, and who says so (statement-day.js).
+ * 'row' is the last row, when nothing better is known. `silence` is how many days without a row
+ * that makes, `quiet` the longest this ledger has gone without one before. `asked` is a day that
+ * was not believed, for the page to ask about. Days are 'YYYY-MM-DD'.
+ * @typedef {'you' | 'title' | 'name' | 'file' | 'row'} DaySource
+ * @typedef {{ day: string, lastRow: string, silence: number, quiet: number, source: DaySource, file: string | null,
+ *   asked: { day: string, silence: number, source: DaySource, file: string } | null }} Statement
  */
 
 // ---------- upstream: spending by listed company (upstream.js) ----------
@@ -376,7 +388,8 @@ export {};
  * @typedef {object} ForecastResult
  * @property {'ok' | 'insufficient'} status
  * @property {string} [reason]            plain words, when insufficient
- * @property {string | null} asOf         the ledger's last day
+ * @property {string | null} asOf         the day the forecast is made on
+ * @property {true} [dayKnown]            only when the day the statement was made is known
  * @property {number} [level]
  * @property {number} [horizon]
  * @property {ForecastCurrentMonth | null} currentMonth
@@ -441,7 +454,7 @@ export {};
 /**
  * What createEngine returns.
  * @typedef {object} Engine
- * @property {(inputs: FileInput[]) => EngineState} ingest
+ * @property {(inputs: FileInput[], about?: ({ made?: string | null, opened?: string | null } | null | undefined)[]) => EngineState} ingest
  * @property {(map: Overrides) => EngineState} setOverrides
  * @property {(merchant: string, category: string | null) => EngineState} setOverride
  * @property {(on: boolean) => EngineState} setLearning
@@ -449,6 +462,7 @@ export {};
  * @property {(snapshot: unknown) => EngineState} setSnapshot
  * @property {(merchant: string, code: string | null | undefined) => EngineState} setCompany
  * @property {(map: unknown) => EngineState} setCompanies
+ * @property {(said: { day: string, lastRow: string } | null) => EngineState} setDay
  * @property {(merchant: string) => object[]} explainCompany
  * @property {(query?: RowQuery | null, page?: RowPage | null) => RowsResult} rows
  * @property {(id: number) => Explanation | null} explain

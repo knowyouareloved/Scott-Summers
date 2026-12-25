@@ -89,3 +89,15 @@
   .fc-x-short { display: none; }
   .fc-x-letter { display: inline; }
 }
+
+/* ---------- the day everything is counted from: a line, and a form behind its button ---------- */
+
+.day { font-size: 13px; color: var(--muted); }
+.day-line { margin: 0; overflow-wrap: anywhere; }
+.day-btn { all: unset; cursor: pointer; color: var(--text); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; border-radius: 4px; }
+.day-btn:hover { color: var(--accent-text); }
+.day-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.day-form[hidden] { display: none; }
+.day-label { color: var(--text); }
+.day-input { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; min-height: 32px; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
+.day-problem { flex-basis: 100%; margin: 0; color: var(--text); }
