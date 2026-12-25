@@ -55,6 +55,7 @@ import {
 import { kDetectRecurring, kDetectAnomalies, kBuildInsights, completeMonths } from './detect.js';
 import { forecastSpend } from './forecast.js';
 import { statementDay } from './statement-day.js';
+import { PLAN, planAhead, planRecord, readSpending, seedOf } from './plan.js';
 import { readSnapshot, cleanChoices, answerParts, matchDescriptions, upstream, rowMask, explainMerchant } from './upstream.js';
 
 const QUARANTINE_SAMPLE = 100;
@@ -85,7 +86,8 @@ function insightsOf(batch, { summary, recurring, anomalies, monthly }, currency)
  * What aggregate() keeps of one batch's rows between calls.
  * @typedef {import('./detect.js').DetectMemo & { summary?: import('./types.js').Summary, daily?: Record<string, number>,
  *   footers?: import('./types.js').Footer[], forecast?: import('./types.js').ForecastResult,
- *   statement?: ReturnType<typeof statementDay>,
+ *   statement?: ReturnType<typeof statementDay>, spending?: ReturnType<typeof readSpending>,
+ *   plan?: import('./types.js').PlanResult, planRecord?: import('./types.js').PlanRecord,
  *   matches?: ReturnType<typeof matchDescriptions>, upstream?: import('./types.js').Upstream,
  *   own?: Map<string, any> }} AggregateMemo
  */
@@ -556,7 +558,7 @@ export function createEngine(options) {
   }
 
   /** The memo of the same rows under another day: what is forecast goes, everything else stands. */
-  const withDay = statement => ({ ...memo, statement, forecast: undefined, upstream: undefined, own: undefined });
+  const withDay = statement => ({ ...memo, statement, forecast: undefined, upstream: undefined, own: undefined, plan: undefined, planRecord: undefined });
 
   /**
    * What the person says about the day the statement was made: { day, lastRow }, both 'YYYY-MM-DD',
@@ -767,6 +769,30 @@ export function createEngine(options) {
     return queryRows(batch, q, isObject(page) ? page : {}, only);
   }
 
+  /** What a plan is made of beside the rows: the ledger's own checksum as the seed, and the day it reaches. */
+  function planOptions() {
+    const through = knownDay(memo.statement);
+    return { seed: seedOf(ledger.checksum), months: PLAN.MONTHS, spending: memo.spending ??= readSpending(batch), ...(through !== null && { through }) };
+  }
+
+  /**
+   * The months ahead as simulated futures (plan.js), with one bill changed if `change` says so: { merchant, kind: 'cancel' } or
+   * { merchant, kind: 'price', amount }. Asked for by the page once the dashboard is drawn, so that an import does not wait for
+   * it; the plan without a change is kept until the rows or the day change.
+   * @param {import('./types.js').PlanChange | null} [change]
+   * @returns {import('./types.js').PlanResult}
+   */
+  function plan(change = null) {
+    if (change === null) return memo.plan ??= deepFreeze(planAhead(batch, planOptions()));
+    const { merchant, kind, amount } = change;
+    if (typeof merchant !== 'string' || (kind !== 'cancel' && kind !== 'price')) throw new Error('plan: expected a change like { merchant, kind: "cancel" } or { merchant, kind: "price", amount }.');
+    if (kind === 'price' && !(typeof amount === 'number' && amount >= 0 && amount <= 1e9)) throw new Error('plan: the new price must be a number, 0 or more.');
+    return deepFreeze(planAhead(batch, { ...planOptions(), change: { merchant, kind, ...(kind === 'price' && { amount }) } }));
+  }
+
+  /** How such plans would have done on this ledger's earlier months. Slower than the plan, so it is a question of its own. */
+  const planRecordOf = () => memo.planRecord ??= deepFreeze(planRecord(batch, planOptions()));
+
   /** One page of the rows that were refused, in import order. */
   function quarantine(offset = 0, limit = 50) {
     const from = wholeOr(offset, 0), count = wholeOr(limit, 50);
@@ -779,7 +805,7 @@ export function createEngine(options) {
 
   const ops = {
     ingest, setOverrides, setOverride, setLearning, setCurrency, setSnapshot, setCompany, setCompanies, setDay,
-    rows, explain, explainCompany, quarantine, reset, state,
+    rows, explain, explainCompany, plan, planRecord: planRecordOf, quarantine, reset, state,
   };
 
   /**

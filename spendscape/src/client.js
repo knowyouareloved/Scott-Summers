@@ -28,7 +28,7 @@ const readFile = async f => (await import('./engine/decode.js')).readInput(f);
 
 /**
  * createClient({ forceSync }) → { ingest, setOverrides, setOverride, setLearning, setCurrency, setSnapshot, setCompany,
- *   setCompanies, rows, explain, explainCompany, quarantine, reset, close, mode }
+ *   setCompanies, setDay, rows, explain, explainCompany, plan, planRecord, quarantine, reset, close, mode }
  * Every method returns a Promise of the engine's result. `mode` is 'worker' or 'in-process'.
  * `createWorker` / `loadEngine` / `readyTimeout` exist so tests can inject fakes.
  */
@@ -179,6 +179,9 @@ export function createClient(options = {}) {
     rows: (query = {}, page = {}) => call('rows', [query, page]),
     /** Where the category of one row comes from. */
     explain: id => call('explain', [id]),
+    /** The months ahead as simulated futures, with one bill changed if `change` says so (engine.js plan). */
+    plan: (change = null) => call('plan', [change]),
+    planRecord: () => call('planRecord', []),
     quarantine: (offset = 0, limit = 100) => call('quarantine', [offset, limit]),
     reset: () => call('reset', []),
     /**

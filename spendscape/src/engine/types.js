@@ -398,6 +398,53 @@ export {};
  * @property {Backtest} backtest
  */
 
+// ---------- the plan ahead (plan.js) ----------
+
+/** One bill changed from its next charge on: gone, or at another price (currency units).
+ * @typedef {{ merchant: string, kind: 'cancel' | 'price', amount?: number }} PlanChange */
+/** Every simulated day in five lines: the lower and upper end of the 80% fan, its middle half, and its middle.
+ * @typedef {{ lo: number[], q25: number[], mid: number[], q75: number[], hi: number[] }} PlanDays */
+/** The end of one month: `day` is its index in the days, `totals` what every path has spent by then, ascending.
+ * @typedef {{ month: string, day: number, lo: number, q25: number, mid: number, q75: number, hi: number, totals: number[] }} PlanEnd */
+/** The same futures with the change, and how far each is from itself without it (negative: less is spent).
+ * @typedef {PlanChange & { days: PlanDays, ends: (PlanEnd & { difference: { lo: number, mid: number, hi: number } })[] }} PlanChanged */
+/** `amount` is the latest price, or the usual one where every month differs (`varies`); `trend` its usual change from charge to charge,
+ *  0 when it has none; `due` the months ahead in which it falls due.
+ * @typedef {{ merchant: string, cadence: BillCadence, amount: number, varies: boolean, trend: number, usualDay: number,
+ *   state: 'arrived' | 'due' | 'missed' | null, due: string[] }} PlanBill */
+/**
+ * What a plan was made of. `everyday.month` is a month at today's level; `irregular.rows` are row ids of the ledger.
+ * @typedef {object} PlanBasis
+ * @property {PlanBill[]} bills
+ * @property {{ count: number, charges: number }} priceChanges
+ * @property {{ month: number, rows: number, from: string, weeks: number }} everyday
+ * @property {{ rows: number[], above: number, months: number, sum: number }} irregular
+ * @property {{ month: number, factor: number, years: number }[]} seasons   calendar months (1 to 12) seen on one side in two years or more
+ */
+/** @typedef {{ status: 'insufficient', reason: string, asOf: string | null, complete: number, required: number }} NoPlan */
+/**
+ * All amounts are spending from the first day of `from`'s month to the end of a day, what is spent already included.
+ * @typedef {object} Plan
+ * @property {'ok'} status
+ * @property {string} asOf             the last day that is known
+ * @property {boolean} inProgress      whether a month is in progress (it is then ends[0])
+ * @property {number} paths
+ * @property {number} months           whole months after the month in progress
+ * @property {number} complete         complete months the plan could look back on
+ * @property {string} from             the day the amounts count from
+ * @property {string} start            the first simulated day
+ * @property {number} spentSoFar
+ * @property {{ year: number, spent: number } | null} yearSoFar   what the year had cost before `from`, when the ledger has it from January
+ * @property {PlanEnd[]} ends
+ * @property {PlanDays} days
+ * @property {number[][]} samples      a dozen of the paths, day by day
+ * @property {PlanChanged | null} changed
+ * @property {PlanBasis} basis
+ */
+/** @typedef {Plan | NoPlan} PlanResult */
+/** @typedef {{ madeOn: string, until: string, lo: number, mid: number, hi: number, spent: number, inside: boolean }} PlanFold */
+/** @typedef {{ status: 'ok', leads: { lead: number, n: number, inside: number, below: number, above: number, folds: PlanFold[] }[] }} PlanRecord */
+
 // ---------- the run receipt and the engine (engine.js) ----------
 
 /**
@@ -467,6 +514,8 @@ export {};
  * @property {(query?: RowQuery | null, page?: RowPage | null) => RowsResult} rows
  * @property {(id: number) => Explanation | null} explain
  * @property {(offset?: number, limit?: number) => { total: number, rows: LedgerQuarantinedRow[] }} quarantine
+ * @property {(change?: PlanChange | null) => PlanResult} plan
+ * @property {() => PlanRecord} planRecord
  * @property {() => EngineState} reset
  * @property {() => EngineState} state
  * @property {(msg: EngineMessage) => EngineReply} handle
