@@ -3,7 +3,7 @@
 *Protocol of the prospective test (`arena/`), and later its results.*
 
 **Status: the forecasts for fiscal 2026 were locked on 25 December 2026** (`arena/record/2026/`; SHA-256 of the forecasts
-`643c2e30…216f82e`). No outcome that counts exists yet. Part I was written before the lock and before any outcome it will use existed; Part I and its dated
+`643c2e30…216f82e`) and were public on GitHub the same day (branch `arena`, commit `8ae4e8c`), before any fiscal year that counts had ended. No outcome that counts exists yet. Part I was written before the lock and before any outcome it will use existed; Part I and its dated
 amendments (Part I-A) are frozen since: a hash in the lock and a test hold them. What the past showed while the models were being built is
 Part II and is exploratory. Results on new years come as Part III, year by year. Anything done differently from Part I is listed
 under "Deviations", never edited into it.
