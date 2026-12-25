@@ -343,8 +343,8 @@ def lock_now(entries: Path, workshop: Path, day: dt.date) -> Lock:
     champions = {t: next((e["id"] for e in entrants if t in e["champion_of"]), None) for t in TARGETS}
     with gzip.open(workshop / "folds.csv.gz", "rt", encoding="utf-8") as handle:
         past = pd.read_csv(handle, dtype={"code": str})
-    pasts = workshop_pasts(past[past.truth.notna()], champions)
-    pasts["P1"] = workshop_pasts(study2_table(range(2019, 2026)), champions)["P1"]
+    pasts = workshop_pasts(past[past.truth.notna() & past.scored], champions)
+    pasts["P1"] = workshop_pasts(study2_table(range(2019, 2026)), {})["P1"]
     panel = inyear.read(ROOT / "data" / "inyear")
     open_years = [cohort(d.fiscal_year_end) for d in panel.reports("H1") if panel.first_report(d.code, d.fiscal_year_end, FY) is None]
     year = max(set(open_years), key=open_years.count)

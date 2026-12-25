@@ -1,7 +1,8 @@
 """What the yearly evidence of arena/sequential.py can and cannot do, measured before a forecast is locked.
 
     python -m arena.sequential_power            # writes arena/record/power.json and power.md (about a minute)
-    python -m arena.sequential_power --check    # exit 1 unless the committed files are what this gives
+    python -m arena.sequential_power --claims   # the same question for P2 and P3, from the workshop's yearly means -> power-claims.md
+    python -m arena.sequential_power --check    # exit 1 unless the committed files are what this gives (with --claims: that one)
 
 Everything is simulated; the only real numbers used are study 2's frozen, published scores
 (nowcast/out/real/folds.csv.gz): for each past fiscal year the relative scores z of own share against plain sum, revenue
@@ -29,6 +30,7 @@ import json
 import math
 import sys
 from pathlib import Path
+from typing import Mapping
 
 import numpy as np
 import pandas as pd
@@ -196,12 +198,48 @@ def markdown(result: dict[str, object]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def claims_table(pasts: Mapping[str, Mapping[str, float]], studies: int = STUDIES) -> str:
+    """How often each claim would be shown by its own evidence, before the gate, if its past yearly means were the truth or half of it."""
+    lines = ["# What three years can show for each claim (simulation)", "",
+             f"{studies:,} simulated studies a row, seed {SEED}, normal luck with the past years' spread. The order between the claims is left out: "
+             "P2 and P3 are opened only after P1 is shown.", "",
+             "| Claim | Needed | Past yearly means of z | Mean | Spread | True mean | 1 | 2 | 3 | 4 | 5 | 6 years |", "|---|---:|---|---:|---:|---|" + "---:|" * 6]
+    needed = {"P1": 20.0, "P2": 40.0, "P3": 40.0}
+    for k, (name, past) in enumerate(sorted(pasts.items())):
+        x = np.array(list(past.values()))
+        centre, spread = float(x.mean()), float(x.std(ddof=1))
+        for j, share in enumerate((1.0, 0.5)):
+            new = stream(200 + 10 * k + j).normal(share * centre, spread, (studies, HORIZON))
+            reached, by_year = np.zeros(studies, dtype=bool), []
+            for t in range(1, HORIZON + 1):
+                reached |= many_log_evidence(new[:, :t], np.full(studies, sq.scatter(x.tolist())[0]), len(x) - 1) >= math.log(needed[name])
+                by_year.append(f"{100 * reached.mean():.1f}%")
+            lines.append(f"| {name} | {needed[name]:.0f} | {', '.join(f'{v:.3f}' for v in x)} | {centre:.3f} | {spread:.3f} | "
+                         f"{'as large' if share == 1 else 'half as large'} | " + " | ".join(by_year) + " |")
+    return "\n".join(lines) + "\n"
+
+
+def claims_now() -> str:
+    """From the workshop's table and the champions named in its list of entrants."""
+    from . import score
+    out = ROOT / "arena" / "out"
+    entrants = json.loads((out / "entries" / "entrants.json").read_text(encoding="utf-8"))
+    champions = {t: next((e["id"] for e in entrants if t in e["champion_of"]), None) for t in ("R", "O")}
+    table = pd.read_csv(out / "real" / "folds.csv.gz", dtype={"code": str})
+    pasts = score.workshop_pasts(table[table.truth.notna() & table.scored], champions)
+    return claims_table({**pasts, "P1": score.workshop_pasts(score.study2_table(range(2019, 2026)), {})["P1"]})
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--claims", action="store_true")
     args = parser.parse_args(argv)
-    result = build()
-    files = {"power.json": json.dumps(result, indent=1) + "\n", "power.md": markdown(result)}
+    if args.claims:
+        files = {"power-claims.md": claims_now()}
+    else:
+        result = build()
+        files = {"power.json": json.dumps(result, indent=1) + "\n", "power.md": markdown(result)}
     if args.check:
         wrong = [name for name, text in files.items() if not (OUT / name).exists() or (OUT / name).read_text(encoding="utf-8") != text]
         print("differs: " + ", ".join(wrong) if wrong else "the committed files are what this gives", file=sys.stderr)
@@ -209,7 +247,7 @@ def main(argv: list[str] | None = None) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (OUT / name).write_text(text, encoding="utf-8", newline="\n")
-    print(files["power.md"])
+    print(list(files.values())[-1])
     return 0
 
 

@@ -42,7 +42,7 @@ def tell(what: str, good: int, of: int, note: str = "") -> None:
         failed.append(what)
 
 
-def close(a, b, tolerance=1e-5) -> bool:
+def close(a, b, tolerance=5e-5) -> bool:        # the workshop's table keeps seven figures, a ratio of two of its sums about five
     if a is None or b is None:
         return a is b
     return abs(a - b) <= tolerance * max(1.0, abs(a), abs(b))
