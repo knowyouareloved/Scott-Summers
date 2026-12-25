@@ -263,5 +263,104 @@ against P1, not as an excuse.
 | # | Day | Part I said | Holds instead | Why |
 |---|---|---|---|---|
 | A1 | 25 Dec 2026 | Section 2: the chance that this registration ever announces something false is about 1 in 20 | That is the chance of announcing an entrant ahead when it is not. The mirror statement, "the other way", is judged by the same evidence computed for the reference and has its own 1 in 20 (1 in 40 for P2 and P3). If two rules are in truth equally good, one of the two false statements is therefore made in up to 1 study in 10 | Found on rereading: two directions were given one budget. The thresholds stay as they were |
+| A2 | 25 Dec 2026 | Section 4: the new entrants are named in Part I-A | The entrants are the 13 below, all at version 1, as they came out of the workshop's one run (`arena/out/real`, `arena/out/entries`) | |
+| A3 | 25 Dec 2026 | Section 2: one model per target, named before the lock | **P2: `hier` against `share` for revenue. P3: `pool` against `rest` for operating profit.** The rule that names them was committed before the first real table existed: among the seven new entrants the lowest mean over fiscal years of CRPS ÷ the plain sum's, ties within 0.001 to the simpler. For profit `pool` (0.825) came before `trees` (0.825) by the tie rule | |
+| A4 | 25 Dec 2026 | Section 6: the yearly means of P2 and P3 are written into the lock | P2: 0.061, 0.153, 0.061, −0.075, 0.063, 0.121, 0.079. P3: 0.049, 0.066, 0.027, 0.088, 0.102, 0.093, 0.069 (fiscal 2019 to 2025; six digits in the lock). If the truth were as large as these means, three years would show P2 (at 40) in **under 1%** of simulated studies and P3 in **59%**; if half as large, 0% and 2% (`arena/record/power-claims.md`, normal luck, before the gate) | **P2 cannot be answered in this registration's three years.** The luck of a year between those two is as large as their distance |
+| A5 | 25 Dec 2026 | Section 2: P2 and P3 are opened only after P1 is shown | Unchanged, although the workshop now suggests that P3 has better odds than P1. An order that is rearranged after a look would have to be explained for ever. The evidence of P2 and P3 is computed and printed from the first closed year, with the words that it decides nothing while P1 is open | |
+
+**The entrants.** What each is made of, and why, stands in `arena/README.md`.
+
+| | Entrant | In words |
+|---|---|---|
+| Simple rules, as study 2 froze them | `rest`, `share`, `carried`, `rw`, `start`, `carry` | the plain sum; own usual share; the change so far carried on; no change; the start-of-year forecast; a part of the change carried on |
+| Models | `hier` | one regression that holds the simple rules as special cases, with a usual shape and an own uncertainty per company, pooled by sector, sampled by Hamiltonian Monte Carlo |
+| | `trees` | gradient-boosted quantiles of the error `carry` makes |
+| Combinations of `rest`, `carried`, `share`, `carry`, `hier`, `trees` | `equal`, `pool`, `online` | their plain mean; the mixture that would have scored best so far, pulled to equal weights; weights that move with every outcome |
+| Ranges that correct themselves | `simple+adapt`, `hier+adapt` | the simple rule (`share` for revenue, `rest` for profit) and `hier`, each with a range that widens or narrows after its own misses |
+
+---
+
+# Part II. The workshop: what the past showed while the models were built
+
+***Exploratory, all of it.** Every fiscal year below had been looked at in two studies before a line of these models was written. The numbers
+say why these models were put on the record. They do not say that any of them is better than a simple rule.*
+
+*Written on 25 December 2026, before the lock, from the workshop's one run (`python -m arena.study --workshop`, constants fixed before it). Each number was computed a
+second time from the table of forecasts by `arena/analysis/check.py`, which shares no code with the package.*
+
+## 1. What was done
+
+Each entrant forecast the 825 half-year points for revenue and the 843 for operating profit that study 2 had scored (fiscal 2019 to 2025), on the
+day the report was filed, from what had been filed by then. Choices inside a model (how many trees, which weights) were made on
+finished years only. What nesting cannot undo: the people who designed the models knew how those years had turned out.
+
+## 2. Revenue
+
+| Entrant | CRPS | Saved against the plain sum | CRPS ÷ the plain sum's, mean of the years | 80% range held | Lowest and highest year |
+|---|---:|---:|---:|---:|---|
+| **`hier`** | 0.0268 | +34.3% | 0.652 | 76.5% | 59% to 95% |
+| **`equal`** | 0.0272 | +33.2% | 0.669 | 81.5% | 59% to 98% |
+| **`hier+adapt`** | 0.0278 | +31.8% | 0.671 | 81.7% | 67% to 96% |
+| **`pool`** | 0.0277 | +32.0% | 0.677 | 85.2% | 69% to 98% |
+| **`trees`** | 0.0294 | +27.8% | 0.715 | 72.2% | 51% to 91% |
+| `share` | 0.0312 | +23.4% | 0.745 | 76.6% | 43% to 92% |
+| **`online`** | 0.0311 | +23.6% | 0.752 | 77.2% | 57% to 96% |
+| `carry` | 0.0309 | +24.1% | 0.755 | 78.9% | 49% to 95% |
+| **`simple+adapt`** | 0.0350 | +14.0% | 0.834 | 80.2% | 42% to 95% |
+| `carried` | 0.0376 | +7.8% | 0.890 | 73.0% | 32% to 94% |
+| `rest` | 0.0408 | 0 | 1.000 | 74.9% | 55% to 93% |
+| `rw` | 0.0810 | −98.7% | 1.941 | 69.2% | 39% to 94% |
+| `start` | 0.0848 | −108.0% | 2.055 | 69.5% | 36% to 94% |
+
+## 3. Operating profit
+
+| Entrant | CRPS | Saved against the plain sum | CRPS ÷ the plain sum's, mean of the years | 80% range held | Lowest and highest year |
+|---|---:|---:|---:|---:|---|
+| **`pool`** | 0.0165 | +18.7% | 0.825 | 81.9% | 74% to 93% |
+| **`trees`** | 0.0164 | +19.2% | 0.825 | 73.2% | 51% to 86% |
+| **`online`** | 0.0169 | +17.1% | 0.838 | 77.3% | 67% to 89% |
+| **`hier`** | 0.0170 | +16.3% | 0.840 | 70.0% | 56% to 85% |
+| **`hier+adapt`** | 0.0171 | +15.8% | 0.846 | 79.7% | 66% to 95% |
+| **`equal`** | 0.0175 | +14.1% | 0.870 | 77.9% | 65% to 93% |
+| `carry` | 0.0177 | +13.1% | 0.886 | 77.2% | 63% to 87% |
+| `share` | 0.0197 | +3.1% | 0.970 | 74.6% | 57% to 87% |
+| `rest` | 0.0203 | 0 | 1.000 | 72.8% | 54% to 89% |
+| **`simple+adapt`** | 0.0209 | −2.9% | 1.025 | 81.5% | 67% to 90% |
+| `carried` | 0.0257 | −26.5% | 1.280 | 71.1% | 57% to 87% |
+| `rw` | 0.0360 | −76.9% | 1.701 | 72.1% | 51% to 90% |
+| `start` | 0.0371 | −82.6% | 1.768 | 70.6% | 50% to 90% |
+
+(New entrants in bold. CRPS in log points for revenue, in shares of last year's revenue for profit. Lower is better.)
+
+## 4. The comparisons that became claims
+
+| | Saved | 95% interval over fiscal years | Years ahead |
+|---|---:|---|---:|
+| Revenue: `share` against `rest` (P1; from study 2) | +23.4% | +3.5% to +48.3% | 7 of 7 |
+| Revenue: `hier` against `share` (P2) | +14.1% | −11.3% to +35.8% | 5 of 7 |
+| Revenue: `hier` against `rest` | +34.3% | +21.6% to +48.4% | 7 of 7 |
+| Operating profit: `pool` against `rest` (P3) | +18.7% | +9.4% to +27.7% | 7 of 7 |
+| Operating profit: `pool` against `carry` | +6.5% | −9.9% to +22.8% | 5 of 7 |
+
+With seven years, all seen before, such an interval describes and does not decide. Two more reasons to expect less on new
+years: `hier` and `pool` are the best of seven new entrants, and the best of seven always flatters itself; and study 2 measured that
+intervals like these are too narrow when a shock is shared by all companies.
+
+## 5. What did not work
+
+- **The ranges built to correct themselves did not cure the weakness they were built for.** For revenue `simple+adapt` held 42% in fiscal 2020 and 95% in
+  2024 and 2025, where the same rule with the old ranges held 43%, 90% and 92%. Its median range became nearly three times as wide (0.31 against 0.11 in
+  logs) and its CRPS 12% worse. After a wild year it answers with width when the wild year is over. For profit it held 81.5% overall, at a CRPS 2.9% worse than
+  the plain sum's.
+- **Weights that chase outcomes lost to equal weights for revenue.** `online` was 14% worse than the plain mean of the same six and ahead of it in 2 of 7 years: after fiscal 2020 it
+  put four fifths of its weight on the plain sum and spent the rebound there. `pool`, slower, was 1.7% worse. For profit both were ahead of equal weights (3.5% and 5.4%).
+- **`hier`'s own ranges are too narrow:** 76.5% for revenue and 70.0% for profit, with a lowest year of 59% and 56%. It knows a common shock only from the few years it has seen.
+- **No range is right in every year.** The closest, `pool` for profit, runs from 74% to 93%.
+- **Its sampler is good and not perfect:** in the worst of 59 fits R-hat reached 1.05 and the smallest effective sample was 83 of 3,000 draws; 7 of 177,000 draws diverged.
+
+## 6. What may be said, and what may not
+
+May: "On the years they were built on, the new models came closer than the simple rules; that proves nothing yet, and their forecasts for the years in
+progress are on record." May not: "beats", "outperforms", "x% better" without the word *workshop* or its meaning in the same sentence.
 
 ---

@@ -286,3 +286,42 @@ def test_scoring_writes_only_its_own_folder(lock, panel_then, tmp_path, monkeypa
     rows = list(csv.DictReader((tmp_path / "live" / "outcomes.csv").open()))
     assert len(rows) == 144 and {r["status"] for r in rows} == {"waiting"}
     shutil.rmtree(lock.folder)
+
+
+# ---------- Part II quotes the workshop ----------
+
+def _rows(text, head):
+    part = text.split(head)[1].split("\n(New entrants")[0].split("\n## ")[0]
+    return [[cell.strip().strip("*`") for cell in line.strip("|").split("|")] for line in part.splitlines() if line.startswith("| ") and "`" in line]
+
+
+@pytest.mark.parametrize("target, head", [("R", "\n## 2. Revenue\n"), ("O", "\n## 3. Operating profit\n")])
+def test_part_two_quotes_the_workshop(target, head):
+    text = (ROOT / "docs" / "ARENA.md").read_text(encoding="utf-8").split("\n# Part II. ")[1]
+    said = json.loads((ROOT / "arena" / "out" / "real" / "results.json").read_text(encoding="utf-8"))["targets"][target]
+    rows = _rows(text, head)
+    assert [row[0] for row in rows] == sorted(said["entries"], key=lambda name: said["entries"][name]["mean_yearly_ratio"])     # every entrant, losers included
+    for name, crps, saved, ratio, held, years in rows:
+        e = said["entries"][name]
+        low, high = min(e["cov80_by_year"].values()), max(e["cov80_by_year"].values())
+        assert (crps, ratio, held) == (f"{e['crps']:.4f}", f"{e['mean_yearly_ratio']:.3f}", f"{100 * e['cov80']:.1f}%")
+        assert saved.replace("−", "-") in (f"{100 * e['skill']:+.1f}%", "0") and years == f"{100 * low:.0f}% to {100 * high:.0f}%"
+    for entrant, reference in (("hier", "share"), ("hier", "rest"), ("pool", "rest"), ("pool", "carry")):
+        line = next((row for row in text.splitlines() if f"`{entrant}` against `{reference}`" in row and row.startswith("| Revenue" if target == "R" else "| Operating")), None)
+        if line:
+            c = said["against"][entrant][reference]
+            low, high = c["year_interval_skill"]
+            assert line.replace("−", "-").endswith(f"| {100 * c['skill']:+.1f}% | {100 * low:+.1f}% to {100 * high:+.1f}% | {c['wins']} of 7 |")
+
+
+def test_the_champions_and_their_past_stand_in_the_amendments():
+    from arena import sequential_power
+    text = locking.protocol_text()
+    entrants = json.loads((ROOT / "arena" / "out" / "entries" / "entrants.json").read_text(encoding="utf-8"))
+    champion = {t: next(e["id"] for e in entrants if t in e["champion_of"]) for t in ("R", "O")}
+    assert f"**P2: `{champion['R']}` against `share` for revenue. P3: `{champion['O']}` against `rest` for operating profit.**" in text
+    table = sequential_power.claims_now()
+    assert table == (locking.RECORD / "power-claims.md").read_text(encoding="utf-8")
+    quoted = text.split("| P2: ")[1].split(" (fiscal 2019")[0].replace("−", "-")
+    for name, numbers in zip(("P2", "P3"), quoted.split(". P3: ")):
+        assert f"| {name} | 40 | {numbers.rstrip('.')} |" in table
