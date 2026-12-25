@@ -1,7 +1,8 @@
 # Every check of both projects, each run inside its own folder, and one check that they agree.
 # The jobs are the ones in spendscape/.github/workflows/ci.yml and tokyo-comps/.github/workflows/ci.yml,
-# where each is explained. Those two files are kept for reference; only this one runs here.
-# Read-only: nothing in this file can write to the repository, and it uses no secret.
+# where each is explained; those two files are kept for reference. Below them, what only this repository has.
+# Read-only: nothing in this file can write to the repository, and it uses no secret. The one other workflow,
+# refresh.yml, is started by hand.
 name: CI
 on:
   push:
@@ -253,10 +254,26 @@ jobs:
     - run: node tests/browser.mjs
       env:
         AXE: node_modules/axe-core/axe.min.js
+  # The repository as GitHub Pages serves it, under /Scott-Summers/, and Spendscape's old address beside it: both
+  # are one origin, so a ledger kept at the old address must open at the new one and never be overwritten.
+  site:
+    name: 'site: the whole site at its address'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+    - name: The page as the old address serves it, from this repository's history
+      run: git fetch --depth=1 origin "$(sed -n "s/^const OLD = '\(.*\)';/\1/p" tools/site/test.mjs)"
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - run: npm install --no-save --no-package-lock playwright@1.63.0
+    - run: npx playwright install --with-deps chromium firefox webkit
+    - run: node tools/site/test.mjs
   together:
     name: 'together: Spendscape carries the company file Tokyo Comps publishes'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
     - uses: actions/checkout@v4
     - name: The two copies are the same file, byte for byte
@@ -266,3 +283,6 @@ jobs:
       run: tools/land-check.sh
     - name: Each of those rules sees the fault it is there for
       run: python3 -m unittest tools/test_land_check.py
+    # Every command of the refresh made to fail in turn: the old files must be back and the frozen ones never move.
+    - name: The refresh is all or nothing, stage by stage
+      run: python3 -m unittest tools/test_refresh.py

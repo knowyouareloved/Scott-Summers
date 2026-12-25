@@ -10,7 +10,9 @@ second or two. `tools/test_land_check.py` plants a fault for every rule and expe
    where their pinned versions are installed: such a file under tokyo-comps/tests must be named
    test_lab_*.py, test_nowcast_*.py or test_arena_*.py (the plain test job skips the three patterns). Any
    import form, anywhere in the file, in any subfolder, conftest.py included.
-2. The workflow that runs here only reads: one file, no secret, no write permission, and it says so itself.
+2. Two workflows run here and no third. ci.yml only reads: no secret, no write permission, and it says so
+   itself. refresh.yml is started by hand only, and none of its jobs has both the EDINET key and the right
+   to write; the job with the key takes no write token along, and the one that writes names no push to main.
 3. Spendscape ships nothing that loads a test file or a prototype.
 4. The two copies of the company file are one file.
 5. Synthetic data cannot pass for data: a folder of tokyo-comps/data that holds a panel has a manifest,
@@ -69,26 +71,79 @@ WRITE = r""":\s*['"]?write(-all)?['"]?\s*(?=[,}\n]|$)"""
 READS = r"^( *)permissions: *\n\1 +contents: read *(?=\n(?!\1 +\S)|\Z)"
 
 
+def uses_secret(whole: str) -> bool:
+    # an expression is filled in wherever it stands, also after a "#" inside a string, and in any case of letters
+    return bool(re.search(r"\bsecrets\b", " ".join([without_yaml_comments(whole), *re.findall(EXPRESSION, whole, re.S)]), re.I))
+
+
+def only_reads(name: str, whole: str) -> list[str]:
+    out, text = [], without_yaml_comments(whole)
+    if uses_secret(whole):
+        out.append(f"{name} uses a secret")
+    reads = re.findall(READS, text, re.M)
+    if re.search(WRITE, text):
+        out.append(f"{name} asks for a write permission")
+    elif "" not in reads or len(reads) != len(re.findall(r"\bpermissions\b", text)):
+        out.append(f"{name} does not say 'permissions: contents: read' at its top, and nothing wider "
+                   "(without it GitHub's default rights apply, which can include writing)")
+    return out
+
+
+def names_secret(whole: str) -> bool:
+    """As uses_secret, but the word may stand in a sentence: only an expression or a `secrets:` line counts."""
+    return bool(re.search(r"\bsecrets\b", " ".join(re.findall(EXPRESSION, whole, re.S)), re.I)
+                or re.search(r"^\s*secrets\s*:", without_yaml_comments(whole), re.M | re.I))
+
+
+KEY_USE = "EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}"
+MAY_WRITE = "    permissions:\n      contents: write\n      pull-requests: write\n"
+
+
+def refresh_rules(name: str, whole: str) -> list[str]:
+    out, text = [], without_yaml_comments(whole)
+    head, _, jobs_text = text.partition("\njobs:\n")
+    trigger = re.search(r"^on:[^\n]*\n((?: +[^\n]*\n|\n)*)", head + "\n", re.M)
+    events = re.findall(r"^  ([\w-]+)", trigger.group(1), re.M) if trigger else []
+    if events != ["workflow_dispatch"]:
+        out.append(f"{name} may only be started by hand (on: workflow_dispatch), and it says {events or 'something else'}")
+    if not re.search(READS, head + "\n", re.M):
+        out.append(f"{name} does not say 'permissions: contents: read' at its top")
+    if names_secret(head):
+        out.append(f"{name} hands a secret to every job")
+    jobs = re.split(r"^  (?=[\w-]+:\s*$)", jobs_text, flags=re.M)[1:]
+    if not jobs:
+        out.append(f"{name}: no jobs found, so nothing could be checked")
+    for job in jobs:
+        which = f"{name}, job {job.split(':', 1)[0]}"
+        writes, key = bool(re.search(WRITE, job)), names_secret(job)
+        if writes and key:
+            out.append(f"{which} has a secret and the right to write: that takes two jobs")
+        if writes and (re.search(WRITE, job.replace(MAY_WRITE, "", 1)) or "--apply" not in job):
+            out.append(f"{which} may write contents and pull requests, nothing more, and only what tools/refresh.py --apply let through")
+        if key and names_secret(job.replace(KEY_USE, "")):
+            out.append(f"{which} uses a secret in another way than as the variable EDINET_API_KEY of a step")
+        if key and re.search(r"^    env:", job, re.M):
+            out.append(f"{which} hands the key to every step")
+        if key and ("persist-credentials: false" not in job or not re.search(READS.replace("^( *)", "^(    )"), job, re.M)):
+            out.append(f"{which} has the key and must read only: permissions contents: read, and a checkout that keeps no token")
+        for push in re.findall(r"git push[^\n]*", job):
+            if push.strip() != 'git push origin "HEAD:refs/heads/$BRANCH"' or not re.search(r"^ +BRANCH: refresh/", job, re.M):
+                out.append(f"{which} pushes somewhere else than a branch refresh/...: {push.strip()}")
+    return out
+
+
 def rule_workflow(root: Path) -> list[str]:
     folder = root / ".github" / "workflows"
     files = sorted(p.name for p in folder.iterdir()) if folder.is_dir() else []
     out = []
-    if files != ["ci.yml"]:
-        out.append(f".github/workflows holds {files}: this round only ci.yml may run on main")
+    if "ci.yml" not in files or set(files) - {"ci.yml", "refresh.yml"}:
+        out.append(f".github/workflows holds {files}: only ci.yml and refresh.yml may run here")
     for name in files:
         whole = (folder / name).read_text(encoding="utf-8")
-        text = without_yaml_comments(whole)
-        # an expression is filled in wherever it stands, also after a "#" inside a string, and in any case of letters
-        if re.search(r"\bsecrets\b", " ".join([text, *re.findall(EXPRESSION, whole, re.S)]), re.I):
-            out.append(f".github/workflows/{name} uses a secret")
-        reads = re.findall(READS, text, re.M)
-        if re.search(WRITE, text):
-            out.append(f".github/workflows/{name} asks for a write permission")
-        elif "" not in reads or len(reads) != len(re.findall(r"\bpermissions\b", text)):
-            out.append(f".github/workflows/{name} does not say 'permissions: contents: read' at its top, and nothing wider "
-                       "(without it GitHub's default rights apply, which can include writing)")
-        if re.search(r"\bpull_request_target\b", text):
-            out.append(f".github/workflows/{name} runs on pull_request_target (it would run a stranger's code with this repository's rights)")
+        where = f".github/workflows/{name}"
+        out += refresh_rules(where, whole) if name == "refresh.yml" else only_reads(where, whole)
+        if re.search(r"\bpull_request_target\b", without_yaml_comments(whole)):
+            out.append(f"{where} runs on pull_request_target (it would run a stranger's code with this repository's rights)")
     return out
 
 
@@ -129,7 +184,8 @@ def rule_company_files(root: Path) -> list[str]:
 
 def rule_synthetic(root: Path) -> list[str]:
     out = []
-    for folder in sorted(p for p in (root / "tokyo-comps" / "data").iterdir() if p.is_dir()):
+    data = root / "tokyo-comps" / "data"
+    for folder in sorted(p for p in [*data.iterdir(), *(data / "live").glob("*")] if p.is_dir()):
         named = "synthetic" in folder.name
         panel = named or any((folder / f).exists() for f in PANEL_FILES)
         manifest = folder / "manifest.json"

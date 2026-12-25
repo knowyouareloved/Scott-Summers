@@ -118,8 +118,36 @@ class Rules(unittest.TestCase):
     def test_pull_request_target(self) -> None:
         self.caught(".github/workflows/ci.yml", CI.replace("pull_request:", "pull_request_target:"), "pull_request_target")
 
-    def test_a_second_workflow(self) -> None:
-        self.caught(".github/workflows/refresh.yml", CI, "only ci.yml")
+    def test_a_third_workflow(self) -> None:
+        self.caught(".github/workflows/other.yml", CI, "only ci.yml and refresh.yml")
+
+    def test_the_refresh_as_it_is_and_every_way_to_loosen_it(self) -> None:
+        name = ".github/workflows/refresh.yml"
+        good = (Path(__file__).resolve().parents[1] / name).read_text(encoding="utf-8")
+        self.assertEqual(self.plant(name, good), [])
+        key = "EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}"
+        for fault, (old, new, word) in {
+            "on a schedule too": ("on:\n", "on:\n  schedule:\n    - cron: '1 1 1 * *'\n", "started by hand"),
+            "on every push": ("  workflow_dispatch:\n", "  push:\n  workflow_dispatch:\n", "started by hand"),
+            "for strangers": ("  workflow_dispatch:\n", "  pull_request_target:\n", "started by hand"),
+            "writes from the top": ("permissions:\n  contents: read\nconc", "permissions:\n  contents: write\nconc", "at its top"),
+            "says nothing at the top": ("permissions:\n  contents: read\nconc", "conc", "at its top"),
+            "the key for every job": ("concurrency:\n", f"env:\n  {key}\nconcurrency:\n", "every job"),
+            "the key for every step": ("    timeout-minutes: 120\n", f"    timeout-minutes: 120\n    env:\n      {key}\n", "every step"),
+            "the key in the job that writes": ("        GH_TOKEN: ${{ github.token }}\n", f"        GH_TOKEN: ${{{{ github.token }}}}\n        {key}\n", "two jobs"),
+            "another secret": ("        ACCEPT: ${{ inputs.accept }}\n", "        ACCEPT: ${{ secrets.OTHER }}\n", "another way"),
+            "the key in a script": ("python tools/refresh.py --out", "K=${{ secrets.EDINET_API_KEY }} python tools/refresh.py --out", "another way"),
+            "the fetch may write": ("    permissions:\n      contents: read\n", "    permissions:\n      contents: write\n", "two jobs"),
+            "the fetch keeps a token": ("        persist-credentials: false\n", "        fetch-depth: 1\n", "keeps no token"),
+            "more rights than two": ("      pull-requests: write\n", "      pull-requests: write\n      actions: write\n", "nothing more"),
+            "no look at the patch": ("--apply", "--trust", "let through"),
+            "a push to main": ('"HEAD:refs/heads/$BRANCH"', "HEAD:main", "somewhere else"),
+            "a branch that is main": ("BRANCH: refresh/${{ github.run_id }}-${{ github.run_attempt }}", "BRANCH: main", "somewhere else"),
+        }.items():
+            with self.subTest(fault):
+                self.assertIn(old, good)
+                problems = self.plant(name, good.replace(old, new, 1))
+                self.assertTrue(any(word in p for p in problems), problems)
 
     # rule 3
     def test_a_shipped_file_that_loads_a_test_or_a_prototype(self) -> None:
@@ -152,6 +180,7 @@ class Rules(unittest.TestCase):
         self.caught("tokyo-comps/data/inyear/manifest.json", '{"synthetic": "no"}', "must say")
         self.caught("tokyo-comps/data/inyear/manifest.json", "not json", "not JSON")
         self.assertEqual(self.plant("tokyo-comps/data/inyear/manifest.json", '{"synthetic": false}'), [])
+        self.caught("tokyo-comps/data/live/history/facts.csv", "code,value\n", "no manifest.json")
 
 
 if __name__ == "__main__":
