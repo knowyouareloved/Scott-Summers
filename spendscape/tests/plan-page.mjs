@@ -143,6 +143,16 @@ export async function checkPlan(cdp, origin, mode, { check, checkClean }) {
       check(`${label}: at ${width}px nothing sticks out of the card, with its table open`, !bad.length, JSON.stringify(bad.slice(0, 6)));
     }
 
+    // Yen have the longest figures, and the Tokyo demo brings them.
+    await page.evaluate(`document.querySelector('#resetBtn').click()`);
+    await page.waitFor(`!document.querySelector('#landing').hidden`, `${label}: the landing page before Tokyo`);
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 700, deviceScaleFactor: 1, mobile: true });
+    await page.evaluate(`document.querySelector('#tokyoBtn').click()`);
+    await page.waitFor(`${READY} && document.querySelector('.plan-detail').textContent.includes('¥')`, `${label}: the Tokyo demo`);
+    await page.evaluate(`document.querySelector('.plan-details').open = true`);
+    const yen = await page.evaluate(PLAN_FITS);
+    check(`${label}: at 320px the Tokyo demo's plan fits, in yen`, !yen.length, JSON.stringify(yen));
+
     // ---- too little to plan from
     await page.evaluate(`document.querySelector('#resetBtn').click()`);
     await page.waitFor(`!document.querySelector('#landing').hidden`, `${label}: the landing page`);

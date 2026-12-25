@@ -152,7 +152,7 @@ export function recordText(record, plan, period) {
   return `${text}${period.lead > 1 ? ' These plans overlap, so they are fewer tests than they look.' : ''}`;
 }
 const ordinalWord = n => ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh'][n] ?? `${n}th`;
-const missesText = ({ above, below }) => (above + below === 0 ? '' : `; ${[above && `${above} ended above it`, below && `${below} below`].filter(Boolean).join(', ')}`);
+const missesText = ({ above, below }) => (above + below === 0 ? '' : `; ${[above && `${above} ended above it`, below && `${below} ended below it`].filter(Boolean).join(', ')}`);
 
 // ---------- traces: the rows a figure was drawn from ----------
 
@@ -452,7 +452,7 @@ export function planCard(plan, { fmt, daily, traceButton, traceMarks, onChange, 
     const rows = now.ends.map((end, k) => {
       const lead = record?.leads[periods[k].lead], held = lead?.n ? `${lead.inside} of ${lead.n}` : record ? '–' : '…';
       const middle = traceButton(whole(end.mid), `The middle of the plan ${periods[k].label}`, () => planTrace(now, periods[k], fmt));
-      return row('td', monthYear(end.month), `${whole(end.lo)} to ${whole(end.hi)}`, middle, held);
+      return row('td', `${shortLabel(end.month)} ${end.month.slice(0, 4)}`, `${whole(end.lo)} to ${whole(end.hi)}`, middle, held);
     });
     table.replaceChildren(h('caption', 'plan-caption', `Spent by the end of each month, counted from ${dayName(now.from)}`), row('th', 'By the end of', 'Likely', 'Middle', 'Held before'), ...rows);
   }

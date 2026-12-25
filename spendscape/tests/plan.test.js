@@ -28,7 +28,7 @@ function tidy(to, { spend = () => 20, rent = () => 800, sub = () => 10, extra = 
 
 test('plan: the random streams have the moments they should, and one seed gives one stream', () => {
   const r = randomStream(5), n = 40_000, draw = f => Array.from({ length: n }, f);
-  const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length, variance = xs => mean(xs.map(x => (x - mean(xs)) ** 2));
+  const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length, variance = xs => { const m = mean(xs); return mean(xs.map(x => (x - m) ** 2)); };
   const normal = draw(r.normal), small = draw(() => r.gamma(0.4)), large = draw(() => r.gamma(6.5)), counts = draw(() => r.poisson(2.3)), whole = draw(() => r.whole(7));
   close(mean(normal), 0, 0.02); close(variance(normal), 1, 0.03);
   near(mean(small), 0.4, 0.03); near(variance(small), 0.4, 0.08);
