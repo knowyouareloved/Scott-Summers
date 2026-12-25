@@ -182,6 +182,12 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.plant("tokyo-comps/data/inyear/manifest.json", '{"synthetic": false}'), [])
         self.caught("tokyo-comps/data/live/history/facts.csv", "code,value\n", "no manifest.json")
 
+    # rule 6
+    def test_a_link_to_a_document_that_is_not_there(self) -> None:
+        good = "[a](spendscape/index.html#x) [b](https://example.org/x.md) [c](#here)\n```\n[x](nothing.md)\n```\n"
+        self.assertEqual(self.plant("README.md", good), [])
+        self.caught("docs/A.md", "see [the paper](../nothing.md#part)\n", "not there")
+
 
 if __name__ == "__main__":
     unittest.main()

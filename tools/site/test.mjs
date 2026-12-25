@@ -186,6 +186,16 @@ const seen = page => page.evaluate(() => ({
 }));
 const currency = async (page, code) => { await page.locator('#currency').selectOption(code); };
 
+/** Everything the vault holds, as one text: two equal texts mean that nothing was written in between. */
+const bytes = page => page.evaluate(() => new Promise((resolve, reject) => {
+  const open = indexedDB.open('spendscape-vault');
+  open.onerror = () => reject(open.error);
+  open.onsuccess = () => {
+    const store = open.result.transaction('records').objectStore('records'), keys = store.getAllKeys(), values = store.getAll();
+    values.onsuccess = () => { open.result.close(); resolve(JSON.stringify(values.result.map((v, i) => [keys.result[i], typeof v === 'string' ? v : [...new Uint8Array(v.buffer ?? v)].reduce((h, b) => Math.imul(h ^ b, 16777619) >>> 0, 2166136261)]))); };
+  };
+}));
+
 const vaults = [
   ['a ledger kept at the old address', async v => {
     const before = await v.open();
@@ -212,21 +222,30 @@ const vaults = [
     check('nothing readable is left beside the vault', !(await seen(after)).local.length, (await seen(after)).local);
   }],
   ['going back to the old address', async v => {
+    // The old page reads manifests of format 1. A ledger saved here may hold what that page would drop at its next
+    // save (the day of a statement), and then it is format 2: the old page must say so and touch nothing.
     const now = await v.open();
     await now.goto(`${at.now}?demo`);
     await ledger(now);
     await currency(now, 'USD');
     await keep(now);
-    const kept = await seen(now);
+    const kept = await seen(now), stored = await bytes(now);
     const back = await v.open();
     await back.goto(at.old);
-    await unlock(back);
-    check('kept at the new address, it also opens at the old one', (await seen(back)).loaded === kept.loaded && (await seen(back)).currency === 'USD', await seen(back));
-    await press(back, '#keep', 'Lock');
     await card(back);
+    await back.locator('#vaultLanding [name=passphrase]').fill(PASS);
+    await back.locator('#vaultLanding button[type=submit]').click();
+    const said = await back.waitForFunction(() => /newer version/.test(document.querySelector('#vaultLanding')?.textContent ?? '')
+      || (!document.querySelector('#dashboard').hidden && 'opened')).then(h => h.jsonValue());
+    if (said === 'opened') {
+      check('kept at the new address, it also opens at the old one', (await seen(back)).loaded === kept.loaded && (await seen(back)).currency === 'USD', await seen(back));
+    } else {
+      check('kept at the new address, the old page says a newer version wrote it and leaves every byte alone', await bytes(back) === stored);
+      check('and does not offer the ledger as lost or damaged', !/damaged|erase/i.test(await back.evaluate(() => document.querySelector('#vaultLanding .message, #vaultLanding .vault-msg')?.textContent ?? '')));
+    }
     await now.goto(at.now);
     await unlock(now);
-    check('and the new one opens it again unharmed', /identical to what was saved/.test((await seen(now)).notice), await seen(now));
+    check('and the new one opens it again unharmed', /identical to what was saved/.test((await seen(now)).notice) && (await seen(now)).currency === 'USD', await seen(now));
   }],
   ['erased at one address', async v => {
     const [one, two] = [await v.open(), await v.open()];

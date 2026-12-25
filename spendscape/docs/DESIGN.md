@@ -1052,7 +1052,7 @@ has listened to the page with a screen reader, and keyboard order is checked by
 ## 15. Upstream: from a merchant to the company behind it
 
 The card answers two questions: which companies on the Tokyo Stock Exchange did this money go to, and
-what is known about them. The companies' figures come from [Tokyo Comps](https://github.com/knowyouareloved/tokyo-comps),
+what is known about them. The companies' figures come from [Tokyo Comps](../../tokyo-comps/),
 which reads them from annual reports.
 
 **How do the figures get here, if the page may not ask another site?** As a file in this repository.
@@ -1097,7 +1097,7 @@ before. The card refuses the range when there is no such count, when fewer than 
 held over all companies tested, and when the report on that year should be out by now (three months after the year has ended). A sector's own
 count is printed beside it but does not decide, by a rule set before the test: a few dozen forecasts can look good or bad by
 luck. So electronics, which held 47 of 49, still carries the sentence that the ranges ran somewhat too narrow, and the card says why. The other way round is said more plainly: where the sector's own printed count is itself under 70% (railways held 40 of 84), the range is still shown by that rule, and the card says that for this sector the ranges held far less often than intended, with both counts, instead of "somewhat too narrow". How it is made and
-tested: [RESEARCH.md](https://github.com/knowyouareloved/tokyo-comps/blob/main/docs/RESEARCH.md).
+tested: [RESEARCH.md](../../tokyo-comps/docs/RESEARCH.md).
 
 **What do the two forecasts have to do with each other?** One is made from your rows, the other from
 annual reports, and neither is an input of the other. Whether a company's figures say anything about one person's spending, or the

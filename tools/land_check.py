@@ -17,6 +17,7 @@ second or two. `tools/test_land_check.py` plants a fault for every rule and expe
 4. The two copies of the company file are one file.
 5. Synthetic data cannot pass for data: a folder of tokyo-comps/data that holds a panel has a manifest,
    read as JSON; "synthetic": true if and only if the folder's name says synthetic.
+6. A link from one document of this repository to another leads to a file that is there.
 """
 from __future__ import annotations
 
@@ -25,6 +26,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 PINNED = {"scipy", "pandas", "matplotlib", "sklearn", "lab", "nowcast", "arena"}
 PINNED_TESTS = ("test_lab_", "test_nowcast_", "test_arena_")
@@ -210,7 +212,21 @@ def rule_synthetic(root: Path) -> list[str]:
     return out
 
 
-RULES = (rule_test_names, rule_workflow, rule_spendscape_ships_no_test, rule_company_files, rule_synthetic)
+def rule_links(root: Path) -> list[str]:
+    out = []
+    for path in sorted(root.rglob("*.md")):
+        inside = path.relative_to(root)
+        if {"node_modules", ".git", "cache"} & set(inside.parts):
+            continue
+        text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for link in re.findall(r"\]\(([^)\s]+)\)", text):
+            target = link.split("#")[0]
+            if target and not re.match(r"[a-z]+:", target) and not (path.parent / unquote(target)).exists():
+                out.append(f"{inside} links to {target}, which is not there")
+    return out
+
+
+RULES = (rule_test_names, rule_workflow, rule_spendscape_ships_no_test, rule_company_files, rule_synthetic, rule_links)
 
 
 def check(root: Path) -> list[str]:
