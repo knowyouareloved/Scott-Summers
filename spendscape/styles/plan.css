@@ -18,6 +18,8 @@
 .plan-answer p { margin: 0; }
 .plan-chance { font-size: clamp(24px, 4vw, 32px); font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
 .plan-detail { font-size: 14px; }
+.plan-caution { font-size: 14px; border-left: 3px solid var(--muted); padding-left: 9px; }
+.plan-answer .plan-caution { margin: 2px 0 4px; }
 .plan-likely { font-size: 14px; color: var(--muted); }
 .plan-record, .plan-difference { font-size: 14px; }
 
@@ -65,6 +67,7 @@
 .plan-table td, .plan-table th { white-space: nowrap; }
 
 @media (max-width: 720px) {
+  .plan-question { line-height: 2.9; }   /* the controls are 38px high and stand under each other here: 8px between them */
   .plan-chart { padding-top: 18px; }
   .plan-axis, .plan-plot { height: 180px; }
   .plan-x.is-skipped { display: none; }

@@ -246,6 +246,9 @@ test holds the two to each other. The row files (SHA-256):
 
 `node bench/plan-study.mjs --households=1 --seed=… --n=1800 --out=DIR` makes any of them again in some minutes.
 
+The code that makes the futures (`planView`, `simulate`) is that of the confirmation run; a test pins some of its futures, so that a change of the
+method cannot pass for the tested one. What the page draws around them has changed since, after a colleague used it.
+
 ## 12. What this does not show
 
 - **That it holds on a real ledger.** Both simulators were written here. Real statements have merchants with changing names, several accounts, cash and

@@ -3,7 +3,7 @@
 // in tests/plan-page.mjs.
 import { test, eq, ok } from './harness.js';
 import {
-  chanceText, countAtMost, readAmount, periodsOf, roundNear, answerText, changeText, recordText, planTrace, planBillsTrace, planIrregularTrace, planFoldTrace, planMethod, testedText, runningTotal, bandPath, TESTED,
+  chanceText, cautionText, countAtMost, readAmount, periodsOf, roundNear, answerText, changeText, recordText, planTrace, planBillsTrace, planIrregularTrace, planFoldTrace, planMethod, testedText, runningTotal, bandPath, TESTED,
 } from '../src/ui/plan.js';
 import { traceSummary } from '../src/ui/trace.js';
 import { createEngine } from '../src/engine/engine.js';
@@ -41,6 +41,7 @@ test('plan card: the answer counts the futures, and the year adds what it had co
   const answer = answerText(plan, at, amount, fmt);
   eq([answer.words, answer.count, answer.share], ['About 7 in 10', 700, 0.7]);
   ok(answer.detail.startsWith('700 of 1,000 futures drawn from your own rows stay at €') && answer.detail.endsWith(`in September 2026, with ${fmt(plan.spentSoFar)} spent already.`), answer.detail);
+  ok(answerText(plan, at, 1900.5, fmt).detail.includes('€1,900.50 or less') && answerText(plan, at, 1900, fmt).detail.includes('€1,900 or less'), 'the amount that was typed is the amount that is answered');
   const year = periods[7], before = plan.yearSoFar?.spent ?? 0;
   eq(answerText(plan, year, plan.ends[3].totals[299] + before, fmt).count, 300);
   const passed = answerText(plan, at, plan.spentSoFar - 1, fmt);
@@ -74,6 +75,14 @@ test('plan card: the record says how many, how often, and that few or overlappin
   const few = { status: /** @type {const} */ ('ok'), leads: record.leads.map(l => ({ ...l, n: 3, inside: 2, below: 0, above: 1, folds: [] })) };
   ok(recordText(few, plan, periods[0]).endsWith('held 2 of 3 times (aim: 8 in 10); 1 ended above it. That is few to judge by.'));
   ok(recordText({ status: 'ok', leads: record.leads.map(l => ({ ...l, n: 0 })) }, plan, periods[6]).startsWith('No plan this long can be checked'));
+});
+
+test('plan card: a short record on this ledger is said beside the chance, with its count and which way it missed', () => {
+  const having = (n, inside, above) => ({ status: /** @type {const} */ ('ok'), leads: record.leads.map(l => ({ ...l, n, inside, above, below: n - inside - above, folds: [] })) });
+  eq(cautionText(having(7, 4, 3), periods[0]), 'On this ledger such ranges held 4 of 7 times, and mostly missed because more was spent. The chance may be too high.');
+  ok(cautionText(having(8, 3, 1), periods[0]).endsWith('because less was spent. The chance may be too low.'));
+  ok(cautionText(having(8, 4, 2), periods[0]).endsWith('missed on both sides. The range may be too narrow.'));
+  for (const fine of [having(4, 1, 3), having(5, 3, 2), having(10, 8, 2), null]) eq(cautionText(fine, periods[0]), '');
 });
 
 test('plan card: every trace asks for rows that exist, and the sums among them are reproduced', () => {

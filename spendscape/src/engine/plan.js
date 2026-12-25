@@ -462,6 +462,7 @@ export function simulate(view, { months, paths, seed, change = null }) {
 
 const units = cents => Math.round(cents) / 100;
 const monthKey = ordinal => `${String(Math.floor(ordinal / 12)).padStart(4, '0')}-${String((ordinal % 12) + 1).padStart(2, '0')}`;
+const SAMPLES = 7;
 const QUANTILES = Object.freeze({ lo: 0.1, q25: 0.25, mid: 0.5, q75: 0.75, hi: 0.9 });
 
 /** A ledger's checksum (hexadecimal text of any length) → the whole number its futures are drawn from. */
@@ -490,9 +491,13 @@ function drawn({ calendar, days, total }, { start, before, paths }) {
     for (const name of names) lines[name][d] = units(before + quantile(sorted, QUANTILES[name]));
     const h = endOf.get(d);
     if (h === undefined) continue;
+    // Seven of the futures to look at, evenly spread by where they end: the first seven could all lie in one half of the fan.
+    const byEnd = Array.from({ length: paths }, (_, p) => p).sort((a, b) => total[d * paths + a] - total[d * paths + b]);
+    const samples = Array.from({ length: Math.min(SAMPLES, paths) }, (_, k) => byEnd[Math.floor(((2 * k + 1) / (2 * SAMPLES)) * paths)])
+      .map(p => Array.from({ length: d + 1 }, (_, day) => units(before + total[day * paths + p])));
     ends.push({
       month: monthKey(calendar[h].ordinal), day: d, lo: lines.lo[d], q25: lines.q25[d], mid: lines.mid[d], q75: lines.q75[d], hi: lines.hi[d],
-      totals: Array.from(sorted, cents => units(before + cents)),
+      totals: Array.from(sorted, cents => units(before + cents)), samples,
     });
   }
   return { lines, ends };
@@ -550,13 +555,12 @@ export function planAhead(batch, { seed, months, through, paths = PLAN.PATHS, ch
   // The calendar year, for "in all of 2026": only if the ledger has it from its first day.
   const year = civilFromDay(from)[0], january = daysFromCivil(year, 1, 1);
   const hasYear = view.asOf - view.complete + 1 <= year * 12 && from > january;
-  const samples = Array.from({ length: Math.min(12, paths) }, (_, p) => Array.from({ length: first.days }, (__, d) => units(before + first.total[d * paths + p])));
   const byAmount = (a, b) => b.amount - a.amount || (a.merchant < b.merchant ? -1 : 1);
   return {
     status: 'ok', asOf, inProgress, paths, months, complete: view.complete,
     from: isoDay(from), start: isoDay(start), spentSoFar: units(before),
     yearSoFar: hasYear ? { year, spent: units(spentBetween(january, from - 1)) } : null,
-    ends, days: lines, samples, changed,
+    ends, days: lines, changed,
     basis: {
       bills: bills.map(entry => ({
         merchant: spending.merchants[entry.code], cadence: CADENCE[entry.period], amount: units(entry.varies ? median(entry.amounts) : entry.latest),

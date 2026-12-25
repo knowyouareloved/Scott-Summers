@@ -29,6 +29,8 @@ export const PLAN_FITS = `(() => {
   for (const n of document.querySelectorAll('#planCard *')) { if (n.closest('svg, .table-wrap, .sr-only')) continue; const b = n.getBoundingClientRect(); if (b.width > 1 && (b.right > card.right + 0.5 || b.left < card.left - 0.5)) bad.push(n.tagName + '.' + n.className + ' ' + n.textContent.slice(0, 30)); }
   const wrap = document.querySelector('#planCard .table-wrap');
   if (wrap.scrollWidth > wrap.clientWidth + 1) bad.push('the table is ' + wrap.scrollWidth + ' in ' + wrap.clientWidth);
+  const controls = [...document.querySelectorAll('.plan-question input, .plan-question select')].filter(n => n.checkVisibility()).map(n => n.getBoundingClientRect());
+  controls.forEach((a, i) => controls.slice(i + 1).forEach(b => { if (a.left < b.right && b.left < a.right && Math.max(b.top - a.bottom, a.top - b.bottom) < 6) bad.push('two controls ' + Math.max(b.top - a.bottom, a.top - b.bottom).toFixed(1) + ' px apart'); }));
   const names = [...document.querySelectorAll('.plan-x')].filter(n => n.checkVisibility()).map(n => n.getBoundingClientRect());
   if (names.some((b, i) => i && b.left < names[i - 1].right)) bad.push('two month names overlap');
   return bad;
@@ -139,6 +141,7 @@ export async function checkPlan(cdp, origin, mode, { check, checkClean }) {
       await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 700 });
       await page.evaluate(`new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))`);
       const bad = [];
+      await page.evaluate(choose('#planBill', bill?.merchant));
       for (const period of ['2026-09', '2027-03', 'year']) { await page.evaluate(choose('#planPeriod', period)); bad.push(...(await page.evaluate(PLAN_FITS)).map(b => `${period}: ${b}`)); }
       check(`${label}: at ${width}px nothing sticks out of the card, with its table open`, !bad.length, JSON.stringify(bad.slice(0, 6)));
     }

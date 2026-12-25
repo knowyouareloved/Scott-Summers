@@ -1244,7 +1244,10 @@ The same ledger gives the same futures again, in any import order. (Two browsers
 
 **Does it hold?** It was tested before it was shown, against a bar signed before the confirmation run:
 [PLAN-AHEAD.md](PLAN-AHEAD.md). Six months ahead passed, eleven did not, so the card stops at six and says so. Beside every fan stands the
-record of the same function on the person's own earlier months, with counts, and with the remark that such plans overlap.
+record of the same function on the person's own earlier months, with counts, and with the remark that such plans overlap. When fewer than 6 in
+10 of five or more earlier plans held, a caution stands right under the chance, with the count and which way they missed. A fan that
+is right gets it by chance too, in 6 to 15 cases of 100, so it says "may". The seven futures in the picture are
+chosen evenly by where they end; the first seven of a thousand once all lay in one half of the fan.
 
 **What it costs.** Nothing on an import: the page asks for a plan when the dashboard is drawn, and for its record after that. On two years of an ordinary
 account, 1,000 futures take about 45 ms on the two shared cores this was built on, and 0.2 to 0.35 s with the processor slowed down four to six

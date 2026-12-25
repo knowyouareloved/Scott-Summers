@@ -404,8 +404,9 @@ export {};
  * @typedef {{ merchant: string, kind: 'cancel' | 'price', amount?: number }} PlanChange */
 /** Every simulated day in five lines: the lower and upper end of the 80% fan, its middle half, and its middle.
  * @typedef {{ lo: number[], q25: number[], mid: number[], q75: number[], hi: number[] }} PlanDays */
-/** The end of one month: `day` is its index in the days, `totals` what every path has spent by then, ascending.
- * @typedef {{ month: string, day: number, lo: number, q25: number, mid: number, q75: number, hi: number, totals: number[] }} PlanEnd */
+/** The end of one month: `day` is its index in the days, `totals` what every path has spent by then, ascending, and `samples`
+ *  seven whole paths up to it, evenly spread by where they end.
+ * @typedef {{ month: string, day: number, lo: number, q25: number, mid: number, q75: number, hi: number, totals: number[], samples: number[][] }} PlanEnd */
 /** The same futures with the change, and how far each is from itself without it (negative: less is spent).
  * @typedef {PlanChange & { days: PlanDays, ends: (PlanEnd & { difference: { lo: number, mid: number, hi: number } })[] }} PlanChanged */
 /** `amount` is the latest price, or the usual one where every month differs (`varies`); `trend` its usual change from charge to charge,
@@ -437,7 +438,6 @@ export {};
  * @property {{ year: number, spent: number } | null} yearSoFar   what the year had cost before `from`, when the ledger has it from January
  * @property {PlanEnd[]} ends
  * @property {PlanDays} days
- * @property {number[][]} samples      a dozen of the paths, day by day
  * @property {PlanChanged | null} changed
  * @property {PlanBasis} basis
  */

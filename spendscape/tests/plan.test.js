@@ -4,10 +4,10 @@
 import { test, eq, ok, close } from './harness.js';
 import { ledgerFromRows } from './fixtures.js';
 import { buildBatch } from '../src/engine/batch.js';
-import { createEngine } from '../src/engine/engine.js';
+import { loadTransactions } from '../src/csv.js';
+import { generateSampleCSV } from '../src/sample.js';
 import { dayOfIso, isoDay } from '../src/engine/calendar.js';
 import { PLAN, planAhead, planRecord, planView, readSpending, simulate, levelOf, randomStream, mix, seedOf, quantile } from '../src/engine/plan.js';
-import { generateDemoFiles } from '../src/demo.js';
 
 const D = dayOfIso;
 const batchOf = rows => buildBatch(ledgerFromRows(rows.map(([date, description, amount]) => ({ date, description, amount }))));
@@ -101,8 +101,13 @@ test('plan: a household that never changes is planned as it is, with what is spe
   eq(plan.basis.bills.map(bill => [bill.merchant, bill.cadence, bill.amount, bill.varies, bill.state, bill.due.length]),
     [['rent landlord', 'monthly', 800, false, 'arrived', 6], ['netflix', 'monthly', 10, false, 'arrived', 6]]);
   eq([plan.basis.irregular.rows.length, plan.basis.seasons.length], [0, 0]);
-  eq([plan.days.mid.length, plan.samples.length, plan.samples[0].length, plan.ends[0].totals.length], [plan.ends[6].day + 1, 12, plan.ends[6].day + 1, PLAN.PATHS]);
-  for (const path of plan.samples) ok(path.every((value, d) => !d || value >= path[d - 1]), 'money spent does not come back');
+  eq([plan.days.mid.length, plan.ends[0].totals.length], [plan.ends[6].day + 1, PLAN.PATHS]);
+  for (const end of plan.ends) {
+    eq([end.samples.length, ...new Set(end.samples.map(path => path.length))], [7, end.day + 1]);
+    for (const path of end.samples) ok(path.every((value, d) => !d || value >= path[d - 1]), 'money spent does not come back');
+    // The futures that are drawn end evenly over the fan: the fourth is the middle one, three on each side.
+    eq(end.samples.map(path => path[end.day]), [71, 214, 357, 500, 642, 785, 928].map(rank => end.totals[rank]));
+  }
   eq(plan.yearSoFar, { year: 2026, spent: 5 * 810 + 151 * 20 });
 });
 
@@ -218,6 +223,18 @@ test('plan: the record is the plan as it stood, against what was spent', () => {
   const then = batchOf(rows.filter(([date]) => date <= '2026-03-14')), day = D('2026-03-14');
   const again = /** @type {any} */ (planAhead(then, { seed: mix(5, day), months: 2, paths: PLAN.RECORD_PATHS }));
   eq([again.ends[2].lo, again.ends[2].mid, again.ends[2].hi], [fold.lo, fold.mid, fold.hi]);
+});
+
+test('plan: the futures are those of the code the study confirmed', () => {
+  // Made with the code of commit a34ae8e, whose hash was the seed of the confirmation run. A change that moves these is a method nobody has tested:
+  // it needs a study of its own (docs/PLAN-AHEAD.md), not a new number here. In cents; engines may round a logarithm differently.
+  const batch = buildBatch(ledgerFromRows(loadTransactions(generateSampleCSV({ seed: 7, months: 30, endDate: '2026-09-17' })))), view = planView(readSpending(batch), batch.day[batch.n - 1]);
+  ok(view.ok);
+  if (!view.ok) return;
+  const { calendar, total } = simulate(view, { months: 7, paths: 200, seed: 171224718 });
+  const found = [0, 3, 6].map(h => { const at = (calendar[h].end - view.start) * 200, ends = total.slice(at, at + 200).sort(); return [0.1, 0.5, 0.9].map(q => Math.round(quantile(ends, q))); });
+  const confirmed = [[22132,33770,48038],[557247,609216,749619],[1113146,1216874,1395746]];
+  found.forEach((row, i) => row.forEach((value, j) => ok(Math.abs(value - confirmed[i][j]) <= 1, `${JSON.stringify(found)}`)));
 });
 
 test('plan: the constants are the ones the study tested', () => {

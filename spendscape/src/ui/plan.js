@@ -16,6 +16,7 @@ import { axisTop, monthsList, sumOf } from './forecast.js';
 
 const LISTED_BILLS = 12;     // bills a trace names before "and N more"
 const FEW_CHECKS = 6;        // fewer earlier plans than this, and the card says so
+const CAUTION = Object.freeze({ plans: 5, held: 0.6 });   // from so many earlier plans on, a smaller share held is said beside the chance
 /** What the confirmation run found (docs/PLAN-AHEAD.md, Part 2): shares of simulated households whose truth lay in the likely range:
  *  the lowest and the highest of the groups the bar was about, up to six months ahead; and where a life changed unforeseeably. */
 export const TESTED = Object.freeze({ households: 3600, lowest: 0.794, highest: 0.881, broken: 406 / 770, shifted: 39 / 175, failed: 11 });
@@ -97,12 +98,12 @@ export function answerText(plan, period, amount, fmt) {
   const likely = `Likely ${whole(lo)} to ${whole(hi)} ${period.label}; half of the futures end between ${whole(q25)} and ${whole(q75)}, the middle one at ${whole(mid)}.`;
   if (Number.isNaN(amount)) return { words: 'Type an amount', detail: 'Any amount, for example what you would like to stay under.', likely, count: null, share: null };
   if (spent > 0 && amount + 0.005 < spent) {
-    return { words: 'Already passed', detail: `${fmt(spent)} was spent ${period.label} by ${dayName(plan.asOf)}, more than ${whole(amount)}.`, likely, count: 0, share: 0 };
+    return { words: 'Already passed', detail: `${fmt(spent)} was spent ${period.label} by ${dayName(plan.asOf)}, more than ${typedMoney(amount, fmt)}.`, likely, count: 0, share: 0 };
   }
   const count = countAtMost(end.totals, amount - period.before), share = count / plan.paths, words = chanceText(share);
   return {
     words: words[0].toUpperCase() + words.slice(1), share, count, likely,
-    detail: `${countText(count)} of ${countText(plan.paths)} futures drawn from your own rows stay at ${whole(amount)} or less ${period.label}`
+    detail: `${countText(count)} of ${countText(plan.paths)} futures drawn from your own rows stay at ${typedMoney(amount, fmt)} or less ${period.label}`
       + `${spent > 0 ? `, with ${fmt(spent)} spent already` : ''}.`,
   };
 }
@@ -128,10 +129,26 @@ export function changeText(plan, period, amount, fmt) {
   const before = answerText(plan, period, amount, fmt), count = countAtMost(end.totals, amount - period.before);
   if (before.share !== null && before.words !== 'Already passed') {
     const was = chanceText(before.share), is = chanceText(count / plan.paths);
-    text += was === is ? ` The chance of ${fmt(amount, 'whole')} or less stays ${is}` : ` The chance of ${fmt(amount, 'whole')} or less goes from ${was} to ${is}`;
+    text += was === is ? ` The chance of ${typedMoney(amount, fmt)} or less stays ${is}` : ` The chance of ${typedMoney(amount, fmt)} or less goes from ${was} to ${is}`;
     text += `, counted in the same ${countText(plan.paths)} futures (${countText(before.count ?? 0)} before, ${countText(count)} now).`;
   }
   return text;
+}
+
+/** The amount as it was typed: with its cents if it has any. */
+const typedMoney = (amount, fmt) => (Number.isInteger(amount) ? fmt(amount, 'whole') : fmt(amount));
+
+/**
+ * The caution beside the chance when this ledger's own record is short, or ''. A fan that is right gets it by chance too, in some
+ * 6 to 15 cases of 100 at five to seven plans, and more because they overlap: so it says "may", and it gives the count.
+ */
+export function cautionText(record, period) {
+  const lead = record?.leads[period.lead];
+  if (!lead || lead.n < CAUTION.plans || lead.inside >= CAUTION.held * lead.n) return '';
+  const text = `On this ledger such ranges held ${lead.inside} of ${lead.n} times`;
+  if (lead.above > lead.below) return `${text}, and mostly missed because more was spent. The chance may be too high.`;
+  if (lead.below > lead.above) return `${text}, and mostly missed because less was spent. The chance may be too low.`;
+  return `${text}, and missed on both sides. The range may be too narrow.`;
 }
 
 /**
@@ -319,8 +336,8 @@ export function planCard(plan, { fmt, daily, traceButton, traceMarks, onChange, 
   period.setAttribute('aria-label', 'Period');
   const question = h('p', 'plan-question', labelled(amount, 'How likely is it that I spend at most'), ' ', amount, ' ', h('span', 'plan-last', period, ' ?'));
 
-  const words = h('span', 'plan-words'), detail = h('p', 'plan-detail'), likely = h('p', 'plan-likely');
-  const answer = h('div', 'plan-answer', h('p', 'plan-chance', words), detail, likely);
+  const words = h('span', 'plan-words'), caution = h('p', 'plan-caution'), detail = h('p', 'plan-detail'), likely = h('p', 'plan-likely');
+  const answer = h('div', 'plan-answer', h('p', 'plan-chance', words), caution, detail, likely);
   answer.setAttribute('role', 'status');
 
   // ---- what if
@@ -385,7 +402,7 @@ export function planCard(plan, { fmt, daily, traceButton, traceMarks, onChange, 
       shape('path', `plan-band is-half${extra}`, { d: bandPath(ahead, fromToday(lines.q25), fromToday(lines.q75), y) }),
     ];
     layers.push(...fanOf(fan, ''));
-    if (!other) for (const path of now.samples.slice(0, 7)) layers.push(shape('path', 'plan-path', { d: linePath(ahead, fromToday(cut(path)), y) }));
+    if (!other) for (const path of end.samples) layers.push(shape('path', 'plan-path', { d: linePath(ahead, fromToday(cut(path)), y) }));
     layers.push(shape('path', 'plan-middle', { d: linePath(ahead, fromToday(fan.mid), y) }));
     if (other) {
       for (const name of ['lo', 'hi']) layers.push(shape('path', 'plan-other is-edge', { d: linePath(ahead, fromToday(other[name]), y) }));
@@ -400,7 +417,7 @@ export function planCard(plan, { fmt, daily, traceButton, traceMarks, onChange, 
     today.style.left = `${x(past - 1)}%`;
     today.classList.toggle('is-late', x(past - 1) > 80);
     limit.hidden = !shown;
-    if (shown) { limit.textContent = whole(shown); limit.style.bottom = `${100 - y(shown)}%`; }
+    if (shown) { limit.textContent = typedMoney(shown, fmt); limit.style.bottom = `${100 - y(shown)}%`; }
 
     axis.replaceChildren(...[0, top / 2, top].map(value => { const tick = h('span', 'fc-tick', fmt(value, 'tick')); tick.style.bottom = `${100 - y(value)}%`; return tick; }),
       h('span', 'fc-tick-sizer', [0, top / 2, top].map(value => fmt(value, 'tick')).reduce((a, b) => (b.length > a.length ? b : a), '')));
@@ -432,15 +449,17 @@ export function planCard(plan, { fmt, daily, traceButton, traceMarks, onChange, 
 
     const key = (cls, text) => h('span', 'fc-key', h('i', `fc-swatch ${cls}`), text);
     legend.replaceChildren(...[past ? key('is-plan-spent', 'spent') : null, key('is-plan-wide', 'the likely range: 8 futures in 10'), key('is-plan-half', 'half of them'), key('is-plan-middle', 'the middle'),
-      other ? key('is-plan-other', 'with the change: range and middle') : key('is-plan-path', 'seven of the futures')].filter(node_ => node_ !== null));
+      other ? key('is-plan-other', 'with the change: range and middle') : key('is-plan-path', 'seven of the futures, evenly spread')].filter(node_ => node_ !== null));
   }
 
   function writeAnswer() {
     const at = chosen(), wanted = readAmount(state.amount), found = answerText(now, at, wanted, fmt);
     words.replaceChildren(found.share !== null && found.words !== 'Already passed'
-      ? traceButton(found.words, `Spending at most ${whole(wanted)} ${at.label}`, () => ({ ...planTrace(now, at, fmt), label: `At most ${whole(wanted)} ${at.label}: ${countText(found.count ?? 0)} of ${countText(now.paths)} futures` })) : found.words);
+      ? traceButton(found.words, `Spending at most ${typedMoney(wanted, fmt)} ${at.label}`, () => ({ ...planTrace(now, at, fmt), label: `At most ${typedMoney(wanted, fmt)} ${at.label}: ${countText(found.count ?? 0)} of ${countText(now.paths)} futures` })) : found.words);
     detail.textContent = found.detail;
     likely.textContent = found.likely;
+    caution.textContent = found.share === null || found.words === 'Already passed' ? '' : cautionText(record, at);
+    caution.hidden = !caution.textContent;
     amount.setAttribute('aria-invalid', String(Number.isNaN(wanted)));
     difference.textContent = now.changed ? changeText(now, at, wanted, fmt) : '';
     difference.hidden = !now.changed;
