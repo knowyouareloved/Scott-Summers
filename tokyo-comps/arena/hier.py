@@ -70,7 +70,7 @@ class Data:
     def slices(self) -> dict[str, slice]:
         out, at = {}, len(GLOBALS)
         for name, size in (("z_c", len(self.sectors)), ("z_m", len(self.sectors)), ("z_u", len(self.years)), ("z_h", len(self.years)),
-                           ("a", len(self.companies)), ("z_omega", len(self.companies))):
+                           ("z_a", len(self.companies)), ("z_omega", len(self.companies))):
             out[name] = slice(at, at + size)
             at += size
         return out
@@ -97,11 +97,11 @@ def log_density(q: np.ndarray, data: Data, flags: int = FULL) -> tuple[float, np
         return float(q[_G[name]])
 
     def spread(name: str, scale: float) -> float:
-        """t = exp(x) with a half-normal prior: log density of x is -t^2 / (2 scale^2) + x."""
+        """t = exp(x) with a half-normal prior: log density of x = log t is -t^2 / (2 scale^2) + x."""
         nonlocal lp
-        x = float(q[_G[name]])
-        t = math.exp(min(x, 700.0))
-        lp += x - 0.5 * (t / scale) ** 2
+        log = float(q[_G[name]])
+        t = math.exp(min(log, 700.0))
+        lp += log - 0.5 * (t / scale) ** 2
         g[_G[name]] += 1 - (t / scale) ** 2
         return t
 
@@ -115,23 +115,12 @@ def log_density(q: np.ndarray, data: Data, flags: int = FULL) -> tuple[float, np
     th = spread("log_tau_h", p["year_scale"]) if on["year_scale"] else 1.0 + 0.0 * normal("log_tau_h", 0, 1)
     nu = 2 + math.exp(min(normal("log_nu", p["log_nu_mean"], p["log_nu_sd"]), 700.0)) if on["tails"] else 0.0 * normal("log_nu", 0, 1)
 
-    z_c, z_m, z_u, z_h, a, z_w = (q[at[name]] for name in ("z_c", "z_m", "z_u", "z_h", "a", "z_omega"))
-    for name in ("z_c", "z_m", "z_u", "z_h", "z_omega"):
+    z_c, z_m, z_u, z_h, z_a, z_w = (q[at[name]] for name in ("z_c", "z_m", "z_u", "z_h", "z_a", "z_omega"))
+    for name in ("z_c", "z_m", "z_u", "z_h", "z_a", "z_omega"):
         lp -= 0.5 * float(np.sum(q[at[name]] ** 2))
         g[at[name]] -= q[at[name]]
     centre = m0 + (tm * z_m if on["sectors"] else 0.0 * z_m)
-    pull = np.zeros(len(data.companies))                                    # d log density / d centre of company i
-    if on["company_level"]:
-        gap = (a - centre[data.sector_of]) / ta
-        lp -= 0.5 * float(np.sum(gap * gap)) + len(gap) * math.log(ta)
-        g[at["a"]] -= gap / ta
-        g[_G["log_tau_a"]] += float(np.sum(gap * gap - 1))
-        pull += gap / ta
-        level = a
-    else:
-        lp -= 0.5 * float(np.sum(a * a))
-        g[at["a"]] -= a
-        level = centre[data.sector_of]
+    level = centre[data.sector_of] + (ta * z_a if on["company_level"] else 0.0 * z_a)
 
     company = np.concatenate([data.company, data.loose_company])
     n = len(data.company)
@@ -159,11 +148,10 @@ def log_density(q: np.ndarray, data: Data, flags: int = FULL) -> tuple[float, np
     dm, ds = slope / sd, slope * e - 1                                      # by the mean and by the log scale of each row
     dl = np.bincount(company, weights=dm * np.where(linked, 1 - rho, 1.0), minlength=len(data.companies))
     if on["company_level"]:
-        g[at["a"]] += dl
-    else:
-        pull += dl
-    by_sector = np.bincount(data.sector_of, weights=pull, minlength=len(data.sectors))
-    g[_G["m0"]] += float(np.sum(pull))
+        g[at["z_a"]] += ta * dl
+        g[_G["log_tau_a"]] += ta * float(np.sum(z_a * dl))
+    by_sector = np.bincount(data.sector_of, weights=dl, minlength=len(data.sectors))
+    g[_G["m0"]] += float(np.sum(dl))
     if on["sectors"]:
         g[at["z_m"]] += tm * by_sector
         g[_G["log_tau_m"]] += tm * float(np.sum(z_m * by_sector))
@@ -208,7 +196,7 @@ def compiled(data: Data, flags: int = FULL) -> tuple[nuts.LogDensity, nuts.FastM
         ("prior", prior_vector(), real), ("sector_of", data.sector_of, integer), ("company", data.company, integer), ("year", data.year, integer),
         ("half", data.half, real), ("w", data.w, real), ("before", data.before, real), ("y", data.y, real),
         ("loose_company", data.loose_company, integer), ("loose_w", data.loose_w, real),
-        ("work", np.empty(3 * len(data.companies) + len(data.years)), real))}
+        ("work", np.empty(5 * len(data.companies) + len(data.years)), real))}
     model = Model(**{name: block.ctypes.data for name, block in held.items()}, flags=flags, companies=len(data.companies),
                   sectors=len(data.sectors), years=len(data.years), n=len(data.w), loose=len(data.loose_w))
     at = ctypes.byref(model)
@@ -245,6 +233,12 @@ class Fit:
     def of(self, name: str) -> np.ndarray:
         return self.draws[:, _G[name]] if name in _G else self.draws[:, self._at[name]]
 
+    def levels(self) -> np.ndarray:
+        """(draws, companies): the company levels a."""
+        sector = self.data.sector_of
+        middle = self.of("m0")[:, None] + (np.exp(self.of("log_tau_m"))[:, None] * self.of("z_m")[:, sector] if self.flags >> 5 & 1 else 0.0)
+        return middle + np.exp(self.of("log_tau_a"))[:, None] * self.of("z_a")
+
     def summary(self) -> dict[str, list[float]]:
         """Posterior mean and central 80% range of the numbers a reader can hold on to."""
         made = {"rho": special.expit(self.of("logit_rho")), "c": self.of("c0"), "sd_between_sectors_of_c": np.exp(self.of("log_tau_c")),
@@ -280,7 +274,7 @@ class Fit:
         met = code in d.companies
         i = d.companies.index(code) if met else -1
         if on["company_level"]:
-            level = effect("a", i) if met else level + np.exp(get("log_tau_a")) * fresh[2]
+            level = level + np.exp(get("log_tau_a")) * (effect("z_a", i) if met else fresh[2])
         log_sd = get("lam")
         if on["company_scale"]:
             log_sd = log_sd + np.exp(get("log_tau_omega")) * (effect("z_omega", i) if met else fresh[3])
@@ -314,11 +308,8 @@ def mixture_quantiles(centre: np.ndarray, scale: np.ndarray, nu: np.ndarray, lev
 
 
 def start_points(data: Data, chains: int, rng: np.random.Generator) -> list[np.ndarray]:
-    """Dispersed starts: globals from the middle of their priors with noise, company levels at their own means."""
-    at, p = data.slices(), config.PRIORS
-    company, values = np.concatenate([data.company, data.loose_company]), np.concatenate([data.w, data.loose_w])
-    count = np.bincount(company, minlength=len(data.companies))
-    mean = np.bincount(company, weights=values, minlength=len(data.companies)) / np.maximum(count, 1)
+    """Dispersed starts: globals around the middle of their priors, every effect near zero, the common level near the data's."""
+    p, at = config.PRIORS, data.slices()
     out = []
     for _ in range(chains):
         q = np.zeros(data.dimension)
@@ -326,8 +317,8 @@ def start_points(data: Data, chains: int, rng: np.random.Generator) -> list[np.n
             q[_G[name]] = math.log(0.2)
         q[_G["c0"]], q[_G["lam"]], q[_G["log_nu"]] = p["c_mean"], p["log_scale_mean"], p["log_nu_mean"]
         q[: len(GLOBALS)] += rng.normal(0, 0.5, len(GLOBALS))
-        q[at["a"]] = mean + rng.normal(0, 0.3, len(mean))
-        for name in ("z_c", "z_m", "z_u", "z_h", "z_omega"):
+        q[_G["m0"]] = float(np.median(np.concatenate([data.w, data.loose_w]))) + rng.normal(0, 0.3)
+        for name in ("z_c", "z_m", "z_u", "z_h", "z_a", "z_omega"):
             q[at[name]] = rng.normal(0, 0.3, at[name].stop - at[name].start)
         out.append(q)
     return out

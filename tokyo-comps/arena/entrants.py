@@ -227,7 +227,7 @@ def forecast_all(panel: Panel, everything: Sequence[Case], target: str, settings
     _trees(made, fits, use, everything, say)
     _combinations(made)
     _adaptive(made)
-    settings = replace(settings, chains=max(settings.chains // 2, 2))
+    settings = replace(settings, chains=max(settings.chains // 2, 2), draws=min(settings.draws, 500))
     for name in settings.ablations:
         _hier(made, fits, use, name, hier.without(*ABLATIONS[name]), settings, say)
     if target == "R":                           # a year's revenue is not below what has been reported (study 2's floor, for every new entrant)

@@ -83,12 +83,12 @@ double hier_logp(const double *q, double *g, const Model *model) {
     const int flags = model->flags, companies = model->companies, sectors = model->sectors, years = model->years, n = model->n, loose = model->loose;
     double *work = model->work;
     int dim = GLOBALS + 2 * sectors + 2 * years + 2 * companies;
-    const double *zc = q + GLOBALS, *zm = zc + sectors, *zu = zm + sectors, *zh = zu + years, *a = zh + years, *zw = a + companies;
-    double *gzc = g + GLOBALS, *gzm = gzc + sectors, *gzu = gzm + sectors, *gzh = gzu + years, *ga = gzh + years, *gzw = ga + companies;
-    double *scale = work, *gs = work + companies, *es = gs + companies, *eh = es + companies;
+    const double *zc = q + GLOBALS, *zm = zc + sectors, *zu = zm + sectors, *zh = zu + years, *za = zh + years, *zw = za + companies;
+    double *gzc = g + GLOBALS, *gzm = gzc + sectors, *gzu = gzm + sectors, *gzh = gzu + years, *gza = gzh + years, *gzw = gza + companies;
+    double *scale = work, *gs = work + companies, *es = gs + companies, *a = es + companies, *ga = a + companies, *eh = ga + companies;
     double lp = 0.0;
     memset(g, 0, sizeof(double) * dim);
-    memset(work, 0, sizeof(double) * (3 * companies + years));
+    memset(work, 0, sizeof(double) * (5 * companies + years));
 
     /* globals */
     double z = q[L_RHO] / prior[0];                       lp -= 0.5 * z * z; g[L_RHO] -= z / prior[0];
@@ -125,19 +125,9 @@ double hier_logp(const double *q, double *g, const Model *model) {
     for (int i = 0; i < companies; i++) {
         int s = sector_of[i];
         double centre = q[M0] + (pooled ? tm * zm[s] : 0.0);
-        if (flags & COMPANY_LEVEL) {
-            double za = (a[i] - centre) / ta;
-            lp -= 0.5 * za * za + q[LT_A];
-            ga[i] -= za / ta;
-            g[LT_A] += za * za - 1.0;
-            g[M0] += za / ta;
-            if (pooled) { gzm[s] += tm * za / ta; g[LT_M] += tm * zm[s] * za / ta; }
-        } else {
-            lp -= 0.5 * a[i] * a[i];
-            ga[i] -= a[i];
-        }
-        lp -= 0.5 * zw[i] * zw[i];
-        gzw[i] -= zw[i];
+        a[i] = centre + ((flags & COMPANY_LEVEL) ? ta * za[i] : 0.0);
+        lp -= 0.5 * (za[i] * za[i] + zw[i] * zw[i]);
+        gza[i] -= za[i]; gzw[i] -= zw[i];
         scale[i] = base + ((flags & COMPANY_SCALE) ? tw * zw[i] : 0.0);          /* the log of the company's scale */
         es[i] = ex(scale[i]);
     }
@@ -148,7 +138,7 @@ double hier_logp(const double *q, double *g, const Model *model) {
     double stretch = 1.0 / sqrt(1.0 - rho * rho), log_stretch = ln(stretch);         /* a year met without the one before it: the spread of the process itself */
     for (int k = 0; k < n + loose; k++) {
         int linked = k < n, i = linked ? company[k] : loose_company[k - n], s = sector_of[i], t = linked ? year[k] : 0;
-        double level = (flags & COMPANY_LEVEL) ? a[i] : q[M0] + (pooled ? tm * zm[s] : 0.0);
+        double level = a[i];
         double c = 0.0, mean, sd, log_sd = scale[i];
         if (linked) {
             c = q[C0] + (pooled ? tc * zc[s] : 0.0);
@@ -176,8 +166,7 @@ double hier_logp(const double *q, double *g, const Model *model) {
         sum -= log_sd;
         double dm = slope / sd, ds = square - 1.0, dl = dm * (linked ? 1.0 - rho : 1.0);
         gs[i] += ds;
-        if (flags & COMPANY_LEVEL) ga[i] += dl;
-        else { g[M0] += dl; if (pooled) { gzm[s] += tm * dl; g[LT_M] += tm * zm[s] * dl; } }
+        ga[i] += dl;
         if (linked) {
             g_rho += dm * (before[k] - level);
             g[C0] -= dm * y[k];
@@ -193,6 +182,10 @@ double hier_logp(const double *q, double *g, const Model *model) {
     g[L_RHO] += g_rho * drho;
     for (int i = 0; i < companies; i++) {
         g[LAM] += gs[i];
+        int s = sector_of[i];                             /* from the level back to what it is made of */
+        g[M0] += ga[i];
+        if (pooled) { gzm[s] += tm * ga[i]; g[LT_M] += tm * zm[s] * ga[i]; }
+        if (flags & COMPANY_LEVEL) { gza[i] += ta * ga[i]; g[LT_A] += ta * za[i] * ga[i]; }
         if (flags & COMPANY_SCALE) { gzw[i] += tw * gs[i]; g[LT_W] += tw * zw[i] * gs[i]; }
     }
     if (tails) {

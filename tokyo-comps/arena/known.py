@@ -96,7 +96,8 @@ def truths(t: dict[str, Any]) -> dict[str, float]:
             "kappa": t["kappa"], "log_tau_u": np.log(t["tau_u"]), "log_tau_h": np.log(t["tau_h"]), "log_nu": np.log(t["nu"] - 2)}
 
 
-def calibration(repeats: int, seed: int = config.SEED, bins: int = 10, progress: Callable[[str], None] | None = None) -> dict[str, Any]:
+def calibration(repeats: int, seed: int = config.SEED, bins: int = 10, thin: int = 10,
+                progress: Callable[[str], None] | None = None) -> dict[str, Any]:
     """Simulation-based calibration of the full model on a small panel (20 companies, 4 sectors, 5 years)."""
     ranks: dict[str, list[int]] = {}
     size, divergent, kept = 99, 0, 0
@@ -104,16 +105,16 @@ def calibration(repeats: int, seed: int = config.SEED, bins: int = 10, progress:
         rng = np.random.default_rng([seed, 1, k])
         t = draw_prior(rng, 4, 5, 20)
         data, _ = simulate(t, rng, half_from=3)
-        fit = hier.fit(data, 1.0, [seed, 2, k], chains=1, warmup=400, draws=990)
+        fit = hier.fit(data, 1.0, [seed, 2, k], chains=1, warmup=400, draws=99 * thin)
         divergent += fit.diagnostics["divergences"] > 0
         kept += int(fit.diagnostics["divergences"])
-        thin = np.arange(size) * 10 + 9
+        kept_draws = np.arange(size) * thin + thin - 1
         true = {**truths(t), "a[0]": t["a"][0], "c[0]": t["c"][0], "sd[0]": t["lam"] + t["omega"][0], "u[4]": t["u"][4], "h[4]": t["h"][4]}
         got = {name: fit.of(name) for name in hier.GLOBALS}
-        got |= {"a[0]": fit.of("a")[:, 0], "c[0]": fit.of("c0") + np.exp(fit.of("log_tau_c")) * fit.of("z_c")[:, 0],
+        got |= {"a[0]": fit.levels()[:, 0], "c[0]": fit.of("c0") + np.exp(fit.of("log_tau_c")) * fit.of("z_c")[:, 0],
                 "sd[0]": fit.of("lam") + np.exp(fit.of("log_tau_omega")) * fit.of("z_omega")[:, 0], "u[4]": np.exp(fit.of("log_tau_u")) * fit.of("z_u")[:, 4], "h[4]": np.exp(fit.of("log_tau_h")) * fit.of("z_h")[:, 4]}
         for name, value in true.items():
-            ranks.setdefault(name, []).append(int(np.sum(got[name][thin] < value)))
+            ranks.setdefault(name, []).append(int(np.sum(got[name][kept_draws] < value)))
         if progress and (k + 1) % 20 == 0:
             progress(f"calibration {k + 1}/{repeats}")
     out: dict[str, Any] = {"repeats": repeats, "fits_with_a_divergence": divergent, "divergences": kept, "quantities": {}}
@@ -184,7 +185,7 @@ def table(quick: bool = False, progress: Callable[[str], None] | None = None, ke
         return done[name]
 
     names = list(WORLDS) if not quick else list(WORLDS)[:1]
-    return {"calibration": part("calibration", lambda: calibration(20 if quick else 300, progress=progress)),
+    return {"calibration": part("calibration", lambda: calibration(20 if quick else 300, thin=5 if quick else 10, progress=progress)),
             "worlds": {name: part(name, lambda: world(name, 2 if quick else 16)) for name in names}}
 
 

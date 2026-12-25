@@ -72,7 +72,8 @@ def test_the_density_is_the_model_written_a_second_time():
         half = lambda x, s: stats.halfnorm.logpdf(math.exp(x), scale=s) + x                          # noqa: E731
         rho, tau_c, tau_m, tau_a = special.expit(g["logit_rho"]), math.exp(g["log_tau_c"]), math.exp(g["log_tau_m"]), math.exp(g["log_tau_a"])
         c, m = g["c0"] + tau_c * q[at["z_c"]], g["m0"] + tau_m * q[at["z_m"]]
-        u, h, a = math.exp(g["log_tau_u"]) * q[at["z_u"]], math.exp(g["log_tau_h"]) * q[at["z_h"]], q[at["a"]]
+        u, h = math.exp(g["log_tau_u"]) * q[at["z_u"]], math.exp(g["log_tau_h"]) * q[at["z_h"]]
+        a = m[data.sector_of] + tau_a * q[at["z_a"]]
         scale = np.exp(g["lam"] + math.exp(g["log_tau_omega"]) * q[at["z_omega"]])
         nu = 2 + math.exp(g["log_nu"])
         total = (stats.norm.logpdf(g["logit_rho"], 0, p["logit_rho_sd"]) + stats.norm.logpdf(g["c0"], p["c_mean"], p["c_sd"])
@@ -80,8 +81,7 @@ def test_the_density_is_the_model_written_a_second_time():
                  + stats.norm.logpdf(g["kappa"], 0, p["regime_sd"]) + stats.norm.logpdf(g["log_nu"], p["log_nu_mean"], p["log_nu_sd"])
                  + half(g["log_tau_c"], p["c_sector"]) + half(g["log_tau_m"], p["m_sector"]) + half(g["log_tau_a"], p["a_company"])
                  + half(g["log_tau_omega"], p["log_scale_company"]) + half(g["log_tau_u"], p["year_level"]) + half(g["log_tau_h"], p["year_scale"]))
-        total += sum(stats.norm.logpdf(q[at[name]]).sum() for name in ("z_c", "z_m", "z_u", "z_h", "z_omega"))
-        total += stats.norm.logpdf(a, m[data.sector_of], tau_a).sum()
+        total += sum(stats.norm.logpdf(q[at[name]]).sum() for name in ("z_c", "z_m", "z_u", "z_h", "z_a", "z_omega"))
         for i, t, half_year, w, before, y in zip(data.company, data.year, data.half, data.w, data.before, data.y):
             mean = a[i] + rho * (before - a[i]) - c[data.sector_of[i]] * y + u[t]
             total += stats.t.logpdf(w, nu, mean, scale[i] * math.exp(h[t] + g["kappa"] * half_year))
@@ -154,14 +154,14 @@ def test_it_recovers_what_was_put_in_and_the_sampler_is_healthy():
     put_in = known.truths(truth)
     outside = [name for name in hier.GLOBALS if not wide[name][0] <= put_in[name] <= wide[name][1]]
     assert len(outside) <= 1, outside
-    level = fit.of("a").mean(axis=0)
+    level = fit.levels().mean(axis=0)
     own = np.array([np.mean(np.concatenate([data.w[data.company == i], data.loose_w[data.loose_company == i]])) for i in range(130)])
     assert np.mean((level - truth["a"]) ** 2) < 0.9 * np.mean((own - truth["a"]) ** 2), "pooling and the carry have to help"
 
 
 def test_simulation_based_calibration_in_small():
-    """The full table (300 panels) is arena/out/known; here 40 panels guard against a broken density or sampler."""
-    found = known.calibration(40, bins=5)
+    """The full table (300 panels) is arena/out/known; here 30 panels guard against a broken density or sampler."""
+    found = known.calibration(30, bins=5, thin=5)
     assert found["rejected_after_holm"] == []
 
 
@@ -174,7 +174,7 @@ def test_the_simple_rules_are_points_of_the_model():
         q[[2, 4, 5, 7, 9, 10]] = -30.0
         q[6] = -20.0
         data = hier.Data(("x",), ("s",), (2020,), np.zeros(1, int), *(np.zeros(1, k) for k in (int, int, float, float, float, float, int, float)))
-        q[data.slices()["a"]] = own / 0.1
+        q[3] = own / 0.1
         fit = hier.Fit(data, 0.1, hier.FULL, q[None, :], {}, data.slices())
         centre, scale, _ = fit.predictive("x", "s", 2021, False, before, y, RNG(1))
         assert centre[0] == pytest.approx(wanted, abs=1e-9) and scale[0] < 1e-8

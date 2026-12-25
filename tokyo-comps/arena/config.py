@@ -31,8 +31,8 @@ PRIORS = {
     "log_nu_mean": 2.0, "log_nu_sd": 1.0,       # degrees of freedom are 2 + exp(...): median 9, 2.5% to 97.5% about 3 to 54
 }
 CHAINS = 4
-WARMUP = 400
-DRAWS = 500                                     # per chain, kept
+WARMUP = 500
+DRAWS = 750                                     # per chain, kept
 TARGET_ACCEPT = 0.9
 MAX_DEPTH = 9
 REFIT_AFTER = 10                                # a model is refitted when at least this many more finished company-years are known
