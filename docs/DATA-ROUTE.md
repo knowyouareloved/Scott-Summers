@@ -115,11 +115,16 @@ so a refresh there would have taken away what they stand on. Now:
 The page's "This year so far" therefore keeps showing the frozen study's last day, and says which day that is. Letting
 it move on with new reports would print the frozen study's record beside forecasts that study never scored.
 
-**What has not been seen.** The workflow has never run on GitHub: the key is not in this repository. What has run is
-`python3 tools/rehearse_refresh.py DIR`: the same command, the project's own pipeline and studies, against a stand-in
-for EDINET with three made-up filings, then the second job's part and the checks CI would run on the result. EDINET's
-and the price feeds' real answers, GitHub's cache, the hand-over between the jobs and the pull request itself are first seen on the
-first real run.
+**What has been seen, and what not.** The workflow has never run on GitHub: the key is not in this repository. What has
+run is `python3 tools/rehearse_refresh.py DIR`: the same command, the project's own pipeline, study and scorer, against a stand-in for
+EDINET with three made-up filings, then the second job's part and the checks CI would run on the result. It changed
+66 files, all on the list; no frozen file moved; the made-up annual report of a company outside the evidence was
+scored as such. The first rehearsal also found four checks that would have turned red after the first real refresh,
+because they compared the day's data with the registered runs; they are mended.
+
+First seen on the first real run: EDINET's and the price feeds' real answers, GitHub's cache, the hand-over between the two jobs and
+the pull request itself. Expect it to be larger than later ones: 34 companies of the comparison page have never been fetched, and the
+extracts in `data/debug` are replaced by fuller ones in `data/facts`.
 
 ## Repeating it
 

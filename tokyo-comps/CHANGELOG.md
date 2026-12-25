@@ -14,8 +14,8 @@ Forecasts for years that are not over, put on record before anybody can know how
   of the year forecasts sales better than the plain sum. The unit of evidence is the fiscal year, not the company,
   because all companies share a year's luck. In simulation three years show that claim about 3 times in 10, even if
   it is as true as it looked. One year cannot decide it.
-- **The models** ([arena/README.md](arena/README.md)): a hierarchical Bayesian model with a sampler of its own, checked against known answers before it saw
-  a real number; boosted quantiles; three ways of combining forecasts; ranges that learn from their own misses.
+- **The models** ([arena/README.md](arena/README.md)): a hierarchical Bayesian model with a sampler of its own,
+  checked against known answers, its design fixed before any forecast was scored; boosted quantiles; three ways of combining forecasts; ranges that learn from their own misses.
   In the workshop, on the years they were built on, the best came 34% closer than the plain sum for sales and 19%
   for operating profit. For sales the lead over the best simple rule is not clear even there (interval over years:
   11% worse to 36% better).
