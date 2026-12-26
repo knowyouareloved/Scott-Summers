@@ -373,3 +373,20 @@ far, at any time: `python -m arena.score`, or `arena/record/live/`.
 ## Deviations from the protocol
 
 None so far.
+
+### Known faults of the locked program
+
+Found on 26 December 2026, after the lock, by simulating the filings of 2027 through the whole chain. The files are sealed, so nothing in them was
+changed. **None of these touches a locked forecast or the score of fiscal 2026.** The first two are held by tests that are expected to fail
+(`tests/test_arena_known_faults.py`).
+
+| # | Fault | What it does | Until when it does nothing |
+|---|---|---|---|
+| F1 | `python -m arena.score --lock` and `python -m arena.study --workshop` read the frozen panel only, and `nowcast/out/real` with it. Section 7 says the next lock is made "by the same command" | In November 2027 the command sees no report filed since December 2026, takes the year for fiscal 2026 and refuses. **Fiscal 2027 could not be locked, and by section 7 a year that is not locked in its window is lost** | 20 November 2027. The program has to be repaired before that day, and the repair listed here |
+| F2 | A lock names the hashes of the frozen files (`locking.DATA`), not of `data/live` | The next lock will stand on reports whose files it does not name | The next lock |
+| F3 | The model of P2 and P3 is read from the newest workshop table (`champion_of`) | A second workshop may name another model. The program would then start a second claim under the same name beside the first, each with its own chance of error of 1 in 40, and section 6 allows one | The next lock. To keep the promise, `hier` and `pool` have to be named by hand |
+| F4 | "It does not matter when the program is run" has one exception: a report that its company withdraws | Read before the withdrawal it is the outcome; read afterwards, EDINET lists it as withdrawn and the report filed in its place is | No case is known among the 1,332 annual reports held |
+
+A fault in how reports are fetched, which is not part of the locked program, was repaired the same day, before any outcome existed: a report listed
+without a securities code (a company that has left the market) or one whose download failed three times would have been called
+`no_report_by_close` although it had been filed in time (`docs/DATA-ROUTE.md` at the root, "The refresh").
