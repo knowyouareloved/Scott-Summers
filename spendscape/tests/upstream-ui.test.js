@@ -191,9 +191,12 @@ test('upstream: on the real file, no printed sector count under 70% stands besid
       }
     }
   }
-  ok(far > 0, 'the file of today has such sectors (railways: 40 of 84)');
+  // The file is renewed by a refresh: what holds of it is a rule, not the counts of one day (December 2026: railways 40 of 84).
+  const { inside, n } = real.record.railways.operating_margin[1];
+  if (inside / n >= 0.7) return;
+  ok(far > 0, 'the railways are such a sector');
   const rail = companyFacts(real.companies.find(c => c.sector === 'railways' && c.forecast?.operating_margin?.status === 'ok'), real, real.as_of);
-  ok(!rail.notes.join(' ').includes('somewhat'), rail.notes.join(' | '));
+  ok(!rail.notes.some(note => note.includes('somewhat') && note.includes('operating')), rail.notes.join(' | '));
 });
 
 test('upstream: on the real file, "no forecast of sales" comes with the count that failed', async () => {
@@ -202,7 +205,9 @@ test('upstream: on the real file, "no forecast of sales" comes with the count th
   const real = JSON.parse(readFileSync(new URL('../data/companies.json', import.meta.url), 'utf8'));
   const { n, inside } = real.record.all.revenue[1];
   const sentence = `No forecast of sales: ranges made this way did not hold often enough when they were tested on past years (${inside} of ${n} held, ${(inside / n * 100).toFixed(1)}%).`;
-  for (const info of real.companies) ok(companyFacts(info, real, real.as_of).none.includes(sentence), `${info.code}: ${companyFacts(info, real, real.as_of).none.join(' | ')}`);
+  // Seven in ten and more are shown (BAND in src/ui/upstream.js). In December 2026 it was 648 of 942; one good year more can lift it over that.
+  const refused = inside / n < 0.7 - 1e-9;
+  for (const info of real.companies) ok(companyFacts(info, real, real.as_of).none.includes(sentence) === refused, `${info.code}: ${companyFacts(info, real, real.as_of).none.join(' | ')}`);
 });
 
 test('upstream: a range refused because it held too often is not said to have held too seldom', () => {

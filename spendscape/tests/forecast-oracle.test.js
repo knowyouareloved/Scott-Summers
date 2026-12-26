@@ -21,7 +21,7 @@ import { test, eq, ok } from './harness.js';
 import { civilFromDay, daysFromCivil, isoMonth } from '../src/engine/calendar.js';
 import { forecastSpend } from '../src/engine/forecast.js';
 
-export const ORACLE_SHA256 = '4a8594dd236c877f61e8c267d13d9720dc286752dbe5c99c32d2a85b8e87ff15';
+export const ORACLE_SHA256 = '81d3b3c553b3bcff40234c9b6e0a6f65b79c6a3f1ed37cffca069f8d680a50d0';
 
 const url = new URL('./fixtures/forecast-oracle.json', import.meta.url);
 

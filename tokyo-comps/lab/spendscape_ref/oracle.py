@@ -9,12 +9,13 @@ The file (format "spendscape-forecast-oracle@1"):
     { format, generator,
       ledgers: { id: { merchants: [str], day: [int], cents: [int], merchant: [int] } },
       cases: [ { name, why, ledger: id, upTo: int | null, drop: [int],
-                 calls: [ { opts: { horizon?, level? }, expected } ] } ] }
+                 calls: [ { opts: { horizon?, level?, through? }, expected } ] } ] }
 
 In a ledger, `day` is days since 1970-01-01 and the rows are sorted by it; `cents` is negative
 for spending; `merchant[i]` indexes `merchants`. A case forecasts the rows of its ledger whose
 day is at most `upTo` (null: all of them), without the rows whose index is in `drop`: several
-cases look at one household on different days. `expected` is forecastSpend's whole result
+cases look at one household on different days. `through` is the day number of the day the
+statement was made; without it the last row is the last thing known. `expected` is forecastSpend's whole result
 after a JSON round trip. Every case names the branch of the method it is there for.
 
 The ledgers come from Python's Mersenne Twister through random.Random(seed).random() only,
@@ -297,6 +298,34 @@ def build() -> dict[str, Any]:
 
         case(f"one company's rows: {name.lower()}", "most rows are zero; spending at one name only, every month, some months, or stopped",
              "one company", (2024, 5, 18), drop=other)
+
+    # The day the statement was made is known (`through`). The same ledgers as above, so each case has a twin that
+    # was not told: the two differ only by what the days without a row say.
+    def told(*day: int, **opts: Any) -> dict[str, Any]:
+        return {"through": days_from_civil(*day), **opts}
+
+    case("told: made on the day of the last row", "nothing new about this month, but the earlier ones are replayed on the day itself",
+         "steady", (2025, 6, 14), calls=(told(2025, 6, 14), told(2025, 6, 14, horizon=1, level=0.95)))
+    case("told: made five days after the last row", "five quiet days are five days without spending", "sparse", (2025, 5, 11),
+         calls=(told(2025, 5, 16),))
+    case("told: replayed months without a row by that day", "on the 1st and the 2nd many earlier months had nothing yet",
+         "sparse", (2025, 5, 2), calls=(told(2025, 5, 2),))
+    case("told: made in the next month", "the last row's month is complete and the new month has nothing in it yet",
+         "steady", (2025, 5, 27), calls=(told(2025, 6, 3),))
+    case("told: the last row's month would not have been complete", "a last row on the 20th, and a statement of the 4th after it",
+         "steady", (2025, 5, 20), calls=(told(2025, 6, 4),))
+    case("told: made in the month's last three days", "no month in progress, as for a last row there", "steady", (2025, 4, 25),
+         calls=(told(2025, 4, 28),))
+    case("told: a whole month without a row", "a month without rows stays a month that was not exported", "steady", (2025, 3, 30),
+         calls=(told(2025, 5, 12),))
+    case("told: four months later", "history that old is refused, whoever says the day", "steady", (2025, 1, 30),
+         calls=(told(2025, 6, 12),))
+    case("told: rent four days late", "the day makes the bill late, where the last row did not", "grace", (2023, 10, 7), drop=no_rent,
+         calls=(told(2023, 10, 9),))
+    case("told: a day before the last row is refused", "it cannot be", "steady", (2025, 6, 14), calls=(told(2025, 6, 1),))
+    case("told: seven years", "longer than the replay reaches", "long", (2025, 11, 7), calls=(told(2025, 11, 9),))
+    case("told: one company's rows", "the Upstream card tells its forecasts the same day", "one company", (2024, 5, 18),
+         drop=lambda day, merchant: merchant not in ("CONVENIENCE", "PAYROLL") and merchant not in SHOPS, calls=(told(2024, 5, 20),))
 
     return {"format": FORMAT, "generator": "tokyo-comps lab/spendscape_ref/oracle.py",
             "ledgers": {key: {"merchants": list(ledger.merchants), "day": list(ledger.day), "cents": list(ledger.cents),

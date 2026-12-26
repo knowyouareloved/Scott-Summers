@@ -4,7 +4,7 @@
 //
 // It is synchronous and DOM-free, so the same object runs inside the worker
 // (src/worker.js), in-process as the fallback (src/client.js) and under `npm test`.
-// Every call that changes the data (ingest, setOverrides, setOverride, setLearning, setCurrency, reset)
+// Every call that changes the data (ingest, setOverrides, setOverride, setLearning, setCurrency, setDay, reset)
 // returns state = { run, results }: `results` is what the dashboard draws, `run` is the
 // receipt of how those numbers were produced. What is handed out is frozen, not copied: the
 // in-process fallback gives these very objects to the page, and a caller that could write
@@ -48,12 +48,14 @@ import {
 } from './batch.js';
 import { readTexts, learnFrom, learnWords, markWords, THRESHOLD } from './learn.js';
 import { CATEGORY_NAMES } from '../categorize.js';
-import { isoDay } from './calendar.js';
+import { isoDay, dayOfIso } from './calendar.js';
 import {
   kSummarize, kMonthlyByCategory, kByCategory, kTopMerchants, kDailySpend, kUsedCategories, buildFooters, queryRows, wholeOr,
 } from './kernels.js';
 import { kDetectRecurring, kDetectAnomalies, kBuildInsights, completeMonths } from './detect.js';
 import { forecastSpend } from './forecast.js';
+import { statementDay } from './statement-day.js';
+import { PLAN, planAhead, planRecord, readSpending, seedOf } from './plan.js';
 import { readSnapshot, cleanChoices, answerParts, matchDescriptions, upstream, rowMask, explainMerchant } from './upstream.js';
 
 const QUARANTINE_SAMPLE = 100;
@@ -84,6 +86,8 @@ function insightsOf(batch, { summary, recurring, anomalies, monthly }, currency)
  * What aggregate() keeps of one batch's rows between calls.
  * @typedef {import('./detect.js').DetectMemo & { summary?: import('./types.js').Summary, daily?: Record<string, number>,
  *   footers?: import('./types.js').Footer[], forecast?: import('./types.js').ForecastResult,
+ *   statement?: ReturnType<typeof statementDay>, spending?: ReturnType<typeof readSpending>,
+ *   plan?: import('./types.js').PlanResult, planRecord?: import('./types.js').PlanRecord,
  *   matches?: ReturnType<typeof matchDescriptions>, upstream?: import('./types.js').Upstream,
  *   own?: Map<string, any> }} AggregateMemo
  */
@@ -108,8 +112,17 @@ function upstreamOf(batch, companies, memo) {
   if (file === null) return NO_COMPANY_FILE;
   if (file.ok === false) return { status: 'unavailable', reason: file.reason };
   memo.matches ??= matchDescriptions(batch);
-  return memo.upstream ??= upstream(batch, file, companies.choices, memo.matches, memo.own ??= new Map());
+  return memo.upstream ??= upstream(batch, file, companies.choices, memo.matches, memo.own ??= new Map(), knownDay(memo.statement));
 }
+
+/** The day to forecast from when somebody or something says it, or null: then the last row decides. */
+const knownDay = statement => (statement && statement.source !== 'row' ? statement.day : null);
+
+/** results.statement: statementDay()'s answer with its day numbers as dates; null for an empty ledger. */
+const statementResult = found => found && {
+  day: isoDay(found.day), lastRow: isoDay(found.lastRow), silence: found.day - found.lastRow, quiet: found.quiet, source: found.source, file: found.file,
+  asked: found.asked && { day: isoDay(found.asked.day), silence: found.asked.day - found.lastRow, source: found.asked.source, file: found.asked.file },
+};
 
 /**
  * Every dashboard number, from the columns, and the forecast made from them.
@@ -118,6 +131,7 @@ function upstreamOf(batch, companies, memo) {
  * the daily totals, the monthly footers, the forecast (it reads merchants and amounts), which
  * charges recur and each merchant's own baseline. A call with the same memo, after a category
  * correction or a turn of the learning switch, computes only what a category can change.
+ * `memo.statement` is the day the ledger reaches, put there by the engine: without one the last row decides.
  * @param {import('./types.js').Batch} batch
  * @param {string} currency
  * @param {AggregateMemo} [memo]
@@ -128,7 +142,8 @@ function aggregate(batch, currency, memo = {}, companies = { file: null, choices
   memo.summary ??= kSummarize(batch);
   memo.daily ??= kDailySpend(batch);
   memo.footers ??= buildFooters(batch);
-  memo.forecast ??= forecastSpend(batch);
+  const through = knownDay(memo.statement);
+  memo.forecast ??= forecastSpend(batch, through === null ? undefined : { through });
   /** @type {import('./types.js').Results} */
   const results = {
     summary: memo.summary,
@@ -143,6 +158,8 @@ function aggregate(batch, currency, memo = {}, companies = { file: null, choices
     usedCategories: kUsedCategories(batch),
     // Where spending is heading, with its own backtest.
     forecast: memo.forecast,
+    // The day it was made from, who says so, and a day nobody was sure enough of to use.
+    statement: statementResult(memo.statement ?? null),
     // Where the money went, by listed company; 'unavailable' until a snapshot is handed in.
     upstream: upstreamOf(batch, companies, memo),
   };
@@ -259,7 +276,8 @@ export function createEngine(options) {
   /** @type {AggregateMemo} */
   let memo;                                           // see aggregate(): replaced with the batch's rows
   // One entry per import, in import order, parallel to `files` (the receipts):
-  // { name, size, error } for a file that could not be read, otherwise { name, size, id }.
+  // { name, size, error } for a file that could not be read, otherwise { name, size, id, made, opened }:
+  // the file's own date and the day it was first opened, as day numbers or null (statement-day.js).
   let entries;
   // One parsed file per distinct content, by contentId, shared by every import of it:
   // { name, source, key, evidence, needs, scan, reading, result }. `source` is the content alone,
@@ -279,6 +297,10 @@ export function createEngine(options) {
   // overrides, so they survive reset. Neither changes a row, a category or any other result.
   /** @type {CompanyState} */
   const companies = { file: null, choices: {} };
+  // What the person said about the day the statement was made: about a ledger that ends with this
+  // last row and about no other, so it is forgotten with the ledger. Day numbers.
+  /** @type {{ day: number, lastRow: number } | null} */
+  let answer = null;
   let last;                                           // { op, stages, reread, totalMs } of the last call
 
   /**
@@ -308,6 +330,7 @@ export function createEngine(options) {
     files = [];
     entries = [];
     contents = new Map();
+    answer = null;
     const stages = deepFreeze(['parse', 'dedupe', 'categorise', 'aggregate'].map(skipped));
     last = { op: 'reset', stages, reread: NO_REREAD, totalMs: 0 };
   }
@@ -362,8 +385,28 @@ export function createEngine(options) {
     };
   }
 
+  // The newest row of a parsed file, by its result: a re-read file has another result.
+  const newestRows = new WeakMap();
+  function newestRow(result) {
+    let newest = newestRows.get(result);
+    if (newest === undefined) {
+      newest = -Infinity;
+      for (const day of result.day) if (day > newest) newest = day;
+      newestRows.set(result, newest);
+    }
+    return newest;
+  }
+
+  /** The day the ledger of `target` reaches, from every import in `imports` read as `known` has them. */
+  function dayOf(target, imports, known) {
+    return statementDay(target, imports.filter(e => !e.error).map(e => {
+      const content = known.get(e.id);
+      return { name: e.name, titles: content.titles, lastRow: newestRow(content.result), made: e.made, opened: e.opened };
+    }), answer);
+  }
+
   /** Scan one input, or find the parsed file an earlier import of the same content left. */
-  function scanInput(input, known) {
+  function scanInput(input, known, about) {
     const name = String(input?.name ?? 'untitled');
     const text = input?.text;
     try {
@@ -373,10 +416,11 @@ export function createEngine(options) {
       const note = encodingNote(input.decoded), source = contentId(name, text), id = note ? `${source}\u0000${note}` : source;
       if (!known.has(id)) {
         const scan = scanFile(name, text, { ...scanOptions, encodingNote: note });
-        const { evidence, needs } = scan;
-        known.set(id, { name, source, key: headerKey(scan.headers), evidence, needs, scan, reading: null, result: null });
+        const { evidence, needs, titles } = scan;
+        known.set(id, { name, source, key: headerKey(scan.headers), titles, evidence, needs, scan, reading: null, result: null });
       }
-      return { name, size: text.length, id };
+      const dayOr = iso => { const day = dayOfIso(iso); return Number.isNaN(day) ? null : day; };
+      return { name, size: text.length, id, made: dayOr(about?.made), opened: dayOr(about?.opened) };
     } catch (error) {
       return { name, size: typeof text === 'string' ? text.length : 0, error };
     }
@@ -417,8 +461,13 @@ export function createEngine(options) {
    * Nothing is committed until every step has succeeded, so a throw leaves the engine
    * exactly as it was. A file whose header cannot be mapped is reported on the receipt
    * (error + zero counts) as long as at least one other file in the call loads.
+   *
+   * `about[k]` is what the caller knows of inputs[k] beside its text, on its own calendar:
+   * { made, opened }, the file's own date and the day it was first opened ('YYYY-MM-DD' or null).
+   * They decide which day the forecast is made from (statement-day.js) and nothing else: no row,
+   * no sum and no checksum depends on them.
    */
-  function ingest(inputs) {
+  function ingest(inputs, about = []) {
     if (!Array.isArray(inputs) || !inputs.length) {
       throw new Error('Nothing to import: expected a list of { name, text } files.');
     }
@@ -427,7 +476,7 @@ export function createEngine(options) {
     // parse: scan the files not seen before, then settle the format of every undecided file
     const [parsed, parseMs] = timed(() => {
       const known = new Map(contents);
-      const fresh = inputs.map(input => scanInput(input, known));
+      const fresh = inputs.map((input, k) => scanInput(input, known, about?.[k]));
       if (!fresh.some(e => !e.error)) return { fresh };
       const { changed, renoted } = settle(known);
       const earlier = entries.filter(e => changed.has(e.id));
@@ -482,8 +531,11 @@ export function createEngine(options) {
       const built = buildBatch(merged.ledger, overrides);
       return [built, learning && Object.keys(overrides).length ? categorise(built) : null];
     });
-    const nextMemo = nothingNew ? memo : {};
-    const [nextResults, aggregateMs] = timed(() => (nothingNew ? results : aggregate(nextBatch, currency, nextMemo, companies)));
+    // A file imported again can still say something new: that nothing had happened by a later day.
+    const nextStatement = dayOf(nextBatch, entries.concat(parsed.fresh), parsed.known);
+    const dayStands = JSON.stringify(nextStatement) === JSON.stringify(memo.statement);
+    const nextMemo = !nothingNew ? { statement: nextStatement } : dayStands ? memo : withDay(nextStatement);
+    const [nextResults, aggregateMs] = timed(() => (nothingNew && dayStands ? results : aggregate(nextBatch, currency, nextMemo, companies)));
 
     const sum = (xs, f) => xs.reduce((a, x) => a + f(x), 0);
     const accepted = sum(good, e => resultOf(e).n);
@@ -502,6 +554,29 @@ export function createEngine(options) {
     files = merged.files; entries = entries.concat(parsed.fresh); contents = parsed.known;
     const reread = deepFreeze(parsed.reread);
     last = { op: 'ingest', stages: deepFreeze(stages), reread, totalMs: round(now() - start) };
+    return state();
+  }
+
+  /** The memo of the same rows under another day: what is forecast goes, everything else stands. */
+  const withDay = statement => ({ ...memo, statement, forecast: undefined, upstream: undefined, own: undefined, plan: undefined, planRecord: undefined });
+
+  /**
+   * What the person says about the day the statement was made: { day, lastRow }, both 'YYYY-MM-DD',
+   * where lastRow is the day of the last row it was said of; null takes it back. It counts while the
+   * ledger ends with that row, whichever comes first, the answer or the files (a restore gives the
+   * answer first). Only the forecasts are made again.
+   */
+  function setDay(said) {
+    if (said === null || said === undefined) answer = null;
+    else {
+      const day = dayOfIso(said.day), lastRow = dayOfIso(said.lastRow);
+      if (Number.isNaN(day) || Number.isNaN(lastRow)) throw new Error('setDay: expected { day, lastRow }, both dates like "2026-06-14", or null.');
+      if (day < lastRow) throw new Error('setDay: a statement cannot be older than its last row.');
+      answer = { day, lastRow };
+    }
+    memo = withDay(dayOf(batch, entries, contents));
+    results = deepFreeze(aggregate(batch, currency, memo, companies));
+    last = { ...last, op: 'setDay' };
     return state();
   }
 
@@ -694,6 +769,44 @@ export function createEngine(options) {
     return queryRows(batch, q, isObject(page) ? page : {}, only);
   }
 
+  /** What a plan is made of beside the rows: the ledger's own checksum as the seed, and the day it reaches. */
+  function planOptions() {
+    const through = knownDay(memo.statement);
+    return { seed: seedOf(ledger.checksum), months: PLAN.MONTHS, spending: memo.spending ??= readSpending(batch), ...(through !== null && { through }) };
+  }
+
+  /**
+   * plan.js asks for a history without a gap of more than PLAN.HOLE days between two rows. A day that somebody said can lie
+   * further than that after the last row: the months between would count as months in which nothing was bought.
+   * @returns {import('./types.js').NoPlan | null}
+   */
+  function silentTooLong() {
+    const { statement } = memo;
+    if (!statement || statement.day - statement.lastRow <= PLAN.HOLE) return null;
+    return {
+      status: 'insufficient', asOf: isoDay(statement.day), complete: 0, required: PLAN.MIN_MONTHS,
+      reason: `The last row is ${statement.day - statement.lastRow} days older than the statement. After more than ${PLAN.HOLE} days without a row, the ledger does not show what was spent in the meantime.`,
+    };
+  }
+
+  /**
+   * The months ahead as simulated futures (plan.js), with one bill changed if `change` says so: { merchant, kind: 'cancel' } or
+   * { merchant, kind: 'price', amount }. Asked for by the page once the dashboard is drawn, so that an import does not wait for
+   * it; the plan without a change is kept until the rows or the day change.
+   * @param {import('./types.js').PlanChange | null} [change]
+   * @returns {import('./types.js').PlanResult}
+   */
+  function plan(change = null) {
+    if (change === null) return memo.plan ??= deepFreeze(silentTooLong() ?? planAhead(batch, planOptions()));
+    const { merchant, kind, amount } = change;
+    if (typeof merchant !== 'string' || (kind !== 'cancel' && kind !== 'price')) throw new Error('plan: expected a change like { merchant, kind: "cancel" } or { merchant, kind: "price", amount }.');
+    if (kind === 'price' && !(typeof amount === 'number' && amount >= 0 && amount <= 1e9)) throw new Error('plan: the new price must be a number, 0 or more.');
+    return deepFreeze(silentTooLong() ?? planAhead(batch, { ...planOptions(), change: { merchant, kind, ...(kind === 'price' && { amount }) } }));
+  }
+
+  /** How such plans would have done on this ledger's earlier months. Slower than the plan, so it is a question of its own. */
+  const planRecordOf = () => memo.planRecord ??= deepFreeze(planRecord(silentTooLong() ? { ...batch, n: 0 } : batch, planOptions()));
+
   /** One page of the rows that were refused, in import order. */
   function quarantine(offset = 0, limit = 50) {
     const from = wholeOr(offset, 0), count = wholeOr(limit, 50);
@@ -705,8 +818,8 @@ export function createEngine(options) {
   function reset() { clear(); return state(); }
 
   const ops = {
-    ingest, setOverrides, setOverride, setLearning, setCurrency, setSnapshot, setCompany, setCompanies,
-    rows, explain, explainCompany, quarantine, reset, state,
+    ingest, setOverrides, setOverride, setLearning, setCurrency, setSnapshot, setCompany, setCompanies, setDay,
+    rows, explain, explainCompany, plan, planRecord: planRecordOf, quarantine, reset, state,
   };
 
   /**

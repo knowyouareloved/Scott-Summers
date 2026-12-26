@@ -47,7 +47,7 @@ test("data can't become markup: nothing writes HTML from a string", () => {
 
 test("a section fetched on demand waits for every script it brings, so a lost one can be asked for again", () => {
   const lists = [...text("src/view/ahead.js").matchAll(/code\(\[([^\]]+)\], \(\) => import\("\.\/([^"]+)"\)/g)];
-  assert.equal(lists.length, 2);
+  assert.equal(lists.length, 3);
   for (const [, names, entry] of lists) {
     const named = [...names.matchAll(/"([^"]+)"/g)].map((n) => `src/${n[1]}.js`);
     assert.deepEqual(named.sort(), [...modules(false, `src/view/${entry}`)].filter((f) => !first.includes(f)).sort(), entry);
@@ -61,16 +61,21 @@ test("a first visit stays light: page under 130 KB compressed, data under 60 KB"
   assert.ok(page < 130_000, `${page} bytes: ${JSON.stringify(parts)}`);
   // what a reader who scrolls to the forecasts adds, once; and it must really come later
   const later = js.filter((f) => !first.includes(f));
-  const year = ["src/nowcast.js", "src/view/nowcast.js", "src/words-nowcast.js"], next = later.filter((f) => !year.includes(f));
+  const year = ["src/nowcast.js", "src/view/nowcast.js", "src/words-nowcast.js", "src/yen.js"], locked = ["src/record.js", "src/view/record.js", "src/words-record.js"], next = later.filter((f) => !year.includes(f) && !locked.includes(f));
   assert.deepEqual(next.sort(), ["src/forward.js", "src/view/forward.js", "src/view/forwardtrace.js", "src/words-forward.js"]);
   assert.ok(next.reduce((n, f) => n + gz(f), 0) < 18_000);
   // and what "This year so far" adds, once, for a reader who gets to it: its code, words and stylesheet
   assert.deepEqual(later.filter((f) => year.includes(f)).sort(), year);
-  assert.ok(year.concat("nowcast.css").reduce((n, f) => n + gz(f), 0) < 25_000);
-  assert.doesNotMatch(html, /nowcast/, "nothing of it is asked for by the page itself");
-  assert.match(text("src/view/ahead.js"), /sheet\("nowcast\.css"\)/);
-  for (const m of text("nowcast.css").matchAll(/var\(--([\w-]+)\)/g)) assert.match(css, new RegExp(`--${m[1]}:`), `nowcast.css uses a colour the page defines: ${m[1]}`);
-  assert.doesNotMatch(text("nowcast.css"), /#[0-9a-f]{3,6}\b|url\(/i, "no colour of its own, nothing fetched");
+  assert.ok(year.concat("nowcast.css").reduce((n, f) => n + gz(f), 0) < 25_500);
+  // and "On the record", for a reader who gets to that
+  assert.deepEqual(later.filter((f) => locked.includes(f)).sort(), locked);
+  assert.ok(locked.concat("record.css").reduce((n, f) => n + gz(f), 0) < 10_500);
+  assert.doesNotMatch(html, /nowcast|record\.(js|css)/, "nothing of them is asked for by the page itself");
+  for (const f of ["nowcast.css", "record.css"]) {
+    assert.ok(text("src/view/ahead.js").includes(`sheet("${f}")`), f);
+    for (const m of text(f).matchAll(/var\(--([\w-]+)\)/g)) assert.match(css, new RegExp(`--${m[1]}:`), `${f} uses a colour the page defines: ${m[1]}`);
+    assert.doesNotMatch(text(f), /#[0-9a-f]{3,6}\b|url\(/i, "no colour of its own, nothing fetched");
+  }
   // counted apart, because the monthly refresh changes it and more companies are coming
   assert.ok(gz("data/universe.json") + gz("data/comps.json") < 60_000);
 });
@@ -85,7 +90,7 @@ test("phones, screen readers, link previews", () => {
   assert.equal([...html.matchAll(/<h1/g)].length, 1);
   assert.match(html, /<main id="app"/);
   assert.match(html, /<noscript>[\s\S]*data\/static\.html[\s\S]*<\/noscript>/);
-  assert.match(html, /property="og:image" content="https:\/\/hiroyukisen\.com\/tokyo-comps\/share\.png"/);
+  assert.match(html, /property="og:image" content="https:\/\/hiroyukisen\.com\/Scott-Summers\/tokyo-comps\/share\.png"/);
   const png = read("share.png"); // drawn by tools/share.html
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
   assert.ok(png.length < 200_000);

@@ -14,7 +14,7 @@ from lab.spendscape_ref import forecast as fc
 from lab.spendscape_ref import fuzz, oracle
 
 # The same string is pinned in Spendscape's tests/forecast-oracle.test.js (ORACLE_SHA256).
-ORACLE_SHA256 = "4a8594dd236c877f61e8c267d13d9720dc286752dbe5c99c32d2a85b8e87ff15"
+ORACLE_SHA256 = "81d3b3c553b3bcff40234c9b6e0a6f65b79c6a3f1ed37cffca069f8d680a50d0"
 
 
 def hand_ledger(everyday, rent=lambda k: 1000, start=(2026, 1), until=None):
@@ -55,6 +55,24 @@ def test_the_month_in_progress_adds_what_is_spent_to_what_is_still_to_come():
     assert current == {"month": "2026-07", "spentSoFar": 1250.0, "point": 1462.5, "lo": current["lo"], "hi": current["hi"],
                        "billsDue": 0.0, "everydayRest": 212.5}
     assert 1250.0 <= current["lo"] < 1462.5 < current["hi"]
+
+
+def test_the_day_of_the_statement_is_the_day_the_month_is_counted_from():
+    # Seven complete months, then only July's rent on the 1st. Not told: it is the 1st, and a whole month of groceries
+    # (median 425) is still to come. Told the 12th: the first half was due on the 10th and did not come, so 212.50 is.
+    ledger = hand_ledger(SIX + [500], until=(2026, 7, 1))
+    assert fc.forecast_spend(ledger)["currentMonth"]["point"] == 1425.0
+    told = fc.forecast_spend(ledger, through=fc.days_from_civil(2026, 7, 12))
+    assert told["asOf"] == "2026-07-12" and told["dayKnown"] is True and told["basis"]["currentMonth"] == {"day": 12}
+    assert (told["currentMonth"]["spentSoFar"], told["currentMonth"]["point"]) == (1000.0, 1212.5)
+    # Earlier months are replayed on the 12th itself; when the day is not known, on their last row by then, the 10th.
+    assert {fold["day"] for fold in told["backtest"]["currentMonth"]["folds"]} == {12}
+    untold = fc.forecast_spend(hand_ledger(SIX + [500], until=(2026, 7, 12)))
+    assert {fold["day"] for fold in untold["backtest"]["currentMonth"]["folds"]} == {10}
+    # Told a day of the next month, July is complete and August has begun with nothing in it.
+    august = fc.forecast_spend(ledger, through=fc.days_from_civil(2026, 8, 2))
+    assert august["currentMonth"]["month"] == "2026-08" and august["backtest"]["completeMonths"] == 7
+    assert "not before its last row" in fc.forecast_spend(ledger, through=ledger.day[-1] - 1)["reason"]
 
 
 def test_the_range_is_the_formula_of_the_design_document():

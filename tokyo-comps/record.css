@@ -1,0 +1,20 @@
+/* "On the record" (src/view/record.js), fetched with that section. One hue for every method: nothing here says which is good.
+   The outcome, once there is one, is the page's mark for a closed account: a double red line. */
+.onrecord > .rc-flag { border: 2px solid var(--red); padding: 10px 14px; margin-bottom: 24px; max-width: none; font-weight: 650; }
+.onrecord .split-main p { max-width: 68ch; } .onrecord .split-main p + p { margin-top: 10px; } .rc-state { font-weight: 650; }
+.rc-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; margin-top: 36px; }
+.rc-box { margin: 0; min-width: 0; font-variant-numeric: tabular-nums; } .rc-box figcaption { display: grid; border-top: 2px solid var(--ink); padding-top: 8px; margin-bottom: 4px; }
+.rc-result b { border-bottom: 4px double var(--red); }
+.rc-rows { list-style: none; } .rc-rows li { border-top: 1px solid var(--rule); padding: 9px 0; }
+.rc-box figcaption + .rc-rows li:first-child { border-top: 0; }
+.rc-name span { color: var(--muted); font-size: 15px; } .rc-what { color: var(--muted); font-size: 15px; max-width: 62ch; margin-top: 2px; }
+.rc-bar { display: block; width: 100%; height: 26px; margin: 3px 0; } .rc-bar line { vector-effect: non-scaling-stroke; }
+.rc-bar .range { fill: var(--green); opacity: .3; } .rc-bar .mid { stroke: var(--ink); stroke-width: 3; } .rc-bar .last { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.rc-bar .out { stroke: var(--red); stroke-width: 6; } .rc-bar .out-gap { stroke: var(--paper); stroke-width: 2; }
+.rc-v span { white-space: nowrap; } .rc-v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; } .rc-v small { color: var(--muted); font-size: 15px; }
+.rk-range { width: 26px; border-radius: 0; background: color-mix(in srgb, var(--green) 30%, var(--paper)); } .rk-mid { width: 3px; height: 16px; border-radius: 0; background: var(--ink); }
+.rk-last { width: 0; height: 18px; border-radius: 0; border-left: 2px dotted var(--muted); } .rk-out { width: 6px; height: 18px; border-radius: 0; border: solid var(--red); border-width: 0 2px; }
+.rc-test { margin-top: 40px; border-top: 1px solid var(--rule); padding-top: 16px; } .rc-test ol { margin: 0; padding: 0; list-style: none; } .rc-test li { padding: 8px 0; } .rc-test p { max-width: 68ch; }
+.rc-print { white-space: nowrap; } .onrecord > .rc-end { margin-top: 24px; font-size: 15px; color: var(--muted); max-width: 68ch; }
+@media (max-width: 1080px) { .rc-boxes { grid-template-columns: minmax(0, 1fr); } }
+@media (forced-colors: active) { .rc-bar *, .rk-range, .rk-mid { forced-color-adjust: none; } }

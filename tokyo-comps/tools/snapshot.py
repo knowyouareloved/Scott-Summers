@@ -11,12 +11,15 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import sys
 from math import floor, log10
 from pathlib import Path
 from typing import Any
 
+from pipeline import extend
+from pipeline import panel as pn
 from pipeline.facts import write_atomic
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,9 +41,17 @@ def significant(x: float, digits: int = 4) -> float | int:
     return int(y) if abs(y) >= 1000 else y
 
 
-def rows(path: Path) -> list[dict[str, str]]:
-    with open(path, encoding="utf-8", newline="") as fh:
-        return list(csv.DictReader(fh))
+def rows(text: str) -> list[dict[str, str]]:
+    return list(csv.DictReader(io.StringIO(text, newline="")))
+
+
+def panel_files(data: Path) -> tuple[str, str]:
+    """panel.csv and companies.csv as text: the frozen ones, or those of the whole panel once reports
+    filed after the freeze are held (data/live, pipeline/extend.py)."""
+    if extend.has_new("history", data):
+        panel, companies = extend.annual_panel(data)
+        return pn.to_csv(panel, pn.PANEL_COLUMNS), pn.to_csv(companies, pn.COMPANY_COLUMNS)
+    return tuple((data / "history" / f).read_text(encoding="utf-8") for f in ("panel.csv", "companies.csv"))  # type: ignore[return-value]
 
 
 def latest_facts(panel: list[dict[str, str]]) -> dict[str, dict[str, dict[str, str]]]:
@@ -156,8 +167,12 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     synthetic = bool(manifest["synthetic"])
     forecasts = json.loads(paths["forecasts"].read_text(encoding="utf-8")) if "forecasts" in paths \
         else {"synthetic": synthetic}
-    text = render(build(rows(paths["panel"]), rows(paths["companies"]), forecasts, synthetic,
-                        {k: hashlib.sha256(p.read_bytes()).hexdigest() for k, p in paths.items()}))
+    panel, companies = panel_files(data)
+    inputs = {"panel": panel, "companies": companies}
+    if "forecasts" in paths:
+        inputs["forecasts"] = paths["forecasts"].read_text(encoding="utf-8")
+    text = render(build(rows(panel), rows(companies), forecasts, synthetic,
+                        {k: hashlib.sha256(t.encode("utf-8")).hexdigest() for k, t in inputs.items()}))
     size = len(text.encode())
     if size > BUDGET:
         print(f"error: {size:,} bytes, the budget is {BUDGET:,}", file=sys.stderr)

@@ -4,7 +4,7 @@
 
 Pick a Tokyo-listed company, choose its peers, and see where it trades against them on EV/Sales, EV/EBITDA, P/E and P/B, how much of that rests on who you compare it with, and which line of which annual report each number came from. In English and Japanese.
 
-🔗 **Live:** https://hiroyukisen.com/tokyo-comps/
+🔗 **Live:** https://hiroyukisen.com/Scott-Summers/tokyo-comps/
 
 ## Why I built it
 
@@ -20,10 +20,11 @@ Comps are the first thing an analyst builds on a deal, and for Japanese companie
 6. **What the price takes for granted.** Three sliders read the share price backwards: which long-run return on equity would it need?
 7. **What next year may bring.** Margin and operating profit as a range, with the record of earlier ranges next to it, and EV over next year's operating profit. Sales, and EV over them, have no range for now because the record was too poor; the page says so. It does not forecast the share price.
 8. **This year so far.** What the company has reported since its fiscal year began, and the full year by plain addition: reported so far plus what the rest of last year brought. A range stands beside it only where earlier ranges at that point of the year held often enough, with the count; elsewhere, as at the start of the year, there is a middle estimate and the reason. It has not been compared with the company's own forecast, and the page says so.
-9. **The comps table**, which sorts, exports to CSV and fits a phone.
-10. **How far off the method usually is**, and how old and how solid the numbers are.
+9. **On the record.** Forecasts of the year in progress by thirteen methods, locked on 25 December 2026, with the day each outcome is due. No outcome is in yet. [Open the page there](https://hiroyukisen.com/Scott-Summers/tokyo-comps/#at=record).
+10. **The comps table**, which sorts, exports to CSV and fits a phone.
+11. **How far off the method usually is**, and how old and how solid the numbers are.
 
-Underlined numbers open their source: the formula, the XBRL element, the raw value and the filing. A link holds the whole view, for example [`#7203&ev=industrial`](https://hiroyukisen.com/tokyo-comps/#7203&ev=industrial).
+Underlined numbers open their source: the formula, the XBRL element, the raw value and the filing. A link holds the whole view, for example [`#7203&ev=industrial`](https://hiroyukisen.com/Scott-Summers/tokyo-comps/#7203&ev=industrial).
 
 ## Can next year be forecast?
 
@@ -65,6 +66,10 @@ The first study had one figure per company per year. A second one asks what the 
 - **Not compared with the companies' own forecasts.** Most listed companies publish one outside EDINET. They are not in this data, so nothing here can say how the page's figure stands against them.
 - **Quarterly reports ended.** For quarters starting on or after 1 April 2024 none is filed with EDINET; a company files one half-year report. The page can show two points for a year in progress; the quarter results describe the years to 2024.
 
+## The forecasts on the record
+
+Both studies used up the past: every year in the data has now been looked at. So thirteen forecasters, from plain addition to a hierarchical Bayesian model, have put forecasts for 123 company-years without an annual report yet (119 of them count) into [one locked file](arena/record/2026/), and the rule that will score them was written first ([docs/ARENA.md](docs/ARENA.md)). The first claim is about no model: that a company's own usual share of the year is closer for sales than the plain sum. One year cannot decide it, because all companies share a year's luck. The first outcomes that count are due by the end of March 2027. What the models did on the years they were built on is exploratory: [arena/README.md](arena/README.md).
+
 ## How it works
 
 ```
@@ -80,13 +85,14 @@ quarterly and half-year reports ─► data/inyear/ (frozen) ─► nowcast/ (te
 ```
 
 - **Two halves.** The left half needs a key and a network. The right half is a pure function of committed files, so every number can be rebuilt from its commit with `python -m pipeline.build --from-facts`. CI checks that on every push.
-- **Monthly refresh.** A GitHub Actions workflow reads the new filings and prices on the 3rd of each month, or on demand. If a company loses a number or something jumps more than a year can explain, it publishes nothing, and the page keeps the data it had.
+- **Refresh by one click.** A GitHub Actions workflow reads the new filings and prices and proposes them as a pull request; it cannot write to `main`. If a company loses a number or something jumps more than a year can explain, that part keeps the data it had. It is built and rehearsed offline, and waits for the EDINET key to be added to this repository.
+- **What a study stood on stays as it was.** New reports go beside the frozen panels (`data/live/`), never into them. `pipeline/extend.py` gives the whole: the frozen rows byte for byte, plus the new documents' rows.
 - **The forecasting study is one command,** `python -m lab.study`, and gives the same numbers every time. CI repeats it on made-up companies on every push.
 - **The in-year study is one command too,** `python -m nowcast.study`. The panel it ran on is frozen with the hashes of the reader that made it (`python -m pipeline.inyear --frozen`), and the registered run refuses to run twice.
-- **It feeds a second project.** [Spendscape](https://github.com/knowyouareloved/spendscape), a personal finance page, shows which listed companies your money went to. It gets the figures as [a file with a fixed format](docs/SNAPSHOT.md).
+- **It feeds a second project.** [Spendscape](../spendscape/), a personal finance page, shows which listed companies your money went to. It gets the figures as [a file with a fixed format](docs/SNAPSHOT.md).
 - **Checked against itself.** An annual report states most figures twice. `python -m pipeline.checks` compares the two places for every number; the result is in [data/QUALITY.md](data/QUALITY.md).
 - **Three accounting standards.** The element mappings in `pipeline/elements.yaml` cover Japanese GAAP, IFRS and US GAAP. A missing number stays missing, with the reason. A debt-like line that no mapping knows blocks the debt figure instead of making it too small.
-- **The page is static:** no build step, no dependencies, no requests to other servers, and [a plain version](https://hiroyukisen.com/tokyo-comps/data/static.html) without JavaScript.
+- **The page is static:** no build step, no dependencies, no requests to other servers, and [a plain version](https://hiroyukisen.com/Scott-Summers/tokyo-comps/data/static.html) without JavaScript.
 
 ## Definitions
 
@@ -140,6 +146,7 @@ pip install -r lab/requirements.txt
 python -m lab.study --smoke --check     # the study on made-up companies, about a minute
 python -m nowcast.study --smoke --check # the in-year study on a made-up panel, under a minute
 python -m pipeline.inyear --check       # the real in-year panel rebuilt from the kept reports
+python -m pipeline.extend --check       # both frozen panels rebuilt, and later reports only extend them
 python -m pytest                        # tests use synthetic fixtures or the committed facts
 node --test tests/*.test.mjs
 ```
@@ -151,19 +158,9 @@ export EDINET_API_KEY=...
 python -m pipeline.build --report
 ```
 
-On GitHub the key is the repository secret `EDINET_API_KEY`, and the job is **Actions → Refresh comps data → Run workflow**.
+On GitHub the key is the repository secret `EDINET_API_KEY`, and the job is **Actions → Refresh the data → Run workflow**. What it does, what it may write and what it cannot touch: [docs/DATA-ROUTE.md](../docs/DATA-ROUTE.md).
 
-### What the workflows may write
-
-| Workflow | Starts | Writes |
-|---|---|---|
-| CI | every push and pull request | nothing |
-| Refresh comps data | the 3rd of each month, or by hand | commits `data/` to the branch it runs on, normally `main`: first the comps, then the history, the forecasts and the snapshot. If the first part fails, nothing is committed. If only the second fails, its old files stay ([tested](tests/test_workflows.py)) |
-| Fetch filing history | a push to the branch `weave-data`, or by hand there | `data/history/` and `data/inyear/` on that branch only. It brought in the ten years of annual reports, and in December 2026 the quarterly and half-year reports |
-
-Only the last two get the EDINET key. A test checks that no workflow prints it.
-
-These three files run in the repository this project came from. In the joined repository only its own CI runs, read-only and without the key; [docs/DATA-ROUTE.md](../docs/DATA-ROUTE.md) there says how the in-year reports were fetched and copied, run by run.
+The three workflow files in this folder's `.github/` are those of the repository this project came from, kept for reference. They do not run here.
 
 ## Data and credits
 

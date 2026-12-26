@@ -1,7 +1,7 @@
 # tokyo comps: how the parts fit together
 
-Owner: Hiroyuki Sen (GitHub knowyouareloved). Repo: knowyouareloved/tokyo-comps.
-Live: https://hiroyukisen.com/tokyo-comps/
+Owner: Hiroyuki Sen (GitHub knowyouareloved). Repo: knowyouareloved/Scott-Summers, folder tokyo-comps.
+Live: https://hiroyukisen.com/Scott-Summers/tokyo-comps/
 
 Trading comparables for Japanese listed companies, built on EDINET filings.
 Pick a company and see where it trades against its peers, in English or Japanese.

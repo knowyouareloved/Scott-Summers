@@ -7,7 +7,8 @@ import { valueOf } from "../src/trace.js";
 import { syntheticForecasts } from "./fixtures/forecasts.mjs";
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"));
-const universe = json("universe.json"), comps = json("comps.json");
+// the comparison file of the day these fixtures were written for: a refresh renews data/comps.json, and the years named below would move on
+const universe = json("universe.json"), comps = json("../tests/fixtures/comps-2026-12.json");
 const made = () => structuredClone(syntheticForecasts(universe, comps));
 const sectorOf = (code) => Object.keys(universe.sectors).find((s) => code in universe.sectors[s].companies);
 
@@ -132,9 +133,7 @@ test("a year whose range failed is not followed by a later year's range once its
   // Sales one year ahead has no range (648 of 942); two years ahead passed narrowly and is not shown "because it would
   // make no sense without the first year" (README). When the first year's report came due, the page skipped that
   // year and showed the two-year range after all, and an EV/Sales "on next year's forecast" built on it.
-  const file = new URL("../data/forecasts.json", import.meta.url);
-  if (!existsSync(file)) return;
-  const real = JSON.parse(readFileSync(file, "utf8"));
+  const real = json("../tests/fixtures/forecasts-2026-12.json"); // its counts are of that day; a refresh adds a year to them
   const before = forecastFor(real, "7203", "autos", "revenue", "2027-06-30"), after = forecastFor(real, "7203", "autos", "revenue", "2027-07-01");
   assert.deepEqual([before.ok, before.reason, before.record.inside], [false, "range_failed", 648]);
   assert.deepEqual([after.ok, after.reason, after.record], [false, "stale", undefined], "no range, and no middle estimate for a year that is over");

@@ -30,8 +30,10 @@
 // then, and "today" on the day of the last row there was. A replayed forecast is therefore
 // what the page would have shown at the time, and the tests hold it to that.
 //
-// "Today" is the ledger's last day; nothing here reads a clock or a random number, and
-// nothing touches the DOM. Money comes in as integer cents and goes out in currency units.
+// "Today" is the day the statement was made, when the caller knows it (`through`: src/engine/
+// statement-day.js finds it), and otherwise the ledger's last day. A replayed month stands on the
+// same terms: on the same day of its own month when the day is known, on the day of its last row
+// by then when it is not. Nothing here reads a clock or a random number, and nothing touches the DOM. Money comes in as integer cents and goes out in currency units.
 // Why this and not something cleverer: docs/DESIGN.md, section 11.
 import { civilFromDay, daysInMonth, isoDay } from './calendar.js';
 
@@ -150,10 +152,12 @@ const monthKey = ordinal => {
 /**
  * The ledger's months without reading their rows: where each starts and ends in the calendar
  * and in the columns. A month's spending is filled in later, by readMonths(), if it is needed.
+ * `through` is the day the ledger reaches (the last row's, or the later day its statement was
+ * made): the months are those of a ledger with one more row, of amount zero, on that day.
  */
-function outlineMonths(batch) {
+function outlineMonths(batch, through) {
   const { day, monthStart } = batch;
-  return batch.months.map((key, m) => {
+  const months = batch.months.map((key, m) => {
     const start = monthStart[m], end = monthStart[m + 1];
     const [year, month, firstDay] = civilFromDay(day[start]);
     const dayZero = day[start] - firstDay;             // day number of the day before the 1st
@@ -163,6 +167,16 @@ function outlineMonths(batch) {
       spend: 0, upTo: null,
     };
   });
+  const [year, month, dayOfMonth] = civilFromDay(through);
+  const ordinal = year * 12 + month - 1, newest = months[months.length - 1];
+  if (newest.ordinal === ordinal) newest.lastDay = dayOfMonth;
+  else {
+    months.push({
+      ordinal, key: monthKey(ordinal), start: batch.n, end: batch.n, dayZero: through - dayOfMonth,
+      firstDay: dayOfMonth, lastDay: dayOfMonth, length: daysInMonth(year, month), spend: 0, upTo: null,
+    });
+  }
+  return months;
 }
 
 /**
@@ -303,7 +317,7 @@ const dueIn = (bill, ordinal) => ordinal > bill.lastMonth && (ordinal - bill.las
  * Everything a forecast is made from, over `history` (every complete month, oldest first; the
  * months from `readFrom` on have been read). → forecastAt and what the replay needs beside it.
  */
-function createForecaster(batch, history, charges) {
+function createForecaster(batch, history, charges, dayKnown) {
   const indexOf = new Map(history.map((month, i) => [month.ordinal, i]));
   const views = new Array(history.length);
 
@@ -380,14 +394,15 @@ function createForecaster(batch, history, charges) {
   }
 
   /**
-   * Where a ledger that stopped on or before day `cut` of history[u] would have stood: "today"
-   * is the day of the last row there was, not the calendar day. null when it would have had no
-   * month in progress there (no row yet, or the last row within the month's final three
-   * days), too old a history (see MAX_LAG), or no typical month to project.
+   * Where a ledger that stopped on or before day `cut` of history[u] would have stood. When the
+   * day of the statement is known (`dayKnown`), on that day; otherwise "today" is the day of the
+   * last row there was, as it is for the ledger itself. null when it would have had no month in
+   * progress there (no row yet, or a day within the month's final three), too old a history (see
+   * MAX_LAG), or no typical month to project.
    */
   function cutStation(u, cut) {
     const target = history[u];
-    const day = lastRowDay(batch, target, Math.min(cut, target.length));
+    const day = dayKnown ? cut : lastRowDay(batch, target, Math.min(cut, target.length));
     if (!day || day >= target.length - 2) return null;
     if (target.ordinal - history[u - 1].ordinal - 1 > MAX_LAG) return null;
     const view = viewAt(u - 1);
@@ -530,16 +545,21 @@ const insufficient = (asOf, reason, completeMonths = 0) => ({
 
 /**
  * @param {import('./types.js').Batch} batch  the engine's batch (buildBatch in batch.js)
- * @param {{ horizon?: number, level?: number }} [opts]
+ * @param {{ horizon?: number, level?: number, through?: number }} [opts]
  *               horizon = 3, level = 0.8. horizon: a whole number of months from 1 to
  *               FORECAST.MAX_HORIZON; level: a number above 0 and below 1. A value that is
  *               neither is not replaced by a default: the forecast is refused (status
  *               'insufficient') and `reason` names the option, so that nobody is handed an 80%
  *               range who asked for another. An option left out or undefined is its default.
+ *               through: the day number of the day the statement was made, when it is known; not
+ *               before the last row. The month in progress is then counted from that day, and so
+ *               is every replayed one. Left out, the last row is the last thing known.
  * @returns {import('./types.js').ForecastResult}  in full:
  *   status: 'ok' | 'insufficient',
  *   reason?: string,                    plain words, when insufficient
- *   asOf: 'YYYY-MM-DD' | null,          the ledger's last day (null for an empty ledger)
+ *   asOf: 'YYYY-MM-DD' | null,          the day the forecast is made on: `through`, or the ledger's last
+ *                                       day (null for an empty ledger)
+ *   dayKnown: true,                     only when `through` was given
  *   level, horizon,                     as used (when ok)
  *   currentMonth: null | { month, spentSoFar, point, lo, hi, billsDue, everydayRest },
  *                                       point = spentSoFar + billsDue + everydayRest
@@ -560,7 +580,7 @@ const insufficient = (asOf, reason, completeMonths = 0) => ({
  *                                       a bill or a stopped one that was charged after the newest complete
  *                                       month also has since: { month, amount }, its latest charge;
  *                                       amount and lastCharged are what the forecast was made from
- *     currentMonth: null | { day },     the day of the month the ledger stops on
+ *     currentMonth: null | { day },     the day of the month the forecast is made on
  *   },
  *   backtest: {
  *     completeMonths, requiredMonths,
@@ -575,8 +595,8 @@ const insufficient = (asOf, reason, completeMonths = 0) => ({
  *     folds: [{ month, madeAfter, lead, point, lo, hi, baseline, actual, inside }],
  *     currentMonth: null | { day, n, inside, medianError, meanMiss,
  *                            folds: [{ month, day, spentSoFar, point, lo, hi, actual, inside }] },
- *                                       earlier months, each cut at its last row on or before the
- *                                       same day of the month
+ *                                       earlier months, each cut on the same day of the month, or at
+ *                                       its last row by then when the day of the statement is not known
  *     verdict: { about: 'currentMonth' | 'months', n, inside, meanMiss, holds },
  *                                       the replay of the first forecast shown; see verdictOf
  *   }
@@ -588,7 +608,11 @@ export function forecastSpend(batch, opts) {
   const n = batch?.n ?? 0;
   if (!n) return insufficient(null, 'There are no transactions to forecast from.');
 
-  const lastDayNumber = batch.day[n - 1];
+  const dayKnown = opts?.through !== undefined;
+  const lastDayNumber = opts?.through ?? batch.day[n - 1];
+  if (!Number.isInteger(lastDayNumber) || lastDayNumber < batch.day[n - 1]) {
+    return insufficient(isoDay(batch.day[n - 1]), 'No forecast: the day the statement was made must be a day, and not before its last row.');
+  }
   const asOf = isoDay(lastDayNumber);
   if (!Number.isInteger(horizon) || horizon < 1 || horizon > MAX_HORIZON) {
     return insufficient(asOf, `No forecast: the horizon must be a whole number of months from 1 to ${MAX_HORIZON}, and ${String(horizon)} was asked for.`);
@@ -601,7 +625,7 @@ export function forecastSpend(batch, opts) {
   const today = year * 12 + month - 1;                  // ordinal of the ledger's last month
   const firstAhead = today + 1;
 
-  const months = outlineMonths(batch);
+  const months = outlineMonths(batch, lastDayNumber);
   const history = completeMonths(months);                // never holds a month in progress: its rows stop early
   const count = history.length, last = count - 1;
   if (count < MIN_MONTHS) {
@@ -626,7 +650,7 @@ export function forecastSpend(batch, opts) {
   const readFrom = Math.min(oldestOrigin - BILL_LOOKBACK, history[Math.max(0, last - 2 * REPLAY_MONTHS - WINDOW + 1)].ordinal);
   const target = inProgress ? months[months.length - 1] : null;
   const charges = readMonths(batch, months.filter(entry => entry.ordinal >= readFrom));
-  const { forecastAt, viewAt, cutStation, indexOf } = createForecaster(batch, history, charges);
+  const { forecastAt, viewAt, cutStation, indexOf } = createForecaster(batch, history, charges, dayKnown);
 
   let recent = 0;
   for (const entry of history.slice(-WINDOW)) recent += entry.spend;
@@ -696,6 +720,7 @@ export function forecastSpend(batch, opts) {
   return {
     status: 'ok',
     asOf,
+    ...(dayKnown && { dayKnown: true }),
     level,
     horizon,
     currentMonth,

@@ -6,8 +6,8 @@ Drop in the CSV files your bank gives you, overlapping, in any order, as often a
 get one ledger: every row is accounted for, every sum can show the rows it came from, and
 nothing leaves the tab. No backend, no build step, no runtime dependencies.
 
-**Live demo, with sample files: https://hiroyukisen.com/spendscape/?demo**
-· a year in Tokyo, in yen: https://hiroyukisen.com/spendscape/?demo=tokyo
+**Live demo, with sample files: https://hiroyukisen.com/Scott-Summers/spendscape/?demo**
+· a year in Tokyo, in yen: https://hiroyukisen.com/Scott-Summers/spendscape/?demo=tokyo
 
 ![The dashboard with the demo files: the import summary, four totals, a chart of every month by day, spending by month and by category](docs/dashboard.png)
 
@@ -21,10 +21,12 @@ nothing leaves the tab. No backend, no build step, no runtime dependencies.
    rows behind it, and adds them up again.
 3. **Look at the forecast.** Every month is a range, and under it stands what the same method
    would have said about the past months, misses included.
-4. **Correct a category** in the table at the bottom. Every row of that merchant and every chart
+4. **Ask under *Plan ahead*** how likely it is to stay under an amount, by the end of a month up to six months ahead, and what
+   one subscription less would change. The answer counts 1,000 simulated futures.
+5. **Correct a category** in the table at the bottom. Every row of that merchant and every chart
    follow, and the same list takes the correction back. (Learning needs merchants with similar
    names, which the demo does not have: [three lines that show it](#learning-from-corrections).)
-5. **Then try your own file** (*New file*, or drop it on the page).
+6. **Then try your own file** (*New file*, or drop it on the page).
 
 ## Privacy
 
@@ -46,6 +48,7 @@ files ─► ingest.js ─► ledger.js ─► batch.js ─► kernels.js + dete
          quarantine    canonical    distinct     anomalies, monthly         the ridges,
          bad rows      order        description  footers, forecast          the forecast
                  └──────────── src/engine/engine.js, inside one Web Worker ─────────┘
+                              plan.js: the months ahead, asked for after that
 ```
 
 - **Columns and a dictionary.** Dates are `Int32` day numbers, amounts are integer cents in a
@@ -66,9 +69,30 @@ The analysis is deliberately simple. A charge is **recurring** when a merchant's
 steady interval and a steady amount. It is **unusual** by the modified z-score (median and MAD, so
 one laptop cannot hide itself by moving the average). The **forecast** adds the bills that fall
 due to the median of everything else; its ranges come from how far it missed in the past, and
-should hold 8 times in 10. It knows no trend and no season.
+should hold 8 times in 10. It knows no trend and no season. It starts from the day the statement was made, where the file says
+so or you do, and names that day.
 
 Why it is built this way, and what was rejected: [docs/DESIGN.md](docs/DESIGN.md).
+
+## Plan ahead
+
+![The card Plan ahead on a generated ledger: at most €7,500 from September to December, about 4 in 10, with the likely range, the fan of futures and what such plans did on the ledger's own earlier months](docs/plan.png)
+
+A forecast of one month cannot say how likely it is to stay under €12,000 until December, nor what cancelling
+a gym would change. The card draws 1,000 possible futures from your own rows instead, day by day, and counts them: bills on their
+days at their latest price, everyday spending in stretches of two weeks at today's level, large irregular amounts at the rate they came.
+
+- **"About 7 in 10"** is the answer to an amount you type, with the likely range under it.
+- **What if** a subscription stops, or costs more? A second fan from the *same* futures. Only that bill differs, so the difference is that
+  bill and not chance.
+- **Tested before it was shown**, on 3,600 made-up households from two simulators, against a bar written down before the one confirmation run: the 80% range
+  held 79% to 88% of the time up to six months ahead, and when the plan said about 7 in 10, 7 to 8 in 10 came true. Eleven months ahead failed, so the card
+  stops at six.
+- **What it cannot do:** see a change of life coming. Where a job was lost, somebody moved or a child arrived in the months ahead, the range held about half the time.
+  And no real bank statement was tested.
+
+The bar, the results and what failed: [docs/PLAN-AHEAD.md](docs/PLAN-AHEAD.md). Why it is built this way:
+[docs/DESIGN.md](docs/DESIGN.md#18-plan-ahead-why-paths).
 
 ## Learning from corrections
 
@@ -101,12 +125,12 @@ statements are invented, and how much it helps on real ones has not been measure
 ## Upstream: the companies behind the shops
 
 A card shows which companies on the Tokyo Stock Exchange your money went to, and what their latest annual
-report says. Try it with the [Tokyo demo](https://hiroyukisen.com/spendscape/?demo=tokyo): one invented
+report says. Try it with the [Tokyo demo](https://hiroyukisen.com/Scott-Summers/spendscape/?demo=tokyo): one invented
 person's year at real shops.
 
 ![The Upstream card in the Tokyo demo: how much of the spending went to listed companies, one line per company with its latest figures and next year's ranges](docs/upstream.png)
 
-- **The figures** come from my other project, [Tokyo Comps](https://github.com/knowyouareloved/tokyo-comps),
+- **The figures** come from its neighbour here, [Tokyo Comps](../tokyo-comps/),
   which reads them from filings with Japan's financial regulator. They are a file in this repository, checked and
   copied before publishing. The page asks no other site, and nobody learns where you shop.
 - **A shop is matched by name**, from a list written by hand, in Japanese and Latin script. A name that is not
@@ -142,17 +166,18 @@ Off by default. *Keep on this device* stores the ledger in the browser under a p
 
 | | |
 |---|---|
-| Unit and property tests | 627 tests in 23 suites, `npm test`, nothing to install |
-| The real page in Chrome | 229 checks, `npm run test:browser` |
-| Firefox and WebKit | 50 checks in each, and the unit tests inside both, `npm run test:xbrowser` |
-| Attacks on the kept ledger | 81 checks over three engines: tabs closed in the middle of a save, two tabs at once, a full disk, the browser's profile searched for the passphrase, `npm run test:vault` |
-| Accessibility | axe-core on eleven states of the page, two sizes, light and dark: 0 violations, and contrast measured from pixels where axe cannot decide, `npm run test:a11y` |
+| Unit and property tests | 696 tests in 27 suites, `npm test`, nothing to install |
+| The real page in Chrome | 273 checks, `npm run test:browser` |
+| Firefox and WebKit | 54 checks in each, and the unit tests inside both, `npm run test:xbrowser` |
+| Attacks on the kept ledger | 117 checks over three engines: tabs closed in the middle of a save, two tabs at once, a full disk, the browser's profile searched for the passphrase, `npm run test:vault` |
+| Accessibility | axe-core on twelve states of the page, two sizes, light and dark: 0 violations, and contrast measured from pixels where axe cannot decide, `npm run test:a11y` |
 | Against the first version | 100,000 generated rows: equal to the cent, the same rows and reasons counted, and at least 2× faster, `npm run bench:check` |
 | Fuzz | 2,000 generated cases on every pull request (import orders, encodings, the encrypted round trip): no rule broken, `npm run fuzz` |
 | Do the tests notice a bug? | Of small bugs planted at random, 120 of 133 were caught (90.2%, 95% interval 84.0 to 94.2), and after the reviews 64 of 75 (85.3%, 75.6 to 91.6). Version 2 had 84.2% (80.8 to 87.2): the intervals overlap, so this is no proof of progress. `npm run mutate`, [how it was drawn](docs/DESIGN.md#14-how-correctness-is-checked) |
 | Forecast and learning | 1,800 simulated households and 60 invented people, neither of them real statements, `npm run bench:forecast`, `npm run bench:learn` |
-| The forecast, written twice | A second version in Python, written from the design document, gives the same result field for field on 51 fixed calls and on 3,400 random ledgers ([in Tokyo Comps' lab](https://github.com/knowyouareloved/tokyo-comps/tree/main/lab)) |
-| The month in progress, day by day | Studied on 2 × 1,800 simulated households against a bar written down first, and **not shipped**: the figure the card already shows beat "last month" and "pace so far" on days 5 to 25 and its 80% range held 76 to 85% of the time, inside the 75 to 90% asked, but late in the month it lost to plain addition. [DESIGN.md, section 16](docs/DESIGN.md) and [the study](../tokyo-comps/docs/NOWCAST.md) |
+| The forecast, written twice | A second version in Python, written from the design document, gives the same result field for field on 64 fixed calls and on 3,400 random ledgers ([in Tokyo Comps' lab](../tokyo-comps/lab)) |
+| The month in progress, day by day | Studied on 2 × 1,800 simulated households against a bar written down first, and **not shipped**: the figure the card already shows beat "last month" and "pace so far" on days 5 to 25 and its 80% range held 76 to 85% of the time, inside the 75 to 90% asked, but late in the month it lost to plain addition. The reason was the day it counted from; that is mended ([section 17](docs/DESIGN.md#17-which-day-is-it)) and the by-day view is still not built. [DESIGN.md, section 16](docs/DESIGN.md) and [the study](../tokyo-comps/docs/NOWCAST.md) |
+| Plan ahead | 2 × 3,600 simulated households to build it, 3,600 more, once, to confirm it, counted twice by two programs: passed up to six months ahead, failed at eleven, `node bench/plan-study.mjs`, [the bar and the results](docs/PLAN-AHEAD.md) |
 | Types | JSDoc checked by `tsc`, 0 errors in the code of versions 2 and 3, `npm run typecheck` |
 | What reviews found | [docs/REVIEW.md](docs/REVIEW.md) |
 
@@ -174,8 +199,8 @@ the tables, and what version 3 does more slowly than version 2).
 ## Run it locally
 
 ```bash
-git clone https://github.com/knowyouareloved/spendscape.git
-cd spendscape
+git clone https://github.com/knowyouareloved/Scott-Summers.git
+cd Scott-Summers/spendscape
 python3 -m http.server 8000   # any static server; then open http://localhost:8000/?demo
 
 npm test                      # Node 22+, nothing to install
@@ -243,7 +268,7 @@ Every module starts with a comment that says what it does and why.
 ## Not built
 
 Budgets, syncing between devices (the snapshot file is how a ledger moves), and trends or seasons in
-the forecast. [Known limits](docs/DESIGN.md#known-limits) lists what is read wrongly or not at all.
+the forecast of single months (*Plan ahead* has both, as far as the rows support them). [Known limits](docs/DESIGN.md#known-limits) lists what is read wrongly or not at all.
 
 ## How this was built
 

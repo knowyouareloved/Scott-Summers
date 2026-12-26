@@ -51,7 +51,7 @@ const DAY_MONTH_YEAR = new RegExp(
   `^(\\d{1,2})${BETWEEN_PARTS}(\\p{L}{3,12})\\.?${BETWEEN_PARTS}(\\d{4}|\\d{2})(.*)$`, 'u');
 const MONTH_DAY_YEAR = /^(\p{L}{3,12})\.?[\s/.-]+(\d{1,2})(?:,\s*|[\s/.-]+)(\d{4})(.*)$/u;
 // Month names and their usual abbreviations in English, Spanish, German and French, folded.
-const MONTH_NAMES = new Map([
+export const MONTH_NAMES = new Map([
   'jan january ene enero januar janv janvier', 'feb february febrero februar fev fevr fevrier',
   'mar march marzo marz maerz mrz mars', 'apr april abr abril avr avril', 'may mayo mai',
   'jun june junio juni juin', 'jul july julio juli juil juillet', 'aug august ago agosto aout',

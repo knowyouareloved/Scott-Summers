@@ -3,7 +3,7 @@
 // The file used here is SYNTHETIC (tests/fixtures/nowcast.mjs).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
 class El {
@@ -20,14 +20,16 @@ globalThis.document ??= { createElement: (t) => new El(t), createElementNS: (_, 
 globalThis.requestAnimationFrame ??= () => 0;
 
 const { SCHEMA, ENOUGH, STUDY_H1, recordAt, nowcastFor, nowView, narrowing, hasNowcast, due } = await import("../src/nowcast.js");
-const { nowcast, yen } = await import("../src/view/nowcast.js");
+const { nowcast } = await import("../src/view/nowcast.js");
+const { yen } = await import("../src/yen.js");
 const { openTrace } = await import("../src/view/tracepanel.js");
 const { makeContext } = await import("../src/view/context.js");
 const { STRINGS, formatDate } = await import("../src/i18n.js");
 const { syntheticNowcast, compsThen, TODAY, PAST } = await import("./fixtures/nowcast.mjs");
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"));
-const universe = json("universe.json"), comps = json("comps.json"), then = compsThen(comps);
+// the comparison file of the day data/nowcast.json was frozen: a refresh renews data/comps.json, and the years named below would move on
+const universe = json("universe.json"), comps = json("../tests/fixtures/comps-2026-12.json"), then = compsThen(comps);
 const index = Object.fromEntries(Object.entries(universe.sectors).flatMap(([id, s]) => Object.entries(s.companies).map(([c, e]) => [c, { ...e, sector: id }])));
 // two made-up worlds: the year in progress as a reader meets it (one in-year report), and three years earlier (three)
 const file = syntheticNowcast(universe, comps), old = syntheticNowcast(universe, comps, { era: "past" });
@@ -215,7 +217,7 @@ test("a profit worked out from two other lines of the report says so, beside the
 });
 
 test("where the section above shows a profit range for the same year, the two records stand side by side, once", () => {
-  const forward = json("forecasts.json"), all = forward.record.all.operating_income["1"], text = (code, lang, f = forward) => { const ctx = contextFor(code, lang, real); ctx.state.forward = f; return nowcast(ctx).textContent; };
+  const forward = json("../tests/fixtures/forecasts-2026-12.json"), all = forward.record.all.operating_income["1"], text = (code, lang, f = forward) => { const ctx = contextFor(code, lang, real); ctx.state.forward = f; return nowcast(ctx).textContent; };
   for (const [lang, words] of [["en", /The section above does show a profit range for this same year/g], ["ja", /同じ年度の営業利益に幅を示しています/g]]) for (const code of ["7203", "9983"]) {
     assert.equal(text(code, lang).match(words)?.length, 1, `${code} ${lang}`);
     assert.ok(text(code, lang).includes(`(${((all.inside / all.n) * 100).toFixed(1)}%)`) || lang === "ja");
@@ -433,7 +435,8 @@ test("a start-of-year range names its rule and is told apart from the range in t
 
 // ---------- found by use of the page on real companies ----------
 test("the published file: every document a panel names was filed on the day the panel says", () => {
-  const archive = { ...json("history/filings.json").filings, ...json("inyear/filings.json").filings };
+  // the frozen reports, and those a refresh has brought since (pipeline/extend.py)
+  const archive = Object.assign({}, ...["history", "inyear", "live/history", "live/inyear"].map((part) => (existsSync(new URL(`../data/${part}/filings.json`, import.meta.url)) ? json(`${part}/filings.json`).filings : {})));
   let pairs = 0;
   for (const code of Object.keys(real.companies).filter((c) => comps.companies[c]?.financials?.revenue)) for (const panel of draw(code, "en", real).traces) {
     const [, doc, day] = /Document (S100\w+)[\s\S]*?filed (?:by )?(\d+ \w+ \d{4})/.exec(panel);

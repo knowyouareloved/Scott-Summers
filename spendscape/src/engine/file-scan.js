@@ -73,6 +73,8 @@ export class FileScan {
     /** @type {Error | null} */
     this.headerError = null;     // why the first line is not a header, while later lines are tried
     this.linesTriedAsHeader = 0;
+    /** @type {string[]} */
+    this.titles = [];            // the lines above the header row, as text: they may say what the file covers
 
     // ---- candidate rows: accepted unless resolve() finds a reason. One slot per row in each
     // column; all columns grow together (growColumns).
@@ -188,6 +190,7 @@ export class FileScan {
       map = mapColumns(headers);
     } catch (e) {
       this.headerError ??= new Error(`${e.message} The headers in ${this.name} are: ${quoted(headers).join(', ')}.`);
+      this.titles.push(detach(cells.join(' ').slice(0, 300)));
       if (this.linesTriedAsHeader < HEADER_SEARCH_LINES) return NOT_A_HEADER;
       this.error = this.headerError;
       return REFUSED;

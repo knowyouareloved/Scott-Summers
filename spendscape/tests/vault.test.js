@@ -273,10 +273,13 @@ test('snapshot: nothing of the ledger is readable in the file', async () => {
   const files = generateDemoFiles();
   const state = stateOf(files, { currency: 'CHF', overrides: { 'el corte ingles': 'Shopping' } });
   const bytes = await bytesOf(await writeSnapshot(PASS, state, FAST));
+  // Three letters turn up in encrypted bytes by chance, about once in 2^24 places. A leak is in every file written,
+  // chance is not: a short text counts when it is in a second file too, which has a salt and a key of its own.
+  const again = await bytesOf(await writeSnapshot(PASS, state, FAST));
   const cells = new Set(files.flatMap(f => f.text.split(/[\r\n,;|\t"]+/)).filter(cell => cell.length >= 5));
   ok(cells.size > 300, `only ${cells.size} cells to look for`);
   const found = [...cells, ...files.map(f => f.name), 'el corte ingles', 'Shopping', 'currency', 'CHF', state.ledger.checksum, PASS]
-    .filter(text => readable(bytes, text));
+    .filter(text => readable(bytes, text) && (text.length >= 5 || readable(again, text)));
   eq(found, []);
   ok(readable(utf8(files[0].text), [...cells][0]), 'the search finds a cell in the plain file');
 });
@@ -786,6 +789,7 @@ test('vault: a manifest that names record 0 as a file\'s content is damaged, not
     [{ ...good, contents: [{ digest: 'd', bytes: 1.5, records: [id] }] }, /not complete/], [{ ...good, contents: [{ digest: 'd', bytes: 1, records: 'x' }] }, /not complete/],
     [{ ...good, contents: [{ digest: 'd', bytes: 1, records: [1.5] }] }, /not complete/],
     [{ ...good, imports: [null] }, /not complete/], [{ ...good, imports: [{ name: 7, content: 0 }] }, /not complete/],
+    [{ ...good, imports: [{ name: 'a.csv', content: 0, made: 20260614 }] }, /not complete/], [{ ...good, imports: [{ name: 'a.csv', content: 0, opened: null }] }, /not complete/],
     [{ ...good, imports: [{ name: 'a.csv', content: 1 }] }, /not complete/], [{ ...good, imports: [{ name: 'a.csv', content: -1 }] }, /not complete/],
   ];
   let at = (await store.meta()).tag;
@@ -794,7 +798,7 @@ test('vault: a manifest that names record 0 as a file\'s content is damaged, not
     const message = await messageOf(createVault(store, FAST).unlock(PASS));
     ok(words.test(message), `${JSON.stringify(shape).slice(0, 90)}: ${message}`);
   }
-  at = await store.commit({ expect: at, manifest: await seal({ ...good, format: 2 }) });
+  at = await store.commit({ expect: at, manifest: await seal({ ...good, format: 3 }) });
   eq(await codeOf(createVault(store, FAST).unlock(PASS)), 'newer');
 });
 

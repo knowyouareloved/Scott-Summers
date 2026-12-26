@@ -115,10 +115,10 @@ test("one company far from the rest doesn't squash the P/B chart", async () => {
 
 test("the year ahead draws for every company in both languages and says that made-up data is made up", async () => {
   const { openTrace } = await import("../src/view/tracepanel.js"), { forwardView, forwardMultiple, pastOf } = await import("../src/forward.js");
-  const file = syntheticForecasts(universe, full);
+  const file = syntheticForecasts(universe, full), today = Object.values(full.companies).map((c) => c.market?.price_date ?? "").sort().at(-1); // the data's day: by the clock, every range would be over in July 2027 if nobody refreshed
   let drawn = 0, refused = 0;
   for (const code of Object.keys(full.companies).filter(known(full))) for (const lang of ["en", "ja"]) {
-    const ctx = contextFor(full, code, { lang, forward: file }), part = forward(ctx), words = part.textContent, view = forwardView(file, code, ctx.state.sector);
+    const ctx = contextFor(full, code, { lang, forward: file, today }), part = forward(ctx), words = part.textContent, view = forwardView(file, code, ctx.state.sector, null, today);
     check([part], `forward ${code} ${lang}`);
     if (!view.ok) { refused++; assert.match(words, lang === "ja" ? /予測はまだありません/ : /No forecast yet/); continue; }
     drawn++;
@@ -126,7 +126,7 @@ test("the year ahead draws for every company in both languages and says that mad
     const { n, inside } = view.targets[view.lead].steps[0].record;
     assert.ok(words.includes(String(n)) && words.includes(String(inside)), "the record stands beside the range");
     const specs = Object.keys(view.targets).flatMap((target) => [...(view.targets[target].steps ?? []).map((f) => ({ kind: "forecast", target, h: f.h })), ...pastOf(view, target).map((p) => ({ kind: "past", target, fy: p.fy_end }))]);
-    for (const method of ["fw_ev_sales", "fw_ev_oi"]) if (forwardMultiple(file, full, code, ctx.state.sector, method).ok) specs.push({ kind: "forward", method });
+    for (const method of ["fw_ev_sales", "fw_ev_oi"]) if (forwardMultiple(file, full, code, ctx.state.sector, method, today).ok) specs.push({ kind: "forward", method });
     for (const spec of specs) { openTrace(ctx, spec); check([dialog], `${JSON.stringify(spec)} ${lang}`); }
   }
   assert.ok(drawn > 30 && refused > 0, `${drawn} drawn, ${refused} refused`);
@@ -137,10 +137,11 @@ test("every reason the lab gives for no forecast has words of its own", async ()
   for (const reason of ["short_history", "standard_change", "irregular_period", "no_operating_income", "stale", "no_base_year", "no_range", "no_file", "not_covered", "no_record", "range_failed", "no_ev", "loss_likely", "too_few_peers", "debt_larger"]) for (const lang of ["en", "ja"]) assert.ok(STRINGS[lang][`fw_no_${reason}`], `${lang} ${reason}`);
 });
 
-test("a sector whose own printed count is under 7 in 10 is told plainly, in both languages, on the real file", async () => {
+test("a sector whose own printed count is under 7 in 10 is told plainly, in both languages, on a real file", async () => {
   // The rule is unchanged: all companies' count decides whether a range is shown. But "somewhat too narrow"
   // beside "40 of 84" understated it; the sentence is the one the Spendscape card prints for the same case.
-  const real = json("forecasts.json"), { forwardView, recordFor } = await import("../src/forward.js"), { recordText } = await import("../src/view/forward.js");
+  // (on the file of December 2026, whose counts these are; a refresh adds a year to them)
+  const real = json("../tests/fixtures/forecasts-2026-12.json"), { forwardView, recordFor } = await import("../src/forward.js"), { recordText } = await import("../src/view/forward.js");
   if (!real) return;
   const railways = recordFor(real, "railways", "operating_income", 1);
   assert.deepEqual([railways.own, railways.inside, railways.n, railways.far, railways.holds, railways.overall], [true, 40, 84, true, true, { n: 799, inside: 563 }]);

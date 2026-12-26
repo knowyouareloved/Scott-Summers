@@ -601,7 +601,9 @@ def test_prices_fail_soft_per_company():
 
 # -- the real files -------------------------------------------------------------
 def test_committed_panel_follows_from_the_held_filings():
-    assert pn.main(["--check"]) == 0
+    # from the kept reports alone: data/facts holds the newest ones, which a refresh renews (pipeline/extend.py)
+    rows = pn.build_facts(ar.Archive(pn.OUT).filings())
+    assert pn.to_csv(rows, pn.FACT_COLUMNS) == (ROOT / "data" / "history" / "facts.csv").read_text(encoding="utf-8")
     manifest = json.loads((ROOT / "data" / "history" / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["synthetic"] is False and "EDINET" in manifest["source"]
     for name, info in manifest["files"].items():

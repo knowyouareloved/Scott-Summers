@@ -2,6 +2,7 @@
 // import messages, what stored settings are worth, and small reshapings of the engine's `run`.
 // No DOM, so they run in Node and are tested in tests/ui.test.js.
 import { titleCase } from '../analyze.js';
+import { dayOfIso } from '../engine/calendar.js';
 
 export const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
 
@@ -19,7 +20,7 @@ export const DATE_ORDER_TEXT = { ymd: 'year-month-day', dmy: 'day/month/year', m
 export const DECIMAL_TEXT = { ',': 'decimal comma', '.': 'decimal point' };
 
 /** "2026-03-01" of a Date, on the reader's own calendar day. */
-const localDay = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+export const localDay = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 
 // ---------- names for things that have none ----------
 
@@ -129,6 +130,16 @@ export function storedCompanies(value) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return {};
   return Object.fromEntries(Object.entries(value).filter(([key, entry]) => (
     ANSWER_KEY.test(key) && entry !== null && typeof entry === 'object' && typeof entry.name === 'string' && (entry.code === null || /^[0-9][0-9A-Z]{3}$/.test(entry.code)))));
+}
+
+/**
+ * What the person said about the day their statement was made, as it was stored: { day, lastRow },
+ * two dates, the day not before the last row. Anything else is no answer.
+ */
+export function storedDay(value) {
+  const { day, lastRow } = value !== null && typeof value === 'object' ? value : /** @type {any} */ ({});
+  const isDay = iso => typeof iso === 'string' && !Number.isNaN(dayOfIso(iso));
+  return isDay(day) && isDay(lastRow) && day >= lastRow ? { day, lastRow } : null;
 }
 
 /** The corrections with one merchant set to `category`, or back to automatic when it is null. */

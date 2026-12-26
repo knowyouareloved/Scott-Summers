@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spendscape</title>
   <meta name="description" content="A personal finance dashboard that runs in your browser. Drop in a bank CSV: nothing is uploaded.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Spendscape: see where your money actually goes">
+  <meta property="og:description" content="Drop in a bank CSV and see where the money went, what repeats, and what the months ahead may bring. It is read in your browser and never uploaded.">
+  <meta property="og:url" content="https://hiroyukisen.com/Scott-Summers/spendscape/">
+  <meta property="og:image" content="https://hiroyukisen.com/Scott-Summers/spendscape/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Every month of a made-up year as a line of hills, one behind the other: what was spent day by day.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://hiroyukisen.com/Scott-Summers/spendscape/">
   <!-- The page may not connect to any other origin. A worker is not covered by a meta policy; tests/browser.mjs checks it. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b6cf0'/><path d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
@@ -12,6 +22,7 @@
   <link rel="stylesheet" href="styles/evidence.css">
   <link rel="stylesheet" href="styles/vault.css">
   <link rel="stylesheet" href="styles/forecast.css">
+  <link rel="stylesheet" href="styles/plan.css">
   <link rel="stylesheet" href="styles/learn.css">
   <link rel="stylesheet" href="styles/upstream.css">
 </head>
@@ -64,6 +75,7 @@
         <li><strong>Categories that learn</strong><span>A word list knows 100+ common merchants. Correct one and similar merchants follow, marked, with the reason.</span></li>
         <li><strong>Subscriptions and unusual charges</strong><span>Finds what repeats weekly, monthly, quarterly or yearly, price rises, and charges far above your usual.</span></li>
         <li><strong>A forecast with its record</strong><span>What the coming months will cost, as ranges, beside how the same method did on your earlier months.</span></li>
+        <li><strong>Plan ahead</strong><span>How likely it is to stay under an amount, and what one subscription less would change, in a thousand simulated futures drawn from your own rows.</span></li>
         <li><strong>Upstream</strong><span>Which companies on the Tokyo Stock Exchange your money went to, what they earned, and, where it held up in tests, a range for their next year.</span></li>
         <li><strong>Kept only if you ask</strong><span>Close the tab and the ledger is gone. Or keep it on this device, encrypted with a passphrase only you have.</span></li>
       </ul>
@@ -96,6 +108,11 @@
       <article class="card" id="forecastCard">
         <header><h2>Forecast</h2><span class="muted" id="forecastAsOf"></span></header>
         <div id="forecast"></div>
+      </article>
+
+      <article class="card" id="planCard">
+        <header><h2>Plan ahead</h2><span class="muted" id="planAsOf"></span></header>
+        <div id="plan"></div>
       </article>
 
       <div class="grid two">
@@ -150,7 +167,8 @@
 
   <footer class="footer">
     Built with vanilla JS. No frameworks, no tracking, no servers. ·
-    <a href="https://github.com/knowyouareloved/spendscape">Source on GitHub</a>
+    <a href="../">Part of Scott Summers</a> ·
+    <a href="https://github.com/knowyouareloved/Scott-Summers/tree/main/spendscape">Source on GitHub</a>
   </footer>
 
   <!-- Starts the engine's worker while the page's modules load; see src/engine-worker.js. -->

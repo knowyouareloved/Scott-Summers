@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- Written by home/build.mjs from home/text.mjs: change those, not this file. -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Everything comes from this site: no fonts, scripts, pictures or trackers from anyone else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>足し算に勝てるか：会社の1年の終わりを予想する</title>
+<meta name="description" content="日本の会社の、実際の半期の報告書を10件。会社名は隠してあります。1年の売上を予想して、単純な足し算より近いかを試します。">
+<meta name="theme-color" content="#ffd23f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="足し算に勝てるか：会社の1年の終わりを予想する">
+<meta property="og:description" content="日本の会社の、実際の半期の報告書を10件。会社名は隠してあります。1年の売上を予想して、単純な足し算より近いかを試します。">
+<meta property="og:url" content="https://hiroyukisen.com/Scott-Summers/home/play.ja.html">
+<meta property="og:image" content="https://hiroyukisen.com/Scott-Summers/home/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="半年分は、もう出ている。1年の終わりはどこ？ 会社の売上の線が中間まで引かれ、その先は破線になっている。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://hiroyukisen.com/Scott-Summers/home/play.ja.html">
+<link rel="alternate" hreflang="ja" href="https://hiroyukisen.com/Scott-Summers/home/play.ja.html">
+<link rel="alternate" hreflang="en" href="https://hiroyukisen.com/Scott-Summers/home/play.html">
+<link rel="icon" href="../home/icon.svg" type="image/svg+xml">
+<script src="../home/js.js"></script>
+<link rel="preload" href="../tokyo-comps/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../home/home.css">
+<script type="module" src="../home/game-page.js"></script>
+</head>
+<body class="play">
+<a class="skip" href="#main">本文へ</a>
+<header class="top">
+  <p class="brand"><a href="../home/ja.html">Scott Summers</a></p>
+  <p class="tagline">あなたの支出、その先にある会社、そして両方の正直な予測。</p>
+  <nav aria-label="ページ">
+    <a href="../spendscape/">Spendscape</a>
+    <a href="../tokyo-comps/#lang=ja">Tokyo Comps</a>
+    <a href="../home/play.ja.html" aria-current="page">足し算に勝てるか</a>
+  </nav>
+  <p class="lang"><a href="../home/play.html" lang="en" hreflang="en">English</a></p>
+</header>
+<main id="main" tabindex="-1">
+<section class="split" id="game">
+  <h1><span>足し算に勝てるか</span></h1>
+  <div class="about">
+    <p>実際の10社が、半年分を報告しました。それぞれ1年をどこで終えたか、答えてください。相手は足し算です。今年の上半期に、前年の下半期を足します。</p>
+    <div class="bar" data-g="bar"></div>
+  </div>
+  <div class="clue" data-g="clue"></div>
+  <div class="field" data-g="plot"></div>
+  <div class="foot" data-g="foot"><noscript><p>このゲームにはJavaScriptが必要です。ほかのページはなくても読めます。</p></noscript></div>
+</section>
+<section class="rules wrap">
+  <h2>遊び方</h2>
+  <dl><div><dt>得点</dt><dd>前年の売上を100ポイントとします。各問の得点は、足し算の外れ幅からあなたの外れ幅を引いたものです。足し算と同じ答えなら0点。足し算から離れるほど、離れた分だけ損をすることもあります。</dd></div><div><dt>勝った回数で数えない理由</dt><dd>売上が伸びた年が多いため、4件に約3件は足し算より上で終わりました。「足し算より少しだけ上」と言い続ければ、何も知らなくても、ほとんどの問題で勝ててしまいます。</dd></div><div><dt>いつもの割合</dt><dd>もう一つの計算です。今年の上半期を、その会社の上半期が1年に占めるいつもの割合で割ります。割合は問題に書いてあるので、あなたは二つの計算と同じことを知っています。</dd></div><div><dt>事例</dt><dd>二つ目の研究で採点した売上の予測825件のうち808件で、2019年から2026年までに終わった年度です。17件は数字を比べられないため除きました。6件は年度の途中で会計基準が変わり、11件は前年の上半期が1％を超えて修正されています。難しいという理由で除いたものはありません。</dd></div><div><dt>今日の10問</dt><dd>同じ日付なら、誰でも同じ10社です。くじで決めています。全部が一巡する約80日後まで、同じ事例は出ません。「ランダムな10問」は、まだ答えていない事例から先に選びます。</dd></div><div><dt>10問でわかること</dt><dd>上手かどうかはわかりません。この過去の事例では、「いつもの割合」と同じくらい上手な人でも、差が偶然でないと言えるまでに約50問かかります。</dd></div><div><dt>記録</dt><dd>答えはこのブラウザの中にだけ残り、どこにも送られません。「記録を消す」で消せます。</dd></div></dl>
+  <p class="more"><a href="shape.ja.html">1年のかたち</a>
+      <a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/tokyo-comps/docs/NOWCAST.md">事例のもとになった研究（英語）</a>
+      <a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/home/README.md">事例ファイルの作り方（英語）</a></p>
+</section>
+</main>
+<footer>
+  <p>投資の助言ではありません。株価については何も述べていません。会社が自ら公表する業績予想はこのデータに含まれておらず、比較もしていません。研究は、プロジェクトの外の人による査読を受けていません。</p>
+  <p>出典：<a href="https://disclosure2.edinet-fsa.go.jp/">EDINET</a>（金融庁）。公共データ利用規約（第1.0版）に基づき、本プロジェクトが加工しています。</p>
+  <p>名前は、視力で知られるコミックの登場人物にちなんだものです。Marvelとは提携も承認もありません。MITライセンス。日本語は母語話者の確認を受けていません。</p>
+</footer>
+</body>
+</html>

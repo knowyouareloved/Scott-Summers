@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<!-- Written by home/build.mjs from home/text.mjs: change those, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Everything comes from this site: no fonts, scripts, pictures or trackers from anyone else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>The shape of a year: how sales spread over the months, for 136 Japanese companies</title>
+<meta name="description" content="How much of its yearly sales each of 136 listed Japanese companies has made by the half year, over ten years of reports, and why that matters for a forecast.">
+<meta name="theme-color" content="#ffd23f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The shape of a year: how sales spread over the months, for 136 Japanese companies">
+<meta property="og:description" content="How much of its yearly sales each of 136 listed Japanese companies has made by the half year, over ten years of reports, and why that matters for a forecast.">
+<meta property="og:url" content="https://hiroyukisen.com/Scott-Summers/home/shape.html">
+<meta property="og:image" content="https://hiroyukisen.com/Scott-Summers/home/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Half the year is on file. Where will it end? One line of a company's sales is drawn to the half year, and then goes on as dashes.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://hiroyukisen.com/Scott-Summers/home/shape.html">
+<link rel="alternate" hreflang="en" href="https://hiroyukisen.com/Scott-Summers/home/shape.html">
+<link rel="alternate" hreflang="ja" href="https://hiroyukisen.com/Scott-Summers/home/shape.ja.html">
+<link rel="icon" href="../home/icon.svg" type="image/svg+xml">
+<script src="../home/js.js"></script>
+<link rel="preload" href="../tokyo-comps/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../home/home.css">
+<script type="module" src="../home/shape-page.js"></script>
+</head>
+<body class="shape">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <p class="brand"><a href="../">Scott Summers</a></p>
+  <p class="tagline">Your spending, the companies behind it, and honest forecasts of both.</p>
+  <nav aria-label="Pages">
+    <a href="../spendscape/">Spendscape</a>
+    <a href="../tokyo-comps/">Tokyo Comps</a>
+    <a href="../home/play.html">Beat the sum</a>
+  </nav>
+  <p class="lang"><a href="../home/shape.ja.html" lang="ja" hreflang="ja">日本語</a></p>
+</header>
+<main id="main" tabindex="-1">
+<section class="split example">
+  <h1><span>The shape of a year</span></h1>
+  <div class="about"><p>Half the year is rarely half the sales. Here is how the sales of 136 companies listed in Tokyo spread over the four quarters, in ten years of reports.</p></div>
+  <div class="clue"><p class="who">Nintendo</p><p>The most lopsided of them. On average 39% of the year's sales were in by the half year, and 41% came in the third quarter alone, October to December.</p></div>
+  <div class="field"><svg class="bars" viewBox="0 0 1000 330" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 17.6%, 19.8%, 41.1%, 21.5%."><path class="ground" d="M0 0h500v330H0z"/><path class="l" d="M40.0 330V198.0h170.0V330z"/><path class="l" d="M290.0 330V181.5h170.0V330z"/><path class="r" d="M540.0 330V21.8h170.0V330z"/><path class="r" d="M790.0 330V168.8h170.0V330z"/><path class="even l" d="M0 142.5h500"/><path class="even r" d="M500 142.5h500"/></svg></div>
+  <ol class="quarters"><li><b>17.6%</b> Apr to Jun</li><li><b>19.8%</b> Jul to Sep</li><li><b>41.1%</b> Oct to Dec</li><li><b>21.5%</b> Jan to Mar</li></ol>
+  <div class="foot"><p class="how">Each bar is one quarter's average share of the year's sales. The dashes mark 25%, an even year.</p><p class="how">In the list below, the dots show the first half's share year by year. The upright mark is 50%.</p></div>
+</section>
+<section class="why wrap">
+  <h2>Why it matters for a forecast</h2>
+  <div class="cols"><div><p>When the first half is reported, somebody has to say what the rest will bring. The plain sum takes last year's second half as it was. The own-share rule trusts the shape instead: it divides the first half by the share it usually has.</p><p>Where the dots lie close together, that is a short step. Where they lie far apart, it is a leap.</p></div><div><p>For half of these companies the first half's share stayed within 5.5 points from its lowest year to its highest. In 127 of 136 it was below 50% on average, which is also what growth looks like: a company that grows sells more in its second half.</p><p>The widest spreads include the pandemic years. An average over ten years describes the past. It does not promise that the next year will have the same shape.</p>
+    <p class="more"><a href="play.html">Try it yourself in Beat the sum</a>
+      <a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/tokyo-comps/docs/NOWCAST.md">The study that compares the two rules</a></p></div></div>
+</section>
+<section class="every wrap">
+  <h2>All 136 companies</h2>
+  <form id="find" hidden>
+    <label>Find a company <input type="search" id="q" autocomplete="off"></label>
+    <label>Sector <select id="sector"><option value="">All sectors</option><option value="transport">Airlines and parcel delivery</option><option value="autos">Automakers</option><option value="chip_equipment">Chip-making equipment</option><option value="specialty_retail">Clothing, electronics and home stores</option><option value="daily_retail">Convenience stores, supermarkets and drugstores</option><option value="utilities">Electricity and gas</option><option value="electronics">Electronics &amp; industrials</option><option value="food_drink">Food, drink and tobacco</option><option value="household_goods">Household and personal goods</option><option value="leisure">Leisure and games</option><option value="internet">Online shopping and internet services</option><option value="pharma">Pharmaceuticals</option><option value="railways">Railways</option><option value="restaurants">Restaurants and cafes</option><option value="retail">Retail</option><option value="telecom">Telecom</option><option value="trading">Trading houses (sogo shosha)</option></select></label>
+    <label>Order <select id="order"><option value="">Smallest first half first</option><option value="steady">Steadiest first</option><option value="wild">Least steady first</option></select></label>
+  </form>
+  <p id="count" role="status" data-some="{n} companies" data-none="No company matches. Try part of a name, or its four-character code."></p>
+  <ul class="shapes" id="shapes">
+  <li data-k="nintendo 任天堂 7974" data-sector="leisure" data-spread="19.6">
+    <h3>Nintendo</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 17.6%, 19.8%, 41.1%, 21.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V50.4h40.8V84z"/><path class="l" d="M69.6 84V46.2h40.8V84z"/><path class="r" d="M129.6 84V5.5h40.8V84z"/><path class="r" d="M189.6 84V43.0h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>39.1% by the half year,</b> from 28.0% to 47.6% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="12.6" cy="8" r="4"/><circle cx="43.8" cy="8" r="4"/><circle cx="31.2" cy="8" r="4"/><circle cx="37.5" cy="8" r="4"/><circle cx="79.2" cy="8" r="4"/><circle cx="49.7" cy="8" r="4"/><circle cx="67.4" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="83.8" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="fuji electric 富士電機 6504" data-sector="electronics" data-spread="5.0">
+    <h3>Fuji Electric</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 20.2%, 23.6%, 23.6%, 32.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V45.4h40.8V84z"/><path class="l" d="M69.6 84V38.9h40.8V84z"/><path class="r" d="M129.6 84V38.9h40.8V84z"/><path class="r" d="M189.6 84V21.8h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>43.9% by the half year,</b> from 40.8% to 45.8% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="71.6" cy="8" r="4"/><circle cx="80.8" cy="8" r="4"/><circle cx="87.6" cy="8" r="4"/><circle cx="85.1" cy="8" r="4"/><circle cx="66.5" cy="8" r="4"/><circle cx="78.7" cy="8" r="4"/><circle cx="81.3" cy="8" r="4"/><circle cx="82.5" cy="8" r="4"/><circle cx="81.3" cy="8" r="4"/><circle cx="80.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="oriental land オリエンタルランド 4661" data-sector="leisure" data-spread="18.8">
+    <h3>Oriental Land</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 19.9%, 24.6%, 31.7%, 23.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V46.0h40.8V84z"/><path class="l" d="M69.6 84V37.0h40.8V84z"/><path class="r" d="M129.6 84V23.5h40.8V84z"/><path class="r" d="M189.6 84V38.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>44.4% by the half year,</b> from 34.7% to 53.5% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="95.2" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="120.0" cy="8" r="4"/><circle cx="40.8" cy="8" r="4"/><circle cx="43.8" cy="8" r="4"/><circle cx="72.4" cy="8" r="4"/><circle cx="88.4" cy="8" r="4"/><circle cx="79.2" cy="8" r="4"/><circle cx="83.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="nec 日本電気 6701" data-sector="electronics" data-spread="3.4">
+    <h3>NEC</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 20.4%, 24.7%, 23.8%, 31.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V45.1h40.8V84z"/><path class="l" d="M69.6 84V36.8h40.8V84z"/><path class="r" d="M129.6 84V38.6h40.8V84z"/><path class="r" d="M189.6 84V24.8h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>44.9% by the half year,</b> from 43.4% to 46.8% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="84.6" cy="8" r="4"/><circle cx="85.5" cy="8" r="4"/><circle cx="88.0" cy="8" r="4"/><circle cx="91.8" cy="8" r="4"/><circle cx="79.6" cy="8" r="4"/><circle cx="88.0" cy="8" r="4"/><circle cx="79.6" cy="8" r="4"/><circle cx="82.1" cy="8" r="4"/><circle cx="77.5" cy="8" r="4"/><circle cx="79.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="tokyo gas 東京ガス 9531" data-sector="utilities" data-spread="7.1">
+    <h3>Tokyo Gas</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.1%, 22.4%, 24.5%, 31.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.8h40.8V84z"/><path class="l" d="M69.6 84V41.2h40.8V84z"/><path class="r" d="M129.6 84V37.2h40.8V84z"/><path class="r" d="M189.6 84V24.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>44.9% by the half year,</b> from 40.7% to 47.8% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="82.5" cy="8" r="4"/><circle cx="82.1" cy="8" r="4"/><circle cx="73.3" cy="8" r="4"/><circle cx="93.9" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="66.1" cy="8" r="4"/><circle cx="69.1" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="89.7" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="zozo zozo 3092" data-sector="internet" data-spread="5.1">
+    <h3>ZOZO</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.4%, 22.3%, 28.8%, 26.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.2h40.8V84z"/><path class="l" d="M69.6 84V41.4h40.8V84z"/><path class="r" d="M129.6 84V29.0h40.8V84z"/><path class="r" d="M189.6 84V33.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>45.1% by the half year,</b> from 41.3% to 46.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="68.6" cy="8" r="4"/><circle cx="77.5" cy="8" r="4"/><circle cx="85.9" cy="8" r="4"/><circle cx="86.7" cy="8" r="4"/><circle cx="84.6" cy="8" r="4"/><circle cx="88.0" cy="8" r="4"/><circle cx="87.2" cy="8" r="4"/><circle cx="87.6" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="88.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="mitsubishi motors 三菱自動車工業 7211" data-sector="autos" data-spread="10.2">
+    <h3>Mitsubishi Motors</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 21.2%, 24.1%, 25.5%, 29.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V43.5h40.8V84z"/><path class="l" d="M69.6 84V38.0h40.8V84z"/><path class="r" d="M129.6 84V35.3h40.8V84z"/><path class="r" d="M189.6 84V28.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>45.3% by the half year,</b> from 39.5% to 49.7% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="85.9" cy="8" r="4"/><circle cx="76.6" cy="8" r="4"/><circle cx="90.5" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="61.1" cy="8" r="4"/><circle cx="78.7" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="77.9" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="osaka gas 大阪ガス 9532" data-sector="utilities" data-spread="6.8">
+    <h3>Osaka Gas</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.5%, 22.6%, 24.6%, 30.3%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.0h40.8V84z"/><path class="l" d="M69.6 84V40.9h40.8V84z"/><path class="r" d="M129.6 84V37.0h40.8V84z"/><path class="r" d="M189.6 84V26.2h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>45.4% by the half year,</b> from 41.0% to 47.8% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="84.2" cy="8" r="4"/><circle cx="84.6" cy="8" r="4"/><circle cx="81.3" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="91.8" cy="8" r="4"/><circle cx="67.4" cy="8" r="4"/><circle cx="76.2" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="88.0" cy="8" r="4"/><circle cx="93.5" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="screen holdings screenホールディングス 7735" data-sector="chip_equipment" data-spread="3.2">
+    <h3>SCREEN Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 20.4%, 25.2%, 23.8%, 30.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V45.1h40.8V84z"/><path class="l" d="M69.6 84V35.9h40.8V84z"/><path class="r" d="M129.6 84V38.6h40.8V84z"/><path class="r" d="M189.6 84V25.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>45.5% by the half year,</b> from 44.2% to 47.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="85.5" cy="8" r="4"/><circle cx="85.5" cy="8" r="4"/><circle cx="91.4" cy="8" r="4"/><circle cx="87.6" cy="8" r="4"/><circle cx="82.5" cy="8" r="4"/><circle cx="86.3" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="80.8" cy="8" r="4"/><circle cx="81.7" cy="8" r="4"/><circle cx="85.5" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="kyushu railway 九州旅客鉄道 9142" data-sector="railways" data-spread="6.8">
+    <h3>Kyushu Railway</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.4%, 23.0%, 24.6%, 30.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.2h40.8V84z"/><path class="l" d="M69.6 84V40.1h40.8V84z"/><path class="r" d="M129.6 84V37.0h40.8V84z"/><path class="r" d="M189.6 84V26.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>45.6% by the half year,</b> from 42.4% to 49.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="83.8" cy="8" r="4"/><circle cx="87.6" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="73.3" cy="8" r="4"/><circle cx="75.8" cy="8" r="4"/><circle cx="81.7" cy="8" r="4"/><circle cx="85.9" cy="8" r="4"/><circle cx="88.0" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="shionogi 塩野義製薬 4507" data-sector="pharma" data-spread="14.8">
+    <h3>Shionogi</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.3%, 23.6%, 29.5%, 24.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.4h40.8V84z"/><path class="l" d="M69.6 84V38.9h40.8V84z"/><path class="r" d="M129.6 84V27.7h40.8V84z"/><path class="r" d="M189.6 84V37.0h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>45.8% by the half year,</b> from 35.3% to 50.1% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="87.6" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="89.3" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="77.1" cy="8" r="4"/><circle cx="43.4" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="74.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="sony group ソニーグループ 6758" data-sector="electronics" data-spread="5.6">
+    <h3>Sony Group</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.0%, 23.8%, 29.9%, 24.3%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V42.0h40.8V84z"/><path class="l" d="M69.6 84V38.6h40.8V84z"/><path class="r" d="M129.6 84V26.9h40.8V84z"/><path class="r" d="M189.6 84V37.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>45.8% by the half year,</b> from 43.4% to 49.0% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="77.5" cy="8" r="4"/><circle cx="88.0" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="85.9" cy="8" r="4"/><circle cx="90.9" cy="8" r="4"/><circle cx="79.6" cy="8" r="4"/><circle cx="82.1" cy="8" r="4"/><circle cx="87.2" cy="8" r="4"/><circle cx="88.0" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="fujitsu 富士通 6702" data-sector="electronics" data-spread="5.5">
+    <h3>Fujitsu</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 21.8%, 24.0%, 25.1%, 29.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V42.4h40.8V84z"/><path class="l" d="M69.6 84V38.2h40.8V84z"/><path class="r" d="M129.6 84V36.1h40.8V84z"/><path class="r" d="M189.6 84V28.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>45.9% by the half year,</b> from 42.3% to 47.8% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="72.8" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="86.3" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="88.0" cy="8" r="4"/><circle cx="86.7" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="82.9" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="asahi group holdings アサヒグループホールディングス 2502" data-sector="food_drink" data-spread="4.3">
+    <h3>Asahi Group Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 20.0%, 25.6%, 27.5%, 26.8%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V45.8h40.8V84z"/><path class="l" d="M69.6 84V35.1h40.8V84z"/><path class="r" d="M129.6 84V31.5h40.8V84z"/><path class="r" d="M189.6 84V32.8h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>45.9% by the half year,</b> from 43.1% to 47.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="86.7" cy="8" r="4"/><circle cx="84.2" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="76.2" cy="8" r="4"/><circle cx="89.3" cy="8" r="4"/><circle cx="87.6" cy="8" r="4"/><circle cx="85.1" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="92.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="nissan motor 日産自動車 7201" data-sector="autos" data-spread="11.3">
+    <h3>Nissan Motor</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 21.9%, 24.2%, 25.8%, 28.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V42.2h40.8V84z"/><path class="l" d="M69.6 84V37.8h40.8V84z"/><path class="r" d="M129.6 84V34.7h40.8V84z"/><path class="r" d="M189.6 84V30.5h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>46.3% by the half year,</b> from 39.3% to 50.6% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="85.9" cy="8" r="4"/><circle cx="93.9" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="107.8" cy="8" r="4"/><circle cx="60.2" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="80.0" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="90.5" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="isetan mitsukoshi holdings 三越伊勢丹ホールディングス 3099" data-sector="retail" data-spread="10.5">
+    <h3>Isetan Mitsukoshi Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.0%, 24.2%, 29.0%, 24.7%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V42.0h40.8V84z"/><path class="l" d="M69.6 84V37.8h40.8V84z"/><path class="r" d="M129.6 84V28.6h40.8V84z"/><path class="r" d="M189.6 84V36.8h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>46.4% by the half year,</b> from 41.1% to 51.6% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="90.1" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="112.0" cy="8" r="4"/><circle cx="67.8" cy="8" r="4"/><circle cx="83.8" cy="8" r="4"/><circle cx="87.2" cy="8" r="4"/><circle cx="89.7" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="90.5" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="kakaku.com カカクコム 2371" data-sector="internet" data-spread="5.8">
+    <h3>Kakaku.com</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.4%, 23.8%, 26.9%, 26.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.2h40.8V84z"/><path class="l" d="M69.6 84V38.6h40.8V84z"/><path class="r" d="M129.6 84V32.6h40.8V84z"/><path class="r" d="M189.6 84V32.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>46.4% by the half year,</b> from 42.6% to 48.4% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="89.7" cy="8" r="4"/><circle cx="91.8" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="74.1" cy="8" r="4"/><circle cx="89.3" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="92.6" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="mazda motor マツダ 7261" data-sector="autos" data-spread="11.1">
+    <h3>Mazda Motor</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 21.8%, 24.7%, 25.6%, 28.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V42.4h40.8V84z"/><path class="l" d="M69.6 84V36.8h40.8V84z"/><path class="r" d="M129.6 84V35.1h40.8V84z"/><path class="r" d="M189.6 84V30.5h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>46.5% by the half year,</b> from 38.7% to 49.8% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="97.3" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="57.7" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="75.4" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="86.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="advantest アドバンテスト 6857" data-sector="chip_equipment" data-spread="8.6">
+    <h3>Advantest</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.1%, 24.1%, 25.1%, 27.8%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.9h40.8V84z"/><path class="l" d="M69.6 84V38.0h40.8V84z"/><path class="r" d="M129.6 84V36.1h40.8V84z"/><path class="r" d="M189.6 84V30.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>46.6% by the half year,</b> from 42.2% to 50.8% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="100.6" cy="8" r="4"/><circle cx="74.5" cy="8" r="4"/><circle cx="108.6" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="88.8" cy="8" r="4"/><circle cx="84.6" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="82.9" cy="8" r="4"/><circle cx="72.4" cy="8" r="4"/><circle cx="91.4" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="rakuten group 楽天グループ 4755" data-sector="internet" data-spread="1.1">
+    <h3>Rakuten Group</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.7%, 24.1%, 24.8%, 28.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V40.7h40.8V84z"/><path class="l" d="M69.6 84V38.0h40.8V84z"/><path class="r" d="M129.6 84V36.7h40.8V84z"/><path class="r" d="M189.6 84V29.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>46.6% by the half year,</b> from 46.1% to 47.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="93.5" cy="8" r="4"/><circle cx="90.9" cy="8" r="4"/><circle cx="90.5" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="90.9" cy="8" r="4"/><circle cx="93.5" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="92.6" cy="8" r="4"/><circle cx="88.8" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="workman ワークマン 7564" data-sector="specialty_retail" data-spread="6.3">
+    <h3>Workman</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.7%, 21.8%, 31.6%, 21.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V36.8h40.8V84z"/><path class="l" d="M69.6 84V42.4h40.8V84z"/><path class="r" d="M129.6 84V23.7h40.8V84z"/><path class="r" d="M189.6 84V42.2h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>46.7% by the half year,</b> from 43.1% to 49.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="93.1" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="76.2" cy="8" r="4"/><circle cx="85.9" cy="8" r="4"/><circle cx="88.4" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="93.9" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="isuzu motors いすゞ自動車 7202" data-sector="autos" data-spread="7.4">
+    <h3>Isuzu Motors</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 21.8%, 24.9%, 25.6%, 27.7%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V42.4h40.8V84z"/><path class="l" d="M69.6 84V36.5h40.8V84z"/><path class="r" d="M129.6 84V35.1h40.8V84z"/><path class="r" d="M189.6 84V31.1h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>46.7% by the half year,</b> from 41.6% to 49.0% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="90.5" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="69.9" cy="8" r="4"/><circle cx="86.3" cy="8" r="4"/><circle cx="91.4" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="west japan railway 西日本旅客鉄道 9021" data-sector="railways" data-spread="8.1">
+    <h3>West Japan Railway</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.1%, 24.5%, 26.4%, 27.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.8h40.8V84z"/><path class="l" d="M69.6 84V37.2h40.8V84z"/><path class="r" d="M129.6 84V33.6h40.8V84z"/><path class="r" d="M189.6 84V32.5h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>46.8% by the half year,</b> from 42.4% to 50.5% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="99.4" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="107.4" cy="8" r="4"/><circle cx="77.5" cy="8" r="4"/><circle cx="73.3" cy="8" r="4"/><circle cx="80.8" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="93.5" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="round one ラウンドワン 4680" data-sector="leisure" data-spread="12.6">
+    <h3>Round One</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 20.6%, 26.0%, 24.1%, 29.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V44.7h40.8V84z"/><path class="l" d="M69.6 84V34.4h40.8V84z"/><path class="r" d="M129.6 84V38.0h40.8V84z"/><path class="r" d="M189.6 84V27.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>46.8% by the half year,</b> from 38.2% to 50.8% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="99.4" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="108.6" cy="8" r="4"/><circle cx="55.6" cy="8" r="4"/><circle cx="75.4" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="kintetsu group holdings 近鉄グループホールディングス 9041" data-sector="railways" data-spread="11.5">
+    <h3>Kintetsu Group Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 20.9%, 25.4%, 27.2%, 26.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V44.1h40.8V84z"/><path class="l" d="M69.6 84V35.5h40.8V84z"/><path class="r" d="M129.6 84V32.1h40.8V84z"/><path class="r" d="M189.6 84V33.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>46.8% by the half year,</b> from 39.9% to 51.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="101.5" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="111.2" cy="8" r="4"/><circle cx="64.8" cy="8" r="4"/><circle cx="72.4" cy="8" r="4"/><circle cx="62.7" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="kokusai electric kokusai electric 6525" data-sector="chip_equipment" data-spread="6.9">
+    <h3>Kokusai Electric</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales in the first half: 46.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M19.2 84V39.2h81.6V84z"/><path class="r" d="M139.2 84V33.3h81.6V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>46.9% by the half year,</b> from 43.0% to 49.9% over 3 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="75.8" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/></svg><p class="small">Too few quarterly reports: only the two halves are shown.</p>
+  </li>
+  <li data-k="keio corporation 京王電鉄 9008" data-sector="railways" data-spread="6.4">
+    <h3>Keio Corporation</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.8%, 24.2%, 26.5%, 26.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V40.5h40.8V84z"/><path class="l" d="M69.6 84V37.8h40.8V84z"/><path class="r" d="M129.6 84V33.4h40.8V84z"/><path class="r" d="M189.6 84V33.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.0% by the half year,</b> from 43.8% to 50.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="98.5" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="79.2" cy="8" r="4"/><circle cx="88.4" cy="8" r="4"/><circle cx="87.6" cy="8" r="4"/><circle cx="84.2" cy="8" r="4"/><circle cx="93.9" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="mercari メルカリ 4385" data-sector="internet" data-spread="6.0">
+    <h3>Mercari</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 21.7%, 25.2%, 26.2%, 26.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V42.6h40.8V84z"/><path class="l" d="M69.6 84V35.9h40.8V84z"/><path class="r" d="M129.6 84V34.0h40.8V84z"/><path class="r" d="M189.6 84V32.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jul</span><span>Jun</span></p>
+    <p><b>47.1% by the half year,</b> from 43.3% to 49.3% over 8 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="88.4" cy="8" r="4"/><circle cx="77.1" cy="8" r="4"/><circle cx="85.9" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="89.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="kirin holdings キリンホールディングス 2503" data-sector="food_drink" data-spread="3.1">
+    <h3>Kirin Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.2%, 25.0%, 26.3%, 26.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.6h40.8V84z"/><path class="l" d="M69.6 84V36.3h40.8V84z"/><path class="r" d="M129.6 84V33.8h40.8V84z"/><path class="r" d="M189.6 84V33.2h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>47.1% by the half year,</b> from 45.5% to 48.6% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="99.4" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="93.5" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="88.8" cy="8" r="4"/><circle cx="86.3" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="91.4" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="tohoku electric power 東北電力 9506" data-sector="utilities" data-spread="8.4">
+    <h3>Tohoku Electric Power</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 21.8%, 24.8%, 24.1%, 29.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V42.4h40.8V84z"/><path class="l" d="M69.6 84V36.7h40.8V84z"/><path class="r" d="M129.6 84V38.0h40.8V84z"/><path class="r" d="M189.6 84V27.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.1% by the half year,</b> from 41.5% to 49.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="97.7" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="88.8" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="85.9" cy="8" r="4"/><circle cx="69.5" cy="8" r="4"/><circle cx="82.5" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="central japan railway 東海旅客鉄道 9022" data-sector="railways" data-spread="10.8">
+    <h3>Central Japan Railway</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.2%, 24.7%, 27.9%, 25.3%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.6h40.8V84z"/><path class="l" d="M69.6 84V36.8h40.8V84z"/><path class="r" d="M129.6 84V30.7h40.8V84z"/><path class="r" d="M189.6 84V35.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.2% by the half year,</b> from 41.0% to 51.8% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="102.3" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="112.8" cy="8" r="4"/><circle cx="67.4" cy="8" r="4"/><circle cx="69.1" cy="8" r="4"/><circle cx="85.5" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="chugai pharmaceutical 中外製薬 4519" data-sector="pharma" data-spread="13.2">
+    <h3>Chugai Pharmaceutical</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.0%, 23.3%, 24.6%, 28.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.2h40.8V84z"/><path class="l" d="M69.6 84V39.5h40.8V84z"/><path class="r" d="M129.6 84V37.0h40.8V84z"/><path class="r" d="M189.6 84V30.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>47.2% by the half year,</b> from 39.0% to 52.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="106.5" cy="8" r="4"/><circle cx="93.9" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="91.4" cy="8" r="4"/><circle cx="91.8" cy="8" r="4"/><circle cx="58.9" cy="8" r="4"/><circle cx="93.9" cy="8" r="4"/><circle cx="114.5" cy="8" r="4"/><circle cx="93.5" cy="8" r="4"/><circle cx="88.4" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="hitachi 日立製作所 6501" data-sector="electronics" data-spread="7.9">
+    <h3>Hitachi</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.5%, 25.0%, 24.3%, 28.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.0h40.8V84z"/><path class="l" d="M69.6 84V36.3h40.8V84z"/><path class="r" d="M129.6 84V37.6h40.8V84z"/><path class="r" d="M189.6 84V30.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.2% by the half year,</b> from 43.1% to 51.0% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="94.7" cy="8" r="4"/><circle cx="91.4" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="76.2" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="109.5" cy="8" r="4"/><circle cx="90.5" cy="8" r="4"/><circle cx="85.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="mitsubishi electric 三菱電機 6503" data-sector="electronics" data-spread="3.5">
+    <h3>Mitsubishi Electric</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.5%, 24.8%, 23.8%, 28.8%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.0h40.8V84z"/><path class="l" d="M69.6 84V36.7h40.8V84z"/><path class="r" d="M129.6 84V38.6h40.8V84z"/><path class="r" d="M189.6 84V29.0h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.3% by the half year,</b> from 45.4% to 48.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="90.5" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="85.9" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="91.8" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="suzuki motor スズキ 7269" data-sector="autos" data-spread="10.3">
+    <h3>Suzuki Motor</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.6%, 24.7%, 24.9%, 27.8%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V40.9h40.8V84z"/><path class="l" d="M69.6 84V36.8h40.8V84z"/><path class="r" d="M129.6 84V36.5h40.8V84z"/><path class="r" d="M189.6 84V30.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.3% by the half year,</b> from 40.0% to 50.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="93.9" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="106.5" cy="8" r="4"/><circle cx="63.2" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="86.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="mitsui &amp; co. 三井物産 8031" data-sector="trading" data-spread="13.9">
+    <h3>Mitsui &amp; Co.</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.1%, 23.8%, 25.5%, 27.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.9h40.8V84z"/><path class="l" d="M69.6 84V38.6h40.8V84z"/><path class="r" d="M129.6 84V35.3h40.8V84z"/><path class="r" d="M189.6 84V31.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.3% by the half year,</b> from 38.0% to 51.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="90.9" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="89.3" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="54.7" cy="8" r="4"/><circle cx="88.8" cy="8" r="4"/><circle cx="113.3" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="takashimaya 高島屋 8233" data-sector="retail" data-spread="5.6">
+    <h3>Takashimaya</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.5%, 24.6%, 24.5%, 28.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.0h40.8V84z"/><path class="l" d="M69.6 84V37.0h40.8V84z"/><path class="r" d="M129.6 84V37.2h40.8V84z"/><path class="r" d="M189.6 84V29.8h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>47.4% by the half year,</b> from 43.7% to 49.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="96.8" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="78.7" cy="8" r="4"/><circle cx="86.7" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="internet initiative japan インターネットイニシアティブ 3774" data-sector="telecom" data-spread="2.1">
+    <h3>Internet Initiative Japan</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.3%, 24.3%, 25.3%, 27.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.5h40.8V84z"/><path class="l" d="M69.6 84V37.6h40.8V84z"/><path class="r" d="M129.6 84V35.7h40.8V84z"/><path class="r" d="M189.6 84V32.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.4% by the half year,</b> from 46.4% to 48.5% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="92.6" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="disco ディスコ 6146" data-sector="chip_equipment" data-spread="13.3">
+    <h3>Disco</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.2%, 25.8%, 24.0%, 28.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.6h40.8V84z"/><path class="l" d="M69.6 84V34.7h40.8V84z"/><path class="r" d="M129.6 84V38.2h40.8V84z"/><path class="r" d="M189.6 84V30.5h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.4% by the half year,</b> from 41.1% to 54.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="99.4" cy="8" r="4"/><circle cx="112.4" cy="8" r="4"/><circle cx="123.8" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="86.3" cy="8" r="4"/><circle cx="87.2" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="67.8" cy="8" r="4"/><circle cx="86.3" cy="8" r="4"/><circle cx="82.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="suntory beverage &amp; food サントリー食品インターナショナル 2587" data-sector="food_drink" data-spread="1.5">
+    <h3>Suntory Beverage &amp; Food</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 21.7%, 25.8%, 27.6%, 25.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V42.6h40.8V84z"/><path class="l" d="M69.6 84V34.7h40.8V84z"/><path class="r" d="M129.6 84V31.3h40.8V84z"/><path class="r" d="M189.6 84V36.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>47.5% by the half year,</b> from 46.8% to 48.3% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="97.3" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="91.8" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="92.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="subaru subaru 7270" data-sector="autos" data-spread="6.9">
+    <h3>Subaru</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.5%, 24.7%, 27.0%, 25.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.0h40.8V84z"/><path class="l" d="M69.6 84V36.8h40.8V84z"/><path class="r" d="M129.6 84V32.5h40.8V84z"/><path class="r" d="M189.6 84V34.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.6% by the half year,</b> from 43.0% to 49.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="94.3" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="92.6" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="75.8" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="tokyo electron 東京エレクトロン 8035" data-sector="chip_equipment" data-spread="10.0">
+    <h3>Tokyo Electron</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 21.2%, 26.5%, 23.2%, 29.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V43.5h40.8V84z"/><path class="l" d="M69.6 84V33.4h40.8V84z"/><path class="r" d="M129.6 84V39.7h40.8V84z"/><path class="r" d="M189.6 84V28.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.6% by the half year,</b> from 44.1% to 54.1% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="80.4" cy="8" r="4"/><circle cx="87.2" cy="8" r="4"/><circle cx="122.5" cy="8" r="4"/><circle cx="84.6" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="90.5" cy="8" r="4"/><circle cx="120.0" cy="8" r="4"/><circle cx="83.4" cy="8" r="4"/><circle cx="88.8" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="ly corporation lineヤフー 4689" data-sector="internet" data-spread="2.9">
+    <h3>LY Corporation</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.5%, 23.9%, 26.1%, 26.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.1h40.8V84z"/><path class="l" d="M69.6 84V38.4h40.8V84z"/><path class="r" d="M129.6 84V34.2h40.8V84z"/><path class="r" d="M189.6 84V33.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.7% by the half year,</b> from 46.0% to 48.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="96.8" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="88.4" cy="8" r="4"/><circle cx="89.3" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="sumitomo corporation 住友商事 8053" data-sector="trading" data-spread="3.5">
+    <h3>Sumitomo Corporation</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.4%, 24.1%, 24.9%, 27.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.3h40.8V84z"/><path class="l" d="M69.6 84V38.0h40.8V84z"/><path class="r" d="M129.6 84V36.5h40.8V84z"/><path class="r" d="M189.6 84V31.5h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.7% by the half year,</b> from 46.2% to 49.7% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="90.5" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="89.3" cy="8" r="4"/><circle cx="89.7" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="hankyu hanshin holdings 阪急阪神ホールディングス 9042" data-sector="railways" data-spread="12.2">
+    <h3>Hankyu Hanshin Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.1%, 24.2%, 25.2%, 27.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.9h40.8V84z"/><path class="l" d="M69.6 84V37.8h40.8V84z"/><path class="r" d="M129.6 84V35.9h40.8V84z"/><path class="r" d="M189.6 84V31.5h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.7% by the half year,</b> from 41.7% to 53.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="100.6" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="121.7" cy="8" r="4"/><circle cx="73.3" cy="8" r="4"/><circle cx="70.3" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="ana holdings anaホールディングス 9202" data-sector="transport" data-spread="13.5">
+    <h3>ANA Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 21.7%, 25.9%, 27.4%, 24.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V42.6h40.8V84z"/><path class="l" d="M69.6 84V34.6h40.8V84z"/><path class="r" d="M129.6 84V31.7h40.8V84z"/><path class="r" d="M189.6 84V36.5h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.7% by the half year,</b> from 40.0% to 53.5% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="105.7" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="120.0" cy="8" r="4"/><circle cx="63.2" cy="8" r="4"/><circle cx="72.8" cy="8" r="4"/><circle cx="89.7" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="lion ライオン 4912" data-sector="household_goods" data-spread="0.9">
+    <h3>Lion</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.6%, 25.1%, 26.0%, 26.3%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V40.9h40.8V84z"/><path class="l" d="M69.6 84V36.1h40.8V84z"/><path class="r" d="M129.6 84V34.4h40.8V84z"/><path class="r" d="M189.6 84V33.8h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>47.7% by the half year,</b> from 47.3% to 48.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="95.2" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="93.9" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="93.9" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="tokyo seimitsu 東京精密 7729" data-sector="chip_equipment" data-spread="4.3">
+    <h3>Tokyo Seimitsu</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 20.7%, 27.2%, 22.8%, 29.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V44.5h40.8V84z"/><path class="l" d="M69.6 84V32.1h40.8V84z"/><path class="r" d="M129.6 84V40.5h40.8V84z"/><path class="r" d="M189.6 84V28.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.7% by the half year,</b> from 46.1% to 50.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="96.0" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="90.5" cy="8" r="4"/><circle cx="88.8" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="93.5" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="89.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="nissin foods holdings 日清食品ホールディングス 2897" data-sector="food_drink" data-spread="1.5">
+    <h3>Nissin Foods Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.0%, 24.7%, 26.9%, 25.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V40.1h40.8V84z"/><path class="l" d="M69.6 84V36.8h40.8V84z"/><path class="r" d="M129.6 84V32.6h40.8V84z"/><path class="r" d="M189.6 84V35.5h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.7% by the half year,</b> from 47.2% to 48.7% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="95.2" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="93.5" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="tobu railway 東武鉄道 9001" data-sector="railways" data-spread="5.6">
+    <h3>Tobu Railway</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.4%, 24.5%, 25.7%, 26.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.3h40.8V84z"/><path class="l" d="M69.6 84V37.2h40.8V84z"/><path class="r" d="M129.6 84V34.9h40.8V84z"/><path class="r" d="M189.6 84V33.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.8% by the half year,</b> from 45.6% to 51.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="100.2" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="86.7" cy="8" r="4"/><circle cx="110.3" cy="8" r="4"/><circle cx="89.7" cy="8" r="4"/><circle cx="89.3" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="j. front retailing ｊ．フロント リテイリング 3086" data-sector="retail" data-spread="3.7">
+    <h3>J. Front Retailing</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.8%, 24.9%, 24.6%, 27.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V40.5h40.8V84z"/><path class="l" d="M69.6 84V36.5h40.8V84z"/><path class="r" d="M129.6 84V37.0h40.8V84z"/><path class="r" d="M189.6 84V31.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>47.9% by the half year,</b> from 46.2% to 49.9% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="104.8" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="92.6" cy="8" r="4"/><circle cx="89.3" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="92.6" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="east japan railway 東日本旅客鉄道 9020" data-sector="railways" data-spread="7.1">
+    <h3>East Japan Railway</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.1%, 24.8%, 26.5%, 25.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.9h40.8V84z"/><path class="l" d="M69.6 84V36.7h40.8V84z"/><path class="r" d="M129.6 84V33.4h40.8V84z"/><path class="r" d="M189.6 84V35.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.9% by the half year,</b> from 44.4% to 51.5% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="104.4" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="111.6" cy="8" r="4"/><circle cx="82.5" cy="8" r="4"/><circle cx="81.7" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="mitsubishi corporation 三菱商事 8058" data-sector="trading" data-spread="7.8">
+    <h3>Mitsubishi Corporation</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.8%, 24.1%, 26.3%, 25.7%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.6h40.8V84z"/><path class="l" d="M69.6 84V38.0h40.8V84z"/><path class="r" d="M129.6 84V33.8h40.8V84z"/><path class="r" d="M189.6 84V34.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>47.9% by the half year,</b> from 44.5% to 52.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="86.7" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="114.9" cy="8" r="4"/><circle cx="82.1" cy="8" r="4"/><circle cx="83.4" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="87.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="otsuka holdings 大塚ホールディングス 4578" data-sector="pharma" data-spread="2.3">
+    <h3>Otsuka Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.7%, 25.2%, 25.9%, 26.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V40.7h40.8V84z"/><path class="l" d="M69.6 84V35.9h40.8V84z"/><path class="r" d="M129.6 84V34.6h40.8V84z"/><path class="r" d="M189.6 84V34.0h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>47.9% by the half year,</b> from 46.9% to 49.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="101.9" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="lasertec レーザーテック 6920" data-sector="chip_equipment" data-spread="22.4">
+    <h3>Lasertec</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 15.7%, 30.8%, 20.4%, 33.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V54.0h40.8V84z"/><path class="l" d="M69.6 84V25.2h40.8V84z"/><path class="r" d="M129.6 84V45.1h40.8V84z"/><path class="r" d="M189.6 84V21.0h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jul</span><span>Jun</span></p>
+    <p><b>48.0% by the half year,</b> from 36.1% to 58.5% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="108.2" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="141.1" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="88.0" cy="8" r="4"/><circle cx="66.9" cy="8" r="4"/><circle cx="46.7" cy="8" r="4"/><circle cx="82.1" cy="8" r="4"/><circle cx="110.7" cy="8" r="4"/><circle cx="128.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="odakyu electric railway 小田急電鉄 9007" data-sector="railways" data-spread="6.2">
+    <h3>Odakyu Electric Railway</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.5%, 24.4%, 25.3%, 26.8%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.1h40.8V84z"/><path class="l" d="M69.6 84V37.4h40.8V84z"/><path class="r" d="M129.6 84V35.7h40.8V84z"/><path class="r" d="M189.6 84V32.8h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.0% by the half year,</b> from 43.4% to 49.6% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="97.7" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="77.5" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="toyota motor トヨタ自動車 7203" data-sector="autos" data-spread="9.3">
+    <h3>Toyota Motor</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.3%, 24.6%, 26.3%, 25.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.5h40.8V84z"/><path class="l" d="M69.6 84V37.0h40.8V84z"/><path class="r" d="M129.6 84V33.8h40.8V84z"/><path class="r" d="M189.6 84V34.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.0% by the half year,</b> from 41.8% to 51.1% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="94.3" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="109.9" cy="8" r="4"/><circle cx="70.7" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="daiichi sankyo 第一三共 4568" data-sector="pharma" data-spread="5.4">
+    <h3>Daiichi Sankyo</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.2%, 24.2%, 27.7%, 23.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.8h40.8V84z"/><path class="l" d="M69.6 84V37.8h40.8V84z"/><path class="r" d="M129.6 84V31.1h40.8V84z"/><path class="r" d="M189.6 84V38.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.0% by the half year,</b> from 45.3% to 50.7% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="96.8" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="108.2" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="85.5" cy="8" r="4"/><circle cx="91.8" cy="8" r="4"/><circle cx="88.0" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="kao 花王 4452" data-sector="household_goods" data-spread="1.1">
+    <h3>Kao</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.1%, 24.9%, 24.8%, 27.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.9h40.8V84z"/><path class="l" d="M69.6 84V36.5h40.8V84z"/><path class="r" d="M129.6 84V36.7h40.8V84z"/><path class="r" d="M189.6 84V32.1h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>48.0% by the half year,</b> from 47.3% to 48.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="96.8" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="93.9" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="ajinomoto 味の素 2802" data-sector="food_drink" data-spread="2.3">
+    <h3>Ajinomoto</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.7%, 24.4%, 26.7%, 25.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.8h40.8V84z"/><path class="l" d="M69.6 84V37.4h40.8V84z"/><path class="r" d="M129.6 84V33.0h40.8V84z"/><path class="r" d="M189.6 84V35.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.0% by the half year,</b> from 46.7% to 49.0% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="96.4" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="91.4" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="monotaro monotaro 3064" data-sector="internet" data-spread="1.7">
+    <h3>MonotaRO</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.7%, 24.3%, 25.0%, 27.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.8h40.8V84z"/><path class="l" d="M69.6 84V37.6h40.8V84z"/><path class="r" d="M129.6 84V36.3h40.8V84z"/><path class="r" d="M189.6 84V32.5h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>48.0% by the half year,</b> from 47.2% to 48.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="96.0" cy="8" r="4"/><circle cx="93.9" cy="8" r="4"/><circle cx="93.5" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="nagoya railroad 名古屋鉄道 9048" data-sector="railways" data-spread="5.0">
+    <h3>Nagoya Railroad</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.1%, 24.8%, 25.9%, 26.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.9h40.8V84z"/><path class="l" d="M69.6 84V36.7h40.8V84z"/><path class="r" d="M129.6 84V34.6h40.8V84z"/><path class="r" d="M189.6 84V34.0h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.0% by the half year,</b> from 45.7% to 50.7% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="100.2" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="108.2" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="87.2" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="93.5" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="japan airlines 日本航空 9201" data-sector="transport" data-spread="13.3">
+    <h3>Japan Airlines</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 21.5%, 26.3%, 27.6%, 24.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V43.0h40.8V84z"/><path class="l" d="M69.6 84V33.8h40.8V84z"/><path class="r" d="M129.6 84V31.3h40.8V84z"/><path class="r" d="M189.6 84V37.0h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.0% by the half year,</b> from 40.5% to 53.8% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="107.8" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="121.3" cy="8" r="4"/><circle cx="65.3" cy="8" r="4"/><circle cx="74.1" cy="8" r="4"/><circle cx="84.2" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="tsuruha holdings ツルハホールディングス 3391" data-sector="daily_retail" data-spread="12.0">
+    <h3>Tsuruha Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.8%, 24.5%, 25.5%, 25.3%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V36.7h40.8V84z"/><path class="l" d="M69.6 84V37.2h40.8V84z"/><path class="r" d="M129.6 84V35.3h40.8V84z"/><path class="r" d="M189.6 84V35.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>48.1% by the half year,</b> from 38.5% to 50.5% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="105.7" cy="8" r="4"/><circle cx="87.2" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="107.4" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="56.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="unicharm ユニ・チャーム 8113" data-sector="household_goods" data-spread="2.4">
+    <h3>Unicharm</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.5%, 24.3%, 25.2%, 27.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.1h40.8V84z"/><path class="l" d="M69.6 84V37.6h40.8V84z"/><path class="r" d="M129.6 84V35.9h40.8V84z"/><path class="r" d="M189.6 84V32.5h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>48.1% by the half year,</b> from 46.9% to 49.3% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="93.1" cy="8" r="4"/><circle cx="93.9" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="mcdonald's holdings japan 日本マクドナルドホールディングス 2702" data-sector="restaurants" data-spread="3.3">
+    <h3>McDonald's Holdings Japan</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.1%, 23.7%, 26.1%, 26.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.0h40.8V84z"/><path class="l" d="M69.6 84V38.8h40.8V84z"/><path class="r" d="M129.6 84V34.2h40.8V84z"/><path class="r" d="M189.6 84V34.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>48.1% by the half year,</b> from 46.3% to 49.6% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="89.7" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="tokyo electric power company holdings 東京電力ホールディングス 9501" data-sector="utilities" data-spread="9.3">
+    <h3>Tokyo Electric Power Company Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 21.9%, 25.9%, 23.5%, 28.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V42.2h40.8V84z"/><path class="l" d="M69.6 84V34.6h40.8V84z"/><path class="r" d="M129.6 84V39.1h40.8V84z"/><path class="r" d="M189.6 84V29.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.1% by the half year,</b> from 41.6% to 50.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="102.3" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="109.1" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="69.9" cy="8" r="4"/><circle cx="83.8" cy="8" r="4"/><circle cx="108.6" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="toyota tsusho 豊田通商 8015" data-sector="trading" data-spread="7.1">
+    <h3>Toyota Tsusho</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.6%, 24.7%, 25.8%, 25.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.9h40.8V84z"/><path class="l" d="M69.6 84V36.8h40.8V84z"/><path class="r" d="M129.6 84V34.7h40.8V84z"/><path class="r" d="M189.6 84V34.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.2% by the half year,</b> from 43.3% to 50.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="93.9" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="106.5" cy="8" r="4"/><circle cx="77.1" cy="8" r="4"/><circle cx="90.9" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="91.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="ntt ntt 9432" data-sector="telecom" data-spread="2.5">
+    <h3>NTT</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.7%, 24.6%, 25.2%, 26.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.8h40.8V84z"/><path class="l" d="M69.6 84V37.0h40.8V84z"/><path class="r" d="M129.6 84V35.9h40.8V84z"/><path class="r" d="M189.6 84V33.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.2% by the half year,</b> from 47.0% to 49.5% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="98.9" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="92.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="eisai エーザイ 4523" data-sector="pharma" data-spread="7.4">
+    <h3>Eisai</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.8%, 23.3%, 25.9%, 26.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V36.7h40.8V84z"/><path class="l" d="M69.6 84V39.5h40.8V84z"/><path class="r" d="M129.6 84V34.6h40.8V84z"/><path class="r" d="M189.6 84V34.2h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.2% by the half year,</b> from 43.0% to 50.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="105.7" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="75.8" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="itochu 伊藤忠商事 8001" data-sector="trading" data-spread="3.7">
+    <h3>ITOCHU</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.4%, 24.6%, 26.0%, 26.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.3h40.8V84z"/><path class="l" d="M69.6 84V37.0h40.8V84z"/><path class="r" d="M129.6 84V34.4h40.8V84z"/><path class="r" d="M189.6 84V34.2h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.2% by the half year,</b> from 46.4% to 50.1% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="90.1" cy="8" r="4"/><circle cx="91.8" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="kddi kddi 9433" data-sector="telecom" data-spread="1.2">
+    <h3>KDDI</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.7%, 24.6%, 25.9%, 25.8%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.8h40.8V84z"/><path class="l" d="M69.6 84V37.0h40.8V84z"/><path class="r" d="M129.6 84V34.6h40.8V84z"/><path class="r" d="M189.6 84V34.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.3% by the half year,</b> from 47.8% to 49.0% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="98.9" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="skylark holdings すかいらーくホールディングス 3197" data-sector="restaurants" data-spread="3.3">
+    <h3>Skylark Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.9%, 23.5%, 25.9%, 25.7%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V36.5h40.8V84z"/><path class="l" d="M69.6 84V39.1h40.8V84z"/><path class="r" d="M129.6 84V34.6h40.8V84z"/><path class="r" d="M189.6 84V34.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>48.3% by the half year,</b> from 46.6% to 49.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="100.2" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="90.9" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="sharp シャープ 6753" data-sector="electronics" data-spread="6.0">
+    <h3>Sharp</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.2%, 25.6%, 27.6%, 24.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.6h40.8V84z"/><path class="l" d="M69.6 84V35.1h40.8V84z"/><path class="r" d="M129.6 84V31.3h40.8V84z"/><path class="r" d="M189.6 84V37.0h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.3% by the half year,</b> from 44.8% to 50.8% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="83.4" cy="8" r="4"/><circle cx="88.0" cy="8" r="4"/><circle cx="92.6" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="108.6" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="honda motor 本田技研工業 7267" data-sector="autos" data-spread="7.9">
+    <h3>Honda Motor</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.4%, 24.7%, 25.9%, 26.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.3h40.8V84z"/><path class="l" d="M69.6 84V36.8h40.8V84z"/><path class="r" d="M129.6 84V34.6h40.8V84z"/><path class="r" d="M189.6 84V34.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.3% by the half year,</b> from 43.8% to 51.7% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="97.3" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="112.4" cy="8" r="4"/><circle cx="79.2" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="92.6" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="hiday hidaka ハイデイ日高 7611" data-sector="restaurants" data-spread="7.2">
+    <h3>Hiday Hidaka</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.9%, 24.3%, 25.7%, 26.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.4h40.8V84z"/><path class="l" d="M69.6 84V37.6h40.8V84z"/><path class="r" d="M129.6 84V34.9h40.8V84z"/><path class="r" d="M189.6 84V34.2h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>48.4% by the half year,</b> from 43.2% to 50.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="104.4" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="76.6" cy="8" r="4"/><circle cx="88.8" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="yamato holdings ヤマトホールディングス 9064" data-sector="transport" data-spread="1.9">
+    <h3>Yamato Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.4%, 25.0%, 28.5%, 23.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.3h40.8V84z"/><path class="l" d="M69.6 84V36.3h40.8V84z"/><path class="r" d="M129.6 84V29.6h40.8V84z"/><path class="r" d="M189.6 84V39.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.4% by the half year,</b> from 47.4% to 49.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="97.7" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="matsukiyococokara &amp; co. マツキヨココカラ＆カンパニー 3088" data-sector="daily_retail" data-spread="13.0">
+    <h3>MatsukiyoCocokara &amp; Co.</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.8%, 24.5%, 26.5%, 25.3%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.6h40.8V84z"/><path class="l" d="M69.6 84V37.2h40.8V84z"/><path class="r" d="M129.6 84V33.4h40.8V84z"/><path class="r" d="M189.6 84V35.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.4% by the half year,</b> from 37.9% to 50.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="104.4" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="109.1" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="54.3" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="chubu electric power 中部電力 9502" data-sector="utilities" data-spread="8.4">
+    <h3>Chubu Electric Power</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.6%, 25.8%, 23.7%, 27.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V40.9h40.8V84z"/><path class="l" d="M69.6 84V34.7h40.8V84z"/><path class="r" d="M129.6 84V38.8h40.8V84z"/><path class="r" d="M189.6 84V30.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.5% by the half year,</b> from 42.9% to 51.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="106.1" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="110.7" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="75.4" cy="8" r="4"/><circle cx="82.5" cy="8" r="4"/><circle cx="109.5" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="shiseido 資生堂 4911" data-sector="household_goods" data-spread="5.9">
+    <h3>Shiseido</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.9%, 24.3%, 24.7%, 27.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.4h40.8V84z"/><path class="l" d="M69.6 84V37.6h40.8V84z"/><path class="r" d="M129.6 84V36.8h40.8V84z"/><path class="r" d="M189.6 84V32.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>48.5% by the half year,</b> from 45.4% to 51.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="98.9" cy="8" r="4"/><circle cx="92.6" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="85.9" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="89.3" cy="8" r="4"/><circle cx="108.6" cy="8" r="4"/><circle cx="110.7" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="calbee カルビー 2229" data-sector="food_drink" data-spread="1.9">
+    <h3>Calbee</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.0%, 24.6%, 26.5%, 25.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.2h40.8V84z"/><path class="l" d="M69.6 84V37.0h40.8V84z"/><path class="r" d="M129.6 84V33.4h40.8V84z"/><path class="r" d="M189.6 84V36.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.6% by the half year,</b> from 47.2% to 49.1% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="101.1" cy="8" r="4"/><circle cx="93.5" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="tokyu 東急 9005" data-sector="railways" data-spread="4.0">
+    <h3>Tokyu</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.4%, 25.1%, 24.8%, 26.7%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.3h40.8V84z"/><path class="l" d="M69.6 84V36.1h40.8V84z"/><path class="r" d="M129.6 84V36.7h40.8V84z"/><path class="r" d="M189.6 84V33.0h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.6% by the half year,</b> from 46.4% to 50.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="101.5" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="91.4" cy="8" r="4"/><circle cx="90.9" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="okinawa cellular telephone 沖縄セルラー電話 9436" data-sector="telecom" data-spread="2.2">
+    <h3>Okinawa Cellular Telephone</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.9%, 24.6%, 25.9%, 25.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.4h40.8V84z"/><path class="l" d="M69.6 84V37.0h40.8V84z"/><path class="r" d="M129.6 84V34.6h40.8V84z"/><path class="r" d="M189.6 84V35.1h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.6% by the half year,</b> from 47.2% to 49.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="98.5" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="93.5" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="panasonic holdings パナソニック ホールディングス 6752" data-sector="electronics" data-spread="5.6">
+    <h3>Panasonic Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.7%, 24.9%, 25.9%, 25.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.8h40.8V84z"/><path class="l" d="M69.6 84V36.5h40.8V84z"/><path class="r" d="M129.6 84V34.6h40.8V84z"/><path class="r" d="M189.6 84V35.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.6% by the half year,</b> from 45.7% to 51.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="97.7" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="110.7" cy="8" r="4"/><circle cx="87.2" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="106.5" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="sojitz 双日 2768" data-sector="trading" data-spread="6.3">
+    <h3>Sojitz</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.9%, 25.1%, 25.4%, 25.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.4h40.8V84z"/><path class="l" d="M69.6 84V36.1h40.8V84z"/><path class="r" d="M129.6 84V35.5h40.8V84z"/><path class="r" d="M189.6 84V35.1h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.6% by the half year,</b> from 45.0% to 51.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="93.5" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="108.2" cy="8" r="4"/><circle cx="109.1" cy="8" r="4"/><circle cx="90.5" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/><circle cx="110.7" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="84.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="seria セリア 2782" data-sector="specialty_retail" data-spread="2.2">
+    <h3>Seria</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.4%, 24.3%, 26.4%, 24.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.4h40.8V84z"/><path class="l" d="M69.6 84V37.6h40.8V84z"/><path class="r" d="M129.6 84V33.6h40.8V84z"/><path class="r" d="M189.6 84V36.5h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.6% by the half year,</b> from 47.5% to 49.7% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="97.3" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="sg holdings sgホールディングス 9143" data-sector="transport" data-spread="6.7">
+    <h3>SG Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.4%, 24.6%, 26.7%, 24.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.4h40.8V84z"/><path class="l" d="M69.6 84V37.0h40.8V84z"/><path class="r" d="M129.6 84V33.0h40.8V84z"/><path class="r" d="M189.6 84V37.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.7% by the half year,</b> from 45.7% to 52.4% over 8 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="98.9" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="87.2" cy="8" r="4"/><circle cx="115.4" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="95.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="kansai electric power 関西電力 9503" data-sector="utilities" data-spread="7.2">
+    <h3>Kansai Electric Power</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.4%, 26.1%, 23.2%, 28.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V41.2h40.8V84z"/><path class="l" d="M69.6 84V34.2h40.8V84z"/><path class="r" d="M129.6 84V39.7h40.8V84z"/><path class="r" d="M189.6 84V30.2h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.7% by the half year,</b> from 44.1% to 51.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="106.5" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="110.7" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="80.4" cy="8" r="4"/><circle cx="84.6" cy="8" r="4"/><circle cx="109.9" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="ryohin keikaku 良品計画 7453" data-sector="retail" data-spread="2.8">
+    <h3>Ryohin Keikaku</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 25.2%, 23.8%, 25.7%, 25.3%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V35.9h40.8V84z"/><path class="l" d="M69.6 84V38.6h40.8V84z"/><path class="r" d="M129.6 84V34.9h40.8V84z"/><path class="r" d="M189.6 84V35.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Sep</span><span>Aug</span></p>
+    <p><b>48.8% by the half year,</b> from 47.5% to 50.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="98.9" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="106.5" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="komeda holdings コメダホールディングス 3543" data-sector="restaurants" data-spread="3.3">
+    <h3>Komeda Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.4%, 25.2%, 25.0%, 26.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.3h40.8V84z"/><path class="l" d="M69.6 84V35.9h40.8V84z"/><path class="r" d="M129.6 84V36.3h40.8V84z"/><path class="r" d="M189.6 84V33.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>48.8% by the half year,</b> from 46.7% to 50.0% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="97.3" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="91.4" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="seven &amp; i holdings セブン＆アイ・ホールディングス 3382" data-sector="retail" data-spread="12.1">
+    <h3>Seven &amp; i Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.7%, 25.3%, 25.9%, 26.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V40.7h40.8V84z"/><path class="l" d="M69.6 84V35.7h40.8V84z"/><path class="r" d="M129.6 84V34.6h40.8V84z"/><path class="r" d="M189.6 84V34.2h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>48.8% by the half year,</b> from 41.7% to 53.8% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="101.5" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="70.3" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="121.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="kura sushi くら寿司 2695" data-sector="restaurants" data-spread="2.5">
+    <h3>Kura Sushi</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 25.1%, 23.8%, 24.7%, 26.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V36.1h40.8V84z"/><path class="l" d="M69.6 84V38.6h40.8V84z"/><path class="r" d="M129.6 84V36.8h40.8V84z"/><path class="r" d="M189.6 84V33.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Nov</span><span>Oct</span></p>
+    <p><b>48.9% by the half year,</b> from 48.0% to 50.5% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="99.8" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="107.4" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="zensho holdings ゼンショーホールディングス 7550" data-sector="restaurants" data-spread="3.8">
+    <h3>Zensho Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.2%, 25.7%, 25.9%, 25.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.7h40.8V84z"/><path class="l" d="M69.6 84V34.9h40.8V84z"/><path class="r" d="M129.6 84V34.6h40.8V84z"/><path class="r" d="M189.6 84V35.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>48.9% by the half year,</b> from 46.9% to 50.7% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="102.7" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="108.2" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="yoshinoya holdings 吉野家ホールディングス 9861" data-sector="restaurants" data-spread="1.5">
+    <h3>Yoshinoya Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.1%, 24.9%, 25.1%, 25.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.0h40.8V84z"/><path class="l" d="M69.6 84V36.5h40.8V84z"/><path class="r" d="M129.6 84V36.1h40.8V84z"/><path class="r" d="M189.6 84V34.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>48.9% by the half year,</b> from 48.1% to 49.6% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="103.6" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="pan pacific international パン・パシフィック・インターナショナルホールディングス 7532" data-sector="retail" data-spread="12.5">
+    <h3>Pan Pacific International</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.7%, 25.0%, 25.4%, 25.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.8h40.8V84z"/><path class="l" d="M69.6 84V36.3h40.8V84z"/><path class="r" d="M129.6 84V35.5h40.8V84z"/><path class="r" d="M189.6 84V34.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jul</span><span>Jun</span></p>
+    <p><b>49.0% by the half year,</b> from 38.6% to 51.1% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="106.9" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="57.3" cy="8" r="4"/><circle cx="109.9" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="107.4" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="saizeriya サイゼリヤ 7581" data-sector="restaurants" data-spread="14.8">
+    <h3>Saizeriya</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.9%, 24.4%, 24.8%, 25.8%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V36.5h40.8V84z"/><path class="l" d="M69.6 84V37.4h40.8V84z"/><path class="r" d="M129.6 84V36.7h40.8V84z"/><path class="r" d="M189.6 84V34.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Sep</span><span>Aug</span></p>
+    <p><b>49.0% by the half year,</b> from 45.8% to 60.6% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="95.2" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/><circle cx="149.9" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="87.6" cy="8" r="4"/><circle cx="90.9" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="cosmos pharmaceutical コスモス薬品 3349" data-sector="daily_retail" data-spread="2.6">
+    <h3>Cosmos Pharmaceutical</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 25.0%, 23.9%, 24.7%, 26.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V36.3h40.8V84z"/><path class="l" d="M69.6 84V38.4h40.8V84z"/><path class="r" d="M129.6 84V36.8h40.8V84z"/><path class="r" d="M189.6 84V33.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jun</span><span>May</span></p>
+    <p><b>49.0% by the half year,</b> from 47.5% to 50.1% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="101.5" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="ohsho food service 王将フードサービス 9936" data-sector="restaurants" data-spread="2.4">
+    <h3>Ohsho Food Service</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.8%, 25.2%, 25.7%, 25.3%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.6h40.8V84z"/><path class="l" d="M69.6 84V35.9h40.8V84z"/><path class="r" d="M129.6 84V34.9h40.8V84z"/><path class="r" d="M189.6 84V35.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.1% by the half year,</b> from 47.7% to 50.1% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="102.3" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="takeda pharmaceutical 武田薬品工業 4502" data-sector="pharma" data-spread="10.0">
+    <h3>Takeda Pharmaceutical</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.8%, 23.9%, 26.1%, 25.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V36.7h40.8V84z"/><path class="l" d="M69.6 84V38.4h40.8V84z"/><path class="r" d="M129.6 84V34.2h40.8V84z"/><path class="r" d="M189.6 84V35.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.1% by the half year,</b> from 42.0% to 52.0% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="101.5" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="71.6" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="106.5" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="113.7" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="meiji holdings 明治ホールディングス 2269" data-sector="food_drink" data-spread="0.7">
+    <h3>Meiji Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.7%, 25.4%, 26.4%, 24.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.8h40.8V84z"/><path class="l" d="M69.6 84V35.5h40.8V84z"/><path class="r" d="M129.6 84V33.6h40.8V84z"/><path class="r" d="M189.6 84V37.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.1% by the half year,</b> from 48.7% to 49.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="100.2" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="food &amp; life companies food &amp; life companies 3563" data-sector="restaurants" data-spread="5.4">
+    <h3>Food &amp; Life Companies</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.7%, 24.7%, 24.3%, 26.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V36.8h40.8V84z"/><path class="l" d="M69.6 84V36.8h40.8V84z"/><path class="r" d="M129.6 84V37.6h40.8V84z"/><path class="r" d="M189.6 84V33.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Oct</span><span>Sep</span></p>
+    <p><b>49.1% by the half year,</b> from 47.4% to 52.8% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="101.9" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="117.1" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="94.3" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="japan tobacco 日本たばこ産業 2914" data-sector="food_drink" data-spread="2.5">
+    <h3>Japan Tobacco</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.6%, 25.3%, 26.6%, 24.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.9h40.8V84z"/><path class="l" d="M69.6 84V35.7h40.8V84z"/><path class="r" d="M129.6 84V33.2h40.8V84z"/><path class="r" d="M189.6 84V37.2h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>49.1% by the half year,</b> from 47.7% to 50.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="106.1" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="keisei electric railway 京成電鉄 9009" data-sector="railways" data-spread="3.0">
+    <h3>Keisei Electric Railway</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.3%, 24.7%, 25.4%, 25.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.6h40.8V84z"/><path class="l" d="M69.6 84V36.8h40.8V84z"/><path class="r" d="M129.6 84V35.5h40.8V84z"/><path class="r" d="M189.6 84V35.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.1% by the half year,</b> from 47.2% to 50.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="103.2" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="93.5" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="kikkoman キッコーマン 2801" data-sector="food_drink" data-spread="2.1">
+    <h3>Kikkoman</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.4%, 24.8%, 26.1%, 24.7%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.4h40.8V84z"/><path class="l" d="M69.6 84V36.7h40.8V84z"/><path class="r" d="M129.6 84V34.2h40.8V84z"/><path class="r" d="M189.6 84V36.8h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.2% by the half year,</b> from 48.1% to 50.2% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="100.6" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="kobe bussan 神戸物産 3038" data-sector="daily_retail" data-spread="3.6">
+    <h3>Kobe Bussan</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.1%, 25.1%, 25.0%, 25.7%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.0h40.8V84z"/><path class="l" d="M69.6 84V36.1h40.8V84z"/><path class="r" d="M129.6 84V36.3h40.8V84z"/><path class="r" d="M189.6 84V34.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Nov</span><span>Oct</span></p>
+    <p><b>49.2% by the half year,</b> from 48.1% to 51.7% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="104.0" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="112.4" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="kyushu electric power 九州電力 9508" data-sector="utilities" data-spread="6.8">
+    <h3>Kyushu Electric Power</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 22.6%, 26.6%, 23.6%, 27.3%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V40.9h40.8V84z"/><path class="l" d="M69.6 84V33.2h40.8V84z"/><path class="r" d="M129.6 84V38.9h40.8V84z"/><path class="r" d="M189.6 84V31.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.2% by the half year,</b> from 44.3% to 51.1% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="108.6" cy="8" r="4"/><circle cx="107.4" cy="8" r="4"/><circle cx="109.9" cy="8" r="4"/><circle cx="108.2" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="81.3" cy="8" r="4"/><circle cx="86.3" cy="8" r="4"/><circle cx="108.2" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="yamada holdings ヤマダホールディングス 9831" data-sector="specialty_retail" data-spread="5.0">
+    <h3>Yamada Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.3%, 26.3%, 24.5%, 25.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.5h40.8V84z"/><path class="l" d="M69.6 84V33.8h40.8V84z"/><path class="r" d="M129.6 84V37.2h40.8V84z"/><path class="r" d="M189.6 84V34.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.3% by the half year,</b> from 47.3% to 52.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="101.5" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="114.9" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="93.9" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="pigeon ピジョン 7956" data-sector="household_goods" data-spread="3.1">
+    <h3>Pigeon</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.7%, 25.6%, 25.5%, 25.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.8h40.8V84z"/><path class="l" d="M69.6 84V35.1h40.8V84z"/><path class="r" d="M129.6 84V35.3h40.8V84z"/><path class="r" d="M189.6 84V35.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>49.3% by the half year,</b> from 47.7% to 50.8% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="100.6" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="107.4" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="108.6" cy="8" r="4"/><circle cx="95.6" cy="8" r="4"/><circle cx="108.6" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="astellas pharma アステラス製薬 4503" data-sector="pharma" data-spread="2.5">
+    <h3>Astellas Pharma</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 25.0%, 24.5%, 26.6%, 23.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V36.3h40.8V84z"/><path class="l" d="M69.6 84V37.2h40.8V84z"/><path class="r" d="M129.6 84V33.2h40.8V84z"/><path class="r" d="M189.6 84V38.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.3% by the half year,</b> from 47.8% to 50.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="104.0" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="106.5" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="96.0" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="toridoll holdings トリドールホールディングス 3397" data-sector="restaurants" data-spread="4.0">
+    <h3>Toridoll Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.4%, 25.7%, 25.8%, 25.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.3h40.8V84z"/><path class="l" d="M69.6 84V34.9h40.8V84z"/><path class="r" d="M129.6 84V34.7h40.8V84z"/><path class="r" d="M189.6 84V36.1h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.3% by the half year,</b> from 47.1% to 51.1% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="102.3" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="109.9" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="109.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="cyberagent サイバーエージェント 4751" data-sector="internet" data-spread="7.0">
+    <h3>CyberAgent</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.2%, 26.1%, 24.9%, 25.8%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.7h40.8V84z"/><path class="l" d="M69.6 84V34.2h40.8V84z"/><path class="r" d="M129.6 84V36.5h40.8V84z"/><path class="r" d="M189.6 84V34.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Oct</span><span>Sep</span></p>
+    <p><b>49.3% by the half year,</b> from 44.2% to 51.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="98.5" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="106.5" cy="8" r="4"/><circle cx="110.3" cy="8" r="4"/><circle cx="80.8" cy="8" r="4"/><circle cx="109.5" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="109.1" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="yamazaki baking 山崎製パン 2212" data-sector="food_drink" data-spread="2.0">
+    <h3>Yamazaki Baking</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.4%, 24.9%, 24.1%, 26.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.4h40.8V84z"/><path class="l" d="M69.6 84V36.5h40.8V84z"/><path class="r" d="M129.6 84V38.0h40.8V84z"/><path class="r" d="M189.6 84V33.2h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>49.4% by the half year,</b> from 48.0% to 50.0% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="105.3" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="96.8" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="softbank corp. ソフトバンク 9434" data-sector="telecom" data-spread="13.0">
+    <h3>SoftBank Corp.</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.4%, 25.4%, 27.0%, 23.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.4h40.8V84z"/><path class="l" d="M69.6 84V35.5h40.8V84z"/><path class="r" d="M129.6 84V32.5h40.8V84z"/><path class="r" d="M189.6 84V39.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.4% by the half year,</b> from 46.7% to 59.7% over 8 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="146.1" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="91.4" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="98.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="nitori holdings ニトリホールディングス 9843" data-sector="retail" data-spread="4.6">
+    <h3>Nitori Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 25.7%, 23.9%, 24.8%, 25.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V34.9h40.8V84z"/><path class="l" d="M69.6 84V38.4h40.8V84z"/><path class="r" d="M129.6 84V36.7h40.8V84z"/><path class="r" d="M189.6 84V35.1h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.4% by the half year,</b> from 46.5% to 51.1% over 8 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="104.0" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="107.8" cy="8" r="4"/><circle cx="109.9" cy="8" r="4"/><circle cx="90.5" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="mos food services モスフードサービス 8153" data-sector="restaurants" data-spread="4.1">
+    <h3>Mos Food Services</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.6%, 25.8%, 26.2%, 24.4%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.9h40.8V84z"/><path class="l" d="M69.6 84V34.7h40.8V84z"/><path class="r" d="M129.6 84V34.0h40.8V84z"/><path class="r" d="M189.6 84V37.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.4% by the half year,</b> from 46.8% to 50.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="107.4" cy="8" r="4"/><circle cx="106.5" cy="8" r="4"/><circle cx="109.1" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="91.8" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="shimamura しまむら 8227" data-sector="specialty_retail" data-spread="3.8">
+    <h3>Shimamura</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.1%, 25.3%, 25.8%, 24.7%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.0h40.8V84z"/><path class="l" d="M69.6 84V35.7h40.8V84z"/><path class="r" d="M129.6 84V34.7h40.8V84z"/><path class="r" d="M189.6 84V36.8h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>49.4% by the half year,</b> from 46.9% to 50.7% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="104.0" cy="8" r="4"/><circle cx="106.5" cy="8" r="4"/><circle cx="107.4" cy="8" r="4"/><circle cx="108.2" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="bic camera ビックカメラ 3048" data-sector="specialty_retail" data-spread="3.0">
+    <h3>Bic Camera</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.2%, 26.5%, 25.2%, 25.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.7h40.8V84z"/><path class="l" d="M69.6 84V33.4h40.8V84z"/><path class="r" d="M129.6 84V35.9h40.8V84z"/><path class="r" d="M189.6 84V36.1h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Sep</span><span>Aug</span></p>
+    <p><b>49.5% by the half year,</b> from 48.5% to 51.5% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="100.2" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="111.6" cy="8" r="4"/><circle cx="107.4" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="100.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="aeon イオン 8267" data-sector="retail" data-spread="1.7">
+    <h3>AEON</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.5%, 25.2%, 24.3%, 25.9%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.2h40.8V84z"/><path class="l" d="M69.6 84V35.9h40.8V84z"/><path class="r" d="M129.6 84V37.6h40.8V84z"/><path class="r" d="M189.6 84V34.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>49.5% by the half year,</b> from 48.4% to 50.1% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="105.7" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="98.5" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="welcia holdings ウエルシアホールディングス 3141" data-sector="daily_retail" data-spread="1.2">
+    <h3>Welcia Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.2%, 25.4%, 24.6%, 25.8%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.8h40.8V84z"/><path class="l" d="M69.6 84V35.5h40.8V84z"/><path class="r" d="M129.6 84V37.0h40.8V84z"/><path class="r" d="M189.6 84V34.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>49.6% by the half year,</b> from 49.0% to 50.2% over 9 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="104.8" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="sugi holdings スギホールディングス 7649" data-sector="daily_retail" data-spread="3.5">
+    <h3>Sugi Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.5%, 25.4%, 24.4%, 25.7%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.2h40.8V84z"/><path class="l" d="M69.6 84V35.5h40.8V84z"/><path class="r" d="M129.6 84V37.4h40.8V84z"/><path class="r" d="M189.6 84V34.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>49.6% by the half year,</b> from 47.1% to 50.6% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="107.8" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="99.8" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="93.1" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="yakult honsha ヤクルト本社 2267" data-sector="food_drink" data-spread="2.9">
+    <h3>Yakult Honsha</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.6%, 25.9%, 27.4%, 23.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.9h40.8V84z"/><path class="l" d="M69.6 84V34.6h40.8V84z"/><path class="r" d="M129.6 84V31.7h40.8V84z"/><path class="r" d="M189.6 84V39.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.6% by the half year,</b> from 48.2% to 51.1% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="104.8" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="100.6" cy="8" r="4"/><circle cx="97.7" cy="8" r="4"/><circle cx="106.5" cy="8" r="4"/><circle cx="109.9" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="abc-mart エービーシー・マート 2670" data-sector="specialty_retail" data-spread="5.2">
+    <h3>ABC-Mart</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 25.4%, 24.0%, 24.2%, 26.3%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V35.5h40.8V84z"/><path class="l" d="M69.6 84V38.2h40.8V84z"/><path class="r" d="M129.6 84V37.8h40.8V84z"/><path class="r" d="M189.6 84V33.8h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>49.7% by the half year,</b> from 46.4% to 51.6% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="112.0" cy="8" r="4"/><circle cx="108.2" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="111.6" cy="8" r="4"/><circle cx="90.1" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="101.9" cy="8" r="4"/><circle cx="107.8" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="lawson ローソン 2651" data-sector="daily_retail" data-spread="2.0">
+    <h3>Lawson</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.1%, 25.6%, 25.1%, 25.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V38.0h40.8V84z"/><path class="l" d="M69.6 84V35.1h40.8V84z"/><path class="r" d="M129.6 84V36.1h40.8V84z"/><path class="r" d="M189.6 84V35.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>49.7% by the half year,</b> from 48.5% to 50.5% over 7 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="98.9" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="107.4" cy="8" r="4"/><circle cx="98.9" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="tokyo metro 東京地下鉄 9023" data-sector="railways" data-spread="0.2">
+    <h3>Tokyo Metro</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales in the first half: 49.7%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M19.2 84V36.6h81.6V84z"/><path class="r" d="M139.2 84V36.0h81.6V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.7% by the half year,</b> from 49.6% to 49.8% over 2 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="103.6" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/></svg><p class="small">Too few quarterly reports: only the two halves are shown.</p>
+  </li>
+  <li data-k="sundrug サンドラッグ 9989" data-sector="daily_retail" data-spread="2.2">
+    <h3>Sundrug</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.6%, 25.2%, 25.7%, 24.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.0h40.8V84z"/><path class="l" d="M69.6 84V35.9h40.8V84z"/><path class="r" d="M129.6 84V34.9h40.8V84z"/><path class="r" d="M189.6 84V37.2h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>49.8% by the half year,</b> from 49.1% to 51.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="102.3" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="110.7" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="104.0" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="life corporation ライフコーポレーション 8194" data-sector="daily_retail" data-spread="1.6">
+    <h3>Life Corporation</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.7%, 25.1%, 24.6%, 25.6%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V36.8h40.8V84z"/><path class="l" d="M69.6 84V36.1h40.8V84z"/><path class="r" d="M129.6 84V37.0h40.8V84z"/><path class="r" d="M189.6 84V35.1h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>49.8% by the half year,</b> from 49.3% to 50.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="103.6" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="104.4" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="109.1" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="102.7" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="104.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="doutor nichires holdings ドトール・日レスホールディングス 3087" data-sector="restaurants" data-spread="5.1">
+    <h3>Doutor Nichires Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.2%, 25.6%, 25.4%, 24.8%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.8h40.8V84z"/><path class="l" d="M69.6 84V35.1h40.8V84z"/><path class="r" d="M129.6 84V35.5h40.8V84z"/><path class="r" d="M189.6 84V36.7h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>49.9% by the half year,</b> from 46.1% to 51.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="106.1" cy="8" r="4"/><circle cx="109.9" cy="8" r="4"/><circle cx="110.3" cy="8" r="4"/><circle cx="109.5" cy="8" r="4"/><circle cx="88.8" cy="8" r="4"/><circle cx="101.5" cy="8" r="4"/><circle cx="101.1" cy="8" r="4"/><circle cx="107.4" cy="8" r="4"/><circle cx="107.8" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="yamaha motor ヤマハ発動機 7272" data-sector="autos" data-spread="5.7">
+    <h3>Yamaha Motor</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 24.6%, 25.3%, 25.1%, 25.0%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V37.0h40.8V84z"/><path class="l" d="M69.6 84V35.7h40.8V84z"/><path class="r" d="M129.6 84V36.1h40.8V84z"/><path class="r" d="M189.6 84V36.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Jan</span><span>Dec</span></p>
+    <p><b>50.2% by the half year,</b> from 46.6% to 52.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="112.8" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/><circle cx="109.1" cy="8" r="4"/><circle cx="111.2" cy="8" r="4"/><circle cx="90.9" cy="8" r="4"/><circle cx="108.6" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="108.6" cy="8" r="4"/><circle cx="114.9" cy="8" r="4"/><circle cx="106.9" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="k's holdings ケーズホールディングス 8282" data-sector="specialty_retail" data-spread="3.7">
+    <h3>K's Holdings</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 23.3%, 27.3%, 25.3%, 24.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V39.5h40.8V84z"/><path class="l" d="M69.6 84V31.9h40.8V84z"/><path class="r" d="M129.6 84V35.7h40.8V84z"/><path class="r" d="M189.6 84V38.0h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>50.4% by the half year,</b> from 49.5% to 53.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="104.4" cy="8" r="4"/><circle cx="103.2" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="118.7" cy="8" r="4"/><circle cx="109.9" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="107.4" cy="8" r="4"/><circle cx="106.5" cy="8" r="4"/><circle cx="103.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="familymart ファミリーマート 8028" data-sector="daily_retail" data-spread="1.6">
+    <h3>FamilyMart</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales in the first half: 50.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M19.2 84V35.8h81.6V84z"/><path class="r" d="M139.2 84V36.8h81.6V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>50.5% by the half year,</b> from 49.7% to 51.3% over 2 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="104.0" cy="8" r="4"/><circle cx="110.7" cy="8" r="4"/></svg><p class="small">Too few quarterly reports: only the two halves are shown.</p>
+  </li>
+  <li data-k="h.i.s. エイチ・アイ・エス 9603" data-sector="leisure" data-spread="39.2">
+    <h3>H.I.S.</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 26.1%, 25.2%, 21.6%, 27.1%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V34.2h40.8V84z"/><path class="l" d="M69.6 84V35.9h40.8V84z"/><path class="r" d="M129.6 84V42.8h40.8V84z"/><path class="r" d="M189.6 84V32.3h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Nov</span><span>Oct</span></p>
+    <p><b>50.6% by the half year,</b> from 40.8% to 80.0% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="100.6" cy="8" r="4"/><circle cx="83.8" cy="8" r="4"/><circle cx="91.8" cy="8" r="4"/><circle cx="91.4" cy="8" r="4"/><circle cx="231.6" cy="8" r="4"/><circle cx="125.5" cy="8" r="4"/><circle cx="94.7" cy="8" r="4"/><circle cx="66.5" cy="8" r="4"/><circle cx="92.2" cy="8" r="4"/><circle cx="99.4" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="toho 東宝 9602" data-sector="leisure" data-spread="18.9">
+    <h3>Toho</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 25.1%, 25.4%, 24.3%, 25.2%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V36.1h40.8V84z"/><path class="l" d="M69.6 84V35.5h40.8V84z"/><path class="r" d="M129.6 84V37.6h40.8V84z"/><path class="r" d="M189.6 84V35.9h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Mar</span><span>Feb</span></p>
+    <p><b>51.0% by the half year,</b> from 38.5% to 57.4% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="101.9" cy="8" r="4"/><circle cx="136.4" cy="8" r="4"/><circle cx="122.1" cy="8" r="4"/><circle cx="125.5" cy="8" r="4"/><circle cx="56.8" cy="8" r="4"/><circle cx="112.4" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="102.3" cy="8" r="4"/><circle cx="114.9" cy="8" r="4"/><circle cx="118.3" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="marubeni 丸紅 8002" data-sector="trading" data-spread="13.0">
+    <h3>Marubeni</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 27.3%, 24.7%, 23.5%, 24.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V31.9h40.8V84z"/><path class="l" d="M69.6 84V36.8h40.8V84z"/><path class="r" d="M129.6 84V39.1h40.8V84z"/><path class="r" d="M189.6 84V37.2h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>51.7% by the half year,</b> from 47.9% to 60.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="98.5" cy="8" r="4"/><circle cx="105.7" cy="8" r="4"/><circle cx="128.0" cy="8" r="4"/><circle cx="120.0" cy="8" r="4"/><circle cx="97.3" cy="8" r="4"/><circle cx="96.4" cy="8" r="4"/><circle cx="151.2" cy="8" r="4"/><circle cx="112.4" cy="8" r="4"/><circle cx="105.3" cy="8" r="4"/><circle cx="109.1" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="dena ディー・エヌ・エー 2432" data-sector="internet" data-spread="13.5">
+    <h3>DeNA</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 25.8%, 27.3%, 22.6%, 24.3%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V34.7h40.8V84z"/><path class="l" d="M69.6 84V31.9h40.8V84z"/><path class="r" d="M129.6 84V40.9h40.8V84z"/><path class="r" d="M189.6 84V37.6h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Apr</span><span>Mar</span></p>
+    <p><b>52.4% by the half year,</b> from 42.8% to 56.3% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="118.7" cy="8" r="4"/><circle cx="116.2" cy="8" r="4"/><circle cx="126.3" cy="8" r="4"/><circle cx="121.3" cy="8" r="4"/><circle cx="106.1" cy="8" r="4"/><circle cx="113.7" cy="8" r="4"/><circle cx="117.1" cy="8" r="4"/><circle cx="126.3" cy="8" r="4"/><circle cx="74.9" cy="8" r="4"/><circle cx="131.8" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="ito en 伊藤園 2593" data-sector="food_drink" data-spread="2.8">
+    <h3>Ito En</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 26.7%, 26.8%, 23.0%, 23.5%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V33.0h40.8V84z"/><path class="l" d="M69.6 84V32.8h40.8V84z"/><path class="r" d="M129.6 84V40.1h40.8V84z"/><path class="r" d="M189.6 84V39.1h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>May</span><span>Apr</span></p>
+    <p><b>53.5% by the half year,</b> from 52.1% to 54.9% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="122.9" cy="8" r="4"/><circle cx="120.8" cy="8" r="4"/><circle cx="124.6" cy="8" r="4"/><circle cx="125.9" cy="8" r="4"/><circle cx="117.9" cy="8" r="4"/><circle cx="114.1" cy="8" r="4"/><circle cx="116.2" cy="8" r="4"/><circle cx="119.6" cy="8" r="4"/><circle cx="119.6" cy="8" r="4"/><circle cx="116.6" cy="8" r="4"/></svg>
+  </li>
+  <li data-k="fast retailing ファーストリテイリング 9983" data-sector="retail" data-spread="8.7">
+    <h3>Fast Retailing</h3>
+    <svg class="bars" viewBox="0 0 240 84" preserveAspectRatio="none" role="img" aria-label="Average share of the year's sales by quarter: 28.1%, 26.9%, 23.3%, 21.8%."><path class="ground" d="M0 0h120v84H0z"/><path class="l" d="M9.6 84V30.4h40.8V84z"/><path class="l" d="M69.6 84V32.6h40.8V84z"/><path class="r" d="M129.6 84V39.5h40.8V84z"/><path class="r" d="M189.6 84V42.4h40.8V84z"/><path class="even l" d="M0 36.3h120"/><path class="even r" d="M120 36.3h120"/></svg>
+    <p class="ends"><span>Sep</span><span>Aug</span></p>
+    <p><b>54.4% by the half year,</b> from 51.5% to 60.2% over 10 years.</p>
+    <svg class="dots" viewBox="0 0 240 16" aria-hidden="true"><path class="axis" d="M0 8h240M105.3 2v12"/><circle cx="124.6" cy="8" r="4"/><circle cx="129.3" cy="8" r="4"/><circle cx="127.6" cy="8" r="4"/><circle cx="148.2" cy="8" r="4"/><circle cx="132.2" cy="8" r="4"/><circle cx="117.9" cy="8" r="4"/><circle cx="117.9" cy="8" r="4"/><circle cx="111.6" cy="8" r="4"/><circle cx="116.2" cy="8" r="4"/><circle cx="113.3" cy="8" r="4"/></svg>
+  </li>
+  </ul>
+  <p><button type="button" class="go" id="all" hidden>Show all 136</button></p>
+</section>
+</main>
+<footer>
+  <p>Nothing here is investment advice, and nothing is said about share prices. The forecasts have not been compared with the ones companies publish themselves, which are not in this data. Nobody outside the project has reviewed the studies.</p>
+  <p>Company figures: EDINET, Financial Services Agency of Japan, under the Public Data License 1.0, processed by this project. 出典：<a href="https://disclosure2.edinet-fsa.go.jp/">EDINET</a>（金融庁）.</p>
+  <p>The name is a nod to a comic-book character known for his vision. This project is not affiliated with or endorsed by Marvel. MIT licence.</p>
+</footer>
+</body>
+</html>
