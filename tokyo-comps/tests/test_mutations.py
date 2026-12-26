@@ -21,7 +21,7 @@ import pytest
 
 from pipeline import facts as fs
 from pipeline import parse as ps
-from tests.reviewed import DOCS, reviewed
+from tests.reviewed import DOCS, alarms, reviewed
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ["revenue", "operating_income", "d_and_a", "net_income", "total_equity", "cash", "total_debt",
@@ -79,7 +79,7 @@ def test_the_real_filings_raise_no_alarm():
     store, cfg = fs.FactStore(ROOT / "data" / "facts"), ps.load_elements()
     for code in reviewed(store):
         flags = ps.parse_facts(store.get(code).facts, cfg, code).flags
-        assert not [f for f in flags if ALARM.search(f)], code
+        assert not [f for f in alarms(code, flags) if ALARM.search(f)], code
 
 
 def test_no_missing_debt_line_goes_unnoticed(outcomes):

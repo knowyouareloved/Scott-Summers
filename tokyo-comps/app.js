@@ -88,10 +88,13 @@ async function goToRecord() {
   title.scrollIntoView();
 }
 
-/** An address with a company that is not on this page shows another one, so it is said which. */
+/** An address with a company that is not on this page shows another one, so it is said which. The sentence goes when that one does (render). */
+let saidOf = null;
 function absent() {
   const { code } = parseHash(location.hash);
-  if (code && !known(code)) say(ctx.L("absent", { code, name: ctx.name(state.code) }), false, 9000);
+  if (!code || known(code)) return;
+  say(ctx.L("absent", { code, name: ctx.name(state.code) }), false, 9000);
+  saidOf = state.code;
 }
 
 const known = (code) => hasNumbers(state.comps?.companies?.[code]) && !!state.index[code];
@@ -167,6 +170,7 @@ function render() {
   const focus = document.activeElement?.closest?.("[data-k]")?.dataset.k;
   const opened = new Map([...app.querySelectorAll("details[data-k]")].map((d) => [d.dataset.k, d.open]));
   resizers.clear();
+  if (saidOf && saidOf !== state.code) { saidOf = null; say("", true); }
   ctx = makeContext(state, actions);
   const rows = fieldRows(ctx.target, ctx.peers);
   app.replaceChildren(opening(ctx, rows), field(ctx, rows), bridge(ctx), scatter(ctx), ahead(ctx), sofar(ctx), onrecord(ctx), outlook(ctx), table(ctx), evidence(ctx), trust(ctx), method(ctx));

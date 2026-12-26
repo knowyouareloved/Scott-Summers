@@ -268,6 +268,8 @@ class Lists(unittest.TestCase):
         """A list that names a file nobody writes any more would protect nothing."""
         root = Path(rf.__file__).resolve().parents[1]
         may_come = ("tokyo-comps/data/live/", "tokyo-comps/arena/", "tokyo-comps/data/run.json")
+        if (root / "tokyo-comps/data/facts/7203.tsv").exists():     # the first extracts are gone once fuller ones took their place
+            may_come += ("tokyo-comps/data/debug/",)
         gone = [o for s in rf.STAGES for o in s.owns if not (root / o).exists() and not o.startswith(may_come)]
         self.assertEqual(gone, [])
 

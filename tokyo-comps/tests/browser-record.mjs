@@ -89,8 +89,8 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     for (const name of [/Return shareholders require/, /Growth of net assets/, /Share of the gap/]) assert.equal(await p.getByRole("slider", { name }).count(), 1, `${name}`); await p.close();
   });
   await check(`${engine}: an address with a company that is not here is said, on arrival and later, and nothing else is claimed to be it`, async () => {
-    served = stages.today; const says = (p) => p.waitForFunction(() => document.querySelector("#say:not(.vh)")?.textContent).then((h) => h.jsonValue());
-    for (const [hash, want] of [["7974", /7974.*Mitsubishi Electric/], ["9999&lang=ja", /9999.*三菱電機/]]) { const p = await open({ stay: true, code: hash }); assert.match(await says(p), want); await p.evaluate(() => { location.hash = "#7267"; }); await p.waitForFunction(() => /7267/.test(document.title)); await p.evaluate(() => { location.hash = "#7974"; }); assert.match(await says(p), /7974.*(Honda|本田)/); assert.match(await p.title(), /7267/); await p.close(); }
+    served = stages.today; const says = (p, code) => p.waitForFunction((c) => { const t = document.querySelector("#say:not(.vh)")?.textContent; return t?.includes(c) && t; }, code).then((h) => h.jsonValue());
+    for (const [hash, want] of [["7974", /7974.*Mitsubishi Electric/], ["9999&lang=ja", /9999.*三菱電機/]]) { const p = await open({ stay: true, code: hash }); assert.match(await says(p, hash.slice(0, 4)), want); await p.evaluate(() => { location.hash = "#7267"; }); await p.waitForFunction(() => /7267/.test(document.title)); assert.equal(await p.textContent("#say"), "", "the sentence about the company before goes with it"); await p.evaluate(() => { location.hash = "#7974"; }); assert.match(await says(p, "7974"), /7974.*(Honda|本田)/); assert.match(await p.title(), /7267/); await p.close(); }
     const p = await open({ stay: true }); assert.equal(await p.textContent("#say"), ""); await p.close();
   });
   await check(`${engine}: a link with at=record opens the page there, in its language, and it stays there`, async () => {
