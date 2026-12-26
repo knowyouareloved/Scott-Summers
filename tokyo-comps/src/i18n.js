@@ -164,7 +164,7 @@ export const STRINGS = {
     // states and footer
     empty_title: "There are no numbers yet", empty_body: "The monthly run that reads the annual reports hasn't finished yet. The page fills in when it has.",
     error_title: "The data didn't load", error_body: "Check the connection and reload the page. The raw file is data/comps.json.",
-    updated: "Now showing {name} against {n} peers.",
+    updated: "Now showing {name} against {n} peers.", absent: "The company with the code {code} isn't on this page. You are looking at {name}.",
     foot_built: "Built by Hiroyuki Sen", foot_home: "Part of Scott Summers", foot_code: "Code and data",
     foot_source: "Source: EDINET, Financial Services Agency of Japan (出典：EDINET（金融庁）), processed by this project. Prices: {provider}. Data built on {date}.",
     foot_plain: "The same numbers as a plain page", foot_disclaimer: "For education only. Not investment advice.",
@@ -321,7 +321,7 @@ export const STRINGS = {
 
     empty_title: "まだ数字がありません", empty_body: "有価証券報告書を読み取る毎月の処理がまだ終わっていません。終わるとこのページに表示されます。",
     error_title: "データを読み込めませんでした", error_body: "接続を確認してページを再読み込みしてください。元のファイルは data/comps.json です。",
-    updated: "{name}を{n}社と比べています。",
+    updated: "{name}を{n}社と比べています。", absent: "証券コード{code}の会社は、このページにありません。表示しているのは{name}です。",
     foot_built: "制作：セン・ヒロユキ", foot_home: "Scott Summersの一部", foot_code: "コードとデータ",
     foot_source: "出典：EDINET（金融庁）の情報を加工して作成。株価：{provider}。データ作成日：{date}。",
     foot_plain: "同じ数字をシンプルなページで見る", foot_disclaimer: "教育目的のみ。投資助言ではありません。",

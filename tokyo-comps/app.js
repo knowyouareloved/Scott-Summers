@@ -62,10 +62,12 @@ async function boot() {
   if (!Object.keys(state.comps?.companies || {}).some(known)) return problem(state.comps ? "empty" : "error");
   readHash(true);
   render();
+  absent();
   addEventListener("hashchange", () => {
     const { at } = parseHash(location.hash);
     if (readHash()) { render(); if (!at && scrollY > 400) $("#h1").scrollIntoView(); }
     if (at) goToRecord();
+    absent();
   });
   // Smaller files that add to the page: what the EV views need, what the automatic
   // checks said, how alike the peers are, and the return forecasts (forecast.json) once they could
@@ -84,6 +86,12 @@ async function goToRecord() {
   title.tabIndex = -1;
   title.focus({ preventScroll: true });
   title.scrollIntoView();
+}
+
+/** An address with a company that is not on this page shows another one, so it is said which. */
+function absent() {
+  const { code } = parseHash(location.hash);
+  if (code && !known(code)) say(ctx.L("absent", { code, name: ctx.name(state.code) }), false, 9000);
 }
 
 const known = (code) => hasNumbers(state.comps?.companies?.[code]) && !!state.index[code];
@@ -145,12 +153,12 @@ function commit(announce = true) {
 
 /** Speak to screen readers, and show the line for a moment unless it's only for them. */
 let hush;
-function say(text, quiet = false) {
+function say(text, quiet = false, ms = 2600) {
   const el = $("#say");
   el.textContent = text;
   el.classList.toggle("vh", quiet);
   clearTimeout(hush);
-  if (!quiet) hush = setTimeout(() => { el.textContent = ""; el.classList.add("vh"); }, 2600);
+  if (!quiet) hush = setTimeout(() => { el.textContent = ""; el.classList.add("vh"); }, ms);
 }
 
 // ---------- drawing ----------

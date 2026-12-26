@@ -83,6 +83,11 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
       await p.waitForSelector(".onrecord .rc-boxes", { timeout: 8000 }); assert.ok(await p.evaluate(() => !!document.activeElement.closest(".onrecord")), lost); await p.close();
     }
   });
+  await check(`${engine}: an address with a company that is not here is said, on arrival and later, and nothing else is claimed to be it`, async () => {
+    served = stages.today; const says = (p) => p.waitForFunction(() => document.querySelector("#say:not(.vh)")?.textContent).then((h) => h.jsonValue());
+    for (const [hash, want] of [["7974", /7974.*Mitsubishi Electric/], ["9999&lang=ja", /9999.*三菱電機/]]) { const p = await open({ stay: true, code: hash }); assert.match(await says(p), want); await p.evaluate(() => { location.hash = "#7267"; }); await p.waitForFunction(() => /7267/.test(document.title)); await p.evaluate(() => { location.hash = "#7974"; }); assert.match(await says(p), /7974.*(Honda|本田)/); assert.match(await p.title(), /7267/); await p.close(); }
+    const p = await open({ stay: true }); assert.equal(await p.textContent("#say"), ""); await p.close();
+  });
   await check(`${engine}: a link with at=record opens the page there, in its language, and it stays there`, async () => {
     served = stages.today;
     for (const [hash, width, title] of [["#at=record&lang=ja", 390, "予測の記録"], ["#7203&at=record", 1280, "On the record"]]) {
