@@ -16,7 +16,7 @@ export function footer(ctx) {
   const { L, state } = ctx, d = state.comps;
   const provider = (String(d?.source_note || "").split(/Prices?:\s*/i)[1] || "").trim() || "—";
   return [
-    h("p", null, h("a", { href: "https://hiroyukisen.com" }, L("foot_built")), h("a", { href: "../" }, L("foot_home")), h("a", { href: REPO }, L("foot_code")), h("a", { href: "data/static.html" }, L("foot_plain"))),
+    h("p", null, h("a", { href: "https://hiroyukisen.com" }, L("foot_built")), h("a", { href: ctx.lang === "ja" ? "../home/ja.html" : "../" }, L("foot_home")), h("a", { href: REPO }, L("foot_code")), h("a", { href: "data/static.html" }, L("foot_plain"))),
     d && h("p", null, L("foot_source", { provider, date: ctx.date(d.generated_at) })),
     h("p", null, L("foot_disclaimer")),
   ];

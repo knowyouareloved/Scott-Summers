@@ -83,6 +83,16 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
       await p.waitForSelector(".onrecord .rc-boxes", { timeout: 8000 }); assert.ok(await p.evaluate(() => !!document.activeElement.closest(".onrecord")), lost); await p.close();
     }
   });
+  await check(`${engine}: a link with at=record opens the page there, in its language, and it stays there`, async () => {
+    served = stages.today;
+    for (const [hash, width, title] of [["#at=record&lang=ja", 390, "予測の記録"], ["#7203&at=record", 1280, "On the record"]]) {
+      const p = await browser.newPage({ viewport: { width, height: 800 }, locale: "en-GB" });
+      await p.goto(base + hash, { waitUntil: "load" });
+      const there = () => { const h = document.querySelector("#rc-h"), top = h?.getBoundingClientRect().top; return document.querySelector(".onrecord .rc-boxes") && document.querySelectorAll("section.ahead").length === 0 && top >= 0 && top < 120; };
+      await p.waitForFunction(there, null, { timeout: 15000 }); await p.waitForTimeout(600);
+      assert.ok(await p.evaluate(there), "nothing pushes it away"); assert.equal(await p.textContent("#rc-h"), title); await p.close();
+    }
+  });
   if (!process.env.REAL) await check(`${engine}: no file yet, a damaged one, an old one: said in words, and the rest of the page stands`, async () => {
     for (const [file, says] of [[null, /Nothing is locked yet/], ["{ no", /damaged/], [JSON.stringify({ schema: "tokyo-comps/arena-page@9" }), /damaged/]]) {
       served = file; const p = await open(); assert.match(await p.textContent(".onrecord"), says); assert.ok(await p.locator(".comps").count()); assert.deepEqual(p.errors, []); await shot(p, `none-${says.source.slice(0, 7)}`); await p.close();

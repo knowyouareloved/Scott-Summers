@@ -62,13 +62,28 @@ async function boot() {
   if (!Object.keys(state.comps?.companies || {}).some(known)) return problem(state.comps ? "empty" : "error");
   readHash(true);
   render();
-  addEventListener("hashchange", () => { if (readHash()) { render(); if (scrollY > 400) $("#h1").scrollIntoView(); } });
+  addEventListener("hashchange", () => {
+    const { at } = parseHash(location.hash);
+    if (readHash()) { render(); if (!at && scrollY > 400) $("#h1").scrollIntoView(); }
+    if (at) goToRecord();
+  });
   // Smaller files that add to the page: what the EV views need, what the automatic
   // checks said, how alike the peers are, and the return forecasts (forecast.json) once they could
   // be tested. All optional. The forecasts of sales and profit, the year so far and the locked record come with src/view/ahead.js.
   const more = state.comps.schema_version >= 2 ? ["research/bridge", "quality", "peers", "forecast"] : [];
   [state.extra, state.quality, state.likeness, state.forecast] = await Promise.all(more.map((f) => json(`data/${f}.json`, true)));
   if (state.extra || state.quality || state.likeness) render();
+  if (parseHash(location.hash).at) goToRecord();
+}
+
+/** "#at=record": the sections above it are fetched on demand and would push it down while it is read, so all three come first. */
+async function goToRecord() {
+  await Promise.all([ahead, sofar, onrecord].map((section) => section.load(ctx)));
+  render();
+  const title = $("#rc-h");
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
+  title.scrollIntoView();
 }
 
 const known = (code) => hasNumbers(state.comps?.companies?.[code]) && !!state.index[code];

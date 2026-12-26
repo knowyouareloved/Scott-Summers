@@ -99,7 +99,7 @@ export const STRINGS = {
     nc_open: "Show this year so far", nc_wait: "Loading this year's reports.", nc_lost: "This year's figures didn't load. Check the connection and try again.", nc_broken: "This year so far can't be shown: the file it comes in is damaged. The rest of this page doesn't use it.",
     // the locked forecasts: the rest of its words are in words-record.js, loaded with the section
     rc_title: "On the record",
-    rc_sub: "Every past year has been looked at, so doing well on them proves little. These forecasts are for years whose annual report did not exist yet when they were locked, and a test fails if one is changed afterwards. Several methods stand side by side, the simple rules first.",
+    rc_sub: "Forecasts of the year in progress, locked before its annual report existed. Every past year has already been looked at, so doing well on those proves little. A test fails if a locked forecast is changed. Several methods stand side by side, the simple rules first.",
     rc_open: "Show the locked forecasts", rc_wait: "Loading the locked forecasts.", rc_lost: "The locked forecasts didn't load. Check the connection and try again.", rc_broken: "The record can't be shown: the file it comes in is damaged. The rest of this page doesn't use it.",
     fw_title: "What next year may bring",
     fw_sub: "Next year's sales and profit aren't in any report yet, so nobody can look them up. What can be given is a range, and how often ranges made the same way were right before. The second matters as much as the first.",
@@ -261,7 +261,7 @@ export const STRINGS = {
     nc_sub: "直近の有価証券報告書の次の年度は、すでに始まっています。会社は期中にも報告書を提出し、そのたびに1年の一部が推測から実績に変わります。ここでは、これまでの実績、そこから計算した通期の数字、そして過去の年度の同じ時点で出した幅がどれだけ当たったかを示します。",
     nc_open: "今期ここまでを表示", nc_wait: "今期の報告を読み込んでいます。", nc_lost: "今期の数字を読み込めませんでした。接続を確認して、もう一度お試しください。", nc_broken: "今期ここまでを表示できません。そのファイルが壊れています。このページのほかの部分は、そのファイルを使っていません。",
     rc_title: "予測の記録",
-    rc_sub: "過去の年はもうすべて見てしまったので、そこで良い成績を出しても証明にはなりません。ここにあるのは、固定した時点で有価証券報告書がまだなかった年度の予測で、あとから変えるとテストが失敗します。単純な方法を先頭に、いくつかの方法を並べています。",
+    rc_sub: "進行中の年度の予測を、有価証券報告書が出る前に固定したものです。過去の年はもうすべて見てしまったので、そこで良い成績を出しても証明にはなりません。固定した予測を変えると、テストが失敗します。単純な方法を先頭に、いくつかの方法を並べています。",
     rc_open: "固定した予測を表示", rc_wait: "固定した予測を読み込んでいます。", rc_lost: "固定した予測を読み込めませんでした。接続を確認して、もう一度お試しください。", rc_broken: "記録を表示できません。そのファイルが壊れています。このページのほかの部分は、そのファイルを使っていません。",
     fw_title: "来期はどうなりそうか",
     fw_sub: "来期の売上高や利益は、まだどの報告書にも載っていません。示せるのは幅と、同じ方法で出した幅が過去にどれだけ当たったかです。後者は前者と同じくらい大切です。",

@@ -15,7 +15,7 @@ const why = (ctx, code) => { const key = `rc_why_${code}`, text = ctx.L(key); re
 export function onrecord(ctx) {
   const { L } = ctx, v = recordView(ctx.state.record, ctx.code, today(ctx));
   const head = h("div", { class: "split-text" }, h("h2", { id: "rc-h" }, L("rc_title")), h("p", null, L("rc_sub")));
-  const end = h("p", { class: "rc-end" }, v.stale && [L("rc_stale", { date: ctx.date(v.readUntil) }), gap(ctx)], L("rc_end"), " ", h("a", { href: `${CODE}docs/ARENA.md` }, L("rc_link")), v.lock && [" ", h("a", { href: `${CODE}${v.lock}` }, L("rc_lock")), v.fingerprint && h("code", null, ` ${v.fingerprint}…`)]);
+  const end = h("p", { class: "rc-end" }, v.stale && [L("rc_stale", { date: ctx.date(v.readUntil) }), gap(ctx)], L("rc_end"), " ", h("a", { href: `${CODE}docs/ARENA.md` }, L("rc_link")), v.lock && [" · ", h("a", { href: `${CODE}${v.lock}` }, L("rc_lock")), v.fingerprint && [gap(ctx), h("span", { class: "rc-print" }, `(SHA-256 ${v.fingerprint}…)`)]]);
   const section = (...kids) => h("section", { class: "wrap onrecord", "aria-labelledby": "rc-h" }, v.trial && h("p", { class: "rc-flag", role: "note" }, L("rc_trial")), kids);
   if (!v.ok) return section(h("div", { class: "split" }, head, h("div", { class: "split-main" }, h("p", null, L(`rc_none_${v.reason}`, { name: ctx.short(ctx.code) })))), v.claims?.length > 0 && test(ctx, v), end);
   return section(h("div", { class: "split" }, head, h("div", { class: "split-main" }, answer(ctx, v))),
@@ -23,12 +23,13 @@ export function onrecord(ctx) {
 }
 
 function answer(ctx, v) {
-  const { L } = ctx, left = v.figures.find((f) => f.status === "left_out");
+  const { L } = ctx, left = v.figures.find((f) => f.status === "left_out"), rest = v.claims.some((c) => ["shown", "other_way"].includes(c.state)) ? null : v.figures[0].rows.find((r) => r.id === "rest");
   return [
     h("p", { class: "fw-say" }, L("rc_lead", { date: ctx.date(v.lockedOn) }), " ", h("small", null, L("rc_year", { date: ctx.date(v.fyEnd) }))),
     h("p", { class: "rc-state" }, v.outcome ? L("rc_out", { date: ctx.date(v.outcome.filed) }) : left ? L("rc_left_out", { why: why(ctx, left.why) }) : v.overdue ? L("rc_overdue", { due: ctx.date(v.due), date: ctx.date(v.readUntil) }) : L("rc_wait", { due: ctx.date(v.due) })),
     !v.inside && h("p", null, L("rc_outside", { why: why(ctx, v.why) })),
     h("p", null, L("rc_made", { date: ctx.date(v.made) })),
+    rest && h("p", null, L("rc_beside", { rest: nameOf(ctx, rest.entrant) })),
   ];
 }
 

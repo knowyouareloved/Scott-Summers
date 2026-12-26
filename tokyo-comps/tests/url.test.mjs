@@ -35,6 +35,14 @@ test("no peers at all is a view too", () => {
   assert.deepEqual(parseHash(hash).peers, []);
 });
 
+test("a link can open the page in a language, or at the record, without naming a company", () => {
+  assert.deepEqual(parseHash("#lang=ja"), { lang: "ja" });
+  assert.deepEqual(parseHash("#at=record&lang=ja"), { at: "record", lang: "ja" });
+  assert.deepEqual(parseHash("#7203&at=record"), { code: "7203", at: "record" });
+  assert.deepEqual(parseHash("#7203&at=elsewhere"), { code: "7203" });
+  assert.equal(buildHash({ code: "7203", at: "record" }), "#7203"); // where one looks is not part of the view
+});
+
 test("rubbish is ignored, never thrown", () => {
   for (const h of ["", "#", "#%E0%A4%A", "#<img src=x>", "#7203&peers=<b>,72&ev=../x&sort=--&lang=xx&x", null, undefined]) {
     const v = parseHash(h);

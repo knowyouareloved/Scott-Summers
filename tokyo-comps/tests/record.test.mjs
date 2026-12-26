@@ -80,3 +80,18 @@ test("the real record, once there is one, can be drawn for every company", { ski
   const file = JSON.parse(readFileSync(real, "utf8")); assert.ok(hasRecord(file));
   for (const code of codes) for (const lang of ["en", "ja"]) { const text = draw(file, code, file.read_until, lang).textContent; assert.doesNotMatch(text, /undefined|NaN|\{\w+\}|damaged|壊れています|rc_\w+/, code); }
 });
+
+test("the page says the plain sum is the range of 'This year so far': it is, for every locked figure", { skip: !existsSync(real) }, () => {
+  const file = JSON.parse(readFileSync(real, "utf8")), shown = JSON.parse(readFileSync(new URL("../data/nowcast.json", import.meta.url), "utf8")).companies;
+  let n = 0;
+  for (const [code, c] of Object.entries(file.companies)) for (const key of ["revenue", "operating_income"]) {
+    if (!c[key]) continue;
+    const p = shown[code].nowcast[key].points.find((x) => x.point === "H1"), locked = c[key].entrants.rest;
+    assert.equal(shown[code].fy_end, c.fy_end, code); assert.equal(p.rule, "rest", code);
+    [p.q10, p.q50, p.q90].forEach((v, k) => assert.ok(Math.abs(v - locked[k]) <= Math.max(1.1e8, Math.abs(v) * 1e-4), `${code} ${key}: ${v} and ${locked[k]}`)); // the lock rounds
+    n += 1;
+  }
+  assert.equal(n, 239);
+  assert.match(draw(file, "7203", file.read_until).textContent, /“Plain sum” is the range shown above, under “This year so far”/);
+  file.claims[0].state = "shown"; assert.doesNotMatch(draw(file, "7203", file.read_until).textContent, /not because they are known to be closer/);
+});
