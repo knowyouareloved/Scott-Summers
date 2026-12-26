@@ -1,6 +1,6 @@
 // The game on a page. The same code runs in two places: the front page plays the first round of the day in its
 // opening, home/play.html plays all ten and then more at random. The rules are in game.js, the picture in plot.js.
-import { ROUNDS, KEY, LIMIT, readCases, daily, random, dayNumber, score, total, clamp, minus, mark, signed, readKept, meet, record } from "./game.js";
+import { ROUNDS, KEY, LIMIT, readCases, daily, random, dayNumber, score, total, clamp, minus, mark, signed, readKept, add, record } from "./game.js";
 import { frame, roof, shapes } from "./plot.js";
 import { WORDS, day, yearName, yen } from "./words.js";
 
@@ -20,7 +20,8 @@ const sign = (m) => { const [el] = svg([["svg", { viewBox: "0 0 16 16", class: "
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const store = {
   read() { try { return localStorage.getItem(KEY); } catch { return null; } },
-  write(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* a private window: the game goes on, nothing is kept */ } },
+  /** Whether it was kept. In a private window it is not, and the game goes on. */
+  write(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } },
   clear() { try { localStorage.removeItem(KEY); } catch { /* nothing was kept */ } },
 };
 /** "108,5" and "１０８.５" are numbers too. */
@@ -43,7 +44,7 @@ export async function game(host, { home, first = false }) {
     return;
   }
   host.dataset.playing = "";
-  let date = today(), kept = readKept(store.read(), date), free = false, set = daily(file.rounds, date), guesses = kept.guesses, i, guess, shown, top;
+  let date = today(), kept = readKept(store.read(), date), free = false, set = daily(file.rounds, date), guesses = [...kept.guesses], inStore = true, i, guess, shown, top;
   const live = h("p", { class: "vh", role: "status" });
   host.append(live);
 
@@ -138,9 +139,9 @@ export async function game(host, { home, first = false }) {
 
   const answer = () => {
     const r = set[i], s = score(r, guess);
-    guesses.push(guess); meet(kept, r, s.gain);
-    if (!free) kept.guesses = guesses;
-    store.write(kept);
+    guesses.push(guess);
+    kept = add(inStore ? store.read() : JSON.stringify(kept), { day: date, free, guesses }, r, s.gain);
+    inStore = store.write(kept);
     reveal(true);
   };
   const reveal = (now) => {
@@ -196,11 +197,12 @@ export async function game(host, { home, first = false }) {
       h("table", { class: "misses mean" }, h("caption", null, w.average), h("tbody", null, [["you", w.you, t.you], ["sum", w.sum, t.sum], ["own", w.own, t.own]].map(([cls, name, v]) => { const b = h("i", { class: "high" }); b.style.width = `${(v / most) * 100}%`; return h("tr", { class: cls }, h("th", { scope: "row" }, name), h("td", { class: "bar", "aria-hidden": "true" }, h("span", null, b)), h("td", { class: "off" }, (v / ROUNDS).toFixed(2))); }))),
       h("p", { class: "luck" }, w.luck(Math.round(file.need / 10) * 10), lang === "ja" ? "" : " ", mine.n > 0 && w.kept(mine)),
       h("div", { class: "after" }, h("button", { type: "button", class: "go", on: { click: () => begin(true) } }, w.another), free && h("button", { type: "button", class: "go second", on: { click: () => begin(false) } }, w.back),
-        h("button", { type: "button", class: "plain", on: { click: () => { store.clear(); kept = readKept(null, date); live.textContent = w.forgotten; const p = foot.querySelector(".luck"); p.textContent = `${w.luck(Math.round(file.need / 10) * 10)} ${w.forgotten}`; } } }, w.forget)),
+        h("button", { type: "button", class: "plain", on: { click: () => { store.clear(); kept = readKept(null, date); inStore = true; live.textContent = w.forgotten; const p = foot.querySelector(".luck"); p.textContent = `${w.luck(Math.round(file.need / 10) * 10)} ${w.forgotten}`; } } }, w.forget)),
       h("div", { class: "share" }, h("h3", null, w.share), box, h("p", null, h("button", { type: "button", class: "plain", on: { click: async () => { try { await navigator.clipboard.writeText(box.value); said.textContent = w.copied; } catch { box.focus(); box.select(); said.textContent = w.copyFail; } } } }, w.copy), " ", said), h("p", { class: "small" }, w.marks)));
     progress();
     if (now) { head.focus({ preventScroll: true }); see(host); }
   };
+  const newDay = () => { date = today(); if (inStore) kept = readKept(store.read(), date); else kept = readKept(JSON.stringify(kept), date); set = daily(file.rounds, date); guesses = [...kept.guesses]; };
   const begin = (atRandom) => {
     free = atRandom; delete host.dataset.done; field.hidden = false;
     if (free) { set = random(file.rounds, crypto.getRandomValues(new Uint32Array(1))[0], (id) => id in kept.met); guesses = []; } else {

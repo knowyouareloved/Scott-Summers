@@ -119,6 +119,16 @@ export function readKept(textKept, today) {
 }
 /** The first answer to a case counts; meeting it again teaches nothing about the player. */
 export const meet = (kept, r, gain) => { if (!(r.id in kept.met)) kept.met[r.id] = gain; };
+/** What is in the store at this moment, with one more answer. Another tab may have written since we read it: its rounds stay,
+ *  and so does the longer run of today's guesses. Past midnight the next day's guesses are not touched. */
+export function add(textKept, { day, free, guesses }, r, gain) {
+  let theirs = day;
+  try { const other = JSON.parse(textKept)?.day; if (/^\d{4}-\d\d-\d\d$/.test(other) && dayNumber(other) - dayNumber(day) === 1) theirs = other; } catch { /* damaged */ }
+  const kept = readKept(textKept, theirs);
+  meet(kept, r, gain);
+  if (!free && theirs === day && guesses.length > kept.guesses.length) kept.guesses = [...guesses];
+  return kept;
+}
 export function record(kept) {
   const all = Object.values(kept.met);
   return { n: all.length, mean: all.length ? round1(all.reduce((a, b) => a + b, 0) / all.length) : null };

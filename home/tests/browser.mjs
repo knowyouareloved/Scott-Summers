@@ -19,7 +19,7 @@ if (process.env.AXE_REQUIRED && !axe) { console.error("the accessibility rules a
 const { rounds } = readCases(JSON.parse(await readFile(new URL("../cases.json", import.meta.url), "utf8"))), set = daily(rounds, day);
 if (process.env.SHOTS) mkdirSync(process.env.SHOTS, { recursive: true });
 let checks = 0, failed = 0;
-const check = async (name, run) => { try { await run(); checks += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.message).split("\n").slice(0, 6).join("\n  ")}`); } };
+const check = async (name, run) => { if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return; try { await run(); checks += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.message).split("\n").slice(0, 6).join("\n  ")}`); } };
 
 const rules = rulesWith(axe && await readFile(AXE, "utf8"));
 
@@ -133,6 +133,13 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await p.clock.setFixedTime(new Date("2026-12-26T12:00:00")); await p.reload({ waitUntil: "load" }); await p.waitForSelector("[data-asking]");
     assert.deepEqual(Object.keys(await p.evaluate(() => ({ ...localStorage }))), ["scott-summers.sum"]);
     await c.close();
+  });
+  await check(`${engine}: a second tab loses nothing, neither today's rounds nor the ones at random`, async () => {
+    const c = await b.newContext({ reducedMotion: "reduce" }), front = await open("", { keep: c }), late = await open("home/play.html", { keep: c }), a = await open("home/play.html", { keep: c }), kept = () => a.evaluate(() => JSON.parse(localStorage.getItem("scott-summers.sum")));
+    for (let k = 0; k < 4; k++) { await say(a, 100 + k); await a.click(".after .go"); await a.waitForSelector("[data-asking]"); }
+    await say(front, 111); assert.match(await front.textContent(".after .go"), /other 6/); let k = await kept(); assert.deepEqual(k.guesses, [100, 101, 102, 103], "the front page does not take three rounds away"); assert.equal(Object.keys(k.met).length, 4);
+    await say(late, 112); k = await kept(); assert.equal(k.guesses.length, 4); await a.reload({ waitUntil: "load" }); await a.waitForSelector("[data-asking]"); assert.match(await a.textContent(".count"), /Round 5 of 10/);
+    await a.evaluate(() => localStorage.removeItem("scott-summers.sum")); await say(a, 120); assert.equal(Object.keys((await kept()).met).length, 1, "what another tab forgot stays forgotten"); await c.close();
   });
   await check(`${engine}: free play, forgetting, the filings, copying`, async () => {
     const p = await open("home/play.html", { reducedMotion: "reduce" });
