@@ -6,7 +6,7 @@ export const WORDS = {
   en: {
     pct, whole, change,
     half: "First half", lastHalf: (v) => `${change(v)} on last year's`,
-    range: "Its range", middle: "Its middle", sum: "Plain sum", own: "Usual share", to: (a, b) => `${a} to ${b}`,
+    range: "Its range", middle: "Its middle", sum: "Plain sum", own: "Usual share", ownShort: "Share", to: (a, b) => `${a} to ${b}`,
     you: "Your company", year: (d) => `year to ${d}`,
     locked: (day) => `These are the locked figures. They have been in the public record since ${day}, and this page has just worked them out again.`,
     whatIf: "What if. With another first half this is no longer the locked forecast.",
@@ -30,7 +30,7 @@ export const WORDS = {
   ja: {
     pct, whole, change,
     half: "上半期", lastHalf: (v) => `前年比 ${change(v)}`,
-    range: "予想の幅", middle: "真ん中", sum: "足し算", own: "いつもの割合", to: (a, b) => `${a}〜${b}`,
+    range: "予想の幅", middle: "真ん中", sum: "足し算", own: "いつもの割合", ownShort: "割合", to: (a, b) => `${a}〜${b}`,
     you: "あなたの会社", year: (d) => `${d}期`,
     locked: (day) => `これは固定した数字です。${day}から公開の記録にあり、このページがいま同じ値を計算し直しました。`,
     whatIf: "もしもの計算です。上半期を変えたので、固定した予測ではありません。",

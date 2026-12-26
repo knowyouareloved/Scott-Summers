@@ -9,10 +9,10 @@ const poly = (points) => points.map(([x, y], i) => `${i ? "L" : "M"}${f1(x)} ${f
 
 // ---------- 1. twenty possible years ----------
 /** Half the height of the picture, as a part of the middle forecast: the same few steps for every company, so widths can be compared. */
-export const zoom = (...far) => [0.125, 0.25, 0.5, 1, 2, 4, 9].find((z) => far.every((v) => Math.abs(v) <= z * 0.94)) ?? 9;
+export const zoom = (...far) => [0.1, 0.14, 0.2, 0.28, 0.4, 0.56, 0.8, 1.6, 4, 9].find((z) => far.every((v) => Math.abs(v) <= z * 0.94)) ?? 9;
 /** ends: twenty endings, rising. marks: [{ at, text, cls }], figures on the same scale. reach: from zoom(). half: what stands on the line. */
 export function fan(W, H, { ends, middle, marks, reach, half, narrow }) {
-  const mid = W / 2, x = narrow ? mid + 62 : mid + W * 0.2, Y = (v) => H / 2 - ((v / middle - 1) / reach) * (H / 2 - 14), r = narrow ? 3.6 : 5, out = [];
+  const mid = W / 2, x = narrow ? mid + (W < 360 ? 48 : 62) : mid + Math.min(W * 0.26, 360), Y = (v) => H / 2 - ((v / middle - 1) / reach) * (H / 2 - 14), r = narrow ? 3.6 : 5, out = [];
   // dots that would lie on each other step aside, away from the threads
   const placed = [];
   const spots = ends.map((v) => { const y = Y(v); let c = 0; while (placed.some((p) => p.c === c && Math.abs(p.y - y) < 2 * r + 0.6)) c += 1; placed.push({ y, c }); return { y, x: x + c * (2 * r + 0.8) }; });
@@ -26,7 +26,7 @@ export function fan(W, H, { ends, middle, marks, reach, half, narrow }) {
   let shown = rows.map((m) => m.y);
   for (let n = 0; n < 60; n += 1) for (let i = 1; i < shown.length; i += 1) { const lack = gap - (shown[i] - shown[i - 1]); if (lack > 0) { shown[i] += lack / 2; shown[i - 1] -= lack / 2; } }
   const low = 14 - Math.min(14, shown[0] ?? 14), high = Math.max(0, (shown[shown.length - 1] ?? 0) - (H - 6)); shown = shown.map((v) => v + low - high);
-  const text = edge + (narrow ? 14 : 30);
+  const text = edge + (narrow ? 11 : 30);
   rows.forEach((m, i) => out.push(["path", { class: `tie ${m.cls}`, d: `M${f1(edge)} ${f1(m.y)}L${f1(text - 5)} ${f1(shown[i])}` }], word(m.cls, text, shown[i] + 5, m.text)));
   return out;
 }
@@ -85,7 +85,7 @@ export function pull(W, { h, years, words, narrow }) {
   out.push(["path", { class: "both", d: `${curve(h.both)}L${f1(X(SHARES.high))} ${base}L${f1(X(SHARES.low))} ${base}Z` }], ["path", { class: "sector", d: curve(h.sector) }]);
   if (h.alone) out.push(["path", { class: "alone", d: curve(h.alone) }]);
   const mid = quantile(h.both, GRID, 0.5);
-  out.push(line("middle", X(mid), base - hillH - 4, X(mid), base + 26 + row * years.length), word("num", X(mid), top - 10, words.pct(mid), "middle"));
+  out.push(line("middle", X(mid), base - hillH - 4, X(mid), base + 3), line("middle", X(mid), base + 23, X(mid), base + 26 + row * years.length), word("num", X(mid), top - 10, words.pct(mid), "middle"));
   const spots = years.map((y, i) => { const cy = base + 26 + row * i + row / 2; out.push(word(`year${y.on ? "" : " off"}`, 0, cy + 5, y.label), word(`val${y.on ? "" : " off"}`, W, cy + 5, words.pct(y.share), "end")); return { x: X(y.share), y: cy }; });
   return { shapes: out, spots, X, height: base + 30 + row * years.length, share: (x) => SHARES.low + ((x - left) / (W - left - right)) * (SHARES.high - SHARES.low) };
 }

@@ -74,13 +74,13 @@ function page(lang, { shell, esc, more, CODE }) {
   <h2 id="walk">${t.h2map}</h2>
   <div class="pair">
     <div class="chart">
-      <p class="up"><b>${t.y[0]}</b></p>
+      <p class="up">${t.y[0]}</p>
       <div class="ground" id="ground">
         ${svg("map-picture", 560, 560, pic.map, w.map(null, pic.stops))}
         <div class="corners" role="group" aria-label="${esc(t.corners)}">${Object.keys(CORNERS).map((k) => `<button type="button" class="corner at-${k}" data-corner="${k}" disabled>${w.rules[k]}</button>`).join("")}</div>
       </div>
-      <p class="across"><span>${t.y[1]}</span></p>
-      <p class="across x"><span>${t.x[0]}</span> <span>${t.x[1]}</span></p>
+      <p class="up">${t.y[1]}</p>
+      <p class="across"><span>${t.x[0]}</span> <span>${t.x[1]}</span></p>
     </div>
     <div class="words">
       ${paras(t.map)}
@@ -113,7 +113,7 @@ function page(lang, { shell, esc, more, CODE }) {
       </div>
       <p class="says"><b id="lean-said">${w.belief(pic.mid)}</b> <span id="lean-sides">${w.sides(pic.mid)}</span></p>
       <p class="vh" role="status" id="lean-status"></p>
-      <p>${t.pullAfter}</p>
+      <p class="late">${t.pullAfter}</p>
     </div>
   </div>
   ${fold(t.foldPull, more([[doc("home/machine/borrow.js"), "borrow.js"], [`../shape${lang === "ja" ? ".ja" : ""}.html`, t.links.shape]]))}

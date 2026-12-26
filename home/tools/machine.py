@@ -138,7 +138,7 @@ def forecasts(open_cases: list[cases.Case], fits: list[cases.Known], use: dict[A
         info = {"code": case.code, "en": names[case.code]["name_en"], "ja": names[case.code]["name_ja"], "sector": case.sector, "fy_end": key[1], "made": case.day.isoformat(),
                 "last": last, "last_half": last_half, "half": ytd, "usual_share": round(share, 6),
                 "locked": [round(math.exp(there[k])) for k in (1, 9, 17)]}                          # the 10%, 50% and 90% lines of the locked file, in yen
-        assert abs(float(locked[("share", *key)]["q50"]) - case.centres["share"]) < 0.2
+        assert abs(math.exp(case.centres["rest"]) / (ytd + case.rest_prev) - 1) < 1e-9                 # the plain sum as the page works it out
         text = dump({"schema": "scott-summers/machine-company@1", **info, "columns": columns})
         if known:
             made[f"company/{case.code}.json"] = text
