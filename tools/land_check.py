@@ -102,6 +102,7 @@ def names_secret(whole: str) -> bool:
 
 
 KEY_USE = "EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}"
+INSTALLS = "pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt"
 MAY_WRITE = "    permissions:\n      contents: write\n      pull-requests: write\n"
 
 
@@ -138,6 +139,8 @@ def refresh_rules(name: str, whole: str) -> list[str]:
             if not re.fullmatch(r"actions/[\w/-]+@v\d+", action):
                 out.append(f"{which} uses {action}, which is not one of GitHub's own actions")
         joined = re.sub(r"\\\n\s*", "", job)
+        if key and set(re.findall(r"\b(?:pip3?|uv|pipx|conda|npm|npx|apt|apt-get)\b +(?!--version)[^\n]*", joined)) - {INSTALLS}:
+            out.append(f"{which} has the key and may install only what has a checksum: {INSTALLS}")
         if writes and (re.search(r"\bgh\s+(?!pr create\b)", joined) or re.search(r"\b(curl|wget)\b", joined)):
             out.append(f"{which} may do nothing but open a pull request with gh")
         for push in re.findall(r"git\b[^\n]*\bpush\b[^\n]*", joined):

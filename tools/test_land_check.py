@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -151,12 +152,27 @@ class Rules(unittest.TestCase):
             "merging its own pull request": ("        if gh pr create", "        gh pr merge --admin 1\n        if gh pr create", "nothing but open"),
             "writing past git": ("        if gh pr create", "        gh api -X PUT repos/o/r/contents/x\n        if gh pr create", "nothing but open"),
             "a stranger's action beside the key": ("    - uses: actions/setup-node@v4\n", "    - uses: someone/setup-node@v4\n", "not one of GitHub's own"),
+            "packages without a checksum": ("--require-hashes ", "", "checksum"),
+            "one more package": ("    - name: Refresh\n", "    - run: pip install left-pad\n    - name: Refresh\n", "checksum"),
+            "one more package, another way": ("    - name: Refresh\n", "    - run: python -m pip install left-pad\n    - name: Refresh\n", "checksum"),
             "a branch that is main": ("BRANCH: refresh/${{ github.run_id }}-${{ github.run_attempt }}", "BRANCH: main", "somewhere else"),
         }.items():
             with self.subTest(fault):
                 self.assertIn(old, good)
                 problems = self.plant(name, good.replace(old, new, 1))
                 self.assertTrue(any(word in p for p in problems), problems)
+
+    def test_the_refresh_installs_what_the_requirement_files_ask_for(self) -> None:
+        tokyo = Path(__file__).resolve().parents[1] / "tokyo-comps"
+        number = lambda text: tuple(int(n) for n in re.findall(r"\d+", text))
+        blocks = re.split(r"^(?=[\w.-]+==)", (tokyo / "requirements-refresh.txt").read_text(encoding="utf-8"), flags=re.M)[1:]
+        given = {b.split("==")[0].lower(): b.split("==")[1].split()[0] for b in blocks}
+        self.assertTrue(all("--hash=sha256:" in b for b in blocks))
+        for name in ("requirements.txt", "lab/requirements.txt", "arena/requirements.txt"):
+            for asked in re.findall(r"^([\w.-]+)(==|>=)([\w.]+)", (tokyo / name).read_text(encoding="utf-8"), re.M):
+                with self.subTest(file=name, asked=" ".join(asked)):
+                    have = given.get(asked[0].lower(), "0")
+                    self.assertTrue(have == asked[2] if asked[1] == "==" else number(have) >= number(asked[2]), have)
 
     # rule 3
     def test_a_shipped_file_that_loads_a_test_or_a_prototype(self) -> None:

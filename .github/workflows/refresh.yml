@@ -52,10 +52,9 @@ jobs:
     - uses: actions/setup-node@v4
       with:
         node-version: '22'
-    - name: The packages, at the versions the results are pinned to
-      run: |
-        pip install -r tokyo-comps/requirements.txt -r tokyo-comps/lab/requirements.txt
-        if [ -e tokyo-comps/arena/requirements.txt ]; then pip install -r tokyo-comps/arena/requirements.txt; fi
+    # Checksums, and ready-made packages only: nothing new and no install script of a stranger runs beside the key.
+    - name: The packages, each at one version and known by its checksum
+      run: pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt
     # EDINET's daily lists, so that a run asks only for days it has not seen. Nothing in it is secret or published.
     - uses: actions/cache/restore@v4
       with:

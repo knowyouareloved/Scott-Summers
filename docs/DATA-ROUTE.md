@@ -72,7 +72,7 @@ The probe and the cache step read no figure from any statement. That mattered: t
 | `tokyo-comps/.github/workflows/*.yml`, `spendscape/.github/workflows/*.yml` | **no**: GitHub only runs workflows in the root `.github/workflows` | none | none here | nothing; they are the reference copies of what runs in the two older repositories |
 
 `tools/land_check.py` fails if a third workflow appears, if `ci.yml` gains a secret or a write permission, or if
-`refresh.yml` is loosened in any of twenty-four ways a test tries (a schedule, the key in the job that writes, a push to
+`refresh.yml` is loosened in any of twenty-seven ways a test tries (a schedule, the key in the job that writes, a push to
 `main`, and so on). So this table cannot go stale unnoticed.
 
 ## The refresh
@@ -101,6 +101,9 @@ Spendscape, and last `python -m arena.score`, which holds the locked forecasts a
 - *It never writes to `main`.* It pushes a branch of its own. A person merges.
 - *The key is never printed.* Only the three commands that ask EDINET get it, it is struck out of everything they
   print, and the job that has it can write nothing. A run in whose files the key stood would hand over nothing.
+- *Nothing new runs beside the key.* The job installs only the packages listed in `tokyo-comps/requirements-refresh.txt`,
+  each at one version, known by its checksum and ready-made, so no install script runs. Renewing the list is a change
+  somebody reads.
 - *Nothing else changes.* The second job believes nothing about the patch: it looks at every path and refuses it
   whole if one is not on the list of what a refresh may change.
 - *A run that could fetch nothing fails*, loudly, and proposes nothing.
