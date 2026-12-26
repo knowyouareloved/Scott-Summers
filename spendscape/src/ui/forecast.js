@@ -13,6 +13,7 @@
 import { h, chevron } from './dom.js';
 import { plural, ordinal, merchantName } from './helpers.js';
 import { monthYear } from './traces.js';
+import { dayName } from './statement-day.js';
 
 const REPLAY_COLUMNS = 12;   // replayed months drawn, newest last: sixteen columns still fit a 360px phone
 const LISTED_CHARGES = 10;   // bills a trace names before "and N more"
@@ -355,7 +356,7 @@ export function forecastView(forecast, { fmt: money = String, shortLabel = month
 
   return {
     ok: true,
-    headline: `as of ${forecast.asOf} · “likely” means ${likelyOdds(level)}`,
+    headline: `as of ${dayName(forecast.asOf)} · “likely” means ${likelyOdds(level)}`,
     warning: warningText(forecast),
     tiles,
     chart: {

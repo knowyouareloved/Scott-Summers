@@ -22,6 +22,7 @@
 .plan-answer .plan-caution { margin: 2px 0 4px; }
 .plan-likely { font-size: 14px; color: var(--muted); }
 .plan-record, .plan-difference { font-size: 14px; }
+.plan-beside { font-size: 13px; color: var(--muted); }
 
 /* ---------- the fan: a running total, so it only rises ---------- */
 

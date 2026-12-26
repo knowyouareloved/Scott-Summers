@@ -109,15 +109,15 @@ none without a plan. **This month and 1, 3 and 6 months ahead pass all six condi
 94.2% of the second simulator's undisturbed households, above the 90% the bar allows, while it was right for the others. So the page
 shows six months after the month in progress and nothing beyond.
 
-| to the end of |  | a held | b chances | c middle | d score | e after a break | f one bill | passes |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| this month | bill: 99.1% of 2257 | yes | yes | yes | yes | yes | yes | **yes** |
-| 1 ahead | bill: 96.8% of 3036 | yes | yes | yes | yes | yes | yes | **yes** |
-| 3 ahead | bill: 93.9% of 2863 | yes | yes | yes | yes | yes | yes | **yes** |
-| 6 ahead | bill: 91.9% of 2606 | yes | yes | yes | yes | yes | yes | **yes** |
-| 11 ahead | bill: 89.1% of 2546 | NO | yes | yes | yes | yes | yes | **NO** |
+| to the end of | a held | b chances | c middle | d score | e after a break | f one bill (difference held) | passes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| this month | yes | yes | yes | yes | yes | yes (99.1% of 2257) | **yes** |
+| 1 ahead | yes | yes | yes | yes | yes | yes (96.8% of 3036) | **yes** |
+| 3 ahead | yes | yes | yes | yes | yes | yes (93.9% of 2863) | **yes** |
+| 6 ahead | yes | yes | yes | yes | yes | yes (91.9% of 2606) | **yes** |
+| 11 ahead | NO | yes | yes | yes | yes | yes (89.1% of 2546) | **NO** |
 
-Every row of the first table is one group of households; the shares in bold are those of the bar, with 95% intervals. Misses are shares
+Every row of the next table is one group of households; the shares in bold are those of the bar, with 95% intervals. Misses are shares
 of a typical month, interval scores are per month of the horizon, and for both smaller is better.
 
 | to the end of | households | n | 80% fan held | below / above | shipped, added up | plain rule | miss: plan | shipped | plain | interval score: plan | shipped | plain |

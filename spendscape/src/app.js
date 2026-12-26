@@ -695,7 +695,7 @@ async function renderPlan() {
     if (!current()) return;
     if (plan.status === 'ok' && !plan.changed) state.question.change = null;
     const card = planCard(plan, { fmt: fmtMoney, daily: state.results.daily, traceButton, traceMarks: planMarks, onChange: tryChange, state: state.question, shortLabel: shortMonth });
-    $('#planAsOf').textContent = plan.status === 'ok' ? `${plan.paths.toLocaleString()} futures from ${dayName(plan.asOf)} · “likely” means 8 times in 10` : '';
+    $('#planAsOf').textContent = plan.status === 'ok' ? `${plan.paths.toLocaleString()} simulated futures from ${dayName(plan.asOf)} · “likely” means 8 times in 10` : '';
     $('#plan').replaceChildren(card.node);
     if (plan.status !== 'ok') return;
     plannedOn = card;

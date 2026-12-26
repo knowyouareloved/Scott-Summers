@@ -14,6 +14,7 @@ import { PREFIX, TIMEOUT, startServer, findChrome, launch, connect, openPage, sl
 import { checkPage } from './patrol-page.mjs';
 import { checkUpstream, checkUpstreamFits } from './upstream-page.mjs';
 import { checkPlan } from './plan-page.mjs';
+import { dayName } from '../src/ui/statement-day.js';
 import { syntheticSnapshot } from './snapshot-fixture.js';
 
 // ---------- checks ----------
@@ -157,7 +158,7 @@ async function checkDemo(cdp, origin, query, mode, truth) {
     check(`${label}: the forecast card shows the engine's three months (${card.tiles.map(t => t.join(' ')).join(' · ')}) after ${replayed.length} replayed ones`,
       JSON.stringify(card.tiles.map(t => t[1])) === JSON.stringify(wantTiles) && card.tiles[0][0].startsWith('October 2026')
         && card.columns.join() === [...replayed.map(() => 'replay'), 'ahead', 'ahead', 'ahead'].join() && card.misses === replayed.filter(fold => !fold.inside).length
-        && card.evidence >= 1 && card.headline.includes(fc.asOf) && card.stops === 1,
+        && card.evidence >= 1 && card.headline.includes(dayName(fc.asOf)) && card.stops === 1,
       `${JSON.stringify(card)} · expected ${wantTiles.join(', ')}`);
     // What each number is made of is on the card: bills + everything else, and a quarterly bill by name.
     const wantParts = [];

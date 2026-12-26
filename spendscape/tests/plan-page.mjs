@@ -3,6 +3,7 @@
 // keyboard reaches everything, nothing of the question is stored, and a day that cannot be right is asked about.
 import { createEngine } from '../src/engine/engine.js';
 import { generateSampleCSV } from '../src/sample.js';
+import { dayName } from '../src/ui/statement-day.js';
 import { PREFIX, openPage } from './chrome.mjs';
 
 const READY = `!document.querySelector('#dashboard').hidden && !!document.querySelector('#plan .plan-chance') && /Its record|No plan this long/.test(document.querySelector('.plan-record').textContent) && document.querySelectorAll('#txTable select').length > 0`;
@@ -56,7 +57,7 @@ export async function checkPlan(cdp, origin, mode, { check, checkClean }) {
     const day = `document.querySelector('#forecast .day-line').textContent`;
     const asked = await page.evaluate(day);
     check(`${label}: a file date months after the last row is asked about and not used ("${asked.slice(0, 90)}…")`,
-      asked.startsWith('The forecast starts from the last row') && /mid\.csv is dated 20 December 2026, \d+ days after its last row/.test(asked) && (await page.evaluate(`document.querySelector('#forecastAsOf').textContent`)).includes(lastRow), asked);
+      asked.startsWith('The forecast starts from the last row') && /mid\.csv is dated 20 December 2026, \d+ days after its last row/.test(asked) && (await page.evaluate(`document.querySelector('#forecastAsOf').textContent`)).includes(dayName(lastRow)), asked);
     await page.evaluate(`document.querySelector('#forecast [data-k="day"]').click()`);
     await page.evaluate(`(() => { const i = document.querySelector('#statementDay'); i.value = '2027-01-31'; i.form.requestSubmit(); })()`);
     const refused = await page.evaluate(`document.querySelector('.day-problem').hidden ? '' : document.querySelector('.day-problem').textContent`);

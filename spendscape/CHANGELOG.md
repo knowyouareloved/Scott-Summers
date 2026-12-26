@@ -2,14 +2,16 @@
 
 ## 3.2.0, December 2026: Plan ahead, and which day it is
 
-- **Plan ahead, a new card.** Type an amount and choose a month up to six months ahead (or the whole year, once December is that near and the
-  ledger has the year from its first day): the card says how likely it is to stay at or under it,
-  counted in 1,000 simulated futures drawn from your own rows, and draws them as a fan. "What if" cancels one bill or gives it another
-  price, in the same futures, and says the difference. Under it stands how such plans would have done on your own earlier months.
-- **It was tested before it was shown**: two simulators, a bar written down before the run, a confirmation seed nobody chose, one run. Six
-  months ahead passed, eleven did not, so the card reaches six months and says why. [docs/PLAN-AHEAD.md](docs/PLAN-AHEAD.md) has the results and what they do not
-  show: all of it is simulation.
+- **Plan ahead, a new card.** Type an amount and choose a month, up to six months ahead: the card says how likely you are to stay at or
+  under it, counted in 1,000 simulated futures drawn from your own rows, and draws them as a fan. The whole year can be asked about once
+  December is that near and the ledger has the year from its first day. "What if" cancels one bill or gives it another price, in the
+  same futures, and says the difference. Under it stands how such plans would have done on your own earlier months.
+- **It was tested before it was shown**, on made-up households: two simulators, a bar written down before the run, a confirmation seed
+  nobody chose, one run. Six months ahead passed, eleven did not, so the card reaches six months and says why. All of it is simulation:
+  [docs/PLAN-AHEAD.md](docs/PLAN-AHEAD.md) has the results and what they do not show.
 - What is typed there is stored nowhere, also not in a kept ledger.
+- **The card says why it and the Forecast card differ** for the same month: two methods, one by the month and one by the day.
+- A link in the footer leads to the whole project, and a shared link shows a picture.
 
 - **The forecast is counted from the day the statement was made, not from its last row**, wherever something says that day: a
   title line, the file's name, the file's own date, or you. The card names the day and who said so, and one control changes it.

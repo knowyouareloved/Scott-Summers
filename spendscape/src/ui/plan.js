@@ -367,6 +367,8 @@ export function planCard(plan, { fmt, daily, traceButton, traceMarks, onChange, 
 
   // ---- the evidence
   const verdict = h('p', 'plan-record');
+  // Two cards, two methods, two slightly different figures for the same month: said where a reader meets the second.
+  const beside = h('p', 'plan-beside', 'The Forecast card above works month by month, with ranges from its own past misses. This one plays the days through, so the two do not give the same figures.');
   const table = h('table', 'table plan-table');
   const { basis } = plan;
   const made = h('ul', 'plan-made',
@@ -381,7 +383,7 @@ export function planCard(plan, { fmt, daily, traceButton, traceMarks, onChange, 
   details.open = state.open ?? false;
   summary.addEventListener('click', () => { state.open = !details.open; });
 
-  const node = h('div', 'plan', question, answer, chart, legend, verdict, whatIf, difference, details);
+  const node = h('div', 'plan', question, answer, chart, legend, verdict, beside, whatIf, difference, details);
 
   // ---- what depends on the question
 

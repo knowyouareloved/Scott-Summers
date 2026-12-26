@@ -85,7 +85,7 @@ days at their latest price, everyday spending in stretches of two weeks at today
 - **"About 7 in 10"** is the answer to an amount you type, with the likely range under it.
 - **What if** a subscription stops, or costs more? A second fan from the *same* futures. Only that bill differs, so the difference is that
   bill and not chance.
-- **Tested before it was shown**, on 3,600 made-up households from two simulators, against a bar signed before the one confirmation run: the 80% range
+- **Tested before it was shown**, on 3,600 made-up households from two simulators, against a bar written down before the one confirmation run: the 80% range
   held 79% to 88% of the time up to six months ahead, and when the plan said about 7 in 10, 7 to 8 in 10 came true. Eleven months ahead failed, so the card
   stops at six.
 - **What it cannot do:** see a change of life coming. Where a job was lost, somebody moved or a child arrived in the months ahead, the range held about half the time.
