@@ -1,0 +1,261 @@
+{
+ "code": "6504",
+ "doc_id": "S100YEEB",
+ "filing_date": "2026-06-19",
+ "sources": {
+  "financials.revenue": [
+   {
+    "element": "jppfs_cor:NetSales",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 1227595000000.0,
+    "label": "売上高"
+   }
+  ],
+  "financials.operating_income": [
+   {
+    "element": "jppfs_cor:OperatingIncome",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 136620000000.0,
+    "label": "営業利益又は営業損失（△）"
+   }
+  ],
+  "financials.d_and_a": [
+   {
+    "element": "jppfs_cor:DepreciationAndAmortizationOpeCF",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 61778000000.0,
+    "label": "減価償却費、営業活動によるキャッシュ・フロー"
+   }
+  ],
+  "financials.ebitda": [
+   {
+    "element": "jppfs_cor:OperatingIncome",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 136620000000.0,
+    "label": "営業利益又は営業損失（△）"
+   },
+   {
+    "element": "jppfs_cor:DepreciationAndAmortizationOpeCF",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 61778000000.0,
+    "label": "減価償却費、営業活動によるキャッシュ・フロー"
+   }
+  ],
+  "financials.net_income": [
+   {
+    "element": "jppfs_cor:ProfitLossAttributableToOwnersOfParent",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 98030000000.0,
+    "label": "親会社株主に帰属する当期純利益又は親会社株主に帰属する当期純損失（△）"
+   }
+  ],
+  "financials.total_equity": [
+   {
+    "element": "jppfs_cor:NetAssets",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 842936000000.0,
+    "label": "純資産"
+   },
+   {
+    "element": "jppfs_cor:NonControllingInterests",
+    "context": "CurrentYearInstant",
+    "sign": -1,
+    "value": 42775000000.0,
+    "label": "非支配株主持分"
+   }
+  ],
+  "financials.cash": [
+   {
+    "element": "jppfs_cor:CashAndCashEquivalents",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 69873000000.0,
+    "label": "現金及び現金同等物の残高"
+   }
+  ],
+  "financials.total_debt": [
+   {
+    "element": "jppfs_cor:ShortTermLoansPayable",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 21827000000.0,
+    "label": "短期借入金"
+   },
+   {
+    "element": "jppfs_cor:LongTermLoansPayable",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 15057000000.0,
+    "label": "長期借入金"
+   },
+   {
+    "element": "jppfs_cor:BondsPayable",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 30000000000.0,
+    "label": "社債"
+   },
+   {
+    "element": "jppfs_cor:LeaseObligationsCL",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 10159000000.0,
+    "label": "リース負債、流動負債"
+   },
+   {
+    "element": "jppfs_cor:LeaseObligationsNCL",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 7502000000.0,
+    "label": "リース負債、固定負債"
+   }
+  ],
+  "financials.non_controlling_interests": [
+   {
+    "element": "jppfs_cor:NonControllingInterests",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 42775000000.0,
+    "label": "非支配株主持分"
+   }
+  ],
+  "financials.shares_outstanding": [
+   {
+    "element": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "context": "FilingDateInstant_OrdinaryShareMember",
+    "sign": 1,
+    "value": 149296991.0,
+    "label": "事業年度末現在発行数（株）、発行済株式、株式の総数等"
+   },
+   {
+    "element": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "context": "CurrentYearInstant_Row1Member",
+    "sign": -1,
+    "value": 1685400.0,
+    "label": "所有株式数の合計（株）、自己株式等"
+   }
+  ],
+  "bridge.equity_method_investments": [
+   {
+    "element": "jpcrp_cor:InvestmentsInEntitiesAccountedForUsingEquityMethod",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 15501000000.0,
+    "label": "持分法適用会社への投資額"
+   }
+  ],
+  "bridge.equity_method_income": [
+   {
+    "element": "jppfs_cor:EquityInEarningsOfAffiliatesNOI",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 1528000000.0,
+    "label": "持分法による投資利益、営業外収益"
+   }
+  ],
+  "bridge.pension_liability": [
+   {
+    "element": "jppfs_cor:NetDefinedBenefitLiability",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 60775000000.0,
+    "label": "退職給付に係る負債"
+   }
+  ],
+  "bridge.pension_asset": [
+   {
+    "element": "jppfs_cor:NetDefinedBenefitAsset",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 38136000000.0,
+    "label": "退職給付に係る資産"
+   }
+  ],
+  "bridge.goodwill": [
+   {
+    "element": "jppfs_cor:Goodwill",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 2797000000.0,
+    "label": "のれん"
+   }
+  ],
+  "bridge.goodwill_amortization": [
+   {
+    "element": "jppfs_cor:AmortizationOfGoodwillSGA",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 866000000.0,
+    "label": "のれん償却額、販売費及び一般管理費"
+   }
+  ],
+  "bridge.lease_liabilities": [
+   {
+    "element": "jppfs_cor:LeaseObligationsCL",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 10159000000.0,
+    "label": "リース負債、流動負債"
+   },
+   {
+    "element": "jppfs_cor:LeaseObligationsNCL",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 7502000000.0,
+    "label": "リース負債、固定負債"
+   }
+  ],
+  "one_offs.impairment": [
+   {
+    "element": "jppfs_cor:ImpairmentLossEL",
+    "context": "CurrentYearDuration",
+    "sign": -1,
+    "value": 2947000000.0,
+    "label": "減損損失、特別損失"
+   }
+  ],
+  "one_offs.gain_on_sale_of_fixed_assets": [
+   {
+    "element": "jppfs_cor:GainOnSalesOfNoncurrentAssetsEI",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 1456000000.0,
+    "label": "固定資産売却益、特別利益"
+   }
+  ],
+  "per_share.eps_basic": [
+   {
+    "element": "jpcrp_cor:BasicEarningsLossPerShareSummaryOfBusinessResults",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 665.18,
+    "label": "１株当たり当期純利益又は当期純損失（△）、経営指標等"
+   }
+  ],
+  "shares_issued": [
+   {
+    "element": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "context": "FilingDateInstant_OrdinaryShareMember",
+    "sign": 1,
+    "value": 149296991.0,
+    "label": "事業年度末現在発行数（株）、発行済株式、株式の総数等"
+   }
+  ],
+  "treasury_shares": [
+   {
+    "element": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "context": "CurrentYearInstant_Row1Member",
+    "sign": 1,
+    "value": 1685400.0,
+    "label": "所有株式数の合計（株）、自己株式等"
+   }
+  ]
+ }
+}

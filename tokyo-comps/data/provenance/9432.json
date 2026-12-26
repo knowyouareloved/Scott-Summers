@@ -51,7 +51,7 @@
     "context": "CurrentYearDuration",
     "sign": 1,
     "value": 1037032000000.0,
-    "label": "comps.json financials.net_income"
+    "label": "親会社の所有者、当期利益（△損失）（IFRS）"
    }
   ],
   "financials.total_equity": [
@@ -143,6 +143,15 @@
     "label": "持分法による投資損益（△は損失）（IFRS）"
    }
   ],
+  "bridge.other_financial_assets_current": [
+   {
+    "element": "jpigp_cor:OtherFinancialAssetsCAIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 1446264000000.0,
+    "label": "その他の金融資産、流動資産（IFRS）"
+   }
+  ],
   "bridge.pension_liability": [
    {
     "element": "jpigp_cor:DefinedBenefitLiabilityNCLIFRS",
@@ -150,6 +159,15 @@
     "sign": 1,
     "value": 714718000000.0,
     "label": "確定給付負債、非流動負債（IFRS）"
+   }
+  ],
+  "bridge.goodwill": [
+   {
+    "element": "jpigp_cor:GoodwillIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 2079718000000.0,
+    "label": "のれん（IFRS）"
    }
   ],
   "bridge.lease_liabilities": [
@@ -168,12 +186,30 @@
     "label": "リース負債、非流動負債（IFRS）"
    }
   ],
+  "one_offs.impairment": [
+   {
+    "element": "jpigp_cor:ImpairmentLossesReversalOfImpairmentLossesOpeCFIFRS",
+    "context": "CurrentYearDuration",
+    "sign": -1,
+    "value": 80189000000.0,
+    "label": "減損損失（又は戻入れ）、営業活動によるキャッシュ・フロー（IFRS）"
+   }
+  ],
   "one_offs.gain_on_sale_of_businesses": [
    {
     "element": "jpcrp030000-asr_E04430-000:GainOnSaleOfSharesOfSubsidiariesAndAssociatesOpeCFIFRS",
     "context": "CurrentYearDuration",
     "sign": -1,
     "value": -133584000000.0
+   }
+  ],
+  "per_share.eps_basic": [
+   {
+    "element": "jpigp_cor:BasicEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 12.61,
+    "label": "基本的１株当たり当期利益（△損失）（IFRS）"
    }
   ],
   "shares_issued": [

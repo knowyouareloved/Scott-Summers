@@ -2,7 +2,7 @@
 
 Written by `python -m pipeline.checks`. Do not edit by hand.
 
-Data of 2026-12-05T23:58:45Z. 24 of 58 companies checked against their own annual report: 19 ok, 5 to look at closer, 0 with a problem. 510 checks passed, 5 gave a warning, 0 an error, 157 were not possible because the second figure is not in the facts we hold.
+Data of 2026-12-26T22:16:40Z. 58 of 58 companies checked against their own annual report: 38 ok, 10 to look at closer, 10 with a problem. 1372 checks passed, 14 gave a warning, 12 an error, 206 were not possible because the second figure is not in the facts we hold.
 
 An annual report states most figures twice, in places that are tagged separately. Each check compares two of those places. A warning asks for an explanation. An error means the number is probably wrong, or measured on a different definition.
 
@@ -23,78 +23,144 @@ An annual report states most figures twice, in places that are tagged separately
 - **warn** Depreciation agrees with the segment or expense note: We use ¥277.8bn; the second route gives ¥257.3bn (+8.0%). The two notes may cover different assets. Evidence: `DepreciationAndAmortizationOperatingExpensesIFRS`.
   - Read against the filing (definition): The cash-flow statement says 277,781m, the segment note 257,285m, and the facts we hold do not say what the 20bn between them is. We use the cash-flow figure, as for the other companies. With the lower one EV/EBITDA would be 5.4x, not 5.2x.
 
+### 7202 Isuzu Motors
+
+- **error** Cash agrees with the summary table: We use ¥376.2bn; the second route gives ¥385.4bn (-2.4%). Cash held by a business that is up for sale can explain a small gap. Evidence: `CashAndCashEquivalentsIFRSSummaryOfBusinessResults`.
+
 ### 6758 Sony Group
 
-- **warn** Net income contains no large result from businesses that were sold or spun off: Net income includes a business the company has sold or spun off, so P/E is not about the business that remains. Evidence: `CashFlowsFromOperatingActivitiesFromDiscontinuedOperationsOpeCFIFRS`, `CashFlowsFromInvestingActivitiesFromDiscontinuedOperationsInvCFIFRS`, `CashFlowsFromFinancingActivitiesFromDiscontinuedOperationsFinCFIFRS`.
+- **warn** Net income contains no large result from businesses that were sold or spun off: Net income includes a business the company has sold or spun off, so P/E is not about the business that remains. Evidence: `ProfitLossFromDiscontinuedOperationsIFRS`, `ProfitLossFromDiscontinuedOperationsProfitLossAttributableToOwnersOfParentIFRS`, `DiscontinuedOperationsBasicEarningsLossPerShareIFRS`.
   - Read against the filing (definition): The loss of 326,865m includes the spin-off of the financial services business. The filing puts profit from continuing operations at about 1,030.9bn, so P/E on the remaining business would be about 24x.
+
+### 6501 Hitachi
+
+- **warn** The operating income is the one management discusses in the report's text: The text discusses this figure, but never as ¥1.20tn.
 
 ### 6702 Fujitsu
 
-- **warn** Net income contains no large result from businesses that were sold or spun off: Net income includes a business the company has sold or spun off, so P/E is not about the business that remains. Evidence: `ManagementAnalysisOfFinancialPositionOperatingResultsAndCashFlowsTextBlock`, `NotesCashFlowInformationConsolidatedFinancialStatementsIFRSTextBlock`.
+- **warn** Net income contains no large result from businesses that were sold or spun off: Net income includes a business the company has sold or spun off, so P/E is not about the business that remains. Evidence: `ProfitLossFromDiscontinuedOperationsIFRS`, `ProfitLossBeforeTaxFromDiscontinuedOperationsIFRS`, `ManagementAnalysisOfFinancialPositionOperatingResultsAndCashFlowsTextBlock`.
   - Read against the filing (definition): Group profit of 454.6bn (before minorities) includes 146.3bn from businesses that were sold. On continuing profit of 308.2bn the P/E would be about 22x, not 15x.
+
+### 6753 Sharp
+
+- **warn** Net income agrees with the stated return on equity: Stated ROE 21.9% implies equity a year earlier of ¥153.2bn, 55% of today's: a large move, look closer. Evidence: `RateOfReturnOnEquitySummaryOfBusinessResults`.
+- **warn** Depreciation agrees with the segment or expense note: We use ¥36.6bn; the second route gives ¥35.6bn (+2.8%). The two notes may cover different assets. Evidence: `DepreciationSegmentInformation`.
+- **error** Debt agrees with the company's own borrowings table: We use ¥437.0bn; the second route gives ¥471.8bn (-7.4%). Overseas operating leases or instalment payables are the usual reason. Evidence: `AnnexedConsolidatedDetailedScheduleOfBorrowingsTextBlock`, `CurrentPortionOfBonds`, `BondsPayable`.
+
+### 9843 Nitori Holdings
+
+- **error** Lease liabilities are part of debt: ¥32.9bn of lease liabilities is only printed in a note and is not counted. Evidence: `NotesOtherFinancialLiabilitiesConsolidatedFinancialStatementsIFRSTextBlock`.
+
+### 7453 Ryohin Keikaku
+
+- **warn** Share count agrees with equity divided by the stated book value per share: We use 555m; the second route gives 531m (+4.6%). Shares held by affiliates or a staff share trust explain a small gap; preferred shares inside equity explain a large one. Evidence: `NetAssetsPerShareSummaryOfBusinessResults`.
+- **error** Depreciation agrees with the segment or expense note: We use ¥29.4bn; the second route gives ¥38.4bn (-23.6%). The two notes may cover different assets. Evidence: `DepreciationSegmentInformation`.
+- **error** The depreciation line covers all assets and no impairment: The line is partial or mixed with impairment: AmortizationOfSogtwareAndOthersOpeCF. Evidence: `DepreciationAndAmortizationOpeCF + jppfs_cor:AmortizationOfGoodwillOpeCF`, `AmortizationOfSogtwareAndOthersOpeCF`.
+
+### 8233 Takashimaya
+
+- **error** The filing was made by the company it is filed under here: Filed by 株式会社髙島屋, listed here as 高島屋.
+
+### 6857 Advantest
+
+- **warn** Net income agrees with the stated return on equity: Stated ROE 57.6% implies equity a year earlier of ¥507.6bn, 64% of today's: a large move, look closer. Evidence: `RateOfReturnOnEquityIFRSSummaryOfBusinessResults`.
+- **warn** If bonds or loans were repaid or raised, debt contains more than leases: Bonds or loans moved during the year, yet debt holds leases only. Evidence: `RepaymentsOfCurrentPortionOfLongTermBorrowingsFinCFIFRS`.
+
+### 6146 Disco
+
+- **error** No borrowing line on the balance sheet is left out of debt: No debt line was found at all.
+
+### 6920 Lasertec
+
+- **error** No borrowing line on the balance sheet is left out of debt: No debt line was found at all.
+
+### 7735 SCREEN Holdings
+
+- **error** Share count agrees with equity divided by the stated book value per share: We use 95m; the second route gives 189m (-49.7%). Shares held by affiliates or a staff share trust explain a small gap; preferred shares inside equity explain a large one. Evidence: `NetAssetsPerShareSummaryOfBusinessResults`.
+- **error** Net income agrees with earnings per share times shares: We use ¥92.0bn; the second route gives ¥46.3bn (+98.8%). EPS uses the average share count of the year, so buybacks move this check. Evidence: `BasicEarningsLossPerShareSummaryOfBusinessResults`.
+
+### 4519 Chugai Pharmaceutical
+
+- **error** No borrowing line on the balance sheet is left out of debt: No debt line was found at all.
+
+### 4507 Shionogi
+
+- **warn** Share count agrees with equity divided by the stated book value per share: We use 860m; the second route gives 851m (+1.0%). Shares held by affiliates or a staff share trust explain a small gap; preferred shares inside equity explain a large one. Evidence: `EquityToAssetRatioIFRSSummaryOfBusinessResults`.
+
+### 9020 East Japan Railway
+
+- **warn** The depreciation line covers all assets and no impairment: The line is partial or mixed with impairment: AmortizationOfLongTermPrepaidExpensesOpeCF. Evidence: `DepreciationAndAmortizationOpeCF`, `AmortizationOfLongTermPrepaidExpensesOpeCF`.
+
+### 9022 Central Japan Railway
+
+- **error** No borrowing line on the balance sheet is left out of debt: No debt line was found at all.
+
+### 9005 Tokyu
+
+- **warn** No borrowing line on the balance sheet is left out of debt: ¥60.0bn on lines that look like borrowing is not counted (4% of the total with it). Evidence: `ConvertibleBondTypeBondsWithSubscriptionRightsToShares`.
 
 ## All companies
 
 | Code | Company | Sector | Verdict | Passed | Warnings | Errors | Not possible |
 |---|---|---|---|---|---|---|---|
-| 7203 | Toyota Motor | Automakers | ok | 21 | 0 | 0 | 7 |
-| 7267 | Honda Motor | Automakers | look closer | 19 | 1 | 0 | 8 |
-| 7201 | Nissan Motor | Automakers | look closer | 23 | 1 | 0 | 4 |
-| 7269 | Suzuki Motor | Automakers | look closer | 21 | 1 | 0 | 6 |
-| 7270 | Subaru | Automakers | ok | 22 | 0 | 0 | 6 |
-| 7261 | Mazda Motor | Automakers | ok | 24 | 0 | 0 | 4 |
-| 7211 | Mitsubishi Motors | Automakers | not fetched yet | 0 | 0 | 0 | 0 |
-| 7202 | Isuzu Motors | Automakers | not fetched yet | 0 | 0 | 0 | 0 |
-| 7272 | Yamaha Motor | Automakers | not fetched yet | 0 | 0 | 0 | 0 |
-| 8058 | Mitsubishi Corporation | Trading houses (sogo shosha) | ok | 17 | 0 | 0 | 11 |
-| 8031 | Mitsui & Co. | Trading houses (sogo shosha) | ok | 19 | 0 | 0 | 9 |
-| 8001 | ITOCHU | Trading houses (sogo shosha) | ok | 20 | 0 | 0 | 8 |
-| 8053 | Sumitomo Corporation | Trading houses (sogo shosha) | ok | 18 | 0 | 0 | 10 |
-| 8002 | Marubeni | Trading houses (sogo shosha) | ok | 18 | 0 | 0 | 10 |
-| 8015 | Toyota Tsusho | Trading houses (sogo shosha) | not fetched yet | 0 | 0 | 0 | 0 |
-| 2768 | Sojitz | Trading houses (sogo shosha) | not fetched yet | 0 | 0 | 0 | 0 |
-| 6758 | Sony Group | Electronics & industrials | look closer | 19 | 1 | 0 | 8 |
-| 6501 | Hitachi | Electronics & industrials | ok | 21 | 0 | 0 | 7 |
-| 6752 | Panasonic Holdings | Electronics & industrials | ok | 21 | 0 | 0 | 7 |
-| 6503 | Mitsubishi Electric | Electronics & industrials | ok | 21 | 0 | 0 | 7 |
-| 6702 | Fujitsu | Electronics & industrials | look closer | 22 | 1 | 0 | 5 |
-| 6701 | NEC | Electronics & industrials | not fetched yet | 0 | 0 | 0 | 0 |
-| 6504 | Fuji Electric | Electronics & industrials | not fetched yet | 0 | 0 | 0 | 0 |
-| 6753 | Sharp | Electronics & industrials | not fetched yet | 0 | 0 | 0 | 0 |
-| 9432 | NTT | Telecom | ok | 20 | 0 | 0 | 8 |
-| 9433 | KDDI | Telecom | ok | 22 | 0 | 0 | 6 |
-| 9434 | SoftBank Corp. | Telecom | ok | 23 | 0 | 0 | 5 |
-| 3774 | Internet Initiative Japan | Telecom | not fetched yet | 0 | 0 | 0 | 0 |
-| 9436 | Okinawa Cellular Telephone | Telecom | not fetched yet | 0 | 0 | 0 | 0 |
-| 9983 | Fast Retailing | Retail | ok | 21 | 0 | 0 | 7 |
-| 3382 | Seven & i Holdings | Retail | ok | 25 | 0 | 0 | 3 |
-| 8267 | AEON | Retail | ok | 25 | 0 | 0 | 3 |
-| 7532 | Pan Pacific International | Retail | ok | 24 | 0 | 0 | 4 |
-| 3099 | Isetan Mitsukoshi Holdings | Retail | ok | 24 | 0 | 0 | 4 |
-| 9843 | Nitori Holdings | Retail | not fetched yet | 0 | 0 | 0 | 0 |
-| 7453 | Ryohin Keikaku | Retail | not fetched yet | 0 | 0 | 0 | 0 |
-| 8233 | Takashimaya | Retail | not fetched yet | 0 | 0 | 0 | 0 |
-| 3086 | J. Front Retailing | Retail | not fetched yet | 0 | 0 | 0 | 0 |
-| 8035 | Tokyo Electron | Chip-making equipment | not fetched yet | 0 | 0 | 0 | 0 |
-| 6857 | Advantest | Chip-making equipment | not fetched yet | 0 | 0 | 0 | 0 |
-| 6146 | Disco | Chip-making equipment | not fetched yet | 0 | 0 | 0 | 0 |
-| 6920 | Lasertec | Chip-making equipment | not fetched yet | 0 | 0 | 0 | 0 |
-| 7735 | SCREEN Holdings | Chip-making equipment | not fetched yet | 0 | 0 | 0 | 0 |
-| 6525 | Kokusai Electric | Chip-making equipment | not fetched yet | 0 | 0 | 0 | 0 |
-| 7729 | Tokyo Seimitsu | Chip-making equipment | not fetched yet | 0 | 0 | 0 | 0 |
-| 4502 | Takeda Pharmaceutical | Pharmaceuticals | not fetched yet | 0 | 0 | 0 | 0 |
-| 4519 | Chugai Pharmaceutical | Pharmaceuticals | not fetched yet | 0 | 0 | 0 | 0 |
-| 4568 | Daiichi Sankyo | Pharmaceuticals | not fetched yet | 0 | 0 | 0 | 0 |
-| 4503 | Astellas Pharma | Pharmaceuticals | not fetched yet | 0 | 0 | 0 | 0 |
-| 4578 | Otsuka Holdings | Pharmaceuticals | not fetched yet | 0 | 0 | 0 | 0 |
-| 4523 | Eisai | Pharmaceuticals | not fetched yet | 0 | 0 | 0 | 0 |
-| 4507 | Shionogi | Pharmaceuticals | not fetched yet | 0 | 0 | 0 | 0 |
-| 9020 | East Japan Railway | Railways | not fetched yet | 0 | 0 | 0 | 0 |
-| 9022 | Central Japan Railway | Railways | not fetched yet | 0 | 0 | 0 | 0 |
-| 9021 | West Japan Railway | Railways | not fetched yet | 0 | 0 | 0 | 0 |
-| 9142 | Kyushu Railway | Railways | not fetched yet | 0 | 0 | 0 | 0 |
-| 9005 | Tokyu | Railways | not fetched yet | 0 | 0 | 0 | 0 |
-| 9042 | Hankyu Hanshin Holdings | Railways | not fetched yet | 0 | 0 | 0 | 0 |
+| 7203 | Toyota Motor | Automakers | ok | 24 | 0 | 0 | 4 |
+| 7267 | Honda Motor | Automakers | look closer | 22 | 1 | 0 | 5 |
+| 7201 | Nissan Motor | Automakers | look closer | 25 | 1 | 0 | 2 |
+| 7269 | Suzuki Motor | Automakers | look closer | 24 | 1 | 0 | 3 |
+| 7270 | Subaru | Automakers | ok | 25 | 0 | 0 | 3 |
+| 7261 | Mazda Motor | Automakers | ok | 26 | 0 | 0 | 2 |
+| 7211 | Mitsubishi Motors | Automakers | ok | 26 | 0 | 0 | 2 |
+| 7202 | Isuzu Motors | Automakers | problem | 24 | 0 | 1 | 3 |
+| 7272 | Yamaha Motor | Automakers | ok | 26 | 0 | 0 | 2 |
+| 8058 | Mitsubishi Corporation | Trading houses (sogo shosha) | ok | 20 | 0 | 0 | 8 |
+| 8031 | Mitsui & Co. | Trading houses (sogo shosha) | ok | 22 | 0 | 0 | 6 |
+| 8001 | ITOCHU | Trading houses (sogo shosha) | ok | 23 | 0 | 0 | 5 |
+| 8053 | Sumitomo Corporation | Trading houses (sogo shosha) | ok | 21 | 0 | 0 | 7 |
+| 8002 | Marubeni | Trading houses (sogo shosha) | ok | 21 | 0 | 0 | 7 |
+| 8015 | Toyota Tsusho | Trading houses (sogo shosha) | ok | 23 | 0 | 0 | 5 |
+| 2768 | Sojitz | Trading houses (sogo shosha) | ok | 21 | 0 | 0 | 7 |
+| 6758 | Sony Group | Electronics & industrials | look closer | 22 | 1 | 0 | 5 |
+| 6501 | Hitachi | Electronics & industrials | look closer | 25 | 1 | 0 | 2 |
+| 6752 | Panasonic Holdings | Electronics & industrials | ok | 24 | 0 | 0 | 4 |
+| 6503 | Mitsubishi Electric | Electronics & industrials | ok | 24 | 0 | 0 | 4 |
+| 6702 | Fujitsu | Electronics & industrials | look closer | 25 | 1 | 0 | 2 |
+| 6701 | NEC | Electronics & industrials | ok | 26 | 0 | 0 | 2 |
+| 6504 | Fuji Electric | Electronics & industrials | ok | 26 | 0 | 0 | 2 |
+| 6753 | Sharp | Electronics & industrials | problem | 23 | 2 | 1 | 2 |
+| 9432 | NTT | Telecom | ok | 23 | 0 | 0 | 5 |
+| 9433 | KDDI | Telecom | ok | 25 | 0 | 0 | 3 |
+| 9434 | SoftBank Corp. | Telecom | ok | 26 | 0 | 0 | 2 |
+| 3774 | Internet Initiative Japan | Telecom | ok | 27 | 0 | 0 | 1 |
+| 9436 | Okinawa Cellular Telephone | Telecom | ok | 21 | 0 | 0 | 7 |
+| 9983 | Fast Retailing | Retail | ok | 24 | 0 | 0 | 4 |
+| 3382 | Seven & i Holdings | Retail | ok | 27 | 0 | 0 | 1 |
+| 8267 | AEON | Retail | ok | 27 | 0 | 0 | 1 |
+| 7532 | Pan Pacific International | Retail | ok | 26 | 0 | 0 | 2 |
+| 3099 | Isetan Mitsukoshi Holdings | Retail | ok | 26 | 0 | 0 | 2 |
+| 9843 | Nitori Holdings | Retail | problem | 25 | 0 | 1 | 2 |
+| 7453 | Ryohin Keikaku | Retail | problem | 24 | 1 | 2 | 1 |
+| 8233 | Takashimaya | Retail | problem | 26 | 0 | 1 | 1 |
+| 3086 | J. Front Retailing | Retail | ok | 26 | 0 | 0 | 2 |
+| 8035 | Tokyo Electron | Chip-making equipment | ok | 22 | 0 | 0 | 6 |
+| 6857 | Advantest | Chip-making equipment | look closer | 21 | 2 | 0 | 5 |
+| 6146 | Disco | Chip-making equipment | problem | 18 | 0 | 1 | 4 |
+| 6920 | Lasertec | Chip-making equipment | problem | 17 | 0 | 1 | 5 |
+| 7735 | SCREEN Holdings | Chip-making equipment | problem | 24 | 0 | 2 | 2 |
+| 6525 | Kokusai Electric | Chip-making equipment | ok | 23 | 0 | 0 | 5 |
+| 7729 | Tokyo Seimitsu | Chip-making equipment | ok | 27 | 0 | 0 | 1 |
+| 4502 | Takeda Pharmaceutical | Pharmaceuticals | ok | 21 | 0 | 0 | 7 |
+| 4519 | Chugai Pharmaceutical | Pharmaceuticals | problem | 15 | 0 | 1 | 7 |
+| 4568 | Daiichi Sankyo | Pharmaceuticals | ok | 24 | 0 | 0 | 4 |
+| 4503 | Astellas Pharma | Pharmaceuticals | ok | 24 | 0 | 0 | 4 |
+| 4578 | Otsuka Holdings | Pharmaceuticals | ok | 25 | 0 | 0 | 3 |
+| 4523 | Eisai | Pharmaceuticals | ok | 26 | 0 | 0 | 2 |
+| 4507 | Shionogi | Pharmaceuticals | look closer | 21 | 1 | 0 | 6 |
+| 9020 | East Japan Railway | Railways | look closer | 24 | 1 | 0 | 3 |
+| 9022 | Central Japan Railway | Railways | problem | 19 | 0 | 1 | 3 |
+| 9021 | West Japan Railway | Railways | ok | 25 | 0 | 0 | 3 |
+| 9142 | Kyushu Railway | Railways | ok | 25 | 0 | 0 | 3 |
+| 9005 | Tokyu | Railways | look closer | 24 | 1 | 0 | 3 |
+| 9042 | Hankyu Hanshin Holdings | Railways | ok | 26 | 0 | 0 | 2 |
 
 ## The checks
 

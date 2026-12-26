@@ -74,7 +74,7 @@
     "context": "CurrentYearDuration",
     "sign": 1,
     "value": -533095000000.0,
-    "label": "comps.json financials.net_income"
+    "label": "親会社株主に帰属する当期純利益又は親会社株主に帰属する当期純損失（△）"
    }
   ],
   "financials.total_equity": [
@@ -83,7 +83,7 @@
     "context": "CurrentYearInstant",
     "sign": 1,
     "value": 5241668000000.0,
-    "label": "comps.json total_equity + dump non-controlling interests + dump subscription rights = dump liabilities and net assets - dump liabilities"
+    "label": "純資産"
    },
    {
     "element": "jppfs_cor:NonControllingInterests",
@@ -212,6 +212,15 @@
     "label": "退職給付に係る負債"
    }
   ],
+  "bridge.pension_asset": [
+   {
+    "element": "jppfs_cor:NetDefinedBenefitAsset",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 254335000000.0,
+    "label": "退職給付に係る資産"
+   }
+  ],
   "bridge.leased_vehicle_depreciation": [
    {
     "element": "jpcrp030000-asr_E02142-000:DepreciationAndAmortizationForLeasedVehiclesOpeCF",
@@ -243,6 +252,38 @@
     "sign": 1,
     "value": 107714000000.0,
     "label": "リース負債、固定負債"
+   }
+  ],
+  "bridge.short_term_investments": [
+   {
+    "element": "jppfs_cor:CashAndDeposits",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 1575442000000.0,
+    "label": "現金及び預金"
+   },
+   {
+    "element": "jppfs_cor:ShortTermInvestmentSecurities",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 689370000000.0,
+    "label": "有価証券"
+   },
+   {
+    "element": "jppfs_cor:CashAndCashEquivalents",
+    "context": "CurrentYearInstant",
+    "sign": -1,
+    "value": 2264801000000.0,
+    "label": "現金及び現金同等物の残高"
+   }
+  ],
+  "one_offs.impairment": [
+   {
+    "element": "jppfs_cor:ImpairmentLossEL",
+    "context": "CurrentYearDuration",
+    "sign": -1,
+    "value": 366247000000.0,
+    "label": "減損損失、特別損失"
    }
   ],
   "one_offs.gain_on_sale_of_fixed_assets": [
@@ -315,6 +356,24 @@
     "sign": 1,
     "value": 380333000000.0,
     "label": "減価償却費、セグメント情報"
+   }
+  ],
+  "captive_finance.assets": [
+   {
+    "element": "jppfs_cor:Assets",
+    "context": "CurrentYearInstant_jpcrp030000-asr_E02142-000SalesFinancingReportableSegmentMember",
+    "sign": 1,
+    "value": 10726842000000.0,
+    "label": "資産"
+   }
+  ],
+  "captive_finance.capex": [
+   {
+    "element": "jpcrp_cor:IncreaseInPropertyPlantAndEquipmentAndIntangibleAssets",
+    "context": "CurrentYearDuration_jpcrp030000-asr_E02142-000SalesFinancingReportableSegmentMember",
+    "sign": 1,
+    "value": 1115451000000.0,
+    "label": "有形固定資産及び無形固定資産の増加額"
    }
   ]
  }

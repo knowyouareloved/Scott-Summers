@@ -52,7 +52,7 @@
     "context": "CurrentYearDuration",
     "sign": 1,
     "value": 189540000000.0,
-    "label": "comps.json financials.net_income"
+    "label": "親会社の所有者、当期利益（△損失）（IFRS）"
    }
   ],
   "financials.total_equity": [
@@ -145,6 +145,15 @@
     "label": "持分法による投資損益（△は損失）（IFRS）"
    }
   ],
+  "bridge.other_financial_assets_current": [
+   {
+    "element": "jpigp_cor:OtherFinancialAssetsCAIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 197099000000.0,
+    "label": "その他の金融資産、流動資産（IFRS）"
+   }
+  ],
   "bridge.pension_liability": [
    {
     "element": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
@@ -152,6 +161,15 @@
     "sign": 1,
     "value": 36823000000.0,
     "label": "退職給付に係る負債、非流動負債（IFRS）"
+   }
+  ],
+  "bridge.goodwill": [
+   {
+    "element": "jpigp_cor:GoodwillIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 1322566000000.0,
+    "label": "のれん（IFRS）"
    }
   ],
   "bridge.lease_liabilities": [
@@ -168,6 +186,42 @@
     "sign": 1,
     "value": 196298000000.0,
     "label": "リース負債、非流動負債（IFRS）"
+   }
+  ],
+  "bridge.short_term_investments": [
+   {
+    "element": "jpigp_cor:NotesOtherFinancialAssetsConsolidatedFinancialStatementsIFRSTextBlock",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 75870000000.0,
+    "row": "定期預金"
+   }
+  ],
+  "one_offs.impairment": [
+   {
+    "element": "jpigp_cor:ImpairmentLossesReversalOfImpairmentLossesOpeCFIFRS",
+    "context": "CurrentYearDuration",
+    "sign": -1,
+    "value": 74356000000.0,
+    "label": "減損損失（又は戻入れ）、営業活動によるキャッシュ・フロー（IFRS）"
+   }
+  ],
+  "per_share.eps_basic": [
+   {
+    "element": "jpigp_cor:BasicEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 81.19,
+    "label": "基本的１株当たり当期利益（△損失）（IFRS）"
+   }
+  ],
+  "per_share.eps_diluted": [
+   {
+    "element": "jpigp_cor:DilutedEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 81.17,
+    "label": "希薄化後１株当たり当期利益（△損失）（IFRS）"
    }
   ],
   "shares_issued": [

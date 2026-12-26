@@ -1,6 +1,6 @@
 {
  "schema": "tokyo-comps/arena-results@1",
- "read_until": "2026-12-21",
+ "read_until": "2026-12-24",
  "scorer_differs_from_lock": [],
  "claims": [
   {
@@ -318,5 +318,5 @@
    "left_out": []
   }
  ],
- "sentence": "No outcome yet: 0 of 119 companies have filed their annual report for fiscal 2026; EDINET read until 21 December 2026."
+ "sentence": "No outcome yet: 0 of 119 companies have filed their annual report for fiscal 2026; EDINET read until 24 December 2026."
 }

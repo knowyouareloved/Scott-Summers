@@ -52,7 +52,7 @@
     "context": "CurrentYearDuration",
     "sign": 1,
     "value": 35086000000.0,
-    "label": "comps.json financials.net_income"
+    "label": "親会社株主に帰属する当期純利益又は親会社株主に帰属する当期純損失（△）"
    }
   ],
   "financials.total_equity": [
@@ -61,7 +61,7 @@
     "context": "CurrentYearInstant",
     "sign": 1,
     "value": 1924950000000.0,
-    "label": "comps.json total_equity + dump non-controlling interests + dump subscription rights = dump liabilities and net assets - dump liabilities"
+    "label": "純資産"
    },
    {
     "element": "jppfs_cor:NonControllingInterests",
@@ -190,6 +190,15 @@
     "label": "退職給付に係る負債"
    }
   ],
+  "bridge.pension_asset": [
+   {
+    "element": "jppfs_cor:NetDefinedBenefitAsset",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 150798000000.0,
+    "label": "退職給付に係る資産"
+   }
+  ],
   "bridge.subscription_rights": [
    {
     "element": "jppfs_cor:SubscriptionRightsToShares",
@@ -243,6 +252,38 @@
     "sign": -1,
     "value": 11684000000.0,
     "row": "リース債務(１年以内返済予定のものを除く)"
+   }
+  ],
+  "bridge.short_term_investments": [
+   {
+    "element": "jppfs_cor:CashAndDeposits",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 1083696000000.0,
+    "label": "現金及び預金"
+   },
+   {
+    "element": "jppfs_cor:ShortTermInvestmentSecurities",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 209500000000.0,
+    "label": "有価証券"
+   },
+   {
+    "element": "jppfs_cor:CashAndCashEquivalents",
+    "context": "CurrentYearInstant",
+    "sign": -1,
+    "value": 1293162000000.0,
+    "label": "現金及び現金同等物の残高"
+   }
+  ],
+  "one_offs.impairment": [
+   {
+    "element": "jppfs_cor:ImpairmentLossEL",
+    "context": "CurrentYearDuration",
+    "sign": -1,
+    "value": 3560000000.0,
+    "label": "減損損失、特別損失"
    }
   ],
   "one_offs.gain_on_sale_of_fixed_assets": [

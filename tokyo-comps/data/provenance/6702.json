@@ -52,7 +52,7 @@
     "context": "CurrentYearDuration",
     "sign": 1,
     "value": 449408000000.0,
-    "label": "comps.json financials.net_income"
+    "label": "親会社の所有者、当期利益（△損失）（IFRS）"
    }
   ],
   "financials.total_equity": [
@@ -139,12 +139,57 @@
     "label": "退職給付に係る負債、非流動負債（IFRS）"
    }
   ],
+  "bridge.pension_asset": [
+   {
+    "element": "jpigp_cor:RetirementBenefitAssetNCAIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 206615000000.0,
+    "label": "退職給付に係る資産、非流動資産（IFRS）"
+   }
+  ],
+  "bridge.goodwill": [
+   {
+    "element": "jpigp_cor:GoodwillIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 133055000000.0,
+    "label": "のれん（IFRS）"
+   }
+  ],
+  "one_offs.discontinued_operations": [
+   {
+    "element": "jpigp_cor:ProfitLossFromDiscontinuedOperationsIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 146339000000.0,
+    "label": "非継続事業からの当期利益（△損失）（IFRS）"
+   }
+  ],
   "one_offs.gain_on_sale_of_businesses": [
    {
     "element": "jpcrp030000-asr_E01766-000:GainOnSalesOfSubsidiariesStocksOpeCFIFRS",
     "context": "CurrentYearDuration",
     "sign": -1,
     "value": -142534000000.0
+   }
+  ],
+  "per_share.eps_basic": [
+   {
+    "element": "jpigp_cor:BasicEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 254.83,
+    "label": "基本的１株当たり当期利益（△損失）（IFRS）"
+   }
+  ],
+  "per_share.eps_diluted": [
+   {
+    "element": "jpigp_cor:DilutedEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 254.05,
+    "label": "希薄化後１株当たり当期利益（△損失）（IFRS）"
    }
   ],
   "shares_issued": [
