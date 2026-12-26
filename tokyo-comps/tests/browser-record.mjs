@@ -32,7 +32,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 const axe = await readFile(process.env.AXE || path.join(ROOT, "../spendscape/node_modules/axe-core/axe.min.js"), "utf8").catch(() => null);
 
 let good = 0, failed = 0;
-const check = async (name, run) => { try { await run(); good += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.message).split("\n").slice(0, 8).join("\n  ")}`); } };
+const check = async (name, run) => { if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return; try { await run(); good += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.message).split("\n").slice(0, 8).join("\n  ")}`); } };
 /** In the page: what sticks out of the section, or is torn. */
 const fits = () => {
   const bad = [], W = document.documentElement.clientWidth;
@@ -74,7 +74,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   });
   await check(`${engine}: fetched on demand; a failure is said, can be tried again, and the focus stays`, async () => {
     served = stages.today;
-    for (const lost of [PAGE, "record.css", "src/record.js", "view/record.js", "words-record.js", "src/yen.js"]) {
+    for (const lost of [PAGE, "record.css", "src/record.js", "view/record.js", "words-record.js", "src/yen.js", "src/nowcast.js"]) {
       asked = []; const p = await open({ stay: true }); await p.waitForTimeout(200);
       assert.deepEqual(asked.filter((f) => /record|yen/.test(f)), [], "nothing of it on a first visit");
       undelivered = lost; await p.evaluate(() => { globalThis.IntersectionObserver = undefined; document.querySelector(".onrecord .plain").focus({ preventScroll: true }); }); await p.keyboard.press("Enter");

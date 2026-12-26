@@ -37,7 +37,7 @@ const DOORS = {
     // it says why the section above can show a range for the same year, so it waits for that section's file too
     get: (ctx) => Promise.all([code(["words-nowcast", "nowcast", "yen", "forward", "view/nowcast"], () => import("./nowcast.js").then((m) => m.nowcast)), optional("data/nowcast.json"), sheet("nowcast.css"), ahead.load(ctx)]) },
   // written by arena/score.py; until the first lock there is no such file, and the section says so
-  rc: { id: "rc", cls: "onrecord", key: "record", lost: "recordLost", get: () => Promise.all([code(["words-record", "record", "yen", "view/record"], () => import("./record.js").then((m) => m.onrecord)), optional("arena/record/live/page.json"), sheet("record.css")]) },
+  rc: { id: "rc", cls: "onrecord", key: "record", lost: "recordLost", get: () => Promise.all([code(["words-record", "record", "nowcast", "yen", "view/record"], () => import("./record.js").then((m) => m.onrecord)), optional("arena/record/live/page.json"), sheet("record.css")]) },
 };
 
 function door(d) {

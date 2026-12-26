@@ -1,6 +1,7 @@
 // On the record: the locked forecasts of the chosen company, one line per method on one scale, the day they
 // were locked, the day the outcome is due, and what the test asks. src/record.js decides what may be shown.
 import { TARGETS, recordView } from "../record.js";
+import { due } from "../nowcast.js";
 import { yen } from "../yen.js";
 import { h, s } from "./dom.js";
 import "../words-record.js";
@@ -24,12 +25,14 @@ export function onrecord(ctx) {
 
 function answer(ctx, v) {
   const { L } = ctx, left = v.figures.find((f) => f.status === "left_out"), rest = v.claims.some((c) => ["shown", "other_way"].includes(c.state)) ? null : v.figures[0].rows.find((r) => r.id === "rest");
+  // "This year so far" shows its range until the annual report is due or on file (src/nowcast.js, nowView)
+  const above = v.figures[0].status === "waiting" && !v.outcome && due(v.fyEnd) > today(ctx) && !(ctx.target?.fiscal_year_end >= v.fyEnd);
   return [
     h("p", { class: "fw-say" }, L("rc_lead", { date: ctx.date(v.lockedOn) }), " ", h("small", null, L("rc_year", { date: ctx.date(v.fyEnd) }))),
     h("p", { class: "rc-state" }, v.outcome ? L("rc_out", { date: ctx.date(v.outcome.filed) }) : left ? L("rc_left_out", { why: why(ctx, left.why) }) : v.overdue ? L("rc_overdue", { due: ctx.date(v.due), date: ctx.date(v.readUntil) }) : L("rc_wait", { due: ctx.date(v.due) })),
     !v.inside && h("p", null, L("rc_outside", { why: why(ctx, v.why) })),
     h("p", null, L("rc_made", { date: ctx.date(v.made) })),
-    rest && h("p", null, L("rc_beside", { rest: nameOf(ctx, rest.entrant) })),
+    rest && h("p", null, above && [L("rc_beside", { rest: nameOf(ctx, rest.entrant) }), gap(ctx)], L("rc_tested")),
   ];
 }
 

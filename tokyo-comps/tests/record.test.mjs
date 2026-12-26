@@ -17,7 +17,7 @@ const { makeContext } = await import("../src/view/context.js");
 const json = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), "utf8"));
 const universe = json("data/universe.json"), comps = json("data/comps.json"), arena = new URL("../docs/ARENA.md", import.meta.url), real = new URL("../arena/record/live/page.json", import.meta.url);
 const index = Object.fromEntries(Object.entries(universe.sectors).flatMap(([id, s]) => Object.entries(s.companies).map(([c, e]) => [c, { ...e, sector: id }])));
-const draw = (record, code, today, lang = "en") => onrecord(makeContext({ lang, code, sector: index[code].sector, peers: [], defaults: [], universe, comps, index, record, today }, { onResize() {}, trace() {} }));
+const draw = (record, code, today, lang = "en", data = comps) => onrecord(makeContext({ lang, code, sector: index[code].sector, peers: [], defaults: [], universe, comps: data, index, record, today }, { onResize() {}, trace() {} }));
 const codes = Object.keys(comps.companies).filter((c) => index[c]);
 const quiet = (run) => { const w = console.warn; console.warn = () => {}; try { return run(); } finally { console.warn = w; } };
 
@@ -92,6 +92,14 @@ test("the page says the plain sum is the range of 'This year so far': it is, for
     n += 1;
   }
   assert.equal(n, 239);
+  // "above" shows no range any more once the annual report is due or on file, so nothing may point there
+  const above = /shown above|上の「今期ここまで」/;
+  for (const lang of ["en", "ja"]) {
+    assert.match(draw(file, "7203", "2027-06-29", lang).textContent, above); assert.doesNotMatch(draw(file, "7203", "2027-07-01", lang).textContent, above);
+    const came = structuredClone(file); for (const key of ["revenue", "operating_income"]) Object.assign(came.companies["7203"][key], { status: "scored", outcome: { value: came.companies["7203"][key].last_year, filed: "2027-06-10", doc_id: "S100TEST" } });
+    assert.doesNotMatch(draw(came, "7203", "2027-06-11", lang).textContent, above); assert.match(draw(came, "7203", "2027-06-11", lang).textContent, lang === "en" ? /not because they are known to be closer/ : /確かめるために/);
+    const filed = structuredClone(comps); filed.companies["7203"].fiscal_year_end = "2027-03-31"; assert.doesNotMatch(draw(file, "7203", "2027-06-11", lang, filed).textContent, above);
+  }
   assert.match(draw(file, "7203", file.read_until).textContent, /“Plain sum” is the range shown above, under “This year so far”/);
   file.claims[0].state = "shown"; assert.doesNotMatch(draw(file, "7203", file.read_until).textContent, /not because they are known to be closer/);
 });
