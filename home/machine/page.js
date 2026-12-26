@@ -58,7 +58,8 @@ async function years() {
     $("a-range").textContent = w.to(said.low, said.high); $("a-middle").textContent = said.middle; $("a-sum").textContent = said.sum; $("a-own").textContent = said.own;
     host.toggleAttribute("data-own", own);
     $("who").textContent = own ? w.you : company[lang]; $("when").textContent = own ? "" : w.year(yearName(company.fy_end, lang));
-    const words = own ? w.yours($("sector").selectedOptions[0].text) : forget ? w.forgot(company[lang], width(memory(company), figures), (high - low) / middle) : asLocked ? w.locked(day(file.locked_on, lang)) : w.whatIf, moved = figures.half / figures.lastHalf - 1, [fell, rose] = file.usual_change, rare = moved < fell || moved > rose ? w.rare(fell, rose) : "";
+    const words = own ? w.yours($("sector").selectedOptions[0].text) : forget ? w.forgot(company[lang], width(memory(company), figures), (high - low) / middle) : asLocked ? w.locked(day(file.locked_on, lang)) : w.whatIf, moved = figures.half / figures.lastHalf - 1, [fell, rose] = file.usual_change, before = figures.lastHalf / figures.last, [least, most] = file.usual_shape,
+      rare = moved < fell || moved > rose ? w.rare(fell, rose) : own && (before < least || before > most) ? w.rareShape(least, most) : "";
     $("said").textContent = words;
     host.toggleAttribute("data-rare", !!rare); $("how-range").textContent = rare || usual16;
     $("reset").hidden = own || half === null;

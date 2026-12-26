@@ -1,6 +1,7 @@
 """Write the numbers behind "Inside the forecaster" (home/machine/): what the locked model knew when it made its forecasts.
 
-    python3 home/tools/machine.py            write the files (a minute; needs tokyo-comps/arena/requirements.txt, and gcc or patience)
+    python3 home/tools/machine.py            write the files (needs tokyo-comps/arena/requirements.txt and gcc; a quarter of an hour of computing, six
+                                             fits, or half a minute once they are kept: ARENA_CACHE=/a/folder/of/yours)
     python3 home/tools/machine.py --check    fail if a committed file is not what this script writes
 
 It only reads the arena package (tokyo-comps/arena), whose files are sealed by the lock, and samples again, with the same seeds,
@@ -105,6 +106,7 @@ def forecasts(open_cases: list[cases.Case], fits: list[cases.Known], use: dict[A
     made = {"draws.json": dump({
         "schema": "scott-summers/machine-draws@1", "fit": fits[main].day.isoformat(), "locked_on": lock["locked_on"], "unit": UNIT, "draws": len(fit.draws), "years": fit.data.years,
         "company_years": len(fit.data.w) + len(fit.data.loose_w), "companies": len(fit.data.companies), "numbers": fit.data.dimension, "usual_change": rounded(np.expm1(UNIT * np.quantile(fit.data.y, [0.01, 0.99])), 3),
+        "usual_shape": rounded(1 / (1 + np.exp(UNIT * np.quantile(fit.data.before, [0.99, 0.01]))), 3),
         "columns": {"rho": pack(shared.rho), "lam": pack(shared.lam), "kappa": pack(shared.kappa), "nu": pack(shared.nu), "u": pack(u), "h": pack(h),
                     "tau_a": pack(shared.tau_a), "tau_omega": pack(shared.tau_omega), "z_a": pack(stranger[0]), "z_omega": pack(stranger[1])}})}
     english = {r["sector"]: (r["sector_en"], r["sector_ja"]) for r in names.values()}

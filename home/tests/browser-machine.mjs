@@ -84,7 +84,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await put("100", "48", "52.8"); const usual = await range(p), tenth = usual.replace(/[\d.]+/g, (v) => (v / 100).toPrecision(3));
     await put("1", "0,480", "0,528"); assert.equal(await range(p), tenth, "0,480 is not 480"); await put("1", ".480", ".528"); assert.equal(await range(p), tenth);
     await put("9".repeat(320), "48", "52"); assert.ok(await bad()); assert.match(await p.textContent("#hint"), /15 digits/); assert.doesNotMatch(await p.textContent("#fan"), /NaN|∞/); assert.equal(await p.getAttribute("#own-last", "aria-invalid"), "true"); assert.equal(await p.getAttribute("#own-half", "aria-invalid"), null);
-    await put("100", "48", "52.8"); assert.ok(!(await bad())); assert.equal(await range(p), usual); await p.context().close();
+    await put("100", "2", "2.1"); assert.ok(!(await bad())); assert.match(await p.textContent("#how-range"), /Careful: outside what it knows.*first half brought 3\d% to [56]\d% of the year/); await put("100", "48", "52.8"); assert.equal(await p.textContent("#how-range"), "sixteen of the twenty years"); assert.equal(await range(p), usual); await p.context().close();
   });
   await check(`${engine}: a slow or missing file never leaves the choice and the picture apart`, async () => {
     const p = await open(page.en); let send; const asked = new Promise((r) => { p.route("**/sectors.json", async (route) => { r(); await new Promise((go) => { send = go; }); await route.continue(); }); });
