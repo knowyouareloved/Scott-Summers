@@ -7,6 +7,8 @@ the confirmation run; Part 2 has the results, also the ones that failed.
 **Everything here is simulation.** The households are made up by the project that wrote the method. No real bank statement
 was used or available, and nothing below says how the method does on one.
 
+The statistician named here is a role inside this project, not an outside reviewer.
+
 # Part 1. The bar (written before the confirmation run)
 
 ## 1. The question

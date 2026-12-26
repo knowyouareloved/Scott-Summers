@@ -2,10 +2,11 @@
 
 ## 3.2.0, December 2026: Plan ahead, and which day it is
 
-- **Plan ahead, a new card.** Type an amount and choose a month, or the whole year: the card says how likely it is to stay at or under it,
+- **Plan ahead, a new card.** Type an amount and choose a month up to six months ahead (or the whole year, once December is that near and the
+  ledger has the year from its first day): the card says how likely it is to stay at or under it,
   counted in 1,000 simulated futures drawn from your own rows, and draws them as a fan. "What if" cancels one bill or gives it another
   price, in the same futures, and says the difference. Under it stands how such plans would have done on your own earlier months.
-- **It was tested before it was shown**: two simulators, a bar signed by the round's statistician, a confirmation seed nobody chose, one run. Six
+- **It was tested before it was shown**: two simulators, a bar written down before the run, a confirmation seed nobody chose, one run. Six
   months ahead passed, eleven did not, so the card reaches six months and says why. [docs/PLAN-AHEAD.md](docs/PLAN-AHEAD.md) has the results and what they do not
   show: all of it is simulation.
 - What is typed there is stored nowhere, also not in a kept ledger.

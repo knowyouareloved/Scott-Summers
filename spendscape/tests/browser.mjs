@@ -1206,6 +1206,8 @@ async function checkVaultSession(cdp, origin, truth) {
     await page.waitFor(DIALOG_OPEN, `${label}: the unlock question`);
     await page.evaluate(submitForm(DIALOG, { passphrase: PASSPHRASE }));
     await page.waitFor(`${DIALOG_CLOSED} && ${keepIs('good')} && (${NOTICE}).text.startsWith('Restored')`, `${label}: the kept ledger`);
+    // The notice is there a moment before the table is drawn again; a correction that stays would stop here.
+    await page.waitFor(`![...document.querySelector('#txTable select').options].some(opt => opt.value === '')`, `${label}: the kept ledger's table`);
     const unlocked = await page.evaluate(`({ notice: ${NOTICE}, first: document.querySelector('#txTable select').value, undo: [...document.querySelector('#txTable select').options].some(opt => opt.value === '') })`);
     check(`${label}: unlocking from there replaces the sample session with the kept ledger, without the correction made beside it`,
       unlocked.notice.text.includes(`379 rows, checksum ${truth.checksum}: identical`) && unlocked.first === truth.override.from && !unlocked.undo, JSON.stringify(unlocked));

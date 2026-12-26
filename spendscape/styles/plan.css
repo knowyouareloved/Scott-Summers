@@ -76,3 +76,7 @@
   .plan-table { min-width: 0; width: 100%; }
   .plan-last { white-space: normal; }
 }
+/* Yen in seven figures, in a wide fallback font, on the narrowest phone: the columns stand closer. */
+@media (max-width: 340px) {
+  .plan-table.table td, .plan-table.table th { padding-left: 2px; padding-right: 2px; }
+}

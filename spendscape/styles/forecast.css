@@ -76,8 +76,8 @@
 @media (max-width: 720px) {
   /* tiles become lines: the month and its forecast on one line, the range under them. What each
      is made of is in its trace, one tap away, and in the method under the chart. */
-  .fc-tiles { grid-template-columns: 1fr; gap: 6px; }
-  .fc-tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; padding: 9px 12px; }
+  .fc-tiles { grid-template-columns: 1fr; gap: 5px; }
+  .fc-tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; padding: 7px 12px; }
   .fc-tile-value { font-size: 18px; text-align: right; }
   .fc-tile-band, .fc-tile-note { grid-column: 1 / -1; }
   .fc-tile-parts { display: none; }

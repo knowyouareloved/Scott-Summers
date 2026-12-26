@@ -21,7 +21,7 @@ nothing leaves the tab. No backend, no build step, no runtime dependencies.
    rows behind it, and adds them up again.
 3. **Look at the forecast.** Every month is a range, and under it stands what the same method
    would have said about the past months, misses included.
-4. **Ask under *Plan ahead*** how likely it is to stay under an amount, by the end of a month or in all of the year, and what
+4. **Ask under *Plan ahead*** how likely it is to stay under an amount, by the end of a month up to six months ahead, and what
    one subscription less would change. The answer counts 1,000 simulated futures.
 5. **Correct a category** in the table at the bottom. Every row of that merchant and every chart
    follow, and the same list takes the correction back. (Learning needs merchants with similar
