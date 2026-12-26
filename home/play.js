@@ -157,7 +157,7 @@ export async function game(host, { home, first = false }) {
       misses(r, [["you", w.you, null, guess], ["sum", w.sum, w.sumHow(r), r.sum], ["own", w.own, w.ownHow(r), r.own]]),
       h("p", { class: "range-says" }, w.range(r)), source(r));
     progress(); draw();
-    if (now) { live.textContent = `${r.name[lang]}. ${w.at(r.full.toFixed(1))} ${verdict}.`; next.focus({ preventScroll: true }); see(says); } // on a phone the controls were pressed below the picture
+    if (now) { live.textContent = w.heard(r.name[lang], w.at(r.full.toFixed(1)), verdict); next.focus({ preventScroll: true }); see(says); } // on a phone the controls were pressed below the picture
   };
 
   /** The line each one has in the picture above. The own-share rule has none there. */

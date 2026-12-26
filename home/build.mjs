@@ -32,6 +32,8 @@ const still = (lang) => {
   const r = TYPICAL, w = WORDS[lang], f = frame(1000, 330, { x: 90, t: 14, b: 28 }, roof(r, r.full, r.high));
   return `<svg viewBox="0 0 1000 330" role="img"${attrs({ "aria-label": `${w.plot(r)} ${w.plotShown(r)}` })}>${shapes(f, r, { shown: true, w }).map(([tag, a, text]) => `<${tag}${attrs(a)}${text ? `>${esc(text)}</${tag}>` : "/>"}`).join("")}</svg>`;
 };
+/** Tokyo Comps takes its view from the address (tokyo-comps/src/url.js): a Japanese page opens it in Japanese. */
+const comps = (lang, view = "") => { const parts = [view, lang === "ja" && "lang=ja"].filter(Boolean); return parts.length ? `#${parts.join("&")}` : ""; };
 const ICON = "home/icon.svg";
 
 /** base: the way back to the root of the site from this page. css: a page's own stylesheets, after home.css. */
@@ -73,7 +75,7 @@ function shell({ lang, base, path, other, title, about, main, script, cls, css =
   <p class="tagline">${t.tagline}</p>
   <nav aria-label="${esc(t.nav)}">
     <a href="${base}spendscape/">Spendscape</a>
-    <a href="${base}tokyo-comps/">Tokyo Comps</a>
+    <a href="${base}tokyo-comps/${comps(lang)}">Tokyo Comps</a>
     <a href="${base}home/${lang === "ja" ? "play.ja" : "play"}.html"${script === "game-page.js" ? ' aria-current="page"' : ""}>${esc(t.play)}</a>
   </nav>
   <p class="lang"><a href="${base}${other || (base ? "" : "./")}" lang="${lang === "en" ? "ja" : "en"}" hreflang="${lang === "en" ? "ja" : "en"}">${lang === "en" ? "日本語" : "English"}</a></p>
@@ -112,7 +114,7 @@ function shape(lang) {
     <h3>${esc(c[lang])}</h3>
     ${bars(c, 240, 84, c.quarters ? t.label(c.quarters) : t.labelHalf(c.mean.toFixed(1)))}
     <p class="ends"><span>${begins(c)}</span><span>${month(c.ends, lang)}</span></p>
-    <p><b>${t.done(c.mean.toFixed(1))}</b> ${t.range(c.low.toFixed(1), c.high.toFixed(1), c.years)}</p>
+    <p><b>${t.done(c.mean.toFixed(1))}</b>${lang === "ja" ? "" : " "}${t.range(c.low.toFixed(1), c.high.toFixed(1), c.years)}</p>
     ${dots(c)}${c.quarters ? "" : `<p class="small">${t.noQuarters}</p>`}
   </li>`;
   const main = `<section class="split example">
@@ -152,7 +154,7 @@ function front(lang) {
   <h1><span>${t.h1[0]}</span> <span>${t.h1[1]}</span></h1>
   <div class="about">
     <p>${t.lead}</p>
-    ${more([[`${base}spendscape/`, t.openSpend], [`${base}tokyo-comps/`, t.openTokyo]])}
+    ${more([[`${base}spendscape/`, t.openSpend], [`${base}tokyo-comps/${comps(lang)}`, t.openTokyo]])}
   </div>
   <div class="clue" data-g="clue">
     <p class="who">${esc(r.name[lang])} <small>${esc(w.ended(yearName(r.fyEnd, lang)))}</small></p>
@@ -174,7 +176,7 @@ function front(lang) {
     ${pitch()}
     <h2>Tokyo Comps</h2>
     <p>${t.tokyo}</p>
-    ${more([[`${base}tokyo-comps/`, t.openTokyo], [`${base}tokyo-comps/#7203`, t.toyota]])}
+    ${more([[`${base}tokyo-comps/${comps(lang)}`, t.openTokyo], [`${base}tokyo-comps/${comps(lang, "7203")}`, t.toyota]])}
   </article>
 </section>
 
@@ -184,7 +186,7 @@ function front(lang) {
     <div><p>${t.foundHow}</p>
       <table><caption>${t.tests}</caption>
         <thead><tr>${t.heads.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead>
-        <tbody>${t.rows.map(([a, ...b]) => `<tr><th scope="row">${a}</th>${b.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody>
+        <tbody>${t.rows.map(([a, ...b]) => `<tr><th scope="row">${a}</th>${b.map((x, k) => `<td data-head="${t.heads[k + 1]}${lang === "ja" ? "：" : ": "}">${x}</td>`).join("")}</tr>`).join("")}</tbody>
       </table></div>
     <div>${t.foundSo.map((p) => `<p>${p}</p>`).join("")}
     ${more([[doc("tokyo-comps/docs/RESEARCH.md"), t.paper1], [doc("tokyo-comps/docs/NOWCAST.md"), t.paper2], [`${base}home/${lang === "ja" ? "shape.ja" : "shape"}.html`, TEXT[lang].shapeName]])}</div>
@@ -194,7 +196,7 @@ function front(lang) {
 <section class="record wrap" aria-labelledby="record">
   <h2 id="record">${t.record}</h2>
   <div class="cols"><div>${t.recordWhy.map((p) => `<p>${p}</p>`).join("")}
-    ${LOCKED ? more([[`${base}tokyo-comps/`, t.recordSee], [`${base}home/machine/${lang === "ja" ? "ja.html" : ""}`, t.recordInside], [doc("tokyo-comps/docs/ARENA.md"), t.recordRule]]) : ""}</div>
+    ${LOCKED ? more([[`${base}tokyo-comps/${comps(lang, "at=record")}`, t.recordSee], [`${base}home/machine/${lang === "ja" ? "ja.html" : ""}`, t.recordInside], [doc("tokyo-comps/docs/ARENA.md"), t.recordRule]]) : ""}</div>
   <ol class="when">${t.when.map(([a, b], i) => `<li${LOCKED && !i ? ' class="done"' : ""}><b>${a}</b> ${b}</li>`).join("")}</ol></div>
 </section>
 

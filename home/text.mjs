@@ -77,7 +77,7 @@ export const TEXT = {
     shape: (f) => ({
       title: "The shape of a year: how sales spread over the months, for 136 Japanese companies",
       about: `How much of its yearly sales each of ${f.n} listed Japanese companies has made by the half year, over ten years of reports, and why that matters for a forecast.`,
-      h1: "The shape of a year", lead: `Half the year is rarely exactly half the sales. Here is how ten years of reports spread over the four quarters, for ${f.n} companies listed in Tokyo.`,
+      h1: "The shape of a year", lead: `Half the year is rarely half the sales. Here is how the sales of ${f.n} companies listed in Tokyo spread over the four quarters, in ten years of reports.`,
       example: `The most lopsided of them. On average ${f.first.half}% of the year's sales were in by the half year, and ${f.first.q[2].toFixed(0)}% came in the third quarter alone, October to December.`,
       read: "Each bar is one quarter's average share of the year's sales. The dashes mark 25%, an even year.", dots: "In the list below, the dots show the first half's share year by year. The upright mark is 50%.",
       label: (q) => `Average share of the year's sales by quarter: ${q.map((v) => `${v.toFixed(1)}%`).join(", ")}.`, labelHalf: (h) => `Average share of the year's sales in the first half: ${h}%.`,
@@ -104,7 +104,7 @@ export const TEXT = {
       about: "無料の道具が二つと、研究が二つ。ブラウザの中だけで動く支出分析と、日本の上場企業を提出書類から比べるページ。予測には、これまでどれだけ当たったかを添えています。",
       h1: ["半年分は、もう出ている。", "1年の終わりはどこ？"],
       lead: "無料の道具が二つ、同じことを問います。一つはあなたの支出、一つはその行き先の日本企業。予測がこれまでどれだけ当たったかも書いています。",
-      openSpend: "Spendscapeを開く", openTokyo: "東京コンプスを開く",
+      openSpend: "Spendscapeを開く", openTokyo: "Tokyo Compsを開く",
       still: (r) => `前年の下半期を足すだけなら、${r.sum.toFixed(1)}でした。`,
       stillHow: "前年の売上を100とした、実際の事例です。足し算の外れ幅の順に並べたとき、ちょうど真ん中になるものを選びました。JavaScriptが使えれば、ここで予想できます。",
       doors: "二つの道具",
@@ -128,7 +128,7 @@ export const TEXT = {
         "1年では決まりません。どの会社も、その年の運を分け合っているからです。3年以上かかると見ています。シミュレーションでは、その方法が見えたとおりに良いとしても、3年で答えが出たのは10回に3回ほどでした。",
       ],
       when: [LOCKED ? [day(LOCKED, "ja"), "規則を書き、予測を固定しました。"] : ["次に", "規則を書き、そのあと予測を固定します。"], ["2027年3月末まで", "12月期の会社の有価証券報告書が、最初に出そろいます。"], ["2027年6月末まで", "3月期の会社、つまり大半が出そろいます。"], ["2027年から毎年7月", "1年分を締め切り、証拠に加えます。"]],
-      recordSee: "固定した予測（東京コンプスの「予測の記録」）", recordInside: "予測の中身：三つの数字から、あり得る20通りの1年へ", recordRule: "固定の前に書いた規則（英語）",
+      recordSee: "固定した予測（Tokyo Compsの「予測の記録」）", recordInside: "予測の中身：三つの数字から、あり得る20通りの1年へ", recordRule: "固定の前に書いた規則（英語）",
       built: "しくみ",
       how: [
         ["データ", `日本の開示システムEDINETから、有価証券報告書${N(f.annual)}件と、四半期・半期の報告書${N(f.inyear)}件をPythonで読み取っています。どの数字にも、書類、要素、提出日が付いています。<a href="${f.base}home/trace/ja.html">一つの数字を追う</a>と、書類から固定した予測までの道のりが見られます。`],
@@ -170,6 +170,6 @@ export const TEXT = {
       play: "「足し算に勝てるか」で試す", paper: "二つのやり方を比べた研究（英語）",
       all: `${f.n}社すべて`, search: "会社を探す", sector: "業種", everySector: "すべての業種", order: "並べ方", byHalf: "上半期の割合が小さい順", bySteady: "安定している順", byWild: "変動の大きい順", showAll: `${f.n}社すべてを表示`, count: "{n}社", none: "該当する会社がありません。名前の一部か、4文字の証券コードで探してください。",
     }),
-    lost: { say: "このページは見つかりません。住所が古いか、打ち間違いかもしれません。下のページからお入りください。" },
+    lost: { say: "このページは見つかりません。アドレスが古いか、打ち間違いかもしれません。下のページからお入りください。" },
   },
 };
