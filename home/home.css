@@ -198,7 +198,7 @@ footer { margin: 80px var(--edge) 0; padding: 20px 0 48px; border-top: 2px solid
   .hero h1:lang(ja) { font-size: 22px; } .about .more { margin-right: -12px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-@media print { .split::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .controls, .how { display: none; } }
+@media print { .split::before, .doors article, .knob, .knob::before, .key, .marks li, .go { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .controls, .how { display: none; } }
 
 /* the shape of a year: the same two grounds, small */
 .bars { display: block; width: 100%; } .bars .ground { fill: var(--sun); } .bars .l { fill: var(--on-sun); } .bars .r { fill: var(--ink); }

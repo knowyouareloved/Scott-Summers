@@ -134,6 +134,19 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     assert.deepEqual(Object.keys(await p.evaluate(() => ({ ...localStorage }))), ["scott-summers.sum"]);
     await c.close();
   });
+  await check(`${engine}: on paper, white words keep the colour behind them, and marks that are only a colour are there`, async () => {
+    for (const path of ["", "home/ja.html", "home/play.html", "home/shape.html", "home/machine/", "home/trace/"]) {
+      const p = await open(path, { broken: true }); await p.waitForTimeout(300); await p.emulateMedia({ media: "print" });
+      assert.deepEqual(await p.evaluate(() => {
+        const light = (c) => { const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number); return a > 0.5 ? (0.3 * r + 0.6 * g + 0.1 * b) / 255 : null; }, lost = [];
+        for (const el of document.querySelectorAll("body *")) for (const part of [null, "::before"]) {
+          const s = getComputedStyle(el, part), ground = light(s.backgroundColor); if (!el.checkVisibility() || ground === null || ground > 0.55 || (part && s.content === "none") || (s.printColorAdjust ?? s.webkitPrintColorAdjust) === "exact") continue; // a browser leaves out what is only a background
+          if (part ? s.content === '""' : light(s.color) > 0.6 || !el.textContent.trim()) lost.push(`${el.tagName}.${el.getAttribute("class")}${part ?? ""}`);
+        }
+        return [...new Set(lost)];
+      }), [], path); await p.context().close();
+    }
+  });
   await check(`${engine}: a second tab loses nothing, neither today's rounds nor the ones at random`, async () => {
     const c = await b.newContext({ reducedMotion: "reduce" }), front = await open("", { keep: c }), late = await open("home/play.html", { keep: c }), a = await open("home/play.html", { keep: c }), kept = () => a.evaluate(() => JSON.parse(localStorage.getItem("scott-summers.sum")));
     for (let k = 0; k < 4; k++) { await say(a, 100 + k); await a.click(".after .go"); await a.waitForSelector("[data-asking]"); }
