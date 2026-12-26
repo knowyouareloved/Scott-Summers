@@ -109,8 +109,8 @@ def refresh_rules(name: str, whole: str) -> list[str]:
     out, text = [], without_yaml_comments(whole)
     head, _, jobs_text = text.partition("\njobs:\n")
     trigger = re.search(r"^on:[^\n]*\n((?: +[^\n]*\n|\n)*)", head + "\n", re.M)
-    events = re.findall(r"^  ([\w-]+)", trigger.group(1), re.M) if trigger else []
-    if events != ["workflow_dispatch"]:
+    events = re.findall(r"^  (\S.*?) *$", trigger.group(1), re.M) if trigger else []     # whole lines: a name may stand in quotes
+    if events != ["workflow_dispatch:"]:
         out.append(f"{name} may only be started by hand (on: workflow_dispatch), and it says {events or 'something else'}")
     if not re.search(READS, head + "\n", re.M):
         out.append(f"{name} does not say 'permissions: contents: read' at its top")
@@ -132,7 +132,15 @@ def refresh_rules(name: str, whole: str) -> list[str]:
             out.append(f"{which} hands the key to every step")
         if key and ("persist-credentials: false" not in job or not re.search(READS.replace("^( *)", "^(    )"), job, re.M)):
             out.append(f"{which} has the key and must read only: permissions contents: read, and a checkout that keeps no token")
-        for push in re.findall(r"git push[^\n]*", job):
+        if key and "\n    if: github.ref == 'refs/heads/main'\n" not in job:
+            out.append(f"{which} has the key and must run only on main")
+        for action in re.findall(r"\buses: *(\S+)", job):
+            if not re.fullmatch(r"actions/[\w/-]+@v\d+", action):
+                out.append(f"{which} uses {action}, which is not one of GitHub's own actions")
+        joined = re.sub(r"\\\n\s*", "", job)
+        if writes and (re.search(r"\bgh\s+(?!pr create\b)", joined) or re.search(r"\b(curl|wget)\b", joined)):
+            out.append(f"{which} may do nothing but open a pull request with gh")
+        for push in re.findall(r"git\b[^\n]*\bpush\b[^\n]*", joined):
             if push.strip() != 'git push origin "HEAD:refs/heads/$BRANCH"' or not re.search(r"^ +BRANCH: refresh/", job, re.M):
                 out.append(f"{which} pushes somewhere else than a branch refresh/...: {push.strip()}")
     return out

@@ -143,6 +143,14 @@ class Rules(unittest.TestCase):
             "more rights than two": ("      pull-requests: write\n", "      pull-requests: write\n      actions: write\n", "nothing more"),
             "no look at the patch": ("--apply", "--trust", "let through"),
             "a push to main": ('"HEAD:refs/heads/$BRANCH"', "HEAD:main", "somewhere else"),
+            "on a schedule, in quotes": ("on:\n", "on:\n  'schedule':\n    - cron: '1 1 1 * *'\n", "started by hand"),
+            "on a schedule, the long way": ("on:\n", "on:\n  ? schedule\n  : - cron: '1 1 1 * *'\n", "started by hand"),
+            "from any branch": ("    if: github.ref == 'refs/heads/main'\n", "", "only on main"),
+            "a push with an option before it": ("        git push origin", "        git -C . push origin HEAD:main\n        git push origin", "somewhere else"),
+            "a push over two lines": ("        git push origin", "        git \\\n          push origin HEAD:main\n        git push origin", "somewhere else"),
+            "merging its own pull request": ("        if gh pr create", "        gh pr merge --admin 1\n        if gh pr create", "nothing but open"),
+            "writing past git": ("        if gh pr create", "        gh api -X PUT repos/o/r/contents/x\n        if gh pr create", "nothing but open"),
+            "a stranger's action beside the key": ("    - uses: actions/setup-node@v4\n", "    - uses: someone/setup-node@v4\n", "not one of GitHub's own"),
             "a branch that is main": ("BRANCH: refresh/${{ github.run_id }}-${{ github.run_attempt }}", "BRANCH: main", "somewhere else"),
         }.items():
             with self.subTest(fault):
