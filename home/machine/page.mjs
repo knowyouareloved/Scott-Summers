@@ -54,7 +54,7 @@ function page(lang, { shell, esc, more, CODE }) {
       </div>
     </form>
     <dl class="facts" data-for="locked">${[first.last, first.last_half, first.half].map((v, i) => `<div><dt>${t.three[i]}</dt><dd>${yen(v, lang)}</dd></div>`).join("")}</dl>
-    <p class="slide js" hidden><label for="what-if">${t.whatIf}</label> <input type="range" id="what-if" min="-40" max="80" step="0.5"></p>
+    <p class="slide js" hidden><label for="what-if">${t.whatIf}</label> <input type="range" id="what-if" min="-50" max="80" step="0.5"></p>
   </div>
   <div class="clue">
     <p class="who"><span id="who">${esc(first[lang])}</span> <small id="when">${esc(w.year(yearName(first.fy_end, lang)))}</small></p>

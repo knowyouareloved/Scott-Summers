@@ -11,22 +11,23 @@ const poly = (points) => points.map(([x, y], i) => `${i ? "L" : "M"}${f1(x)} ${f
 /** Half the height of the picture, as a part of the middle forecast: the same few steps for every company, so widths can be compared. */
 export const zoom = (...far) => [0.1, 0.14, 0.2, 0.28, 0.4, 0.56, 0.8, 1.6, 4, 9].find((z) => far.every((v) => Math.abs(v) <= z * 0.94)) ?? 9;
 /** ends: twenty endings, rising. marks: [{ at, text, cls }], figures on the same scale. reach: from zoom(). half: what stands on the line. */
-export function fan(W, H, { ends, middle, marks, reach, half, narrow }) {
-  const mid = W / 2, x = narrow ? mid + (W < 360 ? 48 : 62) : mid + Math.min(W * 0.26, 360), Y = (v) => H / 2 - ((v / middle - 1) / reach) * (H / 2 - 14), r = narrow ? 3.6 : 5, out = [];
+export function fan(W, H, { ends, middle, marks, reach, half, narrow, label = 90 }) {
+  // the labels need `label` pixels at the right; the dots stand left of them, and the threads take what is left
+  const mid = W / 2, tie = narrow ? 11 : 30, wide = narrow ? 8 : 10.8, end = W - label - 6 - tie - 4, x = Math.max(mid + 32, Math.min(mid + (narrow ? 62 : Math.min(W * 0.26, 360)), end - 4 * wide)), most = Math.max(1, Math.floor((end - x) / wide)), Y = (v) => H / 2 - ((v / middle - 1) / reach) * (H / 2 - 14), r = narrow ? 3.6 : 5, out = [];
   // dots that would lie on each other step aside, away from the threads
   const placed = [];
-  const spots = ends.map((v) => { const y = Y(v); let c = 0; while (placed.some((p) => p.c === c && Math.abs(p.y - y) < 2 * r + 0.6)) c += 1; placed.push({ y, c }); return { y, x: x + c * (2 * r + 0.8) }; });
+  const spots = ends.map((v) => { const y = Y(v); let c = 0; while (placed.some((p) => p.c === c && Math.abs(p.y - y) < 2 * r + 0.6)) c += 1; c %= most; placed.push({ y, c }); return { y, x: x + c * wide }; });
   for (const [k, s] of spots.entries()) out.push(["path", { class: `thread${k < 2 || k > 17 ? " rare" : ""}`, d: `M${f1(mid)} ${f1(H / 2)}C${f1(mid + (x - mid) * 0.55)} ${f1(H / 2)} ${f1(mid + (x - mid) * 0.45)} ${f1(s.y)} ${f1(x)} ${f1(s.y)}` }]);
   for (const [k, s] of spots.entries()) out.push(["circle", { class: `end${k < 2 || k > 17 ? " rare" : ""}`, cx: f1(s.x), cy: f1(s.y), r }]);
   // what has been reported: one thick line up to the half year
   out.push(line("known l", 0, H / 2, mid, H / 2), ["circle", { class: "now l", cx: f1(mid), cy: f1(H / 2), r: narrow ? 7 : 9 }]);
   out.push(word("l num", mid - 18, H / 2 - 16, half[0], "end"), word("l", mid - 18, H / 2 + 28, half[1], "end"));
   // the figures at the right, at least a line apart, each tied to its height
-  const edge = x + (Math.max(...placed.map((p) => p.c)) + 1) * (2 * r + 0.8) + 4, gap = narrow ? 17 : 21, rows = marks.map((m) => ({ ...m, y: Math.min(H - 8, Math.max(12, Y(m.at))) })).sort((a, b) => a.y - b.y);
+  const edge = x + (Math.max(...placed.map((p) => p.c)) + 1) * wide + 4, gap = narrow ? 17 : 21, rows = marks.map((m) => ({ ...m, y: Math.min(H - 8, Math.max(12, Y(m.at))) })).sort((a, b) => a.y - b.y);
   let shown = rows.map((m) => m.y);
   for (let n = 0; n < 60; n += 1) for (let i = 1; i < shown.length; i += 1) { const lack = gap - (shown[i] - shown[i - 1]); if (lack > 0) { shown[i] += lack / 2; shown[i - 1] -= lack / 2; } }
   const low = 14 - Math.min(14, shown[0] ?? 14), high = Math.max(0, (shown[shown.length - 1] ?? 0) - (H - 6)); shown = shown.map((v) => v + low - high);
-  const text = edge + (narrow ? 11 : 30);
+  const text = edge + tie;
   rows.forEach((m, i) => out.push(["path", { class: `tie ${m.cls}`, d: `M${f1(edge)} ${f1(m.y)}L${f1(text - 5)} ${f1(shown[i])}` }], word(m.cls, text, shown[i] + 5, m.text)));
   return out;
 }

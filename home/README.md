@@ -14,6 +14,7 @@ half-year reports. No dependency, no build tool, no request to another site.
 | `cases.json`, `sources.json` | the cases and their filings, written by `tools/cases.py` |
 | `shape.json`, `shape-page.js` | "The shape of a year" (`shape.html`, `shape.ja.html`): how each company's sales spread over its fiscal year, written by `tools/shape.py` from the frozen in-year panel; search and order for the cards |
 | `trace/` | "Follow one number": the way of one figure from its report to the locked forecast ([its own page](trace/README.md)), records written by `tools/trace.py` |
+| `machine/` | "Inside the forecaster": the locked model's arithmetic, running in the page (below) |
 | `share.png` | the picture a shared link shows, written by `tools/share.mjs` |
 
 The pages are committed as written, so they work without JavaScript. Only the game needs it. Change `text.mjs` or
@@ -46,6 +47,33 @@ That leaves 808, of 135 companies.
   made around the sum that day, meant to hold 8 times in 10.
 - Every figure is divided by last year's full year and rounded to a tenth before anything is subtracted, so what is
   printed adds up.
+
+## Inside the forecaster (`machine/`)
+
+One page (`machine/index.html`, `ja.html`) on the hierarchical model whose sales forecasts were locked in
+`tokyo-comps/arena/record/2026`. Three pictures to touch, each running the real calculation:
+
+| File | What it does | How it is held to the Python code |
+|---|---|---|
+| `model.js` | one company's distribution: a Student-t for each of 400 posterior draws, averaged, read at 199 levels | all 123 locked sales forecasts, 19 quantiles each: within 0.001% of the year's sales (largest difference seen: 0.00015%). A company the model has not met: the same |
+| `nuts.js` | the No-U-Turn sampler on the model's own density of (ρ, c), every other number held at its mean | the same moves as `arena/nuts.py` from the same random numbers, to 1e-9; 4,000 stops against the Python chain and against a sum over a grid |
+| `borrow.js` | one company's years put back into a fit made without it | four whole new fits: ends and middle of the belief within 0.2 points |
+
+`page.mjs` and `text.mjs` write the pages (through `build.mjs`), `draw.js` draws them there and in the browser, `words.js` has
+the sentences that change. The numbers come from `tools/machine.py`, which samples the locked fit again with the same seeds,
+stops unless every locked forecast comes out again to six decimals, and touches no sealed file. `--check` runs in about a
+minute and needs `tokyo-comps/arena/requirements.txt`; it allows one step in the last stored digit, because the exponential
+function of numpy differs in its last bit between processors.
+
+What the page simplifies, and says: only sales; the map shows two of 338 numbers, so its hill is narrower than the model's
+real uncertainty and lies a little beside its middle; a stranger is judged by its sector alone. The numbers printed as locked
+are the locked file's own; the page's arithmetic takes over when something is changed.
+
+```sh
+python3 home/tools/machine.py --check      # the numbers
+node --test home/tests/machine.test.mjs    # the arithmetic
+node home/tests/browser-machine.mjs        # the page, in three browsers
+```
 
 ## The score
 

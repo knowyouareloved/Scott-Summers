@@ -262,6 +262,8 @@ jobs:
     - name: The running score is what the lock and the held reports give
       if: '!cancelled()'  # each step says its own, whatever the one before found
       run: python -m arena.score --check
+    - name: The numbers behind "Inside the forecaster" are what the locked model gives
+      run: python ../home/tools/machine.py --check
   tokyo-browser:
     name: 'tokyo-comps: browser'
     needs:
@@ -319,6 +321,10 @@ jobs:
         AXE: node_modules/axe-core/axe.min.js
         AXE_REQUIRED: '1'
     - run: node home/tests/browser-trace.mjs
+      env:
+        AXE: node_modules/axe-core/axe.min.js
+        AXE_REQUIRED: '1'
+    - run: node home/tests/browser-machine.mjs
       env:
         AXE: node_modules/axe-core/axe.min.js
         AXE_REQUIRED: '1'

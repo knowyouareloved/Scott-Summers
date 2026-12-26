@@ -25,7 +25,7 @@ const typed = (text) => { const t = text.normalize("NFKC").trim().replace(/^[Â¥ï
 
 // ---------- 1. twenty possible years ----------
 async function years() {
-  const host = $("fan"), field = host.querySelector(".field"), picture = $("fan-picture"), slider = $("what-if"), tell = settle($("fan-status")), form = $("given");
+  const host = $("fan"), field = host.querySelector(".field"), picture = $("fan-picture"), slider = $("what-if"), tell = settle($("fan-status")), form = $("given"), pen = document.createElement("canvas").getContext("2d");
   const file = await get("draws.json"), shared = columns(file.columns), cdfs = Array.from(shared.nu, student), known = new Map();
   let company = await get(`company/${host.dataset.first}.json`), sectors = null, half = null, own = false, latest = 0, held = 0;
   const memory = (c) => { if (!known.has(c.code)) known.set(c.code, columns(c.columns)); return known.get(c.code); };
@@ -47,23 +47,25 @@ async function years() {
     if (bad) { $("said").textContent = bad; tell(bad); return; }
     const mine = own ? asStranger($("sector").value) : forget ? asStranger(company.sector) : memory(company), sold = forecast(shared, mine, file.unit, figures, cdfs), ends = twenty(sold), asLocked = !own && !forget && half === null;
     const [low, middle, high] = asLocked ? company.locked : [0.1, 0.5, 0.9].map((q) => at(sold, q)), sum = plainSum(figures), usual = own ? undefined : company.usual_share, share = ownShare(figures, usual);
+    if (own) held = 0;
     held = Math.max(held, zoom(ends[0] / middle - 1, ends[19] / middle - 1)); // the scale only grows until another company comes, so that forgetting shows as a change of width
     const W = field.clientWidth, H = field.clientHeight, narrow = W < 700, said = { low: money(low), middle: money(middle), high: money(high), sum: money(sum), own: money(share) };
     const marks = [{ at: high, text: said.high, cls: "r" }, { at: middle, text: said.middle, cls: "r num" }, { at: low, text: said.low, cls: "r" }, { at: sum, text: w.sum, cls: "r sum" }, { at: share, text: W < 360 ? w.ownShort : w.own, cls: "r own" }];
-    paint(picture, W, H, fan(W, H, { ends, middle, marks, reach: held, narrow, half: [money(figures.half), w.lastHalf(figures.half / figures.lastHalf - 1)] }), w.fan(said));
+    pen.font = `700 18px ${getComputedStyle(field).fontFamily}`; const label = Math.max(...marks.map((m) => pen.measureText(m.text).width * (m.cls === "r num" ? 1 : narrow ? 13 / 18 : 15 / 18)));
+    paint(picture, W, H, fan(W, H, { label, ends, middle, marks, reach: held, narrow, half: [money(figures.half), w.lastHalf(figures.half / figures.lastHalf - 1)] }), w.fan(said));
     $("a-range").textContent = w.to(said.low, said.high); $("a-middle").textContent = said.middle; $("a-sum").textContent = said.sum; $("a-own").textContent = said.own;
     host.toggleAttribute("data-own", own);
     $("who").textContent = own ? w.you : company[lang]; $("when").textContent = own ? "" : w.year(yearName(company.fy_end, lang));
-    const words = own ? w.yours($("sector").selectedOptions[0].text) : forget ? w.forgot(company[lang], width(memory(company), figures), (high - low) / middle) : asLocked ? w.locked(day(file.locked_on, lang)) : w.whatIf;
-    $("said").textContent = words;
+    const words = own ? w.yours($("sector").selectedOptions[0].text) : forget ? w.forgot(company[lang], width(memory(company), figures), (high - low) / middle) : asLocked ? w.locked(day(file.locked_on, lang)) : w.whatIf, moved = figures.half / figures.lastHalf - 1, [fell, rose] = file.usual_change, all = moved < fell || moved > rose ? words + w.rare(fell, rose) : words;
+    $("said").textContent = all;
     $("reset").hidden = own || half === null;
     if (!own) slider.setAttribute("aria-valuetext", `${money(figures.half)}, ${w.lastHalf(figures.half / figures.lastHalf - 1)}`);
-    tell(`${words} ${w.fan(said)}`);
+    tell(`${all} ${w.fan(said)}`);
   }
   const width = (mine, figures) => { const s = forecast(shared, mine, file.unit, figures, cdfs); return (at(s, 0.9) - at(s, 0.1)) / at(s, 0.5); };
   const later = once(show);
   /** The slider stands on the reported change; the forecast uses the reported yen until somebody moves it. */
-  const settleSlider = () => { const real = 100 * (company.half / company.last_half - 1); slider.min = Math.min(-40, Math.floor(real) - 20); slider.max = Math.max(60, Math.ceil(real) + 20); slider.value = real; half = null; };
+  const settleSlider = () => { const real = 100 * (company.half / company.last_half - 1); slider.min = Math.min(-50, Math.floor(real) - 20); slider.max = Math.max(80, Math.ceil(real) + 20); slider.value = real; half = null; };
   slider.addEventListener("input", () => { half = company.last_half * (1 + slider.value / 100); later(); });
   $("reset").addEventListener("click", () => { settleSlider(); show(); slider.focus(); });
   $("forget").addEventListener("change", async () => { try { await needSectors(); show(); } catch (e) { console.warn(e); $("forget").checked = false; $("said").textContent = w.lost; } });

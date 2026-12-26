@@ -113,7 +113,7 @@ test("what the page says about borrowing is so", () => {
 test("the fan: twenty dots, none over another, labels a line apart", () => {
   for (const code of ["7203", "7974", "9433", "3391", "4507"]) for (const [W, H, narrow] of [[1280, 380, false], [390, 320, true], [320, 320, true]]) {
     const c = company({ code, listed: true }), g = figures(c), sold = forecast(shared, columns(c.columns), draws.unit, g, cdfs), ends = twenty(sold), middle = c.locked[1];
-    const shapes = fan(W, H, { ends, middle, narrow, reach: zoom(ends[0] / middle - 1, ends[19] / middle - 1), half: ["a", "b"], marks: [...c.locked, plainSum(g), ownShare(g, c.usual_share)].map((v) => ({ at: v, text: "x", cls: "r" })) });
+    const shapes = fan(W, H, { ends, middle, narrow, label: narrow ? 66 : 90, reach: zoom(ends[0] / middle - 1, ends[19] / middle - 1), half: ["a", "b"], marks: [...c.locked, plainSum(g), ownShare(g, c.usual_share)].map((v) => ({ at: v, text: "x", cls: "r" })) });
     const dots = shapes.filter(([t, a]) => t === "circle" && a.class.startsWith("end")).map(([, a]) => [+a.cx, +a.cy, a.r]); assert.equal(dots.length, 20);
     dots.forEach(([x, y, r], i) => { assert.ok(y > r && y < H - r, `${code}: inside`); dots.slice(i + 1).forEach(([a, b]) => assert.ok(Math.hypot(x - a, y - b) > 2 * r - 0.3, `${code} ${W}`)); });
     const ys = shapes.filter(([t, a]) => t === "text" && a.class === "r").map(([, a]) => +a.y).sort((a, b) => a - b); ys.forEach((y, i) => assert.ok(!i || y - ys[i - 1] > (narrow ? 15 : 19), `${code} ${W}: ${ys}`));

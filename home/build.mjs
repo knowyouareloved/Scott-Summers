@@ -194,7 +194,7 @@ function front(lang) {
 <section class="record wrap" aria-labelledby="record">
   <h2 id="record">${t.record}</h2>
   <div class="cols"><div>${t.recordWhy.map((p) => `<p>${p}</p>`).join("")}
-    ${LOCKED ? more([[`${base}tokyo-comps/`, t.recordSee], [doc("tokyo-comps/docs/ARENA.md"), t.recordRule]]) : ""}</div>
+    ${LOCKED ? more([[`${base}tokyo-comps/`, t.recordSee], [`${base}home/machine/${lang === "ja" ? "ja.html" : ""}`, t.recordInside], [doc("tokyo-comps/docs/ARENA.md"), t.recordRule]]) : ""}</div>
   <ol class="when">${t.when.map(([a, b], i) => `<li${LOCKED && !i ? ' class="done"' : ""}><b>${a}</b> ${b}</li>`).join("")}</ol></div>
 </section>
 

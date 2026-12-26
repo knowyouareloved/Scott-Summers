@@ -28,7 +28,7 @@ export const TEXT = {
     x: ["Left: only the usual shape counts", "Right: only last year's"], y: ["Top: the rest of the year takes this half's whole change back", "Bottom: the change goes on"], corners: "Start from a corner",
     reads: "Company-years it may read", all: `all ${N(f.rows)}`,
     mapAfter: [["A crowd, not a winner", "No single best rule is picked. Every push is random, and the ball takes one of the points it rolled past, more often a good one. In the end the number of stops at a place says how far the model believes in it. The top picture is made from 400 such stops."],
-      ["More years, a smaller hill", "With 40 company-years many mixtures are possible. With all of them no corner is left in the yellow: a good rule for sales gives last year's shape about half the weight, and takes back about a fifth of a change."],
+      ["More years, a smaller hill", "With 40 company-years many mixtures are possible. With all of them every corner lies far outside the deep yellow: a good rule for sales gives last year's shape about half the weight, and takes back about a fifth of a change."],
       ["Why not just look at the map?", `Because the real one has ${f.numbers} directions. Two are shown here, with the other ${f.numbers - 2} held still. Nobody can draw or search such a map point by point, so a ball is sent out.`]],
     foldMap: [
       "This is the No-U-Turn sampler of the locked model, running here. A push is a random momentum. The ball follows Hamilton's equations by leapfrog steps, the path doubles forwards or backwards until its ends turn towards each other, and one of its points is drawn in proportion to exp(−energy).",
@@ -75,7 +75,7 @@ export const TEXT = {
     x: ["左：いつものかたちだけ", "右：前年のかたちだけ"], y: ["上：上半期の伸びは、残りの半年ですべて戻る", "下：伸びはそのまま続く"], corners: "角から始める",
     reads: "読んでよい会社・年度の数", all: `${N(f.rows)}件すべて`,
     mapAfter: [["一つの勝者ではなく、集まり", "最も良い規則を一つ選ぶわけではありません。押す向きは毎回ランダムで、玉は通った点の一つに止まり、良い点ほど選ばれやすくなります。最後に、ある場所に止まった回数が、モデルがそこをどれだけ信じるかを表します。上の図は、そうした400回分から作られています。"],
-      ["年が増えると、山は小さくなる", "40件では、さまざまな混ぜ方があり得ます。すべて読むと、黄色の中に角は一つも残りません。売上では、前年のかたちにおよそ半分の重みを置き、伸びの約5分の1が戻るとみるのがよく合います。"],
+      ["年が増えると、山は小さくなる", "40件では、さまざまな混ぜ方があり得ます。すべて読むと、どの角も濃い黄色から遠く離れます。売上では、前年のかたちにおよそ半分の重みを置き、伸びの約5分の1が戻るとみるのがよく合います。"],
       ["地図を見れば済むのでは？", `本物の地図には${f.numbers}の方向があるからです。ここでは二つだけを示し、残りの${f.numbers - 2}は止めてあります。そんな地図は描くことも、しらみつぶしに調べることもできないので、玉を送り出します。`]],
     foldMap: [
       "固定したモデルのNo-U-Turnサンプラーが、ここで実際に動いています。押すことは、ランダムな運動量を与えることです。玉はハミルトンの方程式をリープフロッグ法でたどり、道は前後どちらかへ倍々に伸び、両端が向き合い始めると止まります。通った点の一つが exp(−エネルギー) に比例して選ばれます。",

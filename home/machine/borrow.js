@@ -36,10 +36,11 @@ export function beliefs({ columns: v, effects, unit }, years, grid) {
         rest[i] = (y.w / unit - (e ? (rho * y.before) / unit - (v.c[d] * y.y) / unit + e.u[d] : 0)) / sd;
         scales += log;
       });
+      const level = weight * Math.exp(years.length * constant(nu) - scales);
       for (let g = 0; g < G; g += 1) {
-        let logs = 0;
-        for (let i = 0; i < years.length; i += 1) { const e = rest[i] - slope[i] * as[g]; logs += Math.log1p((e * e) / nu); }
-        like[g] = weight * Math.exp(-0.5 * (nu + 1) * logs - scales + years.length * constant(nu));
+        let all = 1;
+        for (let i = 0; i < years.length; i += 1) { const e = rest[i] - slope[i] * as[g]; all *= 1 + (e * e) / nu; }
+        like[g] = level * all ** (-0.5 * (nu + 1));
         alone[g] += like[g]; both[g] += like[g] * prior[g];
       }
     }

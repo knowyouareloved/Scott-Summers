@@ -33,7 +33,7 @@
 
 /* folds */
 .machine details { margin-top: 26px; max-width: 86ch; } .machine summary { cursor: pointer; font-weight: 700; padding: 8px 0; min-height: 40px; } .machine details p + p { margin-top: 10px; }
-.formula { overflow-x: auto; white-space: nowrap; padding: 10px 0; font-size: 1.05em; } .machine var { font-style: italic; }
+.formula { padding: 10px 0; font-size: 1.05em; } .machine var { font-style: italic; }
 
 /* a picture and its words */
 .walk, .lean, .cannot { padding-top: clamp(56px, 7vw, 96px); } .machine h2 { max-width: 24ch; } .machine h2:lang(ja) { max-width: none; }
@@ -76,3 +76,4 @@
   .machine .split .about { padding-right: 12px; } .corner { font-size: 15px; }
   .pair { gap: 14px; } .words { display: contents; } .words > * { order: 1; } .pair .chart { order: 2; margin-block: 6px; } .words > :is(.js:not(.tries), .says, .vh) { order: 3; } .words > .late { order: 4; } .words > p + p, .words > .js, .tries { margin-top: 0; } .controls { justify-content: flex-start; } .machine .shock dl > div { grid-template-columns: minmax(0, 1fr); } .three-up.two { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 359px) { .corner { font-size: 14px; padding: 0 3px; } .at-share { left: 3px; } .at-carried, .at-sum { right: 3px; } }

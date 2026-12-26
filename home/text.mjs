@@ -46,7 +46,7 @@ export const TEXT = {
         "One year cannot settle it, because all companies share its luck. We expect to need three or more. In our simulations three years gave an answer only about 3 times in 10, even if the rule is as good as it looked.",
       ],
       when: [LOCKED ? [day(LOCKED, "en"), "The rule is written down and the forecasts are locked."] : ["Next", "The rule is written down, then the forecasts are locked."], ["By the end of March 2027", "First annual reports due, for years that end in December."], ["By the end of June 2027", "Most of them due, for years that end in March."], ["Each July from 2027", "One year closes and is added to the evidence."]],
-      recordSee: "The locked forecasts, under “On the record” in Tokyo Comps", recordRule: "The rule, written before the lock",
+      recordSee: "The locked forecasts, under “On the record” in Tokyo Comps", recordInside: "Inside the forecaster: three numbers in, twenty possible years out", recordRule: "The rule, written before the lock",
       built: "How it is built",
       how: [
         ["The data", `A Python pipeline reads ${N(f.annual)} annual and ${N(f.inyear)} quarterly and half-year reports from EDINET, Japan's filing system. Each figure keeps its document, its element and the day it was filed. <a href="${f.base}home/trace/">Follow one number</a> from its filing to the locked forecast.`],
@@ -128,7 +128,7 @@ export const TEXT = {
         "1年では決まりません。どの会社も、その年の運を分け合っているからです。3年以上かかると見ています。シミュレーションでは、その方法が見えたとおりに良いとしても、3年で答えが出たのは10回に3回ほどでした。",
       ],
       when: [LOCKED ? [day(LOCKED, "ja"), "規則を書き、予測を固定しました。"] : ["次に", "規則を書き、そのあと予測を固定します。"], ["2027年3月末まで", "12月期の会社の有価証券報告書が、最初に出そろいます。"], ["2027年6月末まで", "3月期の会社、つまり大半が出そろいます。"], ["2027年から毎年7月", "1年分を締め切り、証拠に加えます。"]],
-      recordSee: "固定した予測（東京コンプスの「予測の記録」）", recordRule: "固定の前に書いた規則（英語）",
+      recordSee: "固定した予測（東京コンプスの「予測の記録」）", recordInside: "予測の中身：三つの数字から、あり得る20通りの1年へ", recordRule: "固定の前に書いた規則（英語）",
       built: "しくみ",
       how: [
         ["データ", `日本の開示システムEDINETから、有価証券報告書${N(f.annual)}件と、四半期・半期の報告書${N(f.inyear)}件をPythonで読み取っています。どの数字にも、書類、要素、提出日が付いています。<a href="${f.base}home/trace/ja.html">一つの数字を追う</a>と、書類から固定した予測までの道のりが見られます。`],

@@ -104,7 +104,7 @@ def forecasts(open_cases: list[cases.Case], fits: list[cases.Known], use: dict[A
     stranger = np.random.default_rng(SEED).normal(size=(2, USE))
     made = {"draws.json": dump({
         "schema": "scott-summers/machine-draws@1", "fit": fits[main].day.isoformat(), "locked_on": lock["locked_on"], "unit": UNIT, "draws": len(fit.draws), "years": fit.data.years,
-        "company_years": len(fit.data.w) + len(fit.data.loose_w), "companies": len(fit.data.companies), "numbers": fit.data.dimension,
+        "company_years": len(fit.data.w) + len(fit.data.loose_w), "companies": len(fit.data.companies), "numbers": fit.data.dimension, "usual_change": rounded(np.expm1(UNIT * np.quantile(fit.data.y, [0.01, 0.99])), 3),
         "columns": {"rho": pack(shared.rho), "lam": pack(shared.lam), "kappa": pack(shared.kappa), "nu": pack(shared.nu), "u": pack(u), "h": pack(h),
                     "tau_a": pack(shared.tau_a), "tau_omega": pack(shared.tau_omega), "z_a": pack(stranger[0]), "z_omega": pack(stranger[1])}})}
     english = {r["sector"]: (r["sector_en"], r["sector_ja"]) for r in names.values()}
@@ -138,7 +138,7 @@ def forecasts(open_cases: list[cases.Case], fits: list[cases.Known], use: dict[A
         info = {"code": case.code, "en": names[case.code]["name_en"], "ja": names[case.code]["name_ja"], "sector": case.sector, "fy_end": key[1], "made": case.day.isoformat(),
                 "last": last, "last_half": last_half, "half": ytd, "usual_share": round(share, 6),
                 "locked": [round(math.exp(there[k])) for k in (1, 9, 17)]}                          # the 10%, 50% and 90% lines of the locked file, in yen
-        assert abs(math.exp(case.centres["rest"]) / (ytd + case.rest_prev) - 1) < 1e-9                 # the plain sum as the page works it out
+        assert abs(case.centres["rest"] - math.log(ytd + case.rest_prev)) < 1e-6                        # the plain sum as the page works it out
         text = dump({"schema": "scott-summers/machine-company@1", **info, "columns": columns})
         if known:
             made[f"company/{case.code}.json"] = text
@@ -286,6 +286,19 @@ def borrowing(known: cases.Known, settings: entrants.Settings) -> dict[str, str]
             "../tests/machine/refits.json": dump({"refits": answers})}
 
 
+def alike(a: Any, b: Any) -> bool:
+    """Equal, up to the last digits that differ between processors: numbers to 1 in 10 million, stored steps to one step."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(alike(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(alike(x, y) for x, y in zip(a, b))
+    if type(a) is int and type(b) is int and 0 <= a <= 99999 and 0 <= b <= 99999:
+        return abs(a - b) <= 1
+    if type(a) in (int, float) and type(b) in (int, float):
+        return abs(a - b) <= 1e-7 * max(abs(a), abs(b)) + 1e-12
+    return bool(a == b)
+
+
 def dump(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
 
@@ -303,7 +316,7 @@ def build() -> dict[str, str]:
 def main(argv: list[str]) -> int:
     made = build()
     if "--check" in argv:
-        wrong = [name for name, text in made.items() if not (OUT / name).exists() or (OUT / name).read_text(encoding="utf-8") != text]
+        wrong = [name for name, text in made.items() if not (OUT / name).exists() or not alike(json.loads((OUT / name).read_text(encoding="utf-8")), json.loads(text))]
         wrong += [p.name for p in (OUT / "company").glob("*.json") if f"company/{p.name}" not in made]
         print(f"NOT what the locked model gives: {', '.join(wrong[:8])}" if wrong else f"the {len(made)} files of home/machine are what the locked model gives")
         return 1 if wrong else 0

@@ -55,7 +55,7 @@
       </div>
     </form>
     <dl class="facts" data-for="locked"><div><dt>前年の1年分</dt><dd>50.7兆円</dd></div><div><dt>前年の上半期</dt><dd>24.6兆円</dd></div><div><dt>今年の上半期</dt><dd>27.0兆円</dd></div></dl>
-    <p class="slide js" hidden><label for="what-if">もし今年の上半期が違っていたら？</label> <input type="range" id="what-if" min="-40" max="80" step="0.5"></p>
+    <p class="slide js" hidden><label for="what-if">もし今年の上半期が違っていたら？</label> <input type="range" id="what-if" min="-50" max="80" step="0.5"></p>
   </div>
   <div class="clue">
     <p class="who"><span id="who">トヨタ自動車</span> <small id="when">2027年3月期</small></p>
@@ -96,7 +96,7 @@
       <p class="vh" role="status" id="walk-status"></p>
     </div>
   </div>
-  <div class="three-up"><div><h3>一つの勝者ではなく、集まり</h3><p>最も良い規則を一つ選ぶわけではありません。押す向きは毎回ランダムで、玉は通った点の一つに止まり、良い点ほど選ばれやすくなります。最後に、ある場所に止まった回数が、モデルがそこをどれだけ信じるかを表します。上の図は、そうした400回分から作られています。</p></div><div><h3>年が増えると、山は小さくなる</h3><p>40件では、さまざまな混ぜ方があり得ます。すべて読むと、黄色の中に角は一つも残りません。売上では、前年のかたちにおよそ半分の重みを置き、伸びの約5分の1が戻るとみるのがよく合います。</p></div><div><h3>地図を見れば済むのでは？</h3><p>本物の地図には338の方向があるからです。ここでは二つだけを示し、残りの336は止めてあります。そんな地図は描くことも、しらみつぶしに調べることもできないので、玉を送り出します。</p></div></div>
+  <div class="three-up"><div><h3>一つの勝者ではなく、集まり</h3><p>最も良い規則を一つ選ぶわけではありません。押す向きは毎回ランダムで、玉は通った点の一つに止まり、良い点ほど選ばれやすくなります。最後に、ある場所に止まった回数が、モデルがそこをどれだけ信じるかを表します。上の図は、そうした400回分から作られています。</p></div><div><h3>年が増えると、山は小さくなる</h3><p>40件では、さまざまな混ぜ方があり得ます。すべて読むと、どの角も濃い黄色から遠く離れます。売上では、前年のかたちにおよそ半分の重みを置き、伸びの約5分の1が戻るとみるのがよく合います。</p></div><div><h3>地図を見れば済むのでは？</h3><p>本物の地図には338の方向があるからです。ここでは二つだけを示し、残りの336は止めてあります。そんな地図は描くことも、しらみつぶしに調べることもできないので、玉を送り出します。</p></div></div>
   <details><summary>統計に詳しい方へ</summary><p>固定したモデルのNo-U-Turnサンプラーが、ここで実際に動いています。押すことは、ランダムな運動量を与えることです。玉はハミルトンの方程式をリープフロッグ法でたどり、道は前後どちらかへ倍々に伸び、両端が向き合い始めると止まります。通った点の一つが exp(−エネルギー) に比例して選ばれます。</p><p>山は、モデル自身の対数密度を (logit ρ, <var>c</var><sub>0</sub>) の上で見たもので、毎回1,302件の会社・年度から計算しています。ほかの数はすべて事後平均に止めてあります。そのため、本来の不確かさより狭くなります。ここでのρは0.40〜0.46、全体の事後分布では0.45〜0.56で、ほかの数も動くため中心も異なります。等高線は頂上から0.5、2、4.5、20、80、320下です。最初の20回は薄く描き、数えません。歩幅と質量はPythonのサンプラーで調整しました。</p><p>同じ乱数を与えると、このページとPythonのコードは同じ動きをします。テストで15回分を比べ、別のテストで4,000回分をPythonの連鎖と比べています。</p><p class="more"><a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/home/machine/nuts.js">nuts.js</a>
       <a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/tokyo-comps/arena/nuts.py">nuts.py</a>
       <a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/tokyo-comps/arena/hier.c">hier.c</a></p></details>
