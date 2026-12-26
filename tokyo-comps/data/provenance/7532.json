@@ -52,7 +52,7 @@
     "context": "CurrentYearDuration",
     "sign": 1,
     "value": 110088000000.0,
-    "label": "comps.json financials.net_income"
+    "label": "親会社株主に帰属する当期純利益又は親会社株主に帰属する当期純損失（△）"
    }
   ],
   "financials.total_equity": [
@@ -61,7 +61,7 @@
     "context": "CurrentYearInstant",
     "sign": 1,
     "value": 736425000000.0,
-    "label": "comps.json total_equity + dump non-controlling interests + dump subscription rights = dump liabilities and net assets - dump liabilities"
+    "label": "純資産"
    },
    {
     "element": "jppfs_cor:NonControllingInterests",
@@ -165,6 +165,24 @@
     "label": "持分法による投資損益（△は益）、営業活動によるキャッシュ・フロー"
    }
   ],
+  "bridge.pension_asset": [
+   {
+    "element": "jppfs_cor:NetDefinedBenefitAsset",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 20413000000.0,
+    "label": "退職給付に係る資産"
+   }
+  ],
+  "bridge.goodwill": [
+   {
+    "element": "jppfs_cor:Goodwill",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 64700000000.0,
+    "label": "のれん"
+   }
+  ],
   "bridge.subscription_rights": [
    {
     "element": "jppfs_cor:SubscriptionRightsToShares",
@@ -197,6 +215,15 @@
     "sign": 1,
     "value": 37338000000.0,
     "label": "リース負債、固定負債"
+   }
+  ],
+  "one_offs.impairment": [
+   {
+    "element": "jppfs_cor:ImpairmentLossEL",
+    "context": "CurrentYearDuration",
+    "sign": -1,
+    "value": 11492000000.0,
+    "label": "減損損失、特別損失"
    }
   ],
   "one_offs.gain_on_sale_of_fixed_assets": [

@@ -1,0 +1,1249 @@
+{
+ "by_edinet_code": true,
+ "empty_days": [],
+ "filers": {
+  "2212": {
+   "edinet_code": "E00375",
+   "filer_names": [
+    "山崎製パン株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2229": {
+   "edinet_code": "E25303",
+   "filer_names": [
+    "カルビー株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2267": {
+   "edinet_code": "E00406",
+   "filer_names": [
+    "株式会社ヤクルト本社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2269": {
+   "edinet_code": "E21902",
+   "filer_names": [
+    "明治ホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2371": {
+   "edinet_code": "E05350",
+   "filer_names": [
+    "株式会社カカクコム"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2432": {
+   "edinet_code": "E05460",
+   "filer_names": [
+    "株式会社ディー・エヌ・エー"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2502": {
+   "edinet_code": "E00394",
+   "filer_names": [
+    "アサヒグループホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2503": {
+   "edinet_code": "E00395",
+   "filer_names": [
+    "キリンホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2587": {
+   "edinet_code": "E27622",
+   "filer_names": [
+    "サントリービバレッジ＆フード株式会社",
+    "サントリー食品インターナショナル株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2593": {
+   "edinet_code": "E00414",
+   "filer_names": [
+    "株式会社伊藤園"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2651": {
+   "edinet_code": "E03345",
+   "filer_names": [
+    "株式会社ローソン"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2670": {
+   "edinet_code": "E02925",
+   "filer_names": [
+    "株式会社エービーシー・マート"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2695": {
+   "edinet_code": "E03375",
+   "filer_names": [
+    "くら寿司株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2702": {
+   "edinet_code": "E03366",
+   "filer_names": [
+    "日本マクドナルドホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2768": {
+   "edinet_code": "E02958",
+   "filer_names": [
+    "双日株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "2782": {
+   "edinet_code": "E03418",
+   "filer_names": [
+    "株式会社セリア"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2801": {
+   "edinet_code": "E00435",
+   "filer_names": [
+    "キッコーマン株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2802": {
+   "edinet_code": "E00436",
+   "filer_names": [
+    "味の素株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2897": {
+   "edinet_code": "E00457",
+   "filer_names": [
+    "日清食品ホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "2914": {
+   "edinet_code": "E00492",
+   "filer_names": [
+    "日本たばこ産業株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3038": {
+   "edinet_code": "E02999",
+   "filer_names": [
+    "株式会社神戸物産"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3048": {
+   "edinet_code": "E03481",
+   "filer_names": [
+    "株式会社ビックカメラ"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3064": {
+   "edinet_code": "E03497",
+   "filer_names": [
+    "株式会社ＭｏｎｏｔａＲＯ"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3086": {
+   "edinet_code": "E03516",
+   "filer_names": [
+    "Ｊ．フロント　リテイリング株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "3087": {
+   "edinet_code": "E03518",
+   "filer_names": [
+    "株式会社ドトール・日レスホールディングス"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3088": {
+   "edinet_code": "E03519",
+   "filer_names": [
+    "株式会社マツキヨココカラ＆カンパニー",
+    "株式会社マツモトキヨシホールディングス"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3092": {
+   "edinet_code": "E05725",
+   "filer_names": [
+    "株式会社ＺＯＺＯ"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3099": {
+   "edinet_code": "E03521",
+   "filer_names": [
+    "株式会社三越伊勢丹ホールディングス"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "3141": {
+   "edinet_code": "E21035",
+   "filer_names": [
+    "ウエルシアホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3197": {
+   "edinet_code": "E03515",
+   "filer_names": [
+    "株式会社すかいらーくホールディングス"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3349": {
+   "edinet_code": "E03446",
+   "filer_names": [
+    "株式会社コスモス薬品"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3382": {
+   "edinet_code": "E03462",
+   "filer_names": [
+    "株式会社セブン＆アイ・ホールディングス"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "3391": {
+   "edinet_code": "E03464",
+   "filer_names": [
+    "株式会社ツルハホールディングス"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3397": {
+   "edinet_code": "E03468",
+   "filer_names": [
+    "株式会社トリドールホールディングス"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3543": {
+   "edinet_code": "E32427",
+   "filer_names": [
+    "株式会社コメダホールディングス"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3563": {
+   "edinet_code": "E33000",
+   "filer_names": [
+    "株式会社スシローグローバルホールディングス",
+    "株式会社ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "3774": {
+   "edinet_code": "E05480",
+   "filer_names": [
+    "株式会社インターネットイニシアティブ"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "4385": {
+   "edinet_code": "E34064",
+   "filer_names": [
+    "株式会社メルカリ"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "4452": {
+   "edinet_code": "E00883",
+   "filer_names": [
+    "花王株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "4502": {
+   "edinet_code": "E00919",
+   "filer_names": [
+    "武田薬品工業株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "4503": {
+   "edinet_code": "E00920",
+   "filer_names": [
+    "アステラス製薬株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "4507": {
+   "edinet_code": "E00923",
+   "filer_names": [
+    "塩野義製薬株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "4519": {
+   "edinet_code": "E00932",
+   "filer_names": [
+    "中外製薬株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "4523": {
+   "edinet_code": "E00939",
+   "filer_names": [
+    "エーザイ株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "4568": {
+   "edinet_code": "E00984",
+   "filer_names": [
+    "第一三共株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "4578": {
+   "edinet_code": "E21183",
+   "filer_names": [
+    "大塚ホールディングス株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "4661": {
+   "edinet_code": "E04707",
+   "filer_names": [
+    "株式会社オリエンタルランド"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "4680": {
+   "edinet_code": "E04710",
+   "filer_names": [
+    "株式会社ラウンドワン"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "4689": {
+   "edinet_code": "E05000",
+   "filer_names": [
+    "ＬＩＮＥヤフー株式会社",
+    "Ｚホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "4751": {
+   "edinet_code": "E05072",
+   "filer_names": [
+    "株式会社サイバーエージェント"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "4755": {
+   "edinet_code": "E05080",
+   "filer_names": [
+    "楽天グループ株式会社",
+    "楽天株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "4911": {
+   "edinet_code": "E00990",
+   "filer_names": [
+    "株式会社資生堂"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "4912": {
+   "edinet_code": "E00991",
+   "filer_names": [
+    "ライオン株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "6146": {
+   "edinet_code": "E01506",
+   "filer_names": [
+    "株式会社ディスコ"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "6501": {
+   "edinet_code": "E01737",
+   "filer_names": [
+    "株式会社日立製作所"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "6503": {
+   "edinet_code": "E01739",
+   "filer_names": [
+    "三菱電機株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "6504": {
+   "edinet_code": "E01740",
+   "filer_names": [
+    "富士電機株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "6525": {
+   "edinet_code": "E37488",
+   "filer_names": [
+    "株式会社ＫＯＫＵＳＡＩ　ＥＬＥＣＴＲＩＣ"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "6701": {
+   "edinet_code": "E01765",
+   "filer_names": [
+    "日本電気株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "6702": {
+   "edinet_code": "E01766",
+   "filer_names": [
+    "富士通株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "6752": {
+   "edinet_code": "E01772",
+   "filer_names": [
+    "パナソニックホールディングス株式会社",
+    "パナソニック株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "6753": {
+   "edinet_code": "E01773",
+   "filer_names": [
+    "シャープ株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "6758": {
+   "edinet_code": "E01777",
+   "filer_names": [
+    "ソニーグループ株式会社",
+    "ソニー株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "6857": {
+   "edinet_code": "E01950",
+   "filer_names": [
+    "株式会社アドバンテスト"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "6920": {
+   "edinet_code": "E01991",
+   "filer_names": [
+    "レーザーテック株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7201": {
+   "edinet_code": "E02142",
+   "filer_names": [
+    "日産自動車株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7202": {
+   "edinet_code": "E02143",
+   "filer_names": [
+    "いすゞ自動車株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7203": {
+   "edinet_code": "E02144",
+   "filer_names": [
+    "トヨタ自動車株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7211": {
+   "edinet_code": "E02213",
+   "filer_names": [
+    "三菱自動車工業株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7261": {
+   "edinet_code": "E02163",
+   "filer_names": [
+    "マツダ株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7267": {
+   "edinet_code": "E02166",
+   "filer_names": [
+    "本田技研工業株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7269": {
+   "edinet_code": "E02167",
+   "filer_names": [
+    "スズキ株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7270": {
+   "edinet_code": "E02152",
+   "filer_names": [
+    "株式会社ＳＵＢＡＲＵ"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7272": {
+   "edinet_code": "E02168",
+   "filer_names": [
+    "ヤマハ発動機株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7453": {
+   "edinet_code": "E03248",
+   "filer_names": [
+    "株式会社　良品計画"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7532": {
+   "edinet_code": "E03280",
+   "filer_names": [
+    "株式会社パン・パシフィック・インターナショナルホールディングス"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7550": {
+   "edinet_code": "E03291",
+   "filer_names": [
+    "株式会社ゼンショーホールディングス"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "7564": {
+   "edinet_code": "E03296",
+   "filer_names": [
+    "株式会社ワークマン"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "7581": {
+   "edinet_code": "E03305",
+   "filer_names": [
+    "株式会社サイゼリヤ"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "7611": {
+   "edinet_code": "E03318",
+   "filer_names": [
+    "株式会社ハイデイ日高"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "7649": {
+   "edinet_code": "E03344",
+   "filer_names": [
+    "スギホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "7729": {
+   "edinet_code": "E02289",
+   "filer_names": [
+    "株式会社東京精密"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7735": {
+   "edinet_code": "E02288",
+   "filer_names": [
+    "株式会社ＳＣＲＥＥＮホールディングス"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "7956": {
+   "edinet_code": "E02404",
+   "filer_names": [
+    "ピジョン株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "7974": {
+   "edinet_code": "E02367",
+   "filer_names": [
+    "任天堂株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "8001": {
+   "edinet_code": "E02497",
+   "filer_names": [
+    "伊藤忠商事株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "8002": {
+   "edinet_code": "E02498",
+   "filer_names": [
+    "丸紅株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "8015": {
+   "edinet_code": "E02505",
+   "filer_names": [
+    "豊田通商株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "8028": {
+   "edinet_code": "E03125",
+   "filer_names": [
+    "株式会社ファミリーマート"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "8031": {
+   "edinet_code": "E02513",
+   "filer_names": [
+    "三井物産株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "8035": {
+   "edinet_code": "E02652",
+   "filer_names": [
+    "東京エレクトロン株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "8053": {
+   "edinet_code": "E02528",
+   "filer_names": [
+    "住友商事株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "8058": {
+   "edinet_code": "E02529",
+   "filer_names": [
+    "三菱商事株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "8113": {
+   "edinet_code": "E00678",
+   "filer_names": [
+    "ユニ・チャーム株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "8153": {
+   "edinet_code": "E02675",
+   "filer_names": [
+    "株式会社モスフードサービス"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "8194": {
+   "edinet_code": "E03083",
+   "filer_names": [
+    "株式会社ライフコーポレーション"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "8227": {
+   "edinet_code": "E03137",
+   "filer_names": [
+    "株式会社しまむら"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "8233": {
+   "edinet_code": "E03013",
+   "filer_names": [
+    "株式会社髙島屋"
+   ],
+   "from_memory": false,
+   "name_ok": false
+  },
+  "8267": {
+   "edinet_code": "E03061",
+   "filer_names": [
+    "イオン株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "8282": {
+   "edinet_code": "E03128",
+   "filer_names": [
+    "株式会社ケーズホールディングス"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9001": {
+   "edinet_code": "E04094",
+   "filer_names": [
+    "東武鉄道株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9005": {
+   "edinet_code": "E04090",
+   "filer_names": [
+    "東急株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "9007": {
+   "edinet_code": "E04088",
+   "filer_names": [
+    "小田急電鉄株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9008": {
+   "edinet_code": "E04092",
+   "filer_names": [
+    "京王電鉄株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9009": {
+   "edinet_code": "E04091",
+   "filer_names": [
+    "京成電鉄株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9020": {
+   "edinet_code": "E04147",
+   "filer_names": [
+    "東日本旅客鉄道株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "9021": {
+   "edinet_code": "E04148",
+   "filer_names": [
+    "西日本旅客鉄道株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "9022": {
+   "edinet_code": "E04149",
+   "filer_names": [
+    "東海旅客鉄道株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "9023": {
+   "edinet_code": "E04153",
+   "filer_names": [
+    "東京地下鉄株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9041": {
+   "edinet_code": "E04102",
+   "filer_names": [
+    "近鉄グループホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9042": {
+   "edinet_code": "E04103",
+   "filer_names": [
+    "阪急阪神ホールディングス株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "9048": {
+   "edinet_code": "E04101",
+   "filer_names": [
+    "名古屋鉄道株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9064": {
+   "edinet_code": "E04187",
+   "filer_names": [
+    "ヤマトホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9142": {
+   "edinet_code": "E32679",
+   "filer_names": [
+    "九州旅客鉄道株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "9143": {
+   "edinet_code": "E32292",
+   "filer_names": [
+    "ＳＧホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9201": {
+   "edinet_code": "E04272",
+   "filer_names": [
+    "日本航空株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9202": {
+   "edinet_code": "E04273",
+   "filer_names": [
+    "ＡＮＡホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9432": {
+   "edinet_code": "E04430",
+   "filer_names": [
+    "日本電信電話株式会社",
+    "ＮＴＴ株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "9433": {
+   "edinet_code": "E04425",
+   "filer_names": [
+    "ＫＤＤＩ株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "9434": {
+   "edinet_code": "E04426",
+   "filer_names": [
+    "ソフトバンク株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "9436": {
+   "edinet_code": "E04460",
+   "filer_names": [
+    "沖縄セルラー電話株式会社"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "9501": {
+   "edinet_code": "E04498",
+   "filer_names": [
+    "東京電力ホールディングス株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9502": {
+   "edinet_code": "E04502",
+   "filer_names": [
+    "中部電力株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9503": {
+   "edinet_code": "E04499",
+   "filer_names": [
+    "関西電力株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9506": {
+   "edinet_code": "E04501",
+   "filer_names": [
+    "東北電力株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9508": {
+   "edinet_code": "E04506",
+   "filer_names": [
+    "九州電力株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9531": {
+   "edinet_code": "E04514",
+   "filer_names": [
+    "東京瓦斯株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9532": {
+   "edinet_code": "E04520",
+   "filer_names": [
+    "大阪瓦斯株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9602": {
+   "edinet_code": "E04583",
+   "filer_names": [
+    "東宝株式会社"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9603": {
+   "edinet_code": "E04358",
+   "filer_names": [
+    "株式会社エイチ・アイ・エス"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9831": {
+   "edinet_code": "E03139",
+   "filer_names": [
+    "株式会社ヤマダホールディングス",
+    "株式会社ヤマダ電機"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9843": {
+   "edinet_code": "E03144",
+   "filer_names": [
+    "株式会社ニトリホールディングス"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "9861": {
+   "edinet_code": "E03153",
+   "filer_names": [
+    "株式会社吉野家ホールディングス"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9936": {
+   "edinet_code": "E03193",
+   "filer_names": [
+    "株式会社王将フードサービス"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  },
+  "9983": {
+   "edinet_code": "E03217",
+   "filer_names": [
+    "株式会社ファーストリテイリング"
+   ],
+   "from_memory": false,
+   "name_ok": true
+  },
+  "9989": {
+   "edinet_code": "E03226",
+   "filer_names": [
+    "株式会社サンドラッグ"
+   ],
+   "from_memory": true,
+   "name_ok": true
+  }
+ },
+ "filings": {},
+ "scanned": [
+  [
+   "2016-12-25",
+   "2026-12-24"
+  ]
+ ],
+ "schema": 1,
+ "searched": [
+  "2212",
+  "2229",
+  "2267",
+  "2269",
+  "2371",
+  "2432",
+  "2502",
+  "2503",
+  "2587",
+  "2593",
+  "2651",
+  "2670",
+  "2695",
+  "2702",
+  "2768",
+  "2782",
+  "2801",
+  "2802",
+  "2897",
+  "2914",
+  "3038",
+  "3048",
+  "3064",
+  "3086",
+  "3087",
+  "3088",
+  "3092",
+  "3099",
+  "3141",
+  "3197",
+  "3349",
+  "3382",
+  "3391",
+  "3397",
+  "3543",
+  "3563",
+  "3774",
+  "4385",
+  "4452",
+  "4502",
+  "4503",
+  "4507",
+  "4519",
+  "4523",
+  "4568",
+  "4578",
+  "4661",
+  "4680",
+  "4689",
+  "4751",
+  "4755",
+  "4911",
+  "4912",
+  "6146",
+  "6501",
+  "6503",
+  "6504",
+  "6525",
+  "6701",
+  "6702",
+  "6752",
+  "6753",
+  "6758",
+  "6857",
+  "6920",
+  "7201",
+  "7202",
+  "7203",
+  "7211",
+  "7261",
+  "7267",
+  "7269",
+  "7270",
+  "7272",
+  "7453",
+  "7532",
+  "7550",
+  "7564",
+  "7581",
+  "7611",
+  "7649",
+  "7729",
+  "7735",
+  "7956",
+  "7974",
+  "8001",
+  "8002",
+  "8015",
+  "8028",
+  "8031",
+  "8035",
+  "8053",
+  "8058",
+  "8113",
+  "8153",
+  "8194",
+  "8227",
+  "8233",
+  "8267",
+  "8282",
+  "9001",
+  "9005",
+  "9007",
+  "9008",
+  "9009",
+  "9020",
+  "9021",
+  "9022",
+  "9023",
+  "9041",
+  "9042",
+  "9048",
+  "9064",
+  "9142",
+  "9143",
+  "9201",
+  "9202",
+  "9432",
+  "9433",
+  "9434",
+  "9436",
+  "9501",
+  "9502",
+  "9503",
+  "9506",
+  "9508",
+  "9531",
+  "9532",
+  "9602",
+  "9603",
+  "9831",
+  "9843",
+  "9861",
+  "9936",
+  "9983",
+  "9989"
+ ]
+}

@@ -52,7 +52,7 @@
     "context": "CurrentYearDuration",
     "sign": 1,
     "value": 550759000000.0,
-    "label": "comps.json financials.net_income"
+    "label": "親会社の所有者、当期利益（△損失）（IFRS）"
    }
   ],
   "financials.total_equity": [
@@ -146,6 +146,32 @@
     "label": "持分法による投資損益（△は損失）（IFRS）"
    }
   ],
+  "bridge.other_financial_assets_current": [
+   {
+    "element": "jpigp_cor:OtherFinancialAssetsCAIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 490348000000.0,
+    "label": "その他の金融資産、流動資産（IFRS）"
+   }
+  ],
+  "bridge.goodwill": [
+   {
+    "element": "jpigp_cor:GoodwillIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 2189385000000.0,
+    "label": "のれん（IFRS）"
+   }
+  ],
+  "bridge.customer_deposits": [
+   {
+    "element": "jpcrp030000-asr_E04426-000:DepositsForBankingBusinessCLIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 2556010000000.0
+   }
+  ],
   "bridge.preferred_equity": [
    {
     "element": "jpcrp030000-asr_E04426-000:TotalNumberOfIssuedSharesSeries1NonConvertiblePreferredStockSummaryOfBusinessResults",
@@ -160,6 +186,24 @@
     "sign": 1,
     "value": 200000000000.0,
     "row": "25,000,000 shares x ¥8,000 issue price"
+   }
+  ],
+  "per_share.eps_basic": [
+   {
+    "element": "jpigp_cor:BasicEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 11.35,
+    "label": "基本的１株当たり当期利益（△損失）（IFRS）"
+   }
+  ],
+  "per_share.eps_diluted": [
+   {
+    "element": "jpigp_cor:DilutedEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 11.27,
+    "label": "希薄化後１株当たり当期利益（△損失）（IFRS）"
    }
   ],
   "shares_issued": [
@@ -196,6 +240,15 @@
     "sign": 1,
     "value": 379312000000.0,
     "label": "外部顧客への売上収益（IFRS）"
+   }
+  ],
+  "captive_finance.operating_income": [
+   {
+    "element": "jpigp_cor:SegmentProfitLossIFRS",
+    "context": "CurrentYearDuration_jpcrp030000-asr_E04426-000FinancialReportableSegmentMember",
+    "sign": 1,
+    "value": 86290000000.0,
+    "label": "セグメント利益（△損失）（IFRS）"
    }
   ],
   "captive_finance.d_and_a": [

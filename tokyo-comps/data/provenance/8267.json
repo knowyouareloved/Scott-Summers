@@ -66,7 +66,7 @@
     "context": "CurrentYearDuration",
     "sign": 1,
     "value": 72677000000.0,
-    "label": "comps.json financials.net_income"
+    "label": "親会社株主に帰属する当期純利益又は親会社株主に帰属する当期純損失（△）"
    }
   ],
   "financials.total_equity": [
@@ -75,7 +75,7 @@
     "context": "CurrentYearInstant",
     "sign": 1,
     "value": 2204267000000.0,
-    "label": "comps.json total_equity + dump non-controlling interests + dump subscription rights = dump liabilities and net assets - dump liabilities"
+    "label": "純資産"
    },
    {
     "element": "jppfs_cor:NonControllingInterests",
@@ -211,6 +211,24 @@
     "label": "退職給付に係る負債"
    }
   ],
+  "bridge.pension_asset": [
+   {
+    "element": "jppfs_cor:NetDefinedBenefitAsset",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 100707000000.0,
+    "label": "退職給付に係る資産"
+   }
+  ],
+  "bridge.goodwill": [
+   {
+    "element": "jppfs_cor:Goodwill",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 270803000000.0,
+    "label": "のれん"
+   }
+  ],
   "bridge.subscription_rights": [
    {
     "element": "jppfs_cor:SubscriptionRightsToShares",
@@ -218,6 +236,14 @@
     "sign": 1,
     "value": 1751000000.0,
     "label": "新株予約権"
+   }
+  ],
+  "bridge.customer_deposits": [
+   {
+    "element": "jpcrp030000-asr_E03061-000:DepositsForBankingBusinessCL",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 5474093000000.0
    }
   ],
   "bridge.goodwill_amortization": [
@@ -243,6 +269,38 @@
     "sign": 1,
     "value": 406360000000.0,
     "label": "リース負債、固定負債"
+   }
+  ],
+  "bridge.short_term_investments": [
+   {
+    "element": "jppfs_cor:CashAndDeposits",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 1350037000000.0,
+    "label": "現金及び預金"
+   },
+   {
+    "element": "jppfs_cor:ShortTermInvestmentSecurities",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 1289102000000.0,
+    "label": "有価証券"
+   },
+   {
+    "element": "jppfs_cor:CashAndCashEquivalents",
+    "context": "CurrentYearInstant",
+    "sign": -1,
+    "value": 1263123000000.0,
+    "label": "現金及び現金同等物の残高"
+   }
+  ],
+  "one_offs.impairment": [
+   {
+    "element": "jppfs_cor:ImpairmentLossEL",
+    "context": "CurrentYearDuration",
+    "sign": -1,
+    "value": 97486000000.0,
+    "label": "減損損失、特別損失"
    }
   ],
   "one_offs.gain_on_sale_of_businesses": [
@@ -335,12 +393,30 @@
     "label": "減価償却費、セグメント情報"
    }
   ],
+  "captive_finance.assets": [
+   {
+    "element": "jppfs_cor:Assets",
+    "context": "CurrentYearInstant_jpcrp030000-asr_E03061-000FinancialServicesReportableSegmentMember",
+    "sign": 1,
+    "value": 8306171000000.0,
+    "label": "資産"
+   }
+  ],
   "captive_finance.debt": [
    {
     "element": "jpcrp030000-asr_E03061-000:SegmentInterestBearingLiabilities",
     "context": "CurrentYearInstant_jpcrp030000-asr_E03061-000FinancialServicesReportableSegmentMember",
     "sign": 1,
     "value": 1439403000000.0
+   }
+  ],
+  "captive_finance.capex": [
+   {
+    "element": "jpcrp_cor:IncreaseInPropertyPlantAndEquipmentAndIntangibleAssets",
+    "context": "CurrentYearDuration_jpcrp030000-asr_E03061-000FinancialServicesReportableSegmentMember",
+    "sign": 1,
+    "value": 50169000000.0,
+    "label": "有形固定資産及び無形固定資産の増加額"
    }
   ]
  }

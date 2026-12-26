@@ -52,7 +52,7 @@
     "context": "CurrentYearDuration",
     "sign": 1,
     "value": -423941000000.0,
-    "label": "comps.json financials.net_income"
+    "label": "親会社の所有者、当期利益（△損失）（IFRS）"
    }
   ],
   "financials.total_equity": [
@@ -137,6 +137,15 @@
     "label": "持分法による投資損益（△は損失）（IFRS）"
    }
   ],
+  "bridge.other_financial_assets_current": [
+   {
+    "element": "jpigp_cor:OtherFinancialAssetsCAIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 296974000000.0,
+    "label": "その他の金融資産、流動資産（IFRS）"
+   }
+  ],
   "bridge.pension_liability": [
    {
     "element": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
@@ -153,6 +162,24 @@
     "sign": 1,
     "value": 326944000000.0,
     "row": "リース負債"
+   }
+  ],
+  "per_share.eps_basic": [
+   {
+    "element": "jpcrp_cor:BasicEarningsLossPerShareIFRSSummaryOfBusinessResults",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": -106.06,
+    "label": "基本的１株当たり利益又は損失（△）（IFRS）、経営指標等"
+   }
+  ],
+  "per_share.eps_diluted": [
+   {
+    "element": "jpcrp_cor:DilutedEarningsLossPerShareIFRSSummaryOfBusinessResults",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": -106.06,
+    "label": "希薄化後１株当たり利益又は損失（△）（IFRS）、経営指標等"
    }
   ],
   "shares_issued": [
@@ -207,6 +234,15 @@
     "sign": 1,
     "value": 958880000000.0,
     "label": "減価償却費及び償却費、営業費用（IFRS）"
+   }
+  ],
+  "captive_finance.assets": [
+   {
+    "element": "jpigp_cor:AssetsIFRS",
+    "context": "CurrentYearInstant_jpcrp030000-asr_E02166-000FinancialServicesBusinessReportableSegmentMember",
+    "sign": 1,
+    "value": 17282581000000.0,
+    "label": "資産（IFRS）"
    }
   ],
   "captive_finance.capex": [

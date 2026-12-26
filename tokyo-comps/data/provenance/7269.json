@@ -52,7 +52,7 @@
     "context": "CurrentYearDuration",
     "sign": 1,
     "value": 439267000000.0,
-    "label": "comps.json financials.net_income"
+    "label": "親会社の所有者、当期利益（△損失）（IFRS）"
    }
   ],
   "financials.total_equity": [
@@ -139,6 +139,15 @@
     "label": "持分法による投資損益（△は損失）（IFRS）"
    }
   ],
+  "bridge.other_financial_assets_current": [
+   {
+    "element": "jpigp_cor:OtherFinancialAssetsCAIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 414319000000.0,
+    "label": "その他の金融資産、流動資産（IFRS）"
+   }
+  ],
   "bridge.pension_liability": [
    {
     "element": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
@@ -155,6 +164,41 @@
     "sign": 1,
     "value": 39424000000.0,
     "row": "リース負債"
+   }
+  ],
+  "bridge.short_term_investments": [
+   {
+    "element": "jpigp_cor:NotesOtherFinancialAssetsConsolidatedFinancialStatementsIFRSTextBlock",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 154754000000.0,
+    "row": "定期預金"
+   }
+  ],
+  "one_offs.impairment": [
+   {
+    "element": "jpcrp030000-asr_E02167-000:ImpairmentLossesAndReversalsOfImpairmentLossesOpeCFIFRS",
+    "context": "CurrentYearDuration",
+    "sign": -1,
+    "value": -2605000000.0
+   }
+  ],
+  "per_share.eps_basic": [
+   {
+    "element": "jpigp_cor:BasicEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 227.69,
+    "label": "基本的１株当たり当期利益（△損失）（IFRS）"
+   }
+  ],
+  "per_share.eps_diluted": [
+   {
+    "element": "jpigp_cor:DilutedEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 227.66,
+    "label": "希薄化後１株当たり当期利益（△損失）（IFRS）"
    }
   ],
   "shares_issued": [

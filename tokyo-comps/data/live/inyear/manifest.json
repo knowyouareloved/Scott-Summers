@@ -1,0 +1,22 @@
+{
+ "schema": "tokyo-comps/live@1",
+ "part": "inyear",
+ "synthetic": false,
+ "generated_at": "2026-12-26T22:30:07Z",
+ "source": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan (PDL 1.0). Processed by pipeline/extend.py.",
+ "extends": {
+  "facts_sha256": "946b719cf8244b820e34c33f62ce73d5a4854295d9b84a2b2f61076e564ed5d1",
+  "documents": 3459
+ },
+ "counts": {
+  "documents": 0,
+  "facts": 0,
+  "added_now": 0,
+  "frozen_rows_that_would_read_differently_today": 0
+ },
+ "listed_but_not_read": {},
+ "unreadable": [],
+ "files": {
+  "facts.csv": "7b59d2ab1da627ed1b3aa1f1b20761085748839142359114ff79fdf4776fee04"
+ }
+}

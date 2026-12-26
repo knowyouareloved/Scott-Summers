@@ -27,7 +27,7 @@
     "context": "CurrentYearDuration",
     "sign": 1,
     "value": 900283000000.0,
-    "label": "comps.json financials.net_income"
+    "label": "親会社の所有者、当期利益（△損失）（IFRS）"
    }
   ],
   "financials.total_equity": [
@@ -121,6 +121,15 @@
     "label": "持分法による投資損益（△は損失）（IFRS）"
    }
   ],
+  "bridge.other_financial_assets_current": [
+   {
+    "element": "jpigp_cor:OtherFinancialAssetsCAIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 153024000000.0,
+    "label": "その他の金融資産、流動資産（IFRS）"
+   }
+  ],
   "bridge.pension_liability": [
    {
     "element": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
@@ -128,6 +137,15 @@
     "sign": 1,
     "value": 87785000000.0,
     "label": "退職給付に係る負債、非流動負債（IFRS）"
+   }
+  ],
+  "bridge.goodwill": [
+   {
+    "element": "jpigp_cor:GoodwillIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 427666000000.0,
+    "label": "のれん（IFRS）"
    }
   ],
   "bridge.lease_liabilities": [
@@ -144,6 +162,33 @@
     "sign": 1,
     "value": 843005000000.0,
     "label": "リース負債、非流動負債（IFRS）"
+   }
+  ],
+  "bridge.short_term_investments": [
+   {
+    "element": "jpigp_cor:TimeDepositsCAIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 54671000000.0,
+    "label": "定期預金、流動資産（IFRS）"
+   }
+  ],
+  "per_share.eps_basic": [
+   {
+    "element": "jpigp_cor:BasicEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 128.0,
+    "label": "基本的１株当たり当期利益（△損失）（IFRS）"
+   }
+  ],
+  "per_share.eps_diluted": [
+   {
+    "element": "jpigp_cor:DilutedEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 128.0,
+    "label": "希薄化後１株当たり当期利益（△損失）（IFRS）"
    }
   ],
   "shares_issued": [

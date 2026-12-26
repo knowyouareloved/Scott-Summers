@@ -1,0 +1,221 @@
+{
+ "code": "4507",
+ "doc_id": "S100YF57",
+ "filing_date": "2026-06-19",
+ "sources": {
+  "financials.revenue": [
+   {
+    "element": "jpigp_cor:RevenueIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 499677000000.0,
+    "label": "売上収益（IFRS）"
+   }
+  ],
+  "financials.operating_income": [
+   {
+    "element": "jpigp_cor:OperatingProfitLossIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 166725000000.0,
+    "label": "営業利益（△損失）（IFRS）"
+   }
+  ],
+  "financials.d_and_a": [
+   {
+    "element": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 26968000000.0,
+    "label": "減価償却費及び償却費、営業活動によるキャッシュ・フロー（IFRS）"
+   }
+  ],
+  "financials.ebitda": [
+   {
+    "element": "jpigp_cor:OperatingProfitLossIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 166725000000.0,
+    "label": "営業利益（△損失）（IFRS）"
+   },
+   {
+    "element": "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 26968000000.0,
+    "label": "減価償却費及び償却費、営業活動によるキャッシュ・フロー（IFRS）"
+   }
+  ],
+  "financials.net_income": [
+   {
+    "element": "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 205159000000.0,
+    "label": "親会社の所有者、当期利益（△損失）（IFRS）"
+   }
+  ],
+  "financials.total_equity": [
+   {
+    "element": "jpigp_cor:EquityAttributableToOwnersOfParentIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 1685215000000.0,
+    "label": "親会社の所有者に帰属する持分（IFRS）"
+   }
+  ],
+  "financials.cash": [
+   {
+    "element": "jpigp_cor:CashAndCashEquivalentsIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 711397000000.0,
+    "label": "現金及び現金同等物（IFRS）"
+   }
+  ],
+  "financials.total_debt": [
+   {
+    "element": "jpigp_cor:BondsAndBorrowingsCLIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 660000000000.0,
+    "label": "社債及び借入金、流動負債（IFRS）"
+   },
+   {
+    "element": "jpigp_cor:LeaseLiabilitiesCLIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 5499000000.0,
+    "label": "リース負債、流動負債（IFRS）"
+   },
+   {
+    "element": "jpigp_cor:LeaseLiabilitiesNCLIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 18895000000.0,
+    "label": "リース負債、非流動負債（IFRS）"
+   }
+  ],
+  "financials.non_controlling_interests": [
+   {
+    "element": "jpigp_cor:NonControllingInterestsIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 989000000.0,
+    "label": "非支配持分（IFRS）"
+   }
+  ],
+  "financials.shares_outstanding": [
+   {
+    "element": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "context": "FilingDateInstant_OrdinaryShareMember",
+    "sign": 1,
+    "value": 889632195.0,
+    "label": "事業年度末現在発行数（株）、発行済株式、株式の総数等"
+   },
+   {
+    "element": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "context": "CurrentYearInstant_Row1Member",
+    "sign": -1,
+    "value": 29656700.0,
+    "label": "所有株式数の合計（株）、自己株式等"
+   }
+  ],
+  "bridge.equity_method_investments": [
+   {
+    "element": "jpigp_cor:InvestmentsAccountedForUsingEquityMethodIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 710751000000.0,
+    "label": "持分法で会計処理されている投資（IFRS）"
+   }
+  ],
+  "bridge.other_financial_assets_current": [
+   {
+    "element": "jpigp_cor:OtherFinancialAssetsCAIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 310748000000.0,
+    "label": "その他の金融資産、流動資産（IFRS）"
+   }
+  ],
+  "bridge.pension_liability": [
+   {
+    "element": "jpigp_cor:RetirementBenefitLiabilityNCLIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 16735000000.0,
+    "label": "退職給付に係る負債、非流動負債（IFRS）"
+   }
+  ],
+  "bridge.goodwill": [
+   {
+    "element": "jpigp_cor:GoodwillIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 35061000000.0,
+    "label": "のれん（IFRS）"
+   }
+  ],
+  "bridge.lease_liabilities": [
+   {
+    "element": "jpigp_cor:LeaseLiabilitiesCLIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 5499000000.0,
+    "label": "リース負債、流動負債（IFRS）"
+   },
+   {
+    "element": "jpigp_cor:LeaseLiabilitiesNCLIFRS",
+    "context": "CurrentYearInstant",
+    "sign": 1,
+    "value": 18895000000.0,
+    "label": "リース負債、非流動負債（IFRS）"
+   }
+  ],
+  "one_offs.impairment": [
+   {
+    "element": "jpcrp030000-asr_E00923-000:ImpairmentLossesAndReversalsOfImpairmentLossesOpeCFIFRS",
+    "context": "CurrentYearDuration",
+    "sign": -1,
+    "value": 35040000000.0
+   }
+  ],
+  "per_share.eps_basic": [
+   {
+    "element": "jpigp_cor:BasicEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 241.11,
+    "label": "基本的１株当たり当期利益（△損失）（IFRS）"
+   }
+  ],
+  "per_share.eps_diluted": [
+   {
+    "element": "jpigp_cor:DilutedEarningsLossPerShareIFRS",
+    "context": "CurrentYearDuration",
+    "sign": 1,
+    "value": 241.04,
+    "label": "希薄化後１株当たり当期利益（△損失）（IFRS）"
+   }
+  ],
+  "shares_issued": [
+   {
+    "element": "jpcrp_cor:NumberOfIssuedSharesAsOfFiscalYearEndIssuedSharesTotalNumberOfSharesEtc",
+    "context": "FilingDateInstant_OrdinaryShareMember",
+    "sign": 1,
+    "value": 889632195.0,
+    "label": "事業年度末現在発行数（株）、発行済株式、株式の総数等"
+   }
+  ],
+  "treasury_shares": [
+   {
+    "element": "jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc",
+    "context": "CurrentYearInstant_Row1Member",
+    "sign": 1,
+    "value": 29656700.0,
+    "label": "所有株式数の合計（株）、自己株式等"
+   }
+  ]
+ }
+}
