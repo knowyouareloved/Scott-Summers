@@ -120,6 +120,10 @@ class Rules(unittest.TestCase):
     def test_pull_request_target(self) -> None:
         self.caught(".github/workflows/ci.yml", CI.replace("pull_request:", "pull_request_target:"), "pull_request_target")
 
+    def test_a_command_that_makes_the_file_invalid(self) -> None:
+        good = (Path(__file__).resolve().parents[1] / ".github/workflows/refresh.yml").read_text(encoding="utf-8")
+        self.caught(".github/workflows/refresh.yml", good.replace("run: |\n        pip install", "run: pip install", 1), "is not valid")
+
     def test_a_third_workflow(self) -> None:
         self.caught(".github/workflows/other.yml", CI, "only ci.yml and refresh.yml")
 
