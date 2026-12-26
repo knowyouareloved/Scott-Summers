@@ -73,7 +73,7 @@ async function years() {
   $("forget").addEventListener("change", async () => { try { await needSectors(); show(); } catch (e) { console.warn(e); $("forget").checked = false; $("said").textContent = w.lost; } });
   $("company").addEventListener("change", async (e) => {
     const turn = latest += 1;
-    try { const next = await get(`company/${e.target.value}.json`); if (turn !== latest) return; company = next; held = 0; facts(); settleSlider(); show(); } catch (error) { console.warn(error); if (turn === latest) $("said").textContent = w.lost; }
+    try { const next = await get(`company/${e.target.value}.json`); if (turn !== latest) return; company = next; held = 0; facts(); settleSlider(); show(); } catch (error) { console.warn(error); if (turn === latest) { $("said").textContent = w.lost; e.target.value = company.code; } }
   });
   const facts = () => { const cells = host.querySelectorAll(".facts dd"); [company.last, company.last_half, company.half].forEach((v, i) => { cells[i].textContent = yen(v, lang); }); const link = $("origin"); link.href = link.getAttribute("href").replace(/#.*/, `#${company.code}/${company.fy_end}/H1/sales`); };
   form.addEventListener("change", async (e) => {
@@ -81,6 +81,7 @@ async function years() {
     const wanted = form.elements.mode.value === "own";
     if (wanted) {
       try { await needSectors(); } catch (error) { console.warn(error); $("said").textContent = w.lost; form.elements.mode.value = "locked"; return; }
+      if (form.elements.mode.value !== "own") return; // changed back while the file was on its way
       if (!$("sector").options.length) $("sector").append(...Object.entries(sectors).map(([k, s]) => new Option(s[lang], k)).sort((a, b) => (a.text < b.text ? -1 : 1)));
     }
     own = wanted; held = 0;

@@ -1,5 +1,5 @@
 // "Inside the forecaster" in real browsers: `node home/tests/browser-machine.mjs`. PLAYWRIGHT, BROWSERS, CHROMIUM, AXE and
-// SHOTS as in browser.mjs.
+// SHOTS as in browser.mjs. ONLY="part of a name" runs those checks alone.
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -11,7 +11,7 @@ const AXE = process.env.AXE || fileURLToPath(new URL("../../spendscape/node_modu
 if (process.env.AXE_REQUIRED && !axe) { console.error("the accessibility rules are missing"); process.exit(1); }
 if (process.env.SHOTS) mkdirSync(process.env.SHOTS, { recursive: true });
 let checks = 0, failed = 0;
-const check = async (name, run) => { try { await run(); checks += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.stack).split("\n").slice(0, 9).join("\n  ")}`); } };
+const check = async (name, run) => { if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return; try { await run(); checks += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.stack).split("\n").slice(0, 9).join("\n  ")}`); } };
 
 /** Nothing wider than the page, nothing cut off, no words over other words, no small targets. */
 const layout = () => {
@@ -77,6 +77,13 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await put("１００", "48,0", "52,8"); assert.equal(await range(p), "104.3 to 113.4"); await put("¥100,000", "48,000", "52,800"); assert.match(await range(p), /^104,\d{3} to 113,\d{3}$/);
     for (const [v, says, wrong] of [[["100", "100", "50"], /less than the whole year/, "own-last-half"], [["100", "48", ""], /above zero/, "own-half"], [["100", "-4", "5"], /above zero/, "own-last-half"], [["0", "1", "5"], /above zero/, "own-last"]]) { await put(...v); assert.match(await p.textContent("#hint"), says); assert.equal(await p.getAttribute(`#${wrong}`, "aria-invalid"), "true"); }
     await p.check('[value="locked"]'); await p.waitForFunction(() => /These are the locked/.test(document.querySelector("#said").textContent)); assert.equal(await range(p), "¥53.3tn to ¥57.3tn"); await p.context().close();
+  });
+  await check(`${engine}: a slow or missing file never leaves the choice and the picture apart`, async () => {
+    const p = await open(page.en); let send; const asked = new Promise((r) => { p.route("**/sectors.json", async (route) => { r(); await new Promise((go) => { send = go; }); await route.continue(); }); });
+    await p.click('[value="own"]'); await asked; await p.click('[value="locked"]'); const here = p.waitForResponse(/sectors\.json/); send(); await (await here).finished(); await frame(p); await frame(p);
+    assert.ok(await p.isChecked('[value="locked"]')); assert.equal(await p.textContent("#who"), "Toyota Motor"); assert.equal(await p.isVisible("#own-last"), false);
+    site.rules["home/machine/company/7974.json"] = 404; await p.selectOption("#company", "7974"); await p.waitForFunction(() => /did not load/.test(document.querySelector("#said").textContent)); delete site.rules["home/machine/company/7974.json"];
+    assert.equal(await p.inputValue("#company"), "7203", "the list names the company that is shown"); await p.selectOption("#company", "7974"); await p.waitForFunction(() => document.querySelector("#who").textContent === "Nintendo"); await p.context().close();
   });
   await check(`${engine}: the ball: one push, a run that can be stopped and stops by itself, another corner, and none while out of sight`, async () => {
     const p = await open(page.en), said = () => p.textContent("#walk-said"), stops = async () => +((await said()).match(/([\d,]+) stops? so far/)?.[1].replace(",", "") ?? 0);
