@@ -213,7 +213,7 @@ main > section:not(.pitch):not(.open) { padding-top: 76px; }
 
 /* what the price takes for granted */
 .sliders { display: grid; gap: 14px; margin-top: 22px; }
-.slider span { display: flex; justify-content: space-between; gap: 16px; } .slider output { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slider span { display: flex; justify-content: space-between; gap: 16px; } .slider b { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .slider input { display: block; width: 100%; height: 32px; margin: 0; accent-color: var(--green); cursor: pointer; }
 .fade { min-height: 300px; } .fade svg { display: block; max-width: 100%; }
 .fade text { font: 14px var(--font); fill: var(--muted); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; } .fade .strong { fill: var(--ink); font-weight: 650; font-size: 16px; }
