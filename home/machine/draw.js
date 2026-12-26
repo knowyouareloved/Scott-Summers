@@ -35,6 +35,7 @@ export function fan(W, H, { ends, middle, marks, reach, half, narrow, label = 90
 // ---------- 2. the map of rules ----------
 /** The square of the map: rho from 0 to 1 across, c from -0.2 to 1.15 upwards. */
 export const MAP = { low: -0.2, high: 1.15 };
+export const beyond = (c) => c < MAP.low || c > MAP.high;
 export const place = (S) => ({ X: (rho) => rho * S, Y: (c) => S - ((c - MAP.low) / (MAP.high - MAP.low)) * S });
 /** Heights of the terraces, as log density below the top: 0.5, 2 and 4.5 are one, two and three spreads of a round hill. */
 const TERRACES = [320, 80, 20, 4.5, 2, 0.5];
@@ -70,7 +71,7 @@ export function map(S, { curves, stops, early = [], path = null, ball, bars = nu
   cloud("early", early); cloud("stops", stops);
   if (bars) out.push(line("bar", X(bars.rho[0]), S - 5, X(bars.rho[1]), S - 5), line("bar", 5, Y(bars.c[0]), 5, Y(bars.c[1])));
   if (path) { out.push(["path", { class: "way", d: poly(path.line.map(P)) }]); for (const p of path.passed) { const [x, y] = P(p); out.push(["circle", { class: "passed", cx: f1(x), cy: f1(y), r: 4 }]); } }
-  const [bx, by] = P(ball);
+  const [bx, wayOff] = P(ball), by = Math.min(S, Math.max(0, wayOff)); // from the plain sum a push can carry it over the upper edge
   out.push(["circle", { class: "ball", cx: f1(bx), cy: f1(by), r: 9 }]);
   return out;
 }

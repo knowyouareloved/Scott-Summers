@@ -3,7 +3,7 @@
 import { columns, student, stranger, forecast, twenty, at, plainSum, ownShare } from "./model.js";
 import { readSlice, luck, move, rhoOf } from "./nuts.js";
 import { readBorrow, moved, beliefs, quantile, shareOf } from "./borrow.js";
-import { fan, zoom, hill, map, pull, GRID, SHARES } from "./draw.js";
+import { fan, zoom, hill, map, pull, beyond, GRID, SHARES } from "./draw.js";
 import { WORDS } from "./words.js";
 import { yen, day, yearName } from "../words.js";
 
@@ -130,6 +130,7 @@ async function walk() {
     const from = spot(ball), r = move(ball, density, { ...slice.settings[which], maxDepth: slice.max_depth, limit: slice.diverged }, roll);
     ball = r.at; stops.push(spot(ball)); trail = { from, passed: r.passed };
     said = r.diverged && r.stayed ? w.flew : r.stayed ? w.stayed(r.passed.length) : w.pushed(r.passed.length);
+    if (beyond(ball.q[1])) said += ` ${w.beyond}`;
   };
   /** Lets the path of the last push grow point by point, then calls `then`. */
   const play = (ms, then) => {

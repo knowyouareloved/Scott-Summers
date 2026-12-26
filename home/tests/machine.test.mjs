@@ -7,7 +7,7 @@ import { gzipSync } from "node:zlib";
 import { columns, student, stranger, forecast, twenty, at, plainSum, ownShare, interp, FINE } from "../machine/model.js";
 import { readSlice, move, luck, rhoOf } from "../machine/nuts.js";
 import { readBorrow, moved, beliefs, quantile, wOf } from "../machine/borrow.js";
-import { hill, fan, zoom, GRID } from "../machine/draw.js";
+import { hill, map, fan, zoom, GRID } from "../machine/draw.js";
 import { WORDS } from "../machine/words.js";
 import { TEXT } from "../machine/text.mjs";
 import { SHOCK, FIRST, facts, CORNERS } from "../machine/page.mjs";
@@ -93,6 +93,11 @@ test("what the page says about the map is so", () => {
   const area = (c) => Math.abs(c.reduce((s, [x, y], i) => { const [a, b] = c[(i + 1) % c.length]; return s + x * b - a * y; }, 0)) / 2; assert.ok(area(few.curves[3]) > 15 * area(all.curves[3]), "more years, a smaller hill");
   const posterior = JSON.parse(repo("tokyo-comps/arena/out/real/results.json")).targets.R.fits.at(-1).posterior; assert.equal(posterior.rho[1].toFixed(2), "0.45"); assert.equal(posterior.rho[2].toFixed(2), "0.56"); assert.ok(Math.abs(posterior.c[0] - 0.2) < 0.03 && Math.abs(posterior.rho[0] - 0.5) < 0.05);
   const [low, , high] = moves.python_chain.at(-1).rho; assert.equal(low.toFixed(2), "0.40"); assert.equal(high.toFixed(2), "0.46");
+});
+
+test("the ball never leaves the picture: beyond the edge of the map it is drawn on the edge, and that is said", () => {
+  for (const c of [1.6, -0.9]) { const S = 400, ball = map(S, { curves: [], stops: [], ball: [0.4, c], marks: [] }).find(([, a]) => a.class === "ball")[1]; assert.ok(+ball.cy >= 0 && +ball.cy <= S, `${c}: ${ball.cy}`); assert.equal(+ball.cx, 160); }
+  for (const w of Object.values(WORDS)) assert.ok(w.beyond.length > 10);
 });
 
 // ---------- borrowing ----------
