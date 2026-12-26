@@ -50,6 +50,7 @@ export const WORDS = {
       half: "EDINET's list mostly gives a half-year report its whole fiscal year as the period, as in the title above. So the list is not believed; the report's own dates are.",
       unit: "Every value in these reports is in yen (円). The reader also knows thousands and millions, and marks a value it has scaled.",
       ends: "What the reports of this year call its last day", kept: (iso) => `The panel files all of them under ${day(iso, "en")}, the end the latest one names. No value and no day of filing is moved.`,
+      wholeMonths: (panel, said) => `The panel counts a year that is not twelve months long in whole months, back from its last day. That is why it says ${day(panel, "en")} where the report says ${day(said, "en")}.`,
     },
     said: {
       h: "Who said it, and when?",
@@ -147,6 +148,7 @@ export const WORDS = {
       half: "EDINETの一覧は、半期報告書の期間を、たいてい年度全体として載せています（上の題名のとおり）。そこで一覧は使わず、報告書に書かれた日付を使います。",
       unit: "これらの報告書の値は、すべて円で書かれています。千円や百万円も読み取れるようにしてあり、換算した値には印が付きます。",
       ends: "この年度の報告書が書いている末日", kept: (iso) => `パネルでは、最も新しい報告書が書いた${day(iso, "ja")}にそろえています。値も提出日も動かしていません。`,
+      wholeMonths: (panel, said) => `12か月でない年度を、パネルは末日から月単位でさかのぼって数えます。そのため、報告書では${day(said, "ja")}が初日でも、パネルでは${day(panel, "ja")}になっています。`,
     },
     said: {
       h: "だれが、いつ言ったか",

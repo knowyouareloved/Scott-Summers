@@ -137,6 +137,15 @@ test("every figure of every company can be followed, and nothing on its way is e
   for (const w of walks) assert.match(words([tale(w, { lang: "ja", code: CODE })]), new RegExp(w.commit));
 });
 
+test("where the panel's first day is not the report's own, the page says so", () => {
+  const odd = [];
+  for (const { co, f } of all) {
+    const own = firstReported(f); if (!own || !own.doc.stated.start) continue;
+    const apart = own.doc.stated.start !== f.start; if (apart) odd.push(`${co.code} ${f.fye} ${f.period} ${f.metric}`);
+    for (const lang of ["en", "ja"]) assert.equal(JSON.stringify(stations(co, { code: co.code, fye: f.fye, period: f.period, metric: f.metric }, { lang, code: "" }).find((x) => x.id === "dates").body).includes(WORDS[lang].dates.wholeMonths(f.start, own.doc.stated.start)), apart, `${co.code} ${f.fye} ${f.period}`);
+  }
+  assert.deepEqual(odd.filter((x) => x.endsWith("R")), ["3391 2025-02-28 FY R", "9143 2018-03-31 FY R", "9843 2023-03-31 FY R"]);
+});
 test("the health of the whole is counted, not typed", () => {
   const F = facts(json), html = text("home/trace/index.html"), pic = picture(F, "x"); assert.equal(pic.n, F.total);
   assert.equal(F.states.held, [...pic.svg.matchAll(/class="have" d="([^"]*)"/g)][0][1].split("M").length - 1, "one mark for each report held");

@@ -68,6 +68,7 @@ export function stations(co, s, { lang, code, story = null, day = null }) {
     ["p", null, ...split(w.dates.say("\u0000"), name(first.context))],
     dl([[r.raw, raw(first.lines.map((l) => l.raw).join(" − ")), " ", ["span", { lang: "ja" }, "円"]], [r.start, raw(t.start ?? w.dates.none)], [r.end, raw(t.end ?? w.dates.none)], [r.last, raw(t.last)], [r.label, raw(t.label ?? w.dates.none)], [r.standard, raw(t.standard ?? first.standard)], [r.read, ["b", null, ...read]]]),
     ends.size > 1 ? ["div", { class: "ends-differ" }, ["h3", null, w.dates.ends], ["ul", null, ...mates.map((d) => ["li", null, raw(d.stated.end), ` ${form(d)}${and}${w.day(d.filed)}`])], ["p", null, w.dates.kept(doc.fye)]] : null,
+    !first.back && t.start && t.start !== f.start ? ["p", null, w.dates.wholeMonths(f.start, t.start)] : null,
     note("dates"), ["p", null, doc.type[1] === "6" || doc.type === "170" ? w.dates.half : w.dates.unit], src("tokyo-comps/pipeline/inyear.py", doc.annual ? "fy_rows" : "period_of, align_moved_year_ends"));
 
   // 4 who said it
