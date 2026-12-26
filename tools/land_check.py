@@ -158,6 +158,9 @@ def rule_workflow(root: Path) -> list[str]:
     for name in files:
         whole = (folder / name).read_text(encoding="utf-8")
         where = f".github/workflows/{name}"
+        for value in re.findall(r"^ *(?:- +)?[\w-]+: +([^\s'\"|>#&*\[{][^\n]*)$", whole, re.M):
+            if re.search(r":( |$)", value.split(" #")[0]):     # YAML takes it for a second key, and GitHub refuses the whole file
+                out.append(f"{where} is not valid: a value with a colon and a space in it needs quotes or 'run: |': {value}")
         out += refresh_rules(where, whole) if name == "refresh.yml" else only_reads(where, whole)
         if re.search(r"\bpull_request_target\b", without_yaml_comments(whole)):
             out.append(f"{where} runs on pull_request_target (it would run a stranger's code with this repository's rights)")
