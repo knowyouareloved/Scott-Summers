@@ -21,7 +21,7 @@ test('plan card: a chance is said in tenths, and never as certain or impossible'
 
 test('plan card: amounts are read the way people write them in Europe, America and Japan', () => {
   for (const [text, amount] of /** @type {[string, number][]} */ ([['1900', 1900], ['1,900', 1900], ['1.900', 1900], ['1.900,50', 1900.5], ['1,900.50', 1900.5], ['1 900', 1900], ['€1,900', 1900], ['1900 EUR', 1900], ['１９００', 1900], ["1'900", 1900],
-    ['12,5', 12.5], ['12.50', 12.5], ['0', 0], ['1.234.567', 1234567], ['0,99', 0.99], ['150,000', 150000], ['1234.567', 1234.567]])) eq(readAmount(text), amount, `"${text}":`);
+    ['12,5', 12.5], ['12.50', 12.5], ['0', 0], ['1.234.567', 1234567], ['0,99', 0.99], ['150,000', 150000], ['1234.567', 1234.567], ['0,480', 0.48], ['0.500', 0.5]])) eq(readAmount(text), amount, `"${text}":`);
   for (const text of ['', 'abc', '-5', '1,2.3,4', '12a', '.', ',5', '1e5', '999999999999999']) ok(Number.isNaN(readAmount(text)), `"${text}" was read as ${readAmount(text)}`);
 });
 

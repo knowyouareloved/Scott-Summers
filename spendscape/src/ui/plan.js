@@ -44,7 +44,7 @@ export function countAtMost(totals, limit) {
 
 /**
  * An amount as somebody types it: "1900", "1,900", "1.900,50", "€ 1 900". One mark followed by exactly three digits
- * groups thousands, any other single mark is a decimal one. NaN for anything else.
+ * groups thousands unless only a nought stands before it, any other single mark is a decimal one. NaN for anything else.
  */
 export function readAmount(text) {
   let digits = String(text).normalize('NFKC').replace(/[\s'’\p{Sc}]|[A-Z]{3}/gu, '');
@@ -52,7 +52,7 @@ export function readAmount(text) {
   const last = Math.max(digits.lastIndexOf('.'), digits.lastIndexOf(','));
   if (last !== -1) {
     const mark = digits[last], other = mark === '.' ? ',' : '.', single = digits.indexOf(mark) === last;
-    const groups = single && !digits.includes(other) ? digits.length - last === 4 && last <= 3 : !single;
+    const groups = single && !digits.includes(other) ? digits.length - last === 4 && last <= 3 && !/^0/.test(digits) : !single;
     if (!single && digits.includes(other)) return NaN;     // 1,2.3,4
     digits = groups ? digits.replaceAll(mark, '') : `${digits.slice(0, last).replaceAll(other, '')}.${digits.slice(last + 1)}`;
   }
