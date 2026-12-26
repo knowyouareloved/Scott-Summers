@@ -2,10 +2,13 @@
 
 A small world made of real kept reports of three companies: "the freeze" holds all but the newest documents,
 and those arrive later, as a refresh would bring them. Whatever then goes wrong, the frozen folder must not move."""
+import datetime as dt
 import gzip
 import hashlib
+import io
 import json
 import shutil
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -197,3 +200,61 @@ def test_the_check_sees_every_kind_of_damage(world):
     first = (data / "history/facts.csv").read_bytes()
     assert "frozen data/history/facts.csv" in spoil(data / "history/facts.csv", first.replace(b",revenue,", b",net_sales,", 1))
     assert ex.check(data) == []
+
+
+# -- finding what was filed since the freeze -----------------------------------
+class Edinet:
+    """EDINET as pipeline.edinet.Edinet answers, from kept reports. `spoil` changes a list entry; a report in `gone` has no download."""
+    key = "k"
+
+    def __init__(self, new, today, cache, part="history", spoil=lambda entry: entry, gone=()):
+        self.today, self.cache, self.part, self.gone, self.asked = today, cache, part, set(gone), []
+        self.days = {}
+        for rec in new.values():
+            entry = {"docID": rec["doc_id"], "secCode": rec["code"] + "0", "docTypeCode": rec["doc_type"], "edinetCode": rec["edinet_code"],
+                     "filerName": rec["filer_name"], "submitDateTime": rec["filing_date"] + " 15:00", "periodEnd": rec["period_end"],
+                     "csvFlag": "1", "withdrawalStatus": "0"}
+            self.days.setdefault(rec["filing_date"], []).append(spoil(entry))
+
+    def documents(self, day):
+        self.asked.append(day)
+        return [*self.days.get(day.isoformat(), []), {"docID": "S1OTHER", "secCode": None, "docTypeCode": "350"}]
+
+    def csv_zip(self, doc):
+        if doc in self.gone:
+            raise RuntimeError("HTTP 404")
+        archive = ar.Archive(DATA / self.part)
+        lines = ["要素ID\t項目名\tコンテキストID\t相対年度\t連結・個別\t期間・時点\tユニットID\t単位\t値"]
+        lines += ["\t".join((f.element, f.label, f.context, "", "", "", "", f.unit, f.raw)) for f in archive.facts(doc)]
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("XBRL_TO_CSV/jpcrp-kept.csv", ("\n".join(lines) + "\n").encode("utf-16"))
+        return buf.getvalue()
+
+
+def look(world, client, part="history"):
+    data, _, scratch = world
+    shutil.rmtree(scratch, ignore_errors=True)
+    ex.prepare(scratch, data)
+    ex.fetch(client, scratch, part, data, log=lambda *_: None)
+    return ex.take(scratch, part, data, stamp="2027-01-10T00:00:00Z")
+
+
+def test_a_report_listed_without_a_securities_code_is_found_by_its_filer(world, tmp_path):
+    """FamilyMart after it left the market: EDINET lists the report with no code, and a search by code cannot see it.
+    A locked company that is taken over would have been called 'no report by the closing day' although it filed."""
+    data, new, _ = world
+    client = Edinet(new["history"], dt.date(2026, 12, 30), tmp_path / "cache", spoil=lambda e: {**e, "secCode": None})
+    look(world, client)
+    assert set(ex.held(fs.read_json(data / "live/history/filings.json"))) == set(new["history"])
+
+
+@pytest.mark.parametrize("part", ex.PARTS)
+def test_the_search_goes_back_to_the_freeze_however_long_ago_that_was(world, tmp_path, part):
+    """The key came late, or nobody pressed the button for more than a year: no day since the freeze may be skipped."""
+    data, new, _ = world
+    client = Edinet(new[part], dt.date(2027, 6, 1), tmp_path / "cache", part)
+    look(world, client, part)
+    index = fs.read_json(data / "live" / part / "filings.json")
+    assert set(ex.held(index)) == set(new[part])
+    assert index["scanned"][-1][0] <= "2026-01-01" and index["scanned"][-1][1] == "2027-05-29"     # one stretch, without a hole

@@ -188,7 +188,7 @@ class Refresh(World):
     def test_who_gets_the_key_and_what_is_printed(self) -> None:
         _, said = self.run_it()
         with_key = [c.split()[3] for c in self.calls() if c.startswith("KEY")]
-        self.assertEqual(with_key, ["pipeline.build", "pipeline.archive", "pipeline.archive"])
+        self.assertEqual(with_key, ["pipeline.build", "pipeline.extend", "pipeline.extend"])
         self.assertEqual(said.count("Subscription-Key=***&type=2"), 3)
         for shape in (KEY, "TOP%2FSECRET%2B123", "TOP/SECRET%2B123"):
             self.assertNotIn(shape, said + (self.out / "report.md").read_text() + (self.out.parent / "page").read_text())

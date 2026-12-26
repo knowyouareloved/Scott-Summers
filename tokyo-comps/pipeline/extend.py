@@ -17,7 +17,8 @@ small place, in the same layout:
 
     python -m pipeline.extend --into DIR       write both whole panels as folders: DIR/history, DIR/inyear
                                                (for whatever takes a panel folder: lab.study --panel, Part R's --history)
-    python -m pipeline.extend --prepare DIR    a scratch copy for `pipeline.archive --out DIR/<part>` to add to
+    python -m pipeline.extend --prepare DIR    a scratch copy for new reports to be added to
+    python -m pipeline.extend --fetch DIR PART find and download what was filed since the freeze (needs EDINET_API_KEY)
     python -m pipeline.extend --take DIR PART  move what was added there to data/live/PART (all of it or nothing)
     python -m pipeline.extend --check          the frozen panels rebuild from their own kept reports, and data/live
                                                holds nothing frozen, nothing damaged and nothing but what its reports give
@@ -35,11 +36,13 @@ import os
 import shutil
 import sys
 import tempfile
-from collections.abc import Iterable, Iterator
+import time
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
 from . import archive as ar
+from . import edinet as ed
 from . import facts as fs
 from . import inyear as iy
 from . import panel as pn
@@ -128,7 +131,7 @@ def _filers(part: str, data: Path) -> dict[str, dict[str, Any]]:
 # -- the scratch copy the fetch works in --------------------------------------
 def prepare(into: Path, data: Path = DATA) -> None:
     """Frozen and new reports together, as one archive folder per part. The kept reports are links, so
-    this is small; the index is a merged copy. `pipeline.archive` replaces files, it never writes into
+    this is small; the index is a merged copy. `archive.put` replaces files, it never writes into
     one, so a link never leads it to a frozen file."""
     for part in PARTS:
         out = into / part
@@ -140,6 +143,26 @@ def prepare(into: Path, data: Path = DATA) -> None:
         for root in (data / "live" / part, data / part):
             for path in (root / "filings").glob("*.tsv.gz"):
                 os.symlink(path.resolve(), out / "filings" / path.name)
+
+
+def fetch(client: Any, scratch: Path, part: str, data: Path = DATA, deadline: float | None = None,
+          log: Callable[..., None] = print) -> tuple[int, int]:
+    """`pipeline.archive`'s own search and download into scratch/part, with two things its command line does not do
+    for annual reports. It goes back to the freeze, however long ago that is (a year is not enough when the key comes
+    late). And it takes a report that EDINET lists with no securities code when its filer is one of ours: that is how
+    a company files after it has left the market. Returns (days, reports) left for the next run."""
+    archive = _archive(part, scratch / part)
+    annual, universe = ar.Archive(data / "history"), ar.wide_universe(data)
+    filers = {f["edinet_code"]: code for code, f in annual.filers().items() if f.get("edinet_code") and code not in annual.rejected()}
+    freeze = dt.date.fromisoformat(fs.read_json(data / part / "filings.json")["scanned"][-1][1])
+    years = max((client.today - freeze).days + 1, 30) / 365.25
+    kinds, weight = ((ed.ANNUAL_REPORT, ed.ANNUAL_REPORT_AMENDED), ar.season_weight) if part == "history" else (ed.IN_YEAR_REPORTS, ar.in_year_weight)
+    codes = [c for sec in universe["sectors"].values() for c in sec["companies"]]
+    left = ar.collect(client, archive, codes, years, ar.year_end_months(data, annual), universe, deadline, log=log,
+                      doc_types=kinds, weight=weight, filers=filers)
+    ar.check_names(archive, universe)
+    archive.save()
+    return left
 
 
 def _rows(part: str, archive: Any, annual: Iterable[Row], problems: list[dict[str, str]] | None = None) -> list[Row]:
@@ -320,10 +343,16 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     what = ap.add_mutually_exclusive_group(required=True)
     what.add_argument("--into", type=Path, metavar="DIR", help="write both whole panels as folders")
-    what.add_argument("--prepare", type=Path, metavar="DIR", help="a scratch copy for pipeline.archive to add to")
+    what.add_argument("--prepare", type=Path, metavar="DIR", help="a scratch copy for new reports to be added to")
+    what.add_argument("--fetch", nargs=2, metavar=("DIR", "PART"), help="what was filed since the freeze -> DIR/PART (needs EDINET_API_KEY)")
     what.add_argument("--take", nargs=2, metavar=("DIR", "PART"), help="what was added there becomes data/live/PART")
     what.add_argument("--check", action="store_true", help="exit 1 if the frozen panels or data/live are not what their reports give")
+    ap.add_argument("--budget-minutes", type=float, default=20.0, help="with --fetch: stop cleanly after this long; the next run continues")
+    ap.add_argument("--cache", type=Path, default=ROOT / "cache")
     args = ap.parse_args(argv)
+    for given in (args.take, args.fetch):
+        if given and given[1] not in PARTS:
+            ap.error(f"PART is one of {', '.join(PARTS)}")
     try:
         if args.check:
             problems = check()
@@ -335,15 +364,17 @@ def main(argv: list[str] | None = None) -> int:
         elif args.prepare:
             prepare(args.prepare)
             print(f"ready for new reports: {args.prepare}")
+        elif args.fetch:
+            days, reports = fetch(ed.Edinet(cache_dir=args.cache), Path(args.fetch[0]), args.fetch[1],
+                                  deadline=time.monotonic() + args.budget_minutes * 60)
+            print(f"left for the next run: {days} days, {reports} reports")
         else:
             scratch, part = Path(args.take[0]), args.take[1]
-            if part not in PARTS:
-                ap.error(f"PART is one of {', '.join(PARTS)}")
             counts = take(scratch, part)["counts"]
             print(f"data/live/{part}: {counts['documents']} reports since the freeze, {counts['added_now']} of them new today, "
                   f"{counts['facts']} rows; {counts['frozen_rows_that_would_read_differently_today']} frozen rows would read "
                   "differently today and stay as they are")
-    except (ValueError, OSError) as e:
+    except (ValueError, OSError, ed.EdinetError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     return 0
