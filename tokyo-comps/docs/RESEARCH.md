@@ -1,6 +1,6 @@
 # Upstream: can a company's next year be forecast better than "like this year"?
 
-*Research protocol and results of the forecasting lab (`lab/`), written by Claude for the owner to review.*
+*Research protocol and results of the forecasting lab (`lab/`).*
 
 **The answer, in short: it cannot be shown to.** Over seven or eight years of tests no model was clearly ahead of
 "no change", and the 80% ranges held about 7 times in 10. The results, their limits and what went against
