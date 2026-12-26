@@ -172,7 +172,7 @@ async function lean() {
     const d = document.createElement("div"); d.className = "pull-dot"; d.tabIndex = 0;
     for (const [k, v] of Object.entries({ role: "slider", "aria-label": w.dot(labels[i]), "aria-valuemin": 100 * SHARES.low + 1, "aria-valuemax": 100 * SHARES.high - 1 })) d.setAttribute(k, v);
     const set = (s) => { cancelAnimationFrame(moving); shares[i] = Math.min(SHARES.high - 0.01, Math.max(SHARES.low + 0.01, s)); later(); };
-    d.addEventListener("pointerdown", (e) => { d.setPointerCapture(e.pointerId); d.dataset.held = ""; });
+    d.addEventListener("pointerdown", (e) => { if (e.button) return; d.setPointerCapture(e.pointerId); d.dataset.held = ""; });
     d.addEventListener("pointermove", (e) => { if ("held" in d.dataset) set(scene.share(e.clientX - host.getBoundingClientRect().left)); });
     for (const end of ["pointerup", "pointercancel"]) d.addEventListener(end, () => { delete d.dataset.held; });
     d.addEventListener("keydown", (e) => {

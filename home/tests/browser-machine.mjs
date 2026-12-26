@@ -85,6 +85,10 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     site.rules["home/machine/company/7974.json"] = 404; await p.selectOption("#company", "7974"); await p.waitForFunction(() => /did not load/.test(document.querySelector("#said").textContent)); delete site.rules["home/machine/company/7974.json"];
     assert.equal(await p.inputValue("#company"), "7203", "the list names the company that is shown"); await p.selectOption("#company", "7974"); await p.waitForFunction(() => document.querySelector("#who").textContent === "Nintendo"); await p.context().close();
   });
+  await check(`${engine}: the right mouse button does not carry a year away`, async () => {
+    const p = await open(page.en, { reducedMotion: "reduce" }), dot = p.locator(".pull-dot").nth(7); await dot.scrollIntoViewIfNeeded(); const at = await dot.boundingBox(), y = at.y + at.height / 2;
+    await p.mouse.move(at.x + 22, y); await p.mouse.down({ button: "right" }); await p.mouse.move(at.x + 90, y, { steps: 4 }); await frame(p); assert.ok(Math.abs((await dot.boundingBox()).x - at.x) < 1); await p.mouse.up({ button: "right" }); await p.context().close();
+  });
   await check(`${engine}: the ball: one push, a run that can be stopped and stops by itself, another corner, and none while out of sight`, async () => {
     const p = await open(page.en), said = () => p.textContent("#walk-said"), stops = async () => +((await said()).match(/([\d,]+) stops? so far/)?.[1].replace(",", "") ?? 0);
     assert.match(await said(), /starts at “Plain sum”/); await p.click("#push"); await p.waitForFunction(() => /rolled past \d+ points?/.test(document.querySelector("#walk-said").textContent)); await p.waitForFunction(() => document.querySelectorAll(".passed").length > 0);
