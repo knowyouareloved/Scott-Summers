@@ -82,6 +82,14 @@ def held(index: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {doc: rec for doc, rec in index["filings"].items() if rec["status"] == "held"}
 
 
+UNREAD = ("wanted", "failed", "no_csv")
+
+
+def unread(index: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Original annual reports that EDINET lists and we could not read yet."""
+    return {doc: rec for doc, rec in index["filings"].items() if rec["status"] in UNREAD and rec["doc_type"] == ed.ANNUAL_REPORT}
+
+
 # -- reading ------------------------------------------------------------------
 def facts(part: str, data: Path = DATA) -> list[Row]:
     """The whole panel's rows. Without anything new: the frozen file's rows, in its order."""
@@ -145,6 +153,25 @@ def prepare(into: Path, data: Path = DATA) -> None:
                 os.symlink(path.resolve(), out / "filings" / path.name)
 
 
+class _Noting:
+    """The client, noting the working days on which nobody filed anything: a holiday or a fault on EDINET's side, which
+    `edinet.py` cannot tell apart. They count as read, and the next run asks for them once more."""
+
+    def __init__(self, client: Any, index: dict[str, Any]):
+        self.client, self.index = client, index
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.client, name)
+
+    def documents(self, day: dt.date) -> list[dict[str, Any]]:
+        found: list[dict[str, Any]] = self.client.documents(day)
+        empty = set(self.index.get("empty_days", [])) - {day.isoformat()}
+        if not found and day.weekday() < 5:
+            empty.add(day.isoformat())
+        self.index["empty_days"] = sorted(empty)
+        return found
+
+
 def fetch(client: Any, scratch: Path, part: str, data: Path = DATA, deadline: float | None = None,
           log: Callable[..., None] = print) -> tuple[int, int]:
     """`pipeline.archive`'s own search and download into scratch/part, with two things its command line does not do
@@ -158,7 +185,13 @@ def fetch(client: Any, scratch: Path, part: str, data: Path = DATA, deadline: fl
     years = max((client.today - freeze).days + 1, 30) / 365.25
     kinds, weight = ((ed.ANNUAL_REPORT, ed.ANNUAL_REPORT_AMENDED), ar.season_weight) if part == "history" else (ed.IN_YEAR_REPORTS, ar.in_year_weight)
     codes = [c for sec in universe["sectors"].values() for c in sec["companies"]]
-    left = ar.collect(client, archive, codes, years, ar.year_end_months(data, annual), universe, deadline, log=log,
+    for rec in archive.index["filings"].values():
+        if rec["status"] in UNREAD:     # pipeline.archive gives up after three tries and never looks again for a late CSV
+            rec.update(status="wanted", attempts=0)
+            (Path(client.cache) / "lists" / f"{rec['filing_date']}.json").unlink(missing_ok=True)
+    for day in archive.index.get("empty_days", []):
+        archive._scanned.discard(day)
+    left = ar.collect(_Noting(client, archive.index), archive, codes, years, ar.year_end_months(data, annual), universe, deadline, log=log,
                       doc_types=kinds, weight=weight, filers=filers)
     ar.check_names(archive, universe)
     archive.save()
@@ -191,6 +224,10 @@ def take(scratch: Path, part: str, data: Path = DATA, stamp: str = "") -> dict[s
     lost = sorted(set(before) - set(new))
     if lost:
         raise ValueError(f"{len(lost)} documents taken earlier are gone (first: {lost[0]})")
+    waiting = unread(archive.index) if part == "history" else {}
+    # A day whose report is listed and not read has not been read. arena.score closes a fiscal year by these days, and
+    # must not say "no report by the closing day" of a company that filed one.
+    archive.index["scanned"] = ar._ranges(ar._expand(archive.index["scanned"]) - {r["filing_date"] for r in waiting.values()})
     problems: list[dict[str, str]] = []
     whole = _rows(part, archive, annual_facts(data), problems)
     old_docs = {r["doc_id"] for r in _read(part, data / part / "facts.csv")}
@@ -207,6 +244,7 @@ def take(scratch: Path, part: str, data: Path = DATA, stamp: str = "") -> dict[s
         "extends": {"facts_sha256": _sha(data / part / "facts.csv"), "documents": len(then)},
         "counts": {"documents": len(new), "facts": len(mine), "added_now": len(set(new) - set(before)),
                    "frozen_rows_that_would_read_differently_today": reread},
+        "listed_but_not_read": {d: f"{r['code']}, filed {r['filing_date']}: {r.get('problem') or r['status']}" for d, r in sorted(waiting.items())},
         "unreadable": [p for p in problems if p["doc_id"] in set(new)],
         "files": {"facts.csv": hashlib.sha256(text.encode()).hexdigest()},
     }
@@ -370,8 +408,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"left for the next run: {days} days, {reports} reports")
         else:
             scratch, part = Path(args.take[0]), args.take[1]
-            counts = take(scratch, part)["counts"]
-            print(f"data/live/{part}: {counts['documents']} reports since the freeze, {counts['added_now']} of them new today, "
+            manifest = take(scratch, part)
+            counts, waiting = manifest["counts"], manifest["listed_but_not_read"]
+            # (first, because the pull request shows the start of this line only)
+            late = f"NOT READ YET, and no fiscal year closes over it: {'; '.join(waiting.values())}. " if waiting else ""
+            print(f"{late}data/live/{part}: {counts['documents']} reports since the freeze, {counts['added_now']} of them new today, "
                   f"{counts['facts']} rows; {counts['frozen_rows_that_would_read_differently_today']} frozen rows would read "
                   "differently today and stay as they are")
     except (ValueError, OSError, ed.EdinetError) as e:

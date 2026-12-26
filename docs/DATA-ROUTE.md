@@ -91,6 +91,9 @@ Spendscape, and last `python -m arena.score`, which holds the locked forecasts a
   time that stage's files were back as they were, and the other stages' work was kept.
 - *Nothing filed since the freeze is passed over.* The search goes back to the freeze, however long ago that is, and takes a report
   that EDINET lists with no securities code when its filer is one of ours: that is how a company files after it has left the market.
+- *A report that is listed and cannot be read keeps its year open.* The day it was filed does not count as read, so the record cannot say
+  "no report by the closing day" of a company that filed one. The pull request names it, and every later run tries again. If EDINET
+  never serves it, the year stays open and a person has to say why. A working day with an empty list is asked for a second time.
 - *It never writes to `main`.* It pushes a branch of its own. A person merges.
 - *The key is never printed.* Only the three commands that ask EDINET get it, it is struck out of everything they
   print, and the job that has it can write nothing. A run in whose files the key stood would hand over nothing.

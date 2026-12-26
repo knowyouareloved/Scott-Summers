@@ -258,3 +258,57 @@ def test_the_search_goes_back_to_the_freeze_however_long_ago_that_was(world, tmp
     index = fs.read_json(data / "live" / part / "filings.json")
     assert set(ex.held(index)) == set(new[part])
     assert index["scanned"][-1][0] <= "2026-01-01" and index["scanned"][-1][1] == "2027-05-29"     # one stretch, without a hole
+
+
+def scan_end(data):
+    """The last day up to which the lists were read without a hole, as arena.score works it out: this closes a fiscal year."""
+    until = dt.date.fromisoformat(fs.read_json(data / "history/filings.json")["scanned"][-1][1])
+    for first, last in fs.read_json(data / "live/history/filings.json")["scanned"]:
+        if dt.date.fromisoformat(first) <= until + dt.timedelta(days=1):
+            until = max(until, dt.date.fromisoformat(last))
+    return until.isoformat()
+
+
+@pytest.mark.parametrize("why", ["the download fails", "listed before its CSV is there"])
+def test_a_year_cannot_close_over_a_report_that_is_listed_and_not_read(world, tmp_path, why):
+    """Otherwise the record would say 'no report by the closing day' of a company that filed in time, and change its
+    mind once the download works. The days before the report count as read, that day and the later ones do not."""
+    data, new, _ = world
+    first = min(new["history"].values(), key=lambda r: r["filing_date"])            # filed on 23 March 2026
+    spoil = (lambda e: {**e, "csvFlag": "0"}) if "listed" in why else (lambda e: e)
+    for month in range(6, 12):              # more often than pipeline.archive tries by itself
+        client = Edinet(new["history"], dt.date(2026, month, 15), tmp_path / "cache", spoil=spoil, gone=[first["doc_id"]])
+        manifest = look(world, client)
+        assert first["doc_id"] in manifest["listed_but_not_read"]
+        assert scan_end(data) == "2026-03-22"
+        assert ex.check(data) == []
+    look(world, Edinet(new["history"], dt.date(2026, 12, 15), tmp_path / "cache"))
+    assert first["doc_id"] in ex.held(fs.read_json(data / "live/history/filings.json"))
+    assert scan_end(data) == "2026-12-12"
+
+
+def test_a_kept_list_that_said_there_is_no_csv_is_asked_for_again(world, tmp_path):
+    """edinet.py keeps the lists of past days on disk, and GitHub's cache carries them from run to run."""
+    data, new, _ = world
+    first = min(new["history"].values(), key=lambda r: r["filing_date"])
+    look(world, Edinet(new["history"], dt.date(2026, 6, 15), tmp_path / "cache", spoil=lambda e: {**e, "csvFlag": "0"}))
+    kept = tmp_path / "cache/lists" / f"{first['filing_date']}.json"
+    kept.parent.mkdir(parents=True)
+    kept.write_text("[]")
+    look(world, Edinet(new["history"], dt.date(2026, 7, 15), tmp_path / "cache"))
+    assert not kept.exists() and first["doc_id"] in ex.held(fs.read_json(data / "live/history/filings.json"))
+
+
+def test_a_working_day_with_an_empty_list_is_asked_again(world, tmp_path):
+    """A holiday, or a fault on EDINET's side: edinet.py cannot tell, and says so. Read once as empty, a fault would hide its reports for good."""
+    data, new, _ = world
+    client = Edinet(new["history"], dt.date(2026, 7, 15), tmp_path / "cache")
+    day = dt.date(2026, 6, 10)              # Toyota's report
+    faulty = client.documents
+    client.documents = lambda d: [] if d == day else faulty(d)
+    look(world, client)
+    assert "S100Y8NY" not in fs.read_json(data / "live/history/filings.json")["filings"]
+    client = Edinet(new["history"], dt.date(2026, 8, 15), tmp_path / "cache")
+    look(world, client)
+    assert "S100Y8NY" in ex.held(fs.read_json(data / "live/history/filings.json"))
+    assert len(client.asked) < 60           # that day and the new ones, not the whole window again
