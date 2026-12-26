@@ -6,7 +6,7 @@
 The oracle's cases are chosen; these are not. Each ledger is a handful of merchants with a
 random rhythm (monthly, every other month, quarterly, half-yearly, yearly, or none), prices
 that hold, drift or jump, skipped and doubled charges, refunds, zero amounts, months without
-rows, and a random last day. The file has the oracle's format, so the same replay reads it.
+rows, a random last day, and for half of them the day the statement was made. The file has the oracle's format, so the same replay reads it.
 """
 from __future__ import annotations
 
@@ -72,6 +72,8 @@ def random_ledger(seed: int) -> tuple[Ledger, dict[str, Any]]:
         opts["horizon"] = 1 + int(rand() * 24)
     if rand() < 0.5:
         opts["level"] = pick([0.5, 0.8, 0.9, 0.95, 0.99])
+    if rows and rand() < 0.5:
+        opts["through"] = rows[-1][0] + int(rand() ** 3 * 45)
     return ledger, opts
 
 

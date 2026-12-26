@@ -19,6 +19,8 @@ test is what proves that):
 * The engine reads only the months its replay can reach and lists the charges only of
   merchants that pass a cheap pre-filter. Here every month is read and every merchant is
   examined: the reference is the rule, the engine is the rule made fast.
+* The day the statement was made (``through``) is told to this program as one more row of amount
+  zero on that day, which is the definition; the engine moves the end of its calendar instead.
 * Results are plain dicts shaped like ``JSON.parse(JSON.stringify(result))``.
 
 Money comes in as integer cents (spending is negative, as in the ledger) and goes out in
@@ -344,8 +346,9 @@ def due_in(bill: Bill, ordinal: int) -> bool:
 # ---------- the forecast of a ledger as it ended at some point ----------
 
 class Forecaster:
-    def __init__(self, ledger: Ledger, history: list[Month], charges: dict[int, Charges]) -> None:
+    def __init__(self, ledger: Ledger, history: list[Month], charges: dict[int, Charges], day_known: bool = False) -> None:
         self.ledger = ledger
+        self.day_known = day_known
         self.history = history
         self.charges = charges
         self.index_of = {month.ordinal: i for i, month in enumerate(history)}
@@ -415,7 +418,9 @@ class Forecaster:
 
     def cut_station(self, u: int, cut: int) -> tuple[View, Month, int] | None:
         target = self.history[u]
-        day = last_row_day(self.ledger, target, min(cut, target.length))
+        # An earlier month stands on the terms of today: on the calendar day when the statement's day
+        # is known, otherwise on the day of its last row by then.
+        day = cut if self.day_known else last_row_day(self.ledger, target, min(cut, target.length))
         if not day or day >= target.length - 2:
             return None
         if target.ordinal - self.history[u - 1].ordinal - 1 > MAX_LAG:
@@ -546,11 +551,17 @@ def _utf16(text: str) -> bytes:
     return text.encode("utf-16-be", "surrogatepass")     # JavaScript compares strings by UTF-16 code unit
 
 
-def forecast_spend(ledger: Ledger, horizon: int = 3, level: float = 0.8) -> dict[str, Any]:
-    """forecastSpend(batch, { horizon, level }) of src/engine/forecast.js, as plain data."""
+def forecast_spend(ledger: Ledger, horizon: int = 3, level: float = 0.8, through: int | None = None) -> dict[str, Any]:
+    """forecastSpend(batch, { horizon, level, through }) of src/engine/forecast.js, as plain data."""
     n = len(ledger.day)
     if not n:
         return _insufficient(None, "There are no transactions to forecast from.")
+    if through is not None:
+        if isinstance(through, bool) or not isinstance(through, int) or through < ledger.day[n - 1]:
+            return _insufficient(iso_day(ledger.day[n - 1]), "No forecast: the day the statement was made must be a day, "
+                                                             "and not before its last row.")
+        ledger = Ledger([*ledger.day, through], [*ledger.cents, 0], [*ledger.merchant, ledger.merchant[n - 1]], ledger.merchants)
+        n += 1
     last_day_number = ledger.day[n - 1]
     as_of = iso_day(last_day_number)
     whole = isinstance(horizon, int) or (isinstance(horizon, float) and horizon.is_integer())
@@ -581,7 +592,7 @@ def forecast_spend(ledger: Ledger, horizon: int = 3, level: float = 0.8) -> dict
 
     target = months[-1] if in_progress else None
     charges = read_months(ledger, months)
-    forecaster = Forecaster(ledger, history, charges)
+    forecaster = Forecaster(ledger, history, charges, through is not None)
 
     if not sum(entry.spend for entry in history[-WINDOW:]) > 0:
         return _insufficient(as_of, "There is no spending in the recent months of this ledger.", count)
@@ -653,7 +664,7 @@ def forecast_spend(ledger: Ledger, horizon: int = 3, level: float = 0.8) -> dict
     basis_stopped = sorted(({**named(bill), "lastCharged": month_key(bill.last_month), **since(bill)}
                             for bill in view.stopped), key=by_amount)
     return {
-        "status": "ok", "asOf": as_of, "level": level, "horizon": horizon,
+        "status": "ok", "asOf": as_of, **({"dayKnown": True} if through is not None else {}), "level": level, "horizon": horizon,
         "currentMonth": current_month,
         "months": [{"month": month_key(entry["ordinal"]), **_published(entry), "bills": units(entry["bills"]),
                     "everyday": units(entry["everyday"])} for entry in now_months],

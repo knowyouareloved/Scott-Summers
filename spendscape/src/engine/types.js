@@ -106,6 +106,7 @@ export {};
  * @property {string} name
  * @property {number} bytes
  * @property {string[]} headers
+ * @property {string[]} titles   the lines above the header row
  * @property {Evidence} evidence
  * @property {Needs} needs
  * @property {(hints?: Hints) => Reading} reading
@@ -278,7 +279,18 @@ export {};
  * @property {Footer[]} footers
  * @property {string[]} usedCategories
  * @property {ForecastResult} forecast
+ * @property {Statement | null} statement
  * @property {Upstream} upstream
+ */
+
+/**
+ * The day the ledger reaches, which every forecast is made on, and who says so (statement-day.js).
+ * 'row' is the last row, when nothing better is known. `silence` is how many days without a row
+ * that makes, `quiet` the longest this ledger has gone without one before. `asked` is a day that
+ * was not believed, for the page to ask about. Days are 'YYYY-MM-DD'.
+ * @typedef {'you' | 'title' | 'name' | 'file' | 'row'} DaySource
+ * @typedef {{ day: string, lastRow: string, silence: number, quiet: number, source: DaySource, file: string | null,
+ *   asked: { day: string, silence: number, source: DaySource, file: string } | null }} Statement
  */
 
 // ---------- upstream: spending by listed company (upstream.js) ----------
@@ -376,7 +388,8 @@ export {};
  * @typedef {object} ForecastResult
  * @property {'ok' | 'insufficient'} status
  * @property {string} [reason]            plain words, when insufficient
- * @property {string | null} asOf         the ledger's last day
+ * @property {string | null} asOf         the day the forecast is made on
+ * @property {true} [dayKnown]            only when the day the statement was made is known
  * @property {number} [level]
  * @property {number} [horizon]
  * @property {ForecastCurrentMonth | null} currentMonth
@@ -384,6 +397,53 @@ export {};
  * @property {ForecastBasis} [basis]
  * @property {Backtest} backtest
  */
+
+// ---------- the plan ahead (plan.js) ----------
+
+/** One bill changed from its next charge on: gone, or at another price (currency units).
+ * @typedef {{ merchant: string, kind: 'cancel' | 'price', amount?: number }} PlanChange */
+/** Every simulated day in five lines: the lower and upper end of the 80% fan, its middle half, and its middle.
+ * @typedef {{ lo: number[], q25: number[], mid: number[], q75: number[], hi: number[] }} PlanDays */
+/** The end of one month: `day` is its index in the days, `totals` what every path has spent by then, ascending, and `samples`
+ *  seven whole paths up to it, evenly spread by where they end.
+ * @typedef {{ month: string, day: number, lo: number, q25: number, mid: number, q75: number, hi: number, totals: number[], samples: number[][] }} PlanEnd */
+/** The same futures with the change, and how far each is from itself without it (negative: less is spent).
+ * @typedef {PlanChange & { days: PlanDays, ends: (PlanEnd & { difference: { lo: number, mid: number, hi: number } })[] }} PlanChanged */
+/** `amount` is the latest price, or the usual one where every month differs (`varies`); `trend` its usual change from charge to charge,
+ *  0 when it has none; `due` the months ahead in which it falls due.
+ * @typedef {{ merchant: string, cadence: BillCadence, amount: number, varies: boolean, trend: number, usualDay: number,
+ *   state: 'arrived' | 'due' | 'missed' | null, due: string[] }} PlanBill */
+/**
+ * What a plan was made of. `everyday.month` is a month at today's level; `irregular.rows` are row ids of the ledger.
+ * @typedef {object} PlanBasis
+ * @property {PlanBill[]} bills
+ * @property {{ count: number, charges: number }} priceChanges
+ * @property {{ month: number, rows: number, from: string, weeks: number }} everyday
+ * @property {{ rows: number[], above: number, months: number, sum: number }} irregular
+ * @property {{ month: number, factor: number, years: number }[]} seasons   calendar months (1 to 12) seen on one side in two years or more
+ */
+/** @typedef {{ status: 'insufficient', reason: string, asOf: string | null, complete: number, required: number }} NoPlan */
+/**
+ * All amounts are spending from the first day of `from`'s month to the end of a day, what is spent already included.
+ * @typedef {object} Plan
+ * @property {'ok'} status
+ * @property {string} asOf             the last day that is known
+ * @property {boolean} inProgress      whether a month is in progress (it is then ends[0])
+ * @property {number} paths
+ * @property {number} months           whole months after the month in progress
+ * @property {number} complete         complete months the plan could look back on
+ * @property {string} from             the day the amounts count from
+ * @property {string} start            the first simulated day
+ * @property {number} spentSoFar
+ * @property {{ year: number, spent: number } | null} yearSoFar   what the year had cost before `from`, when the ledger has it from January
+ * @property {PlanEnd[]} ends
+ * @property {PlanDays} days
+ * @property {PlanChanged | null} changed
+ * @property {PlanBasis} basis
+ */
+/** @typedef {Plan | NoPlan} PlanResult */
+/** @typedef {{ madeOn: string, until: string, lo: number, mid: number, hi: number, spent: number, inside: boolean }} PlanFold */
+/** @typedef {{ status: 'ok', leads: { lead: number, n: number, inside: number, below: number, above: number, folds: PlanFold[] }[] }} PlanRecord */
 
 // ---------- the run receipt and the engine (engine.js) ----------
 
@@ -441,7 +501,7 @@ export {};
 /**
  * What createEngine returns.
  * @typedef {object} Engine
- * @property {(inputs: FileInput[]) => EngineState} ingest
+ * @property {(inputs: FileInput[], about?: ({ made?: string | null, opened?: string | null } | null | undefined)[]) => EngineState} ingest
  * @property {(map: Overrides) => EngineState} setOverrides
  * @property {(merchant: string, category: string | null) => EngineState} setOverride
  * @property {(on: boolean) => EngineState} setLearning
@@ -449,10 +509,13 @@ export {};
  * @property {(snapshot: unknown) => EngineState} setSnapshot
  * @property {(merchant: string, code: string | null | undefined) => EngineState} setCompany
  * @property {(map: unknown) => EngineState} setCompanies
+ * @property {(said: { day: string, lastRow: string } | null) => EngineState} setDay
  * @property {(merchant: string) => object[]} explainCompany
  * @property {(query?: RowQuery | null, page?: RowPage | null) => RowsResult} rows
  * @property {(id: number) => Explanation | null} explain
  * @property {(offset?: number, limit?: number) => { total: number, rows: LedgerQuarantinedRow[] }} quarantine
+ * @property {(change?: PlanChange | null) => PlanResult} plan
+ * @property {() => PlanRecord} planRecord
  * @property {() => EngineState} reset
  * @property {() => EngineState} state
  * @property {(msg: EngineMessage) => EngineReply} handle

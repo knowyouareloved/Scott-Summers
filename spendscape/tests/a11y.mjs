@@ -287,6 +287,17 @@ async function auditAll(viewport, scheme) {
     // On a phone the forecast's chart and sentences start folded: the page is audited with them open.
     await page.evaluate(`(() => { const d = document.querySelector('#forecast details'); if (!d.open) d.querySelector('summary').click(); })()`);
     await audit(page, where, 'dashboard with the demo');
+    // The Plan ahead card with everything open: a changed bill at a new price, the table and the method, and the form of the day.
+    await page.waitFor(`/Its record|No plan this long/.test(document.querySelector('.plan-record')?.textContent ?? '')`, `${where}: the plan`);
+    await page.evaluate(`(() => {
+      const set = (selector, value) => { const n = document.querySelector(selector); n.value = value; n.dispatchEvent(new Event('change', { bubbles: true })); };
+      set('#planBill', document.querySelectorAll('#planBill option')[2].value);
+      set('#planKind', 'price');
+      document.querySelector('.plan-details summary').click();
+      document.querySelector('#forecast [data-k="day"]').click();
+    })()`);
+    await page.waitFor(`document.querySelectorAll('.plan-other').length === 3`, `${where}: the plan with a change`);
+    await audit(page, where, 'the plan with a change and its details, and the form of the day');
 
     await page.evaluate(`document.querySelector('#kpis .kpi button').click()`);
     await page.waitFor(`(() => { const d = document.querySelector('dialog.trace-sheet'); return d?.open && d.querySelectorAll('.trace-rows li').length > 0 && d.querySelector('.trace-check').textContent; })()`, `${where}: the trace sheet`);

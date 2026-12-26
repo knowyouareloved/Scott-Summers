@@ -16,6 +16,7 @@
 // Safari's focus behaviour, form controls or download UI.
 
 import { FITS } from './upstream-page.mjs';
+import { PLAN_FITS } from './plan-page.mjs';
 import http from 'node:http';
 import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -530,6 +531,42 @@ async function checkUpstream(browser, origin) {
   }
 }
 
+/** The plan ahead and the day it starts from: typed, changed and folded open in this engine, at three widths. */
+async function checkPlan(browser, origin) {
+  const label = 'plan';
+  const s = await openPage(browser, origin, `${origin}${PREFIX}?demo`);
+  const { page, rec } = s;
+  try {
+    await page.waitForFunction(() => /Its record|No plan this long/.test(document.querySelector('.plan-record')?.textContent ?? ''));
+    await page.locator('#planAmount').fill('100000');
+    const sure = await page.locator('.plan-words').textContent();
+    await page.locator('#planPeriod').selectOption('year');
+    await page.locator('#planBill').selectOption({ index: 2 });
+    await page.waitForFunction(() => document.querySelectorAll('.plan-other').length === 3);
+    const difference = await page.locator('.plan-difference').textContent();
+    await page.locator('.plan-details summary').click();
+    await page.locator('#forecast [data-k="day"]').click();
+    await page.locator('#statementDay').fill('2026-10-02');
+    await page.locator('.day-form button[type=submit]').click();
+    await page.waitForFunction(() => /2 October 2026/.test(document.querySelector('#planAsOf').textContent) && document.querySelectorAll('.plan-other').length === 3);
+    const said = await page.locator('.day-line').textContent();
+    check(`${label}: an amount is typed and answered ("${sure}"), a bill cancelled ("${difference.slice(0, 60)}…") and the day changed with the date field`,
+      sure === 'More than 19 in 20' && /less is spent by the end of December 2026/.test(difference) && said.startsWith('The forecast starts from 2 October 2026, as you said.'), JSON.stringify({ sure, difference, said }));
+    const wide = [];
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.waitForTimeout(150);
+      wide.push(...(await page.evaluate(PLAN_FITS)).map(what => `${width}: ${what}`));
+    }
+    check(`${label}: the card fits 320, 390 and 1,280 px with everything open`, !wide.length, JSON.stringify(wide.slice(0, 6)));
+    checkClean(label, rec);
+  } catch (err) {
+    check(`${label}: ${err.message.split('\n')[0]}`, false, err.stack);
+  } finally {
+    await s.close();
+  }
+}
+
 async function checkUnitTests(browser, origin) {
   const label = 'tests/index.html';
   const s = await openPage(browser, origin, `${origin}${PREFIX}tests/index.html`);
@@ -579,6 +616,7 @@ try {
       await checkVault(browser, origin, truth, dir);
       await checkLearning(browser, origin);
       await checkUpstream(browser, origin);
+      await checkPlan(browser, origin);
       await checkUnitTests(browser, origin);
     } finally {
       await browser.close();

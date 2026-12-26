@@ -1,0 +1,322 @@
+{
+ "schema": "tokyo-comps/arena-results@1",
+ "read_until": "2026-12-21",
+ "scorer_differs_from_lock": [],
+ "claims": [
+  {
+   "id": "P1",
+   "target": "R",
+   "entrant": "share",
+   "reference": "rest",
+   "needed": 20.0,
+   "after": null,
+   "state": "no_outcome",
+   "since": null,
+   "evidence": null,
+   "against": null,
+   "trail": [],
+   "years": [
+    {
+     "fiscal_year": 2026,
+     "n_locked": 119,
+     "n_scored": 0,
+     "closed": false,
+     "counts": false,
+     "ahead": null,
+     "mean_z": null,
+     "crps_entrant": null,
+     "crps_reference": null,
+     "without_restated": null
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "target": "R",
+   "entrant": "hier",
+   "reference": "share",
+   "needed": 40.0,
+   "after": "P1",
+   "state": "no_outcome",
+   "since": null,
+   "evidence": null,
+   "against": null,
+   "trail": [],
+   "years": [
+    {
+     "fiscal_year": 2026,
+     "n_locked": 119,
+     "n_scored": 0,
+     "closed": false,
+     "counts": false,
+     "ahead": null,
+     "mean_z": null,
+     "crps_entrant": null,
+     "crps_reference": null,
+     "without_restated": null
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "target": "O",
+   "entrant": "pool",
+   "reference": "rest",
+   "needed": 40.0,
+   "after": "P1",
+   "state": "no_outcome",
+   "since": null,
+   "evidence": null,
+   "against": null,
+   "trail": [],
+   "years": [
+    {
+     "fiscal_year": 2026,
+     "n_locked": 112,
+     "n_scored": 0,
+     "closed": false,
+     "counts": false,
+     "ahead": null,
+     "mean_z": null,
+     "crps_entrant": null,
+     "crps_reference": null,
+     "without_restated": null
+    }
+   ]
+  }
+ ],
+ "locks": [
+  {
+   "fiscal_year": 2026,
+   "rehearsal": false,
+   "locked_on": "2026-12-25",
+   "closes": "2027-07-31",
+   "closed": false,
+   "forecasts_sha256": "643c2e303fa01f23f96c1a533863cf237f9ba1558ef8a71dca02d8815216f82e",
+   "outcomes": {
+    "evidence": {
+     "waiting": 119,
+     "scored": 0,
+     "left_out": 0
+    },
+    "outside": {
+     "waiting": 4,
+     "scored": 0,
+     "left_out": 0
+    }
+   },
+   "entrants": [
+    {
+     "target": "R",
+     "entrant": "rw",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "R",
+     "entrant": "start",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "R",
+     "entrant": "rest",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "R",
+     "entrant": "carried",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "R",
+     "entrant": "share",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "R",
+     "entrant": "carry",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "R",
+     "entrant": "hier",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "R",
+     "entrant": "trees",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "R",
+     "entrant": "equal",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "R",
+     "entrant": "pool",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "R",
+     "entrant": "online",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "R",
+     "entrant": "simple+adapt",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "R",
+     "entrant": "hier+adapt",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "rw",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "start",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "rest",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "carried",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "share",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "carry",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "hier",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "trees",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "equal",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "pool",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "online",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "simple+adapt",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    },
+    {
+     "target": "O",
+     "entrant": "hier+adapt",
+     "n": 0,
+     "crps": null,
+     "inside80": null,
+     "above_middle": null
+    }
+   ],
+   "left_out": []
+  }
+ ],
+ "sentence": "No outcome yet: 0 of 119 companies have filed their annual report for fiscal 2026; EDINET read until 21 December 2026."
+}

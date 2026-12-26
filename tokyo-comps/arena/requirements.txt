@@ -1,0 +1,4 @@
+# The arena on top of the lab's fixed versions (its results are compared byte for byte). gcc is used where there is one.
+-r ../lab/requirements.txt
+scikit-learn==1.9.1
+threadpoolctl>=3.1

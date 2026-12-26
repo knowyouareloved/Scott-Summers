@@ -1,0 +1,19 @@
+[
+ {"id":"kddi","code":"9433","fye":"2026-03-31","period":"H1","metric":"O",
+  "commit":"cd99608","test":["tokyo-comps/tests/test_inyear.py","test_an_amendment_replaces_its_original_from_its_own_day"]},
+ {"id":"sony","code":"6758","fye":"2022-03-31","period":"FY","metric":"R",
+  "commit":"ec65be0","test":["tokyo-comps/tests/test_panel.py","test_statement_sales_that_are_only_a_part_give_way_to_the_line_with_the_tables_total"],
+  "replay":{"commit":"ec65be0","part":"history","docs":["S100OJ0K"],
+   "before":[{"where":{"metric":"revenue","source":"statement","rel_year":0},"say":"value","is":8396702000000},{"where":{"metric":"operating_margin","source":"statement","rel_year":0},"say":"value","is":0.1431918150721557}],
+   "after":[{"where":{"metric":"revenue","source":"statement","rel_year":0},"say":"value","is":9921513000000},{"where":{"metric":"operating_margin","source":"statement","rel_year":0},"say":"value","is":0.12118504506318743}]}},
+ {"id":"lawson","code":"2651","fye":"2017-02-28","period":"FY","metric":"R",
+  "commit":"8248d14","test":["tokyo-comps/tests/test_panel.py","test_a_franchise_chain_states_its_sales_as_gross_operating_revenue_not_as_goods_sold_or_chain_sales"],
+  "replay":{"commit":"8248d14","part":"history","docs":["S100ABZC"],
+   "before":[{"where":{"metric":"revenue","rel_year":0},"say":"value","is":254169000000},{"where":{"metric":"operating_margin","rel_year":0},"say":"value","is":0.2902478272330615}],
+   "after":[{"where":{"metric":"revenue","source":"summary","rel_year":0},"say":"value","is":631288000000},{"where":{"metric":"operating_margin","rel_year":0},"say":"value","is":0.11685949994297373}]}},
+ {"id":"nitori","code":"9843","fye":"2023-03-31","period":"Q1","metric":"R",
+  "commit":"73a3796","test":["tokyo-comps/tests/test_inyear.py","test_reports_of_one_year_that_name_two_year_ends_are_one_year_under_the_later_name"],
+  "replay":{"commit":"73a3796","part":"inyear","docs":["S100OMUW","S100P9M7"],
+   "before":[{"where":{"doc_id":"S100OMUW","metric":"revenue","source":"summary","rel_year":0},"say":"fiscal_year_end","is":"2023-02-20"},{"where":{"doc_id":"S100P9M7","metric":"revenue","source":"summary","rel_year":0},"say":"fiscal_year_end","is":"2023-03-31"}],
+   "after":[{"where":{"doc_id":"S100OMUW","metric":"revenue","source":"summary","rel_year":0},"say":"fiscal_year_end","is":"2023-03-31"},{"where":{"doc_id":"S100P9M7","metric":"revenue","source":"summary","rel_year":0},"say":"fiscal_year_end","is":"2023-03-31"}]}}
+]

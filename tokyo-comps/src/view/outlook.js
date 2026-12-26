@@ -27,7 +27,7 @@ export function outlook(ctx) {
   };
   const sliders = Object.entries(LIMITS).map(([k, lim]) => {
     const whole = (v) => +(v * 100).toFixed(2);
-    outputs[k] = h("output", { "aria-hidden": "true" });
+    outputs[k] = h("b", { "aria-hidden": "true" }); // not an output: a label names the first control inside it, and an output counts as one
     inputs[k] = h("input", {
       type: "range", min: whole(lim.min), max: whole(lim.max), step: whole(lim.step), value: whole(first.assumptions[k]), "data-k": `assume-${k}`,
       on: {

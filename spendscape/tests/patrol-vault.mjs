@@ -326,6 +326,46 @@ scenario('an import that ends while the vault is being created', async ({ contex
   check('and it is kept too: the next visit has its row and verifies', after.loaded === 380 && /identical to what was saved/.test(after.notice), after);
 });
 
+scenario('a kept ledger opened weeks later', async ({ open }) => {
+  // The file says 14 June. Its copy in the vault is a new object dated now, and now is August: neither may move the forecast.
+  const rows = ['Date,Description,Amount'];
+  for (let day = Date.UTC(2026, 0, 1); day <= Date.UTC(2026, 5, 12); day += 86_400_000) {
+    const date = new Date(day).toISOString().slice(0, 10);
+    if (date.endsWith('-01')) rows.push(`${date},RENT LANDLORD,-900.00`);
+    rows.push(`${date},MERCADONA,-${10 + (day / 86_400_000) % 9}.00`);
+  }
+  const line = page => page.locator('#forecast .day-line').textContent();
+  const at = async when => { const page = await open(); await page.clock.setFixedTime(new Date(when)); return page; };
+  const june = await at('2026-06-15T10:00:00');
+  await june.goto(home);
+  await june.evaluate(([text, time]) => {
+    const data = new DataTransfer();
+    data.items.add(new File([text], 'mine.csv', { lastModified: time }));
+    document.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+  }, [rows.join('\n'), Date.UTC(2026, 5, 14, 12)]);
+  await ready(june);
+  const first = await line(june);
+  await keep(june);
+  await june.close();
+  const august = await at('2026-08-01T10:00:00');
+  await august.goto(home);
+  await unlock(august);
+  const later = await line(august);
+  check(`a ledger kept in June and opened in August is counted from the day its file was made ("${later.slice(0, 70)}…")`, later === first && later.startsWith('The forecast starts from 14 June 2026, the date of the file mine.csv.'), { first, later });
+  // What the person says is kept with it, and only there.
+  await august.locator('#forecast [data-k="day"]').click();
+  await august.locator('#statementDay').fill('2026-06-13');
+  await august.locator('.day-form button[type=submit]').click();
+  await august.waitForFunction(() => document.querySelector('.day-line').textContent.includes('13 June 2026, as you said'));
+  await tone(august, 'good');
+  const local = (await shown(august)).local;
+  await august.close();
+  const again = await at('2026-09-01T10:00:00');
+  await again.goto(home);
+  await unlock(again);
+  check('the day that was said is kept with the ledger, encrypted, and not in localStorage', (await line(again)).includes('13 June 2026, as you said') && local.length === 0, { line: await line(again), local });
+});
+
 scenario('lock while an import is running', async ({ context, open }) => {
   await context.addInitScript(HOLD_IMPORT);
   const page = await open();

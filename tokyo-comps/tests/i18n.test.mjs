@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { STRINGS, t, formatDate, monthsBetween } from "../src/i18n.js";
 import "../src/words-forward.js"; // loaded later on the page, checked here with the rest
 import "../src/words-nowcast.js";
+import "../src/words-record.js";
 
 const slots = (v) => [...new Set(JSON.stringify(v).match(/\{\w+\}/g) || [])].sort();
 
@@ -23,8 +24,8 @@ test("every string the page asks for exists, and none is left over", () => {
   // keys put together at run time, by the prefix in the code
   const built = [...code.matchAll(/`(\w+_)\$\{/g)].map((m) => m[1]);
   const used = (k) => code.includes(`"${k}"`) || built.some((p) => k.startsWith(p)) || ["empty_title", "empty_body", "error_title", "error_body", "52w", "ev_sales", "ev_ebitda", "pe", "pb", "fw_ev_sales", "fw_ev_oi"].includes(k)
-    // the two doors (src/view/ahead.js) build their six keys from the section's id
-    || /^(fw|nc)_(title|sub|open|wait|lost|broken)$/.test(k);
+    // the doors (src/view/ahead.js) build their six keys from the section's id
+    || /^(fw|nc|rc)_(title|sub|open|wait|lost|broken)$/.test(k);
   assert.deepEqual(Object.keys(STRINGS.en).filter((k) => !used(k)), []);
   for (const m of code.matchAll(/\bL\("(\w+)"/g)) assert.ok(m[1] in STRINGS.en, m[1]);
 });

@@ -44,7 +44,7 @@ reports filed up to 24 December 2026. (The newest in-year report is of 11 Decemb
 | `code` | securities code |
 | `fiscal_year_end` | last day of the **full fiscal year** the period belongs to |
 | `period` | `Q1`, `H1`, `Q3` (3, 6, 9 months from the start of the fiscal year) or `FY`; `M<n>` for any other span |
-| `period_start`, `period_end`, `months` | the span the value covers, from the report's own dates |
+| `period_start`, `period_end`, `months` | the span the value covers, from the report's own dates. One exception, known and left because the table is frozen: a full year that is not twelve months long is counted back from its last day in whole months, so three of them (Tsuruha 2025-02-28, SG Holdings 2018-03-31, Nitori 2023-03-31) begin here on the 1st and in the report on the 16th or the 21st. Nothing scored uses such a year |
 | `metric` | `revenue`, `operating_income`, `ordinary_income` (Japanese GAAP), `pretax_income` (IFRS, US GAAP), `net_income`, `operating_margin` |
 | `basis` | `ytd`: from the start of the fiscal year. `single`: the latest three months, **only where the report prints them itself** |
 | `single_months` | length of a `single` value |

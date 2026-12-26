@@ -3,17 +3,18 @@
 //
 //   #7203                              Toyota with its default peers (old links)
 //   #7203&peers=7267,7269&ev=industrial&sort=-pb&lang=ja
+//   #at=record, #7203&at=record        straight to "On the record", far down the page; it is not kept in the address
 //
 // Only what differs from the default is written, so the common link stays "#7203".
 import { parseCode } from "./codes.js";
 
 const WORD = /^[a-z0-9_]{1,40}$/;
 
-/** "#7203&peers=7267,7269" -> {code, peers, ev, sort, assume, lang}; anything unusable is left out. */
+/** "#7203&peers=7267,7269" -> {code, peers, ev, sort, assume, lang, at}; anything unusable is left out. */
 export function parseHash(hash) {
   let raw;
   try { raw = decodeURIComponent(String(hash ?? "").replace(/^#/, "")); } catch { return {}; }
-  const [head, ...rest] = raw.split("&");
+  const parts = raw.split("&"), [head, ...rest] = parts[0].includes("=") ? ["", ...parts] : parts; // "#lang=ja" names no company
   const out = {};
   const code = parseCode(head);
   if (code) out.code = code;
@@ -31,6 +32,7 @@ export function parseHash(hash) {
       if (n.length === 3 && n.every(Number.isFinite)) out.assume = { r: n[0] / 100, g: n[1] / 100, phi: n[2] / 100 };
     }
     if (key === "lang" && (value === "en" || value === "ja")) out.lang = value;
+    if (key === "at" && value === "record") out.at = value;
   }
   return out;
 }

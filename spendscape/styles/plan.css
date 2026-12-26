@@ -1,0 +1,83 @@
+/* The Plan ahead card (.plan-*): a question, its answer, the fan, its record, one more question, and the rest
+   behind a disclosure. Link after styles/forecast.css, whose legend, summary and notes it shares.
+   One hue for all futures, and lines and outlines for the rest: no colour says that spending is good or bad. */
+
+.plan { display: grid; gap: 14px; min-width: 0; }
+.plan > * { min-width: 0; margin: 0; }
+
+.plan-question { font-size: 16px; line-height: 2.3; }
+.plan-question.is-whatif { border-top: 1px solid var(--border); padding-top: 12px; }
+.plan-input { font: inherit; font-weight: 600; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; width: 7.5em; line-height: 1.5; text-align: right; }
+.plan-input.is-price { width: 5.5em; }
+.plan-input[aria-invalid="true"] { border-style: dashed; border-color: var(--muted); }
+.plan-last { white-space: nowrap; }
+.plan-question .plan-select { max-width: calc(100% - 1.2em); }
+.plan-select { line-height: 1.5; text-overflow: ellipsis; }
+
+.plan-answer { display: grid; gap: 2px; }
+.plan-answer p { margin: 0; }
+.plan-chance { font-size: clamp(24px, 4vw, 32px); font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
+.plan-detail { font-size: 14px; }
+.plan-caution { font-size: 14px; border-left: 3px solid var(--muted); padding-left: 9px; }
+.plan-answer .plan-caution { margin: 2px 0 4px; }
+.plan-likely { font-size: 14px; color: var(--muted); }
+.plan-record, .plan-difference { font-size: 14px; }
+.plan-beside { font-size: 13px; color: var(--muted); }
+
+/* ---------- the fan: a running total, so it only rises ---------- */
+
+.plan-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; padding: 16px 0 22px; }
+.plan-axis, .plan-plot { position: relative; height: 220px; }
+.plan-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.plan-svg * { vector-effect: non-scaling-stroke; fill: none; }
+.plan-svg .plan-band { fill: color-mix(in srgb, var(--accent) 17%, var(--surface)); }
+.plan-svg .plan-band.is-half { fill: color-mix(in srgb, var(--accent) 34%, var(--surface)); }
+.plan-path { stroke: var(--accent); stroke-width: 1; opacity: .55; }
+.plan-middle { stroke: var(--text); stroke-width: 2; }
+.plan-spent { stroke: var(--text); stroke-width: 2.5; }
+.plan-other { stroke: var(--text); stroke-width: 2; stroke-dasharray: 6 4; }
+.plan-other.is-edge { stroke-width: 1.25; stroke-dasharray: 2 3; }
+.plan-line { stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 1 3; }
+.plan-now { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.plan-grid { stroke: var(--border); stroke-width: 1; }
+.plan-limit, .plan-today { position: absolute; font-size: 11px; line-height: 1; color: var(--text); white-space: nowrap; pointer-events: none; }
+.plan-limit { left: 4px; transform: translateY(-3px); padding: 1px 3px; border-radius: 3px; background: color-mix(in srgb, var(--surface) 80%, transparent); }
+.plan-today { top: -14px; transform: translateX(-50%); color: var(--muted); }
+.plan-today.is-late { transform: translateX(-100%); }
+.plan-marks { position: absolute; inset: 0; }
+.plan-mark { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+.plan-mark:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.plan-dot { position: absolute; right: -4px; width: 8px; height: 8px; margin-bottom: -4px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 2px var(--surface); }
+.plan-x { position: absolute; top: 100%; right: 0; margin-top: 6px; font-size: 11px; line-height: 1; color: var(--text); font-weight: 600; white-space: nowrap; }
+
+.fc-swatch.is-plan-spent, .fc-swatch.is-plan-middle, .fc-swatch.is-plan-path, .fc-swatch.is-plan-other { width: 14px; height: 0; border-top: 2px solid var(--text); }
+.fc-swatch.is-plan-spent { border-top-width: 3px; }
+.fc-swatch.is-plan-path { border-top: 1px solid var(--accent); }
+.fc-swatch.is-plan-other { border-top-style: dashed; }
+.fc-swatch.is-plan-wide { border-radius: 3px; background: color-mix(in srgb, var(--accent) 17%, var(--surface)); }
+.fc-swatch.is-plan-half { border-radius: 3px; background: color-mix(in srgb, var(--accent) 34%, var(--surface)); }
+
+/* ---------- the rest ---------- */
+
+.plan-h { font-size: 13px; margin: 0; }
+.plan-details > .plan-h { margin-top: 16px; }
+.plan-details > .plan-h + * { margin-top: 4px; }
+.plan-details > .fc-method + .fc-method { margin-top: 6px; }
+.plan-made { list-style: none; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.plan-caption { text-align: left; font-size: 13px; color: var(--muted); padding-bottom: 6px; }
+.plan-table td, .plan-table th { white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .plan-question { line-height: 2.9; }   /* the controls are 38px high and stand under each other here: 8px between them */
+  .plan-chart { padding-top: 18px; }
+  .plan-axis, .plan-plot { height: 180px; }
+  .plan-x.is-skipped { display: none; }
+  .plan-table { font-size: 12.5px; }
+  .plan-table.table td, .plan-table.table th { padding-left: 4px; padding-right: 4px; white-space: normal; letter-spacing: 0; }
+  .plan-table { min-width: 0; width: 100%; }
+  .plan-last { white-space: normal; }
+}
+/* Yen in seven figures, in a wide fallback font, on the narrowest phone: the columns stand closer. */
+@media (max-width: 340px) {
+  .plan-table.table td, .plan-table.table th { padding-left: 2px; padding-right: 2px; }
+}

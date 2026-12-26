@@ -28,6 +28,7 @@ python -m lab.study --publish           # ... and data/forecasts.json for the pa
 | `synth.py` | A made-up panel with a known truth, for the lab's own tests |
 | `spendscape_ref/` | A second implementation of Spendscape's spending forecast, and the seeded ledgers its engine must reproduce |
 | `household/` | The household studies of section 10 (simulation) |
+| `household/statement_day.py`, `household/plan_check.py` | Two later looks at Spendscape, also simulation: what telling its forecast the day changes, and a second count of its study of "Plan ahead" (`out/household/plan/`; the study is `spendscape/docs/PLAN-AHEAD.md`) |
 | `analysis/` | The paper author's own scripts: the pre-data power analysis and the recomputation of headline numbers |
 
 ## Checking a number yourself

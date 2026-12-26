@@ -1,0 +1,53 @@
+// The words around the walk: the head of the page, the health of the whole, the faults. page.mjs counts the numbers.
+// No native reader has checked the Japanese.
+const N = (v) => v.toLocaleString("en-US");
+export const PAGE = {
+  en: (f) => ({
+    title: "Follow one number: from a public filing to a locked forecast", about: `Pick a figure of one of ${f.companies} Japanese companies and follow it from the report it was filed in, through its XBRL line, its unit, its corrections and its checks, to the forecast that stands on it.`,
+    h1: "Follow one number", lead: `${N(f.annual + f.inyear)} reports, handed in over ten years by ${f.companies} companies, became one table that forecasts can be tested on. Take one figure and go its way. Every record below is the real one.`,
+    examples: "Four that were hard", any: "Or any other", company: "Company", year: "Year that ends on", period: "Period", figure: "Figure", noscript: "The first of them is written out below. The others need JavaScript.",
+    health: "The health of the whole", healthLead: `One number can be followed by hand. For ${N(f.rowsAnnual)} rows from annual reports and ${N(f.rowsInyear)} in the table of the year in progress, the table has to say itself what it lacks and where it disagrees.`,
+    pictureLabel: `One line for each of ${f.companies} companies, 2016 to 2027. A mark is a report that is held. From 2024 on the marks thin out from four a year to two.`,
+    pictureSays: `One line is a company, one dark mark a report that is held. In 2024 the lines thin out: quarterly reports to EDINET ended, and one report at the half year was left. The ${f.states.not_found} red marks are reports that exist and that a search by securities code did not find.`,
+    missing: "What is there, and why the rest is not", stateHeads: ["Reports a company-year could have", "Number"],
+    states: [["held", "Held"], ["not_filed_regime", "Does not exist: no quarterly reports since April 2024"], ["outside_window", "Due before EDINET's ten years begin"], ["not_due", "Not due yet"], ["before_listing", "Due before the company's first document"], ["not_found", "Not found under the securities code"], ["after_last_filing", "The company had stopped filing"]],
+    self: "The table against itself", checkHeads: ["What must hold", "Compared", "Settled by a rule", "Read by a person"],
+    checks: [["Sales so far never fall within a year", f.checks.compared.ytd_order, f.checks.ytd_order.explained, f.checks.ytd_order.to_read], ["A quarter that is printed equals the difference of two totals", f.checks.compared.printed_quarter, f.checks.printed_quarter.explained, f.checks.printed_quarter.to_read], ["A period's share of the year is one a season can produce", f.checks.compared.share, f.checks.share.explained, f.checks.share.to_read], ["Table and statement of one report agree", f.inyear, f.checks.sources_differ.explained, f.checks.sources_differ.to_read]],
+    checksSay: [`A test fails while a disagreement is in neither of the last two columns. Of ${N(f.checks.compared.comparative)} figures that the next year's report states again, ${f.checks.comparatives_differing_from_the_original["over_0.1%"]} came back changed by more than 0.1%. Those are kept side by side.`, `Operating profit is missing where companies do not tag it, and not by chance: of the half-year reports for the years to March 2018 and around, ${f.profit[0].with_operating_income} of ${f.profit[0].reports} give it, eight years later ${f.profit[1].with_operating_income} of ${f.profit[1].reports}. No gap is filled in.`],
+    faults: "Faults we found in our own reading", faultsLead: "All of these came to light on real reports, not on test data. Each now has a test with the shape of the report that broke it.",
+    fault: [
+      ["A part taken for the whole", "Sony's statement gives its sales without finance under the standard name. The margin came out at 14.3% instead of 12.1%. Found on the first real reports, by holding the statement against the table at the front.", "ec65be0", ["6758/2022-03-31/FY/sales", "Sony"]],
+      ["A name nobody had thought of", "Lawson calls its sales gross operating revenue. The reader fell back on goods sold: 29% for 12%.", "8248d14", ["2651/2017-02-28/FY/sales", "Lawson"]],
+      ["Columns on the wrong date", "Prior years were counted back twelve months a column. After Ryohin Keikaku's six-month year and Nitori's fourteen-month year every older column was off. Now the year ends the reports themselves state form a chain.", "8248d14", ["9843/2022-02-20/FY/sales", "Nitori"]],
+      ["One year split into two", "Reports of one fiscal year named two different ends, so its first quarter was filed under one and the rest under the other.", "73a3796", ["9843/2023-03-31/Q1/sales", "Nitori"]],
+      ["Sales in parts", "Shionogi's statement for 2023 has product sales on one line and a licence transfer on another, with no total. The part is no longer kept as sales.", "73a3796", ["4507/2024-03-31/Q1/sales", "Shionogi"]],
+      [`${f.byFiler} reports that a search could not see`, "EDINET lists them with no securities code, and a search by code simply returned less. Found because the coverage table had holes nothing else explained, and fetched by the filer's own code.", "8d0a13e", ["9508/2027-03-31/H1/sales", "Kyushu Electric Power"]],
+    ],
+    still: "What is still wrong", stillText: ["The same blind spot is still in the annual reports. Twelve of Tokyo Metro and FamilyMart, and one correction, are listed without a code and are not in the table. Two studies and the locked forecasts stand on that table by its checksum, so it is not touched; the gap is written down for the next round.", "The files are what EDINET serves today. If a report was edited in place after it was handed in, that cannot be seen. And the companies were chosen in 2026, so those that left the market earlier are mostly missing."],
+    panelDoc: "The table, column by column", routeDoc: "How the filings reached us", madeBy: "The script behind this page",
+  }),
+  ja: (f) => ({
+    title: "一つの数字を追う：公開書類から、固定した予測まで", about: `日本の上場企業${f.companies}社の数字を一つ選び、載っていた報告書から、XBRLの行、単位、訂正、照合を経て、予測に使われるまでを追います。`,
+    h1: "一つの数字を追う", lead: `${f.companies}社が10年間に提出した${N(f.annual + f.inyear)}件の報告書を、予測を試せる一つの表にしました。数字を一つ選んで、その道のりをたどってください。下に並ぶ記録は、すべて本物です。`,
+    examples: "難しかった四つ", any: "ほかの数字", company: "会社", year: "年度の末日", period: "期間", figure: "項目", noscript: "最初の例は下に書いてあります。ほかの例にはJavaScriptが必要です。",
+    health: "全体の健康状態", healthLead: `一つの数字なら手で追えます。有価証券報告書からの${N(f.rowsAnnual)}行と、進行中の年度の表の${N(f.rowsInyear)}行では、何が足りず、どこが食い違うかを、表自身に言わせる必要があります。`,
+    pictureLabel: `${f.companies}社を1社1本の線で、2016年から2027年まで。印は保有している報告書。2024年から、年4件が年2件に減る。`,
+    pictureSays: `線1本が1社、濃い印が保有している報告書です。2024年から線がまばらになります。EDINETへの四半期報告書が終わり、半期の報告書だけが残ったためです。赤い印の${f.states.not_found}件は、存在するのに、証券コードの検索では見つからなかった報告書です。`,
+    missing: "あるものと、ないものの理由", stateHeads: ["会社と年度ごとに、ありうる報告書", "件数"],
+    states: [["held", "保有"], ["not_filed_regime", "存在しない（2024年4月から四半期報告書は廃止）"], ["outside_window", "EDINETで見られる10年より前"], ["not_due", "まだ期限が来ていない"], ["before_listing", "会社の最初の書類より前"], ["not_found", "証券コードでは見つからない"], ["after_last_filing", "会社がもう書類を出していない"]],
+    self: "表どうしの照合", checkHeads: ["成り立つはずのこと", "比較", "規則で説明", "人が読んだ"],
+    checks: [["累計の売上は、年度の途中で減らない", f.checks.compared.ytd_order, f.checks.ytd_order.explained, f.checks.ytd_order.to_read], ["印刷された四半期の値は、二つの累計の差に等しい", f.checks.compared.printed_quarter, f.checks.printed_quarter.explained, f.checks.printed_quarter.to_read], ["年間に占める割合は、季節の偏りで説明できる", f.checks.compared.share, f.checks.share.explained, f.checks.share.to_read], ["同じ報告書の表と損益計算書が一致する", f.inyear, f.checks.sources_differ.explained, f.checks.sources_differ.to_read]],
+    checksSay: [`右の二つの列のどちらにも入らない食い違いがあるうちは、テストが失敗します。翌年の報告書がもう一度載せた${N(f.checks.compared.comparative)}個の数字のうち、${f.checks.comparatives_differing_from_the_original["over_0.1%"]}個は0.1％を超えて変わっていました。両方を並べて残しています。`, `営業利益は、会社がタグを付けていないと欠けます。偶然の欠け方ではありません。2018年3月期前後の半期の報告書では${f.profit[0].reports}件中${f.profit[0].with_operating_income}件、8年後は${f.profit[1].reports}件中${f.profit[1].with_operating_income}件にありました。欠けた値を推測で埋めることはしていません。`],
+    faults: "自分たちの読み取りに見つけた誤り", faultsLead: "どれも、テスト用のデータではなく本物の報告書で見つかりました。いまは、それぞれに同じ形の報告書を使ったテストがあります。",
+    fault: [
+      ["一部を全体と取り違えた", "ソニーの損益計算書では、標準の名前の行に金融の収入が入っていません。利益率が12.1％ではなく14.3％になりました。最初の本物の報告書で、損益計算書と冒頭の表を突き合わせて見つけました。", "ec65be0", ["6758/2022-03-31/FY/sales", "ソニー"]],
+      ["思いつかなかった名前", "ローソンは売上を営業総収入と呼びます。プログラムは商品の売上を使い、12％のはずの利益率が29％になりました。", "8248d14", ["2651/2017-02-28/FY/sales", "ローソン"]],
+      ["違う日付に置かれた欄", "過去の年度は、1欄につき12か月ずつさかのぼって数えていました。良品計画の6か月の年度と、ニトリの14か月の年度のあと、古い欄がすべてずれました。いまは、報告書自身が書いている年度末をつないで使います。", "8248d14", ["9843/2022-02-20/FY/sales", "ニトリ"]],
+      ["二つに割れた年度", "同じ年度の報告書が二つの違う末日を書いていたため、第1四半期だけが別の年度に入っていました。", "73a3796", ["9843/2023-03-31/Q1/sales", "ニトリ"]],
+      ["分かれた売上", "塩野義製薬の2023年度の損益計算書は、製品の売上とライセンスの譲渡が別の行にあり、合計がありません。一部だけを売上として残すことはやめました。", "73a3796", ["4507/2024-03-31/Q1/sales", "塩野義製薬"]],
+      [`検索に見えなかった${f.byFiler}件の報告書`, "EDINETの一覧に証券コードがなく、コードで探すと、ただ件数が少なく返ってくるだけでした。保有状況の表に説明のつかない穴があったことから気づき、提出者のコードで取得しました。", "8d0a13e", ["9508/2027-03-31/H1/sales", "九州電力"]],
+    ],
+    still: "まだ残っている誤り", stillText: ["同じ見落としは、有価証券報告書にはまだ残っています。東京メトロとファミリーマートの12件と訂正1件は、一覧に証券コードがなく、表に入っていません。二つの研究と固定した予測が、この表のチェックサムを土台にしているため、手を加えていません。次の回に直す項目として書き留めてあります。", "ファイルは、EDINETがいま出しているものです。提出後に中身が直されていても、それは見えません。会社は2026年に選んだので、それより前に市場を去った会社はほとんど入っていません。"],
+    panelDoc: "表の各列の説明（英語）", routeDoc: "書類が届くまで（英語）", madeBy: "このページのもとになるスクリプト",
+  }),
+};

@@ -5,17 +5,22 @@ filing system. EDINET's API needs a key. This page says where the key lives, whi
 each workflow may write, and how the files of December 2026 were produced, so that someone else can repeat it
 or check it.
 
+**In short.** The figures of December 2026 were fetched once, in the older repository that has the key, and copied here as files; everything
+after the download can be repeated without a key. New figures will come through one workflow, started by hand, that opens a pull request and
+cannot write to `main`. It has been rehearsed offline. It has never run on GitHub, because the key is not in this repository yet.
+
 ## Where the key is, and where it is not
 
 - The key is a GitHub Actions secret named `EDINET_API_KEY`.
-- On 24 December 2026 **this repository did not hold it**. A one-word workflow on the branch `nowcast-data`
-  asked (run 51604327432: "absent"). It tests for an empty string; it never prints, passes on or stores the value.
+- On 25 December 2026 **this repository does not hold it**; adding it is the owner's step (see "The refresh"). A
+  one-word workflow on the branch `nowcast-data` asked on 24 December (run 51604327432: "absent"). It tests for an
+  empty string; it never prints, passes on or stores the value.
 - The older repository `knowyouareloved/tokyo-comps` holds it. So the in-year reports were fetched there, on its
   branch `weave-data`, by its workflow `history.yml`, and the result was copied here as files.
 - No file, log line, commit message or cache key in either repository contains the key. The client
   (`tokyo-comps/pipeline/edinet.py`) reads it from the environment only and scrubs it from every error it raises.
 
-## What ran, in order (all on `weave-data` of the old repository)
+## What ran in December 2026, in order (all on `weave-data` of the old repository)
 
 | Step | Commit there | Run | What it did | What it wrote |
 |---|---|---|---|---|
@@ -59,14 +64,79 @@ The probe and the cache step read no figure from any statement. That mattered: t
 
 ## What each workflow may write
 
-| File | Runs here? | Trigger | Permissions | May write |
+| File | Runs here? | Trigger | Rights | May write |
 |---|---|---|---|---|
 | `.github/workflows/ci.yml` | yes | push to `main`, pull requests | `contents: read`, no secret | nothing |
-| `nowcast-data.yml` (branch `nowcast-data` only) | only on that branch | push to that branch | `contents: read`, reads whether the secret is empty | nothing |
+| `.github/workflows/refresh.yml`, job `fetch` | yes | by hand only | `contents: read`, the EDINET key | nothing; it hands over a patch |
+| the same, job `propose` | yes, after `fetch` | | `contents: write`, `pull-requests: write`, **no key** | a branch `refresh/…` and a pull request |
 | `tokyo-comps/.github/workflows/*.yml`, `spendscape/.github/workflows/*.yml` | **no**: GitHub only runs workflows in the root `.github/workflows` | none | none here | nothing; they are the reference copies of what runs in the two older repositories |
 
-`tools/land-check.sh` fails if a second workflow file appears in the root folder or if `ci.yml` gains a secret or
-a write permission, so a change to this table cannot happen unnoticed.
+`tools/land_check.py` fails if a third workflow appears, if `ci.yml` gains a secret or a write permission, or if
+`refresh.yml` is loosened in any of twenty-seven ways a test tries (a schedule, the key in the job that writes, a push to
+`main`, and so on). So this table cannot go stale unnoticed.
+
+## The refresh
+
+**How to run it.** Once: Settings, Secrets and variables, Actions, New repository secret, name `EDINET_API_KEY`.
+Then, whenever new data is wanted: Actions, *Refresh the data*, Run workflow. It stops itself after two hours at the
+latest, and then there is a pull request. GitHub does not start the checks on a pull request that a workflow opened: close it, open it
+again, and they run. Merge when they are green. Without the key the run stops at its first step and says so.
+
+If GitHub does not allow workflows to open pull requests (Settings, Actions, General; off by default), the run says
+so on its page and gives the link that opens it by hand.
+
+**What it does.** `tools/refresh.py` runs seven stages: the comparison figures and prices, the short forecasts
+beside them, annual reports, half-year reports, the ranges for next year, the company file with its copy in
+Spendscape, and last `python -m arena.score`, which holds the locked forecasts against whatever has been reported.
+
+**What it promises**, each point with a test that makes it fail (`tools/test_refresh.py`, `tokyo-comps/tests/test_extend.py`):
+
+- *Old files stay on failure.* A stage is all or nothing. Every one of its commands was made to fail in turn: each
+  time that stage's files were back as they were, and the other stages' work was kept.
+- *Nothing filed since the freeze is passed over.* The search goes back to the freeze, however long ago that is, and takes a report
+  that EDINET lists with no securities code when its filer is one of ours: that is how a company files after it has left the market.
+- *A report that is listed and cannot be read keeps its year open.* The day it was filed does not count as read, so the record cannot say
+  "no report by the closing day" of a company that filed one. The pull request names it, and every later run tries again. If EDINET
+  never serves it, the year stays open and a person has to say why. A working day with an empty list is asked for a second time.
+- *It never writes to `main`.* It pushes a branch of its own. A person merges.
+- *The key is never printed.* Only the three commands that ask EDINET get it, it is struck out of everything they
+  print, and the job that has it can write nothing. A run in whose files the key stood would hand over nothing.
+- *Nothing new runs beside the key.* The job installs only the packages listed in `tokyo-comps/requirements-refresh.txt`,
+  each at one version, known by its checksum and ready-made, so no install script runs. Renewing the list is a change
+  somebody reads.
+- *Nothing else changes.* The second job believes nothing about the patch: it looks at every path and refuses it
+  whole if one is not on the list of what a refresh may change.
+- *A run that could fetch nothing fails*, loudly, and proposes nothing.
+
+**What it cannot touch: the frozen things.** The old monthly job wrote new reports *into* `data/history`. Two
+registered studies and the public record of locked forecasts stand on that folder and on `data/inyear` by checksum,
+so a refresh there would have taken away what they stand on. Now:
+
+- `data/history`, `data/inyear`, `data/nowcast.json`, `lab/out/real`, `nowcast/out/real` and the locked record are on no
+  stage's list. They stay as they are, byte for byte.
+- New reports go to **`data/live/history`** and **`data/live/inyear`**. `pipeline/extend.py` puts the two together: the
+  frozen rows exactly as they are, plus the rows of the new documents. Whoever needs the whole panel asks it.
+- When a new report would make an *old* one read differently (a year end that moved shows only later), the old rows
+  still stay as they were used. The refresh counts such rows and reports the number.
+- CI rebuilds the frozen panels from their own reports on every change (`python -m pipeline.extend --check`). The
+  check it replaces also read the newest reports in `data/facts`, which every refresh renews: after the first
+  refresh it would have failed.
+- The registered test of July 2027 (`docs/NOWCAST.md`, Part R) takes a panel folder:
+  `python -m pipeline.extend --into DIR`, then the script with `--history DIR/history`.
+
+The page's "This year so far" therefore keeps showing the frozen study's last day, and says which day that is. Letting
+it move on with new reports would print the frozen study's record beside forecasts that study never scored.
+
+**What has been seen, and what not.** The workflow has never run on GitHub: the key is not in this repository. What has
+run is `python3 tools/rehearse_refresh.py DIR`: the same command, the project's own pipeline, study and scorer, against a stand-in for
+EDINET with three made-up filings, then the second job's part and the checks CI would run on the result. It changed
+66 files, all on the list; no frozen file moved; the made-up annual report of a company outside the evidence was
+scored as such. The first rehearsal also found four checks that would have turned red after the first real refresh,
+because they compared the day's data with the registered runs; they are mended.
+
+First seen on the first real run: EDINET's and the price feeds' real answers, GitHub's cache, the hand-over between the two jobs and
+the pull request itself. Expect it to be larger than later ones: 34 companies of the comparison page have never been fetched, and the
+extracts in `data/debug` are replaced by fuller ones in `data/facts`.
 
 ## Repeating it
 
@@ -86,41 +156,3 @@ panel from the committed extracts and compares bytes, and CI does that on every 
 EDINET keeps ten years. A report filed in January 2017 can no longer be downloaded in February 2027, so the
 extracts committed here are the only copy this project will have of the oldest year; they are kept with their
 document ids and SHA-256 so that they can be compared with any other copy.
-
-## Proposal, not built: the monthly refresh in this repository
-
-For the owner to decide. Nothing below exists here; this round revived no workflow that writes.
-
-Today the monthly refresh (`refresh.yml`) and the copy of the company file (`companies.yml`) run in the two older
-repositories and commit to their `main` on a schedule. If this repository becomes the home of the project, the
-refresh should move here in this shape:
-
-1. **Started by hand** (`workflow_dispatch`) for the first three months, then on the same monthly schedule once
-   three runs in a row needed no repair.
-2. **It opens a pull request; it never pushes to `main`.** The job works on a branch `refresh/YYYY-MM`, and the pull
-   request runs the same CI as any other change: the panel rebuilt from the extracts, the snapshot rebuilt from the
-   panel, the two company files compared, both pages in three browsers. A person merges it.
-3. **Old files stay on failure.** Each stage (comps, annual history, in-year history, forecasts, snapshot, the copy
-   into `spendscape/data`) writes to a scratch folder and is moved into place only if its own check passes;
-   a stage that fails leaves last month's files and says so in the pull request's text. A refresh in which every
-   stage failed opens no pull request and fails loudly.
-4. **The key is never printed.** `EDINET_API_KEY` as a repository secret, given only to the steps that call EDINET,
-   never to a step that runs code from the pull request; no `set -x`, no echo of the environment, no request URL in
-   a log; the client already scrubs the key from errors, and the test that plants a key in an error message stays.
-5. **Permissions**: `contents: write` and `pull-requests: write` for that one job only; CI stays read-only. The
-   workflow must not run on `pull_request_target`, and not on pull requests from forks.
-6. **What it may write**: `tokyo-comps/data/**` and `spendscape/data/companies.json` with its lock file. Nothing
-   else; a step at the end fails the run if any other path changed.
-7. **The study's frozen files are out of reach**: `tokyo-comps/lab/out/real`, `tokyo-comps/nowcast/out/real` and
-   `tokyo-comps/data/inyear/FROZEN.json` change only through a listed deviation, never through a refresh. New
-   reports go into the panel; the registered results stay what they were on the day they were run.
-
-Before any of that, one step only the owner can take: add the secret here (Settings, Secrets and variables,
-Actions, New repository secret, name `EDINET_API_KEY`). Until then a refresh here cannot reach EDINET, and the
-route of this round (the old repository's data branch, then a copy) is the only one.
-
-Point 7 has a consequence to decide: once new in-year reports arrive each month, the page's "This year so far"
-would show nowcasts for reports the registered study never scored. That is what the page is for, but the record
-printed beside each range would then be the frozen study's record, not a growing one. Either the record stays
-frozen with its date (simple, honest, ages), or it is extended by a registered rule (round 1's FY2026 test is the
-model for how).

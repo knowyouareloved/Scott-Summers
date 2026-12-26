@@ -6,26 +6,34 @@
 Each rule guards something that was broken once or would be expensive to break. Standard library only, a
 second or two. `tools/test_land_check.py` plants a fault for every rule and expects this script to see it.
 
-1. A test that needs scipy, pandas, matplotlib, the lab or the nowcast runs only where their pinned
-   versions are installed: such a file under tokyo-comps/tests must be named test_lab_*.py or
-   test_nowcast_*.py (the plain test job skips both patterns). Any import form, anywhere in the file,
-   in any subfolder, conftest.py included.
-2. The workflow that runs here only reads: one file, no secret, no write permission, and it says so itself.
+1. A test that needs scipy, pandas, matplotlib, scikit-learn, the lab, the nowcast or the arena runs only
+   where their pinned versions are installed: such a file under tokyo-comps/tests must be named
+   test_lab_*.py, test_nowcast_*.py or test_arena_*.py (the plain test job skips the three patterns). Any
+   import form, anywhere in the file, in any subfolder, conftest.py included.
+2. Two workflows run here and no third. ci.yml only reads: no secret, no write permission, and it says so
+   itself. refresh.yml is started by hand only, and none of its jobs has both the EDINET key and the right
+   to write; the job with the key takes no write token along, and the one that writes names no push to main.
 3. Spendscape ships nothing that loads a test file or a prototype.
 4. The two copies of the company file are one file.
 5. Synthetic data cannot pass for data: a folder of tokyo-comps/data that holds a panel has a manifest,
    read as JSON; "synthetic": true if and only if the folder's name says synthetic.
+6. A link from one document of this repository to another leads to a file that is there.
+7. A locked year of forecasts (tokyo-comps/arena/record/<year>) is, file by file, what it was on the day of
+   the lock. Its checksum stands here as well, so nobody can change the record and its own checksums in one move
+   without this file showing it.
 """
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
-PINNED = {"scipy", "pandas", "matplotlib", "lab", "nowcast"}
-PINNED_TESTS = ("test_lab_", "test_nowcast_")
+PINNED = {"scipy", "pandas", "matplotlib", "sklearn", "lab", "nowcast", "arena"}
+PINNED_TESTS = ("test_lab_", "test_nowcast_", "test_arena_")
 SHIPPED = ("index.html", "styles.css", "src", "styles")  # what a visitor's browser can be told to load
 PANEL_FILES = ("facts.csv", "panel.csv")
 
@@ -56,7 +64,7 @@ def rule_test_names(root: Path) -> list[str]:
             continue
         if needs:
             out.append(f"{path.relative_to(root)} imports {', '.join(sorted(needs))}: only a file named "
-                       "test_lab_* or test_nowcast_* may (the plain test job has no pinned packages)")
+                       "test_lab_*, test_nowcast_* or test_arena_* may (the plain test job has no pinned packages)")
     return out
 
 
@@ -69,26 +77,90 @@ WRITE = r""":\s*['"]?write(-all)?['"]?\s*(?=[,}\n]|$)"""
 READS = r"^( *)permissions: *\n\1 +contents: read *(?=\n(?!\1 +\S)|\Z)"
 
 
+def uses_secret(whole: str) -> bool:
+    # an expression is filled in wherever it stands, also after a "#" inside a string, and in any case of letters
+    return bool(re.search(r"\bsecrets\b", " ".join([without_yaml_comments(whole), *re.findall(EXPRESSION, whole, re.S)]), re.I))
+
+
+def only_reads(name: str, whole: str) -> list[str]:
+    out, text = [], without_yaml_comments(whole)
+    if uses_secret(whole):
+        out.append(f"{name} uses a secret")
+    reads = re.findall(READS, text, re.M)
+    if re.search(WRITE, text):
+        out.append(f"{name} asks for a write permission")
+    elif "" not in reads or len(reads) != len(re.findall(r"\bpermissions\b", text)):
+        out.append(f"{name} does not say 'permissions: contents: read' at its top, and nothing wider "
+                   "(without it GitHub's default rights apply, which can include writing)")
+    return out
+
+
+def names_secret(whole: str) -> bool:
+    """As uses_secret, but the word may stand in a sentence: only an expression or a `secrets:` line counts."""
+    return bool(re.search(r"\bsecrets\b", " ".join(re.findall(EXPRESSION, whole, re.S)), re.I)
+                or re.search(r"^\s*secrets\s*:", without_yaml_comments(whole), re.M | re.I))
+
+
+KEY_USE = "EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}"
+INSTALLS = "pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt"
+MAY_WRITE = "    permissions:\n      contents: write\n      pull-requests: write\n"
+
+
+def refresh_rules(name: str, whole: str) -> list[str]:
+    out, text = [], without_yaml_comments(whole)
+    head, _, jobs_text = text.partition("\njobs:\n")
+    trigger = re.search(r"^on:[^\n]*\n((?: +[^\n]*\n|\n)*)", head + "\n", re.M)
+    events = re.findall(r"^  (\S.*?) *$", trigger.group(1), re.M) if trigger else []     # whole lines: a name may stand in quotes
+    if events != ["workflow_dispatch:"]:
+        out.append(f"{name} may only be started by hand (on: workflow_dispatch), and it says {events or 'something else'}")
+    if not re.search(READS, head + "\n", re.M):
+        out.append(f"{name} does not say 'permissions: contents: read' at its top")
+    if names_secret(head):
+        out.append(f"{name} hands a secret to every job")
+    jobs = re.split(r"^  (?=[\w-]+:\s*$)", jobs_text, flags=re.M)[1:]
+    if not jobs:
+        out.append(f"{name}: no jobs found, so nothing could be checked")
+    for job in jobs:
+        which = f"{name}, job {job.split(':', 1)[0]}"
+        writes, key = bool(re.search(WRITE, job)), names_secret(job)
+        if writes and key:
+            out.append(f"{which} has a secret and the right to write: that takes two jobs")
+        if writes and (re.search(WRITE, job.replace(MAY_WRITE, "", 1)) or "--apply" not in job):
+            out.append(f"{which} may write contents and pull requests, nothing more, and only what tools/refresh.py --apply let through")
+        if key and names_secret(job.replace(KEY_USE, "")):
+            out.append(f"{which} uses a secret in another way than as the variable EDINET_API_KEY of a step")
+        if key and re.search(r"^    env:", job, re.M):
+            out.append(f"{which} hands the key to every step")
+        if key and ("persist-credentials: false" not in job or not re.search(READS.replace("^( *)", "^(    )"), job, re.M)):
+            out.append(f"{which} has the key and must read only: permissions contents: read, and a checkout that keeps no token")
+        if key and "\n    if: github.ref == 'refs/heads/main'\n" not in job:
+            out.append(f"{which} has the key and must run only on main")
+        for action in re.findall(r"\buses: *(\S+)", job):
+            if not re.fullmatch(r"actions/[\w/-]+@v\d+", action):
+                out.append(f"{which} uses {action}, which is not one of GitHub's own actions")
+        joined = re.sub(r"\\\n\s*", "", job)
+        if key and set(re.findall(r"\b(?:pip3?|uv|pipx|conda|npm|npx|apt|apt-get)\b +(?!--version)[^\n]*", joined)) - {INSTALLS}:
+            out.append(f"{which} has the key and may install only what has a checksum: {INSTALLS}")
+        if writes and (re.search(r"\bgh\s+(?!pr create\b)", joined) or re.search(r"\b(curl|wget)\b", joined)):
+            out.append(f"{which} may do nothing but open a pull request with gh")
+        for push in re.findall(r"git\b[^\n]*\bpush\b[^\n]*", joined):
+            if push.strip() != 'git push origin "HEAD:refs/heads/$BRANCH"' or not re.search(r"^ +BRANCH: refresh/", job, re.M):
+                out.append(f"{which} pushes somewhere else than a branch refresh/...: {push.strip()}")
+    return out
+
+
 def rule_workflow(root: Path) -> list[str]:
     folder = root / ".github" / "workflows"
     files = sorted(p.name for p in folder.iterdir()) if folder.is_dir() else []
     out = []
-    if files != ["ci.yml"]:
-        out.append(f".github/workflows holds {files}: this round only ci.yml may run on main")
+    if "ci.yml" not in files or set(files) - {"ci.yml", "refresh.yml"}:
+        out.append(f".github/workflows holds {files}: only ci.yml and refresh.yml may run here")
     for name in files:
         whole = (folder / name).read_text(encoding="utf-8")
-        text = without_yaml_comments(whole)
-        # an expression is filled in wherever it stands, also after a "#" inside a string, and in any case of letters
-        if re.search(r"\bsecrets\b", " ".join([text, *re.findall(EXPRESSION, whole, re.S)]), re.I):
-            out.append(f".github/workflows/{name} uses a secret")
-        reads = re.findall(READS, text, re.M)
-        if re.search(WRITE, text):
-            out.append(f".github/workflows/{name} asks for a write permission")
-        elif "" not in reads or len(reads) != len(re.findall(r"\bpermissions\b", text)):
-            out.append(f".github/workflows/{name} does not say 'permissions: contents: read' at its top, and nothing wider "
-                       "(without it GitHub's default rights apply, which can include writing)")
-        if re.search(r"\bpull_request_target\b", text):
-            out.append(f".github/workflows/{name} runs on pull_request_target (it would run a stranger's code with this repository's rights)")
+        where = f".github/workflows/{name}"
+        out += refresh_rules(where, whole) if name == "refresh.yml" else only_reads(where, whole)
+        if re.search(r"\bpull_request_target\b", without_yaml_comments(whole)):
+            out.append(f"{where} runs on pull_request_target (it would run a stranger's code with this repository's rights)")
     return out
 
 
@@ -129,7 +201,8 @@ def rule_company_files(root: Path) -> list[str]:
 
 def rule_synthetic(root: Path) -> list[str]:
     out = []
-    for folder in sorted(p for p in (root / "tokyo-comps" / "data").iterdir() if p.is_dir()):
+    data = root / "tokyo-comps" / "data"
+    for folder in sorted(p for p in [*data.iterdir(), *(data / "live").glob("*")] if p.is_dir()):
         named = "synthetic" in folder.name
         panel = named or any((folder / f).exists() for f in PANEL_FILES)
         manifest = folder / "manifest.json"
@@ -154,7 +227,47 @@ def rule_synthetic(root: Path) -> list[str]:
     return out
 
 
-RULES = (rule_test_names, rule_workflow, rule_spendscape_ships_no_test, rule_company_files, rule_synthetic)
+def rule_links(root: Path) -> list[str]:
+    out = []
+    for path in sorted(root.rglob("*.md")):
+        inside = path.relative_to(root)
+        if {"node_modules", ".git", "cache"} & set(inside.parts):
+            continue
+        text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for link in re.findall(r"\]\(([^)\s]+)\)", text):
+            target = link.split("#")[0]
+            if target and not re.match(r"[a-z]+:", target) and not (path.parent / unquote(target)).exists():
+                out.append(f"{inside} links to {target}, which is not there")
+    return out
+
+
+# sha256 of record/<year>/SHA256SUMS on the day of the lock; a new lock adds a line, no line ever changes
+LOCKED = {"2026": "36bb76df5998f3e44f47065a9782181543019ab10f099cacda30931d2d5d076f"}
+
+
+def rule_locked_record(root: Path, locked: dict[str, str] | None = None) -> list[str]:
+    locked = LOCKED if locked is None else locked
+    record = root / "tokyo-comps" / "arena" / "record"
+    if not record.is_dir():
+        return []
+    out = []
+    for year in sorted({p.name for p in record.iterdir() if p.is_dir() and p.name.isdigit()} | set(locked)):
+        folder, where = record / year, f"tokyo-comps/arena/record/{year}"
+        sums = folder / "SHA256SUMS"
+        if year not in locked:
+            out.append(f"{where} is locked but not pinned: add its checksum to LOCKED in tools/land_check.py")
+        elif not sums.is_file() or hashlib.sha256(sums.read_bytes()).hexdigest() != locked[year]:
+            out.append(f"{where} is not the record that was locked (its SHA256SUMS changed or is gone)")
+        else:
+            named = dict(reversed(line.split(maxsplit=1)) for line in sums.read_text(encoding="utf-8").splitlines())
+            there = {p.name for p in folder.iterdir()} - {"SHA256SUMS"}
+            wrong = [n for n in sorted(there | set(named)) if n not in named or n not in there
+                     or hashlib.sha256((folder / n).read_bytes()).hexdigest() != named[n]]
+            out += [f"{where}/{n} is not what was locked" for n in wrong]
+    return out
+
+
+RULES = (rule_test_names, rule_workflow, rule_spendscape_ships_no_test, rule_company_files, rule_synthetic, rule_links, rule_locked_record)
 
 
 def check(root: Path) -> list[str]:

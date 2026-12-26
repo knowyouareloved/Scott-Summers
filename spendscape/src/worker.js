@@ -9,7 +9,7 @@ const engine = createEngine();
 
 async function answer(msg) {
   try {
-    if (msg.op === 'ingest') msg = { ...msg, args: [await Promise.all(msg.args[0].map(readInput))] };
+    if (msg.op === 'ingest') msg = { ...msg, args: [await Promise.all(msg.args[0].map(readInput)), msg.args[1]] };
     self.postMessage(engine.handle(msg));
   } catch (err) {
     self.postMessage({ id: msg.id, ok: false, error: err?.message ?? String(err) });

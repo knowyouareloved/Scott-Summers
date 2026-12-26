@@ -6,7 +6,9 @@ The planted faults are the ones a review found passing the first version of the 
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -25,6 +27,7 @@ def tree(root: Path) -> None:
         "tokyo-comps/tests/test_plain.py": "import json\nfrom pipeline import panel\n",
         "tokyo-comps/tests/test_lab_x.py": "import scipy\nfrom lab import study\n",
         "tokyo-comps/tests/test_nowcast_x.py": "import pandas as pd\nimport nowcast.study\n",
+        "tokyo-comps/tests/test_arena_x.py": "from sklearn import ensemble\nfrom arena import score\n",
         "tokyo-comps/data/snapshot/companies.json": "{}",
         "spendscape/data/companies.json": "{}",
         "tokyo-comps/data/history/manifest.json": '{"synthetic": false}',
@@ -74,7 +77,8 @@ class Rules(unittest.TestCase):
         for text in ("import scipy\n", "import numpy as np, scipy.stats\n", "from scipy import stats\n",
                      "def test_x():\n    import pandas\n", "from lab.study import main\n", "import nowcast\n",
                      "import importlib\nm = importlib.import_module('scipy.stats')\n",
-                     "import pytest\nnp = pytest.importorskip('matplotlib')\n", "import matplotlib.pyplot as plt\n"):
+                     "import pytest\nnp = pytest.importorskip('matplotlib')\n", "import matplotlib.pyplot as plt\n",
+                     "from sklearn.ensemble import HistGradientBoostingRegressor\n", "from arena import record\n"):
             with self.subTest(text=text):
                 self.caught("tokyo-comps/tests/test_other.py", text, "test_other.py imports")
                 (self.root / "tokyo-comps/tests/test_other.py").unlink()
@@ -116,8 +120,59 @@ class Rules(unittest.TestCase):
     def test_pull_request_target(self) -> None:
         self.caught(".github/workflows/ci.yml", CI.replace("pull_request:", "pull_request_target:"), "pull_request_target")
 
-    def test_a_second_workflow(self) -> None:
-        self.caught(".github/workflows/refresh.yml", CI, "only ci.yml")
+    def test_a_third_workflow(self) -> None:
+        self.caught(".github/workflows/other.yml", CI, "only ci.yml and refresh.yml")
+
+    def test_the_refresh_as_it_is_and_every_way_to_loosen_it(self) -> None:
+        name = ".github/workflows/refresh.yml"
+        good = (Path(__file__).resolve().parents[1] / name).read_text(encoding="utf-8")
+        self.assertEqual(self.plant(name, good), [])
+        key = "EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}"
+        for fault, (old, new, word) in {
+            "on a schedule too": ("on:\n", "on:\n  schedule:\n    - cron: '1 1 1 * *'\n", "started by hand"),
+            "on every push": ("  workflow_dispatch:\n", "  push:\n  workflow_dispatch:\n", "started by hand"),
+            "for strangers": ("  workflow_dispatch:\n", "  pull_request_target:\n", "started by hand"),
+            "writes from the top": ("permissions:\n  contents: read\nconc", "permissions:\n  contents: write\nconc", "at its top"),
+            "says nothing at the top": ("permissions:\n  contents: read\nconc", "conc", "at its top"),
+            "the key for every job": ("concurrency:\n", f"env:\n  {key}\nconcurrency:\n", "every job"),
+            "the key for every step": ("    timeout-minutes: 120\n", f"    timeout-minutes: 120\n    env:\n      {key}\n", "every step"),
+            "the key in the job that writes": ("        GH_TOKEN: ${{ github.token }}\n", f"        GH_TOKEN: ${{{{ github.token }}}}\n        {key}\n", "two jobs"),
+            "another secret": ("        ACCEPT: ${{ inputs.accept }}\n", "        ACCEPT: ${{ secrets.OTHER }}\n", "another way"),
+            "the key in a script": ("python tools/refresh.py --out", "K=${{ secrets.EDINET_API_KEY }} python tools/refresh.py --out", "another way"),
+            "the fetch may write": ("    permissions:\n      contents: read\n", "    permissions:\n      contents: write\n", "two jobs"),
+            "the fetch keeps a token": ("        persist-credentials: false\n", "        fetch-depth: 1\n", "keeps no token"),
+            "more rights than two": ("      pull-requests: write\n", "      pull-requests: write\n      actions: write\n", "nothing more"),
+            "no look at the patch": ("--apply", "--trust", "let through"),
+            "a push to main": ('"HEAD:refs/heads/$BRANCH"', "HEAD:main", "somewhere else"),
+            "on a schedule, in quotes": ("on:\n", "on:\n  'schedule':\n    - cron: '1 1 1 * *'\n", "started by hand"),
+            "on a schedule, the long way": ("on:\n", "on:\n  ? schedule\n  : - cron: '1 1 1 * *'\n", "started by hand"),
+            "from any branch": ("    if: github.ref == 'refs/heads/main'\n", "", "only on main"),
+            "a push with an option before it": ("        git push origin", "        git -C . push origin HEAD:main\n        git push origin", "somewhere else"),
+            "a push over two lines": ("        git push origin", "        git \\\n          push origin HEAD:main\n        git push origin", "somewhere else"),
+            "merging its own pull request": ("        if gh pr create", "        gh pr merge --admin 1\n        if gh pr create", "nothing but open"),
+            "writing past git": ("        if gh pr create", "        gh api -X PUT repos/o/r/contents/x\n        if gh pr create", "nothing but open"),
+            "a stranger's action beside the key": ("    - uses: actions/setup-node@v4\n", "    - uses: someone/setup-node@v4\n", "not one of GitHub's own"),
+            "packages without a checksum": ("--require-hashes ", "", "checksum"),
+            "one more package": ("    - name: Refresh\n", "    - run: pip install left-pad\n    - name: Refresh\n", "checksum"),
+            "one more package, another way": ("    - name: Refresh\n", "    - run: python -m pip install left-pad\n    - name: Refresh\n", "checksum"),
+            "a branch that is main": ("BRANCH: refresh/${{ github.run_id }}-${{ github.run_attempt }}", "BRANCH: main", "somewhere else"),
+        }.items():
+            with self.subTest(fault):
+                self.assertIn(old, good)
+                problems = self.plant(name, good.replace(old, new, 1))
+                self.assertTrue(any(word in p for p in problems), problems)
+
+    def test_the_refresh_installs_what_the_requirement_files_ask_for(self) -> None:
+        tokyo = Path(__file__).resolve().parents[1] / "tokyo-comps"
+        number = lambda text: tuple(int(n) for n in re.findall(r"\d+", text))
+        blocks = re.split(r"^(?=[\w.-]+==)", (tokyo / "requirements-refresh.txt").read_text(encoding="utf-8"), flags=re.M)[1:]
+        given = {b.split("==")[0].lower(): b.split("==")[1].split()[0] for b in blocks}
+        self.assertTrue(all("--hash=sha256:" in b for b in blocks))
+        for name in ("requirements.txt", "lab/requirements.txt", "arena/requirements.txt"):
+            for asked in re.findall(r"^([\w.-]+)(==|>=)([\w.]+)", (tokyo / name).read_text(encoding="utf-8"), re.M):
+                with self.subTest(file=name, asked=" ".join(asked)):
+                    have = given.get(asked[0].lower(), "0")
+                    self.assertTrue(have == asked[2] if asked[1] == "==" else number(have) >= number(asked[2]), have)
 
     # rule 3
     def test_a_shipped_file_that_loads_a_test_or_a_prototype(self) -> None:
@@ -150,6 +205,38 @@ class Rules(unittest.TestCase):
         self.caught("tokyo-comps/data/inyear/manifest.json", '{"synthetic": "no"}', "must say")
         self.caught("tokyo-comps/data/inyear/manifest.json", "not json", "not JSON")
         self.assertEqual(self.plant("tokyo-comps/data/inyear/manifest.json", '{"synthetic": false}'), [])
+        self.caught("tokyo-comps/data/live/history/facts.csv", "code,value\n", "no manifest.json")
+
+    # rule 6
+    def test_a_link_to_a_document_that_is_not_there(self) -> None:
+        good = "[a](spendscape/index.html#x) [b](https://example.org/x.md) [c](#here)\n```\n[x](nothing.md)\n```\n"
+        self.assertEqual(self.plant("README.md", good), [])
+        self.caught("docs/A.md", "see [the paper](../nothing.md#part)\n", "not there")
+
+    # rule 7
+    def test_a_locked_year_cannot_change(self) -> None:
+        folder = self.root / "tokyo-comps/arena/record/2026"
+        folder.mkdir(parents=True)
+        (folder / "forecasts.csv").write_text("a,1\n")
+        sums = hashlib.sha256(b"a,1\n").hexdigest() + "  forecasts.csv\n"
+        (folder / "SHA256SUMS").write_text(sums)
+        pin = {"2026": hashlib.sha256(sums.encode()).hexdigest()}
+        look = lambda: " ".join(lc.rule_locked_record(self.root, pin))      # noqa: E731
+        self.assertEqual(look(), "")
+        (folder / "forecasts.csv").write_text("a,2\n")
+        self.assertIn("forecasts.csv is not what was locked", look())
+        (folder / "SHA256SUMS").write_text(hashlib.sha256(b"a,2\n").hexdigest() + "  forecasts.csv\n")     # and its own checksum with it
+        self.assertIn("is not the record that was locked", look())
+        (folder / "SHA256SUMS").write_text(sums)
+        (folder / "forecasts.csv").write_text("a,1\n")
+        (folder / "more.csv").write_text("")
+        self.assertIn("more.csv", look())
+        (folder / "more.csv").unlink()
+        (folder / "forecasts.csv").unlink()
+        self.assertIn("forecasts.csv", look())
+        (self.root / "tokyo-comps/arena/record/2027").mkdir()
+        self.assertIn("2027 is locked but not pinned", look())
+        self.assertIn("is not the record that was locked", " ".join(lc.rule_locked_record(self.root, {"2025": "x"})))
 
 
 if __name__ == "__main__":

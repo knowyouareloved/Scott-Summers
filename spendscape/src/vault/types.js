@@ -43,7 +43,7 @@ export {};
  */
 
 /** @typedef {{ currency?: string, overrides?: Record<string, string>, learning?: boolean,
- *   companies?: Record<string, { code: string | null, name: string }>, demo?: string }} SavedSettings */
+ *   companies?: Record<string, { code: string | null, name: string }>, day?: { day: string, lastRow: string }, demo?: string }} SavedSettings */
 
 /**
  * Record 0, decrypted: what the other records are and what they must add up to.
@@ -53,7 +53,7 @@ export {};
  * @property {SavedLedger | null} ledger                                  null only in a vault just created
  * @property {SavedSettings} settings
  * @property {{ digest: string, bytes: number, records: number[] }[]} contents   each distinct file, once
- * @property {{ name: string, content: number }[]} imports                the imports in order, by content index
+ * @property {{ name: string, content: number, made?: string, opened?: string }[]} imports                the imports in order, by content index
  */
 
 /**
@@ -61,7 +61,7 @@ export {};
  * @typedef {object} VaultState
  * @property {SavedLedger} ledger
  * @property {SavedSettings} settings
- * @property {{ name: string, blob: Blob }[]} imports
+ * @property {{ name: string, blob: Blob, made?: string | null, opened?: string | null }[]} imports
  */
 
 /**
@@ -70,5 +70,5 @@ export {};
  * @property {string} savedAt
  * @property {SavedLedger | null} ledger
  * @property {SavedSettings} settings
- * @property {{ name: string, bytes: number, file: () => Promise<Blob> }[]} imports
+ * @property {{ name: string, bytes: number, made?: string, opened?: string, file: () => Promise<Blob> }[]} imports
  */

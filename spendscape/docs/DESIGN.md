@@ -21,6 +21,10 @@ Contents:
 - [12. Where does the time go?](#12-where-does-the-time-go)
 - [13. What I decided not to build](#13-what-i-decided-not-to-build)
 - [14. How correctness is checked](#14-how-correctness-is-checked)
+- [15. Upstream: from a merchant to the company behind it](#15-upstream-from-a-merchant-to-the-company-behind-it)
+- [16. The month in progress, day by day: studied, not shipped](#16-the-month-in-progress-day-by-day-studied-not-shipped)
+- [17. Which day is it?](#17-which-day-is-it)
+- [18. Plan ahead: why paths?](#18-plan-ahead-why-paths)
 - [Known limits](#known-limits)
 
 ## 1. Why keep the old code at all?
@@ -253,12 +257,13 @@ records exchanged, or one put in another's place, fail.
 **The manifest** (record 0) is UTF-8 JSON:
 
 ```
-{ "format": 1, "savedAt": "2026-12-21T10:00:00.000Z",
+{ "format": 2, "savedAt": "2026-12-21T10:00:00.000Z",
   "ledger":   { "rows": 379, "checksum": "e9f65cda973fc88d",
                 "totals": { "rowsRead": 460, "loaded": 379, "duplicates": 68, "quarantined": 13 } },
-  "settings": { "currency": "EUR", "overrides": { "merchant key": "Category" }, "learning": true },
+  "settings": { "currency": "EUR", "overrides": { "merchant key": "Category" }, "learning": true,
+                "day": { "day": "2026-06-15", "lastRow": "2026-06-12" } },
   "contents": [ { "digest": "…64 hex…", "bytes": 6397, "records": [218005461596232] } ],
-  "imports":  [ { "name": "statement.csv", "content": 0 } ] }
+  "imports":  [ { "name": "statement.csv", "content": 0, "made": "2026-06-14", "opened": "2026-06-15" } ] }
 ```
 
 `contents` has one entry per distinct file content: its size, the ids of its records in
@@ -268,7 +273,10 @@ at a content, so a file imported twice or under two names is stored once and the
 still shows every import. Because the manifest is authenticated and names every record by id
 and in order, nothing else has to be: dropping, adding, repeating or reordering records is
 detected against it. `settings.learning` was added without a new format number: a manifest
-without it is read as learning on, which is what such a save had.
+without it is read as learning on, which is what such a save had. The days (`made` and `opened` of
+each import, and `day` in the settings, all left out where there is nothing to say: section 17) did
+bring a new number, 2: read without it, an older page would have dropped them at its next save. A
+manifest without any day is still written, and read, as format 1.
 
 **A snapshot file** (`.spendscape`) is:
 
@@ -1020,7 +1028,7 @@ unreadable; `push()` after `finish()` on a file parser threw a `TypeError`; and
 `ledgerFromTransactions` built a receipt without three fields every other receipt has.
 
 **Accessibility.** `npm run test:a11y` runs axe-core 4.14 against the real page at 390×844
-and 1280×800, light and dark, in ten states each: landing, the demo dashboard, a trace
+and 1280×800, light and dark, in twelve states each: landing, the demo dashboard, the plan with a changed bill, a trace
 sheet, the vault's dialog (form, refused form, choices), a kept ledger, the locked landing
 page, learned categories and the sheet that explains one.
 
@@ -1045,7 +1053,7 @@ has listened to the page with a screen reader, and keyboard order is checked by
 ## 15. Upstream: from a merchant to the company behind it
 
 The card answers two questions: which companies on the Tokyo Stock Exchange did this money go to, and
-what is known about them. The companies' figures come from [Tokyo Comps](https://github.com/knowyouareloved/tokyo-comps),
+what is known about them. The companies' figures come from [Tokyo Comps](../../tokyo-comps/),
 which reads them from annual reports.
 
 **How do the figures get here, if the page may not ask another site?** As a file in this repository.
@@ -1090,7 +1098,7 @@ before. The card refuses the range when there is no such count, when fewer than 
 held over all companies tested, and when the report on that year should be out by now (three months after the year has ended). A sector's own
 count is printed beside it but does not decide, by a rule set before the test: a few dozen forecasts can look good or bad by
 luck. So electronics, which held 47 of 49, still carries the sentence that the ranges ran somewhat too narrow, and the card says why. The other way round is said more plainly: where the sector's own printed count is itself under 70% (railways held 40 of 84), the range is still shown by that rule, and the card says that for this sector the ranges held far less often than intended, with both counts, instead of "somewhat too narrow". How it is made and
-tested: [RESEARCH.md](https://github.com/knowyouareloved/tokyo-comps/blob/main/docs/RESEARCH.md).
+tested: [RESEARCH.md](../../tokyo-comps/docs/RESEARCH.md).
 
 **What do the two forecasts have to do with each other?** One is made from your rows, the other from
 annual reports, and neither is an input of the other. Whether a company's figures say anything about one person's spending, or the
@@ -1130,10 +1138,126 @@ the second, where the limit set in advance was 2%.
 **Why.** The engine counts the month from the last row in the file, not from the day the file was made, and in three to
 four simulated households in ten the last row is before that day. A version that is told the day lost nothing to
 addition, but was not enough better than the shipped figure to replace it (5% on one day of five; three were needed).
-Giving the forecast the statement's date is a proposal for the owner, with these counts.
+Giving the forecast the statement's date was put to the owner as a proposal, with these counts, and accepted: section 17.
+The by-day view is still not built.
 
 What the view would have looked like is kept as a prototype with made-up numbers (`tests/proto/month.html`), which no page
 links to.
+
+## 17. Which day is it?
+
+The forecast of a month in progress has to know how far into the month it is. Until version 3.2 that was the day of
+the last row, and section 16 shows what it cost. Now it is the day the statement was made, wherever something says so
+(`src/engine/statement-day.js`).
+
+**Where does an honest date come from?** Nothing in a CSV has to say. Every source can be wrong, each in its own way:
+
+| source | how it goes wrong |
+|---|---|
+| a title line above the header, or a day in the file's name | the period asked for can end after the day it was asked |
+| the file's own date | copying, unzipping and some phones replace it with a later day; a browser that does not know it answers "now" |
+| the day it is opened here | an old file opened today |
+| the ledger's last row | the quiet days after it are lost |
+
+All but the last share one property: they are never *earlier* than the day the rows reach. So the earliest of them that is not
+before the file's last row is the best of them. That one rule also reads a May statement downloaded in the middle of
+June as ending in May, and a file named for the whole month but made on the 14th as made on the 14th. The day a file is
+opened is only ever a limit, never an answer.
+
+**When is it believed?** A day in a title line or in the name was put there by whoever made the export, and is taken up to a
+month after the last row. The file's own date is taken only when the silence it implies is one this ledger has had before: no longer than its longest gap
+between two rows in the last year (gaps over a month are holes between exports), and three days in any ledger. An old
+export whose date was lost claims months of silence. It is not believed, the last row counts as it did before, and the
+card asks, with the reason that fits the source. So the page never quietly takes today for the day of an old file; the worst it can do unasked is to count a
+few quiet days too many, and the line under the forecast names the day, who said so, and the last row.
+
+**Which file is asked?** Only those that reach the ledger's last row. An older or narrower export knows less than the ledger
+does. Among those, the latest day counts, because the same export made again a week later shows that nothing happened until then. The
+answer depends on the set of files and not on their order.
+
+**What the person says goes first**, for as long as the ledger ends with the row it was said of. It is kept with the ledger (in the
+vault or a snapshot, never in the browser's readable storage), and so are each file's date and the day it was first
+opened, as calendar days and not as moments. A ledger opened weeks later or in another time zone is counted from the
+day it was, and a file taken out of the vault, which the browser dates "now", is not mistaken for a new one. A ledger saved
+before this existed has no days: its files say nothing, and the last row counts until somebody says otherwise. A manifest with days in it is
+format 2, so that an older copy of the page, which would drop them at its next save, says that it is newer and
+touches nothing.
+
+**What changes with the day.** The month in progress, its range and its replay: each earlier month is now cut on the same day of the
+month, where it used to be cut on its last row by then. Months ahead move only when the day completes a month or
+begins one. Upstream's own forecasts are told the same day. Rows, sums, the checksum, recurring and unusual
+charges do not know about it. Without a known day everything is as before, which the oracle shows: its first 42
+cases are unchanged to the byte. 12 new ones were given a day, and so were 1,651 of 3,400 random ledgers; both
+implementations agree on all of them.
+
+**Did it help?** On the simulated households of section 16, measured again with the method as it ships
+(`tokyo-comps/lab/household/statement_day.py`). Both seeds had been looked at before, so this describes the decision
+and is no new evidence for it. Miss as a share of a typical month, everyday kinds, first seed (second seed):
+
+| day | last row counts | the day is known | plain addition | 80% range held, day known: everyday | hard |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 10.7% (10.8%) | 10.7% (10.9%) | 13.0% (13.0%) | 82.9% (83.6%) | 80.5% (78.7%) |
+| 10 | 8.4% (8.9%) | 8.1% (8.7%) | 8.4% (9.0%) | 85.8% (83.9%) | 81.0% (77.3%) |
+| 15 | 7.3% (7.4%) | 7.2% (7.3%) | 7.3% (7.3%) | 84.7% (83.2%) | 81.2% (77.3%) |
+| 20 | 6.1% (5.8%) | 6.0% (5.6%) | 6.0% (5.6%) | 82.5% (84.0%) | 78.5% (79.3%) |
+| 25 | 4.2% (4.2%) | 3.9% (3.9%) | 3.9% (4.0%) | 83.4% (82.9%) | 82.0% (79.0%) |
+
+The loss to plain addition late in the month is gone. The gain is small, and it is not a skill beyond addition.
+
+**Not built.** A date read out of the rows ("statement balance", pending rows): banks word those too differently. A question
+at every import: most files say enough, and a question nobody needs teaches people to click it away.
+
+## 18. Plan ahead: why paths?
+
+"What will next month cost?" has an answer in section 11: a number and a range. "How likely is it that I stay under 12,000
+until December?" has not, because ranges of single months do not add up: three months that are each likely to stay under 2,000
+are not likely to stay under 6,000 by the same measure, and a yearly bill in November belongs to one of them. Paths add up.
+So the Plan ahead card draws 1,000 possible futures, day by day, and counts (`src/engine/plan.js`).
+
+**What is a future made of?** Three things that behave differently, each from the person's own rows.
+
+- *Bills* come on days they have come on before, at their latest price. A price changes about as often as this ledger's prices have
+  changed; one that has moved the same way nearly every time, by at most 6%, goes on creeping. The rules for what is a bill are those of
+  section 11, and one more: a merchant that charged once in each of the last four months, always within the same week, is a bill
+  at any amount (electricity), and draws from its last six.
+- *Everyday spending* is drawn two weeks at a time from the last 52 weeks and laid on the same weekdays, so that a busy
+  fortnight stays one. Drawing single days would average busy and quiet stretches away and make the fan too narrow.
+- *Irregular amounts* (above 8% of a typical month and four usual rows) come at the rate they came at, in sizes like those that came.
+  The rate itself is uncertain, most of all when few were seen, and each future draws its own.
+
+**Where does everyday spending stand today?** The answer decides most of a fan's width. The level is estimated on periods of 28 days counted back from
+today: four of each weekday in every one, and no half month at the end. It is a local level with a slope, on logarithms, by the
+Kalman filter, for five amounts of wandering that are weighed by how well they explain the rows; every future draws its own
+level, slope, wandering and noise from what is known. A test works the same answer out the long way round, as one big
+normal distribution. Old weeks are divided by the level of their own time, so a week from before a pay rise is not laid on today
+at its old size.
+
+**And seasons?** Section 11 rejected them, because a ledger holds one or two Decembers. Here a calendar month gets a factor only
+when it was seen in two years and lay on the same side of the level in both, pulled towards none by how noisy the ledger is.
+Until then it makes the futures less certain of that month and moves nothing.
+
+**What if?** Each part of a future draws from a random stream of its own, seeded by the ledger's checksum, the future's number and,
+for a bill, its merchant. So cancelling one bill leaves every other number in all 1,000 futures where it was. The difference is computed future by
+future, and its range is how much that bill itself is uncertain (its price can change). Two independent simulations would have differed
+by chance by more than a subscription costs. A test takes 50 futures apart day by day to see that only that bill moved.
+The same ledger gives the same futures again, in any import order. (Two browsers can differ in the last digits, because their logarithms do.)
+
+**Does it hold?** It was tested before it was shown, against a bar signed before the confirmation run:
+[PLAN-AHEAD.md](PLAN-AHEAD.md). Six months ahead passed, eleven did not, so the card stops at six and says so. Beside every fan stands the
+record of the same function on the person's own earlier months, with counts, and with the remark that such plans overlap. When fewer than 6 in
+10 of five or more earlier plans held, a caution stands right under the chance, with the count and which way they missed. A fan that
+is right gets it by chance too, in 6 to 15 cases of 100, so it says "may". The seven futures in the picture are
+chosen evenly by where they end; the first seven of a thousand once all lay in one half of the fan.
+
+**What it costs.** Nothing on an import: the page asks for a plan when the dashboard is drawn, and for its record after that. On two years of an ordinary
+account, 1,000 futures take about 45 ms on the two shared cores this was built on, and 0.2 to 0.35 s with the processor slowed down four to six
+times, which is the nearest thing to a phone here; the record takes 0.15 s, and 0.6 to 1 s slowed down. In the worker, so the page does not wait. A phone has not been measured. Typing an
+amount costs nothing: the totals of all futures are on the page and are counted there.
+
+**Rejected.** *Simulating month totals* from the misses of section 11: it cannot place a bill, nor follow a cancelled one. *A trend for everything*: a slope
+has to earn its place against a prior of none, and fades. *Bills that end by chance*, and new ones that begin: the two nearly cancel, both are small, and the
+person knows better. *Colours for "safe" and "over"*: how much somebody spends is not for this page to judge, so there is one hue, and lines. *Keeping the
+amount somebody typed*: it is nobody's business, also not the browser's; it goes with the tab.
 
 ## Known limits
 
@@ -1312,6 +1436,20 @@ The vault and the snapshot (section 9):
   which is the user's decision to make.
 - **Not run on a phone or in Safari itself**, like the rest of the page (under "The page").
 
+Plan ahead:
+
+- No change of life is seen coming. On simulated households whose life changed in the months ahead the likely range held about half the time, and one time in
+  five where all spending halved or doubled.
+- It takes four complete months without a gap of more than 31 days, and reads nothing from before such a gap. When the
+  statement is said to be made more than 31 days after its last row there is no plan either. Between four and
+  eleven months, yearly bills and seasons are unknown to it.
+- A bill it does not recognise (a changing name, a payment by the 31st that slips to the 1st) is everyday or irregular spending: its sum is about right, its day is not.
+- A bill goes on until it has missed a month. New subscriptions, and a price rise somebody has read about, are not in it: "What if" is for the second.
+- "What if" offers bills of steady price only, one at a time, from the next charge on.
+- Income is no part of it: it says what may be spent, not what will be left.
+- The chance is a count of simulated futures. On simulated households it was right on average; for one person it is as good as the record under it, which is a dozen
+  or two overlapping plans.
+
 The forecast:
 
 - No trend and no season. A December is forecast like any other month, and a household whose
@@ -1337,8 +1475,12 @@ The forecast:
   counts as complete when the ledger has rows in its first three days (or in the month
   before) and in its last three (or in the month after); a hole inside a month between two
   exports cannot be seen and makes that month look cheap.
-- "Today" is the ledger's last row. An export made on the 20th whose last row is from the
-  17th is forecast as of the 17th.
+- The day a statement was made is known only where a title line, the file's name, the file's own date or the
+  person says it (section 17); otherwise the last row counts, and an export made on the 20th whose last row is
+  from the 17th is forecast as of the 17th. A file copied within a few days of its last row is taken to be
+  as young as the copy. Banks post card payments days late: on the day of an export the last two or three days
+  may still be incomplete, and count as quiet. Several accounts in one ledger share one day.
+- Recurring charges, "next expected" and the insights still count from the last row.
 - The replay is what the page would have shown from the rows this ledger has now. Rows that
   a later export added to an old month were not on the page then.
 - The range assumes the months ahead resemble the months replayed. After a change of life

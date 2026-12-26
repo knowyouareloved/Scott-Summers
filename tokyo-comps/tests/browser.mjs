@@ -30,7 +30,8 @@ try { playwright = require(process.env.PLAYWRIGHT || "playwright"); } catch { co
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png" };
 const json = async (f) => JSON.parse(await readFile(path.join(ROOT, "data", f), "utf8"));
-const made = [await json("universe.json"), await json("comps.json")], published = await json("nowcast.json"), forecasts = syntheticForecasts(...made), failing = syntheticForecasts(...made, { failing: true });
+// the comparison file of the day data/nowcast.json was frozen: a refresh renews data/comps.json, and the years named below would move on
+const compsThatDay = await readFile(path.join(ROOT, "tests/fixtures/comps-2026-12.json"), "utf8"), made = [await json("universe.json"), JSON.parse(compsThatDay)], published = await json("nowcast.json"), forecasts = syntheticForecasts(...made), failing = syntheticForecasts(...made, { failing: true });
 // a file that parses but is damaged: one year of Toyota's profit has lost its date
 const damaged = structuredClone(forecasts);
 delete damaged.companies["7203"].forecasts.operating_income.horizons[0].fy_end;
@@ -47,7 +48,7 @@ const server = http.createServer(async (req, res) => {
   if (!pathname.startsWith(BASE)) return send(404, "");
   const rel = pathname.slice(BASE.length) || "index.html", file = path.resolve(ROOT, rel);
   if (rel === "data/forecasts.json") return served ? send(200, JSON.stringify(served), TYPES[".json"]) : send(404, "");
-  if (rel === "data/comps.json" && pastWorld) return send(200, compsWere, TYPES[".json"]);
+  if (rel === "data/comps.json") return send(200, pastWorld ? compsWere : compsThatDay, TYPES[".json"]);
   if (rel === "data/nowcast.json" && breakOff) { const body = JSON.stringify(year); res.writeHead(200, { "content-type": TYPES[".json"], "content-length": Buffer.byteLength(body) }); res.write(body.slice(0, 9000)); return setTimeout(() => res.destroy(), 100); }
   if (rel === "data/nowcast.json") return servedYear ? send(200, typeof servedYear === "string" ? servedYear : JSON.stringify(servedYear), TYPES[".json"]) : send(404, "");
   if (undelivered && rel.endsWith(undelivered)) return send(503, "");

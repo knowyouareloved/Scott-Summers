@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- Written by home/build.mjs from home/text.mjs: change those, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Everything comes from this site: no fonts, scripts, pictures or trackers from anyone else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Scott Summers: where your money goes, and what comes next</title>
+<meta name="description" content="Two free tools and two studies: a private spending analyser, a page that compares Japanese companies from their own filings, and forecasts that say how often they held.">
+<meta name="theme-color" content="#ffd23f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scott Summers: where your money goes, and what comes next">
+<meta property="og:description" content="Two free tools and two studies: a private spending analyser, a page that compares Japanese companies from their own filings, and forecasts that say how often they held.">
+<meta property="og:url" content="https://hiroyukisen.com/Scott-Summers/">
+<meta property="og:image" content="https://hiroyukisen.com/Scott-Summers/home/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Half the year is on file. Where will it end? One line of a company's sales is drawn to the half year, and then goes on as dashes.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://hiroyukisen.com/Scott-Summers/">
+<link rel="alternate" hreflang="en" href="https://hiroyukisen.com/Scott-Summers/">
+<link rel="alternate" hreflang="ja" href="https://hiroyukisen.com/Scott-Summers/home/ja.html">
+<link rel="icon" href="home/icon.svg" type="image/svg+xml">
+<script src="home/js.js"></script>
+<link rel="preload" href="tokyo-comps/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home/home.css">
+<script type="module" src="home/front-page.js"></script>
+</head>
+<body class="front">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <p class="brand"><a href="./" aria-current="page">Scott Summers</a></p>
+  <p class="tagline">Your spending, the companies behind it, and honest forecasts of both.</p>
+  <nav aria-label="Pages">
+    <a href="spendscape/">Spendscape</a>
+    <a href="tokyo-comps/">Tokyo Comps</a>
+    <a href="home/play.html">Beat the sum</a>
+  </nav>
+  <p class="lang"><a href="home/ja.html" lang="ja" hreflang="ja">日本語</a></p>
+</header>
+<main id="main" tabindex="-1">
+<section class="split hero" id="game" data-shown>
+  <h1><span>Half the year is on file.</span> <span>Where will it end?</span></h1>
+  <div class="about">
+    <p>Two free tools ask that: one about your own spending, one about the Japanese companies you spend it at. Both say how often their forecasts have held.</p>
+    <p class="more"><a href="spendscape/">Open Spendscape</a>
+      <a href="tokyo-comps/">Open Tokyo Comps</a></p>
+  </div>
+  <div class="clue" data-g="clue">
+    <p class="who">Mitsubishi Corporation <small>year to 31 Mar 2024</small></p>
+    <p class="ask">It ended at 90.7.</p>
+    <p>Sales went from ¥21.6tn to ¥19.6tn. Adding the second half of last year would have given 94.6.</p>
+  </div>
+  <div class="field" data-g="plot"><svg viewBox="0 0 1000 330" role="img" aria-label="Last year: 49.7 after the first half, 100 at the end. This year: 44.3 after the first half. This year ended at 90.7."><line class="l axis" x1="90" x2="500" y1="302" y2="302"/><line class="r axis" x1="500" x2="910" y1="302" y2="302"/><text class="l cal" x="90.0" y="322.0" text-anchor="start">Start</text><text class="l cal" x="492.0" y="322.0" text-anchor="end">Half year</text><text class="r cal" x="910.0" y="322.0" text-anchor="end">Full year</text><polyline class="l last" points="90.0,302.0 500.0,182.7"/><polyline class="r last" points="500.0,182.7 910.0,62.0"/><polyline class="l year" points="90.0,302.0 500.0,195.7"/><line class="r range" x1="910" x2="910" y1="84.80000000000001" y2="50.960000000000036"/><polyline class="r sum" points="500.0,195.7 910.0,75.0"/><polyline class="r year drawn" points="500.0,195.7 910.0,84.3"/><circle class="r dot" cx="910" cy="84.32" r="6"/><circle class="l dot" cx="500" cy="195.68" r="6"/><text class="l num was" x="488.0" y="171.7" text-anchor="end">last year 49.7</text><text class="r num" x="512.0" y="217.7" text-anchor="start">44.3</text><text class="r num was" x="924.0" y="68.0" text-anchor="start">100</text><text class="r num" x="924.0" y="90.3" text-anchor="start">90.7</text></svg></div>
+  <div class="foot" data-g="foot"><p class="how wide">A real case, with last year's sales set to 100. It is the middle one of the game's list, ordered by how far the plain sum was off. With JavaScript on, you can guess one yourself here.</p></div>
+</section>
+
+<section class="doors" aria-label="The two tools">
+  <article class="spend">
+    <svg class="ornament" viewBox="0 0 640 230" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80L0 72.1L13 58.7L27 39.4L40 25.2L53 27.8L67 44.8L80 63.0L93 73.6L107 77.1L120 76.8L133 75.0L147 72.5L160 69.7L173 67.4L187 66.1L200 66.3L213 67.8L227 70.3L240 73.0L253 75.5L267 77.4L280 78.6L293 79.3L307 79.5L320 79.3L333 78.4L347 76.6L360 73.9L373 70.9L387 68.6L400 68.1L413 69.5L427 72.3L440 75.3L453 77.6L467 78.9L480 79.6L493 79.9L507 79.9L520 79.6L533 78.6L547 76.5L560 73.8L573 72.1L587 72.8L600 75.4L613 77.9L627 79.3L640 79.9L640 80z"/><path d="M0 104L0 100.4L13 92.1L27 76.4L40 58.5L53 51.0L67 60.4L80 78.7L93 93.5L107 100.7L120 102.7L133 102.3L147 100.9L160 98.5L173 95.2L187 91.5L200 88.0L213 85.6L227 85.0L240 86.4L253 89.3L267 93.0L280 96.6L293 99.5L307 101.6L320 102.8L333 103.3L347 103.2L360 102.1L373 99.5L387 94.7L400 87.8L413 80.4L427 75.1L440 74.3L453 78.5L467 85.7L480 93.0L493 98.4L507 101.5L520 102.6L533 101.7L547 98.8L560 94.6L573 92.1L587 93.3L600 97.2L613 100.9L627 103.0L640 103.8L640 104z"/><path d="M0 128L0 126.5L13 122.1L27 111.3L40 94.4L53 80.2L67 80.0L80 94.0L93 110.9L107 121.9L120 126.4L133 127.5L147 127.3L160 126.5L173 124.9L187 122.4L200 118.7L213 114.1L227 109.5L240 105.8L253 104.1L267 104.8L280 107.8L293 112.2L307 116.9L320 121.0L333 124.0L347 126.0L360 127.0L373 127.5L387 127.3L400 126.3L413 124.1L427 120.0L440 114.3L453 108.4L467 104.6L480 104.5L493 108.2L507 113.9L520 119.0L533 121.2L547 119.4L560 115.0L573 111.9L587 113.6L600 118.9L613 123.9L627 126.7L640 127.7L640 128z"/><path d="M0 152L0 151.5L13 149.4L27 143.0L40 129.9L53 113.6L67 104.8L80 110.7L93 125.5L107 138.0L120 142.6L133 141.0L147 136.3L160 130.7L173 125.9L187 123.2L200 123.6L213 126.7L227 131.8L240 137.5L253 142.7L267 146.6L280 149.2L293 150.7L307 151.4L320 151.6L333 151.3L347 150.3L360 148.2L373 144.7L387 140.3L400 136.2L413 134.1L427 135.0L440 138.5L453 143.0L467 147.0L480 149.7L493 151.1L507 151.5L520 151.0L533 148.6L547 143.4L560 136.4L573 132.1L587 134.1L600 140.6L613 146.9L627 150.4L640 151.6L640 152z"/><path d="M0 176L0 175.8L13 175.0L27 171.7L40 163.2L53 148.8L67 135.2L80 132.8L93 143.6L107 158.7L120 169.1L133 173.1L147 173.4L160 171.9L173 169.5L187 166.8L200 164.2L213 162.5L227 162.0L240 163.0L253 165.2L267 167.9L280 170.6L293 172.7L307 174.2L320 175.1L333 175.6L347 175.8L360 175.8L373 175.5L387 174.8L400 173.3L413 170.8L427 167.8L440 165.2L453 164.0L467 164.9L480 167.3L493 170.4L507 172.9L520 174.2L533 174.1L547 172.4L560 169.7L573 168.0L587 168.8L600 171.4L613 173.9L627 175.3L640 175.9L640 176z"/><path d="M0 200L0 200.0L13 199.7L27 198.2L40 193.4L53 182.8L67 168.6L80 159.4L93 162.9L107 176.0L120 189.0L133 196.3L147 198.7L160 198.7L173 197.6L187 195.5L200 192.6L213 189.0L227 185.3L240 182.4L253 181.0L267 181.6L280 184.0L293 187.4L307 190.7L320 192.9L333 192.8L347 189.8L360 184.0L373 176.9L387 171.4L400 170.1L413 173.8L427 180.8L440 188.2L453 193.9L467 197.4L480 199.0L493 199.7L507 199.8L520 199.4L533 198.0L547 194.8L560 190.7L573 188.1L587 189.3L600 193.2L613 196.9L627 199.0L640 199.8L640 200z"/><path d="M0 224L0 224.0L13 223.9L27 223.3L40 220.9L53 214.3L67 202.4L80 189.6L93 184.9L107 191.5L120 202.4L133 209.0L147 209.3L160 206.0L173 202.3L187 200.2L200 200.5L213 203.1L227 207.3L240 212.0L253 216.3L267 219.5L280 221.7L293 222.9L307 223.5L320 223.8L333 223.8L347 223.5L360 222.6L373 220.4L387 216.6L400 211.1L413 205.1L427 200.9L440 200.3L453 203.6L467 209.3L480 215.2L493 219.5L507 222.0L520 222.6L533 221.1L547 217.0L560 211.5L573 208.1L587 209.7L600 214.9L613 219.9L627 222.7L640 223.7L640 224z"/></svg>
+    <h2>Spendscape</h2>
+    <p>Drop in an export from your bank and see where the money went, what repeats every month, what next month may cost and how likely you are to stay under an amount. The file is read in your browser and is never uploaded.</p>
+    <p class="more"><a href="spendscape/">Open Spendscape</a>
+      <a href="spendscape/?demo=tokyo">Try it with a made-up year in Tokyo</a></p>
+  </article>
+  <article class="tokyo">
+    <svg class="ornament" viewBox="0 0 640 230" preserveAspectRatio="none" aria-hidden="true"><path class="all" d="M120 38H470"/><path class="mid50" d="M210 38H400"/><path class="mid" d="M330 21V55"/><path class="all" d="M200 90H560"/><path class="mid50" d="M260 90H430"/><path class="mid" d="M360 73V107"/><path class="all" d="M90 142H420"/><path class="mid50" d="M180 142H390"/><path class="mid" d="M300 125V159"/><path class="all" d="M230 194H590"/><path class="mid50" d="M310 194H500"/><path class="mid" d="M380 177V211"/><path class="now" d="M345 0V230"/></svg>
+    <h2>Tokyo Comps</h2>
+    <p>Pick a company listed in Tokyo and see it beside its peers, and what its reports say about the year in progress. Underlined numbers open the filing they came from.</p>
+    <p class="more"><a href="tokyo-comps/">Open Tokyo Comps</a>
+      <a href="tokyo-comps/#7203">See Toyota as an example</a></p>
+  </article>
+</section>
+
+<section class="found wrap" aria-labelledby="found">
+  <h2 id="found">Twice we tried to beat simple rules. Neither time could we show that we had.</h2>
+  <div class="cols">
+    <div><p>We took ten years of filings by 136 companies. Every forecast could read only what had been filed by its own day, and the rule for “better” was written down before any result was seen.</p>
+      <table><caption>The two questions, for sales</caption>
+        <thead><tr><th scope="col">Question</th><th scope="col">The rules to beat</th><th scope="col">Forecasts</th><th scope="col">Our method</th></tr></thead>
+        <tbody><tr><th scope="row">Next year, from annual reports</th><td data-head="The rules to beat: ">Four, such as “same as last year”</td><td data-head="Forecasts: ">942</td><td data-head="Our method: ">No clear difference</td></tr><tr><th scope="row">This year, once the first half is reported</th><td data-head="The rules to beat: ">Five, such as the plain sum: this first half plus last year's second</td><td data-head="Forecasts: ">825</td><td data-head="Our method: ">No clear difference</td></tr></tbody>
+      </table></div>
+    <div><p>So what both tools say about companies comes from simple rules, and beside a range they print how often such ranges held before: about 7 times in 10, where 8 was the aim. Spendscape's plans for your own money come from a simulator. It was shown only after passing a test written down first, on made-up households.</p><p>“No clear difference” is not “no difference”. Seven or eight years can only show a large edge. And one rule stood out afterwards: this year's first half divided by its usual share of the year. For sales its error was 23% smaller than the plain sum's. Because we found it after looking, it still has to prove itself.</p>
+    <p class="more"><a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/tokyo-comps/docs/RESEARCH.md">The first study</a>
+      <a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/tokyo-comps/docs/NOWCAST.md">The second study</a>
+      <a href="home/shape.html">The shape of a year</a></p></div>
+  </div>
+</section>
+
+<section class="record wrap" aria-labelledby="record">
+  <h2 id="record">The test that counts is still to come</h2>
+  <div class="cols"><div><p>Every past year has now been looked at. A cleverer model that does well on them would convince nobody, us included.</p><p>So the forecasts that count are for years that were not over yet when they were locked. They were written into this repository together with the rule that will score them, and a test fails if one of them is changed.</p><p>One year cannot settle it, because all companies share its luck. We expect to need three or more. In our simulations three years gave an answer only about 3 times in 10, even if the rule is as good as it looked.</p>
+    <p class="more"><a href="tokyo-comps/#at=record">The locked forecasts, under “On the record” in Tokyo Comps</a>
+      <a href="home/machine/">Inside the forecaster: three numbers in, twenty possible years out</a>
+      <a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/tokyo-comps/docs/ARENA.md">The rule, written before the lock</a></p></div>
+  <ol class="when"><li class="done"><b>25 Dec 2026</b> The rule is written down and the forecasts are locked.</li><li><b>By the end of March 2027</b> First annual reports due, for years that end in December.</li><li><b>By the end of June 2027</b> Most of them due, for years that end in March.</li><li><b>Each July from 2027</b> One year closes and is added to the evidence.</li></ol></div>
+</section>
+
+<section class="built wrap" aria-labelledby="built">
+  <h2 id="built">How it is built</h2>
+  <dl><div><dt>The data</dt><dd>A Python pipeline reads 1,612 annual and 3,459 quarterly and half-year reports from EDINET, Japan's filing system. Each figure keeps its document, its element and the day it was filed. <a href="home/trace/">Follow one number</a> from its filing to the locked forecast.</dd></div><div><dt>The back-tests</dt><dd>A forecast dated June 2021 is made from what was on file in June 2021. Tests plant absurd later figures and check that no earlier forecast moves.</dd></div><div><dt>The checks</dt><dd>The headline numbers were worked out again by a second program that shares no code with the first. Every change to the code runs the tests, in three browsers for the pages.</dd></div><div><dt>The pages</dt><dd>Plain HTML, CSS and JavaScript. No framework, no tracker, and no request to any other site.</dd></div></dl>
+  <p class="more"><a href="https://github.com/knowyouareloved/Scott-Summers">The code on GitHub</a>
+      <a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/README.md">Read more about the project</a>
+      <a href="https://hiroyukisen.com">Made by Hiroyuki Sen, a business and data student</a></p>
+</section>
+</main>
+<footer>
+  <p>Nothing here is investment advice, and nothing is said about share prices. The forecasts have not been compared with the ones companies publish themselves, which are not in this data. Nobody outside the project has reviewed the studies.</p>
+  <p>Company figures: EDINET, Financial Services Agency of Japan, under the Public Data License 1.0, processed by this project. 出典：<a href="https://disclosure2.edinet-fsa.go.jp/">EDINET</a>（金融庁）.</p>
+  <p>The name is a nod to a comic-book character known for his vision. This project is not affiliated with or endorsed by Marvel. MIT licence.</p>
+</footer>
+</body>
+</html>

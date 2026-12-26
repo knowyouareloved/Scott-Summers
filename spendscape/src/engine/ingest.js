@@ -60,7 +60,7 @@ function parsedFile(scan) {
   scan.end();
   if (firstUse) collectEvidence(scan);
   return {
-    name: scan.name, bytes: scan.size, headers: scan.headers,
+    name: scan.name, bytes: scan.size, headers: scan.headers, titles: scan.titles,
     evidence: scan.evidence, needs: scan.needs,
     reading: hints => readingOf(scan, hints),
     resolve: hints => resolveScan(scan, hints),
@@ -88,6 +88,7 @@ export function createFileParser(name, hints) {
 /**
  * Read one CSV file without committing to a format → ParsedFile:
  *   { name, bytes, headers,
+ *     titles,                       the lines above the header row
  *     evidence: { dateOrder: 'ymd'|'dmy'|'mdy'|null, yearPlace: 'first'|'last'|null,
  *                 decimal: '.'|','|null,
  *                 signRule: 'written'|'type'|'card'|null }    what this file's rows prove,

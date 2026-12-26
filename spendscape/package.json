@@ -1,6 +1,6 @@
 {
   "name": "spendscape",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Privacy-first personal finance dashboard that runs entirely in the browser.",
   "type": "module",
   "private": true,
@@ -20,6 +20,7 @@
     "bench:check": "node bench/check.mjs",
     "bench:vault": "node bench/vault.mjs",
     "bench:forecast": "node bench/forecast.mjs",
+    "bench:plan": "node bench/plan-study.mjs --households=1",
     "bench:learn": "node --expose-gc bench/learn.mjs",
     "check:companies": "node tools/sync-companies.mjs --check",
     "sync:companies": "node tools/sync-companies.mjs",

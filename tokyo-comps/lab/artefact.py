@@ -80,6 +80,16 @@ def relabel(forecasts: dict[str, Any], table: pd.DataFrame) -> dict[str, Any]:
     return {**forecasts, "companies": companies}
 
 
+def with_every_name(forecasts: dict[str, Any]) -> dict[str, Any]:
+    """A copy whose `methods` has words for every rule a horizon names. `build` lists the rule of each target's first
+    horizon only, and its output is compared byte for byte, so what it leaves out is added where the page's file is written."""
+    used = {step["method"] for company in forecasts["companies"].values() for forecast in company["forecasts"].values()
+            if forecast["status"] == "ok" for step in forecast["horizons"] if "method" in step}
+    more = {name: dict(zip(("name_en", "name_ja", "note_en", "note_ja"), METHODS[name])) | {"kept": False}
+            for name in sorted(used - set(forecasts["methods"]))}
+    return {**forecasts, "methods": {**forecasts["methods"], **more}}
+
+
 def _later(year_end: dt.date, years: int) -> str:
     following = dt.date(year_end.year + years + (year_end.month == 12), year_end.month % 12 + 1, 1)
     return (following - dt.timedelta(days=1)).isoformat()
@@ -134,6 +144,9 @@ def build(table: pd.DataFrame, facts: Facts, ships: dict[str, Any], record: dict
                     reason = "no_range"
                     break
                 scale = 1.0 if target == "M" else float(row.base_revenue)
+                if not math.isfinite(scale):        # the year just reported is not twelve months long
+                    reason = "no_base_year"
+                    break
                 quantiles = {q: float(row[q]) for q in SHOWN}
                 if target == "G":
                     quantiles = {q: scale * math.exp(v) for q, v in quantiles.items()}

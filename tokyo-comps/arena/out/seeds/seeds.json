@@ -1,0 +1,53 @@
+{
+ "label": "WORKSHOP: exploratory. Every fiscal year scored here had been looked at before these models were built, so nothing in this file shows that a model is better than another. The test is the locked forecasts in arena/record.",
+ "targets": {
+  "O": {
+   "first": {
+    "cov80": 0.699881376,
+    "crps": 0.01701562507
+   },
+   "n": 843,
+   "open": 116,
+   "q10": {
+    "largest": 0.03568081309,
+    "typical": 0.01026023058
+   },
+   "q50": {
+    "largest": 0.0258320634,
+    "typical": 0.004910496996
+   },
+   "q90": {
+    "largest": 0.04887785605,
+    "typical": 0.01663829735
+   },
+   "second": {
+    "cov80": 0.7069988138,
+    "crps": 0.01702695629
+   }
+  },
+  "R": {
+   "first": {
+    "cov80": 0.7648484848,
+    "crps": 0.02679970921
+   },
+   "n": 825,
+   "open": 123,
+   "q10": {
+    "largest": 0.06522832391,
+    "typical": 0.02375248038
+   },
+   "q50": {
+    "largest": 0.02612896972,
+    "typical": 0.008449895842
+   },
+   "q90": {
+    "largest": 0.0437188976,
+    "typical": 0.01535557021
+   },
+   "second": {
+    "cov80": 0.76,
+    "crps": 0.02699146897
+   }
+  }
+ }
+}

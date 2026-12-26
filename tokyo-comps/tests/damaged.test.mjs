@@ -10,7 +10,8 @@ import { STRINGS } from "../src/i18n.js";
 import "../src/words-forward.js";
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"));
-const real = json("forecasts.json"), comps = json("comps.json"), universe = json("universe.json");
+// the forecasts and the comparison file of one day: a refresh renews both, and with them what is refused
+const real = json("../tests/fixtures/forecasts-2026-12.json"), comps = json("../tests/fixtures/comps-2026-12.json"), universe = json("universe.json");
 const sectorOf = (code) => Object.keys(universe.sectors).find((s) => code in universe.sectors[s].companies);
 const TODAY = "2026-12-23", CODE = "7203", PEERS = ["7267", "7201"];
 const small = () => ({ ...real, companies: Object.fromEntries([CODE, ...PEERS].map((c) => [c, structuredClone(real.companies[c])])), record: structuredClone(real.record) });

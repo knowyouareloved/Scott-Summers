@@ -16,6 +16,8 @@ import { openTrace, closeTrace } from './ui/trace.js';
 import { explanation, learningText } from './ui/learned.js';
 import { rangeChart } from './ui/range.js';
 import { forecastView, forecastCard } from './ui/forecast.js';
+import { dayLine, dayName, fileDays } from './ui/statement-day.js';
+import { planCard } from './ui/plan.js';
 import { upstreamView, upstreamCard } from './ui/upstream.js';
 import { installTooltip } from './ui/tooltip.js';
 import { fitDonutTotal, fitFigures } from './ui/fit.js';
@@ -24,7 +26,7 @@ import { h, button, closeButton, downloadCSV, unseen } from './ui/dom.js';
 import { formatMoney as fmtMoney, setCurrency, setWholeYen, validCurrency } from './ui/money.js';
 import {
   ledgerCSV, failedNotice, rereadNotice, addedNothingNotice, readingText, emptyImportMessage, hasRows,
-  withQuarantine, storedOverrides, storedLearning, storedCompanies, withOverride, descriptionText, merchantName, merchantTitle,
+  withQuarantine, storedOverrides, storedLearning, storedCompanies, storedDay, localDay, withOverride, descriptionText, merchantName, merchantTitle,
   shortMonth, longMonth, monthLabels, insightText, insightMerchants, futureNotice, countText,
 } from './ui/helpers.js';
 import {
@@ -82,6 +84,11 @@ const COMPANIES = 'spendscape.companies';
 
 // ---------- State ----------
 
+/** Nothing asked yet: the card then starts with this month and a round amount near its middle. */
+function newQuestion() {
+  return { amount: /** @type {string | null} */ (null), period: '', change: /** @type {import('./engine/types.js').PlanChange | null} */ (null), open: false };
+}
+
 // ?engine=sync runs the same engine on the main thread (also what happens if the worker fails).
 const forceSync = params.get('engine') === 'sync';
 const client = createClient({ forceSync });
@@ -96,6 +103,10 @@ const state = {
   exporting: false, // "Export CSV" is collecting rows: a second click does not start another download
   emptyRun: null,   // the run of an import that loaded no rows; its receipt is on the landing page
   companies: storedCompanies(store.get(COMPANIES, {})),   // corrections of the Upstream card, { answer key: { code | null, name } }
+  /** @type {{ day: string, lastRow: string } | null} */
+  day: null,        // the day the person says the statement was made; about this ledger only, so never in localStorage
+  /** The question of the Plan ahead card: what was typed and chosen, for as long as this ledger is open. */
+  question: newQuestion(),
   snapshot: null,   // data/companies.json as it was read (loadSnapshot)
   /** @type {{ currency: string, overrides: any, companies: any } | null} your own settings, while the Tokyo demo is open with its own */
   tokyo: null,
@@ -111,6 +122,7 @@ const seq = {
   table: 0,     // transactions-table requests
   load: 0,      // imports
   quarantine: 0,   // "Show all" requests for the quarantined rows
+  plan: 0,      // requests for the plan ahead
 };
 
 /**
@@ -242,15 +254,19 @@ async function apply(promise) {
 // Settles when the newest import has ended and the vault has been told of it.
 let importing = Promise.resolve();
 
-/** Import one or more files. On an open dashboard this adds to the ledger. */
-async function load(files) {
+/**
+ * Import one or more files. On an open dashboard this adds to the ledger. `about` is the date of each
+ * and the day it was first opened (fileDays); a restore brings them, for anything else they are read now.
+ */
+async function load(files, about = null) {
   const list = [...(files ?? [])];
   if (!list.length || state.busy) return;
   if (vault.takes(list)) return;   // a .spendscape snapshot is opened, not imported
-  await (importing = importFiles(list));
+  const now = new Date();
+  await (importing = importFiles(list, about ?? list.map(file => fileDays(file, now))));
 }
 
-async function importFiles(list) {
+async function importFiles(list, about) {
   const wasOnDashboard = !$('#dashboard').hidden;
   const focusWasOnLanding = $('#landing').contains(document.activeElement);
   const before = state.run;
@@ -265,7 +281,7 @@ async function importFiles(list) {
   }
   let next;
   try {
-    next = await apply(client.ingest(list));
+    next = await apply(client.ingest(list, about));
   } catch (err) {
     if (current()) showError(err?.message || 'Could not read that file.');
     return;
@@ -277,7 +293,9 @@ async function importFiles(list) {
   showLandingError('');
   showPage('dashboard');
   showImportNotice(before, next.run, list.length);
-  vault.imported(list, next.run);
+  // An answer about the day was about the rows there were then.
+  if (state.day && state.day.lastRow !== next.run.ledger.to) state.day = null;
+  vault.imported(list, next.run, about);
   loadSnapshot();
   if (!wasOnDashboard) {
     window.scrollTo({ top: 0 });
@@ -324,7 +342,9 @@ function startOver() {
   client.reset().catch(() => {});
   state.run = state.results = null;
   state.table = { rows: [], total: 0 };
-  state.emptyRun = state.quarantineAll = null;
+  state.emptyRun = state.quarantineAll = state.day = null;
+  state.question = newQuestion();
+  $('#plan').replaceChildren();
   if (state.tokyo) leaveTokyo();
   vault.cleared();
   resetStrip();   // the next ledger's receipt starts closed
@@ -341,10 +361,10 @@ function startOver() {
 
 /**
  * Replace the open ledger with a saved one (the vault or a snapshot file, src/ui/vault.js):
- * its corrections, its currency and its learning switch first, then its files in one import,
+ * its corrections, its currency, its learning switch and what was said about its day first, then its files in one import,
  * in their saved order. Resolves with the run of that import, or null when nothing was loaded.
  */
-async function restore({ files, overrides, currency, learning, companies, demo }) {
+async function restore({ files, about, overrides, currency, learning, companies, day, demo }) {
   startOver();
   state.overrides = storedOverrides(overrides, CATEGORY_NAMES);
   $('#currency').value = validCurrency(currency, offeredCurrencies);
@@ -363,7 +383,9 @@ async function restore({ files, overrides, currency, learning, companies, demo }
   // What was kept is the Tokyo demo: it comes back in yen, with its categories and its "made-up person"
   // line, and the settings above, which are the visitor's own, wait behind it as they did.
   if (demo === 'tokyo') enterTokyo();
-  await load(files);
+  state.day = storedDay(day);
+  if (state.day) client.setDay(state.day).catch(() => {});
+  await load(files, about);
   return state.run;
 }
 
@@ -452,6 +474,18 @@ function correctCompany(answer, code, name) {
 /** On is the default and leaves no item behind; off is one word. */
 function rememberLearning(on) {
   if (on) store.remove(LEARNING); else store.set(LEARNING, 'off');
+}
+
+/**
+ * The day the statement was made, as the person says it ('YYYY-MM-DD'), or null: decide it from the
+ * files again. It is kept with the ledger where that is kept, and nowhere else.
+ */
+async function changeDay(day) {
+  const said = day === null ? null : { day, lastRow: state.results.statement.lastRow };
+  try { if (!await apply(client.setDay(said))) return; } catch (err) { return showNotice(`Could not change the day: ${err.message}`); }
+  state.day = said;
+  vault.changed();
+  /** @type {HTMLElement | null} */ (document.querySelector('#forecast [data-k="day"]'))?.focus({ preventScroll: true });
 }
 
 /** Let similar merchants follow the corrections, or not; remembered on this device. */
@@ -545,6 +579,7 @@ function render() {
   renderKpis(summary, recurring);
   renderRange(footers);
   renderForecast(state.results.forecast);
+  renderPlan();
   renderBars();
 
   const ring = donut({ entries: byCategory, colors: COLORS, fmt: fmtMoney, centerLabel: 'total spent' });
@@ -639,11 +674,53 @@ function renderRange(footers) {
  */
 function renderForecast(forecast) {
   const view = forecastView(forecast, { fmt: fmtMoney, shortLabel: shortMonth });
-  const { node, marks } = forecastCard(view, { traceButton });
+  const { statement } = state.results;
+  const day = statement && (view.ok || statement.source === 'you') ? dayLine(statement, { today: localDay(new Date()), onDay: changeDay }) : null;
+  const { node, marks } = forecastCard(view, { traceButton, day });
   $('#forecastAsOf').textContent = view.ok ? view.headline : '';
   $('#forecast').replaceChildren(node);
   traceMarks(node.querySelector('.fc-chart'), marks, mark => view.chart.columns[mark.dataset.index].trace, linearMove);
 }
+
+/**
+ * The Plan ahead card (src/ui/plan.js). Its futures are asked for when the dashboard is on screen, so that no import waits
+ * for them, and its record after that. A card that is already there stands until the new one has its figures; the
+ * engine keeps a plan while the rows and the day stand, so a redraw for a currency or a category asks for nothing new.
+ */
+async function renderPlan() {
+  const current = latest('plan');
+  try {
+    // The change that was being tried may be about a bill this ledger no longer has: then the plan has no \`changed\`.
+    const plan = await client.plan(state.question.change);
+    if (!current()) return;
+    if (plan.status === 'ok' && !plan.changed) state.question.change = null;
+    const card = planCard(plan, { fmt: fmtMoney, daily: state.results.daily, traceButton, traceMarks: planMarks, onChange: tryChange, state: state.question, shortLabel: shortMonth });
+    $('#planAsOf').textContent = plan.status === 'ok' ? `${plan.paths.toLocaleString()} simulated futures from ${dayName(plan.asOf)} · “likely” means 8 times in 10` : '';
+    $('#plan').replaceChildren(card.node);
+    if (plan.status !== 'ok') return;
+    plannedOn = card;
+    const record = await client.planRecord();
+    if (current() || plannedOn === card) card.setRecord(record);
+  } catch (err) {
+    if (current()) $('#plan').replaceChildren(h('p', 'fc-none', `The plan could not be made: ${err.message}`));
+  }
+}
+/** @type {ReturnType<typeof planCard> | null} the card on screen */
+let plannedOn = null;
+
+/** One bill changed in the card: the same futures again, drawn into the card that asked. */
+async function tryChange(change) {
+  const current = latest('plan'), card = plannedOn;
+  try {
+    const plan = await client.plan(change);
+    if (current() && card === plannedOn && plan.status === 'ok') card?.setPlan(plan);
+  } catch (err) {
+    if (current()) showNotice(`Could not try that change: ${err.message}`);
+  }
+}
+
+/** The month ends of the fan as one tab stop with arrow keys, like every chart. */
+const planMarks = (root, marks, spec) => traceMarks(root, marks, spec, linearMove);
 
 /** The Upstream card (src/ui/upstream.js). A redraw gives the focus back to the control that was used. */
 function renderUpstream(upstream) {
@@ -1138,10 +1215,10 @@ const vault = installVault({
   host: {
     // While the Tokyo demo is open these are your own, not the demo's, with a mark that the files are the demo:
     // without it a kept demo came back in your currency, uncategorised, and no longer said to be made up.
-    // `companies` is left out while it is empty.
+    // `companies` and `day` are left out while there is nothing to keep.
     settings() {
       const { currency, overrides, companies } = state.tokyo ?? { currency: $('#currency').value, overrides: state.overrides, companies: state.companies };
-      return { currency, overrides, learning: $('#learning').checked, ...(Object.keys(companies).length && { companies }), ...(state.tokyo && { demo: 'tokyo' }) };
+      return { currency, overrides, learning: $('#learning').checked, ...(Object.keys(companies).length && { companies }), ...(state.day && { day: state.day }), ...(state.tokyo && { demo: 'tokyo' }) };
     },
     restore,
     hasLedger: () => state.run !== null,

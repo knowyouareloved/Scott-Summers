@@ -8,7 +8,7 @@ import { h, s } from "./dom.js";
 import "../words-forward.js";
 import "./forwardtrace.js";
 
-const RESEARCH = "https://github.com/knowyouareloved/tokyo-comps/blob/main/docs/RESEARCH.md";
+const RESEARCH = "https://github.com/knowyouareloved/Scott-Summers/blob/main/tokyo-comps/docs/RESEARCH.md";
 export const show = (ctx, target, v) => (target === "operating_margin" ? ctx.pct(v) : ctx.yen(v));
 export const methodName = (ctx, id) => { const m = ctx.state.forward?.methods?.[id]; return m ? (ctx.lang === "ja" ? m.name_ja : m.name_en) : id; };
 /** A number that opens where it comes from (src/view/forwardtrace.js). */

@@ -22,7 +22,7 @@
 //              memory.
 //   stale      another tab saved after this one read the vault. This tab stops saving.
 import { h, button, closeButton, download } from './dom.js';
-import { plural, countText as count } from './helpers.js';
+import { plural, localDay, countText as count } from './helpers.js';
 import { VaultError } from '../vault/container.js';
 import { idbStore } from '../vault/store.js';
 import { createVault, writeSnapshot, openSnapshot, compareLedger, ledgerFacts } from '../vault/vault.js';
@@ -35,10 +35,8 @@ export const SNAPSHOT_SUFFIX = '.spendscape';
 const NO_LEDGER = Object.freeze({ rows: 0, checksum: '', totals: { rowsRead: 0, loaded: 0, duplicates: 0, quarantined: 0 } });
 const NO_RECOVERY = 'There is no recovery. The passphrase is not stored anywhere and nobody can reset it: if it is forgotten, what it protects cannot be opened by you or by anyone.';
 /** What a vault and a snapshot hold, in the same words wherever the page says it. */
-const SAVED = 'the imported files, your category and company corrections, the currency and the learning switch';
+const SAVED = 'the imported files with their dates, your category and company corrections, the currency and the learning switch';
 const isSnapshotName = name => String(name ?? '').toLowerCase().endsWith(SNAPSHOT_SUFFIX);
-/** 2026-12-21, by the reader's own calendar (toISOString would give the UTC day). */
-const localDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** A button of the status line; `title` says more than its one or two words do. */
 function small(label, onClick, title = '') {
@@ -48,14 +46,14 @@ function small(label, onClick, title = '') {
 }
 
 /**
- * installVault({ line, landing, links, host }) → { imported, cleared, keeps, takes, mayStartOver }
+ * installVault({ line, landing, links, host }) → { imported, changed, cleared, keeps, takes, mayStartOver }
  *
  *   line      element on the dashboard for the one-line status and its buttons
  *   landing   element on the landing page for the unlock card or the status line
  *   links     element on the landing page for "Open a snapshot"
  *   host      what the page lends:
- *     settings()                 → { currency, overrides, learning, companies, demo } as they are now (demo: 'tokyo' while that demo is open)
- *     restore({ files, overrides, currency, learning, companies, demo }) → Promise<run | null>: replace the
+ *     settings()                 → { currency, overrides, learning, companies, day, demo } as they are now (demo: 'tokyo' while that demo is open)
+ *     restore({ files, about, overrides, currency, learning, companies, day, demo }) → Promise<run | null>: replace the
  *                                open ledger
  *     hasLedger()                is a ledger open?
  *     importing()                → Promise that settles when the running import has ended and
@@ -70,7 +68,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
 
   let mode = 'off';
   let canStore = true;         // false once the browser has refused to store anything here
-  let imports = [];            // the session's files, in import order: [{ name, blob }]
+  let imports = [];            // the session's files, in import order: [{ name, blob, made, opened }], the last two as fileDays() gives them
   /** @type {import('../vault/types.js').SavedLedger} */
   let facts = NO_LEDGER;       // rows, checksum and receipt totals of the open ledger
   let saving = 0;              // saves under way: one can start in the instant another ends
@@ -500,16 +498,20 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     const wasUnlocked = mode === 'unlocked';
     if (source === 'snapshot') await saveInFlight;   // the ledger being replaced is still being saved
     restoring = true;
+    // The files are new objects, dated now: their own dates are the ones they were saved with. A ledger
+    // saved before those were kept says only that its files were no younger than the save.
+    const savedOn = new Date(saved.savedAt);
+    const about = saved.imports.map(({ made, opened }) => ({ made: made ?? null, opened: opened ?? (Number.isNaN(savedOn.getTime()) ? null : localDay(savedOn)) }));
     let run = null;
     try {
-      const { overrides, currency, learning, companies, demo } = saved.settings ?? {};
-      run = await host.restore({ files, overrides, currency, learning, companies, demo });
+      const { overrides, currency, learning, companies, day, demo } = saved.settings ?? {};
+      run = await host.restore({ files, about, overrides, currency, learning, companies, day, demo });
     } finally {
       restoring = false;
     }
     // Every restored file stays in the session, also one the engine no longer reads: a later
     // save must never drop a source because of how this version read it.
-    imports = files.map(file => ({ name: file.name, blob: file }));
+    imports = files.map((file, k) => ({ name: file.name, blob: file, ...about[k] }));
     facts = run ? ledgerFacts(run) : NO_LEDGER;
     if (source === 'vault') { mode = 'unlocked'; goneElsewhere = false; }
     if (mode === 'unlocked') navigator.storage?.persisted?.().then(yes => { persisted = yes; }, () => {});
@@ -684,7 +686,7 @@ export function installVault({ line, landing, links, host, store = idbStore() })
       },
     }, from);
     if (!blob) return;
-    download(`spendscape-${localDate(new Date())}${SNAPSHOT_SUFFIX}`, blob, 'application/octet-stream');
+    download(`spendscape-${localDay(new Date())}${SNAPSHOT_SUFFIX}`, blob, 'application/octet-stream');
     tell(`Snapshot exported (${byteSize(blob.size)}) and checked: opened again, it gives ${count(state.ledger.rows)} ${plural(state.ledger.rows, 'row')}, checksum ${state.ledger.checksum}.`);
   }
 
@@ -796,18 +798,23 @@ export function installVault({ line, landing, links, host, store = idbStore() })
     /** Resolves once the page knows whether a vault exists. */
     ready,
 
-    /** An import loaded rows: `list` is what was handed to the engine, `run` its answer. */
-    imported(list, run) {
+    /** An import loaded rows: `list` is what was handed to the engine, `run` its answer, `about` the files' days. */
+    imported(list, run, about) {
       if (restoring) return;
       // The receipts of this call are the last ones; a file with an error on its receipt was not read.
       const receipts = run.files.slice(-list.length);
       list.forEach((item, k) => {
         if (receipts[k]?.error) return;
-        imports.push({ name: receipts[k]?.name ?? String(item.name), blob: item instanceof Blob ? item : new Blob([item.text]) });
+        imports.push({ name: receipts[k]?.name ?? String(item.name), blob: item instanceof Blob ? item : new Blob([item.text]), made: about?.[k]?.made ?? null, opened: about?.[k]?.opened ?? null });
       });
       facts = ledgerFacts(run);
       landingNote = null;
       if (mode === 'unlocked') queueSave(); else render();
+    },
+
+    /** Something that belongs to this ledger and to no other changed (the day it is counted from). */
+    changed() {
+      if (mode === 'unlocked' && !restoring) queueSave();
     },
 
     /** The page threw its ledger away ("New file"). */

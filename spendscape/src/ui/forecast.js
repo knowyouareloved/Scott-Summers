@@ -13,6 +13,7 @@
 import { h, chevron } from './dom.js';
 import { plural, ordinal, merchantName } from './helpers.js';
 import { monthYear } from './traces.js';
+import { shortDayName } from './statement-day.js';
 
 const REPLAY_COLUMNS = 12;   // replayed months drawn, newest last: sixteen columns still fit a 360px phone
 const LISTED_CHARGES = 10;   // bills a trace names before "and N more"
@@ -137,12 +138,13 @@ function currentTrace(forecast, fmt) {
 /**
  * A replayed month: the value is what was really spent, and the rows reproduce it. The fold
  * is a month forecast from the end of an earlier one (`madeAfter`) or, for the replay of a
- * month in progress, from its own `day` with what was spent by then.
+ * month in progress, from its own `day` with what was spent by then: the day of the month the
+ * statement was made on (`dayKnown`), or that of the last row by then.
  */
-export function replayTrace(fold, fmt) {
+export function replayTrace(fold, fmt, dayKnown = false) {
   const made = fold.madeAfter
     ? `the forecast made after ${fold.madeAfter}, from the months up to then`
-    : `the forecast made on the ${ordinal(fold.day)}, the day of the last row by then, with ${fmt(fold.spentSoFar)} spent`;
+    : `the forecast made on the ${ordinal(fold.day)}${dayKnown ? '' : ', the day of the last row by then'}, with ${fmt(fold.spentSoFar)} spent`;
   return {
     label: `${monthYear(fold.month)}, spent`,
     value: fold.actual,
@@ -337,7 +339,7 @@ export function forecastView(forecast, { fmt: money = String, shortLabel = month
     ...column('replay', fold), actual: at(fold.actual), miss: !fold.inside,
     tip: `${monthYear(fold.month)} · ${fold.madeAfter ? '' : `on the ${ordinal(fold.day)}: `}forecast ${estimate(fold.point)}, ${likely(fold)} · `
       + `spent ${fmt(fold.actual)}, ${fold.inside ? 'inside' : 'outside'} the range`,
-    trace: replayTrace(fold, fmt),
+    trace: replayTrace(fold, fmt, forecast.dayKnown),
   }));
   tiles.forEach((tile, k) => {
     const m = ahead[k], now = m === currentMonth;
@@ -354,7 +356,7 @@ export function forecastView(forecast, { fmt: money = String, shortLabel = month
 
   return {
     ok: true,
-    headline: `as of ${forecast.asOf} · “likely” means ${likelyOdds(level)}`,
+    headline: `as of ${shortDayName(forecast.asOf)} · “likely” means ${likelyOdds(level)}`,
     warning: warningText(forecast),
     tiles,
     chart: {
@@ -411,14 +413,15 @@ const PHONE = '(max-width: 720px)';
 const legendItem = (cls, text) => h('span', 'fc-key', h('i', `fc-swatch ${cls}`), text);
 
 /**
- * forecastCard(view, { traceButton }) → { node, marks }
+ * forecastCard(view, { traceButton, day }) → { node, marks }
  *   traceButton(text, label, spec)   the page's number-that-opens-a-trace (src/app.js)
+ *   day                              the line that says which day it is counted from (statement-day.js), or null
  * `marks` are the chart's columns, in order: the page makes them one tab stop with arrow
  * keys, like every other chart, and opens view.chart.columns[i].trace for marks[i].
  */
-export function forecastCard(view, { traceButton }) {
+export function forecastCard(view, { traceButton, day = null }) {
   if (!view.ok) {
-    return { node: h('div', 'fc', h('p', 'fc-none', h('strong', '', 'No forecast yet. '), view.reason)), marks: [] };
+    return { node: h('div', 'fc', h('p', 'fc-none', h('strong', '', 'No forecast yet. '), view.reason), day), marks: [] };
   }
   const tiles = h('ul', 'fc-tiles', ...view.tiles.map(tile => h('li', 'fc-tile',
     h('div', 'fc-tile-label', tile.label, tile.tag && ' ', tile.tag && h('span', 'badge', tile.tag)),
@@ -468,6 +471,6 @@ export function forecastCard(view, { traceButton }) {
   const warning = view.warning && h('p', 'fc-warning', h('strong', '', '⚠ Not holding. '), view.warning);
   if (warning) warning.setAttribute('role', 'note');
   const verdict = h('div', 'fc-verdict', ...view.verdict.map(sentence => h('p', '', sentence)));
-  const node = h('div', 'fc', warning || null, tiles, verdict, details);
+  const node = h('div', 'fc', warning || null, tiles, day, verdict, details);
   return { node, marks };
 }
