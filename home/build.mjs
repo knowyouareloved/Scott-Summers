@@ -32,8 +32,8 @@ const still = (lang) => {
 };
 const ICON = "home/icon.svg";
 
-/** base: the way back to the root of the site from this page. */
-function shell({ lang, base, path, other, title, about, main, script, cls }) {
+/** base: the way back to the root of the site from this page. css: a page's own stylesheets, after home.css. */
+function shell({ lang, base, path, other, title, about, main, script, cls, css = [] }) {
   const t = TEXT[lang], url = SITE + path;
   return `<!DOCTYPE html>
 <!-- Written by home/build.mjs from home/text.mjs: change those, not this file. -->
@@ -61,7 +61,7 @@ function shell({ lang, base, path, other, title, about, main, script, cls }) {
 <link rel="icon" href="${base}${ICON}" type="image/svg+xml">
 <script src="${base}home/js.js"></script>
 <link rel="preload" href="${base}tokyo-comps/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${base}home/home.css">
+<link rel="stylesheet" href="${base}home/home.css">${css.map((f) => `\n<link rel="stylesheet" href="${base}home/${f}">`).join("")}
 <script type="module" src="${base}home/${script}"></script>
 </head>
 <body class="${cls}">
@@ -266,6 +266,8 @@ function pitch() {
   return `<svg class="ornament" viewBox="0 0 640 230" preserveAspectRatio="none" aria-hidden="true">${rows.map((xs, k) => { const y = 38 + k * 52; return `<path class="all" d="M${xs[0]} ${y}H${xs[4]}"/><path class="mid50" d="M${xs[1]} ${y}H${xs[3]}"/><path class="mid" d="M${xs[2]} ${y - 17}V${y + 17}"/>`; }).join("")}<path class="now" d="M345 0V230"/></svg>`;
 }
 
+/** What a page in a folder of its own is given (home/trace/page.mjs): it imports nothing from here, so there is no circle. */
+export const KIT = { shell, esc, more, json, CODE, FACTS };
 export const PAGES = { "index.html": () => front("en"), "home/ja.html": () => front("ja"), "home/play.html": () => play("en"), "home/play.ja.html": () => play("ja"), "home/shape.html": () => shape("en"), "home/shape.ja.html": () => shape("ja"), "404.html": lost };
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").at(-1))) {
