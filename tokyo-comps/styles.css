@@ -273,7 +273,7 @@ tr.out > * { color: var(--muted); } tr.out .co { text-decoration: line-through; 
 .comps tbody + tbody tr.med > * { color: var(--ink); font-weight: 650; }
 .pitch table { font-size: 15px; } .pitch th, .pitch td { border-color: var(--yard); } .pitch thead th { border-color: var(--chalk-2); }
 .narrow-only { display: none; }
-.seg { display: flex; gap: 22px; }
+.seg { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .seg-o { cursor: pointer; } .seg-o input { position: absolute; opacity: 0; }
 .seg-o span { display: block; padding: 9px 0; border-bottom: 3px solid transparent; color: var(--muted); }
 .seg-o input:checked + span { color: var(--ink); border-color: var(--ink); font-weight: 600; }

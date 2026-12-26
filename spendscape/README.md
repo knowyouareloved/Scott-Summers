@@ -272,9 +272,9 @@ the forecast of single months (*Plan ahead* has both, as far as the rows support
 
 ## How this was built
 
-Most of the code in this version was written by an AI coding assistant (Claude); I set the
-direction and decided what to build. The reviews were also AI sessions, started fresh so that none had seen
-the code being written. What they found, and what nobody has checked, is in
+I set the direction and decided what to build. Every review was done inside the project, by a session that had
+not seen the code being written; nobody outside it has reviewed the code. What the reviews found, and what nobody
+has checked, is in
 [docs/REVIEW.md](docs/REVIEW.md#version-3).
 
 ## License

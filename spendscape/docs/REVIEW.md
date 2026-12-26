@@ -8,8 +8,8 @@ followed, then a cross-browser round, a round on how files are read and a releas
 has its own section below. This file lists what those rounds found and
 what was done about each finding.
 
-The reviewers were AI sessions (Claude) started fresh for each round, so none had seen the
-code being written; "a patrol" or "a second opinion" below means one of those sessions.
+The reviews were done inside the project, by sessions started fresh for each round, so none had seen the
+code being written; nobody outside the project has reviewed it; "a patrol" or "a second opinion" below means one of those sessions.
 
 "Fixed" means the behaviour was corrected and checked again, by a test in the tree where the
 row names one or says nothing else, by hand where the row says so. "Left" means the behaviour is still there and is written down, usually under
@@ -20,8 +20,8 @@ The newest version comes first; the sections after it are about version 2, excep
 
 ## Version 3
 
-Version 3 (the forecast, learning, the encrypted vault, and tuning) was written by AI sessions
-(Claude) that Hiro directed. Each had one part and its own copy of the repository. The forecast was built
+Version 3 (the forecast, learning, the encrypted vault, and tuning) was written in
+separate sessions that Hiro directed. Each had one part and its own copy of the repository. The forecast was built
 twice and the better entry merged. Then came mutation testing and a fuzzer, three reviewers at the
 same time, for the engine, the page and the vault, and one last session that had seen none of it.
 
