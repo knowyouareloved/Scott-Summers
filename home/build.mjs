@@ -8,6 +8,7 @@ import { readCases, minus } from "./game.js";
 import { frame, roof, shapes } from "./plot.js";
 import { WORDS, yearName, yen } from "./words.js";
 import { TEXT, LOCKED } from "./text.mjs";
+import { pages as trace } from "./trace/page.mjs";
 
 const at = (p) => new URL(`../${p}`, import.meta.url), json = (p) => JSON.parse(readFileSync(at(p), "utf8"));
 /** Where GitHub Pages serves the repository. Only the 404 page and the absolute links a share needs know it. */
@@ -268,7 +269,7 @@ function pitch() {
 
 /** What a page in a folder of its own is given (home/trace/page.mjs): it imports nothing from here, so there is no circle. */
 export const KIT = { shell, esc, more, json, CODE, FACTS };
-export const PAGES = { "index.html": () => front("en"), "home/ja.html": () => front("ja"), "home/play.html": () => play("en"), "home/play.ja.html": () => play("ja"), "home/shape.html": () => shape("en"), "home/shape.ja.html": () => shape("ja"), "404.html": lost };
+export const PAGES = { "index.html": () => front("en"), "home/ja.html": () => front("ja"), "home/play.html": () => play("en"), "home/play.ja.html": () => play("ja"), "home/shape.html": () => shape("en"), "home/shape.ja.html": () => shape("ja"), "404.html": lost, ...trace(KIT) };
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").at(-1))) {
   const check = process.argv.includes("--check"), stale = [];
