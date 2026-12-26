@@ -89,3 +89,17 @@ def test_republishing_takes_the_rules_from_the_fold_table_and_leaves_the_run_alo
     quantiles = lambda f: [[step[q] for q in artefact.SHOWN] for c in f["companies"].values() for t in c["forecasts"].values()      # noqa: E731
                            if t["status"] == "ok" for step in t["horizons"]]
     assert quantiles(fixed) == quantiles(run)                             # no number moves
+
+
+def test_a_year_that_is_not_twelve_months_long_gives_no_forecast_in_yen():
+    """A company that has just moved its year end: growth can be forecast, but there is no twelve-month figure to put it on.
+    The file said status "ok" with empty quantiles, and the company file for Spendscape could not be made from it."""
+    from lab import facts
+    smoke, panel = ROOT / "lab" / "out" / "smoke", facts.read(ROOT / "data" / "history_synthetic")
+    table, results = study.read_folds(smoke), json.loads((smoke / "results.json").read_text(encoding="utf-8"))
+    build = lambda t: artefact.build(t, panel, results["ships"], results["record"], {}, ROOT / "data" / "history_synthetic", {})["companies"]     # noqa: E731
+    code, before = next((c, v) for c, v in build(table).items() if v["forecasts"]["revenue"]["status"] == "ok")
+    table.loc[(table.code == code) & (table.base_year_end == before["base_fy"]), "base_revenue"] = float("nan")
+    after = build(table)[code]["forecasts"]
+    assert after["revenue"] == {"status": "none", "reason": "no_base_year"}
+    assert after["operating_margin"] == before["forecasts"]["operating_margin"]      # a margin needs no revenue to stand on

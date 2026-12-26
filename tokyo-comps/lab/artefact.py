@@ -144,6 +144,9 @@ def build(table: pd.DataFrame, facts: Facts, ships: dict[str, Any], record: dict
                     reason = "no_range"
                     break
                 scale = 1.0 if target == "M" else float(row.base_revenue)
+                if not math.isfinite(scale):        # the year just reported is not twelve months long
+                    reason = "no_base_year"
+                    break
                 quantiles = {q: float(row[q]) for q in SHOWN}
                 if target == "G":
                     quantiles = {q: scale * math.exp(v) for q, v in quantiles.items()}

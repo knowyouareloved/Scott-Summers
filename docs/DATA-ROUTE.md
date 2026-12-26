@@ -89,7 +89,7 @@ so on its page and gives the link that opens it by hand.
 beside them, annual reports, half-year reports, the ranges for next year, the company file with its copy in
 Spendscape, and last `python -m arena.score`, which holds the locked forecasts against whatever has been reported.
 
-**What it promises**, each point with a test that makes it fail (`tools/test_refresh.py`):
+**What it promises**, each point with a test that makes it fail (`tools/test_refresh.py`, `tokyo-comps/tests/test_extend.py`):
 
 - *Old files stay on failure.* A stage is all or nothing. Every one of its commands was made to fail in turn: each
   time that stage's files were back as they were, and the other stages' work was kept.
