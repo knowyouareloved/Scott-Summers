@@ -98,6 +98,8 @@ CHECKS = (
     ("tokyo-comps", "python -m pipeline.inyear --check"), ("tokyo-comps", "python -m pipeline.inyear --frozen"),
     ("tokyo-comps", "python -m tools.snapshot --check"), ("tokyo-comps", "python -m pytest -q"),
     ("tokyo-comps", "node --test tests/*.test.mjs"), ("spendscape", "npm test --silent"), ("spendscape", "npm run --silent check:companies"),
+    (".", "python home/tools/cases.py --check"), (".", "python home/tools/shape.py --check"), (".", "python home/tools/trace.py --check"),
+    ("tokyo-comps", "python ../home/tools/machine.py --check"), (".", "node home/build.mjs --check"), (".", "node --test home/tests/*.test.mjs"),
     (".", "tools/land-check.sh"), (".", "test ! -e tokyo-comps/arena/score.py || (cd tokyo-comps && python -m arena.score --check)"),
 )
 
