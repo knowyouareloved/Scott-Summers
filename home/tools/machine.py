@@ -92,14 +92,19 @@ class Shared:
 
 # ---------- the forecasts ----------
 
-def forecasts(open_cases: list[cases.Case], fits: list[cases.Known], use: dict[Any, int], settings: entrants.Settings) -> dict[str, str]:
+def posteriors(open_cases: list[cases.Case], fits: list[cases.Known], use: dict[Any, int], settings: entrants.Settings) -> dict[int, hier.Fit]:
+    """Every posterior the open years stand on, the newest among them, each sampled once: two companies of one day share it."""
+    return {k: entrants.believed(fits[k], "R", hier.FULL, settings) for k in sorted({len(fits) - 1, *(use[(c.code, c.fy_end)] for c in open_cases)})}
+
+
+def forecasts(open_cases: list[cases.Case], fits: list[cases.Known], use: dict[Any, int], sampled: dict[int, hier.Fit]) -> dict[str, str]:
     with open(TOKYO / "arena" / "record" / "2026" / "forecasts.csv", encoding="utf-8") as f:
         locked = {(r["entrant"], r["code"], r["fy_end"]): r for r in csv.DictReader(f) if r["target"] == "R"}
     lock = json.loads((TOKYO / "arena" / "record" / "2026" / "lock.json").read_text(encoding="utf-8"))
     names = {r["code"]: r for r in csv.DictReader(open(TOKYO / "data" / "inyear" / "companies.csv", encoding="utf-8"))}
     entry = {(c["code"], c["fy_end"]): c for c in lock["companies"]}
     main = len(fits) - 1
-    fit = entrants.believed(fits[main], "R", hier.FULL, settings)
+    fit = sampled[main]
     shared = Shared(fit)
     u, h = shared.year(2026)
     stranger = np.random.default_rng(SEED).normal(size=(2, USE))
@@ -118,7 +123,7 @@ def forecasts(open_cases: list[cases.Case], fits: list[cases.Known], use: dict[A
         key = (case.code, case.fy_end.isoformat())
         if ("hier", *key) not in locked:
             continue
-        own_fit = entrants.believed(fits[use[(case.code, case.fy_end)]], "R", hier.FULL, settings)
+        own_fit = sampled[use[(case.code, case.fy_end)]]
         row = locked[("hier", *key)]
         again = np.maximum(entrants.hier_fine(own_fit, case, USE)[entrants._AT], math.log(case.ytd))
         there = np.array([float(row[f"q{5 * k:02d}"]) for k in range(1, 20)])
@@ -311,8 +316,8 @@ def build() -> dict[str, str]:
     everything = [c for c in cases.build(data, read_folds(TOKYO / "nowcast" / "out" / "real" / "folds.csv.gz")) if c.target == "R"]
     fits, use = cases.refits(everything, data, "R")
     open_cases = [c for c in everything if c.cohort >= 2026 and c.truth is None]
-    main_fit = entrants.believed(fits[-1], "R", hier.FULL, settings)
-    return {**forecasts(open_cases, fits, use, settings), **the_map(main_fit), **borrowing(fits[-1], settings)}
+    sampled = posteriors(open_cases, fits, use, settings)
+    return {**forecasts(open_cases, fits, use, sampled), **the_map(sampled[len(fits) - 1]), **borrowing(fits[-1], settings)}
 
 
 def main(argv: list[str]) -> int:
