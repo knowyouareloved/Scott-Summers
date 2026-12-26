@@ -2,7 +2,7 @@
 
 ## Arena, December 2026
 
-Forecasts put on record before their outcomes exist, with the rule that will score them.
+Forecasts put on record before the annual reports that will answer them exist, with the rule that will score them.
 
 - **Why.** Two studies could not show that a model beats simple arithmetic, and by now every past year has been
   looked at. A cleverer model that does well on those years proves nothing.

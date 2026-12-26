@@ -193,6 +193,10 @@ footer { margin: 80px var(--edge) 0; padding: 20px 0 48px; border-top: 2px solid
   dl > div { grid-template-columns: minmax(0, 1fr); }
   .found thead { display: none; } .found tr { display: grid; border-bottom: 1px solid var(--rule); padding: 9px 0; } .found :is(th, td) { border: 0; padding: 1px 0; } .found tbody th { font-weight: 700; } .found td::before { content: attr(data-head); font-weight: 400; color: var(--muted); }
 }
+@media (max-width: 360px) { /* the dial and its button on one line, the button on the open ground, where its words can be read */
+  .controls { gap: 10px 8px; } .step { width: 40px; } .dial input { width: 3.5em; } .controls .go { padding-inline: 12px; margin-left: auto; }
+  .hero h1:lang(ja) { font-size: 22px; } .about .more { margin-right: -12px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print { .split::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .controls, .how { display: none; } }
 

@@ -63,7 +63,7 @@ const at = { home: origin + PREFIX, now: `${origin}${PREFIX}spendscape/`, old: o
 
 // ---------- 1 and 2: files, without a browser ----------
 
-const PAGES = ['index.html', 'home/ja.html', 'home/play.html', 'home/play.ja.html', 'spendscape/index.html', 'tokyo-comps/index.html', 'tokyo-comps/data/static.html']
+const PAGES = ['index.html', 'home/ja.html', 'home/play.html', 'home/play.ja.html', 'home/shape.html', 'home/shape.ja.html', 'spendscape/index.html', 'tokyo-comps/index.html', 'tokyo-comps/data/static.html']
   .filter(f => existsSync(path.join(ROOT, f)));
 const NOT_FOR_SEARCH = ['spendscape/tests/index.html', 'spendscape/tests/proto/month.html', 'tokyo-comps/tools/share.html'];
 const attribute = (tag, name) => tag.match(new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i'))?.slice(2).find(v => v !== undefined);
