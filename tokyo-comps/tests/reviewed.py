@@ -12,6 +12,15 @@ DOCS = {
     "9432": "S100YCP3", "9433": "S100YKG2", "9434": "S100YE76", "9983": "S100ZKET",
 }
 
+# A balance-sheet line that looks like debt, is left out on purpose, and is the only one its flag may stand for.
+# KDDI: overnight borrowing of its bank, 2,718 million yen. KDDI's own total (5,375,351 million) leaves it out too.
+LEFT_OUT = {"9433": "CallMoneyAndBillsSoldCLIFRS"}
+
+
+def alarms(code: str, flags) -> set[str]:
+    """The flags of a reviewed filing without the one explained in LEFT_OUT."""
+    return set(flags) - ({"debt_unmapped_line"} if code in LEFT_OUT else set())
+
 
 def reviewed(store) -> list[str]:
     return [code for code, entry in store.manifest.items() if DOCS.get(code) == entry["doc_id"]]

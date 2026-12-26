@@ -10,7 +10,7 @@ import pytest
 
 from pipeline import facts as fs
 from pipeline import parse as ps
-from tests.reviewed import DOCS, reviewed
+from tests.reviewed import DOCS, LEFT_OUT, alarms, reviewed
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = fs.FactStore(ROOT / "data" / "facts")
@@ -107,7 +107,22 @@ def test_only_group_figures_reach_the_core(parsed):
 def test_nothing_that_looks_like_debt_is_left_over(parsed):
     for code in reviewed(STORE):
         assert not {"debt_unmapped_line", "debt_incomplete", "debt_possible_double_count", "debt_alias_skipped",
-                    "facts_conflict"} & set(parsed[code].flags), code
+                    "facts_conflict"} & alarms(code, parsed[code].flags), code
+
+
+def test_the_line_left_out_on_purpose_is_the_only_one(monkeypatch):
+    real, seen = ps.unmapped_debt, set()
+
+    def watched(*args, **kwargs):
+        lines = real(*args, **kwargs)
+        seen.update(line.element.split(":", 1)[-1] for line in lines)
+        return lines
+
+    monkeypatch.setattr(ps, "unmapped_debt", watched)
+    for code in set(LEFT_OUT) & set(reviewed(STORE)):
+        seen.clear()
+        ps.parse_facts(STORE.get(code).facts, CFG, code, STORE.get(code).complete)
+        assert seen <= {LEFT_OUT[code]}, code
 
 
 def only_for(code):
