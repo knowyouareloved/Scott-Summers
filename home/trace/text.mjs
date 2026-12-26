@@ -16,7 +16,7 @@ export const PAGE = {
     checksSay: [`A test fails while a disagreement is in neither of the last two columns. Of ${N(f.checks.compared.comparative)} figures that the next year's report states again, ${f.checks.comparatives_differing_from_the_original["over_0.1%"]} came back changed by more than 0.1%. Those are kept side by side.`, `Operating profit is missing where companies do not tag it, and not by chance: of the half-year reports for the years to March 2018 and around, ${f.profit[0].with_operating_income} of ${f.profit[0].reports} give it, eight years later ${f.profit[1].with_operating_income} of ${f.profit[1].reports}. No gap is filled in.`],
     faults: "Faults we found in our own reading", faultsLead: "All of these came to light on real reports, not on test data. Each now has a test with the shape of the report that broke it.",
     fault: [
-      ["A part taken for the whole", "Sony's statement gives the sales of goods under the standard name. The margin came out at 14.3% instead of 12.1%. Found on the first real reports, by holding the statement against the table at the front.", "ec65be0", ["6758/2022-03-31/FY/sales", "Sony"]],
+      ["A part taken for the whole", "Sony's statement gives its sales without finance under the standard name. The margin came out at 14.3% instead of 12.1%. Found on the first real reports, by holding the statement against the table at the front.", "ec65be0", ["6758/2022-03-31/FY/sales", "Sony"]],
       ["A name nobody had thought of", "Lawson calls its sales gross operating revenue. The reader fell back on goods sold: 29% for 12%.", "8248d14", ["2651/2017-02-28/FY/sales", "Lawson"]],
       ["Columns on the wrong date", "Prior years were counted back twelve months a column. After Ryohin Keikaku's six-month year and Nitori's fourteen-month year every older column was off. Now the year ends the reports themselves state form a chain.", "8248d14", ["9843/2022-02-20/FY/sales", "Nitori"]],
       ["One year split into two", "Reports of one fiscal year named two different ends, so its first quarter was filed under one and the rest under the other.", "73a3796", ["9843/2023-03-31/Q1/sales", "Nitori"]],
@@ -40,7 +40,7 @@ export const PAGE = {
     checksSay: [`右の二つの列のどちらにも入らない食い違いがあるうちは、テストが失敗します。翌年の報告書がもう一度載せた${N(f.checks.compared.comparative)}個の数字のうち、${f.checks.comparatives_differing_from_the_original["over_0.1%"]}個は0.1％を超えて変わっていました。両方を並べて残しています。`, `営業利益は、会社がタグを付けていないと欠けます。偶然の欠け方ではありません。2018年3月期前後の半期の報告書では${f.profit[0].reports}件中${f.profit[0].with_operating_income}件、8年後は${f.profit[1].reports}件中${f.profit[1].with_operating_income}件にありました。欠けた値を推測で埋めることはしていません。`],
     faults: "自分たちの読み取りに見つけた誤り", faultsLead: "どれも、テスト用のデータではなく本物の報告書で見つかりました。いまは、それぞれに同じ形の報告書を使ったテストがあります。",
     fault: [
-      ["一部を全体と取り違えた", "ソニーの損益計算書では、標準の名前の行はモノの売上だけです。利益率が12.1％ではなく14.3％になりました。最初の本物の報告書で、損益計算書と冒頭の表を突き合わせて見つけました。", "ec65be0", ["6758/2022-03-31/FY/sales", "ソニー"]],
+      ["一部を全体と取り違えた", "ソニーの損益計算書では、標準の名前の行に金融の収入が入っていません。利益率が12.1％ではなく14.3％になりました。最初の本物の報告書で、損益計算書と冒頭の表を突き合わせて見つけました。", "ec65be0", ["6758/2022-03-31/FY/sales", "ソニー"]],
       ["思いつかなかった名前", "ローソンは売上を営業総収入と呼びます。プログラムは商品の売上を使い、12％のはずの利益率が29％になりました。", "8248d14", ["2651/2017-02-28/FY/sales", "ローソン"]],
       ["違う日付に置かれた欄", "過去の年度は、1欄につき12か月ずつさかのぼって数えていました。良品計画の6か月の年度と、ニトリの14か月の年度のあと、古い欄がすべてずれました。いまは、報告書自身が書いている年度末をつないで使います。", "8248d14", ["9843/2022-02-20/FY/sales", "ニトリ"]],
       ["二つに割れた年度", "同じ年度の報告書が二つの違う末日を書いていたため、第1四半期だけが別の年度に入っていました。", "73a3796", ["9843/2023-03-31/Q1/sales", "ニトリ"]],

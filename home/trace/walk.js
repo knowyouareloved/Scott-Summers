@@ -43,9 +43,9 @@ export function stations(co, s, { lang, code, story = null, day = null }) {
   const add = (id, big, small, ...body) => out.push({ id, held: held(big, small), body: [["h2", null, w[id].h], ...body.filter(Boolean)] }), and = lang === "ja" ? "、" : ", ";
 
   // 1 the report
-  const form = (d) => w.form[d.type];
+  const form = (d) => w.form[d.type], missing = co.states[s.fye]?.[s.period];
   add("filing", doc.id, w.filing.small,
-    ["p", null, first.back ? w.filing.later(form(doc)) : w.filing.first(all.length, form(doc))],
+    ["p", null, first.back ? `${w.filing.later(form(doc))}${lang === "ja" ? "" : " "}${missing === "held" ? w.filing.unnamed : missing === "outside_window" || (!missing && f.end < "2016-12-25") ? w.filing.before : w.empty.why[missing ?? "before_listing"]}` : w.filing.first(all.length, form(doc))],
     dl([[w.filing.rows.id, raw(doc.id)], [w.filing.rows.form, `${doc.type}${and}${form(doc)}`], [w.filing.rows.title, ["span", { lang: "ja" }, doc.title]], [w.filing.rows.filed, w.day(doc.filed)],
       [w.filing.rows.by, doc.byFiler ? w.filing.byFiler : w.filing.byCode(co.code)], [w.filing.rows.kept, w.filing.kept(doc.kept)], [w.filing.rows.sum, raw(`${doc.sha}…`)]]),
     ["p", { class: "try", "data-check": "kept", "data-file": keptFile(doc), "data-sum": doc.sha }],

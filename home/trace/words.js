@@ -25,8 +25,8 @@ export const WORDS = {
     yen: "yen", million: "million yen", inMillions: "in millions of yen",
     filing: {
       h: "It starts as a report",
-      first: (n, form) => `${n === 1 ? "One report states" : `${n} reports state`} this figure. The first to do so was this ${form}.`,
-      later: (form) => `The report about this period itself is not in the data, which begins in December 2016. The oldest report that still states the figure is this ${form}, in a column for an earlier year.`,
+      first: (n, form) => (n === 1 ? `Only one report states this figure: this ${form}.` : `${n} reports state this figure. The first to do so was this ${form}.`),
+      later: (form) => `The oldest report in the data that states this figure is this ${form}, in a column for an earlier year.`, before: "The report about the period itself was due before the end of December 2016, where the data begins.", unnamed: "The report about the period itself is held, but it gives no such figure under a name the reader knows.",
       small: "the number is somewhere in here",
       rows: { id: "Document", form: "Form", title: "Title in the list", filed: "Handed in", by: "Found by", kept: "Kept of it", sum: "Checksum" },
       byCode: (code) => `its securities code, ${code}`, byFiler: "the filer's own code: the list gives no securities code for it", kept: (n) => `${n} lines`,
@@ -57,7 +57,7 @@ export const WORDS = {
       move: "What was known on", heads: ["Handed in", "Report", "It says"], heads2: "Then",
       known: (d, v) => `On ${day(d, "en")} the answer is ${millions(v)} million yen.`, unknown: (d) => `On ${day(d, "en")} nobody could know it.`,
       own: "about this period", back: (k) => `${k === 1 ? "last year's" : "an earlier year's"} column`, now: "the answer that day", waits: "not handed in yet", over: "replaced", differs: (v) => `${v > 0 ? "+" : "−"}${millions(Math.abs(v))}`,
-      small: (d) => `as known on ${day(d, "en")}`, rule: "The report about the latest period wins, then the later day, then a correction over its original. This is the only door a back-test may use.",
+      small: (d) => `as known on ${day(d, "en")}`, rule: "The report about the latest period wins, then the later day, then a correction over its original. Back-tests ask the table in the same way, day by day.",
     },
     checks: {
       h: "Does it agree with its neighbours?", holds: "holds", objects: "does not hold", counted: "counted",
@@ -93,7 +93,7 @@ export const WORDS = {
       h: "And then it was locked", hNone: "No lock for this one", say: (d, year) => `On ${day(d, "en")} the forecasts for the ${year} were written into one file. A test fails if a single character of it changes.`, outside: "This company's forecast is in the file but will not count: its year had ended before the lock, so its result might have been announced.", outsideCohort: "This company's forecast is in the file but will not count: its year belongs to the next round.",
       names: { rest: "Plain sum", share: "Own usual share", hier: "Bayesian model" }, heads: ["Forecaster", "Middle", "8 in 10"], line: (n) => `Line ${n} of the locked file`, small: "the locked sum, waiting for the year to end", due: (d) => `The annual report that will settle it is due by ${day(d, "en")}. Nobody knows yet who comes closest.`,
       no: "This figure is not in a locked forecast.", noLate: "Only years that were not over when the file was written are in it. This one was already known.", noPart: "The locked forecasts were made after the half-year report. They need this year's first half, last year's first half and last year's full year.", noCompany: "No forecast was locked for this company: no year in progress has a half-year report that can be compared with last year's.",
-      show: "Follow this company's locked figure", smallNo: "ends its way in the panel",
+      show: "Follow this company's locked figure", smallNo: "stands in no locked forecast",
       check: "Check the lock here (0.8 MB)", checking: "Fetching the locked file…", same: (sum) => `The same as in lock.json. Worked out in your browser: ${sum}…`, other: (sum) => `Not the same as in lock.json: this browser gets ${sum}…`, noCheck: "The file could not be checked in this browser.",
     },
     empty: {
@@ -101,10 +101,10 @@ export const WORDS = {
       why: { held: "A report is held, but it does not state this figure.", not_filed_regime: "This report does not exist. Since April 2024 companies file one half-year report a year with EDINET, and nothing after three or nine months.", not_due: "The period is not over, or its report is not due yet.", outside_window: "This report was due before EDINET's ten-year window begins, and no later report states the figure.", before_listing: "This report was due before the company's first document in the data.", after_last_filing: "The company had stopped filing by then: it was taken over or left the market.", not_found: "EDINET's lists show no such report under this company's securities code. For Tokyo Metro and FamilyMart we know why: their annual reports of some years are listed without one." }, other: "The data has no such period for this company.",
     },
     walks: {
-      kddi: { name: "Corrected afterwards", tale: "KDDI reported an operating profit of ¥577.2bn for April to September 2025. Four and a half months later it handed in a corrected report: ¥555.0bn. A forecast made in between must know the first figure, and only the first.",
+      kddi: { name: "Corrected afterwards", tale: "KDDI reported an operating profit of ¥577.2bn for April to September 2025. Four and a half months later it handed in a corrected report: ¥555.0bn. A forecast made in between may know only the first figure.",
         said: "Move the day across 31 March 2026 and watch the answer change. A back-test that says 555,004 in January has looked into the future.", sum: "The same half year stands in both sums, with two values. In November 2025 it was 577,156. A year later the new report states it as 555,004, and that is what is taken out of last year. With the old figure the sum would be ¥22.2bn lower." },
-      sony: { name: "Two lines called sales", tale: "Sony's report for the year to March 2022 has one line for the sales of goods, one for financial services, and a third for both, under a name Sony made up itself. The first version of the reader knew only the standard name.",
-        lines: "The reader took the standard name, NetSalesIFRS: 8,396,702 million, the goods alone. Operating profit over that is a margin of 14.3%. Over all sales it is 12.1%. Now the table at the front decides, and the statement line that equals it is taken." },
+      sony: { name: "Two lines called sales", tale: "Sony's report for the year to March 2022 has one line for sales outside finance, one for financial services, and a third for both, under a name Sony made up itself. The first version of the reader knew only the standard name.",
+        lines: "The reader took the standard name, NetSalesIFRS: 8,396,702 million, everything but finance. Operating profit over that is a margin of 14.3%. Over all sales it is 12.1%. Now the table at the front decides, and the statement line that equals it is taken." },
       lawson: { name: "The 29% that was 12%", tale: "A convenience-store chain has three totals: what all its shops sell, what the company itself takes in, and the goods it sells itself. Lawson's report calls the second one by a name the reader did not know.",
         lines: "The reader fell back on NetSales: 254,169 million, the goods sold. Operating profit over that is a margin of 29%. The company's own sales are its gross operating revenue (営業総収入), 631,288 million, and the margin is 12%. WholeChainStoreSales counts what every shop of the chain sells, and is not Lawson's revenue." },
       nitori: { name: "One year with two ends", tale: "Nitori moved its year end during 2022. Its first-quarter report still says the year ends on 20 February 2023. Its half-year report says 31 March 2023. Both are about the year that began on 21 February 2022.",
@@ -122,8 +122,8 @@ export const WORDS = {
     yen: "円", million: "百万円", inMillions: "百万円",
     filing: {
       h: "始まりは一つの報告書",
-      first: (n, form) => `この数字を載せている書類は${n}件あります。最初のものが、この${form}です。`,
-      later: (form) => `この期間そのものの報告書は、データにありません（データは2016年12月からです）。この数字を載せている最も古い書類は、この${form}の過去の年度の欄です。`,
+      first: (n, form) => (n === 1 ? `この数字を載せている書類は、この${form}だけです。` : `この数字を載せている書類は${n}件あります。最初のものが、この${form}です。`),
+      later: (form) => `この数字を載せている最も古い書類は、この${form}の過去の年度の欄です。`, before: "この期間そのものの報告書は、データの始まる2016年12月末より前が期限でした。", unnamed: "この期間そのものの報告書はありますが、読み取れる名前ではこの数字が載っていません。",
       small: "この中のどこかに数字があります",
       rows: { id: "書類", form: "様式", title: "一覧での題名", filed: "提出日", by: "見つけ方", kept: "残した部分", sum: "チェックサム" },
       byCode: (code) => `証券コード ${code}`, byFiler: "提出者のEDINETコード（一覧に証券コードがないため）", kept: (n) => `${n}行`,
@@ -154,7 +154,7 @@ export const WORDS = {
       move: "この日に知られていたこと", heads: ["提出日", "書類", "書かれた値"], heads2: "その日の扱い",
       known: (d, v) => `${day(d, "ja")}の時点での答えは${millions(v)}百万円です。`, unknown: (d) => `${day(d, "ja")}の時点では、だれも知りませんでした。`,
       own: "この期間の報告", back: (k) => `${k}年前の欄`, now: "この日の答え", waits: "まだ提出されていない", over: "置き換えられた", differs: (v) => `${v > 0 ? "+" : "−"}${millions(Math.abs(v))}`,
-      small: (d) => `${day(d, "ja")}の時点`, rule: "最も新しい期間についての書類を優先し、次に提出日の新しいもの、次に元の書類より訂正を優先します。過去での検証は、この入口からしか数字を読めません。",
+      small: (d) => `${day(d, "ja")}の時点`, rule: "最も新しい期間についての書類を優先し、次に提出日の新しいもの、次に元の書類より訂正を優先します。過去での検証も、同じように日ごとに表へ問い合わせます。",
     },
     checks: {
       h: "ほかの数字と合っているか", holds: "合う", objects: "合わない", counted: "数えるだけ",
@@ -190,7 +190,7 @@ export const WORDS = {
       h: "そして、固定された", hNone: "この数字に固定はない", say: (d, year) => `${day(d, "ja")}に、${year}の予測を一つのファイルに書き込みました。1文字でも変わると、テストが失敗します。`, outside: "この会社の予測もファイルにありますが、採点には数えません。固定した時点で年度が終わっており、結果が公表されていた可能性があるためです。", outsideCohort: "この会社の予測もファイルにありますが、採点には数えません。次の回に属する年度のためです。",
       names: { rest: "単純な足し算", share: "いつもの割合", hier: "ベイズモデル" }, heads: ["予測の方法", "中央", "10回に8回の幅"], line: (n) => `固定したファイルの${n}行目`, small: "固定された合計。年度の終わりを待っています", due: (d) => `答えが出る有価証券報告書の期限は${day(d, "ja")}です。どれが最も近いかは、まだだれにもわかりません。`,
       no: "この数字は、固定した予測には入っていません。", noLate: "ファイルにあるのは、書き込んだときにまだ終わっていなかった年度だけです。この数字はもう知られていました。", noPart: "固定した予測は、半期報告書のあとに作りました。必要なのは、今年の上半期、前年の上半期、前年の通期です。", noCompany: "この会社の予測は固定していません。前年と比べられる半期報告書のある、進行中の年度がないためです。",
-      show: "この会社の固定された数字を追う", smallNo: "道のりはパネルで終わります",
+      show: "この会社の固定された数字を追う", smallNo: "固定した予測には入っていません",
       check: "固定をここで確かめる（0.8 MB）", checking: "固定したファイルを取得中…", same: (sum) => `lock.jsonと一致しました。このブラウザでの計算結果：${sum}…`, other: (sum) => `lock.jsonと一致しません。このブラウザでの結果：${sum}…`, noCheck: "このブラウザでは確かめられませんでした。",
     },
     empty: {
@@ -200,8 +200,8 @@ export const WORDS = {
     walks: {
       kddi: { name: "あとから訂正された", tale: "KDDIは2025年4月から9月の営業利益を5,772億円と報告しました。その4か月半後に出した訂正報告書では5,550億円です。その間に作る予測が知ってよいのは、最初の数字だけです。",
         said: "日付を2026年3月31日の前後に動かすと、答えが変わります。1月の時点で555,004と答える検証は、未来を見てしまっています。", sum: "同じ上半期が、二つの足し算に別の値で入っています。2025年11月には577,156でした。1年後の新しい報告書では555,004と書かれ、前年から差し引くのはこちらです。古い数字のままなら、合計は222億円低くなっていました。" },
-      sony: { name: "売上と呼べる行が二つ", tale: "ソニーの2022年3月期の報告書には、モノの売上の行、金融の収入の行、そして両方を合わせた行があります。合計の行の名前は、ソニーが独自に付けたものです。最初の読み取りプログラムは、標準の名前しか知りませんでした。",
-        lines: "プログラムが選んだのは標準の名前NetSalesIFRS、8,396,702百万円で、モノの売上だけでした。営業利益をこれで割ると利益率は14.3％、売上全体で割ると12.1％です。いまは冒頭の表が決め手で、それと一致する損益計算書の行を採用します。" },
+      sony: { name: "売上と呼べる行が二つ", tale: "ソニーの2022年3月期の報告書には、金融以外の売上の行、金融の収入の行、そして両方を合わせた行があります。合計の行の名前は、ソニーが独自に付けたものです。最初の読み取りプログラムは、標準の名前しか知りませんでした。",
+        lines: "プログラムが選んだのは標準の名前NetSalesIFRS、8,396,702百万円で、金融の分が入っていませんでした。営業利益をこれで割ると利益率は14.3％、売上全体で割ると12.1％です。いまは冒頭の表が決め手で、それと一致する損益計算書の行を採用します。" },
       lawson: { name: "29％は、12％だった", tale: "コンビニのチェーンには三つの合計があります。全店の売上、会社自身の収入、会社が自分で売った商品の売上です。ローソンの報告書は、二つ目を、プログラムの知らない名前で呼んでいました。",
         lines: "プログラムは代わりにNetSales、254,169百万円を選びました。商品の売上だけです。営業利益をこれで割ると、利益率は29％になります。会社の売上にあたるのは営業総収入の631,288百万円で、利益率は12％です。WholeChainStoreSalesはチェーン全店の売上で、ローソンの収入ではありません。" },
       nitori: { name: "末日が二つある年度", tale: "ニトリは2022年の途中で決算期を変えました。第1四半期の報告書では年度の末日は2023年2月20日のまま、半期の報告書では2023年3月31日です。どちらも、2022年2月21日に始まった同じ年度の報告です。",
