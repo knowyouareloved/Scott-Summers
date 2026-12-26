@@ -1440,7 +1440,8 @@ Plan ahead:
 
 - No change of life is seen coming. On simulated households whose life changed in the months ahead the likely range held about half the time, and one time in
   five where all spending halved or doubled.
-- It takes four complete months without a gap of more than 31 days, and reads nothing from before such a gap. Between four and
+- It takes four complete months without a gap of more than 31 days, and reads nothing from before such a gap. When the
+  statement is said to be made more than 31 days after its last row there is no plan either. Between four and
   eleven months, yearly bills and seasons are unknown to it.
 - A bill it does not recognise (a changing name, a payment by the 31st that slips to the 1st) is everyday or irregular spending: its sum is about right, its day is not.
 - A bill goes on until it has missed a month. New subscriptions, and a price rise somebody has read about, are not in it: "What if" is for the second.

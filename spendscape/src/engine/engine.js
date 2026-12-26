@@ -776,6 +776,20 @@ export function createEngine(options) {
   }
 
   /**
+   * plan.js asks for a history without a gap of more than PLAN.HOLE days between two rows. A day that somebody said can lie
+   * further than that after the last row: the months between would count as months in which nothing was bought.
+   * @returns {import('./types.js').NoPlan | null}
+   */
+  function silentTooLong() {
+    const { statement } = memo;
+    if (!statement || statement.day - statement.lastRow <= PLAN.HOLE) return null;
+    return {
+      status: 'insufficient', asOf: isoDay(statement.day), complete: 0, required: PLAN.MIN_MONTHS,
+      reason: `The last row is ${statement.day - statement.lastRow} days older than the statement. After more than ${PLAN.HOLE} days without a row, the ledger does not show what was spent in the meantime.`,
+    };
+  }
+
+  /**
    * The months ahead as simulated futures (plan.js), with one bill changed if `change` says so: { merchant, kind: 'cancel' } or
    * { merchant, kind: 'price', amount }. Asked for by the page once the dashboard is drawn, so that an import does not wait for
    * it; the plan without a change is kept until the rows or the day change.
@@ -783,15 +797,15 @@ export function createEngine(options) {
    * @returns {import('./types.js').PlanResult}
    */
   function plan(change = null) {
-    if (change === null) return memo.plan ??= deepFreeze(planAhead(batch, planOptions()));
+    if (change === null) return memo.plan ??= deepFreeze(silentTooLong() ?? planAhead(batch, planOptions()));
     const { merchant, kind, amount } = change;
     if (typeof merchant !== 'string' || (kind !== 'cancel' && kind !== 'price')) throw new Error('plan: expected a change like { merchant, kind: "cancel" } or { merchant, kind: "price", amount }.');
     if (kind === 'price' && !(typeof amount === 'number' && amount >= 0 && amount <= 1e9)) throw new Error('plan: the new price must be a number, 0 or more.');
-    return deepFreeze(planAhead(batch, { ...planOptions(), change: { merchant, kind, ...(kind === 'price' && { amount }) } }));
+    return deepFreeze(silentTooLong() ?? planAhead(batch, { ...planOptions(), change: { merchant, kind, ...(kind === 'price' && { amount }) } }));
   }
 
   /** How such plans would have done on this ledger's earlier months. Slower than the plan, so it is a question of its own. */
-  const planRecordOf = () => memo.planRecord ??= deepFreeze(planRecord(batch, planOptions()));
+  const planRecordOf = () => memo.planRecord ??= deepFreeze(planRecord(silentTooLong() ? { ...batch, n: 0 } : batch, planOptions()));
 
   /** One page of the rows that were refused, in import order. */
   function quarantine(offset = 0, limit = 50) {

@@ -118,6 +118,21 @@ test('plan card: every price that the card reads is one the engine takes', () =>
   for (const text of ['1000000001', '5,000,000,000', '99999999999', 'x']) ok(Number.isNaN(readPrice(text)), `"${text}" goes to the engine, which refuses it, and the card is gone at the next redraw`);
 });
 
+test('engine: a statement said to be made long after its last row has no plan, because empty months are not cheap months', () => {
+  const e = createEngine({ currentYear: 2026 });
+  e.ingest([{ name: 'a.csv', text: generateSampleCSV({ seed: 7, months: 12, endDate: '2026-06-12' }) }]);
+  const lastRow = e.state().run.ledger.to ?? '', said = day => { e.setDay({ day, lastRow }); return e.plan(); };
+  eq(said('2026-07-13').status, 'ok', '31 days, as between two rows;');
+  for (const day of ['2026-07-14', '2026-08-20', '2026-09-20', '2027-06-12']) {
+    const none = /** @type {any} */ (said(day));
+    eq([none.status, none.asOf], ['insufficient', day]);
+    ok(none.reason.includes('more than 31 days') && !/undefined|NaN/.test(none.reason), none.reason);
+    eq(e.plan({ merchant: 'netflix', kind: 'cancel' }).status, 'insufficient');
+    ok(e.planRecord().leads.every(lead => lead.n === 0));
+  }
+  eq(e.setDay(null) && e.plan().status, 'ok');
+});
+
 test('engine: a plan is asked for, kept while the rows and the day stand, and made anew when they do not', () => {
   const e = createEngine({ currentYear: 2026 }), text = generateSampleCSV({ seed: 7, months: 12, endDate: '2026-09-17' });
   eq(e.plan().status, 'insufficient');
