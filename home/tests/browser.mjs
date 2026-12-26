@@ -10,6 +10,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { serve, browsers } from "./serve.mjs";
+import { layout, rulesWith } from "./look.mjs";
 import { readCases, daily, score, total, signed, ROUNDS } from "../game.js";
 
 const pw = await browsers(), site = await serve(), day = "2026-12-25";
@@ -20,27 +21,7 @@ if (process.env.SHOTS) mkdirSync(process.env.SHOTS, { recursive: true });
 let checks = 0, failed = 0;
 const check = async (name, run) => { try { await run(); checks += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.message).split("\n").slice(0, 6).join("\n  ")}`); } };
 
-/** Nothing wider than the page, no words over other words, no control without a hand's width. */
-const layout = () => {
-  const bad = [], W = document.documentElement.clientWidth;
-  if (document.documentElement.scrollWidth > W) bad.push(`page is ${document.documentElement.scrollWidth} wide in ${W}`);
-  const seen = (el) => el.checkVisibility?.({ visibilityProperty: true }) !== false && el.getClientRects().length > 0;
-  for (const el of document.querySelectorAll("a, button, input, select, h3, textarea, p, h1 span, h2, th, td, li, dt, dd, .handle-v, svg text")) {
-    if (!seen(el) || el.closest(".vh, .skip, noscript")) continue;
-    const r = el.getBoundingClientRect();
-    if (r.width && (r.left < -0.5 || r.right > W + 0.5)) bad.push(`off the page: ${el.tagName} ${el.textContent.slice(0, 30)} ${r.left.toFixed(0)}–${r.right.toFixed(0)}`);
-    if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth && !["TEXTAREA", "INPUT"].includes(el.tagName) && getComputedStyle(el).display !== "inline") bad.push(`runs over its box: ${el.tagName} ${el.textContent.slice(0, 30)}`);
-  }
-  // lines of text by the boxes of their words, so a block that is merely wide does not count
-  const boxes = [...document.querySelectorAll(".about p, .clue p, .clue h2, .field text, .handle-v, .pull, .foot p, .controls > *")].filter(seen).flatMap((el) => {
-    const range = document.createRange(); range.selectNodeContents(el);
-    return [...(el.matches(".controls > *") ? [el.getBoundingClientRect()] : range.getClientRects())].filter((r) => r.width > 1).map((r) => ({ el, l: r.left + 1, r: r.right - 1, t: r.top + r.height * 0.22, b: r.bottom - r.height * 0.22 }));
-  });
-  const knob = document.querySelector(".knob"); if (knob && seen(knob)) { const r = knob.getBoundingClientRect(); boxes.push({ el: knob, l: r.left, r: r.right, t: r.top, b: r.bottom }); }
-  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i], b = boxes[j]; if (a.el !== b.el && !a.el.contains(b.el) && !b.el.contains(a.el) && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) bad.push(`"${(a.el.textContent || a.el.className).slice(0, 25)}" lies over "${(b.el.textContent || b.el.className).slice(0, 25)}"`); }
-  return bad;
-};
-const rules = async (p) => { if (!axe) return []; await p.evaluate(await readFile(AXE, "utf8")); return p.evaluate(async () => (await globalThis.axe.run(document, { resultTypes: ["violations"] })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`)); };
+const rules = rulesWith(axe && await readFile(AXE, "utf8"));
 
 for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split(",")) {
   const b = await pw[engine].launch(engine === "chromium" && process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});

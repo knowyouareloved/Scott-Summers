@@ -310,9 +310,15 @@ jobs:
       run: python home/tools/cases.py --check
     - name: The picture of each company's year likewise
       run: python home/tools/shape.py --check
+    - name: The records of "Follow one number" likewise
+      run: python home/tools/trace.py --check
     - run: npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1
     - run: npx playwright install --with-deps chromium firefox webkit
     - run: node home/tests/browser.mjs
+      env:
+        AXE: node_modules/axe-core/axe.min.js
+        AXE_REQUIRED: '1'
+    - run: node home/tests/browser-trace.mjs
       env:
         AXE: node_modules/axe-core/axe.min.js
         AXE_REQUIRED: '1'

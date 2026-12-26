@@ -82,7 +82,7 @@ export function pages({ shell, esc, more, json, CODE }) {
   <p class="intro">${t.healthLead}</p>
   <figure class="all"><div class="ground">${pic.svg}</div><figcaption>${t.pictureSays}</figcaption></figure>
   <div class="cols"><div><h3>${t.missing}</h3><table><thead><tr><th scope="col">${t.stateHeads[0]}</th><th scope="col" class="n">${t.stateHeads[1]}</th></tr></thead><tbody>${t.states.map(([k, say]) => `<tr><th scope="row">${say}</th><td class="n">${N(F.states[k])}</td></tr>`).join("")}</tbody></table></div>
-  <div><h3>${t.self}</h3><table><thead><tr>${t.checkHeads.map((x, i) => `<th scope="col"${i ? ' class="n"' : ""}>${x}</th>`).join("")}</tr></thead><tbody>${t.checks.map(([say, ...v]) => `<tr><th scope="row">${say}</th>${v.map((x) => `<td class="n">${N(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>${t.checksSay.map((p) => `<p>${p}</p>`).join("")}</div></div>
+  <div><h3>${t.self}</h3><table class="self"><thead><tr>${t.checkHeads.map((x, i) => `<th scope="col"${i ? ' class="n"' : ""}>${x}</th>`).join("")}</tr></thead><tbody>${t.checks.map(([say, ...v]) => `<tr><th scope="row">${say}</th>${v.map((x, i) => `<td class="n" data-h="${t.checkHeads[i + 1]}">${N(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>${t.checksSay.map((p) => `<p>${p}</p>`).join("")}</div></div>
 </section>
 <section class="faults wrap" aria-labelledby="faults">
   <h2 id="faults">${t.faults}</h2>

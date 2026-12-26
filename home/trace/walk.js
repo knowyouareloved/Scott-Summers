@@ -104,7 +104,7 @@ export function stations(co, s, { lang, code, story = null, day = null }) {
       ["tbody", null, line("now", "", u.now, w.sum.now(w.periods[u.period])), line("full", "+", u.full, w.sum.full), line("then", "−", u.then, w.sum.then(w.periods[u.period])), ["tr", { class: "total" }, ["td", { class: "n" }, millions(u.sum)], ["td", null, w.sum.total]]]]; };
   const told = (u) => ["p", null, u.low === null ? w.sum.noRange : w.sum.range(money(u.low, lang), money(u.high, lang)), lang === "ja" ? "" : " ", u.truth === null ? w.sum.open : w.sum.came(money(u.truth, lang), u.low === null ? null : u.truth >= u.low && u.truth <= u.high)];
   const lead = shown[0], irregular = f.rows.some((x) => x.flags.includes("irregular_period"));
-  add("sum", lead ? `${lead.as === "then" ? "− " : "+ "}${money(lead.value, lang)}` : money(now.value, lang), lead ? w.sum.small[lead.as] : w.sum.none,
+  add("sum", lead ? `${lead.as === "then" ? "− " : "+ "}${money(lead.value, lang)}` : "—", lead ? w.sum.small[lead.as] : w.sum.none,
     ["p", null, stands.length ? w.sum.say(stands.length) : `${w.sum.none}${lang === "ja" ? "" : " "}${irregular ? w.sum.irregular : w.sum.noneWhy}`],
     ...shown.flatMap((u) => [sumOf(u), told(u)]), note("sum"),
     rest ? ["p", null, w.sum.more(rest)] : null, stands.length ? ["p", null, w.sum.rule] : null, src("tokyo-comps/nowcast/panel.py", "View.evidence"));
@@ -112,7 +112,7 @@ export function stations(co, s, { lang, code, story = null, day = null }) {
   // 8 the lock
   const L = locked(co, s.metric), part = L && stands.find((u) => u.fye === L.fye && u.period === "H1"), inLock = part && L.rows.length > 0;
   const near = L && Date.parse(L.fye) - Date.parse(s.fye) < 400 * 864e5, other = L && L.rows.length ? { code: co.code, fye: L.fye, period: "H1", metric: s.metric } : null;
-  add("lock", inLock ? money(L.rows[0].mid, lang) : money(now.value, lang), inLock ? w.lock.small : w.lock.smallNo,
+  add("lock", inLock ? money(L.rows[0].mid, lang) : "—", inLock ? w.lock.small : w.lock.smallNo,
     ...(inLock ? [
       ["p", null, w.lock.say(L.day, w.year(L.fye))],
       ["table", { class: "locked" }, ["thead", null, ["tr", null, ...w.lock.heads.map((x, i) => ["th", { scope: "col", class: i ? "n" : null }, x])]], ["tbody", null, ...L.rows.map((x) => ["tr", { class: x.entrant === "rest" ? "ours" : null }, ["th", { scope: "row" }, w.lock.names[x.entrant]], ["td", { class: "n" }, money(x.mid, lang)], ["td", { class: "n" }, `${money(x.low, lang)}${lang === "ja" ? "〜" : " to "}${money(x.high, lang)}`]])]],

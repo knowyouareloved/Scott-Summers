@@ -49,7 +49,7 @@ export const TEXT = {
       recordSee: "The locked forecasts, under “On the record” in Tokyo Comps", recordRule: "The rule, written before the lock",
       built: "How it is built",
       how: [
-        ["The data", `A Python pipeline reads ${N(f.annual)} annual and ${N(f.inyear)} quarterly and half-year reports from EDINET, Japan's filing system. Each figure keeps its document, its element and the day it was filed.`],
+        ["The data", `A Python pipeline reads ${N(f.annual)} annual and ${N(f.inyear)} quarterly and half-year reports from EDINET, Japan's filing system. Each figure keeps its document, its element and the day it was filed. <a href="${f.base}home/trace/">Follow one number</a> from its filing to the locked forecast.`],
         ["The back-tests", "A forecast dated June 2021 is made from what was on file in June 2021. Tests plant absurd later figures and check that no earlier forecast moves."],
         ["The checks", "The headline numbers were worked out again by a second program that shares no code with the first. Every change to the code runs the tests, in three browsers for the pages."],
         ["The pages", "Plain HTML, CSS and JavaScript. No framework, no tracker, and no request to any other site."],
@@ -131,7 +131,7 @@ export const TEXT = {
       recordSee: "固定した予測（東京コンプスの「予測の記録」）", recordRule: "固定の前に書いた規則（英語）",
       built: "しくみ",
       how: [
-        ["データ", `日本の開示システムEDINETから、有価証券報告書${N(f.annual)}件と、四半期・半期の報告書${N(f.inyear)}件をPythonで読み取っています。どの数字にも、書類、要素、提出日が付いています。`],
+        ["データ", `日本の開示システムEDINETから、有価証券報告書${N(f.annual)}件と、四半期・半期の報告書${N(f.inyear)}件をPythonで読み取っています。どの数字にも、書類、要素、提出日が付いています。<a href="${f.base}home/trace/ja.html">一つの数字を追う</a>と、書類から固定した予測までの道のりが見られます。`],
         ["過去での検証", "2021年6月の予測は、2021年6月に提出済みだった書類だけで作ります。テストでは、あとの日付にでたらめな数字を入れ、それ以前の予測が動かないことを確かめます。"],
         ["確認", "主な数字は、別に書いたプログラムで計算し直しました。コードを変えるたびにテストが走り、ページは三つのブラウザで確かめます。"],
         ["ページ", "HTML、CSS、JavaScriptだけで作っています。フレームワークも追跡もなく、ほかのサイトには何も送りません。"],

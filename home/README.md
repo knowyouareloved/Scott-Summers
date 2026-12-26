@@ -13,6 +13,7 @@ half-year reports. No dependency, no build tool, no request to another site.
 | `play.js`, `words.js` | the game on a page, and its words |
 | `cases.json`, `sources.json` | the cases and their filings, written by `tools/cases.py` |
 | `shape.json`, `shape-page.js` | "The shape of a year" (`shape.html`, `shape.ja.html`): how each company's sales spread over its fiscal year, written by `tools/shape.py` from the frozen in-year panel; search and order for the cards |
+| `trace/` | "Follow one number": the way of one figure from its report to the locked forecast ([its own page](trace/README.md)), records written by `tools/trace.py` |
 | `share.png` | the picture a shared link shows, written by `tools/share.mjs` |
 
 The pages are committed as written, so they work without JavaScript. Only the game needs it. Change `text.mjs` or
@@ -23,6 +24,8 @@ node home/build.mjs                    # write the pages
 node --test home/tests/*.test.mjs      # rules, data, pages
 python3 home/tools/cases.py --check    # the cases are what the frozen files give (needs pandas)
 python3 home/tools/shape.py --check    # the same for the shape of a year (standard library and tokyo-comps/nowcast)
+python3 home/tools/trace.py --check    # the records of "Follow one number" likewise; --replay reads four reports with the old readers
+node home/tests/browser-trace.mjs      # that page in three browsers
 node home/tests/browser.mjs            # three browsers, if Playwright is there (see the top of the file)
 ```
 

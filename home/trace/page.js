@@ -45,7 +45,8 @@ function go(id) {
   const s = $(`s-${id}`); if (!s) return;
   s.scrollIntoView({ block: "start" }); s.focus({ preventScroll: true });
 }
-next.addEventListener("click", () => go((now.way[now.at + 1] ?? now.way[0]).id));
+// The button keeps the focus, so Enter, Enter, Enter goes the whole way; what is reached is said. A name in the list moves the focus there.
+next.addEventListener("click", () => { const to = now.way[now.at + 1] ?? now.way[0]; $(`s-${to.id}`).scrollIntoView({ block: "start" }); going.textContent = `${w.names[to.id]}: ${to.held.big}, ${to.held.small}`; });
 const all = $("forms");
 for (const box of [stops, all]) box.addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) { e.preventDefault(); go(a.hash.slice(3)); } });
 let asked = false;
@@ -68,7 +69,7 @@ async function follow(s, { move = false } = {}) {
   list.removeAttribute("aria-busy"); days(); tries(); choose();
   for (const a of document.querySelectorAll("[data-walk]")) if (story?.id === a.dataset.walk) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   hold(0, true); going.textContent = w.going(`${me.who}, ${me.what}`);
-  if (move) { way.scrollIntoView({ block: "start" }); const first = list.querySelector(".tale, .station"); first.tabIndex = -1; first.focus({ preventScroll: true }); }
+  if (move) { way.scrollIntoView({ block: "start" }); way.tabIndex = -1; way.focus({ preventScroll: true }); }
   where();
 }
 function lost(s) {

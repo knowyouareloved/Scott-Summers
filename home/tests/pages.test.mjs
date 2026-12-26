@@ -20,6 +20,7 @@ test("nothing is asked of another site, nothing is inline, and every link of our
     assert.doesNotMatch(html, /<style|\sstyle=|\son[a-z]+=|<script(?![^>]* src=)|javascript:/, p);
     for (const [whole, tag] of html.matchAll(/<(\w+)[^>]*>/g)) for (const [, attr, url] of whole.matchAll(/ (href|src)="([^"]*)"/g)) {
       if (/^https:/.test(url)) { assert.ok(tag === "a" || (tag === "link" && /rel="(canonical|alternate)"/.test(whole)), `${p}: ${tag} ${attr} ${url}`); continue; }
+      if (/^#\d\w{3}\//.test(url)) { assert.match(p, /^home\/trace\//); continue; } // the address of a figure: trace.test.mjs follows it
       if (url.startsWith("#")) { assert.ok(html.includes(`id="${url.slice(1)}"`), url); continue; }
       const clean = url.replace(/[?#].*$/, "");
       if (p === "404.html") assert.ok(clean.startsWith(PREFIX), `${url}: a missing page can be at any depth`); else assert.ok(!clean.startsWith("/"), `${p}: ${url} would break under another address`);

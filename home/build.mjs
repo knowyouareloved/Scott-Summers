@@ -146,7 +146,7 @@ function shape(lang) {
 const more = (links) => `<p class="more">${links.map(([href, text]) => `<a href="${href}">${text}</a>`).join("\n      ")}</p>`;
 
 function front(lang) {
-  const t = TEXT[lang].front(FACTS), base = lang === "ja" ? "../" : "", doc = (p) => `${CODE}/blob/main/${p}`, r = TYPICAL, w = WORDS[lang];
+  const base = lang === "ja" ? "../" : "", t = TEXT[lang].front({ ...FACTS, base }), doc = (p) => `${CODE}/blob/main/${p}`, r = TYPICAL, w = WORDS[lang];
   const main = `<section class="split hero" id="game" data-shown>
   <h1><span>${t.h1[0]}</span> <span>${t.h1[1]}</span></h1>
   <div class="about">
