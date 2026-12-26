@@ -60,7 +60,7 @@ test("what the front page claims is what the papers say", () => {
   assert.match(html, />942</); assert.match(first, /\*\*942\*\*|942 scored forecasts/);
   assert.match(html, />825</); assert.match(second, /825 scored forecasts, 136 companies, 7 cohorts/);
   assert.match(first, /both registered verdicts are "no clear\s+difference"/); assert.match(second, /Both registered verdicts are \*\*"no clear difference"\*\*/);
-  assert.match(html, /23% smaller/); assert.match(readme, /Dividing by the usual share of the year made the error 23% smaller at the half year/);
+  assert.match(html, /23% smaller/); assert.match(readme, /divided by its usual share of the year\. For sales its error was 23% smaller than the plain sum's/);
   assert.match(html, /about 7 times in 10, where 8 was the aim/); assert.match(readme, /about 7 times in 10, where 8 was the aim/);
   assert.equal(FACTS.companies, 136); assert.match(readme, new RegExp(FACTS.annual.toLocaleString("en-US"))); assert.match(readme, new RegExp(FACTS.inyear.toLocaleString("en-US")));
   for (const p of all.slice(0, 4)) {
