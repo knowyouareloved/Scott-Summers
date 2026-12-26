@@ -141,6 +141,15 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await say(late, 112); k = await kept(); assert.equal(k.guesses.length, 4); await a.reload({ waitUntil: "load" }); await a.waitForSelector("[data-asking]"); assert.match(await a.textContent(".count"), /Round 5 of 10/);
     await a.evaluate(() => localStorage.removeItem("scott-summers.sum")); await say(a, 120); assert.equal(Object.keys((await kept()).met).length, 1, "what another tab forgot stays forgotten"); await c.close();
   });
+  await check(`${engine}: a page left open overnight does not offer yesterday's ten as today's`, async () => {
+    for (const path of ["", "home/play.html"]) {
+      const p = await open(path, { reducedMotion: "reduce" }), next = daily(rounds, "2026-12-26"), wake = async (iso) => { await p.clock.setFixedTime(new Date(`${iso}T08:00:00`)); await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); }, sees = () => p.evaluate(() => document.querySelector("svg[role=img]").getAttribute("aria-label")), half = (r) => `This year: ${r.half.toFixed(1)}`;
+      assert.ok((await sees()).includes(half(set[0]))); await wake("2026-12-26"); assert.ok((await sees()).includes(half(next[0])), "not begun: the new day's");
+      if (path) { assert.match(await p.textContent(".which"), /no\. 2/); await say(p, 120); await p.click(".after .go"); await wake("2026-12-27"); assert.ok((await sees()).includes(half(next[1])), "begun: it can be finished"); for (let k = 1; k < 10; k++) { await say(p, 120); await p.click(".after .go"); } await p.waitForSelector("[data-done]"); }
+      else { await say(p, 120); }
+      await wake("2026-12-28"); await p.waitForSelector("[data-asking]"); assert.ok((await sees()).includes(half(daily(rounds, "2026-12-28")[0]))); assert.deepEqual(p.errors, []); await p.context().close();
+    }
+  });
   await check(`${engine}: free play, forgetting, the filings, copying`, async () => {
     const p = await open("home/play.html", { reducedMotion: "reduce" });
     await say(p, 100); await p.click(".source .plain"); await p.waitForFunction(() => /S100/.test(document.querySelector(".source p").textContent));

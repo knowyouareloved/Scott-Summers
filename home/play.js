@@ -152,7 +152,7 @@ export async function game(host, { home, first = false }) {
       h("p", { class: "ask" }, w.at(r.full.toFixed(1))), h("p", null, w.was(yen(r.yen.lastFull, lang), yen(r.yen.full, lang))));
     const verdict = s.gain > 0 ? w.gain(s.gain.toFixed(1)) : s.gain < 0 ? w.loss(Math.abs(s.gain).toFixed(1)) : w.level;
     const last = i + 1 >= ROUNDS;
-    const next = first ? h("a", { class: "go", href: `${home}${lang === "ja" ? "play.ja.html" : "play.html"}` }, guesses.length >= ROUNDS ? w.goDone : w.go(ROUNDS - guesses.length))
+    const next = first ? h("a", { class: "go", href: `${home}${lang === "ja" ? "play.ja.html" : "play.html"}` }, kept.guesses.length >= ROUNDS ? w.goDone : w.go(ROUNDS - kept.guesses.length))
       : h("button", { type: "button", class: "go", on: { click: () => (last ? finish(true) : ask(i + 1, true)) } }, last ? w.finish : w.next);
     foot.replaceChildren(h("div", { class: "after" }, h("p", { class: "verdict" }, sign(mark(s.gain)), " ", verdict), next),
       misses(r, [["you", w.you, null, guess], ["sum", w.sum, w.sumHow(r), r.sum], ["own", w.own, w.ownHow(r), r.own]]),
@@ -206,14 +206,23 @@ export async function game(host, { home, first = false }) {
   const begin = (atRandom) => {
     free = atRandom; delete host.dataset.done; field.hidden = false;
     if (free) { set = random(file.rounds, crypto.getRandomValues(new Uint32Array(1))[0], (id) => id in kept.met); guesses = []; } else {
-      date = today(); kept = readKept(store.read(), date); set = daily(file.rounds, date); guesses = kept.guesses;
+      newDay();
       if (guesses.length >= ROUNDS) return finish(true);
     }
     ask(guesses.length, true);
   };
 
   // ---------- where the player left off ----------
-  if (first && guesses.length) { i = 0; guess = guesses[0]; reveal(false); }
-  else if (guesses.length >= ROUNDS) finish(false);
-  else ask(guesses.length, false);
+  const resume = () => {
+    if (first && guesses.length) { i = 0; guess = guesses[0]; reveal(false); }
+    else if (guesses.length >= ROUNDS) finish(false);
+    else ask(guesses.length, false);
+  };
+  resume();
+  // A page left open overnight: today's ten are another ten now. A set that is under way can be finished.
+  const wake = () => {
+    if (document.visibilityState !== "visible" || free || today() === date || (guesses.length ? !first && guesses.length < ROUNDS : guess !== null)) return;
+    delete host.dataset.done; field.hidden = false; newDay(); resume();
+  };
+  document.addEventListener("visibilitychange", wake); addEventListener("pageshow", wake);
 }
