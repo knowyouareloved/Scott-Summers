@@ -9,6 +9,8 @@ import { monthYear } from './traces.js';
 
 /** '2026-06-14' → "14 June 2026": with the month as a word, so that no day can be read as a month. */
 export const dayName = iso => `${+iso.slice(8, 10)} ${monthYear(iso.slice(0, 7))}`;
+/** "16 Sep 2026", for a card's heading, which has one line on a phone. */
+export const shortDayName = iso => dayName(iso).replace(/(\p{L}{3})\p{L}+/u, '$1');
 
 /**
  * What a chosen file says about its age: { made, opened }. `made` is the day its own date shows,

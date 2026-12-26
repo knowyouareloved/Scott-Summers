@@ -882,7 +882,7 @@ test('card: one tile per forecast month, and the trace of each adds up to it', (
     { date: '2026-07-02', description: 'MERCADONA', amount: -40 },
     { date: '2026-07-03', description: 'MERCADONA', amount: -110 }];
   const forecast = forecastOf(rows), view = viewOf(forecast);
-  eq(view.headline, 'as of 3 July 2026 · “likely” means 8 times in 10');
+  eq(view.headline, 'as of 3 Jul 2026 · “likely” means 8 times in 10');
   eq(view.tiles.map(t => [t.label, t.tag, t.value]), [
     ['July 2026', 'in progress', '€1575'], ['August 2026', '', '€1425'], ['September 2026', '', '€1425'], ['October 2026', '', '€1425']], 'an estimate has no cents;');
   eq([view.tiles[0].note, view.tiles[0].parts], ['€150.00 spent by the 3rd', '+ €1000 bills still due + €425 everything else']);
