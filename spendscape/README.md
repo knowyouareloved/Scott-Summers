@@ -166,7 +166,7 @@ Off by default. *Keep on this device* stores the ledger in the browser under a p
 
 | | |
 |---|---|
-| Unit and property tests | 696 tests in 27 suites, `npm test`, nothing to install |
+| Unit and property tests | 698 tests in 27 suites, `npm test`, nothing to install |
 | The real page in Chrome | 273 checks, `npm run test:browser` |
 | Firefox and WebKit | 54 checks in each, and the unit tests inside both, `npm run test:xbrowser` |
 | Attacks on the kept ledger | 117 checks over three engines: tabs closed in the middle of a save, two tabs at once, a full disk, the browser's profile searched for the passphrase, `npm run test:vault` |
