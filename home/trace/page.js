@@ -72,11 +72,15 @@ async function follow(s, { move = false } = {}) {
   if (move) { way.scrollIntoView({ block: "start" }); way.tabIndex = -1; way.focus({ preventScroll: true }); }
   where();
 }
-function lost(s) {
-  going.textContent = w.lost; $("lost")?.remove();
+async function lost(s) {
+  if (!now && !same(s, home)) { const mine = turn + 1; await follow(home); if (mine !== turn) return; } // on arrival: the first walk, whole
+  going.textContent = w.lost;
   const again = el("button", { type: "button", class: "go" }, w.retry), box = el("div", { id: "lost", role: "alert" }, ["p", null, w.lost]);
-  again.addEventListener("click", () => { box.remove(); follow(s); }); box.append(again); $("choice").append(box);
+  again.addEventListener("click", () => { box.remove(); follow(s); }); box.append(again); notice(box);
 }
+/** An address that was typed or cut wrongly, or names a company we do not hold. */
+const strange = () => notice(el("div", { id: "lost", role: "alert" }, ["p", null, w.strange(location.hash.slice(1, 60), now?.co.name[lang])]));
+function notice(box) { $("lost")?.remove(); $("choice").append(box); box.scrollIntoView({ block: "nearest" }); }
 /** The four lists say what is being followed; the years are the company's own. */
 function choose() {
   $("lost")?.remove();
@@ -103,7 +107,9 @@ addEventListener("click", (e) => {
   e.preventDefault(); history.pushState(null, "", a.hash); follow(s, { move: true });
 });
 const home = readAddress(document.querySelector("[data-walk]").hash);
-addEventListener("popstate", () => { const s = readAddress(location.hash); if (s || !location.hash) follow(s ?? home); });
+/** The figure an address asks for; null where it asks for none (a place on this page counts as none); undefined where it names nothing we have. */
+const codes = new Set([...pCode.options].map((o) => o.value)), wanted = (hash) => { const s = readAddress(hash); return s && codes.has(s.code) ? s : hash.length < 2 || $(hash.slice(1)) ? null : undefined; };
+addEventListener("popstate", () => { const s = wanted(location.hash); if (s === undefined) strange(); else if (s || !location.hash) follow(s ?? home); });
 
 // ---------- the day ----------
 function days() {
@@ -155,5 +161,5 @@ function tries() {
 }
 
 document.documentElement.dataset.walking = "";
-await follow(readAddress(location.hash) ?? home, { move: !!readAddress(location.hash) });
+const first = wanted(location.hash); await follow(first ?? home, { move: !!first }); if (first === undefined) strange();
 document.body.dataset.ready = "";

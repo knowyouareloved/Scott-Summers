@@ -1,5 +1,5 @@
 // "Follow one number" in real browsers: `node home/tests/browser-trace.mjs` (not part of `node --test`).
-// PLAYWRIGHT, BROWSERS, CHROMIUM, AXE, AXE_REQUIRED and SHOTS as in browser.mjs.
+// PLAYWRIGHT, BROWSERS, CHROMIUM, AXE, AXE_REQUIRED and SHOTS as in browser.mjs, ONLY as in browser-machine.mjs.
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -11,7 +11,7 @@ const pw = await browsers(), site = await serve(), AXE = process.env.AXE || file
 if (process.env.AXE_REQUIRED && !axe) { console.error("the accessibility rules are missing"); process.exit(1); }
 if (process.env.SHOTS) mkdirSync(process.env.SHOTS, { recursive: true });
 let done = 0, failed = 0;
-const check = async (name, run) => { try { await run(); done += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.message).split("\n").slice(0, 7).join("\n  ")}`); } };
+const check = async (name, run) => { if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return; try { await run(); done += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.message).split("\n").slice(0, 7).join("\n  ")}`); } };
 const LOCKED = "#9433/2027-03-31/H1/sales", WALKS = { kddi: "", sony: "#6758/2022-03-31/FY/sales", lawson: "#2651/2017-02-28/FY/sales", nitori: "#9843/2023-03-31/Q1/sales" };
 
 for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split(",")) {
@@ -79,6 +79,16 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   });
   await check(`${engine}: a file that does not come leaves the last figure, says so and can be asked for again`, async () => {
     const p = await open("home/trace/"); site.rules["home/trace/data/7203.json"] = 404; await p.selectOption("#p-code", "7203"); await p.waitForSelector("#lost"); assert.match(await p.textContent('[data-h="who"]'), /KDDI/); assert.deepEqual(await p.evaluate(layout), []); delete site.rules["home/trace/data/7203.json"]; await p.click("#lost button"); await p.waitForFunction(() => /Toyota/.test(document.querySelector('[data-h="who"]').textContent)); assert.equal(await p.locator("#lost").count(), 0); await p.context().close();
+  });
+  await check(`${engine}: an address that names nothing we have is said, on arrival and later`, async () => {
+    const says = (p) => p.waitForFunction(() => { const b = document.querySelector("#lost"), r = b?.getBoundingClientRect(); return b && r.top >= -1 && r.bottom <= innerHeight + 1; }).then(() => p.textContent("#lost"));
+    for (const path of ["home/trace/", "home/trace/ja.html"]) for (const hash of ["#9999/2027-03-31/H1/sales", "#7203/2027-03-31/H2/sales", "#7203/2027-02-30/H1/sales", "#7203", "#nonsense"]) {
+      const p = await open(path + hash), text = await says(p); assert.ok(text.includes(hash.slice(1)), text); assert.doesNotMatch(text, /did not load|Try again|もう一度/); assert.match(await p.textContent('[data-h="who"]'), /KDDI/);
+      assert.equal(await p.locator("#day").count(), 1, "what is shown instead works"); assert.equal(await p.locator('[data-check="kept"] button').count(), 1); assert.deepEqual(await p.evaluate(layout), []); await p.context().close();
+    }
+    const p = await open("home/trace/#7203/2027-03-31/H1/sales"); await p.evaluate(() => { scrollTo(0, 3000); location.hash = "#9999/2027-03-31/H1/sales"; }); assert.match(await says(p), /9999/); assert.match(await p.textContent('[data-h="who"]'), /Toyota/); await p.evaluate(() => { location.hash = "#7974/2027-03-31/H1/sales"; }); await p.waitForFunction(() => /Nintendo/.test(document.querySelector('[data-h="who"]').textContent) && !document.querySelector("#lost"));
+    const q = await open("home/trace/#health"); assert.equal(await q.locator("#lost").count(), 0, "a place on this page is no wrong address"); await q.context().close();
+    site.rules["home/trace/data/7203.json"] = 404; const r = await open("home/trace/#7203/2027-03-31/H1/sales"); assert.match(await says(r), /did not load/); assert.equal(await r.locator("#day").count(), 1); delete site.rules["home/trace/data/7203.json"]; await r.click("#lost button"); await r.waitForFunction(() => /Toyota/.test(document.querySelector('[data-h="who"]').textContent)); await r.context().close(); await p.context().close();
   });
   await check(`${engine}: a font a quarter wider than ours`, async () => {
     for (const path of ["home/trace/", `home/trace/ja.html${WALKS.lawson}`]) for (const width of [320, 768, 1280]) {

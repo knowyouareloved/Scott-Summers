@@ -108,5 +108,6 @@ export function locked(co, metric) {
 export const address = (s) => `${s.code}/${s.fye}/${s.period}/${s.metric === "O" ? "profit" : "sales"}`;
 export function readAddress(hash) {
   const m = /^#?([0-9][0-9A-Z]{3})\/(\d{4}-\d\d-\d\d)\/(Q1|H1|Q3|FY)\/(sales|profit)$/.exec(hash);
-  return m ? { code: m[1], fye: m[2], period: m[3], metric: m[4] === "profit" ? "O" : "R" } : null;
+  const real = m && !Number.isNaN(Date.parse(m[2])) && new Date(m[2]).toISOString().startsWith(m[2]); // 30 February is no day
+  return real ? { code: m[1], fye: m[2], period: m[3], metric: m[4] === "profit" ? "O" : "R" } : null;
 }

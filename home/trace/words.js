@@ -111,7 +111,7 @@ export const WORDS = {
       nitori: { name: "One year with two ends", tale: "Nitori moved its year end during 2022. Its first-quarter report still says the year ends on 20 February 2023. Its half-year report says 31 March 2023. Both are about the year that began on 21 February 2022.",
         dates: "Taken at their word, the reports made two years out of one: one with a single quarter, and one that never had a first quarter. Now reports that begin on the same first day are one year, under the end the latest of them names.", sum: "That is on purpose. A year of more than thirteen months cannot be set against one of twelve." },
     },
-    lost: "This company's file did not load, so the last figure still stands here.", retry: "Try again", loading: "Loading…", going: (what) => `Following ${what}`,
+    lost: "This company's file did not load, so the last figure still stands here.", retry: "Try again", loading: "Loading…", strange: (hash, who) => `The address names no figure of ours: “${hash}”. It should look like 7203/2027-03-31/H1/sales. You are looking at ${who} instead.`, going: (what) => `Following ${what}`,
   },
   ja: {
     span: (a, b) => span(a, b, "ja"), day: (d) => day(d, "ja"), metric: { R: "売上", O: "営業利益" }, inline: { R: "売上", O: "営業利益" },
@@ -209,6 +209,6 @@ export const WORDS = {
       nitori: { name: "末日が二つある年度", tale: "ニトリは2022年の途中で決算期を変えました。第1四半期の報告書では年度の末日は2023年2月20日のまま、半期の報告書では2023年3月31日です。どちらも、2022年2月21日に始まった同じ年度の報告です。",
         dates: "書かれたとおりに読むと、一つの年度が二つに割れました。四半期が一つだけの年度と、第1四半期のない年度です。いまは、同じ日に始まる報告書を一つの年度とし、最も新しい報告書の末日にそろえます。", sum: "これは意図したものです。13か月を超える年度を、12か月の年度と比べることはできません。" },
     },
-    lost: "この会社のファイルを読み込めなかったため、前の数字のままです。", retry: "もう一度試す", loading: "読み込み中…", going: (what) => `${what}を追っています`,
+    lost: "この会社のファイルを読み込めなかったため、前の数字のままです。", retry: "もう一度試す", loading: "読み込み中…", strange: (hash, who) => `このアドレスに当たる数字はありません：「${hash}」。正しくは 7203/2027-03-31/H1/sales のような形です。いま表示しているのは${who}です。`, going: (what) => `${what}を追っています`,
   },
 };
