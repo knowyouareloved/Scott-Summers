@@ -2,7 +2,7 @@
    what is known, in the last picture what the model believes once it has read the years. */
 :root { --pale: #fff7dc; --t0: #fff2c2; --t1: #ffecaa; --t2: #ffe58d; --t3: #ffde6c; --t4: #ffd23f; --t5: #f7bd12; }
 @media (prefers-color-scheme: dark) { :root { --pale: #d8d0b4; --t0: #dacb9c; --t1: #dcc686; --t2: #dec16e; --t3: #e0bb50; --t4: #e3b52b; --t5: #f2b705; } }
-.machine .split h1 { font-size: clamp(30px, 4.7vw, 70px); } .machine .split h1:lang(ja) { font-size: clamp(22px, 3.3vw, 46px); }
+.machine .split h1 { font-size: clamp(30px, 4.3vw, 66px); } .machine .split h1:lang(ja) { font-size: clamp(22px, 3.3vw, 46px); }
 .machine :is(input[type="text"], input:not([type]), select) { width: 100%; min-width: 0; height: 44px; padding: 0 8px; border: 2px solid currentColor; background: var(--field); color: var(--ink); font-size: 17px; }
 .machine [aria-invalid="true"] { outline: 3px solid var(--ink); outline-offset: 1px; }
 .machine input[type="radio"], .machine input[type="checkbox"] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); } .machine .split input { accent-color: var(--on-sun); color-scheme: light; }
@@ -21,7 +21,7 @@
 #fan[data-own] .how-own, #fan[data-own] #when { display: none; }
 
 /* the fan */
-.machine .field { height: clamp(300px, 46vh, 420px); margin-top: 14px; } #fan[data-bad] :is(.field, .answers) { opacity: .25; }
+.machine .field { height: clamp(300px, 46vh, 420px); margin-top: 14px; pointer-events: none; } @media (min-width: 1001px) { .machine .field { margin-top: -96px; } } #fan[data-bad] :is(.field, .answers) { opacity: .25; }
 .field .thread { fill: none; stroke: var(--ink); stroke-width: 1.6; opacity: .5; } .field .thread.rare { stroke-dasharray: 2 5; }
 .field .end { fill: var(--ink); stroke: var(--ink); stroke-width: 1.6; } .field .end.rare { fill: var(--paper); }
 .field .known { stroke-width: 9; stroke-linecap: butt; } .field .now { fill: currentColor; }
@@ -36,6 +36,7 @@
 .formula { padding: 10px 0; font-size: 1.05em; } .machine var { font-style: italic; }
 
 /* a picture and its words */
+.spot { fill: var(--ink); }
 .walk, .lean, .cannot { padding-top: clamp(56px, 7vw, 96px); } .machine h2 { max-width: 24ch; } .machine h2:lang(ja) { max-width: none; }
 .pair { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 28px clamp(28px, 5vw, 72px); align-items: start; } .words p { max-width: 56ch; } .words > p + p, .words > .js { margin-top: 14px; }
 .three-up { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 48px; margin-top: 44px; } .three-up p { max-width: 52ch; } .three-up.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }

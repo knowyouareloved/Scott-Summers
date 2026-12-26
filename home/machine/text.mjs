@@ -16,6 +16,7 @@ export const TEXT = {
     key: "Each line ends at one of twenty equally likely years. The sixteen full dots are the range, the four open ones the rare ends.", scale: "The picture's scale is the same for every company unless a range does not fit.",
     how: { range: "sixteen of the twenty years", sum: "this first half + last year's second half", own: "this first half ÷ its usual share of the year", ownNew: "this first half ÷ last year's share of the first half" },
     honest: "On past years 76 in 100 of its sales ranges held, where 80 was the aim. It was built on those years, so that proves nothing. The test is the years it was locked for.",
+    noscript: "With JavaScript on, you can change the numbers, push the ball and drag the years yourself.",
     fold: "For the statistician",
     foldFan: [
       "With <var>w</var> = log(second half ÷ first half), <var>w′</var> the same for last year and <var>y</var> the log change of the first half:",
@@ -63,6 +64,7 @@ export const TEXT = {
     key: "線の先は、同じくらい起こりやすい20通りの1年です。塗った16個が予想の幅、白抜きの4個はめったにない両端です。", scale: "図の縮尺は、幅が収まる限りどの会社でも同じです。",
     how: { range: "20通りのうち16", sum: "今年の上半期＋前年の下半期", own: "今年の上半期÷いつもの割合", ownNew: "今年の上半期÷前年の上半期の割合" },
     honest: "過去の年では、売上の幅は100回に76回当たりました。目標は80回です。その年を使って作ったモデルなので、これは何の証明にもなりません。本当の試験は、固定した年度です。",
+    noscript: "JavaScriptが使えれば、数字を変え、玉を押し、年を動かすことができます。",
     fold: "統計に詳しい方へ",
     foldFan: [
       "<var>w</var> = log（下半期 ÷ 上半期）、<var>w′</var> は前年の同じ値、<var>y</var> は上半期の対数の変化です。",

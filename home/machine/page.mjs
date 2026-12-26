@@ -62,7 +62,8 @@ function page(lang, { shell, esc, more, CODE }) {
   </div>
   <div class="field">${svg("fan-picture", 1000, 400, pic.fan, w.fan(pic.figures))}</div>
   <div class="foot">
-    <div class="said"><p id="said">${w.locked(yearLong(draws.locked_on, lang))}</p>
+    <div class="said"><p id="said">${w.lockedStill(yearLong(draws.locked_on, lang))}</p>
+      <noscript><p>${t.noscript}</p></noscript>
       <p class="js forget" hidden><label><input type="checkbox" id="forget"> <span>${t.forget}</span></label> <button type="button" class="plain" id="reset" hidden>${t.reset}</button></p></div>
     <div><p>${t.key} ${t.scale}</p></div>
   </div>
@@ -101,7 +102,7 @@ function page(lang, { shell, esc, more, CODE }) {
   <div class="pair">
     <div class="chart">
       <ul class="legend">${["both", "alone", "sector"].map((k, i) => `<li><i class="key k-${k}" aria-hidden="true"></i>${t.curves[i]}</li>`).join("")}</ul>
-      <div class="rows" id="rows">${svg("pull-picture", 760, pic.pull.height, pic.pull.shapes, w.pull({ ...pic.mid }))}</div>
+      <div class="rows" id="rows">${svg("pull-picture", 760, pic.pull.height, [...pic.pull.shapes, ...pic.pull.spots.map((s) => ["circle", { class: "spot", cx: s.x.toFixed(1), cy: s.y, r: 8 }])], w.pull({ ...pic.mid }))}</div>
       <p class="small">${t.axis}</p>
     </div>
     <div class="words">
