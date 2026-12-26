@@ -3,7 +3,7 @@
 // in tests/plan-page.mjs.
 import { test, eq, ok } from './harness.js';
 import {
-  chanceText, cautionText, countAtMost, readAmount, periodsOf, roundNear, answerText, changeText, recordText, planTrace, planBillsTrace, planIrregularTrace, planFoldTrace, planMethod, testedText, runningTotal, bandPath, TESTED,
+  chanceText, cautionText, countAtMost, readAmount, readPrice, periodsOf, roundNear, answerText, changeText, recordText, planTrace, planBillsTrace, planIrregularTrace, planFoldTrace, planMethod, testedText, runningTotal, bandPath, TESTED,
 } from '../src/ui/plan.js';
 import { traceSummary } from '../src/ui/trace.js';
 import { createEngine } from '../src/engine/engine.js';
@@ -110,6 +110,12 @@ test('plan card: the method carries this ledger\'s numbers, and the test says wh
 test('plan card: the drawing is made of closed bands and a running total', () => {
   eq(runningTotal({ '2026-09-01': 10, '2026-09-03': 2.5 }, '2026-09-01', '2026-09-04', 100), [110, 110, 112.5, 112.5]);
   eq(bandPath(d => d * 10, [0, 1], [2, 3], v => 10 - v), 'M0 8L10 7L10 9L0 10Z');
+});
+
+test('plan card: every price that the card reads is one the engine takes', () => {
+  const bill = plan.basis.bills.find(b => !b.varies)?.merchant ?? '';
+  for (const text of ['0', '12,99', '999999999', '1000000000']) eq(/** @type {any} */ (engine.plan({ merchant: bill, kind: 'price', amount: readPrice(text) })).changed.amount, readPrice(text));
+  for (const text of ['1000000001', '5,000,000,000', '99999999999', 'x']) ok(Number.isNaN(readPrice(text)), `"${text}" goes to the engine, which refuses it, and the card is gone at the next redraw`);
 });
 
 test('engine: a plan is asked for, kept while the rows and the day stand, and made anew when they do not', () => {

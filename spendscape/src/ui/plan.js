@@ -59,6 +59,8 @@ export function readAmount(text) {
   const amount = Number(digits);
   return Number.isFinite(amount) && amount <= 1e11 ? amount : NaN;
 }
+/** The new price of a bill: an amount the engine takes (engine.js, plan). */
+export const readPrice = text => { const amount = readAmount(text); return amount <= 1e9 ? amount : NaN; };
 
 /** The periods that can be asked about: each month end the plan reaches, counted from its first day, and the year where the ledger has all of it. */
 export function periodsOf(plan) {
@@ -490,7 +492,7 @@ export function planCard(plan, { fmt, daily, traceButton, traceMarks, onChange, 
     if (bill.value) {
       if (kind.value === 'cancel') change = { merchant: bill.value, kind: /** @type {const} */ ('cancel') };
       else {
-        const wanted = readAmount(price.value);
+        const wanted = readPrice(price.value);
         price.setAttribute('aria-invalid', String(Number.isNaN(wanted)));
         if (Number.isNaN(wanted)) return;                  // the last fan stands until there is a price
         change = { merchant: bill.value, kind: /** @type {const} */ ('price'), amount: wanted };
