@@ -78,6 +78,14 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     for (const [v, says, wrong] of [[["100", "100", "50"], /less than the whole year/, "own-last-half"], [["100", "48", ""], /above zero/, "own-half"], [["100", "-4", "5"], /above zero/, "own-last-half"], [["0", "1", "5"], /above zero/, "own-last"]]) { await put(...v); assert.match(await p.textContent("#hint"), says); assert.equal(await p.getAttribute(`#${wrong}`, "aria-invalid"), "true"); }
     await p.check('[value="locked"]'); await p.waitForFunction(() => /These are the locked/.test(document.querySelector("#said").textContent)); assert.equal(await range(p), "¥53.3tn to ¥57.3tn"); await p.context().close();
   });
+  await check(`${engine}: my own numbers: a decimal comma, a bare point, and figures no company has`, async () => {
+    const p = await open(page.en); await p.check('[value="own"]'); await p.waitForSelector("#own-last", { state: "visible" }); await p.selectOption("#sector", "restaurants");
+    const put = async (...v) => { for (const [i, k] of ["last", "last-half", "half"].entries()) await p.fill(`#own-${k}`, v[i]); await frame(p); }, bad = () => p.evaluate(() => document.querySelector("#fan").hasAttribute("data-bad"));
+    await put("100", "48", "52.8"); const usual = await range(p), tenth = usual.replace(/[\d.]+/g, (v) => (v / 100).toPrecision(3));
+    await put("1", "0,480", "0,528"); assert.equal(await range(p), tenth, "0,480 is not 480"); await put("1", ".480", ".528"); assert.equal(await range(p), tenth);
+    await put("9".repeat(320), "48", "52"); assert.ok(await bad()); assert.match(await p.textContent("#hint"), /15 digits/); assert.doesNotMatch(await p.textContent("#fan"), /NaN|∞/); assert.equal(await p.getAttribute("#own-last", "aria-invalid"), "true"); assert.equal(await p.getAttribute("#own-half", "aria-invalid"), null);
+    await put("100", "48", "52.8"); assert.ok(!(await bad())); assert.equal(await range(p), usual); await p.context().close();
+  });
   await check(`${engine}: a slow or missing file never leaves the choice and the picture apart`, async () => {
     const p = await open(page.en); let send; const asked = new Promise((r) => { p.route("**/sectors.json", async (route) => { r(); await new Promise((go) => { send = go; }); await route.continue(); }); });
     await p.click('[value="own"]'); await asked; await p.click('[value="locked"]'); const here = p.waitForResponse(/sectors\.json/); send(); await (await here).finished(); await frame(p); await frame(p);

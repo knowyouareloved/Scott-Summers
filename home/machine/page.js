@@ -20,8 +20,8 @@ const ready = (section) => { for (const el of section.querySelectorAll(".js")) e
 const settle = (el) => { let timer; return (text) => { clearTimeout(timer); timer = setTimeout(() => { el.textContent = text; }, 700); }; };
 /** At most one drawing a frame, however fast the hand is. */
 const once = (run) => { let asked = 0; return () => { if (!asked) asked = requestAnimationFrame(() => { asked = 0; run(); }); }; };
-/** "1,234.5", "104,5" and "１０４．５" are numbers too. */
-const typed = (text) => { const t = text.normalize("NFKC").trim().replace(/^[¥￥]/, ""), plain = /^\d{1,3}(,\d{3})+(\.\d*)?$/.test(t) ? t.replace(/,/g, "") : t.replace(",", "."); return /^\d+(\.\d*)?$/.test(plain) ? Number(plain) : NaN; };
+/** "1,234.5", "104,5", "0,480", ".5" and "１０４．５" are numbers too. */
+const typed = (text) => { const t = text.normalize("NFKC").trim().replace(/^[¥￥]/, ""), plain = /^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(t) ? t.replace(/,/g, "") : t.replace(",", "."); return /^(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : NaN; };
 
 // ---------- 1. twenty possible years ----------
 async function years() {
@@ -40,6 +40,7 @@ async function years() {
     if (own) {
       const boxes = ["last", "last-half", "half"].map((k) => $(`own-${k}`)), [last, lastHalf, now] = boxes.map((b) => typed(b.value)), wrong = [!(last > 0), !(lastHalf > 0), !(now > 0)];
       bad = wrong.some(Boolean) ? w.bad.odd : lastHalf >= last ? w.bad.half : null;
+      if (!bad) { [last, lastHalf, now].forEach((v, i) => { wrong[i] = v >= 1e15; }); if (wrong.some(Boolean)) bad = w.bad.big; }
       if (bad === w.bad.half) wrong[1] = true;
       boxes.forEach((b, i) => { if (wrong[i]) b.setAttribute("aria-invalid", "true"); else b.removeAttribute("aria-invalid"); });
       figures = { last, lastHalf, half: now };
