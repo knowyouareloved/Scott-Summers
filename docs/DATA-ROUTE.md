@@ -5,6 +5,10 @@ filing system. EDINET's API needs a key. This page says where the key lives, whi
 each workflow may write, and how the files of December 2026 were produced, so that someone else can repeat it
 or check it.
 
+**In short.** The figures of December 2026 were fetched once, in the older repository that has the key, and copied here as files; everything
+after the download can be repeated without a key. New figures will come through one workflow, started by hand, that opens a pull request and
+cannot write to `main`. It has been rehearsed offline. It has never run on GitHub, because the key is not in this repository yet.
+
 ## Where the key is, and where it is not
 
 - The key is a GitHub Actions secret named `EDINET_API_KEY`.
@@ -74,8 +78,8 @@ The probe and the cache step read no figure from any statement. That mattered: t
 ## The refresh
 
 **How to run it.** Once: Settings, Secrets and variables, Actions, New repository secret, name `EDINET_API_KEY`.
-Then, whenever new data is wanted: Actions, *Refresh the data*, Run workflow. When it is done (it stops itself
-after two hours at the latest) there is a pull request. The checks do not start by themselves on a pull request that a workflow opened: close it and open it
+Then, whenever new data is wanted: Actions, *Refresh the data*, Run workflow. It stops itself after two hours at the
+latest, and then there is a pull request. GitHub does not start the checks on a pull request that a workflow opened: close it, open it
 again, and they run. Merge when they are green. Without the key the run stops at its first step and says so.
 
 If GitHub does not allow workflows to open pull requests (Settings, Actions, General; off by default), the run says

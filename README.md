@@ -4,13 +4,15 @@
 
 **[Open the site](https://hiroyukisen.com/Scott-Summers/)** · [Spendscape](https://hiroyukisen.com/Scott-Summers/spendscape/?demo=tokyo), a private spending analyser · [Tokyo Comps](https://hiroyukisen.com/Scott-Summers/tokyo-comps/), Japanese companies from their own filings · [Beat the sum](https://hiroyukisen.com/Scott-Summers/home/play.html), a two-minute game on real half-year reports
 
+Made by [Hiroyuki Sen](https://hiroyukisen.com), a business and data student.
+
 ![A company's year at its half: what is reported, and where it may end](home/share.png)
 
 ## The finding
 
 Can a model forecast a Japanese company's sales or profit better than simple arithmetic? We wrote the test down first, twice, and then ran it on ten years of filings by 136 companies. **Neither time could we show that it can.** So the companies' pages use simple rules, and beside every range they print how often such ranges held before: about 7 times in 10, where 8 was the aim.
 
-**The next test is on the record.** Every past year has now been looked at, so a model that does well on them proves nothing. Thirteen forecasters, from plain addition to a hierarchical Bayesian model with its own sampler, have therefore put their forecasts for 123 company-years still in progress [on the record](tokyo-comps/arena/record/2026/), with [the rule that will score them](tokyo-comps/docs/ARENA.md). On the years they were built on, the best new model's error for revenue was 34% smaller than the plain sum's and 14% smaller than the own-share rule's; that is what models do on the years they are built on. One year cannot settle it: in simulation, three years show the first claim about 3 times in 10 even if it is as true as it looked. The first outcomes that count are due by the end of March 2027.
+**The next test is on the record.** Every past year has now been looked at, so a model that does well on them proves nothing. Thirteen forecasters, from plain addition to a hierarchical Bayesian model with its own sampler, have therefore put their forecasts for 123 company-years without an annual report yet [on the record](tokyo-comps/arena/record/2026/), with [the rule that will score them](tokyo-comps/docs/ARENA.md). 119 of them count; none of those years had ended. On the years they were built on, the best new model's error for sales was 34% smaller than the plain sum's and 14% smaller than the best simple rule's. That is what models do on the years they are built on, and seven years do not make the second number clear (11% worse to 36% better). One year cannot settle it: in simulation, three years show the first claim about 3 times in 10 even if it is as true as it looked. The first outcomes that count are due by the end of March 2027.
 
 ## What is in here
 
@@ -20,7 +22,7 @@ Can a model forecast a Japanese company's sales or profit better than simple ari
 | [`tokyo-comps/`](tokyo-comps/) | Compares listed companies from their annual reports; every number opens its filing. | A Python pipeline over EDINET's XBRL: three accounting standards, 1,612 annual and 3,459 in-year reports, each figure with the day it was filed |
 | [`tokyo-comps/lab/`](tokyo-comps/lab/), [`nowcast/`](tokyo-comps/nowcast/) | Two studies registered before the data were read. | Back-tests that cannot see the future, and prove it with planted leaks; a negative result reported as one: [first paper](tokyo-comps/docs/RESEARCH.md), [second paper](tokyo-comps/docs/NOWCAST.md) |
 | [`tokyo-comps/arena/`](tokyo-comps/arena/) | Forecasts made before the outcome exists: thirteen forecasters, one lock, one scoring program. | A hand-written No-U-Turn sampler checked against known answers, boosted quantiles, forecast combination, ranges that learn from their misses, and an anytime-valid test |
-| [`home/`](home/) | The front page and the game. | Real history, name hidden, against the plain sum |
+| [`home/`](home/) | The front page, [the game](https://hiroyukisen.com/Scott-Summers/home/play.html), [the shape of a year](https://hiroyukisen.com/Scott-Summers/home/shape.html), [Follow one number](https://hiroyukisen.com/Scott-Summers/home/trace/) and [Inside the forecaster](https://hiroyukisen.com/Scott-Summers/home/machine/). | One figure's way from its filing to the locked forecast, and the locked model running in the browser |
 
 ```mermaid
 flowchart LR
@@ -51,7 +53,7 @@ flowchart LR
 
 ## Privacy
 
-Spendscape contacts no other site. Statements are read in your browser and stay there; what you choose to keep is encrypted on your device. Browser tests prove it on every change. A ledger kept at the page's old address opens at the new one with the same passphrase.
+Spendscape contacts no other site. Statements are read in your browser and stay there. If you choose to keep a ledger, it is encrypted on your device. Browser tests prove it on every change. A ledger kept at the page's old address opens at the new one with the same passphrase.
 
 ## Run it
 

@@ -20,8 +20,9 @@ Comps are the first thing an analyst builds on a deal, and for Japanese companie
 6. **What the price takes for granted.** Three sliders read the share price backwards: which long-run return on equity would it need?
 7. **What next year may bring.** Margin and operating profit as a range, with the record of earlier ranges next to it, and EV over next year's operating profit. Sales, and EV over them, have no range for now because the record was too poor; the page says so. It does not forecast the share price.
 8. **This year so far.** What the company has reported since its fiscal year began, and the full year by plain addition: reported so far plus what the rest of last year brought. A range stands beside it only where earlier ranges at that point of the year held often enough, with the count; elsewhere, as at the start of the year, there is a middle estimate and the reason. It has not been compared with the company's own forecast, and the page says so.
-9. **The comps table**, which sorts, exports to CSV and fits a phone.
-10. **How far off the method usually is**, and how old and how solid the numbers are.
+9. **On the record.** Forecasts of the year in progress by thirteen methods, locked on 25 December 2026, with the day each outcome is due. No outcome is in yet. [Open the page there](https://hiroyukisen.com/Scott-Summers/tokyo-comps/#at=record).
+10. **The comps table**, which sorts, exports to CSV and fits a phone.
+11. **How far off the method usually is**, and how old and how solid the numbers are.
 
 Underlined numbers open their source: the formula, the XBRL element, the raw value and the filing. A link holds the whole view, for example [`#7203&ev=industrial`](https://hiroyukisen.com/Scott-Summers/tokyo-comps/#7203&ev=industrial).
 
@@ -64,6 +65,10 @@ The first study had one figure per company per year. A second one asks what the 
 - **Getting closer through the year is mostly arithmetic.** After the half-year report the error for revenue, by the plain sum, is 50% of the start-of-year error with 52% of the year unreported.
 - **Not compared with the companies' own forecasts.** Most listed companies publish one outside EDINET. They are not in this data, so nothing here can say how the page's figure stands against them.
 - **Quarterly reports ended.** For quarters starting on or after 1 April 2024 none is filed with EDINET; a company files one half-year report. The page can show two points for a year in progress; the quarter results describe the years to 2024.
+
+## The forecasts on the record
+
+Both studies used up the past: every year in the data has now been looked at. So thirteen forecasters, from plain addition to a hierarchical Bayesian model, have put forecasts for 123 company-years without an annual report yet (119 of them count) into [one locked file](arena/record/2026/), and the rule that will score them was written first ([docs/ARENA.md](docs/ARENA.md)). The first claim is about no model: that a company's own usual share of the year is closer for sales than the plain sum. One year cannot decide it, because all companies share a year's luck. The first outcomes that count are due by the end of March 2027. What the models did on the years they were built on is exploratory: [arena/README.md](arena/README.md).
 
 ## How it works
 

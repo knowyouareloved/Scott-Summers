@@ -2,12 +2,13 @@
 
 ## Arena, December 2026
 
-Forecasts for years that are not over, put on record before anybody can know how they end.
+Forecasts put on record before their outcomes exist, with the rule that will score them.
 
 - **Why.** Two studies could not show that a model beats simple arithmetic, and by now every past year has been
   looked at. A cleverer model that does well on those years proves nothing.
 - **The record** ([docs/ARENA.md](docs/ARENA.md)). Thirteen forecasters (five simple rules, the second study's candidate, seven new ones)
-  gave a range for the full year of 123 companies from their half-year reports. The forecasts are locked in one file with the hashes of
+  gave a range for the full year of 123 companies from their half-year reports. 119 of them count; the other four are kept and do not, three because
+  their year had ended before the lock and one because it belongs to the next round. The forecasts are locked in one file with the hashes of
   the data, the code and the protocol; a test keeps every byte. `python -m arena.score` holds new annual reports
   against them and nothing else. Today it says that there is no outcome yet.
 - **How it will be judged** was written before the lock. The first claim is not about a model at all: that a company's own usual share
@@ -16,13 +17,13 @@ Forecasts for years that are not over, put on record before anybody can know how
   it is as true as it looked. One year cannot decide it.
 - **The models** ([arena/README.md](arena/README.md)): a hierarchical Bayesian model with a sampler of its own,
   checked against known answers, its design fixed before any forecast was scored; boosted quantiles; three ways of combining forecasts; ranges that learn from their own misses.
-  In the workshop, on the years they were built on, the best came 34% closer than the plain sum for sales and 19%
+  In the workshop, on the years they were built on, the best had errors 34% smaller than the plain sum's for sales and 19%
   for operating profit. For sales the lead over the best simple rule is not clear even there (interval over years:
   11% worse to 36% better).
 - **What did not work** is listed beside it: weights that chase outcomes lost to equal weights for sales, and
   self-correcting ranges around a simple rule grew nearly three times as wide.
 - **A section "On the record"** on the page, in both languages: the locked forecasts for the company you picked, when
-  they were made, what is still to come.
+  they were made, what is still to come. A link that ends in `#at=record` opens the page there.
 - **A new home.** The page's address is now https://hiroyukisen.com/Scott-Summers/tokyo-comps/, and its links to the
   source and the papers lead to this repository.
 - **The refresh, rebuilt.** Started by hand, it proposes new filings and prices as a pull request and cannot write to

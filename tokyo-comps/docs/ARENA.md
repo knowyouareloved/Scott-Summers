@@ -288,11 +288,25 @@ say why these models were put on the record. They do not say that any of them is
 *Written on 25 December 2026, before the lock, from the workshop's output (`python -m arena.study --workshop`; run twice, see A2). Each number was computed a
 second time from the table of forecasts by `arena/analysis/check.py`, which shares no code with the package.*
 
+**In short.** On these seven years the new models came closest, for both figures. The best of them, `hier` for revenue and `pool` for operating profit,
+had errors 34% and 19% smaller than the plain sum's. Against the best simple rule for revenue, a company's own usual share, the lead of 14% is not
+clear even here (interval over the years: 11% worse to 36% better). Two of the new ideas failed, and no method's ranges were right in every year.
+
 ## 1. What was done
 
 Each entrant forecast the 825 half-year points for revenue and the 843 for operating profit that study 2 had scored (fiscal 2019 to 2025), on the
 day the report was filed, from what had been filed by then. Choices inside a model (how many trees, which weights) were made on
 finished years only. What nesting cannot undo: the people who designed the models knew how those years had turned out.
+
+**How to read the tables.** The score is the CRPS: how far the whole forecast lay from what happened, a wide range counting against it as a wrong
+middle does. It is in log points for revenue and in shares of last year's revenue for profit; lower is better. The thirteen entrants
+([how each works](../arena/README.md)):
+
+- Simple rules: `rest`, the plain sum (reported so far plus last year's remaining months); `share`, reported so far divided by the company's own usual share of the year;
+  `carried`, last year times the change so far; `rw`, last year again; `start`, the first study's forecast from the start of the year.
+- `carry`: the second study's candidate, in which part of the change so far goes on.
+- New (in bold below): `hier`, the hierarchical Bayesian model; `trees`, boosted quantiles; `equal`, `pool` and `online`, three ways to combine the same six forecasts (equal weights,
+  the best past weights, weights that move with every outcome); `hier+adapt` and `simple+adapt`, a forecast whose range widens or narrows after its own misses.
 
 ## 2. Revenue
 
@@ -330,7 +344,7 @@ finished years only. What nesting cannot undo: the people who designed the model
 | `rw` | 0.0360 | −76.9% | 1.701 | 72.1% | 51% to 90% |
 | `start` | 0.0371 | −82.6% | 1.768 | 70.6% | 50% to 90% |
 
-(New entrants in bold. CRPS in log points for revenue, in shares of last year's revenue for profit. Lower is better.)
+(New entrants in bold.)
 
 ## 4. The comparisons that became claims
 
@@ -342,7 +356,7 @@ finished years only. What nesting cannot undo: the people who designed the model
 | Operating profit: `pool` against `rest` (P3) | +18.7% | +9.4% to +27.7% | 7 of 7 |
 | Operating profit: `pool` against `carry` | +6.5% | −9.9% to +22.8% | 5 of 7 |
 
-With seven years, all seen before, such an interval describes and does not decide. Two more reasons to expect less on new
+P1, P2 and P3 are the claims of Part I. With seven years, all seen before, such an interval describes and does not decide. Two more reasons to expect less on new
 years: `hier` and `pool` are the best of seven new entrants, and the best of seven always flatters itself; and study 2 measured that
 intervals like these are too narrow when a shock is shared by all companies.
 
@@ -350,10 +364,10 @@ intervals like these are too narrow when a shock is shared by all companies.
 
 - **The ranges that correct themselves cured the weakness for one method and not for the other.** Around `hier`, whose ranges differ between companies, they held 81.7% and 79.8%
   instead of 76.5% and 70.0%, with the furthest year 16 and 15 points from 80% instead of 21 and 24, at a CRPS 4% and 1% higher. Around the simple rule they failed: for revenue `simple+adapt` held 42% in
-  fiscal 2020 and 95% in 2024 and 2025, where the same rule with its old ranges held 43%, 90% and 92%. Its median range became nearly three times as wide (0.31 against 0.11 in logs) and its CRPS 12% worse. Both answer a
-  year late: with width, when the wild year is over.
+  fiscal 2020 and 95% in 2024 and 2025, where the same rule with its old ranges held 43%, 90% and 92%. Its median range became nearly three times as wide (0.31 against 0.11 in logs) and its CRPS 12% worse. Around both, the
+  correction comes a year late: the range is widest when the wild year is over.
 - **Weights that chase outcomes lost to equal weights for revenue.** `online` was 14% worse than the plain mean of the same six and ahead of it in 2 of 7 years: after fiscal 2020 it
-  put four fifths of its weight on the plain sum and spent the rebound there. `pool`, slower, was 1.7% worse. For profit both were ahead of equal weights (3.5% and 5.4%).
+  put four fifths of its weight on the plain sum and kept it there through the rebound. `pool`, slower, was 1.7% worse. For profit both were ahead of equal weights (3.5% and 5.4%).
 - **`hier`'s own ranges are too narrow:** 76.5% for revenue and 70.0% for profit over all years, with a lowest year of 59% and 56%. It knows a common shock only from the few years it has seen.
 - **No range is right in every year.** The closest, `pool` for profit, runs from 74% to 93%.
 - **Its sampler is good and not perfect:** in the worst of 59 fits R-hat is 1.035 and the smallest effective sample 100 of 3,000 draws; 8 of 183,000 draws diverged.
