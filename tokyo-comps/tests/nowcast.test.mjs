@@ -217,7 +217,7 @@ test("a profit worked out from two other lines of the report says so, beside the
 });
 
 test("where the section above shows a profit range for the same year, the two records stand side by side, once", () => {
-  const forward = json("forecasts.json"), all = forward.record.all.operating_income["1"], text = (code, lang, f = forward) => { const ctx = contextFor(code, lang, real); ctx.state.forward = f; return nowcast(ctx).textContent; };
+  const forward = json("../tests/fixtures/forecasts-2026-12.json"), all = forward.record.all.operating_income["1"], text = (code, lang, f = forward) => { const ctx = contextFor(code, lang, real); ctx.state.forward = f; return nowcast(ctx).textContent; };
   for (const [lang, words] of [["en", /The section above does show a profit range for this same year/g], ["ja", /同じ年度の営業利益に幅を示しています/g]]) for (const code of ["7203", "9983"]) {
     assert.equal(text(code, lang).match(words)?.length, 1, `${code} ${lang}`);
     assert.ok(text(code, lang).includes(`(${((all.inside / all.n) * 100).toFixed(1)}%)`) || lang === "ja");

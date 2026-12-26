@@ -43,7 +43,7 @@ def wrong_labels(forecasts: dict, chosen: dict, refreshed: bool = False) -> list
                 made_by = chosen[key]
                 if step.get("method") != made_by:
                     wrong.append((code, label, step["h"], step.get("method"), made_by))
-    assert steps > 50
+    assert steps > 50 or refreshed          # in summer everybody has reported since
     return wrong
 
 

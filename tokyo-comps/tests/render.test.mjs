@@ -137,10 +137,11 @@ test("every reason the lab gives for no forecast has words of its own", async ()
   for (const reason of ["short_history", "standard_change", "irregular_period", "no_operating_income", "stale", "no_base_year", "no_range", "no_file", "not_covered", "no_record", "range_failed", "no_ev", "loss_likely", "too_few_peers", "debt_larger"]) for (const lang of ["en", "ja"]) assert.ok(STRINGS[lang][`fw_no_${reason}`], `${lang} ${reason}`);
 });
 
-test("a sector whose own printed count is under 7 in 10 is told plainly, in both languages, on the real file", async () => {
+test("a sector whose own printed count is under 7 in 10 is told plainly, in both languages, on a real file", async () => {
   // The rule is unchanged: all companies' count decides whether a range is shown. But "somewhat too narrow"
   // beside "40 of 84" understated it; the sentence is the one the Spendscape card prints for the same case.
-  const real = json("forecasts.json"), { forwardView, recordFor } = await import("../src/forward.js"), { recordText } = await import("../src/view/forward.js");
+  // (on the file of December 2026, whose counts these are; a refresh adds a year to them)
+  const real = json("../tests/fixtures/forecasts-2026-12.json"), { forwardView, recordFor } = await import("../src/forward.js"), { recordText } = await import("../src/view/forward.js");
   if (!real) return;
   const railways = recordFor(real, "railways", "operating_income", 1);
   assert.deepEqual([railways.own, railways.inside, railways.n, railways.far, railways.holds, railways.overall], [true, 40, 84, true, true, { n: 799, inside: 563 }]);
