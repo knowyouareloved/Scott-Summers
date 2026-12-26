@@ -28,6 +28,7 @@ async function years() {
   const host = $("fan"), field = host.querySelector(".field"), picture = $("fan-picture"), slider = $("what-if"), tell = settle($("fan-status")), form = $("given"), pen = document.createElement("canvas").getContext("2d");
   const file = await get("draws.json"), shared = columns(file.columns), cdfs = Array.from(shared.nu, student), known = new Map();
   let company = await get(`company/${host.dataset.first}.json`), sectors = null, half = null, own = false, latest = 0, held = 0;
+  const hint = $("hint").textContent, usual16 = $("how-range").textContent;
   const memory = (c) => { if (!known.has(c.code)) known.set(c.code, columns(c.columns)); return known.get(c.code); };
   const asStranger = (name) => { if (!known.has(`sector ${name}`)) known.set(`sector ${name}`, stranger(shared, columns({ c: sectors[name].c, m: sectors[name].m }))); return known.get(`sector ${name}`); };
   const needSectors = async () => { sectors ??= (await get("sectors.json")).sectors; };
@@ -43,8 +44,8 @@ async function years() {
       boxes.forEach((b, i) => { if (wrong[i]) b.setAttribute("aria-invalid", "true"); else b.removeAttribute("aria-invalid"); });
       figures = { last, lastHalf, half: now };
     }
-    host.toggleAttribute("data-bad", !!bad);
-    if (bad) { $("said").textContent = bad; tell(bad); return; }
+    host.toggleAttribute("data-bad", !!bad); $("hint").textContent = bad ?? hint;
+    if (bad) { $("said").textContent = ""; tell(bad); return; }
     const mine = own ? asStranger($("sector").value) : forget ? asStranger(company.sector) : memory(company), sold = forecast(shared, mine, file.unit, figures, cdfs), ends = twenty(sold), asLocked = !own && !forget && half === null;
     const [low, middle, high] = asLocked ? company.locked : [0.1, 0.5, 0.9].map((q) => at(sold, q)), sum = plainSum(figures), usual = own ? undefined : company.usual_share, share = ownShare(figures, usual);
     if (own) held = 0;
@@ -56,11 +57,12 @@ async function years() {
     $("a-range").textContent = w.to(said.low, said.high); $("a-middle").textContent = said.middle; $("a-sum").textContent = said.sum; $("a-own").textContent = said.own;
     host.toggleAttribute("data-own", own);
     $("who").textContent = own ? w.you : company[lang]; $("when").textContent = own ? "" : w.year(yearName(company.fy_end, lang));
-    const words = own ? w.yours($("sector").selectedOptions[0].text) : forget ? w.forgot(company[lang], width(memory(company), figures), (high - low) / middle) : asLocked ? w.locked(day(file.locked_on, lang)) : w.whatIf, moved = figures.half / figures.lastHalf - 1, [fell, rose] = file.usual_change, all = moved < fell || moved > rose ? words + w.rare(fell, rose) : words;
-    $("said").textContent = all;
+    const words = own ? w.yours($("sector").selectedOptions[0].text) : forget ? w.forgot(company[lang], width(memory(company), figures), (high - low) / middle) : asLocked ? w.locked(day(file.locked_on, lang)) : w.whatIf, moved = figures.half / figures.lastHalf - 1, [fell, rose] = file.usual_change, rare = moved < fell || moved > rose ? w.rare(fell, rose) : "";
+    $("said").textContent = words;
+    host.toggleAttribute("data-rare", !!rare); $("how-range").textContent = rare || usual16;
     $("reset").hidden = own || half === null;
     if (!own) slider.setAttribute("aria-valuetext", `${money(figures.half)}, ${w.lastHalf(figures.half / figures.lastHalf - 1)}`);
-    tell(`${all} ${w.fan(said)}`);
+    tell(`${rare} ${words} ${w.fan(said)}`);
   }
   const width = (mine, figures) => { const s = forecast(shared, mine, file.unit, figures, cdfs); return (at(s, 0.9) - at(s, 0.1)) / at(s, 0.5); };
   const later = once(show);
@@ -73,7 +75,7 @@ async function years() {
     const turn = latest += 1;
     try { const next = await get(`company/${e.target.value}.json`); if (turn !== latest) return; company = next; held = 0; facts(); settleSlider(); show(); } catch (error) { console.warn(error); if (turn === latest) $("said").textContent = w.lost; }
   });
-  const facts = () => { const cells = host.querySelectorAll(".facts dd"); [company.last, company.last_half, company.half].forEach((v, i) => { cells[i].textContent = yen(v, lang); }); };
+  const facts = () => { const cells = host.querySelectorAll(".facts dd"); [company.last, company.last_half, company.half].forEach((v, i) => { cells[i].textContent = yen(v, lang); }); const link = $("origin"); link.href = link.getAttribute("href").replace(/#.*/, `#${company.code}/${company.fy_end}/H1/sales`); };
   form.addEventListener("change", async (e) => {
     if (e.target.name !== "mode") return;
     const wanted = form.elements.mode.value === "own";

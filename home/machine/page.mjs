@@ -50,15 +50,16 @@ function page(lang, { shell, esc, more, CODE }) {
       <div data-for="own" hidden>
         <p><label>${t.sector} <select id="sector"></select></label></p>
         <div class="three">${["last", "last-half", "half"].map((k, i) => `<label>${t.three[i]} <input id="own-${k}" inputmode="decimal" autocomplete="off" value="${["100", "48", "52"][i]}"></label>`).join("")}</div>
-        <p class="small">${t.hint}</p>
+        <p class="small" id="hint">${t.hint}</p>
       </div>
     </form>
     <dl class="facts" data-for="locked">${[first.last, first.last_half, first.half].map((v, i) => `<div><dt>${t.three[i]}</dt><dd>${yen(v, lang)}</dd></div>`).join("")}</dl>
+    <p class="origin" data-for="locked"><a id="origin" href="../trace/${lang === "ja" ? "ja.html" : ""}#${first.code}/${first.fy_end}/H1/sales">${t.origin}</a></p>
     <p class="slide js" hidden><label for="what-if">${t.whatIf}</label> <input type="range" id="what-if" min="-50" max="80" step="0.5"></p>
   </div>
   <div class="clue">
     <p class="who"><span id="who">${esc(first[lang])}</span> <small id="when">${esc(w.year(yearName(first.fy_end, lang)))}</small></p>
-    <dl class="answers">${[["range", "k-range", w.to(pic.figures.low, pic.figures.high), t.how.range], ["middle", "k-middle", pic.figures.middle, ""], ["sum", "k-sum", pic.figures.sum, t.how.sum], ["own", "k-own", pic.figures.own, t.how.own]].map(([k, cls, v, how]) => `<div><dt><i class="key ${cls}" aria-hidden="true"></i>${w[k]}</dt><dd id="a-${k}">${esc(v)}</dd>${how ? `<dd class="small how-${k}">${how}</dd>` : ""}</div>`).join("")}</dl>
+    <dl class="answers">${[["range", "k-range", w.to(pic.figures.low, pic.figures.high), t.how.range], ["middle", "k-middle", pic.figures.middle, ""], ["sum", "k-sum", pic.figures.sum, t.how.sum], ["own", "k-own", pic.figures.own, t.how.own]].map(([k, cls, v, how]) => `<div><dt><i class="key ${cls}" aria-hidden="true"></i>${w[k]}</dt><dd id="a-${k}">${esc(v)}</dd>${how ? `<dd class="small how-${k}"${k === "range" ? ' id="how-range"' : ""}>${how}</dd>` : ""}</div>`).join("")}</dl>
   </div>
   <div class="field">${svg("fan-picture", 1000, 400, pic.fan, w.fan(pic.figures))}</div>
   <div class="foot">
