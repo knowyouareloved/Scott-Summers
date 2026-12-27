@@ -109,6 +109,35 @@
   },
   "repeats": 400
  },
+ "came": [
+  {
+   "companies": 300,
+   "if_seen": [
+    0.1293279035,
+    0.08481995499,
+    0.1845948987
+   ],
+   "spread_that_came": 0.10523928
+  },
+  {
+   "companies": 1000,
+   "if_seen": [
+    0.1746278492,
+    0.1157501875,
+    0.247951988
+   ],
+   "spread_that_came": 0.1433759094
+  },
+  {
+   "companies": 3000,
+   "if_seen": [
+    0.2663330181,
+    0.1791072768,
+    0.3741672918
+   ],
+   "spread_that_came": 0.2239273239
+  }
+ ],
  "company": [
   {
    "noise": 0.6,
@@ -635,6 +664,32 @@
    "rows": 24000
   }
  ],
+ "shocks": {
+  "companies": 400,
+  "held80": [
+   0.8225,
+   0.66,
+   0.97
+  ],
+  "put_in": 0.15,
+  "spread_found": [
+   0.1607655241,
+   0.02976889718
+  ],
+  "spread_if_seen": 0.1618737497,
+  "spread_if_seen_inside_80": 1.0,
+  "spread_inside_80": 0.95,
+  "spread_of_the_shocks_that_came": [
+   0.132770779,
+   0.02638539903
+  ],
+  "typical_miss_of_a_year": 0.02216654878,
+  "typical_width_of_a_year": 0.05754660335,
+  "worlds": 20,
+  "worst_rhat": 1.043615574,
+  "years": 8,
+  "years_inside_80": 0.7625
+ },
  "together": [
   {
    "companies": 120,

@@ -65,3 +65,24 @@ Invented companies throughout. No real company's own forecast has been read.
 | 300 | 2,400 | 694 | 1.015 | 298 | 0 | 91% | 0.457 (0.437 to 0.478) | 0.119 (0.079 to 0.170) |
 | 1,000 | 8,000 | 2,094 | 1.023 | 227 | 0 | 76% | 0.461 (0.451 to 0.473) | 0.180 (0.123 to 0.248) |
 | 3,000 | 24,000 | 6,094 | 1.048 | 114 | 0 | 69% | 0.452 (0.446 to 0.459) | 0.245 (0.170 to 0.341) |
+
+Each row is ONE invented world. All companies of the year that is forecast share one shock, so the share held moves with it from world to world and says nothing about size.
+
+**Why the shock looks too large with 3,000 companies.** The spread put in is 0.15, but only eight shocks were drawn from it, and those are all the model can see:
+
+| companies | spread of the eight shocks that came | what they say of the spread if seen without any error (80% range) | found by the model |
+|---:|---:|---:|---:|
+| 300 | 0.105 | 0.129 (0.085 to 0.185) | 0.119 (0.079 to 0.170) |
+| 1,000 | 0.143 | 0.175 (0.116 to 0.248) | 0.180 (0.123 to 0.248) |
+| 3,000 | 0.224 | 0.266 (0.179 to 0.374) | 0.245 (0.170 to 0.341) |
+
+**The same in 20 worlds** of 400 companies and 8 finished years (worst R-hat 1.044):
+
+| | |
+|---|---:|
+| shocks of finished years, against their mean, inside their 80% range | 76% of 160 |
+| how far such a shock is missed, typically; width of its 80% range | 0.022; 0.058 |
+| spread of the shocks: put in; that came (sd between worlds) | 0.15; 0.13 (0.03) |
+| spread found by the model (sd between worlds); if the shocks were seen without error | 0.16 (0.03); 0.16 |
+| the spread put in was inside the 80% range of the model; if seen without error | 95%; 100% of worlds |
+| 80% range of the coming year held, mean of worlds (lowest, highest) | 82% (66%, 97%) |
