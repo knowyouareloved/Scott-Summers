@@ -45,3 +45,4 @@
   .lines li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding-bottom: 8px; } .lines svg { grid-column: 1 / -1; } .due { grid-column: 1 / -1; }
   .cannot .two { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 359px) { #ruler .tick { font-size: 12px; } .contest .handle-v { font-size: 15.5px; } } /* "−2,000億円" beside the hand, on the smallest phones */
