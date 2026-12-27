@@ -244,8 +244,9 @@ def test_latest_original_wins_and_old_state_is_migrated(tmp_path):
 def test_documents_cache(tmp_path):
     class Resp:
         status_code = 200
+        content = b'{"metadata": {"status": "200"}, "results": [{"docID": "A"}]}'
         def json(self):
-            return {"metadata": {"status": "200"}, "results": [{"docID": "A"}]}
+            return json.loads(self.content)
     class Sess:
         n = 0
         def get(self, url, params=None, timeout=None):

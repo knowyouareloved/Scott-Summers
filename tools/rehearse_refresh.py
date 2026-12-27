@@ -67,7 +67,7 @@ if Path("pipeline/edinet.py").exists():
     class Answer:
         status_code, headers = 200, {}
         def __init__(self, body=None, content=b""):
-            self.body, self.content = body, content
+            self.body, self.content = body, content or json.dumps(body).encode()
         def json(self):
             return self.body
 

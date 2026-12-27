@@ -40,7 +40,8 @@ def zip_of(facts):
 
 class Response:
     def __init__(self, body=None, status=200, content=b"", headers=None):
-        self.status_code, self._body, self.content, self.headers = status, body, content, headers or {}
+        self.status_code, self._body, self.headers = status, body, headers or {}
+        self.content = content or (b"" if body is None else json.dumps(body).encode())     # a real answer's JSON is its content
 
     def json(self):
         if self._body is None:
@@ -223,6 +224,29 @@ def test_the_page_of_another_day_or_of_no_day_is_asked_for_again_and_not_kept(tm
     c.today = dt.date(2026, 7, 1)
     assert c.documents(DAY) == [{"docID": "A"}] and c.s.calls == 2
     assert client(tmp_path).documents(DAY) == [{"docID": "A"}]
+
+
+MANY = {"StatusCode": 429, "message": "Too Many Requests"}      # EDINET's specification: a page with status 200
+
+
+@pytest.mark.parametrize("many", [Response(MANY), Response(status=429)])
+def test_too_many_requests_costs_five_minutes_and_the_second_ends_the_asking(tmp_path, pauses, many):
+    c = client(tmp_path, many, GOOD, many, GOOD)
+    c.min_interval = 1.0
+    assert c.documents(DAY) == [{"docID": "A"}] and c.s.calls == 2
+    assert [p for p in pauses if p > 5] == [ed.COOL_DOWN] and c.min_interval == 2.0
+    for day in (2, 3, 4):       # the second one ends it, and nothing is asked after that
+        with pytest.raises(ed.EdinetError, match="429"):
+            c.documents(dt.date(2026, 6, day))
+    assert c.s.calls == 3 and [p for p in pauses if p > 5] == [ed.COOL_DOWN]
+
+
+def test_a_server_that_wants_hours_is_left_alone(tmp_path, pauses):
+    c = client(tmp_path, Response(MANY, headers={"Retry-After": "86400"}), GOOD)
+    for _ in range(2):
+        with pytest.raises(ed.EdinetError, match="429"):
+            c.documents(DAY)
+    assert c.s.calls == 1 and not [p for p in pauses if p > 5]
 
 
 @pytest.mark.parametrize("no", [Response(status=401), Response({"StatusCode": 401, "message": "bad key " + KEY})])

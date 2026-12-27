@@ -37,7 +37,9 @@ HALF_YEAR_REPORT_AMENDED = "170"  # 訂正半期報告書
 IN_YEAR_REPORTS = (QUARTERLY_REPORT, QUARTERLY_REPORT_AMENDED, HALF_YEAR_REPORT, HALF_YEAR_REPORT_AMENDED)
 
 JST = dt.timezone(dt.timedelta(hours=9))
-MAX_PAUSE = 120.0  # seconds; also the most we wait on a Retry-After
+MAX_PAUSE = 120.0  # seconds; also the most we wait on a Retry-After, but after a 429
+COOL_DOWN = 300.0  # after the first "too many requests" (429)
+LONG = 1800.0      # a longer wait than this is a wish to be left alone
 
 _KEY_RE = re.compile(r"(Subscription-Key=)[^&\s'\"]+", re.I)
 
@@ -80,6 +82,7 @@ class Edinet:
         self.min_interval = min_interval
         self.retries = retries
         self._last = 0.0
+        self.warned = 0  # answers 429
         # EDINET's days are Japanese days; the runner's clock is UTC
         self.today = today or dt.datetime.now(JST).date()
 
@@ -87,16 +90,28 @@ class Edinet:
     def _get(self, url: str, params: dict[str, Any], read: Callable[[requests.Response], Any]) -> Any:
         """GET and `read` the answer. A busy server, a dropped line and an
         answer that `read` rejects with ValueError are tried again, with a
-        growing pause; a clear no (bad key, no such document) is not."""
+        growing pause; a clear no (bad key, no such document) is not. "Too many
+        requests" costs five minutes and doubles the rest between questions; after a
+        second one this client asks nothing more (as market/polite.py)."""
+        if self.warned > 1:
+            raise EdinetError("EDINET said 'too many requests' (429) twice: nothing more is asked in this run")
         params = {**params, "Subscription-Key": self.key}
         problem = ""
         for attempt in range(self.retries):
             wait = self.min_interval - (time.monotonic() - self._last)
             if wait > 0:
                 time.sleep(wait)
-            pause = min(2.0 ** attempt * 2, 30)
+            pause, must = min(2.0 ** attempt * 2, 30), False
             try:
                 r = self.s.get(url, params=params, timeout=60)
+                if status_of(r) == 429:     # also as a page with status 200, the form of EDINET's specification
+                    self.warned += 1
+                    problem, pause, must = "HTTP 429", max(COOL_DOWN, named_wait(r)), True
+                    if self.warned > 1 or pause > LONG:
+                        self.warned = max(self.warned, 2)
+                        raise EdinetError("EDINET said 'too many requests' (429) and is left alone")
+                    self.min_interval *= 2
+                    continue
                 if r.status_code == 200:
                     return read(r)
                 problem = f"HTTP {r.status_code}"
@@ -109,6 +124,8 @@ class Edinet:
                 problem = f"{type(e).__name__}: {e}"
             finally:
                 self._last = time.monotonic()
+                if must and self.warned < 2:
+                    time.sleep(pause)
             if attempt + 1 < self.retries:
                 time.sleep(pause + random.uniform(0, 1))  # don't come back in step with everyone else
         raise EdinetError(redact(f"EDINET request failed ({problem}): {url}", self.key))
@@ -193,6 +210,25 @@ def list_of(day: dt.date) -> Callable[[requests.Response], list[dict[str, Any]]]
             raise ValueError("a list that names a report twice")
         return entries
     return read
+
+
+def named_wait(r: requests.Response) -> float:
+    """The seconds the server asks to be left alone, 0 if it names none."""
+    said = str(r.headers.get("Retry-After", "")).strip()
+    return float(said) if said.isascii() and said.isdigit() else 0.0
+
+
+def status_of(r: requests.Response) -> int:
+    """EDINET sends some errors as a page with status 200 and the real status inside."""
+    if r.status_code != 200 or r.content.lstrip(b"\xef\xbb\xbf \r\n\t")[:1] != b"{":
+        return int(r.status_code)
+    try:
+        body = r.json()
+    except ValueError:
+        return 200          # the reader will refuse it
+    meta = body.get("metadata")
+    inside = str((meta if isinstance(meta, dict) else {}).get("status", body.get("StatusCode", "200")))
+    return int(inside) if inside.isdigit() else 200
 
 
 def _good_zip(data: bytes) -> bool:

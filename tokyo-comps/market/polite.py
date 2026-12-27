@@ -20,10 +20,9 @@ from typing import Any
 import requests
 
 from pipeline import edinet as ed
+from pipeline.edinet import COOL_DOWN, LONG, named_wait, status_of
 
 REST = 2.0           # seconds between the end of one answer and the next question
-COOL_DOWN = 300.0    # after the first 429
-LONG = 1800.0        # a longer wait than this is a wish to be left alone
 FAILURES = 5         # questions in a row that never got a good answer
 
 
@@ -55,7 +54,7 @@ class Polite(ed.Edinet):
             try:
                 r = self.s.get(url, params=params, timeout=90)
                 self.bytes += len(r.content)
-                status = _status(r)
+                status = status_of(r)
                 if status in (401, 403):
                     raise Stop(f"EDINET refused the key or shut the door ({status})")
                 if status == 429:
@@ -63,7 +62,7 @@ class Polite(ed.Edinet):
                     if self.warned > 1:
                         raise Stop("EDINET said 'too many requests' (429) a second time")
                     self.min_interval *= 2
-                    problem, pause, must = "HTTP 429", max(COOL_DOWN, _named(r)), True
+                    problem, pause, must = "HTTP 429", max(COOL_DOWN, named_wait(r)), True
                 elif status == 404:
                     problem = "HTTP 404"
                     break       # a clear no: asking again does not help
@@ -73,7 +72,7 @@ class Polite(ed.Edinet):
                     return value
                 else:
                     problem = f"HTTP {status}"
-                    if named := _named(r):
+                    if named := named_wait(r):
                         pause, must = max(pause, named), True
                 if must and pause > LONG:
                     raise Stop(f"EDINET asks for {pause:.0f} seconds of rest")
@@ -102,22 +101,3 @@ class Polite(ed.Edinet):
                 raise ValueError(f"no usable zip for {doc_id} ({len(r.content)} bytes)")
             return r.content
         return self._get(f"{ed.BASE}/documents/{doc_id}", {"type": 5}, read)
-
-
-def _named(r: requests.Response) -> float:
-    """The seconds the server asks to be left alone, 0 if it names none."""
-    said = str(r.headers.get("Retry-After", "")).strip()
-    return float(said) if said.isascii() and said.isdigit() else 0.0
-
-
-def _status(r: requests.Response) -> int:
-    """EDINET sends some errors as a page with status 200 and the real status inside."""
-    if r.status_code != 200 or r.content.lstrip(b"\xef\xbb\xbf \r\n\t")[:1] != b"{":
-        return int(r.status_code)
-    try:
-        body = r.json()
-    except ValueError:
-        return 200          # the reader will refuse it
-    meta = body.get("metadata")
-    inside = str((meta if isinstance(meta, dict) else {}).get("status", body.get("StatusCode", "200")))
-    return int(inside) if inside.isdigit() else 200
