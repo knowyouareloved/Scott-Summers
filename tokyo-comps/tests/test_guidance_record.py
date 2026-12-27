@@ -28,7 +28,7 @@ def rows_of(arena_lock, **changes):
     for c in arena_lock.meta["companies"]:
         row = dict.fromkeys(entry.READING_COLUMNS, "")
         row.update(code=c["code"], fiscal_year_end=c["fy_end"], release="H1", said_on=c["made"], period_end=c["fy_end"], standard=c["standard"], scope=c["scope"],
-                   unit="million", revised="no", page="1", address="https://example.invalid/", sha256="0" * 64, read_on="2027-01-10", note="MADE UP")
+                   unit="million", revised="no", page="1", address="https://example.invalid/", sha256="0" * 64, read_on="2027-01-10", watched_until="2027-01-10", note="MADE UP")
         for t, line in LINE.items():
             if c[t] is None:
                 row.update({f"{line}_kind": "none", f"{line}_half": "0"})
@@ -68,15 +68,17 @@ NOTHING = {"sales_low": "", "sales_label": "", "profit_low": "", "profit_label":
 def test_who_is_in_and_who_is_not_and_why(tmp_path, arena_lock):
     half = {c["code"]: c["R"]["ytd"] for c in arena_lock.meta["companies"]}
     rows = rows_of(arena_lock, c7203={"sales_half": str(int(half["7203"] // 1_000_000) + 2)}, c7267={**NOTHING, "sales_kind": "none", "profit_kind": "none"},
-                   c7202={**NOTHING, "sales_kind": "words", "profit_kind": "words"}, c7270={"said_on": "2026-12-20"})
+                   c7202={**NOTHING, "sales_kind": "words", "profit_kind": "words"}, c7270={"said_on": "2026-12-20", "watched_until": "2026-12-20"},
+                   c7261={"watched_until": ""})                          # nobody looked whether it said something later
     lock = make(tmp_path, arena_lock, rows, no=("7201",),
                 other=[{**r, "sales_low": str(int(r["sales_low"]) + 1)} if r["code"] == "7269" else r for r in rows])
     why = {(c["code"], c["target"]): c["why_not"] for c in lock.meta["companies"]}
-    assert [why[c, "R"] for c in ("7203", "7267", "7201", "7202", "7269", "7270")] == ["other_measure", "none", "not_read", "words", "open_dispute", "not_read"]
+    assert [why[c, "R"] for c in ("7203", "7267", "7201", "7202", "7269", "7270", "7261")] == [
+        "other_measure", "none", "not_read", "words", "open_dispute", "not_read", "later_notice_not_looked_for"]
     assert why["7203", "O"] is None                                      # its profit line is the lock's, whatever its sales line is
     assert why["2503", "R"] == "year_ended_before_lock"                  # Kirin: 31 December, and the lock is of 15 January
     assert why["2695", "R"] == "outside_the_arenas_evidence"
-    assert sum(v is None for (_, t), v in why.items() if t == "R") == 119 - 17 - 6
+    assert sum(v is None for (_, t), v in why.items() if t == "R") == 119 - 17 - 7
     assert ("company", "7203", "R") not in lock.points and ("company", "6758", "R") in lock.points and ("company", "2503", "R") in lock.points
 
 
