@@ -20,11 +20,13 @@ Everything in percent of the same companies' last year. Written by `python -m ti
 
 ## Which way to add up
 
-| Step | Interval score, mean ratio | Lower in years | CRPS, mean ratio | Taken | Ratio by year |
-|---|---:|---:|---:|---|---|
-| `together` against `apart` | 1.385 | 4 of 7 | 1.272 | no | 0.87, 0.78, 0.79, 0.65, 2.14, 2.19, 2.27 |
-| `hearing` against `apart` | 1.270 | 4 of 7 | 1.628 | no | 0.95, 0.48, 0.64, 0.45, 1.57, 2.86, 1.93 |
-| `stretched` against `apart` | 1.436 | 4 of 7 | 2.036 | no | 0.94, 0.43, 0.32, 0.36, 2.68, 3.05, 2.26 |
+The rule reads the mean of the yearly ratios. The last two columns, the ratio of the means over years, decide nothing; they were added after the first table.
+
+| Step | Interval score, mean ratio | Lower in years | CRPS, mean ratio | Taken | Ratio by year | Interval score, ratio of means | CRPS, ratio of means |
+|---|---:|---:|---:|---|---|---:|---:|
+| `together` against `apart` | 1.385 | 4 of 7 | 1.272 | no | 0.87, 0.78, 0.79, 0.65, 2.14, 2.19, 2.27 | 0.859 | 0.942 |
+| `hearing` against `apart` | 1.270 | 4 of 7 | 1.628 | no | 0.95, 0.48, 0.64, 0.45, 1.57, 2.86, 1.93 | 0.737 | 0.844 |
+| `stretched` against `apart` | 1.436 | 4 of 7 | 2.036 | no | 0.94, 0.43, 0.32, 0.36, 2.68, 3.05, 2.26 | 0.647 | 0.827 |
 
 Shown: **`apart`**.
 
@@ -129,9 +131,19 @@ Variogram score within industries, `together` over `apart`: below 1 they do.
 | 2025 | 0.762 | 0.896 | 0.21 / 0.20 / 1.45 (7 years) | 0.10 / 0.20 / 1.19 (7 years) | 88% |
 | Mean, better in | 0.878, 6 of 7 | 0.933, 6 of 7 | | | |
 
-## Fiscal 2026, as of 2026-12-21: a nowcast, exploratory, not locked
+## Fiscal 2026, as of 2026-12-24: a nowcast, exploratory, not locked
 
-133 companies, last year 405.0 trillion yen; 133 half-year and 11 annual reports in (2.7% of sales). Middle 111.16, 80% range 110.22 to 112.09. growth carried 112.56; sum of usual shares 112.55; sum of plain sums 106.20.
+133 companies, last year 405.0 trillion yen; 133 half-year and 11 annual reports in (2.7% of sales). The way chosen above is `apart`.
+
+| | Middle | 80% range |
+|---|---:|---|
+| `apart` | 111.16 | 110.22 to 112.09 |
+| `together` | 111.10 | 109.26 to 113.10 |
+| `hearing` | 111.64 | 110.22 to 113.29 |
+| `stretched` | 111.70 | 110.01 to 113.71 |
+| growth carried | 112.56 | |
+| sum of usual shares | 112.55 | |
+| sum of plain sums | 106.20 | |
 
 # Operating profit
 
@@ -149,11 +161,13 @@ Variogram score within industries, `together` over `apart`: below 1 they do.
 
 ## Which way to add up
 
-| Step | Interval score, mean ratio | Lower in years | CRPS, mean ratio | Taken | Ratio by year |
-|---|---:|---:|---:|---|---|
-| `together` against `apart` | 1.009 | 5 of 7 | 0.935 | no | 0.70, 0.81, 0.70, 0.98, 1.25, 1.69, 0.91 |
-| `hearing` against `apart` | 0.770 | 4 of 7 | 0.774 | yes | 0.64, 0.26, 0.23, 0.67, 1.01, 1.33, 1.25 |
-| `stretched` against `hearing` | 2.032 | 0 of 7 | 1.548 | no | 1.00, 1.81, 2.60, 2.68, 2.52, 2.38, 1.23 |
+The rule reads the mean of the yearly ratios. The last two columns, the ratio of the means over years, decide nothing; they were added after the first table.
+
+| Step | Interval score, mean ratio | Lower in years | CRPS, mean ratio | Taken | Ratio by year | Interval score, ratio of means | CRPS, ratio of means |
+|---|---:|---:|---:|---|---|---:|---:|
+| `together` against `apart` | 1.009 | 5 of 7 | 0.935 | no | 0.70, 0.81, 0.70, 0.98, 1.25, 1.69, 0.91 | 0.860 | 0.915 |
+| `hearing` against `apart` | 0.770 | 4 of 7 | 0.774 | yes | 0.64, 0.26, 0.23, 0.67, 1.01, 1.33, 1.25 | 0.574 | 0.670 |
+| `stretched` against `hearing` | 2.032 | 0 of 7 | 1.548 | no | 1.00, 1.81, 2.60, 2.68, 2.52, 2.38, 1.23 | 1.857 | 1.486 |
 
 Shown: **`hearing`**.
 
@@ -258,6 +272,16 @@ Variogram score within industries, `together` over `apart`: below 1 they do.
 | 2025 | 0.882 | 1.012 | 0.12 / 0.18 / 1.69 (7 years) | 0.05 / 0.22 / 1.41 (7 years) | 81% |
 | Mean, better in | 0.979, 3 of 7 | 1.037, 2 of 7 | | | |
 
-## Fiscal 2026, as of 2026-12-21: a nowcast, exploratory, not locked
+## Fiscal 2026, as of 2026-12-24: a nowcast, exploratory, not locked
 
-126 companies, last year 27.3 trillion yen; 126 half-year and 11 annual reports in (3.2% of sales). Middle 116.0, 80% range 107.7 to 123.9. growth carried 120.0; sum of usual shares 120.5; sum of plain sums 109.6.
+126 companies, last year 27.3 trillion yen; 126 half-year and 11 annual reports in (3.2% of sales). The way chosen above is `hearing`.
+
+| | Middle | 80% range |
+|---|---:|---|
+| `apart` | 116.2 | 110.5 to 122.1 |
+| `together` | 116.5 | 107.4 to 125.1 |
+| `hearing` | 116.0 | 107.7 to 123.9 |
+| `stretched` | 116.1 | 103.6 to 128.1 |
+| growth carried | 120.0 | |
+| sum of usual shares | 120.5 | |
+| sum of plain sums | 109.6 | |

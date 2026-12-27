@@ -1,0 +1,41 @@
+/* "When is the whole known?": yellow is the time that has passed, with what was filed in it; the hand is its edge. */
+.heads { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; padding: clamp(18px, 2.2vw, 32px) var(--edge) 0; }
+.heads h1 { font-weight: 700; font-stretch: 75%; letter-spacing: -.02em; line-height: .98; font-size: clamp(38px, 4.8vw, 68px); text-wrap: balance; } .heads h1:lang(ja) { font-size: clamp(27px, 3.3vw, 46px); line-height: 1.3; letter-spacing: 0; word-break: auto-phrase; }
+.heads .lead { max-width: 56ch; margin-top: 12px; }
+.now { min-height: 12.4em; } .now .who b { font-size: clamp(26px, 2.8vw, 38px); font-stretch: 82%; letter-spacing: -.01em; line-height: 1.15; font-variant-numeric: tabular-nums; } .now .who small { font-size: 16px; color: var(--muted); }
+#says { font-size: 21px; font-weight: 700; line-height: 1.35; margin-top: 6px; max-width: 36em; text-wrap: pretty; } #more { margin-top: 6px; max-width: 60ch; }
+.choose { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 30px; padding: 14px var(--edge); }
+.tides fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } .tides legend { padding: 0; font-weight: 700; }
+.pills { display: flex; flex-wrap: wrap; align-items: center; } .pills legend:not(.vh) { float: left; margin-right: 12px; }
+.pills label { position: relative; } .pills input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .pills span { display: block; padding: 9px 12px; min-height: 44px; line-height: 26px; font-variant-numeric: tabular-nums; }
+.pills :checked + span { background: var(--ink); color: var(--paper); font-weight: 700; } .pills :focus-visible + span { outline: 3px solid currentColor; outline-offset: 2px; } .pills [value="2026"]:not(:checked) + span { outline: 1px dashed var(--muted); outline-offset: -3px; }
+#play { margin-left: auto; min-width: 11em; text-align: center; }
+
+.flow { position: relative; height: clamp(380px, 54vh, 520px); border-block: 1px solid var(--rule); overflow: clip; cursor: pointer; } .flow svg { display: block; width: 100%; height: 100%; }
+.flow:not([data-ready]) { height: auto; cursor: default; }
+.flow .sun { fill: var(--sun); } .flow text { font: 400 15px var(--font); fill: currentColor; font-variant-numeric: tabular-nums; } .flow .l { color: var(--on-sun); } .flow .r { color: var(--ink); }
+.flow path { fill: none; stroke: currentColor; } .flow .line { stroke-width: 1; opacity: .28; } .flow .zero { opacity: .8; } .flow .base { opacity: .8; }
+.flow .band { fill: currentColor; stroke: none; opacity: .24; } .flow .middle { stroke-width: 2.5; stroke-linejoin: round; } .flow .now { stroke: var(--ink); stroke-width: 9; } .flow .ahead { stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .75; }
+.flow .half { fill: var(--sun); stroke: currentColor; stroke-width: 1.5; } .flow .whole { fill: currentColor; } .flow .came { stroke-width: 2.5; } .flow .dot { fill: currentColor; }
+.flow text.big { font-size: 26px; font-weight: 700; font-stretch: 85%; } .flow text.num { font-size: 17px; } .flow .tick { opacity: .85; }
+.flow .handle { cursor: ew-resize; touch-action: pan-y; } .flow .knob::before { rotate: 90deg; } .flow .pull { right: auto; left: 100%; margin-left: -6px; } .flow .unset .knob { animation-name: nudge-x; } @keyframes nudge-x { 50% { translate: 16px 0; } }
+.flow .handle:focus-visible .knob { outline-color: var(--ink); }
+
+.under { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px 56px; padding: 16px var(--edge) 0; } #parts, .under legend { font-weight: 700; }
+.bar { display: flex; height: 26px; margin: 6px 0 8px; border: 2px solid var(--ink); } .bar i { flex: 0 0 auto; width: 0; } .bar [data-k="whole"], .whole li[data-k="whole"]::before { background: var(--ink); } .bar [data-k="half"], .whole li[data-k="half"]::before { background: var(--sun); } .bar [data-k="half"] { border-inline: 2px solid var(--ink); }
+.tide:not([data-ready]) .bar { display: none; }
+.whole ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 26px; font-variant-numeric: tabular-nums; } .whole li::before { content: ""; display: inline-block; width: 14px; height: 14px; border: 2px solid var(--ink); margin-right: 8px; vertical-align: -1px; }
+#ways label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-right: 22px; cursor: pointer; } #ways input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); } #ways :checked + span { font-weight: 700; } #kept { color: var(--muted); font-size: 15px; }
+
+.answer, .narrow, .numbers, .cannot { padding-top: clamp(52px, 7vw, 92px); } .tides .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 48px; } .tides h3 { font-size: 20px; font-stretch: 88%; } .tides .three p { max-width: 58ch; }
+.numbers table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: 40px; } .numbers caption { text-align: left; font-weight: 700; padding-bottom: 8px; } .numbers :is(th, td) { text-align: left; padding: 9px 18px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; } .numbers thead th { font-size: 15px; vertical-align: bottom; } .numbers em { display: block; font-size: 15px; font-style: normal; color: var(--muted); }
+.source { max-width: 82ch; } .cannot details { margin-top: 28px; max-width: 86ch; } .cannot summary { cursor: pointer; font-weight: 700; padding: 8px 0; min-height: 40px; } .cannot details p + p { margin-top: 10px; }
+.trial { background: var(--ink); color: var(--paper); font-weight: 700; padding: 10px var(--edge); }
+
+@media (max-width: 760px) {
+  .heads, .under { grid-template-columns: minmax(0, 1fr); } .heads .lead { font-size: 16px; line-height: 1.45; } .now { margin-top: 14px; min-height: 15em; } #says { font-size: 19px; }
+  .choose { gap: 4px 16px; } .pills span { padding: 9px 8px; } .pills legend:not(.vh) { float: none; width: 100%; } #play { margin-left: 0; }
+  .flow { height: 400px; } .flow text { font-size: 13px; } .flow text.big { font-size: 21px; } .flow text.num { font-size: 15px; }
+  .tides .three { grid-template-columns: minmax(0, 1fr); }
+  .numbers thead { display: none; } .numbers tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--rule); } .numbers :is(th, td) { display: block; border: 0; padding: 1px 0; } .numbers td::before { content: attr(data-head); color: var(--muted); } .numbers em { display: inline; }
+}

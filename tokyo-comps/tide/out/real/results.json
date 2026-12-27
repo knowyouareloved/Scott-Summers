@@ -1,7 +1,7 @@
 {
  "draws": 4000,
  "label": "WORKSHOP: exploratory. Fiscal 2019 to 2025 had been looked at many times before; seven years are seven totals.",
- "panel_day": "2026-12-21",
+ "panel_day": "2026-12-24",
  "schema": "tokyo-comps/tide@1",
  "sources": {
   "arena/out/real/folds.csv.gz": "e54bfbbbc522aa2d51919154640291944279297592a36042ba7b880e1605b61a",
@@ -27,6 +27,10 @@
       },
       "crps": 0.9345449502,
       "interval": 1.008632779,
+      "of_means": {
+       "crps": 0.9146342531,
+       "interval": 0.8598368855
+      },
       "taken": false,
       "way": "together"
      },
@@ -44,6 +48,10 @@
       },
       "crps": 0.7744428848,
       "interval": 0.7699772809,
+      "of_means": {
+       "crps": 0.6696648731,
+       "interval": 0.5735689583
+      },
       "taken": true,
       "way": "hearing"
      },
@@ -61,6 +69,10 @@
       },
       "crps": 1.54766079,
       "interval": 2.03201977,
+      "of_means": {
+       "crps": 1.485820992,
+       "interval": 1.857477447
+      },
       "taken": false,
       "way": "stretched"
      }
@@ -68,7 +80,7 @@
     "way": "hearing"
    },
    "in_progress": {
-    "as_of": "2026-12-21",
+    "as_of": "2026-12-24",
     "companies": 126,
     "last_sales": 337964848900000.0,
     "last_total": 27322601260000.0,
@@ -90,6 +102,13 @@
     "left_out": {},
     "opens": "2026-07-27",
     "today": {
+     "apart": {
+      "high": 1.22144307,
+      "low": 1.104515693,
+      "middle": 1.161804778,
+      "q25": 1.134020196,
+      "q75": 1.192667374
+     },
      "day": "2026-12-21",
      "filed": 0.05187811384,
      "halves": 126,
@@ -101,10 +120,26 @@
       "q25": 1.11719978,
       "q75": 1.200511806
      },
+     "largest": "3563",
+     "report": "year",
      "rules": {
       "carried": 1.199639424,
       "shares": 1.204592757,
       "sums": 1.09625051
+     },
+     "stretched": {
+      "high": 1.281120131,
+      "low": 1.035783711,
+      "middle": 1.160923956,
+      "q25": 1.096563914,
+      "q75": 1.222486461
+     },
+     "together": {
+      "high": 1.250932268,
+      "low": 1.073750676,
+      "middle": 1.164638206,
+      "q25": 1.118579216,
+      "q75": 1.208170397
      },
      "years": 11,
      "years_of_sales": 0.03223691173
@@ -6232,6 +6267,10 @@
       },
       "crps": 1.271691449,
       "interval": 1.384670955,
+      "of_means": {
+       "crps": 0.9423112405,
+       "interval": 0.8594820247
+      },
       "taken": false,
       "way": "together"
      },
@@ -6249,6 +6288,10 @@
       },
       "crps": 1.628364204,
       "interval": 1.269632547,
+      "of_means": {
+       "crps": 0.8444807088,
+       "interval": 0.7374752747
+      },
       "taken": false,
       "way": "hearing"
      },
@@ -6266,6 +6309,10 @@
       },
       "crps": 2.035959097,
       "interval": 1.435559371,
+      "of_means": {
+       "crps": 0.8267262927,
+       "interval": 0.6471546036
+      },
       "taken": false,
       "way": "stretched"
      }
@@ -6273,7 +6320,7 @@
     "way": "apart"
    },
    "in_progress": {
-    "as_of": "2026-12-21",
+    "as_of": "2026-12-24",
     "companies": 133,
     "last_sales": 405004870900000.0,
     "last_total": 405004873000000.0,
@@ -6306,10 +6353,33 @@
      "filed": 0.03016773808,
      "halves": 133,
      "halves_of_sales": 1.0,
+     "hearing": {
+      "high": 1.132945503,
+      "low": 1.102207114,
+      "middle": 1.116420347,
+      "q25": 1.108937844,
+      "q75": 1.124945651
+     },
+     "largest": "3563",
+     "report": "year",
      "rules": {
       "carried": 1.125561463,
       "shares": 1.125536187,
       "sums": 1.061965904
+     },
+     "stretched": {
+      "high": 1.137116612,
+      "low": 1.100080163,
+      "middle": 1.117003044,
+      "q25": 1.108118789,
+      "q75": 1.127301851
+     },
+     "together": {
+      "high": 1.131011656,
+      "low": 1.092585725,
+      "middle": 1.110978006,
+      "q25": 1.101525493,
+      "q75": 1.120954367
      },
      "years": 11,
      "years_of_sales": 0.0269007703
