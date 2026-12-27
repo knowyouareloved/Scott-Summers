@@ -112,6 +112,15 @@ Kept lines as Parquet, one file per kind and year, attached to a release; their 
 git. Measured on the 5,071 reports: 3.5 kB per annual report, 0.8 kB per in-year report, so about 220 MB for everything. A release
 can be edited, so the checksums in git are what counts. Downloads are not kept: the ledger has the SHA-256 of each.
 
+## Industries
+
+`data/market/industries.csv` has the industry of every company that must file, from EDINET's code list of 27 December 2026; that list also names
+private persons with their addresses, and none of that is taken. `data/market/sectors.csv` counts how our own 17 sectors lie inside these
+33 industries. They do not match one to one: our 38 companies in retail trade are of five sectors. So a new company is not
+put into a sector by hand: it is each of them with the share the 136 have there. In 18 industries (construction, real estate, banks,
+steel and others, 822 listed companies) there is none of ours, and a model from the 136 knows nothing of their habits. In four more there
+are one or two, and a share made of one company says little: 211 companies in machinery stand on a single maker of chip equipment.
+
 ## The first run
 
 `.github/workflows/market.yml`: Actions, *Census of the market*, Run workflow. It is started by hand and on `main` only; the job with the

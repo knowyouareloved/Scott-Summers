@@ -2,15 +2,17 @@
 import contextlib
 import datetime as dt
 import gzip
+import io
 import json
 import re
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
 
-from market import census as ce, fetch as fe, gates, panel as mp, rehearse as rh, seal, split, store
+from market import census as ce, fetch as fe, gates, industries as ind, panel as mp, rehearse as rh, seal, split, store
 from market.polite import COOL_DOWN, REST, Stop
 from pipeline import archive as ar, edinet as ed, inyear as iy, panel as pn, parse as ps, synthetic as sy
 
@@ -402,3 +404,25 @@ def test_nothing_reads_the_sealed_group(tmp_path):
         mp.build(parts, [], tmp_path / "out")
     with pytest.raises(seal.Sealed):
         store.years(parts)
+
+
+# -- industries --------------------------------------------------------------------------------------
+def test_the_sectors_inside_an_industry_are_counted_not_drawn_by_hand(capsys):
+    assert ind.main(["--check"]) == 0
+    retail = ind.shares("小売業")
+    assert set(retail) == {"daily_retail", "internet", "restaurants", "retail", "specialty_retail"} and abs(sum(retail.values()) - 1) < 1e-12
+    assert ind.shares("医薬品") == {"pharma": 1.0} and ind.shares("建設業") == {} == ind.shares("no such industry")
+    listed = [r for r in ind.read().values() if r["listed"] == "1"]
+    assert len(listed) == 3818 and sum(r["industry"] in ind.FINANCE for r in listed) == 134
+    assert split.known_filers() <= ind.read().keys()
+
+
+def test_no_private_person_and_no_address_is_taken_from_the_code_list():
+    head = "ＥＤＩＮＥＴコード,提出者種別,上場区分,連結の有無,資本金,決算日,提出者名,提出者名（英字）,提出者名（ヨミ）,所在地,提出者業種,証券コード,提出者法人番号"
+    rows = ["E00002,個人（組合発行者を除く）,,,,,山田 太郎,Taro Yamada,,東京都,個人（組合発行者を除く）,,",
+            "E00001,内国法人・組合,上場,有,1,3月31日,例株式会社,Example Co.,,東京都港区,建設業,12340,1"]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("EdinetcodeDlInfo.csv", "\n".join(["x,y", head, *rows]).encode("cp932"))
+    got = ind.take(buf.getvalue())
+    assert got == "edinet_code,sec_code,listed,group_accounts,industry,name_en\nE00001,12340,1,1,建設業,Example Co.\n"
