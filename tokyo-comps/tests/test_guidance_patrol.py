@@ -25,3 +25,9 @@ def test_a_figure_with_its_commas_in_the_wrong_place_is_not_a_figure(typed):
     with pytest.raises(g.EntryError):
         g.amount(typed, "million")
     assert g.amount("１，２３４", "million") == 1234 * 10**6 and g.amount("△1,234,567", "thousand") == -1234567000 and g.amount("0", "yen") == 0
+
+
+def test_notices_of_one_day_are_in_the_order_of_their_numbers(tmp_path):
+    many = [{**NOTICE, "release": f"N{k}", "sales_low": str(1_000_000 + k)} for k in range(1, 11)]
+    numbers, _, _ = merged(tmp_path, [ROW, *many])
+    assert g.standing_on(numbers, "0001", FYE, "R", "2026-12-01")["release"] == "N10"

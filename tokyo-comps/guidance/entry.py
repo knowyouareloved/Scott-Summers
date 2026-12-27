@@ -257,6 +257,12 @@ def same(field: str, a: Mapping[str, str], b: Mapping[str, str]) -> bool:
     return a[field] == b[field]
 
 
+def when(row: Mapping[str, Any]) -> tuple[str, bool, int, str]:
+    """The order in which a company spoke. Of one day the earnings release comes first, then the notices by number: N10 after N9."""
+    notice = row["release"].startswith("N")
+    return row["said_on"], notice, int(row["release"][1:]) if notice else 0, row["release"]
+
+
 def half_check(row: Mapping[str, str], target: str, wanted: Mapping[tuple[str, str], Any]) -> str:
     """Is the half-year figure printed beside the forecast the one the locked record stands on? A release rounds or cuts to its
     unit, so anything less than one unit apart is the same figure."""
@@ -344,7 +350,7 @@ def merge(folder: Path, wanted: Mapping[tuple[str, str], Any]) -> tuple[list[dic
 def _story(cy: tuple[str, str], target: str, agreed: Mapping[Key, dict[str, str]], wanted: Mapping[tuple[str, str], Any]) -> list[dict[str, Any]]:
     """What one company said about one line of one year, in the order it said it."""
     t = TARGETS[target]
-    rows = sorted((r for k, r in agreed.items() if k[:2] == cy), key=lambda r: (r["said_on"], r["release"]))
+    rows = sorted((r for k, r in agreed.items() if k[:2] == cy), key=when)
     basis = {(r[f"{t}_label"], r["standard"], r["scope"]) for r in rows if half_check(r, target, wanted) == "match"}
     out: list[dict[str, Any]] = []
     before: tuple[int, int] | None = None
@@ -399,7 +405,7 @@ def standing_on(numbers: Iterable[Mapping[str, Any]], code: str, fiscal_year_end
     """The last thing the company had said by the end of a day, whatever it was: a number taken back is not the number before it.
     Usable only if both readers looked for later notices up to that day: a notice both missed is a mistake no other check sees."""
     story = [r for r in numbers if (r["code"], r["fiscal_year_end"], r["target"]) == (code, fiscal_year_end, target)]
-    said = max((r for r in story if r["said_on"] <= on), key=lambda r: (r["said_on"], r["release"]), default=None)
+    said = max((r for r in story if r["said_on"] <= on), key=when, default=None)
     if said is not None and said["usable"] == "yes" and max(r["watched_until"] for r in story) < on:
         return {**said, "usable": "no", "why_not": "later_notice_not_looked_for"}
     return said
