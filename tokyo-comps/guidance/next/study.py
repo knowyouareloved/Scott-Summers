@@ -165,22 +165,24 @@ def make(out: Path, smoke: bool, say: Say) -> None:
     (out / "SHA256SUMS").write_text("".join(f"{sha256(out / name)}  {name}\n" for name in WRITTEN), encoding="utf-8", newline="\n")
 
 
+EXPLAIN = replace(Settings(), chains=2, warmup=400, draws=500, refit_after=60)
+
+
 def explain(out: Path, say: Say) -> None:
-    """Why the result is what it is: `pair` again without one part, and with another seed. Half the chains of the real run, as in the arena's ablation."""
+    """Why the result is what it is: `pair` with fewer fits and draws, the same with another seed, and without each part. They are compared with each other."""
     panel, everything, old = load(False)
-    light = replace(Settings(), chains=2, draws=500)
     out.mkdir(parents=True, exist_ok=True)
     frames = []
-    for name, settings in {"pair, second seed": replace(light, shift=1), "pair, half the chains": light, **{f"pair without {part}": replace(light, off=part) for part in ("state", "skew", "link")}}.items():
-        frame = forecasts(walk(panel, everything, old, settings, say, who=("pair",)))
-        frames.append(frame.assign(entrant=name))
+    for name, settings in {report.LIGHT: EXPLAIN, "second seed": replace(EXPLAIN, shift=1),
+                           **{f"without {part}": replace(EXPLAIN, off=part) for part in ("state", "skew", "link")}}.items():
+        frames.append(forecasts(walk(panel, everything, old, settings, say, who=("pair",))).assign(entrant=name))
         say(name)
     packed(pd.concat(frames, ignore_index=True), out / "folds.csv.gz")
     explained(out)
 
 
 def explained(out: Path) -> None:
-    found = report.explained(read(out / "folds.csv.gz"), read(OUT / "real" / "folds.csv.gz"), read(sources(False)["folds"]))
+    found = report.explained(read(out / "folds.csv.gz"), read(sources(False)["folds"]))
     dump(out / "explain.json", found)
     (out / "explain.md").write_text(report.explained_tables(json.loads((out / "explain.json").read_text(encoding="utf-8"))), encoding="utf-8", newline="\n")
 

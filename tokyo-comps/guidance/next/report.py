@@ -222,27 +222,34 @@ def markdown(found: dict[str, Any]) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
-def explained(variants: pd.DataFrame, main: pd.DataFrame, old: pd.DataFrame) -> dict[str, Any]:
-    names = sorted(variants.entrant.unique())
-    new = pd.concat([main[main.entrant == "pair"], variants], ignore_index=True)
-    out: dict[str, Any] = {"label": LABEL, "note": "Made after the look, to explain it. None of these can become a candidate.", "targets": {}}
+LIGHT = "all parts"
+
+
+def explained(variants: pd.DataFrame, old: pd.DataFrame) -> dict[str, Any]:
+    names = [LIGHT, *sorted(set(variants.entrant) - {LIGHT})]
+    out: dict[str, Any] = {"label": LABEL, "targets": {}}
     for t in config.TARGETS:
-        cube = Cube(new, old, t, ("hier", "pair", *names))
-        every = np.ones(len(cube.truth), dtype=bool)
-        out["targets"][t] = {name: {**cube.row(name, every), "over_hier": float(np.mean(list(cube.yearly(name, "hier").values()))),
-                                    "over_pair": cube.against(name, "pair"), "loss": cube.row(name, cube.loss) if cube.loss.any() else None}
-                             for name in ("hier", "pair", *names)}
+        cube = Cube(variants, old, t, ("hier", *names))
+        slump, rebound = (cube.loss & (cube.cohort == year) for year in (2020, 2021))
+        out["targets"][t] = {name: {**cube.row(name, np.ones(len(cube.truth), dtype=bool)), "over_all_parts": cube.against(name, LIGHT),
+                                    "loss": cube.row(name, cube.loss) if cube.loss.any() else None,
+                                    "loss_2020": cube.row(name, slump) if slump.any() else None, "loss_2021": cube.row(name, rebound) if rebound.any() else None}
+                             for name in ("hier", *names)}
     return out
 
 
 def explained_tables(found: dict[str, Any]) -> str:
-    out = ["# Which part of `pair` does what", "", f"**{found['label']}** {found['note']}", ""]
+    out = ["# Which part of `pair` does what", "", f"**{found['label']}**", "",
+           "Made after the look, to explain it. None of these can become a candidate. All rows but `hier` are fitted again only after 60 new company-years, with 1,000 draws, so they are "
+           "compared with the first of them, *all parts*, and not with the main table. *Second seed* shows how much of a difference is the sampler's.", ""]
     for t, rows in found["targets"].items():
-        out += [f"## {NAMES[t]}", "", "| | CRPS x 100 | over `hier`, mean of years | over `pair`, mean of years (years below 1) | 80% held | after a loss: 80% held | interval score |", "|---|---:|---:|---:|---:|---:|---:|"]
+        out += [f"## {NAMES[t]}", "", "| | CRPS x 100 | over all parts, mean of years | lower in | by year | 80% held | after a loss: 80% held, interval score | loss 2020 | loss 2021 |",
+                "|---|---:|---:|---:|---|---:|---:|---:|---:|"]
         for name, row in rows.items():
-            loss, own = row["loss"], row["over_pair"]
-            out.append(f"| {name} | {100 * row['crps']:.3f} | {row['over_hier']:.3f} | {own['mean_yearly_ratio']:.3f} ({own['years_ahead']}) | {_pct(row['held80'])} | "
-                       + (" | " if loss is None else f"{_pct(loss['held80'])} | {100 * loss['interval80']:.1f}") + " |")
+            own = row["over_all_parts"]
+            cells = ["" if (part := row[key]) is None else f"{_pct(part['held80'])}, {100 * part['interval80']:.1f}" for key in ("loss", "loss_2020", "loss_2021")]
+            out.append(f"| {name} | {100 * row['crps']:.3f} | {own['mean_yearly_ratio']:.3f} | {own['years_ahead']} of {own['years']} | {' '.join(f'{v:.2f}' for v in own['yearly_ratio'].values())} | "
+                       f"{_pct(row['held80'])} | " + " | ".join(cells) + " |")
         out.append("")
     return "\n".join(out).rstrip() + "\n"
 
