@@ -166,3 +166,8 @@ test("small: under 5 MB in the repository, under 170 KB for a first visit, and n
   for (const f of own.filter((x) => x.endsWith(".js"))) assert.doesNotMatch(text(f), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|https?:\/\/(?!www\.w3\.org)|setAttribute\("style"/, f);
   assert.doesNotMatch(text("home/trace/trace.css"), /@import|url\(/);
 });
+
+test("the locked file is not said to hold only years that were not over: three of them had ended", () => {
+  const lock = JSON.parse(readFileSync(new URL("../../tokyo-comps/arena/record/2026/lock.json", import.meta.url), "utf8")); assert.equal(lock.companies.filter((c) => c.fy_end < lock.locked_on).length, 3);
+  assert.doesNotMatch(readFileSync(new URL("../trace/words.js", import.meta.url), "utf8"), /Only years that were not over|まだ終わっていなかった年度だけ/);
+});

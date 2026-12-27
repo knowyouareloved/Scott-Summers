@@ -93,7 +93,7 @@ export const WORDS = {
     lock: {
       h: "And then it was locked", hNone: "No lock for this one", say: (d, year) => `On ${day(d, "en")} the forecasts for the ${year} were written into one file. A test fails if a single character of it changes.`, outside: "This company's forecast is in the file but will not count: its year had ended before the lock, so its result might have been announced.", outsideCohort: "This company's forecast is in the file but will not count: its year belongs to the next round.",
       names: { rest: "Plain sum", share: "Usual share", hier: "The model" }, heads: ["Forecaster", "Middle", "8 in 10"], line: (n) => `Line ${n} of the locked file`, small: "the locked sum, waiting for the year to end", due: (d) => `The annual report that will settle it is due by ${day(d, "en")}. Nobody knows yet who comes closest.`,
-      no: "This figure is not in a locked forecast.", noLate: "Only years that were not over when the file was written are in it. This one was already known.", noPart: "The locked forecasts were made after the half-year report. They need this year's first half, last year's first half and last year's full year.", noCompany: "No forecast was locked for this company: no year in progress has a half-year report that can be compared with last year's.",
+      no: "This figure is not in a locked forecast.", noLate: "Only years whose annual report was not on file when it was written are in it. This one was already known.", noPart: "The locked forecasts were made after the half-year report. They need this year's first half, last year's first half and last year's full year.", noCompany: "No forecast was locked for this company: no year in progress has a half-year report that can be compared with last year's.",
       show: "Follow this company's locked figure", smallNo: "stands in no locked forecast",
       check: "Check the lock here (0.8 MB)", checking: "Fetching the locked file…", same: (sum) => `The same as in lock.json. Worked out in your browser: ${sum}…`, other: (sum) => `Not the same as in lock.json: this browser gets ${sum}…`, noCheck: "The file could not be checked in this browser.",
     },
@@ -191,7 +191,7 @@ export const WORDS = {
     lock: {
       h: "そして、固定された", hNone: "この数字に固定はない", say: (d, year) => `${day(d, "ja")}に、${year}の予測を一つのファイルに書き込みました。1文字でも変わると、テストが失敗します。`, outside: "この会社の予測もファイルにありますが、採点には数えません。固定した時点で年度が終わっており、結果が公表されていた可能性があるためです。", outsideCohort: "この会社の予測もファイルにありますが、採点には数えません。次の回に属する年度のためです。",
       names: { rest: "足し算", share: "いつもの割合", hier: "モデル" }, heads: ["予測の方法", "中央", "10回に8回の幅"], line: (n) => `固定したファイルの${n}行目`, small: "固定された合計。年度の終わりを待っています", due: (d) => `答えが出る有価証券報告書の期限は${day(d, "ja")}です。どれが最も近いかは、まだだれにもわかりません。`,
-      no: "この数字は、固定した予測には入っていません。", noLate: "ファイルにあるのは、書き込んだときにまだ終わっていなかった年度だけです。この数字はもう知られていました。", noPart: "固定した予測は、半期報告書のあとに作りました。必要なのは、今年の上半期、前年の上半期、前年の通期です。", noCompany: "この会社の予測は固定していません。前年と比べられる半期報告書のある、進行中の年度がないためです。",
+      no: "この数字は、固定した予測には入っていません。", noLate: "ファイルにあるのは、書き込んだときに有価証券報告書がまだ出ていなかった年度だけです。この数字はもう知られていました。", noPart: "固定した予測は、半期報告書のあとに作りました。必要なのは、今年の上半期、前年の上半期、前年の通期です。", noCompany: "この会社の予測は固定していません。前年と比べられる半期報告書のある、進行中の年度がないためです。",
       show: "この会社の固定された数字を追う", smallNo: "固定した予測には入っていません",
       check: "固定をここで確かめる（0.8 MB）", checking: "固定したファイルを取得中…", same: (sum) => `lock.jsonと一致しました。このブラウザでの計算結果：${sum}…`, other: (sum) => `lock.jsonと一致しません。このブラウザでの結果：${sum}…`, noCheck: "このブラウザでは確かめられませんでした。",
     },
