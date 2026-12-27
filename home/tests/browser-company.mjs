@@ -80,7 +80,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     }
   });
   await check(`${engine}: a company from the list, a company without operating profit, an address with a code`, async () => {
-    const p = await open("home/company/#8001"); assert.equal(await p.textContent("#who"), "ITOCHU"); assert.ok(await p.isDisabled('[name="figure"][value="O"]')); assert.match(await p.textContent("#alone"), /no operating profit/);
+    const p = await open("home/company/#8001"); assert.equal(await p.textContent("#who"), "ITOCHU"); assert.ok(await p.isDisabled('[name="figure"][value="O"]')); assert.match(await p.textContent("#alone"), /no operating profit/); await p.selectOption("#company", "2695"); assert.match(await p.textContent("#alone"), /ended before the lock/); await p.selectOption("#company", "7974"); assert.equal(await p.textContent("#alone"), "");
     await p.click("#all"); assert.equal(await p.locator("#lines li:visible").count(), 123); await p.click('[data-code="7974"]'); assert.equal(await p.textContent("#who"), "Nintendo"); assert.ok(await p.isEnabled('[name="figure"][value="O"]'));
     assert.equal(await p.evaluate(() => document.activeElement.className.includes("handle")), true); await done(p);
   });
@@ -91,7 +91,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   });
   await check(`${engine}: with made-up company numbers the page says they are made up, and a finished year cannot be pulled`, async () => {
     const p = await open("home/company/", { on: made }), done10 = rehearsal.companies[0]; assert.match(await p.textContent(".trial"), /made up/); assert.equal(await p.locator("#voices li").count(), 4);
-    await p.selectOption("#company", done10.code); assert.match(await p.textContent("#ends"), /^It ended at/); assert.match(await p.textContent("h1"), /This year is over/); assert.equal(await p.getAttribute(".handle", "aria-disabled"), "true");
+    await p.selectOption("#company", done10.code); assert.match(await p.textContent("#ends"), /^It ended at/); assert.match(await p.textContent("h1"), /The annual report is in\./); assert.equal(await p.getAttribute(".handle", "aria-disabled"), "true");
     const was = await p.textContent(".handle-v"); await p.focus(".handle"); await p.keyboard.press("Home"); assert.equal(await p.textContent(".handle-v"), was);
     await p.selectOption("#company", rehearsal.companies[5].code); assert.match(await p.textContent('[data-who="said"]'), /gives no forecast/); assert.equal(await p.isVisible('[data-k="said"]'), false, "and no day on which it published one"); await p.selectOption("#company", rehearsal.companies[4].code); assert.match(await p.textContent('[data-who="said"] .v'), / to /); assert.equal(await p.isVisible('[data-k="said"]'), true); await done(p, made);
   });

@@ -2,7 +2,7 @@
 // f.read: how many companies' own forecasts have been read; while it is 0 the page says so and claims nothing about them.
 export const TEXT = {
   en: (f) => ({
-    title: "Who is closer? Forecasts of a year that is not over", about: `Where will ${f.n} Japanese companies end their year? Addition, a usual share and a model have said it on the record. Pull the end of the year and see who would be closest.`,
+    title: "Who is closer? Forecasts of a year still to be reported", about: `Where will ${f.n} Japanese companies end their year? Addition, a usual share and a model have said it on the record. Pull the end of the year and see who would be closest.`,
     h1: "The forecasts are in.",
     lead: f.read ? `Where will a company's year end? Here is what ${f.read} of ${f.n} Japanese companies have said themselves, beside two pieces of arithmetic and a model, locked on ${f.locked}.` : `Where will each of ${f.n} Japanese companies end its year? Two pieces of arithmetic and a model have said it, locked on ${f.locked}. The company's own forecast belongs beside them. We have not read it yet.`,
     company: "Company", figure: "Figure", figures: ["Sales", "Operating profit"],
@@ -24,7 +24,7 @@ export const TEXT = {
     links: { rule: "The rule, written before the lock", record: "All thirteen forecasts, in Tokyo Comps" },
   }),
   ja: (f) => ({
-    title: "いちばん近いのは誰か：まだ終わらない1年の予測", about: `日本の会社${f.n}社の年度は、どこで終わるか。足し算、いつもの割合、モデルの予測はもう記録に残っています。1年の終わりを動かして、誰がいちばん近くなるかを見てください。`,
+    title: "いちばん近いのは誰か：報告書がまだ出ていない1年の予測", about: `日本の会社${f.n}社の年度は、どこで終わるか。足し算、いつもの割合、モデルの予測はもう記録に残っています。1年の終わりを動かして、誰がいちばん近くなるかを見てください。`,
     h1: "予測は、もう出ている。",
     lead: f.read ? `会社の1年はどこで終わるか。日本の上場企業${f.n}社のうち${f.read}社の会社予想を、${f.locked}に固定した二つの計算とモデルのとなりに並べました。` : `日本の上場企業${f.n}社の1年はどこで終わるか。二つの計算とモデルの予測を、${f.locked}に固定しました。会社自身の予想も並べるべきですが、まだ読み取っていません。`,
     company: "会社", figure: "項目", figures: ["売上高", "営業利益"],

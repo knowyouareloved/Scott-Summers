@@ -106,6 +106,13 @@ test("a company that gave a range, or no figure, is not given a figure or a day 
   for (const kind of ["none", "words", "other_period", "withdrawn", "not_used"]) for (const html of with7203({ kind, on: "2026-11-05" })) { assert.match(html, /<li data-k="said"[^>]* hidden><b><\/b>/, kind); assert.match(html, /data-who="said"[^]*?<span class="v"><\/span>/); }
 });
 
+test("no page says that a year is not over: seventeen of these years end on 31 December, three had ended before the lock", () => {
+  assert.equal(contest.companies.filter((c) => c.fy_end === "2026-12-31").length, 17); assert.equal(contest.companies.filter((c) => c.fy_end < contest.locked_on).length, 3);
+  for (const f of ["home/company/words.js", "home/company/text.mjs", "home/sky/words.js"]) assert.doesNotMatch(text(f), /\bis not over|are not over|まだ終わって|まだ終わらない|年度の途中/, f);
+  for (const lang of ["en", "ja"]) for (const c of contest.companies) assert.equal(!!WORDS[lang].outside(c), c.set !== "evidence", c.code);
+  assert.match(WORDS.en.outside(contest.companies.find((c) => c.code === "2695")), /ended before the lock/); assert.match(WORDS.en.outside(contest.companies.find((c) => c.code === "2593")), /next/);
+});
+
 test("a year of twelve months begins and halves where the calendar says", () => {
   assert.deepEqual(span("2027-03-31"), { start: "2026-04-01", half: "2026-09-30" }); assert.deepEqual(span("2026-12-31"), { start: "2026-01-01", half: "2026-06-30" }); assert.deepEqual(span("2027-02-28"), { start: "2026-03-01", half: "2026-08-31" });
 });

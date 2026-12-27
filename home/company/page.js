@@ -70,7 +70,7 @@ function show() {
 function choose(code, focus) {
   company = file.companies.find((c) => c.code === code) ?? company;
   $("company").value = company.code;
-  const none = !company.O; given.elements.figure[1].disabled = none; $("alone").textContent = none ? w.noProfit : "";
+  const none = !company.O; given.elements.figure[1].disabled = none; $("alone").textContent = [none ? w.noProfit : "", w.outside(company)].filter(Boolean).join(lang === "ja" ? "" : " ");
   if (none && figure === "O") { figure = "R"; given.elements.figure[0].checked = true; }
   show(); days();
   if (focus) { host.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); handle.focus({ preventScroll: true }); $("status").textContent = `${company[lang]}. ${$("ends").textContent}`; }
