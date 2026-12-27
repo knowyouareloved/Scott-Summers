@@ -40,7 +40,7 @@
 @media (max-width: 760px) {
   .stage { height: 420px; } #verdict { font-size: 17px; }
   .voices li { grid-template-columns: 18px minmax(0, 1fr); gap: 0 6px; padding: 4px 8px 4px var(--edge); } .voices b { font-size: 16px; line-height: 1.25; } .voices .v { grid-column: 2; text-align: left; font-size: 20px; line-height: 1.2; } .voices small { grid-column: 2; font-size: 13px; line-height: 1.25; }
-  #ruler .tick { font-size: 13px; } .contest .handle-v { font-size: 19px; } .contest .pull { left: calc(100% + 32px); font-size: 16px; }
+  #ruler .tick { font-size: 13px; } .contest .handle-v { font-size: 19px; } .contest .pull { left: calc(100% + 6px); font-size: 16px; }
   .contest .split .foot { gap: 8px 26px; font-size: 15px; } .contest .foot fieldset { display: block; } .contest legend { float: none; }
   .lines li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding-bottom: 8px; } .lines svg { grid-column: 1 / -1; } .due { grid-column: 1 / -1; }
   .cannot .two { grid-template-columns: minmax(0, 1fr); }

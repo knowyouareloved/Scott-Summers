@@ -38,10 +38,10 @@ function page(lang, { shell, esc, more, CODE }) {
 </section>
 <section class="wrap ledger" aria-labelledby="ledger">
   <h2 id="ledger">${t.table}</h2>
-  <div class="scroll" tabindex="0" role="region" aria-labelledby="ledger"><table id="table"><caption id="caption">${t.caption(FIRST)}</caption>
+  <table id="table"><caption id="caption">${t.caption(FIRST)}</caption>
     <thead><tr>${t.heads.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead>
-    ${rows.map(([name, s, k]) => `<tbody data-k="${k}"><tr><th scope="row">${esc(name)}</th><td>${s.n}</td><td>${w.pct(s.x)}</td><td>${w.pct(s.y)}</td><td>${w.pct(s.low)} ${t.to} ${w.pct(s.high)}</td></tr></tbody>`).join("\n    ")}
-  </table></div>
+    ${rows.map(([name, s, k]) => `<tbody data-k="${k}"><tr><th scope="row">${esc(name)}</th>${[s.n, w.pct(s.x), w.pct(s.y), `${w.pct(s.low)} ${t.to} ${w.pct(s.high)}`].map((v, i) => `<td data-head="${esc(t.short[i])}">${v}</td>`).join("")}</tr></tbody>`).join("\n    ")}
+  </table>
   <p class="source">${t.source}</p>
   ${more([[`../company/${ja ? "ja.html" : ""}`, t.links.contest], [`../shape${ja ? ".ja" : ""}.html`, t.links.shape], [`${CODE}/blob/main/home/README.md`, t.links.cases]])}
 </section>`;

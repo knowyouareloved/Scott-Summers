@@ -20,7 +20,7 @@
 .zoom { display: flex; align-items: center; margin-left: auto; } .zoom .step { width: 44px; height: 44px; border: 2px solid #e8eff1; background: none; color: #e8eff1; } .zoom .step + .step { border-left: 0; } .zoom .plain { margin-left: 16px; }
 
 .reading, .ledger { padding-top: clamp(52px, 7vw, 92px); } .skies .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 48px; } .skies h3 { font-size: 20px; font-stretch: 88%; } .three p { max-width: 52ch; }
-.scroll { overflow-x: auto; } .ledger table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .ledger caption { text-align: left; font-weight: 700; padding-bottom: 8px; } .ledger :is(th, td) { text-align: right; padding: 9px 0 9px 22px; border-bottom: 1px solid var(--rule); vertical-align: baseline; } .ledger :is(th:first-child) { text-align: left; padding-left: 0; } .ledger thead th { font-size: 15px; vertical-align: bottom; max-width: 15em; } .ledger tbody th { font-weight: 700; } .ledger .one th { font-weight: 400; padding-left: 22px !important; }
+.ledger table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .ledger caption { text-align: left; font-weight: 700; padding-bottom: 8px; } .ledger :is(th, td) { text-align: right; padding: 9px 0 9px 22px; border-bottom: 1px solid var(--rule); vertical-align: baseline; } .ledger :is(th:first-child) { text-align: left; padding-left: 0; } .ledger thead th { font-size: 15px; vertical-align: bottom; max-width: 15em; } .ledger tbody th { font-weight: 700; } .ledger .one th { font-weight: 400; padding-left: 22px !important; }
 .ledger .plain { text-align: left; } .ledger [aria-expanded]::before { content: "+ "; } .ledger [aria-expanded="true"]::before { content: "− "; } .source { max-width: 82ch; margin-top: 18px; }
 
 @media (min-width: 761px) {
@@ -32,5 +32,5 @@
   .map { position: relative; height: 400px; margin-top: 12px; } .card { padding: 12px var(--edge) 14px; min-height: 13.5em; } .sky .title p, .sky .card { background: rgb(13 27 35 / .78); } .near .title p { visibility: hidden; }
 .sky .card h2 { font-size: 22px; }
   .years span { padding: 9px 8px; font-size: 16px; } .zoom { margin-left: 0; } .years legend { float: none; } .years fieldset { gap: 0; } .find { flex-basis: 100%; } .tools > p { flex: 1 1 auto; } .tools select { max-width: 100%; }
-  .skies .three { grid-template-columns: minmax(0, 1fr); } .ledger table { font-size: 15px; min-width: 560px; } .ledger tbody .plain { padding: 4px 0; min-height: 0; }
+  .skies .three { grid-template-columns: minmax(0, 1fr); } .ledger thead { display: none; } .ledger tr { display: flex; flex-wrap: wrap; gap: 0 18px; padding: 8px 0; border-bottom: 1px solid var(--rule); } .ledger :is(th, td) { border: 0; padding: 1px 0; text-align: left; } .ledger tbody th { flex-basis: 100%; } .ledger td::before { content: attr(data-head); color: var(--muted); } .ledger .no { display: none; } .ledger .one { padding-left: 18px; } .ledger .one th { padding-left: 0 !important; } .ledger tbody .plain { padding: 4px 0; min-height: 0; }
 }

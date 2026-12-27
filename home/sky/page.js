@@ -97,7 +97,7 @@ const sectorRow = (tbody) => {
   tbody.hidden = !sum.n; if (!sum.n) return;
   cells.forEach((s, i) => { row.cells[i + 1].textContent = s; });
   while (tbody.rows.length > 1) tbody.rows[1].remove();
-  if (button.getAttribute("aria-expanded") === "true") tbody.append(...group.sort((a, b) => b.y - b.x - (a.y - a.x) || a.i - b.i).map((s) => { const c = sky.companies[s.i]; return h("tr", { class: "one" }, h("th", { scope: "row" }, h("button", { type: "button", class: "plain", click: () => { choose(c.i); look(); } }, c[lang])), h("td"), h("td", {}, w.pct(s.x)), h("td", {}, w.pct(s.y)), h("td", {}, w.pct(s.y - s.x))); }));
+  if (button.getAttribute("aria-expanded") === "true") tbody.append(...group.sort((a, b) => b.y - b.x - (a.y - a.x) || a.i - b.i).map((s) => { const c = sky.companies[s.i]; return h("tr", { class: "one" }, h("th", { scope: "row" }, h("button", { type: "button", class: "plain", click: () => { choose(c.i); look(); } }, c[lang])), h("td", { class: "no" }), ...[s.x, s.y, s.y - s.x].map((x, i) => h("td", { "data-head": i < 2 ? row.cells[i + 2].dataset.head : "" }, w.pct(x)))); }));
 };
 function ledger() { $("caption").textContent = $("caption").textContent.replace(/\d{4}/, year); for (const b of table.tBodies) sectorRow(b); }
 const look = () => { host.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" }); map.focus({ preventScroll: true }); };
