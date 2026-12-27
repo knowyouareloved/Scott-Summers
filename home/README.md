@@ -111,6 +111,7 @@ moves from year to year is the shock that all companies share.
 - "The middle" is the median of each direction, not one company.
 - `sky.json` holds columns of whole numbers per year. The page was tried with 3,800 invented companies in ten years (about 720 KB, 280 KB
   packed). Those are made in the browser test and are nowhere on the site.
+- `unread` counts companies whose figures are kept sealed for a registered test. The page says how many there are and draws none of them. It is 0 today.
 - Keyboard: arrow keys step to the next star in that direction; a few stars are never the nearest one, so Page Down and Page Up go through all
   of them. A screen reader hears each star; the table below the map says the same by industry, down to the company.
 

@@ -8,8 +8,8 @@ import { day } from "../words.js";
 
 export const contest = readContest(JSON.parse(readFileSync(new URL("contest.json", import.meta.url), "utf8")));
 if (contest.test) throw new Error("contest.json is marked as made up: it may not become a page");
-/** The company the page opens with, and the order of the list. */
-export const FIRST = "7203", FEW = 12;
+/** The company the page opens with, one whose year is still open, and the order of the list. */
+export const FIRST = ["7203", ...contest.companies.map((c) => c.code)].find((code) => !contest.companies.find((c) => c.code === code).R.outcome) ?? "7203";
 const gap = (c) => apart(voices(c.R));
 export const ORDER = [...contest.companies].sort((a, b) => gap(b).share - gap(a).share || (a.code < b.code ? -1 : 1));
 export const facts = { n: contest.companies.length, read: contest.companies.filter((c) => pointOf(c.R.said) !== null).length, close: contest.companies.filter((c) => gap(c).share <= 0.02).length };

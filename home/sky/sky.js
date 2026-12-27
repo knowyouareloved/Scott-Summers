@@ -3,6 +3,7 @@
 
 export function readSky(file) {
   if (file?.schema !== "scott-summers/sky@1" || !Array.isArray(file.companies)) throw new Error("sky.json: not a sky file");
+  if (!(Number.isInteger(file.unread) && file.unread >= 0)) throw new Error("sky.json: how many companies are kept unread");
   const years = Object.fromEntries(Object.entries(file.years).map(([year, [who, half, full, size]]) => {
     if (![half, full, size].every((c) => c.length === who.length) || who.some((i) => !file.companies[i])) throw new Error(`sky.json: ${year}`);
     return [year, who.map((i, k) => ({ i, x: half[k] / 1000, y: full[k] / 1000, size: size[k] / 100 }))];

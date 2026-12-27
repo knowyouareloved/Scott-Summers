@@ -20,6 +20,7 @@ from pathlib import Path
 
 HOME = Path(__file__).resolve().parents[1]
 OUT = HOME / "sky" / "sky.json"
+UNREAD = 0           # companies kept sealed for a registered test: the page counts them and draws none. None yet: only the 136 are here
 
 
 def fiscal_year(end: str) -> int:
@@ -50,7 +51,7 @@ def build() -> dict[str, object]:
         if fiscal_year(c["fy_end"]) != now:
             continue
         years.setdefault(now, []).append(star(index[c["code"]], c["last_half"] / 1e6, c["last"] / 1e6, c["half"] / 1e6, c["locked"][1] / 1e6))
-    return {"schema": "scott-summers/sky@1", "test": False, "open": now, "locked_on": contest["locked_on"], "sectors": sectors,
+    return {"schema": "scott-summers/sky@1", "test": False, "open": now, "locked_on": contest["locked_on"], "unread": UNREAD, "sectors": sectors,
             "companies": [[c["code"], c["en"], c["ja"], place[c["sector"][0]]] for c in companies],
             "years": {str(y): [list(column) for column in zip(*sorted(stars))] for y, stars in sorted(years.items())}}
 

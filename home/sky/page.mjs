@@ -19,7 +19,7 @@ function page(lang, { shell, esc, more, CODE }) {
   <noscript><p class="quiet">${t.noscript}</p></noscript>
   <div class="card" id="card" role="status">
     <h2 id="name">${w.year(FIRST)}</h2>
-    <p id="says">${w.sky(now)}</p><p id="more">${w.band(now)}</p>
+    <p id="says">${w.sky(now)}</p><p id="more">${[w.band(now), w.unread(sky.unread)].filter(Boolean).join(" ")}</p>
     <p class="more" id="links" hidden></p>
   </div>
   <form class="years" id="years" hidden>

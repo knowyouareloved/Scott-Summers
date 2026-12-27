@@ -85,7 +85,7 @@ again, and they run. Merge when they are green. Without the key the run stops at
 If GitHub does not allow workflows to open pull requests (Settings, Actions, General; off by default), the run says
 so on its page and gives the link that opens it by hand.
 
-**What it does.** `tools/refresh.py` runs seven stages: the comparison figures and prices, the short forecasts
+**What it does.** `tools/refresh.py` runs eight stages: the comparison figures and prices, the short forecasts
 beside them, annual reports, half-year reports, the ranges for next year, the company file with its copy in
 Spendscape, and last `python -m arena.score`, which holds the locked forecasts against whatever has been reported.
 

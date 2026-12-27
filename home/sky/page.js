@@ -88,7 +88,7 @@ function say() {
   $("name").textContent = c ? c[lang] : industry === null ? name : sky.sectors[industry][lang === "ja" ? 2 : 1];
   $("says").textContent = c ? (s ? w.here(s, name, open) : w.notHere(c[lang], year)) : group.length ? w.sky(sum, industry === null ? "" : name) : "";
   const lost = +canvas.dataset.out || 0;
-  $("more").textContent = c ? w.ownYears : [open ? w.open(sky.locked_on) : group.length ? w.band(sum) : "", industry === null && eye.zoom === 1 ? w.out(lost) : ""].filter(Boolean).join(" ");
+  $("more").textContent = c ? w.ownYears : [open ? w.open(sky.locked_on) : group.length ? w.band(sum) : "", industry === null && eye.zoom === 1 ? w.out(lost) : "", industry === null ? w.unread(sky.unread) : ""].filter(Boolean).join(" ");
   const links = $("links"); links.hidden = !c || sky.test;
   if (c) links.replaceChildren(h("a", { href: `../../tokyo-comps/#${c.code}${lang === "ja" ? "&lang=ja" : ""}` }, w.openComps));
 }

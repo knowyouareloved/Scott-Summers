@@ -17,10 +17,12 @@ const rehearsal = structuredClone(contest); rehearsal.test = true;
 rehearsal.companies.forEach((c, i) => { for (const t of ["R", "O"]) { const f = c[t]; if (!f) continue; const v = Math.round(f.model[9] * (1 + (((i * 7) % 11) - 5) / 100)); f.said = i % 13 === 5 ? { kind: "none" } : i % 9 === 4 ? { low: Math.min(v, Math.round(v * 1.04)), high: Math.max(v, Math.round(v * 1.04)), on: c.made } : { value: v, on: c.made, first: { value: i % 3 ? Math.round(v * 0.96) : v, on: "2026-05-09" } }; if (i % 10 === 0) f.outcome = { value: f.share[7], on: "2027-03-28", doc: "S100TEST" }; } });
 /** 3,800 invented companies in ten years. */
 const roll = dice(7), u = () => (roll() + 1) / 4294967297, bell = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(6.283185 * u()), MANY = 3800;
-const crowd = { ...sky, test: true, companies: Array.from({ length: MANY }, (_, i) => [`T${String(i).padStart(4, "0")}`, `Made-up ${i}`, `架空${i}`, i % sky.sectors.length]) };
+const crowd = { ...sky, test: true, unread: 1700, companies: Array.from({ length: MANY }, (_, i) => [`T${String(i).padStart(4, "0")}`, `Made-up ${i}`, `架空${i}`, i % sky.sectors.length]) };
 crowd.years = Object.fromEntries(Array.from({ length: 10 }, (_, k) => { const who = [], x = [], y = [], z = []; for (let i = 0; i < MANY; i += 1) { const a = 0.04 + 0.1 * bell(); who.push(i); x.push(Math.round(1000 * a)); y.push(Math.round(1000 * (0.85 * a + 0.05 * bell()))); z.push(Math.round(100 * (4 + 0.8 * bell()))); } return [2017 + k, [who, x, y, z]]; }));
 
-const site = await serve(), made = await serve({ "home/company/contest.json": JSON.stringify(rehearsal), "home/sky/sky.json": JSON.stringify(crowd) }), lost = await serve({ "home/company/contest.json": 404, "home/sky/sky.json": 404 });
+/** The real forecasts as on the day of the lock, so that these tests hold when outcomes have arrived. */
+const early = structuredClone(contest); for (const c of early.companies) for (const t of ["R", "O"]) if (c[t]) c[t].outcome = null;
+const site = await serve({ "home/company/contest.json": JSON.stringify(early) }), made = await serve({ "home/company/contest.json": JSON.stringify(rehearsal), "home/sky/sky.json": JSON.stringify(crowd) }), lost = await serve({ "home/company/contest.json": 404, "home/sky/sky.json": 404 });
 if (process.env.SHOTS) mkdirSync(process.env.SHOTS, { recursive: true });
 let checks = 0, failed = 0;
 const check = async (name, run) => { if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return; try { await run(); checks += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.message).split("\n").slice(0, 8).join("\n  ")}`); } };
@@ -60,7 +62,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   }
 
   await check(`${engine}: pulling the end lights the nearest forecast and says how far off it is`, async () => {
-    const p = await open("home/company/"), box = await p.locator("#stage").boundingBox();
+    const p = await open("home/company/#7203"), box = await p.locator("#stage").boundingBox();
     assert.match(await p.textContent("#ends"), /Nobody is closest yet/); assert.equal(await p.locator("li.lit").count(), 0);
     const knob = await p.locator(".knob").boundingBox(), x = knob.x + knob.width / 2; await p.mouse.move(x, knob.y + knob.height / 2); await p.mouse.down(); await p.mouse.move(x, box.y + 40, { steps: 6 }); await p.mouse.up();
     assert.equal(await p.getAttribute("li.lit", "data-who"), "share"); assert.match(await p.textContent("#best"), /^Usual share is closest, ¥[\d.]+[a-z]+ off \([\d.]+%\)\.$/); assert.match(await p.textContent("#chose"), /Nobody has won/);
@@ -81,7 +83,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await p.selectOption("#company", rehearsal.companies[5].code); assert.match(await p.textContent('[data-who="said"]'), /gives no forecast/); await p.selectOption("#company", rehearsal.companies[4].code); assert.match(await p.textContent('[data-who="said"] .v'), / to /); await done(p, made);
   });
   await check(`${engine}: the sky: a star by finger, by key, by name; the years; the zoom; the table`, async () => {
-    const p = await open("home/sky/"); assert.equal(await p.textContent("#name"), "Fiscal 2025");
+    const p = await open("home/sky/"); assert.equal(await p.textContent("#name"), "Fiscal 2025"); assert.doesNotMatch(await p.textContent("#more"), /counted, not drawn/);
     await p.fill("#q", "holdings"); assert.match(await p.textContent("#found"), /^8 of \d\d shown$/); await p.fill("#q", "toyota m"); await p.keyboard.press("Enter"); assert.equal(await p.textContent("#name"), "Toyota Motor"); assert.match(await p.getAttribute("#links a", "href"), /#7203$/);
     const at = await p.evaluate(async () => { const { readSky, view, place, hold } = await import("./sky.js"), s = readSky(await (await fetch("sky.json")).json()), m = document.getElementById("map"), v = view(m.clientWidth, m.clientHeight, { left: 36, right: 84, top: 44, bottom: 60 }, hold({ x: 0.07, y: 0.07, zoom: 1 })), star = s.years[2025].reduce((a, b) => (b.x - b.y > a.x - a.y ? b : a)); return { ...place(star, v), name: s.companies[star.i].en }; });
     await p.keyboard.press("Escape"); await p.evaluate(() => scrollTo(0, 0)); await p.locator("#map").click({ position: { x: at.px, y: at.py } }); assert.equal(await p.textContent("#name"), at.name);
@@ -91,13 +93,13 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await p.click('tbody [aria-expanded="false"]'); const one = (await texts(p, ".one button"))[0]; await p.click(".one button"); assert.equal(await p.textContent("#name"), one); await done(p);
   });
   await check(`${engine}: 3,800 made-up companies: every picture drawn in good time`, async () => {
-    const p = await open("home/sky/#2020", { on: made }); assert.match(await p.textContent(".trial"), /made up/); assert.match(await p.textContent("#says"), /^3,800 companies/);
+    const p = await open("home/sky/#2020", { on: made }); assert.match(await p.textContent(".trial"), /made up/); assert.match(await p.textContent("#says"), /^3,800 companies/); assert.match(await p.textContent("#more"), /1,700 more companies are counted, not drawn/);
     const took = await p.evaluate(() => { const map = document.getElementById("map"), t = performance.now(); for (let i = 0; i < 10; i += 1) map.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" })); return (performance.now() - t) / 10; });
     assert.ok(took < 250, `${took.toFixed(0)} ms for a step`); await shot(p, "sky-made-up"); await done(p, made);
   });
   await check(`${engine}: without the files the pages say so; without JavaScript the figures stand`, async () => {
     for (const [path, sel, says] of [["home/company/", "#ends", /did not load/], ["home/sky/", "#more", /did not load/]]) { const p = await open(path, { on: lost, wait: null }); await p.waitForFunction(([s, t]) => new RegExp(t).test(document.querySelector(s).textContent), [sel, says.source]); await p.context().close(); }
-    for (const [path, says] of [["home/company/", /¥55\.2tn[\s\S]*Advantest/], ["home/sky/", /Fiscal 2025[\s\S]*Railways/]]) { const p = await open(path, { javaScriptEnabled: false, wait: null }); assert.match(await p.locator("main").innerText(), says); assert.equal(await p.locator("form:visible").count(), 0); await p.context().close(); }
+    for (const [path, says] of [["home/company/", /¥[\d.]+[a-z]+[\s\S]*Advantest/], ["home/sky/", /Fiscal 2025[\s\S]*Railways/]]) { const p = await open(path, { javaScriptEnabled: false, wait: null }); assert.match(await p.locator("main").innerText(), says); assert.equal(await p.locator("form:visible").count(), 0); await p.context().close(); }
   });
   if (engine === "chromium") await check("a finger scrolls the page over the whole sky", async () => { const p = await open("home/sky/", { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }); assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById("map")).touchAction), "pan-y"); await p.locator("#in").tap(); assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById("map")).touchAction), "none"); await done(p); });
   await b.close();

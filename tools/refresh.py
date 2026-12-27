@@ -91,6 +91,9 @@ STAGES = (
           after=("annual", "ahead")),
     Stage("record", "The locked forecasts against what has been reported", (T + "arena/record/live/",),
           (py("arena.score"), py("arena.score", "--check")), needs=T + "arena/score.py"),
+    Stage("closer", "The page \"Who is closer?\" with the outcomes that have arrived",
+          ("home/company/contest.json", "home/company/index.html", "home/company/ja.html"),
+          (Run(("python", "home/tools/company.py"), folder="."), Run(("node", "home/build.mjs"), folder=".")), after=("record",)),
 )
 
 
