@@ -201,3 +201,31 @@ def test_a_report_taken_back_after_it_was_fetched_is_left_out_of_the_panel(tmp_p
     mp.build(parts, [r for r in rows if r["doc_id"] != gone], tmp_path / "out")
     text = "".join(gzip.decompress((tmp_path / "out" / f"{n}.csv.gz").read_bytes()).decode() for n in ("history", "inyear"))
     assert mine[4]["doc_id"] in text and gone not in text
+
+
+def test_what_the_seal_let_out_can_be_made_into_a_panel(tmp_path, monkeypatch):
+    """The opening is for one use: a panel to score. It wrote lines without their ledgers, and nothing here could read them."""
+    from market import fetch as fe, panel as mp, seal
+    from pipeline import synthetic as sy
+    world = sy.generate()
+    clock = rh.Clock()
+    server = rh.Server(world, clock)
+    days = ce.Days(tmp_path)
+    ce.ask(rh.client(server, world["today"]), days, NEVER, clock, quiet)
+    rows, parts = ce.reports(days), fe.Parts(tmp_path, "sealed")
+    fe.run(rh.client(server, world["today"]), fe.wanted(rows, "sealed")[:30], parts, NEVER, 12, clock, quiet)
+    manifest, protocol = tmp_path / "seal.json", tmp_path / "P.md"
+    manifest.write_text(json.dumps(seal.manifest(parts.root)))
+    protocol.write_text(seal.sha(manifest))
+    monkeypatch.setattr(seal, "public", lambda *a: "abc")
+    assert seal.open_all(parts.root, manifest, protocol, tmp_path / "parts" / "opened", tmp_path / "OPENED.json") == 3
+    said = mp.build(fe.Parts(tmp_path, "opened"), rows, tmp_path / "out")
+    assert said["companies"] > 3 and said["annual_rows"] > 100 and not said["unreadable"]
+
+
+def test_no_company_can_change_its_group_without_this_test():
+    """The first codes and the shares to one per cent were held; a border moved from 0.100 to 0.104 went unseen."""
+    import hashlib
+    from market import split
+    groups = " ".join(split.group(f"E{n:05d}") for n in range(1, 50000))
+    assert hashlib.sha256(groups.encode()).hexdigest() == "fc933b018ce0f72ede39597263ce3267b7525081b4047c4e6d612b124c2f0297"

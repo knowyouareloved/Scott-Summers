@@ -12,7 +12,8 @@ a gzip file, a table or text), and the one command that opens it refuses unless
 * every part is, byte for byte, what the manifest says;
 * the seal has not been opened before (one opening, whatever it shows).
 
-It then writes a log (OPENED.json) with the day, the protocol and the hashes. Git keeps the order of the two."""
+With --out WORK/parts/opened, `python -m market.panel --work WORK --group opened` makes the panel of what came out.
+It also writes a log (OPENED.json) with the day, the protocol and the hashes. Git keeps the order of the two."""
 from __future__ import annotations
 
 import argparse
@@ -84,7 +85,13 @@ def open_all(folder: Path, manifest_path: Path, protocol: Path, out: Path, log: 
                                "manifest_sha256": named, "parts": len(files)}, indent=1) + "\n", encoding="utf-8")
     out.mkdir(parents=True, exist_ok=True)
     for name in files:
-        (out / name.replace(".sealed", ".lines.gz")).write_bytes(_unwrap((folder / name).read_bytes()))
+        lines = _unwrap((folder / name).read_bytes())
+        (out / name.replace(".sealed", ".lines.gz")).write_bytes(lines)
+        beside = folder / name.replace(".sealed", ".ledger.json")
+        if beside.exists():     # what became of every report, now of an open part: market/panel.py reads the two together
+            ledger = {**json.loads(beside.read_text(encoding="utf-8")), "group": out.name, "file": name.replace(".sealed", ".lines.gz"),
+                      "bytes": len(lines), "sha256": hashlib.sha256(lines).hexdigest()}
+            (out / beside.name).write_text(json.dumps(ledger, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return len(files)
 
 
