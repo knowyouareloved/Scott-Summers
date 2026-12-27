@@ -1,0 +1,93 @@
+// "Who is closer?": the numbers are the locked ones, the ruler is cut where it should be, and the page claims nothing.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { readContest, voices, closest, distance, score, grounds, reach, ticks, apart, pointOf } from "../company/contest.js";
+import { WORDS, when, yen } from "../company/words.js";
+import { TEXT } from "../company/text.mjs";
+import { contest, ORDER, facts, span } from "../company/page.mjs";
+
+const at = (p) => new URL(`../../${p}`, import.meta.url), text = (p) => readFileSync(at(p), "utf8"), json = (p) => JSON.parse(text(p));
+const PAGES = ["home/company/index.html", "home/company/ja.html"], body = (p) => text(p).split("<main")[1].split("</main>")[0], words = (p) => body(p).replace(/<[^>]+>/g, " ");
+
+test("every forecast on the page is the locked one", () => {
+  const [head, ...rows] = text("tokyo-comps/arena/record/2026/forecasts.csv").trim().split("\n").map((l) => l.split(",")), col = Object.fromEntries(head.map((k, i) => [k, i]));
+  const model = { R: "hier", O: "pool" }, lock = json("tokyo-comps/arena/record/2026/lock.json"); let seen = 0;
+  assert.equal(contest.forecasts_sha256, lock.forecasts_sha256); assert.equal(contest.locked_on, lock.locked_on); assert.equal(contest.companies.length, lock.companies.length);
+  assert.deepEqual(lock.claims.filter((c) => c.id !== "P1").map((c) => [c.target, c.entrant]), [["R", model.R], ["O", model.O]]);
+  for (const r of rows) {
+    const t = r[col.target], k = r[col.entrant] === model[t] ? "model" : r[col.entrant];
+    if (!["rest", "share", "model"].includes(k)) continue;
+    const mine = contest.companies.find((c) => c.code === r[col.code])[t][k]; seen += 1;
+    for (let i = 0; i < 19; i += 1) { const q = Number(r[col.q05 + i]), million = (t === "R" ? Math.exp(q) : q * Number(r[col.scale])) / 1e6; assert.ok(Math.abs(mine[i] - million) <= 0.500001, `${r[col.code]} ${t} ${k} ${i}`); }
+  }
+  assert.equal(seen, 3 * contest.companies.reduce((n, c) => n + 1 + (c.O ? 1 : 0), 0));
+  for (const c of contest.companies) if (c.set === "evidence") { const m = json(`home/machine/company/${c.code}.json`); assert.ok(Math.abs(m.locked[1] / 1e6 - c.R.model[9]) <= 1, c.code); }
+});
+
+test("made-up numbers cannot become a page, and a company's own number is there only when it was read", () => {
+  assert.equal(contest.test, false); assert.match(text("home/company/page.mjs"), /if \(contest\.test\) throw/);
+  const read = contest.companies.filter((c) => c.R.said).length;
+  if (!read) for (const [p, says] of [[PAGES[0], /We have not read it yet/], [PAGES[1], /まだ読み取っていません/]]) assert.match(words(p), says);
+  assert.equal(facts.read, contest.companies.filter((c) => pointOf(c.R.said) !== null).length);
+});
+
+test("one number pays its distance, a range also its width", () => {
+  const levels = contest.levels, point = { q: [100], at: 100 }, same = { q: Array(19).fill(100), at: 100 }, narrow = { q: levels.map((l) => 100 + 10 * (l - 0.5)), at: 100 }, wide = { q: levels.map((l) => 100 + 80 * (l - 0.5)), at: 100 };
+  for (const end of [70, 100, 131]) { assert.equal(score(point, end, levels), Math.abs(end - 100)); assert.ok(Math.abs(score(same, end, levels) - Math.abs(end - 100)) < 1e-9); }
+  assert.ok(score(narrow, 100, levels) < score(wide, 100, levels)); assert.ok(score(narrow, 150, levels) > score(wide, 150, levels));
+  // the same score the other way round: the mean distance to the points, less half their mean distance from each other, for many even points
+  const n = 1999, fine = Array.from({ length: n }, (_, i) => (i + 1) / (n + 1)), q = fine.map((l) => 100 + 80 * (l - 0.5)), y = 117, mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+  const energy = mean(q.map((x) => Math.abs(x - y))) - 80 / 6; // two uniform draws on a width of 80 lie 80/3 apart on average
+  assert.ok(Math.abs(score({ q, at: 100 }, y, fine) - energy) < 0.05);
+});
+
+test("the ruler is cut halfway between neighbours, without a gap", () => {
+  for (const c of contest.companies) for (const t of ["R", "O"]) {
+    if (!c[t]) continue;
+    const list = voices(c[t]), range = reach(list), cut = grounds(list, range, distance), all = [...new Set(list.map((v) => v.at))].sort((a, b) => a - b), size = range[1] - range[0];
+    assert.equal(cut[0].from, range[0]); assert.equal(cut.at(-1).to, range[1]); cut.forEach((g, i) => { if (i) assert.equal(g.from, cut[i - 1].to); });
+    const borders = all.slice(1).map((v, i) => (v + all[i]) / 2), far = all.every((v, i) => !i || v - all[i - 1] > size / 100);
+    if (far) { assert.equal(cut.length, all.length, c.code); borders.forEach((b, i) => assert.ok(Math.abs(cut[i].to - b) < size * 1e-6, `${c.code} ${t}`)); }
+    for (const v of list) assert.ok(closest(list, v.at, distance).ids.includes(v.id));
+  }
+  assert.deepEqual(closest([{ id: "a", at: 1 }, { id: "b", at: 3 }], 2, distance).ids, ["a", "b"]);
+  assert.deepEqual(ticks([0.4, 10.2]), [2, 4, 6, 8, 10]); assert.ok(ticks([-3e5, 2e5]).includes(0));
+});
+
+test("the list begins with the widest gap and counts the narrow ones", () => {
+  const gap = (c) => apart(voices(c.R)).share;
+  assert.ok(ORDER.every((c, i) => !i || gap(c) <= gap(ORDER[i - 1]))); assert.equal(facts.close, ORDER.filter((c) => gap(c) <= 0.02).length);
+  for (const p of PAGES) { assert.equal((text(p).match(/data-code="/g) ?? []).length, contest.companies.length); assert.ok(words(p).includes(String(facts.close))); }
+});
+
+test("a company's own number: one figure, two ends, unchanged, raised, lowered, none", () => {
+  const w = WORDS.en, on = "2026-11-06", first = (value) => ({ value, on: "2026-05-09" });
+  assert.equal(pointOf({ low: 10, high: 20 }), 15); assert.equal(pointOf({ none: true }), null); assert.equal(pointOf(null), null);
+  assert.equal(when({ value: 5e6, on }, w, "en"), "said on 6 Nov 2026");
+  assert.equal(when({ value: 5e6, on, first: first(5e6) }, w, "en"), "first said on 9 May 2026, unchanged on 6 Nov 2026");
+  assert.equal(when({ value: 5e6, on, first: first(4e6) }, w, "en"), "raised from ¥4.00tn on 6 Nov 2026"); assert.match(when({ value: 5e6, on, first: first(6e6) }, w, "en"), /^lowered from/);
+  assert.equal(when({ none: true }, w, "en"), "gives no forecast"); assert.match(when(null, WORDS.ja, "ja"), /まだ/);
+  assert.equal(yen(-12000, "en"), "−¥12.0bn"); assert.equal(yen(0, "en"), "¥0");
+  const own = voices({ ...contest.companies[0].R, said: { value: 1, on } }); assert.equal(own.at(-1).id, "said"); assert.equal(own.length, 4);
+});
+
+test("a year of twelve months begins and halves where the calendar says", () => {
+  assert.deepEqual(span("2027-03-31"), { start: "2026-04-01", half: "2026-09-30" }); assert.deepEqual(span("2026-12-31"), { start: "2026-01-01", half: "2026-06-30" }); assert.deepEqual(span("2027-02-28"), { start: "2026-03-01", half: "2026-08-31" });
+});
+
+test("both languages say the same, and neither accuses or crowns anybody", () => {
+  const shape = (v) => (typeof v === "function" ? "f" : Array.isArray(v) ? v.map(shape) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, shape(v[k])])) : typeof v);
+  assert.deepEqual(shape(WORDS.en), shape(WORDS.ja));
+  for (const read of [0, 58]) assert.deepEqual(shape(TEXT.en({ ...facts, read, locked: "x" })), shape(TEXT.ja({ ...facts, read, locked: "x" })));
+  const said = [words(PAGES[0]), text("home/company/words.js"), text("home/company/text.mjs")].join(" ").replaceAll("Nobody has won", "");
+  assert.doesNotMatch(said, /\b(beat|beats|won|wins|winner|wrong|fail(ed|s|ure)?|missed|misled|over-?promis\w+|lied|better than|outperform\w*|undervalued|share price)\b/i);
+  assert.doesNotMatch(text("home/company/text.mjs") + text("home/company/words.js"), /外した|嘘|失敗|達成できな|勝った|負けた/);
+});
+
+test("the page and its numbers stay light, and nothing is written as raw HTML", () => {
+  assert.ok(gzipSync(text(PAGES[0])).length < 25_000); assert.ok(gzipSync(text("home/company/contest.json")).length < 80_000);
+  for (const f of ["contest.js", "draw.js", "page.js", "words.js"]) assert.doesNotMatch(text(`home/company/${f}`), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|https?:\/\/(?!www\.w3\.org)|setAttribute\("style"/, f);
+  assert.throws(() => readContest({ schema: "x" }));
+});

@@ -1,5 +1,5 @@
 // "The sky at half-year" in the browser: the picture on a canvas, the finding, the zoom and the table. The rules are in sky.js.
-import { readSky, summary, view, hold, place, radius, nearest, toward, marks, find } from "./sky.js";
+import { readSky, summary, view, hold, place, radius, nearest, toward, along, marks, find } from "./sky.js";
 import { WORDS } from "./words.js";
 
 const lang = document.documentElement.lang === "ja" ? "ja" : "en", w = WORDS[lang], $ = (id) => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,7 +41,7 @@ function draw(now = performance.now()) {
   pen.save(); pen.beginPath(); pen.rect(v.pad.left - 14, v.pad.top - 14, W - v.pad.left - v.pad.right + 28, H - v.pad.top - v.pad.bottom + 28); pen.clip();
   pen.setLineDash([2, 7]); pen.lineWidth = 2; pen.strokeStyle = STAR; pen.globalAlpha = 0.75; pen.beginPath(); pen.moveTo(v.X(-3), v.Y(-3)); pen.lineTo(v.X(3), v.Y(3)); pen.stroke(); pen.setLineDash([]);
   // the stars
-  const list = moving(now), n = list.length, mark = (s) => (industry === null ? false : sky.companies[s.i].sector === industry), quiet = industry !== null;
+  const list = moving(now), n = list.length, mark = (s) => (industry === null ? false : sky.companies[s.i].sector === industry), quiet = industry !== null || chosen !== null;
   const room = Math.min(1, (W * H / 6e5) ** 0.35); let out = 0; // a small picture has smaller stars
   for (const pass of [false, true]) for (const s of list) {
     if (mark(s) !== pass || s.i === chosen) continue;
@@ -49,7 +49,7 @@ function draw(now = performance.now()) {
     if (p.out && eye.zoom > 1) continue; // only the whole sky keeps the far ones at its edge
     pen.fillStyle = pen.strokeStyle = pass ? SUN : STAR; pen.lineWidth = 1.5;
     if (r > 2.6 && !open && !quiet) { pen.globalAlpha = 0.1 * s.alpha; dot(p.px, p.py, r * 2.1, false); }
-    pen.globalAlpha = (pass ? 1 : quiet ? 0.28 : 0.86) * s.alpha * (p.out ? 0.6 : 1); dot(p.px, p.py, r, open);
+    pen.globalAlpha = (pass ? 1 : quiet ? 0.36 : 0.86) * s.alpha * (p.out ? 0.6 : 1); dot(p.px, p.py, r, open);
   }
   pen.restore(); pen.globalAlpha = 1;
   // the middle company, as a cross
@@ -133,6 +133,7 @@ map.addEventListener("wheel", (e) => { if (!e.ctrlKey) return; e.preventDefault(
 map.addEventListener("keydown", (e) => {
   const way = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (own() && (e.key === "PageDown" || e.key === "PageUp")) { e.preventDefault(); return choose(along(stars(), own(), e.key === "PageDown" ? 1 : -1).i); }
   if (way) { e.preventDefault(); const s = own(), next = s ? toward(stars(), s, v, way) : nearest(stars(), v, v.W / 2, v.H / 2, Infinity); if (next) choose(next.i); } else if (e.key === "+" || e.key === "=") zoom(1.6); else if (e.key === "-") zoom(1 / 1.6); else if (e.key === "0") whole(); else if (e.key === "Escape") choose(null);
 });
 const stop = () => { clearInterval(playing); playing = 0; $("play").textContent = w.play; };

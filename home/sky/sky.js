@@ -43,7 +43,7 @@ export function nearest(stars, v, px, py, within = 26) {
   for (const s of stars) { const p = place(s, v), d = (p.px - px) ** 2 + (p.py - py) ** 2; if (d <= least) { least = d; best = s; } }
   return best;
 }
-/** The next star in a direction: near, and not far to the side. Every star can be reached, for a star level with this one counts by its number. */
+/** The next star in a direction: near, and not far to the side. A star with nearer neighbours on all sides may never be the next one: along() reaches all. */
 export function toward(stars, from, v, [dx, dy]) {
   const a = place(from, v); let best = null, least = Infinity;
   for (const s of stars) {
@@ -54,6 +54,11 @@ export function toward(stars, from, v, [dx, dy]) {
     if (cost < least) { least = cost; best = s; }
   }
   return best;
+}
+/** The neighbour from left to right through the whole year, one by one, and round again at the end. */
+export function along(stars, from, by) {
+  const all = [...stars].sort((a, b) => a.x - b.x || a.i - b.i);
+  return all[(all.findIndex((s) => s.i === from.i) + by + all.length) % all.length];
 }
 /** Marks on both axes at whole percentages that fit the zoom. */
 export function marks(lo, hi, most = 7) {
