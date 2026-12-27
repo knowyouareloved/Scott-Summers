@@ -41,7 +41,8 @@ function run() {
   if (day >= s.last) day = s.first;
   handle.classList.remove("unset"); play.textContent = w.stop;
   if (calm.matches) { const step = () => { day = clamp(day + 30); draw(); if (day >= s.last) stop(); else running = setTimeout(step, 900); }; running = setTimeout(step, 300); return; }
-  const from = day, began = performance.now(), tick = (t) => { day = clamp(from + (t - began) / 38); draw(); if (day >= s.last) stop(); else running = requestAnimationFrame(tick); };
+  // a hidden tab gets no frames: the year waits there and does not leap when the reader comes back
+  let at = day, was = performance.now(); const tick = (t) => { at += Math.max(0, Math.min(250, t - was)) / 38; was = t; day = clamp(at); draw(); if (day >= s.last) stop(); else running = requestAnimationFrame(tick); };
   running = requestAnimationFrame(tick);
 }
 

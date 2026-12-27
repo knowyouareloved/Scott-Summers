@@ -72,6 +72,13 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   await check(`${engine}: the year runs by itself and can be stopped, with and without movement`, async () => {
     for (const reducedMotion of ["no-preference", "reduce"]) { const p = await open("home/tide/", { reducedMotion }), a = await p.textContent("#who"); await p.click("#play"); assert.equal(await p.textContent("#play"), "Stop"); await p.waitForFunction((x) => document.getElementById("who").textContent !== x, a); await p.click("#play"); const at = await p.textContent("#who"); await p.waitForTimeout(1100); assert.equal(await p.textContent("#who"), at); await done(p); }
   });
+  await check(`${engine}: a year that runs waits while nobody looks`, async () => {
+    const c = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "no-preference" }), p = await c.newPage();
+    await p.addInitScript(() => { const real = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => real(function again(t) { if (window.away) real(again); else f(t); }); }); // a hidden tab gets no frames
+    await p.goto(`${site.base}home/tide/#2023`); await p.waitForSelector(".tide[data-ready]"); const day = async () => Number(await p.getAttribute(".handle", "aria-valuenow")), from = await day();
+    await p.evaluate(() => { window.away = true; }); await p.click("#play"); await p.waitForTimeout(4000); assert.equal(await day(), from); await p.evaluate(() => { window.away = false; }); await p.waitForFunction((x) => Number(document.querySelector(".handle").getAttribute("aria-valuenow")) > x, from);
+    const first = await day(); assert.ok(first - from < 60, `${first - from} days gone at once`); await c.close();
+  });
   await check(`${engine}: on a phone the hand is on the first screen, and the picture stays where it is while it is pulled`, async () => {
     for (const file of ["", "ja.html"]) { const p = await open(`home/tide/${file}`, { viewport: { width: 390, height: 844 } }), top = () => p.evaluate(() => document.getElementById("flow").getBoundingClientRect().top + scrollY), knob = await p.locator(".knob").boundingBox(); assert.ok(knob.y + 17 < 844, `${knob.y}`); const was = await top();
       await p.focus(".handle"); for (const key of ["Home", "ArrowRight", "PageUp", "End"]) { await p.keyboard.press(key); assert.ok(Math.abs(await top() - was) < 1, `${key}: ${await top()} and ${was}`); } await done(p); }
