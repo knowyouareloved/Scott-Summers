@@ -64,7 +64,8 @@ try {
   tide = readTide(await answer.json());
   flow.append(handle); flow.dataset.ready = host.dataset.ready = "";
   for (const el of [choose, ways]) { el.hidden = false; el.addEventListener("submit", (e) => e.preventDefault()); }
-  const asked = location.hash.match(/^#(\d{4})$/)?.[1]; if (asked && tide.targets.R.years[asked]) choose.elements.year.value = asked;
+  const asked = () => { const y = location.hash.match(/^#(\d{4})$/)?.[1]; if (!tide.targets.R.years[y]) return false; choose.elements.year.value = y; return true; };
+  asked(); addEventListener("hashchange", () => { if (asked()) { stop(); pick(true); } });
   choose.addEventListener("change", (e) => { stop(); if (e.target.name === "figure") ways.elements.way.value = tide.targets[choose.elements.figure.value].way; pick(true); });
   ways.addEventListener("change", () => { stop(); pick(true); });
   play.addEventListener("click", run); pick(false);

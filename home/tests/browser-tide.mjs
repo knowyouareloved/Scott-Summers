@@ -61,6 +61,10 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await pick(p, "year", "2022"); assert.match(await p.textContent("#says"), /came in at/); assert.match(await p.textContent("#status"), /fiscal 2022/); await pick(p, "figure", "R"); assert.match(await p.textContent("#kept"), /stand on their own/);
     assert.equal(await p.isChecked('[name="way"][value="apart"]'), true); await pick(p, "way", "hearing"); await p.focus(".handle"); await p.keyboard.press("PageDown"); const heard = await now(p); await pick(p, "way", "apart"); assert.notEqual(await now(p), heard); await done(p);
   });
+  await check(`${engine}: a damaged address opens the page as if it had none, and another year in the address is followed`, async () => {
+    for (const bad of ["%E3%8", "1999", "2020x", "20200", "%"]) { const p = await open(`home/tide/#${bad}`); assert.equal(await p.textContent("#small"), "fiscal 2025", bad); await done(p); }
+    const p = await open("home/tide/#2020"); assert.equal(await p.textContent("#small"), "fiscal 2020"); await p.evaluate(() => { location.hash = "2023"; }); await p.waitForFunction(() => document.getElementById("small").textContent === "fiscal 2023"); await p.goBack(); await p.waitForFunction(() => document.getElementById("small").textContent === "fiscal 2020"); await done(p);
+  });
   await check(`${engine}: the year in progress stops today and says what it is`, async () => {
     const p = await open("home/tide/#2026"); await p.focus(".handle"); await p.keyboard.press("End"); assert.match(await now(p), /^24 Dec 2026: between/); assert.match(await p.textContent("#more"), /Exploratory, not locked, no investment advice/); assert.equal(await p.locator("#picture .came").count(), 0);
     const g = await p.locator("#flow").boundingBox(); await p.mouse.click(g.x + g.width - 40, g.y + 50); assert.match(await now(p), /^24 Dec 2026/); await done(p);

@@ -84,6 +84,11 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await p.click("#all"); assert.equal(await p.locator("#lines li:visible").count(), 123); await p.click('[data-code="7974"]'); assert.equal(await p.textContent("#who"), "Nintendo"); assert.ok(await p.isEnabled('[name="figure"][value="O"]'));
     assert.equal(await p.evaluate(() => document.activeElement.className.includes("handle")), true); await done(p);
   });
+  await check(`${engine}: a damaged address opens the page as if it had none, and another address on the same page is followed`, async () => {
+    for (const [path, sel, first] of [["home/company/", "#who", "Toyota Motor"], ["home/sky/", "#name", "Fiscal 2025"]]) for (const bad of ["%E3%8", "%", "9999", "7203x", "<b>", "undefined/%zz", "__proto__"]) { const p = await open(`${path}#${bad}`); assert.equal(await p.textContent(sel), first, `${path}#${bad}`); await done(p); }
+    const p = await open("home/company/#7974"); await p.evaluate(() => { location.hash = "8001"; }); await p.waitForFunction(() => document.getElementById("who").textContent === "ITOCHU"); await p.goBack(); await p.waitForFunction(() => document.getElementById("who").textContent === "Nintendo"); await done(p);
+    const q = await open("home/sky/#2020%2F7203"); assert.equal(await q.textContent("#name"), "Toyota Motor"); assert.match(await q.textContent("#says"), /fiscal 2020/i); await q.evaluate(() => { location.hash = "2021"; }); await q.waitForFunction(() => /^Fiscal 2021/.test(document.getElementById("says").textContent)); await done(q);
+  });
   await check(`${engine}: with made-up company numbers the page says they are made up, and a finished year cannot be pulled`, async () => {
     const p = await open("home/company/", { on: made }), done10 = rehearsal.companies[0]; assert.match(await p.textContent(".trial"), /made up/); assert.equal(await p.locator("#voices li").count(), 4);
     await p.selectOption("#company", done10.code); assert.match(await p.textContent("#ends"), /^It ended at/); assert.match(await p.textContent("h1"), /This year is over/); assert.equal(await p.getAttribute(".handle", "aria-disabled"), "true");

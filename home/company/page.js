@@ -116,8 +116,9 @@ try {
   $("all").hidden = false;
   $("all").addEventListener("click", () => { for (const li of lines) li.hidden = false; $("all").hidden = true; lines[FEW].querySelector("button").focus(); });
   figure = given.elements.figure.value; way = ways.elements.way.value; // a browser that goes back keeps what was chosen
-  const asked = decodeURIComponent(location.hash.slice(1));
-  choose(file.companies.some((c) => c.code === asked) ? asked : $("company").value || host.dataset.first);
+  const asked = () => file.companies.find((c) => c.code === location.hash.slice(1))?.code; // compared as it stands: a damaged address asks for nobody
+  choose(asked() ?? ($("company").value || host.dataset.first));
+  addEventListener("hashchange", () => { if (asked()) choose(asked()); });
   let wide = 0;
   new ResizeObserver(() => { if (stage.clientWidth !== wide) { wide = stage.clientWidth; rise(); } draw(); }).observe(stage);
   document.fonts?.ready.then(() => { rise(); draw(); });

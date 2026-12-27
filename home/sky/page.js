@@ -165,10 +165,12 @@ try {
   for (const f of [years, tools]) f.addEventListener("submit", (e) => e.preventDefault());
   seek.addEventListener("submit", (e) => { e.preventDefault(); $("hits").querySelector("button")?.click(); });
   $("in").addEventListener("click", () => zoom(1.6)); $("out").addEventListener("click", () => zoom(1 / 1.6)); $("whole").addEventListener("click", whole);
-  const asked = decodeURIComponent(location.hash.slice(1)).split("/"), c = sky.companies.find((x) => asked.includes(x.code));
+  // a year, a code or both, compared as they stand: a damaged address asks for nothing
+  const asked = () => { const parts = location.hash.slice(1).split(/\/|%2F/i); return { y: Object.keys(sky.years).find((x) => parts.includes(x)), c: sky.companies.find((x) => parts.includes(x.code)) }; };
   if ($("industry").value !== "") industry = +$("industry").value;
-  show(+(asked.find((x) => sky.years[x]) ?? years.elements.year.value));
-  if (c) choose(c.i);
+  show(+(asked().y ?? years.elements.year.value));
+  if (asked().c) choose(asked().c.i);
+  addEventListener("hashchange", () => { const { y, c } = asked(); if (y || c) stop(); if (y) show(+y); if (c) choose(c.i); });
   new ResizeObserver(() => draw()).observe(map);
   document.fonts?.ready.then(() => { draw(); say(); });
   host.dataset.ready = "";
