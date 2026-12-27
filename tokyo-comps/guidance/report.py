@@ -58,7 +58,8 @@ def tables(results: dict[str, Any]) -> str:
             for name, row in rows.items():
                 lines.append(f"| {kind + ': ' if kind else ''}{name} | {row['n']:.0f} | {100 * row['held50']:.0f}% | {100 * row['held80']:.0f}% | "
                              f"{100 * row['above_the_middle']:.0f}% | {100 * row['typical_miss']:.2f} | {100 * row['typical_width']:.2f} |")
-        lines += ["", f"Rank correlation between the width of a range and the size of its miss: {table['rank_correlation_of_width_and_miss']:.2f}.", "",
+        rank = table["rank_correlation_of_width_and_miss"]
+        lines += ["", "Rank correlation between the width of a range and the size of its miss: " + ("all ranges alike." if rank is None else f"{rank:.2f}."), "",
                   "### A company the model never met", "",
                   f"{cell['left_out']['rows']} company-years; worst R-hat of the fits {cell['left_out']['worst_rhat']:.3f}. CRPS as a share of the same case with the company in the fit.", "",
                   "| Companies in the fit | own filed years used | of own share's | of the plain sum's | 80% held | industry only |", "|---|---:|---:|---:|---:|---:|"]

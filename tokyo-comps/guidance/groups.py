@@ -63,6 +63,6 @@ def table(cases: Sequence[Case], margins: Sequence[np.ndarray]) -> dict[str, Any
     for kind, names in labels(cases, margins).items():
         named = np.array(names)
         out["groups"][kind] = {name: row(named == name) for name in sorted(set(names))}
-    out["rank_correlation_of_width_and_miss"] = float(stats.spearmanr(wide, miss).statistic)
+    out["rank_correlation_of_width_and_miss"] = float(stats.spearmanr(wide, miss).statistic) if np.ptp(wide) > 0 else None
     assert len(FINE) == cube.shape[1]
     return out
