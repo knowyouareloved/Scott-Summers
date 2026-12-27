@@ -11,8 +11,8 @@ export const WORDS = {
   en: {
     who: { said: "The company", model: "The model", share: "Usual share", rest: "Plain sum" },
     how: { model: { R: "the middle of its range", O: "the middle of a mixture of six" }, share: "first half ÷ its usual share of the year", rest: "first half + the rest of last year" },
-    said: { on: (d) => `said on ${day(d, "en")}`, kept: (first, d) => `first said on ${day(first, "en")}, unchanged on ${day(d, "en")}`, up: (d, old) => `raised from ${old} on ${day(d, "en")}`, down: (d, old) => `lowered from ${old} on ${day(d, "en")}`,
-      range: (a, b) => `${a} to ${b}`, kinds: { none: "gives no forecast", words: "gives its outlook in words, not in figures", other_period: "gives a figure for another period, not for the full year", withdrawn: "its earlier forecast no longer stands", not_reached: "its release could not be read here" }, unread: "Its own forecast has not been read here yet." },
+    said: { on: (d) => `said on ${day(d, "en")}`, kept: (d) => `, unchanged on ${day(d, "en")}`, up: (d, old) => `raised from ${old} on ${day(d, "en")}`, down: (d, old) => `lowered from ${old} on ${day(d, "en")}`,
+      range: (a, b) => `${a} to ${b}`, kinds: { none: "gives no forecast", words: "gives its outlook in words, not in figures", other_period: "gives a figure for another period, not for the full year", withdrawn: "its earlier forecast no longer stands", not_reached: "its release could not be read here", not_used: "read here, but not used: the checks did not clear it" }, unread: "Its own forecast has not been read here yet." },
     year: (d) => `year to ${day(d, "en")}`, pull: "Pull me", slider: "Where the year ends", untouched: "No end chosen yet",
     heads: ["The year is not over.", "This year is over."],
     before: "Nobody is closest yet. The year is not over.",
@@ -31,8 +31,8 @@ export const WORDS = {
   ja: {
     who: { said: "会社予想", model: "モデル", share: "いつもの割合", rest: "足し算" },
     how: { model: { R: "予測の幅の真ん中", O: "六つを混ぜた予測の真ん中" }, share: "上半期 ÷ 1年に占めるいつもの割合", rest: "上半期＋前年の残り" },
-    said: { on: (d) => `${day(d, "ja")}公表`, kept: (first, d) => `${day(first, "ja")}公表、${day(d, "ja")}も変更なし`, up: (d, old) => `${day(d, "ja")}に${old}から上方修正`, down: (d, old) => `${day(d, "ja")}に${old}から下方修正`,
-      range: (a, b) => `${a}〜${b}`, kinds: { none: "予想の公表なし", words: "見通しは文章だけで、数字はなし", other_period: "通期ではない期間の予想だけ", withdrawn: "以前の予想は取り下げ", not_reached: "資料をここでは読めず" }, unread: "会社自身の予想は、まだここに読み取っていません。" },
+    said: { on: (d) => `${day(d, "ja")}公表`, kept: (d) => `、${day(d, "ja")}も変更なし`, up: (d, old) => `${day(d, "ja")}に${old}から上方修正`, down: (d, old) => `${day(d, "ja")}に${old}から下方修正`,
+      range: (a, b) => `${a}〜${b}`, kinds: { none: "予想の公表なし", words: "見通しは文章だけで、数字はなし", other_period: "通期ではない期間の予想だけ", withdrawn: "以前の予想は取り下げ", not_reached: "資料をここでは読めず", not_used: "読み取ったものの、確認が済まず使っていません" }, unread: "会社自身の予想は、まだここに読み取っていません。" },
     year: (d) => `${day(d, "ja")}に終わる年度`, pull: "動かす", slider: "1年の終わり", untouched: "まだ選んでいません",
     heads: ["1年は、まだ終わっていない。", "この1年は、もう終わった。"],
     before: "いちばん近いのが誰かは、まだ決まっていません。年度の途中です。",
@@ -54,7 +54,6 @@ export function when(said, w, lang) {
   if (!said) return w.said.unread;
   const point = pointOf;
   if (point(said) === null) return w.said.kinds[said.kind] ?? w.said.unread;
-  if (!said.first || said.first.on === said.on) return w.said.on(said.on);
-  if (point(said.first) === point(said)) return w.said.kept(said.first.on, said.on);
-  return (point(said) > point(said.first) ? w.said.up : w.said.down)(said.on, yen(point(said.first), lang));
+  const day1 = said.since ?? said.on, now = point(said), then = said.before;
+  return `${then === undefined ? w.said.on(day1) : (now > then ? w.said.up : w.said.down)(day1, yen(then, lang))}${said.since ? w.said.kept(said.on) : ""}`;
 }

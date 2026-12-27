@@ -89,9 +89,10 @@ has won: the end is the visitor's own, until the annual report is filed.
 - `contest.json` is written by `tools/company.py` from `tokyo-comps/arena/record/2026` (read, never written). A test compares all of it
   with the lock again, in another language.
 - **The company's own forecast is not in the file.** Each figure has a field for it, `said`, and it is null: no source has been found
-  that clearly allows its use. The page says "has not been read here yet". When it is filled, the field takes `{value, on, first: {value,
-  on}}`, or `{low, high, on}`, or `{kind}` where a company gives no figure for the year (`none`, `words`, `other_period`, `withdrawn`,
-  `not_reached`, the words of `tokyo-comps/guidance`). Tests run all of these on invented numbers. A file marked `"test": true` is
+  that clearly allows its use. The page says "has not been read here yet". `tools/company.py` fills it from the two readers' entries in
+  `tokyo-comps/data/guidance/`, as the company's word stood on the day of the half-year report: `{value, on}` or `{low, high, on}`, with
+  `since` and `before` if earlier releases were read too, or `{kind}` where there is no figure to use (`none`, `words`, `other_period`,
+  `withdrawn`, and `not_used` for one that did not pass the checks of `tokyo-comps/guidance/entry.py`). Tests run all of these on invented numbers. A file marked `"test": true` is
   shown with a line that says so, and `build.mjs` refuses to make a page of it.
 - "The middles" compares distances. "The whole ranges" is the CRPS over the 19 locked quantiles, in yen; for a single number the CRPS is
   the distance. The registered test uses other units (logarithms for sales), so close cases can come out in another order there.

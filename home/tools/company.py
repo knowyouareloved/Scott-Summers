@@ -5,8 +5,9 @@
 
 Reads the locked record of tokyo-comps/arena (never writes there): three forecasts per company-year and figure, in million yen.
 "rest" is the plain sum, "share" the company's own usual share, "model" the one named before the lock (hier for sales, pool for
-operating profit). The company's own forecast has a place of its own, "said": null as long as nobody has read it. It is to be
-filled from tokyo-comps/data/guidance/ once companies' releases may be used, and by nothing else.
+operating profit). The company's own forecast has a place of its own, "said": null as long as nobody has read it. It comes from the two
+readers' entries in tokyo-comps/data/guidance/ and from nowhere else (guidance/entry.py decides what may be used): what the company had
+said last by the day the half-year report was filed, the same day the locked forecasts stand on.
 """
 from __future__ import annotations
 
@@ -15,9 +16,14 @@ import json
 import math
 import sys
 from pathlib import Path
+from typing import Any, Iterable, Mapping
 
 HOME = Path(__file__).resolve().parents[1]
 ROOT = HOME.parent
+sys.path.insert(0, str(ROOT / "tokyo-comps"))
+
+from guidance import entry                       # noqa: E402
+
 RECORD = ROOT / "tokyo-comps" / "arena" / "record"
 OUT = HOME / "company" / "contest.json"
 YEAR = "2026"
@@ -30,7 +36,32 @@ def rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def build() -> dict[str, object]:
+def own_word(numbers: Iterable[Mapping[str, Any]], disputes: Iterable[Mapping[str, str]], code: str, fy_end: str, target: str, day: str) -> dict[str, Any] | None:
+    """The company's word as it stood on a day: a number only if entry.py calls it usable, and why there is none otherwise."""
+    now = entry.standing_on(numbers, code, fy_end, target, day)
+    if now is None:                                                # read, but the two readers have not agreed: that is not "not read"
+        return {"kind": "not_used"} if any((d["code"], d["fiscal_year_end"]) == (code, fy_end) for d in disputes) else None
+    if now["usable"] != "yes":
+        return {"kind": now["kind"] if now["kind"] not in entry.NUMBERED else "not_used", "on": now["said_on"]}
+    ends = (now["low"], now["high"])
+    out: dict[str, Any] = {"value": round(ends[0] / MILLION)} if ends[0] == ends[1] else {"low": round(ends[0] / MILLION), "high": round(ends[1] / MILLION)}
+    out["on"] = now["said_on"]
+    # back through the earlier releases we hold: since when has it been this number, and what was it before?
+    story = sorted((r for r in numbers if (r["code"], r["fiscal_year_end"], r["target"]) == (code, fy_end, target) and r["said_on"] < now["said_on"]),
+                   key=lambda r: (r["said_on"], r["release"]), reverse=True)
+    for r in story:
+        if r["usable"] != "yes":
+            break
+        if (r["low"], r["high"]) == ends:
+            out["since"] = r["said_on"]
+            continue
+        if r["middle"] != now["middle"]:
+            out["before"] = round(r["middle"] / MILLION)
+        break
+    return out
+
+
+def build(folder: Path = entry.FOLDER) -> dict[str, object]:
     lock = json.loads((RECORD / YEAR / "lock.json").read_text(encoding="utf-8"))
     levels = [f"q{round(100 * q):02d}" for q in lock["quantiles"]]
     names = {c["code"]: c for c in json.loads((HOME / "shape.json").read_text(encoding="utf-8"))["companies"]}
@@ -43,6 +74,7 @@ def build() -> dict[str, object]:
         value = (lambda q: math.exp(q)) if r["target"] == "R" else (lambda q, s=float(r["scale"]): q * s)
         said[r["code"], r["target"], kind] = [round(value(float(r[k])) / MILLION) for k in levels]
     outcome = {(r["code"], r["fy_end"], r["target"]): r for r in rows(RECORD / "live" / "outcomes.csv")}
+    numbers, disputes, _ = entry.merge(folder, entry.locked(int(YEAR)))
     found = []
     for c in sorted(lock["companies"], key=lambda c: c["code"]):
         who, row = names[c["code"]], {k: c[k] for k in ("code", "fy_end", "made", "due", "set", "why")}
@@ -54,7 +86,7 @@ def build() -> dict[str, object]:
             end = outcome.get((c["code"], c["fy_end"], t))
             row[t] = {"last": round(c[t]["last_year"] / MILLION), "ytd": round(c[t]["ytd"] / MILLION),
                       **{k: said[c["code"], t, k] for k in ("rest", "share", "model")},
-                      "said": None, "outcome": result(end) if end else None}
+                      "said": own_word(numbers, disputes, c["code"], c["fy_end"], t, c["made"]), "outcome": result(end) if end else None}
         found.append(row)
     return {"schema": "scott-summers/contest@1", "test": False, "fiscal_year": lock["fiscal_year"], "locked_on": lock["locked_on"], "unit": "million yen",
             "levels": lock["quantiles"], "forecasts_sha256": lock["forecasts_sha256"], "companies": found}

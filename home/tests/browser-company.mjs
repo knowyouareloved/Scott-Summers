@@ -14,7 +14,7 @@ const read = async (p) => JSON.parse(await readFile(new URL(`../${p}`, import.me
 
 /** The contest with invented company numbers and outcomes: a figure, two ends, none, raised, unchanged. */
 const rehearsal = structuredClone(contest); rehearsal.test = true;
-rehearsal.companies.forEach((c, i) => { for (const t of ["R", "O"]) { const f = c[t]; if (!f) continue; const v = Math.round(f.model[9] * (1 + (((i * 7) % 11) - 5) / 100)); f.said = i % 13 === 5 ? { kind: "none" } : i % 9 === 4 ? { low: Math.min(v, Math.round(v * 1.04)), high: Math.max(v, Math.round(v * 1.04)), on: c.made } : { value: v, on: c.made, first: { value: i % 3 ? Math.round(v * 0.96) : v, on: "2026-05-09" } }; if (i % 10 === 0) f.outcome = { value: f.share[7], on: "2027-03-28", doc: "S100TEST" }; } });
+rehearsal.companies.forEach((c, i) => { for (const t of ["R", "O"]) { const f = c[t]; if (!f) continue; const v = Math.round(f.model[9] * (1 + (((i * 7) % 11) - 5) / 100)); f.said = i % 13 === 5 ? { kind: "none" } : i % 9 === 4 ? { low: Math.min(v, Math.round(v * 1.04)), high: Math.max(v, Math.round(v * 1.04)), on: c.made } : { value: v, on: c.made, ...(i % 3 ? { before: Math.round(v * 0.96) } : { since: c.made.replace(/-\d\d-/, "-05-") }) }; if (i % 10 === 0) f.outcome = { value: f.share[7], on: "2027-03-28", doc: "S100TEST" }; } });
 /** 3,800 invented companies in ten years. */
 const roll = dice(7), u = () => (roll() + 1) / 4294967297, bell = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(6.283185 * u()), MANY = 3800;
 const crowd = { ...sky, test: true, unread: 1700, companies: Array.from({ length: MANY }, (_, i) => [`T${String(i).padStart(4, "0")}`, `Made-up ${i}`, `架空${i}`, i % sky.sectors.length]) };
