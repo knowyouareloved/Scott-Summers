@@ -63,3 +63,18 @@ def test_learning_helps_where_the_company_is_good_and_does_little_harm_where_it_
     mean = lambda runs, way: np.mean([run[way][0] for run in runs])                                  # noqa: E731
     assert mean(good, "learned") < 0.85 * mean(good, "model alone")
     assert mean(poor, "learned") < 1.08 * mean(poor, "model alone") < mean(poor, "company, own past errors")
+
+
+def test_eight_shocks_seen_without_error_hold_their_spread_as_often_as_they_say():
+    rng = np.random.default_rng(4)
+    ranges = np.array([known.spread_if_seen(0.15 * rng.normal(size=8)) for _ in range(500)])
+    held = np.mean((ranges[:, 1] <= 0.15) & (ranges[:, 2] >= 0.15))
+    assert 0.72 < held < 0.87 and 0.15 < ranges[:, 0].mean() < 0.2, "a little too large on average: a few draws leave room above, not below zero"
+
+
+def test_the_published_known_answers_are_written_from_their_numbers():
+    import json
+    found = json.loads((known.OUT / "known.json").read_text(encoding="utf-8"))
+    assert known.markdown(found) == (known.OUT / "known.md").read_text(encoding="utf-8")
+    for kept, again in zip(found["came"], known.came_table(), strict=True):
+        assert kept["spread_that_came"] == pytest.approx(again["spread_that_came"], rel=1e-6)

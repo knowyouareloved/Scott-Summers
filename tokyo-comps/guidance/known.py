@@ -20,7 +20,7 @@ from typing import Any, Callable
 import numpy as np
 from scipy import stats
 
-from arena import hier, known as arena_known
+from arena import config as arena_config, hier, known as arena_known
 from lab.study import dump
 
 from . import company, market, together
@@ -166,6 +166,27 @@ def market_table(say: Callable[[str], None]) -> list[dict[str, Any]]:
     return rows
 
 
+def spread_if_seen(shocks: np.ndarray) -> list[float]:
+    """What eight shocks would say about their spread if they were seen WITHOUT error: posterior mean and 80% range under the model's prior.
+
+    Their common mean is unknown: a shift of every year is the same as a shift of every company's level."""
+    tau = np.linspace(0.005, 2.0, 4000)
+    log = -(len(shocks) - 1) * np.log(tau) - 0.5 * float(np.sum((shocks - np.mean(shocks)) ** 2)) / tau ** 2 - 0.5 * (tau / arena_config.PRIORS["year_level"]) ** 2
+    weight = np.exp(log - np.max(log))
+    weight /= np.sum(weight)
+    below = np.cumsum(weight)
+    return [float(np.sum(weight * tau)), float(tau[np.searchsorted(below, 0.1)]), float(tau[np.searchsorted(below, 0.9)])]
+
+
+def came_table() -> list[dict[str, Any]]:
+    """The shocks that came in the three worlds of `market_table`, and what they alone say of their spread."""
+    rows = []
+    for companies in (300, 1000, 3000):
+        shocks = arena_known.fill(dict(arena_known.CENTRE), np.random.default_rng([SEED, 4, companies]), 33, 8, companies)["u"][:8]
+        rows.append({"companies": companies, "spread_that_came": float(np.std(shocks, ddof=1)), "if_seen": spread_if_seen(shocks)})
+    return rows
+
+
 def shock_table(worlds: int, companies: int = 400, years: int = 8) -> dict[str, Any]:
     """Many worlds instead of one: are the shocks of the finished years found, is their spread, and does the coming year's range hold?"""
     rows = []
@@ -175,6 +196,7 @@ def shock_table(worlds: int, companies: int = 400, years: int = 8) -> dict[str, 
         data, new = arena_known.simulate(truth, rng, half_from=6)
         fit = market.fit(data, 1.0, [SEED, 8, k], chains=2, warmup=350, draws=400)
         shocks = np.exp(fit.of("log_tau_u"))[:, None] * fit.of("z_u") 
+        shocks = shocks - np.mean(shocks, axis=1, keepdims=True)                # a shift of all years is a shift of all companies' levels
         low, high = np.quantile(shocks, [0.1, 0.9], axis=0)
         spread = fit.summary()["sd_of_year_shock"]
         held = []
@@ -182,14 +204,16 @@ def shock_table(worlds: int, companies: int = 400, years: int = 8) -> dict[str, 
             q = hier.mixture_quantiles(*fit.predictive(data.companies[i], data.sectors[truth["sector_of"][i]], years, bool(new["half"][i]), new["before"][i], new["y"][i],
                                                        np.random.default_rng([SEED, 9, k, i])), np.array([0.1, 0.5, 0.9]))
             held.append(q[0] <= new["w"][i] <= q[2])
-        put = truth["u"][:years]
+        put = truth["u"][:years] - np.mean(truth["u"][:years])
         rows.append([float(np.mean((put >= low) & (put <= high))), float(np.sqrt(np.mean((shocks.mean(axis=0) - put) ** 2))), float(np.mean(high - low)), spread[0],
-                     float(spread[1] <= truth["tau_u"] <= spread[2]), float(np.std(put)), float(np.mean(held)), fit.diagnostics["rhat_max"]])
+                     float(spread[1] <= truth["tau_u"] <= spread[2]), float(np.std(put, ddof=1)), float(np.mean(held)), fit.diagnostics["rhat_max"],
+                     *(lambda seen: (seen[0], float(seen[1] <= truth["tau_u"] <= seen[2])))(spread_if_seen(put))])
     got = np.array(rows)
     return {"worlds": worlds, "companies": companies, "years": years, "put_in": arena_known.CENTRE["tau_u"], "years_inside_80": float(np.mean(got[:, 0])),
             "typical_miss_of_a_year": float(np.mean(got[:, 1])), "typical_width_of_a_year": float(np.mean(got[:, 2])), "spread_found": [float(np.mean(got[:, 3])), float(np.std(got[:, 3]))],
             "spread_inside_80": float(np.mean(got[:, 4])), "spread_of_the_shocks_that_came": [float(np.mean(got[:, 5])), float(np.std(got[:, 5]))],
-            "held80": [float(np.mean(got[:, 6])), float(np.min(got[:, 6])), float(np.max(got[:, 6]))], "worst_rhat": float(np.max(got[:, 7]))}
+            "held80": [float(np.mean(got[:, 6])), float(np.min(got[:, 6])), float(np.max(got[:, 6]))], "worst_rhat": float(np.max(got[:, 7])),
+            "spread_if_seen": float(np.mean(got[:, 8])), "spread_if_seen_inside_80": float(np.mean(got[:, 9]))}
 
 
 def markdown(found: dict[str, Any]) -> str:
@@ -218,14 +242,19 @@ def markdown(found: dict[str, Any]) -> str:
         span = lambda v: f"{v[0]:.3f} ({v[1]:.3f} to {v[2]:.3f})"                                   # noqa: E731
         lines.append(f"| {row['companies']:,} | {row['rows']:,} | {row['numbers']:,} | {d['rhat_max']:.3f} | {d['ess_min']:.0f} | {d['divergences']:.0f} | {100 * row['held80']:.0f}% | "
                      f"{span(f['rho'])} | {span(f['sd_of_year_shock'])} |")
-    lines += ["", "Each row is ONE invented world. All companies of the year that is forecast share one shock, so the share held moves with it from world to world and says nothing about size."]
+    lines += ["", "Each row is ONE invented world. All companies of the year that is forecast share one shock, so the share held moves with it from world to world and says nothing about size.",
+              "", "**Why the shock looks too large with 3,000 companies.** The spread put in is 0.15, but only eight shocks were drawn from it, and those are all the model can see:", "",
+              "| companies | spread of the eight shocks that came | what they say of the spread if seen without any error (80% range) | found by the model |", "|---:|---:|---:|---:|"]
+    for row, one in zip(found["came"], found["market"]):
+        lines.append(f"| {row['companies']:,} | {row['spread_that_came']:.3f} | {span(row['if_seen'])} | {span(one['found']['sd_of_year_shock'])} |")
     many = found["shocks"]
     lines += ["", f"**The same in {many['worlds']} worlds** of {many['companies']} companies and {many['years']} finished years (worst R-hat {many['worst_rhat']:.3f}):", "",
               "| | |", "|---|---:|",
-              f"| shocks of finished years inside their 80% range | {100 * many['years_inside_80']:.0f}% |",
-              f"| how far a finished year's shock is missed, typically; width of its 80% range | {many['typical_miss_of_a_year']:.3f}; {many['typical_width_of_a_year']:.3f} |",
-              f"| spread of the shocks: put in; found (sd between worlds) | {many['put_in']:.2f}; {many['spread_found'][0]:.2f} ({many['spread_found'][1]:.2f}) |",
-              f"| the spread put in was inside its 80% range | {100 * many['spread_inside_80']:.0f}% of worlds |",
+              f"| shocks of finished years, against their mean, inside their 80% range | {100 * many['years_inside_80']:.0f}% of {many['worlds'] * many['years']} |",
+              f"| how far such a shock is missed, typically; width of its 80% range | {many['typical_miss_of_a_year']:.3f}; {many['typical_width_of_a_year']:.3f} |",
+              f"| spread of the shocks: put in; that came (sd between worlds) | {many['put_in']:.2f}; {many['spread_of_the_shocks_that_came'][0]:.2f} ({many['spread_of_the_shocks_that_came'][1]:.2f}) |",
+              f"| spread found by the model (sd between worlds); if the shocks were seen without error | {many['spread_found'][0]:.2f} ({many['spread_found'][1]:.2f}); {many['spread_if_seen']:.2f} |",
+              f"| the spread put in was inside the 80% range of the model; if seen without error | {100 * many['spread_inside_80']:.0f}%; {100 * many['spread_if_seen_inside_80']:.0f}% of worlds |",
               f"| 80% range of the coming year held, mean of worlds (lowest, highest) | {100 * many['held80'][0]:.0f}% ({100 * many['held80'][1]:.0f}%, {100 * many['held80'][2]:.0f}%) |"]
     return "\n".join([*lines, ""])
 
@@ -234,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     say: Callable[[str], None] = lambda line: print(line, file=sys.stderr, flush=True)               # noqa: E731
     parts: dict[str, Callable[[], Any]] = {"company": lambda: company_table(100), "calibration": lambda: calibration(400), "together": lambda: together_table(400),
-                                           "market": lambda: market_table(say), "shocks": lambda: shock_table(20)}
+                                           "market": lambda: market_table(say), "came": came_table, "shocks": lambda: shock_table(20)}
     parser.add_argument("--only", nargs="+", choices=list(parts), help="compute these parts again and keep the others")
     args = parser.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
