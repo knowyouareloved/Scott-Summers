@@ -1,6 +1,7 @@
-# The whole, while its parts report
+# The total, while the companies report
 
-*Method (`tide/`), written before its first table, and later what came out.*
+*What can be said about the sales and profits of all our companies together, day by day, while they report one after another: the method (`tide/`), written before its first table, and what came out.
+The page to it: [When is the total known?](https://hiroyukisen.com/Scott-Summers/home/tide/)*
 
 **Status: a workshop piece of 27 December 2026.** Everything on past years here is exploratory: fiscal 2019 to 2025 have been looked at many times in this
 project, and the forecasts used below were built on them. Nothing is locked. Part I was committed before the first total was computed with this program; what
@@ -181,7 +182,7 @@ totals and the plain sums of 30 November were counted a second time by a throwaw
 | Halves in, years in (of last year's sales, sales basket) | 3%, 0% | 18%, 1% | 100%, 2% | 100%, 16% | 100%, 82% |
 
 - November takes about two thirds of the width away. From December to the end of May almost nothing is learned. The rest comes in the second half of June.
-- **As good as known** (section 1). Profit: in June in five years, on the day of the last report in one (2022), and on 29 November in fiscal 2019, when the range was wrong. Sales: in June in four years; before June in three, of which two (2019, 2020) then missed on most days.
+- **As good as known** (section 1; the page says *narrow*, since a range that misses is no knowledge). Profit: in June in five years, on the day of the last report in one (2022), and on 29 November in fiscal 2019, when the range was wrong. Sales: in June in four years; before June in three, of which two (2019, 2020) then missed on most days.
 - **A range is right or wrong for a whole year.** The sales range shown held what came on 8 of 1,031 days in fiscal 2020 to 2022 and on 1,110 of 1,118 in 2023 to 2025. Whoever counts days there counts one year several hundred times.
 
 ## 3. Known answers

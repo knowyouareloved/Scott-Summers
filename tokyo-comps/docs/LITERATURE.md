@@ -1,8 +1,8 @@
 # What others have found: companies' own forecasts, and forecasting many companies at once
 
-*Reading notes of 27 December 2026 for [`GUIDANCE.md`](GUIDANCE.md), [`UNSEEN.md`](UNSEEN.md) and `MARKET.md` in this folder. Not a complete review.*
+*Reading notes of 27 December 2026 for the drafts [`GUIDANCE.md`](GUIDANCE.md), [`UNSEEN.md`](UNSEEN.md) and [`MARKET.md`](MARKET.md). Not a complete review.*
 
-**In short.** The question of this round is old: a paper of 1984 already sets time-series models against management and analysts, for revenue and for profit. For Japan, a working paper of 2025 found the
+**In short.** The question of [`GUIDANCE.md`](GUIDANCE.md), whether a company or a method is closer, is old: a paper of 1984 already sets time-series models against management and analysts, for revenue and for profit. For Japan, a working paper of 2025 found the
 **companies' own earnings forecasts more accurate than three machine learning methods**. Another, of 2026, asks whether the company's forecast improves such a method; it could not be opened, so its answer is not known here. A
 comparison at the half-year point, for sales and operating profit in Japan, was not found. That says something about a short search and nothing about the literature.
 
@@ -64,7 +64,7 @@ Our reading, not a result: a model helps a person most where the person is biase
 ## 3. What the months so far are worth
 
 For American firms, the median miss of a model for the year's earnings fell from 3.20% of the share price to 2.01% once it was given the first two quarters, and to 1.60% after three; analysts were closer still
-([Hess, Wolf 2022](https://doi.org/10.2139/ssrn.4123365), part, version of April 2023). The study is about earnings, not sales. No paper was found on a company's own usual share of the year.
+([Hess, Wolf 2022](https://doi.org/10.2139/ssrn.4123365), part, version of April 2023). The study is about earnings, not sales. No paper was found on a company's usual share of the year.
 
 ## 4. From one number to a range
 

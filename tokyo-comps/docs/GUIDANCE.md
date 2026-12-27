@@ -109,7 +109,7 @@ With fewer than 40 outcomes, or fewer than 10 industries, there is **no verdict*
 The word *shown* is the arena's, for a claim about the years in general. It is never used here, and "that year" is part of the verdict on every page.
 
 **Sentence 3** is followed with the arena's yearly evidence (`arena/sequential.py`: 1 is none, 20 is needed). It needs to know how much such a comparison swings from year to year, and the companies' numbers have no
-past here. The swing is therefore **borrowed**: that of own share against the plain sum on point errors, the widest in the workshop (yearly means of z from −0.03 to 0.41). That is an assumption, not a measurement. If every year showed a mean z
+past here. The swing is therefore **borrowed**: that of the usual share against the plain sum on point errors, the widest in the workshop (yearly means of z from −0.03 to 0.41). That is an assumption, not a measurement. If every year showed a mean z
 of 0.3, the evidence would read 2.4, 6.3, 17.6 and 52 after one to four years; at 0.2 it would pass 20 in the sixth. It is a number to watch, and a page may not turn it into a sentence before it reaches 20.
 
 ### The odds

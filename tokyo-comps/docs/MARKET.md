@@ -1,8 +1,10 @@
 # The whole market
 
-How this project goes from 136 companies to every listed company that files with EDINET, ten years deep. Written on
-27 December 2026, **before the first request was sent**. Everything below runs and is tested on invented companies and on
-the 5,071 real reports already held; nothing of a new company has been fetched or read.
+*The plan for going from 136 companies to every listed company that files with EDINET, ten years deep, and the program that carries it out (`market/`).*
+
+**Status: ready, not started.** Written on 27 December 2026, before the first request was sent. The program runs and is tested on invented companies and on the
+5,071 real reports already held; no report of a new company has been fetched or read. The first step, the census, is a button only the owner can press
+([below](#the-first-run)). The test the sealed half is kept for is a draft of its own: [`UNSEEN.md`](UNSEEN.md).
 
 ## The size, as far as it is known
 

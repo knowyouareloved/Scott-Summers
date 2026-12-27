@@ -2,7 +2,7 @@
 
 *Protocol for testing the locked models on the rest of the market. The data for it do not exist here yet.*
 
-**Status: draft of 27 December 2026.** To be public before a figure of these companies is read. Then binding: sections 1 to 6 with the opening, section 7 with its lock.
+**Status: draft of 27 December 2026. Nothing has been opened, and nothing here binds yet.** To be public before a figure of these companies is read. Then binding: sections 1 to 6 with the opening, section 7 with its lock.
 
 **In short.** Every rule and model of this project was built on 136 large companies. About 3,800 are listed. If the models are tried **unchanged** on the others, we learn whether the findings
 were an accident of 136 names. We do **not** learn whether they hold in other years: the years are the ones already looked at.
@@ -20,8 +20,8 @@ all figures in [`guidance/record/unseen.md`](../guidance/record/unseen.md)):
 
 | Pair | company | its industry that year | the whole year | a year's mean is known to ±, with 119 companies | with 3,500 |
 |---|---:|---:|---:|---:|---:|
-| own share, plain sum; revenue | 0.30 | 0.10 | 0.08 | 0.09 | 0.08 |
-| `hier`, own share; revenue | 0.24 | 0.10 | 0.06 | 0.07 | 0.07 |
+| usual share, plain sum; revenue | 0.30 | 0.10 | 0.08 | 0.09 | 0.08 |
+| `hier`, usual share; revenue | 0.24 | 0.10 | 0.06 | 0.07 | 0.07 |
 | `pool`, plain sum; operating profit | 0.20 | 0.07 | 0.01 | 0.03 | 0.02 |
 | `hier`, plain sum; operating profit | 0.25 | 0.05 (and 0.10 in every year) | 0.04 | 0.05 | 0.04 |
 

@@ -74,7 +74,7 @@ The probe and the cache step read no figure from any statement. That mattered: t
 | `tokyo-comps/.github/workflows/*.yml`, `spendscape/.github/workflows/*.yml` | **no**: GitHub only runs workflows in the root `.github/workflows` | none | none here | nothing; they are the reference copies of what runs in the two older repositories |
 
 `tools/land_check.py` fails if a fourth workflow appears, if `ci.yml` gains a secret or a write permission, or if
-`refresh.yml` or `market.yml` is loosened in any of the ways a test tries (27 and 17 of them: a schedule, the key in the job that writes, a push to
+`refresh.yml` or `market.yml` is loosened in any of the ways a test tries (a schedule, the key in the job that writes, a push to
 `main`, and so on). So this table cannot go stale unnoticed.
 
 ## The refresh
@@ -130,16 +130,15 @@ so a refresh there would have taken away what they stand on. Now:
 The page's "This year so far" therefore keeps showing the frozen study's last day, and says which day that is. Letting
 it move on with new reports would print the frozen study's record beside forecasts that study never scored.
 
-**What has been seen, and what not.** The workflow has never run on GitHub: the key is not in this repository. What has
-run is `python3 tools/rehearse_refresh.py DIR`: the same command, the project's own pipeline, study and scorer, against a stand-in for
-EDINET with three made-up filings, then the second job's part and the checks CI would run on the result. It changed
-66 files, all on the list; no frozen file moved; the made-up annual report of a company outside the evidence was
+**What has been seen, and what not.** The workflow ran on GitHub for the first time on 26 December 2026 and opened pull request #43:
+158 files, all on the list, no frozen file among them. The 34 companies of the comparison page that had never been fetched came with it, and
+10 of them have a figure that fails a check ([QUALITY.md](../tokyo-comps/data/QUALITY.md)). It brought two false alarms in the tests, both mended.
+Before that, `python3 tools/rehearse_refresh.py DIR` had been run: the same command, the project's own pipeline, study and scorer, against a stand-in for
+EDINET with made-up filings, then the second job's part and the checks CI would run on the result. No frozen file moved; the made-up annual report of a company outside the evidence was
 scored as such. The first rehearsal also found four checks that would have turned red after the first real refresh,
 because they compared the day's data with the registered runs; they are mended.
 
-First seen on the first real run: EDINET's and the price feeds' real answers, GitHub's cache, the hand-over between the two jobs and
-the pull request itself. Expect it to be larger than later ones: 34 companies of the comparison page have never been fetched, and the
-extracts in `data/debug` are replaced by fuller ones in `data/facts`.
+Not seen yet: a refresh that brings an outcome of the locked record, and one that finds a report of a company that has left the market.
 
 ## Repeating it
 

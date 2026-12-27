@@ -68,7 +68,30 @@ The first study had one figure per company per year. A second one asks what the 
 
 ## The forecasts on the record
 
-Both studies used up the past: every year in the data has now been looked at. So thirteen forecasters, from plain addition to a hierarchical Bayesian model, have put forecasts for 123 company-years without an annual report yet (119 of them count) into [one locked file](arena/record/2026/), and the rule that will score them was written first ([docs/ARENA.md](docs/ARENA.md)). The first claim is about no model: that a company's own usual share of the year is closer for sales than the plain sum. One year cannot decide it, because all companies share a year's luck. The first outcomes that count are due by the end of March 2027. What the models did on the years they were built on is exploratory: [arena/README.md](arena/README.md).
+Both studies used up the past: every year in the data has now been looked at. So thirteen forecasters, from plain addition to a hierarchical Bayesian model, have put forecasts for 123 company-years without an annual report yet (119 of them count) into [one locked file](arena/record/2026/), and the rule that will score them was written first ([docs/ARENA.md](docs/ARENA.md)). The first claim is about no model: that a company's usual share of the year is closer for sales than the plain sum. One year cannot decide it, because all companies share a year's luck. The first outcomes that count are due by the end of March 2027. What the models did on the years they were built on is exploratory: [arena/README.md](arena/README.md).
+
+## All of them together, and all the others
+
+Two exploratory pieces and one plan, of the end of December 2026. Each has its own page; none changes what the page above shows.
+
+- **The total while reports arrive** ([docs/TIDE.md](docs/TIDE.md), [the page](https://hiroyukisen.com/Scott-Summers/home/tide/)). Is the sum of all our companies' sales and profits known long before the last report? No: November tells most, winter almost nothing, June the rest. For sales the ranges were too narrow: at the end of November they held 3 of 7 totals, where 8 in 10 was the aim.
+- **The locked model and companies it never met** ([guidance/README.md](guidance/README.md)). Hidden from the fit, our own companies are forecast as well as before. With fewer companies in the fit it was not visibly worse; seven years cannot exclude a gain of some percent from more of them. The reason to read the whole market is an honest test, not accuracy.
+- **Every listed company** ([docs/MARKET.md](docs/MARKET.md)). Planned, built, rehearsed on invented companies, not started. Half of the new companies stay sealed until the test on them ([docs/UNSEEN.md](docs/UNSEEN.md), a draft) is public.
+
+**The companies' own forecasts** are still not here. How they would be read and put to the same test is written ([docs/GUIDANCE.md](docs/GUIDANCE.md), a draft; [data/GUIDANCE.md](data/GUIDANCE.md)); whether they may be read is not settled. What others found: [docs/LITERATURE.md](docs/LITERATURE.md).
+
+**The same words everywhere:**
+
+| Word | In the code | Meaning |
+|---|---|---|
+| plain sum | `rest` | reported so far + what the rest of last year brought |
+| usual share | `share` | reported so far ÷ the part of a year this company usually has by then |
+| the model | `hier` | the hierarchical Bayesian model named before the lock for sales; for operating profit the lock names `pool`, a mixture of six forecasts |
+| locked | `arena/record/` | public before the outcome, with a test that fails if a byte changes |
+| workshop | | years, or companies, that were known when a method was made. What it does there is exploratory and proves nothing |
+| sealed | `market/seal.py` | fetched but unread, until a public protocol names what will be asked |
+| 8 in 10 | `held80` | what a range is made to hold; how often it did is printed beside it |
+| CRPS | | the error of a whole range, in the unit of the figure; for a single number it is the distance |
 
 ## How it works
 
@@ -85,7 +108,7 @@ quarterly and half-year reports ─► data/inyear/ (frozen) ─► nowcast/ (te
 ```
 
 - **Two halves.** The left half needs a key and a network. The right half is a pure function of committed files, so every number can be rebuilt from its commit with `python -m pipeline.build --from-facts`. CI checks that on every push.
-- **Refresh by one click.** A GitHub Actions workflow reads the new filings and prices and proposes them as a pull request; it cannot write to `main`. If a company loses a number or something jumps more than a year can explain, that part keeps the data it had. It is built and rehearsed offline, and waits for the EDINET key to be added to this repository.
+- **Refresh by one click.** A GitHub Actions workflow reads the new filings and prices and proposes them as a pull request; it cannot write to `main`. If a company loses a number or something jumps more than a year can explain, that part keeps the data it had. It ran on GitHub for the first time on 26 December 2026.
 - **What a study stood on stays as it was.** New reports go beside the frozen panels (`data/live/`), never into them. `pipeline/extend.py` gives the whole: the frozen rows byte for byte, plus the new documents' rows.
 - **The forecasting study is one command,** `python -m lab.study`, and gives the same numbers every time. CI repeats it on made-up companies on every push.
 - **The in-year study is one command too,** `python -m nowcast.study`. The panel it ran on is frozen with the hashes of the reader that made it (`python -m pipeline.inyear --frozen`), and the registered run refuses to run twice.
@@ -123,7 +146,7 @@ The reasoning, the tests of the method and its limits are in [docs/METHODS.md](d
 
 ## Coverage
 
-58 companies in 8 sectors are listed in `data/universe.json`: autos, trading houses, electronics, telecom, retail, chip-making equipment, pharmaceuticals and railways. The first 24, in the first five sectors, have data. The other 34 show as "not fetched yet" until the next refresh.
+58 companies in 8 sectors are listed in `data/universe.json`: autos, trading houses, electronics, telecom, retail, chip-making equipment, pharmaceuticals and railways. All have data since the refresh of 26 December 2026. How each figure compares with a second place in the same report is in [data/QUALITY.md](data/QUALITY.md); 10 companies have one that fails a check.
 
 The history and the forecasting study cover 78 more, the companies people pay in daily life: shops, restaurants, utilities, railways, airlines, food makers (`data/universe_consumer.json`). They are not on the comps page. They were chosen in 2026, so companies that failed before then are missing, which makes the past look kinder than it was.
 

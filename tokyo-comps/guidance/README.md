@@ -2,7 +2,7 @@
 
 This folder holds two things. **The comparison** with the forecasts companies publish themselves (`entry.py`, `compare.py`, `locking.py`, `score.py`, `unseen.py`: protocols in
 [`docs/GUIDANCE.md`](../docs/GUIDANCE.md) and [`docs/UNSEEN.md`](../docs/UNSEEN.md)) and **the models** described here. No company's own forecast has been read into this repository, so
-everything said about them below comes from invented companies and is marked so.
+everything said about them below comes from invented companies and is marked so. Both protocols are drafts: nothing is locked and no unseen company has been opened.
 
 Tables on real companies are **workshop**: fiscal 2019 to 2025, looked at many times before a line of this was written. They are exploratory and no evidence. Nobody outside the
 project has reviewed this. Nothing here is investment advice, and nothing concerns share prices.
@@ -65,7 +65,7 @@ CRPS over that of the same company-year forecast with the company in the fit; on
 | four fifths | 0.999 | 0.882 | 0.842 | 70% | 0.967 | 1.042 |
 
 A hidden company is forecast as well as when it was in the fit, to the last visible percent, and knowing only the exchange's industry costs nothing here. Its own years are worth 3 to 4%: that is the difference to the
-last column. Against the simple rules the model keeps its lead on hidden companies. These are our own large companies; the comparison says nothing about small ones.
+last column. Against the simple rules the model keeps its lead on hidden companies ("own share" in the tables is the usual share). These are our own large companies; the comparison says nothing about small ones.
 
 ## 3. What more companies are worth
 
@@ -98,7 +98,7 @@ what the model shares between companies is little more than a dozen numbers, and
 Each company keeps its forecast. A Gaussian copula with one factor for the fiscal year and one for each industry and year says how they move together. Its two shares are learned from **earlier finished years only**, with
 their whole uncertainty. Totals are sums within a draw, so companies, industries and the whole add up by construction and nothing has to be reconciled.
 
-The score that decides is the variogram score over pairs of one industry. The reviewer of this part chose it from a simulation, when a first real table already existed; the choice rests on the simulation
+The score that decides is the variogram score over pairs of one industry. It was chosen in a check of this part from a simulation, when a first real table already existed; the choice rests on the simulation
 alone, and it goes against the model. Two opponents: companies independent, companies all together.
 
 Scores over those of independent companies, below 1 is better: sums over the seven years; in brackets the mean of the yearly ratios, and the years in which it was better.
@@ -235,7 +235,7 @@ spread of 0.22, and somebody who had seen them without error would say the same.
 | What | Found by | |
 |---|---|---|
 | Factors fitted on the same seven years they were judged on | the first look, before the program | replaced by learning from earlier years; the gain in CRPS mostly went |
-| Energy score as a judge of dependence | the reviewer's simulation: a tie says nothing | printed, does not decide |
-| Only the 200 likeliest shares used when hearing first outcomes | the reviewer | the whole posterior is used |
-| A total day by day while the reports arrive | another seat: the start-of-year ranges it used carried errors known only later | withdrawn here, built anew elsewhere |
+| Energy score as a judge of dependence | a simulation: a tie says nothing ([record/joint.md](record/joint.md)) | printed, does not decide |
+| Only the 200 likeliest shares used when hearing first outcomes | a second reading of the code | the whole posterior is used |
+| A total day by day while the reports arrive | a second reading: the start-of-year ranges it used carried errors known only later | withdrawn here, built anew in [`tide/`](../docs/TIDE.md) |
 | Direct coordinates on a panel of 60 companies | a test: 235 divergences | refused below a size |
