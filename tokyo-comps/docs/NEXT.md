@@ -195,7 +195,7 @@ Made after the look, with fewer fits, so the rows are compared with each other (
 
 - **Sampler of `pair`:** 49 fits that judged forecasts rest on, worst R-hat 1.038, smallest effective size 125, 1 of 150,000 draws diverged. One early fit does not mix (amendment A1).
 - **Known answers** ([`known.md`](../guidance/next/out/known/known.md)): simulation-based calibration over 300 panels rejects none of 23 quantities after Holm's correction. The smallest p is 0.010, for d, whose
-  true value ranks a little too often in the upper half: the sampler may put the state's weight slightly too low. In invented worlds where the new parts are true, ranges after a loss hold 82% (old model 61%) with a CRPS 9% lower; where the old model is true
+  true value ranks a little too often in the upper half: that may be chance, or the sampler puts the state's weight slightly too low. In invented worlds where the new parts are true, ranges after a loss hold 82% (old model 61%) with a CRPS 9% lower; where the old model is true
   the new parts cost 0.4%; and where no loss had been seen before, they still hold 78%. The model does what it was made for. The real years do something else.
 - **`forest`:** finds a spread that is four times as wide after a loss, and the correlation that was put in, on invented companies (`tests/test_guidance_next.py`).
 - **No look ahead:** false figures planted in later filings move no earlier forecast by a bit (same file).
@@ -204,9 +204,11 @@ Made after the look, with fewer fits, so the rows are compared with each other (
 
 - **Nothing here goes into the lock of March 2027 as a claim.** The old models stay.
 - **Found afterwards, and so only an idea:** `stack` was ahead of `pool` for profit in 6 of 7 years (saved 2.8%, interval +0.6% to +4.9%). It is one of fifteen comparisons printed for profit and none of those that decide, and `stack` holds the same
-  forecasts as `pool` and two more. It could be *locked without a claim* beside the others, and would then be tested for nothing.
+  forecasts as `pool` and two more. It could be *locked without a claim* beside the others, and would then be tested at no extra cost.
 - **What a next attempt should try is not a better range per company but the year:** what a slump does to all, and how it turns. Seven years hold one such event. The rest of the market adds companies to it and no second event (`UNSEEN.md`, section 1).
-- **Should a lock want these forecasts:** COST
+- **Should a lock want these forecasts:** for the 136, one command and 3.5 minutes of one core gave the open years again, `pair` and `forest` to the last printed digit (`stack` to one in a million, because it reads its own past from a rounded file). **For the whole market `pair` is
+  not ready.** On 1,000 invented companies one fit of both halves took 14 minutes of one core and had not mixed (R-hat 1.15 and 1.07; [`cost.md`](../guidance/next/record/cost.md)). It would need several times the draws, and three times as many companies about three times as long: hours
+  per fitting day, not minutes. Neither model has been tried on 3,800.
 
 ```
 python -m guidance.next.study --open DIRECTORY     # forecasts of the open years and the hashes they rest on

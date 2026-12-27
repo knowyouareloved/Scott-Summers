@@ -1,6 +1,6 @@
 """`pair` for thousands of companies: the same density in the coordinates of guidance/market.py, and what it costs.
 
-    python -m guidance.next.market            # invented companies -> guidance/next/out/market (cost.json, cost.md)
+    python -m guidance.next.market            # invented companies -> guidance/next/record (cost.json, cost.md); about 40 minutes on one core
 
 With hundreds of companies in every year and industry the effects are sampled as they are and no longer as a standard normal times a spread. The model, its
 priors and its compiled density are untouched; the change of variables adds its Jacobian. On a small panel these coordinates are the wrong ones and are refused.
@@ -23,7 +23,7 @@ from lab.study import dump
 from . import config, known, pair
 from .pair import PROFIT, SALES, Fit, Rows
 
-OUT = Path(__file__).resolve().parent / "out" / "market"
+OUT = Path(__file__).resolve().parent / "record"
 PLAIN = (("z_u", "log_tau_u"), ("z_h", "log_tau_h"), ("z_c", "log_tau_c"), ("z_d", "log_tau_d"), ("z_lambda", "log_tau_lambda"))
 _G = {name: k for k, name in enumerate(pair.GLOBALS)}
 
@@ -137,7 +137,7 @@ def markdown(found: list[dict[str, Any]]) -> str:
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     found = json.loads((OUT / "cost.json").read_text(encoding="utf-8")) if (OUT / "cost.json").exists() else []
-    for companies in (300, 1000, 3000):
+    for companies in (300, 1000):
         if companies not in {row["companies"] for row in found}:
             found.append(cost(companies))
             dump(OUT / "cost.json", found)                                      # a stopped run goes on with the next size
