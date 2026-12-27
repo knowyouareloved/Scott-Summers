@@ -275,6 +275,16 @@ class Lists(unittest.TestCase):
 
 
 @unittest.skipUnless(WORKFLOW.exists(), "no refresh workflow")
+class Rehearsal(unittest.TestCase):
+    def test_it_runs_every_check_of_the_pages_data_that_the_pull_request_will_meet(self) -> None:
+        import rehearse_refresh
+        ci = (WORKFLOW.parent / "ci.yml").read_text(encoding="utf-8")
+        asked = set(re.findall(r"home/tools/(\w+)\.py --check", ci))
+        run = set(re.findall(r"home/tools/(\w+)\.py --check", "\n".join(command for _, command in rehearse_refresh.CHECKS)))
+        self.assertGreaterEqual(len(asked), 7)
+        self.assertEqual(asked, run)
+
+
 class Workflow(unittest.TestCase):
     """The file itself, by its text. (Who may write and where the key may stand is tools/land_check.py's to say.)"""
 
