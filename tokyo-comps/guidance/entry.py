@@ -110,6 +110,11 @@ def amount(text: str, unit: str) -> int:
     return int(yen)
 
 
+def in_unit(yen: int, unit: str) -> str:
+    """Whole yen as `amount` reads them back."""
+    return format(Decimal(yen) / UNITS[unit], "f")
+
+
 def day(text: str) -> dt.date:
     if not re.fullmatch(r"\d{4}-\d\d-\d\d", text):
         raise EntryError(f"not a day as YYYY-MM-DD: {text!r}")
@@ -302,6 +307,8 @@ def merge(folder: Path, wanted: Mapping[tuple[str, str], Any]) -> tuple[list[dic
                 disputes.append({**head, "field": f, "reader_a": a[key][f], "reader_b": b[key][f], "what": "the readers differ"})
             else:
                 used.add((*key, f))
+                if f == "unit" and ruling["value"] in UNITS:        # the figures typed in A's unit stay what they are worth
+                    row.update({x: in_unit(amount(row[x], row["unit"]), ruling["value"]) for x in AMOUNTS if row[x]})
                 row[f] = ruling["value"]
                 settled.append(f)
         if still:
