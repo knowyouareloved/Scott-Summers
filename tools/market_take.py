@@ -27,8 +27,8 @@ UNPACKED = 200_000_000
 REPORTS = ["listed_on", "doc_id", "doc_type", "edinet_code", "sec_code", "filer_name", "submitted", "period_start",
            "period_end", "description", "ordinance", "form", "fund_code", "parent_doc_id", "withdrawn", "edited", "disclosure", "csv"]
 FILERS = ["edinet_code", "group", "sec_codes", "filer_name", "first_filed", "last_filed", "annual", "half",
-          "other_quarters", "quarter_unknown", "amendments", "no_csv"]
-SAID = {"schema", "first_day", "last_day", "days", "entries", "entries_by_type", "companies", "reports", "withdrawn",
+          "other_quarters", "quarter_unknown", "amendments", "no_csv", "linked_to"]
+SAID = {"schema", "first_day", "last_day", "days", "entries", "entries_by_type", "companies", "reports", "withdrawn", "linked_across_groups",
         "reports_by_year", "by_group", "note", "days_missing"}
 DOC, DAY, EDINET = re.compile(r"S[0-9A-Z]{7}"), re.compile(r"20\d\d-\d\d-\d\d"), re.compile(r"E\d{5}")
 

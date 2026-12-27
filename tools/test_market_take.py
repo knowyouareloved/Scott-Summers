@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import market_take as mt  # noqa: E402
 
 REPORT = "2020-06-25,S100ABCD,120,E00001,12340,株式会社例,2020-06-25 09:00,2019-04-01,2020-03-31,有価証券報告書,010,030000,,,0,0,0,1"
-FILER = f"E00001,{mt.group('E00001')},12340,株式会社例,2020-06-25,2020-06-25,1,0,0,0,0,0"
+FILER = f"E00001,{mt.group('E00001')},12340,株式会社例,2020-06-25,2020-06-25,1,0,0,0,0,0,"
 
 
 class Take(unittest.TestCase):

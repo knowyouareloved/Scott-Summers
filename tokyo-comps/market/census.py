@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from pipeline import edinet as ed
+from pipeline.archive import name_key
 from pipeline.facts import write_atomic
 
 from . import split
@@ -42,7 +43,7 @@ FIELDS = {"docID": "doc_id", "docTypeCode": "doc_type", "edinetCode": "edinet_co
           "csvFlag": "csv"}
 COLUMNS = ["listed_on", *FIELDS.values()]
 FILER_COLUMNS = ["edinet_code", "group", "sec_codes", "filer_name", "first_filed", "last_filed",
-                 "annual", "half", "other_quarters", "quarter_unknown", "amendments", "no_csv"]
+                 "annual", "half", "other_quarters", "quarter_unknown", "amendments", "no_csv", "linked_to"]
 COMPANIES = "010"       # the ordinance on companies' disclosure; funds and REITs file under another one
 
 
@@ -152,10 +153,29 @@ def reports(days: Days) -> list[dict[str, str]]:
     return sorted((r for r in seen.values() if r["edinet_code"] in listed), key=lambda r: (r["listed_on"], r["doc_id"]))
 
 
+def links(rows: Iterable[dict[str, str]]) -> dict[str, set[str]]:
+    """Filers that may be one business: they filed under the same securities code, or under names that are equal
+    without the legal form and the word for a holding. A company that turns itself into a holding company files under a
+    new EDINET code from then on, and the split, which hangs on that code, can put its two halves into two groups.
+    Two strangers of one name are linked as well: this is for leaving out, where too much is better than too little."""
+    same: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for r in rows:
+        if r["sec_code"]:
+            same["code", r["sec_code"]].add(r["edinet_code"])
+        if key := name_key(r["filer_name"]):
+            same["name", key].add(r["edinet_code"])
+    out: dict[str, set[str]] = defaultdict(set)
+    for who in same.values():
+        for code in who if len(who) > 1 else ():
+            out[code] |= who - {code}
+    return out
+
+
 def filers(rows: list[dict[str, str]]) -> list[dict[str, Any]]:
     by: dict[str, list[dict[str, str]]] = defaultdict(list)
     for r in rows:
         by[r["edinet_code"]].append(r)
+    linked = links(rows)
     out = []
     for code, mine in sorted(by.items()):
         n = Counter(kind(r) for r in mine)
@@ -163,7 +183,7 @@ def filers(rows: list[dict[str, str]]) -> list[dict[str, Any]]:
                     "sec_codes": " ".join(dict.fromkeys(r["sec_code"] for r in mine if r["sec_code"])),
                     "filer_name": mine[-1]["filer_name"], "first_filed": mine[0]["listed_on"], "last_filed": mine[-1]["listed_on"],
                     **{k: n[k] for k in ("annual", "half", "other_quarters", "quarter_unknown", "amendments")},
-                    "no_csv": sum(r["csv"] == "0" for r in mine)})
+                    "no_csv": sum(r["csv"] == "0" for r in mine), "linked_to": " ".join(sorted(linked.get(code, ())))})
     return out
 
 
@@ -186,6 +206,7 @@ def summary(days: Days, rows: list[dict[str, str]], who: list[dict[str, Any]]) -
             "last_day": held[-1]["day"] if held else None, "days": len(held), "entries": sum(h["entries"] for h in held),
             "entries_by_type": dict(sorted(types.items())), "companies": len(who), "reports": len(rows),
             "withdrawn": len(withdrawn),
+            "linked_across_groups": sum(any(group[o] != f["group"] for o in f["linked_to"].split()) for f in who),
             "reports_by_year": {y: dict(sorted(c.items())) for y, c in sorted(by_year.items())},
             "by_group": {g: dict(sorted(by_group[g].items())) for g in split.GROUPS if g in by_group},
             "note": "Counts of EDINET's daily lists. No document was opened and no figure of a statement was read."}

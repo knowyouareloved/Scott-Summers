@@ -129,6 +129,17 @@ def test_a_census_killed_twice_is_the_census_that_was_not(world, held, tmp_path)
         assert (tmp_path / "out" / name).read_bytes() == (work / "out" / name).read_bytes(), name
 
 
+def test_the_whole_rehearsal_comes_out_as_it_must(world, tmp_path):
+    assert rh.expect(tmp_path, world, quiet) == []
+
+
+def test_filers_that_may_be_one_business_are_linked():
+    row = lambda code, sec, name: {"edinet_code": code, "sec_code": sec, "filer_name": name}  # noqa: E731
+    got = ce.links([row("E1", "12340", "株式会社れい"), row("E2", "56780", "れいホールディングス株式会社"), row("E3", "12340", "別の会社"),
+                    row("E4", "", "ひとり株式会社"), row("E5", "99990", "よそ")])
+    assert got == {"E1": {"E2", "E3"}, "E2": {"E1"}, "E3": {"E1"}}
+
+
 def test_a_day_that_never_answers_does_not_keep_the_others_waiting(world, tmp_path, monkeypatch):
     """At the edge of the ten years it is forgiven, in the middle it is missing (found by a reviewer)."""
     monkeypatch.setattr(ce, "YEARS", 1)     # one year shows it as well as ten
@@ -226,7 +237,7 @@ def test_the_kept_lines_are_what_the_old_archive_keeps(world, held, tmp_path):
     rows = [r for r in fe.wanted(held[2], "reader")][:30]
     clock, parts = rh.Clock(), fe.Parts(tmp_path, "reader")
     fe.run(rh.client(rh.Server(world, clock), world["today"]), rows, parts, NEVER, 50, clock, quiet)
-    zips = {**world["zips"], **world["in_year"]["zips"]}
+    zips = rh.with_ordinary_income(world)
     want = sorted(x for r in rows for x in fe.as_lines(r["doc_id"], [
         f for f in ps.read_zip(zips[r["doc_id"]]) if (ar.keep if r["doc_type"] in fe.ANNUAL else iy.keep)(f)]))
     assert lines(parts.root) == want

@@ -17,11 +17,17 @@ the 5,071 real reports already held; nothing of a new company has been fetched o
 
 | Stage | Command | Asks EDINET for | About |
 |---|---|---|---|
-| 0 Census | `python -m market.census` | 3,652 daily lists, no document | 2.6 hours |
-| 1 Reader group, 10% | `python -m market.fetch --group reader` | 9,900 reports | 7 hours |
-| 2 Workshop, 40% | `--group workshop` | 39,600 | 29 hours |
-| 3 Sealed, 50% | `--group sealed` | 49,500 | 36 hours |
-| 4 First and third quarters | `--also-quarters` | 65,000 | 47 hours |
+| 0 Census | `census` | 3,652 daily lists, no document | 2.6 hours |
+| 1 Reader group, 10% | `fetch --group reader` | 9,900 reports | 7 hours |
+| 2 Workshop, 40% | `fetch --group workshop` | 39,600 | 29 hours |
+| 3 Sealed, 50% | `fetch --group sealed` | 49,500 | 36 hours |
+| 4 First and third quarters | `fetch … --also-quarters` | 65,000 | 47 hours |
+
+As they are typed, in `tokyo-comps/`, with the key in the variable `EDINET_API_KEY` (the second line needs no key):
+
+    python -m market.census --work cache/market
+    python -m market.census --work cache/market --build data/market/census
+    python -m market.fetch --work cache/market --census data/market/census --group reader
 
 Hours are for one request at a time with two seconds of rest after each answer; the numbers of reports rest on the guess
 above. Each stage is useful if the next never happens.
@@ -67,6 +73,11 @@ compares the end with an undisturbed run: the same lines.
 A sealed report is downloaded, checked and put away in one step. What leaves the program is counts, checksums and, for each
 check, pass or fail; never a figure, also not in a log or an error message (a test looks for every figure). `market/seal.py`
 opens the seal once, and only for a protocol that is committed, part of `origin/main`, and names the seal by its checksum.
+
+**One business, two codes.** A company that turns itself into a holding company, or merges into a new one, goes on filing under a new EDINET
+code, and the split can put its two halves into two groups. The census therefore links filers that shared a securities code or a name
+(`linked_to` in `filers.csv`) and counts those linked across groups. They are printed apart from the sealed test, like the relatives of the 136.
+A successor with neither the old code nor the old name is not found this way.
 
 The seal is no secret. The filings are public and anybody can read them. It shows in which order this project
 worked, and it keeps a figure from being seen by accident.
@@ -131,7 +142,7 @@ The same commands run on any computer that has the key.
 
 ## Try it
 
-    python -m market.rehearse --work /tmp/market      # no key, no network: ten invented years with faults, a minute or two
+    python -m market.rehearse --work /tmp/market      # no key, no network: ten invented years with faults, under a minute
     python -m pytest tests/test_market.py
 
 Source of all data: EDINET, Financial Services Agency of Japan (PDL 1.0), processed by this project.
