@@ -58,7 +58,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     const p = await open("home/tide/#2023"); await p.focus(".handle"); await p.keyboard.press("Home"); assert.match(await now(p), /^1 Jul 2023: between/); const first = await now(p);
     await p.keyboard.press("ArrowLeft"); assert.equal(await now(p), first); await p.keyboard.press("ArrowRight"); assert.match(await p.textContent("#more"), /The largest to file that day/); assert.equal(await p.locator("#picture .came").count(), 0);
     await p.keyboard.press("PageUp"); assert.match(await now(p), /Aug 2023|Sep 2023/); await p.keyboard.press("End"); assert.match(await now(p), /28 Jun 2024: the last report is in, \+32%/); assert.equal(await p.locator("#picture .came").count(), 1); assert.match(await p.textContent("#more"), /^The range held it on 361 of the 363 days before\.$/);
-    await pick(p, "year", "2022"); assert.match(await p.textContent("#says"), /came in at/); assert.match(await p.textContent("#status"), /fiscal 2022/); await pick(p, "figure", "R"); assert.match(await p.textContent("#kept"), /stands on its own/);
+    await pick(p, "year", "2022"); assert.match(await p.textContent("#says"), /came in at/); assert.match(await p.textContent("#status"), /fiscal 2022/); await pick(p, "figure", "R"); assert.match(await p.textContent("#kept"), /stand on their own/);
     assert.equal(await p.isChecked('[name="way"][value="apart"]'), true); await pick(p, "way", "hearing"); await p.focus(".handle"); await p.keyboard.press("PageDown"); const heard = await now(p); await pick(p, "way", "apart"); assert.notEqual(await now(p), heard); await done(p);
   });
   await check(`${engine}: the year in progress stops today and says what it is`, async () => {
