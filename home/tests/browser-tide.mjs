@@ -43,10 +43,16 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   await check(`${engine}: pulling the day moves the ground, the sentence and the numbers together`, async () => {
     const p = await open("home/tide/#2023"), box = await p.locator("#flow").boundingBox(), knob = await p.locator(".knob").boundingBox(), sun = async () => Number(await p.getAttribute("#picture .sun", "width"));
     assert.equal(await p.textContent("#who"), "31 Dec 2023"); assert.equal(await p.isVisible(".pull"), true); const before = await sun(), was = await p.textContent("#says");
-    await p.mouse.move(knob.x + 17, knob.y + 17); await p.mouse.down(); await p.mouse.move(box.x + 200, knob.y + 17, { steps: 8 }); await p.mouse.up();
+    await p.mouse.move(knob.x + 17, knob.y + 17); await p.mouse.down(); await p.mouse.move(box.x + 110, knob.y + 17, { steps: 8 }); await p.mouse.up();
     const after = await sun(); assert.ok(after < before - 200); assert.notEqual(await p.textContent("#says"), was); assert.equal(await p.isVisible(".pull"), false);
     const at = await p.locator(".knob").boundingBox(); assert.ok(Math.abs(at.x + at.width / 2 - box.x - after) < 1.5, "the hand stands on the edge of the ground");
+    const months = await p.$$eval("#picture text", (all) => all.map((el) => el.textContent)); assert.ok(months.includes("Jan") && months.filter((m) => m === "Jul").length === 1, "the month under the hand steps aside, the others stand");
     await p.mouse.click(box.x + 900, box.y + 60); assert.ok(Math.abs(await sun() - 900) < 3); assert.match(await p.textContent("#who"), /Mar 2024/); await done(p);
+  });
+  await check(`${engine}: where movement is wanted the words nudge, and the hand stays on the day's edge`, async () => {
+    const p = await open("home/tide/", { reducedMotion: "no-preference" });
+    for (let k = 0; k < 12; k += 1) { const off = await p.evaluate(() => { const r = document.querySelector(".knob").getBoundingClientRect(), g = document.querySelector("#picture .sun").getBoundingClientRect(); return r.left + r.width / 2 - g.right; }); assert.ok(Math.abs(off) < 1, `${off}`); await p.waitForTimeout(250); }
+    assert.ok(!(await p.$$eval("#picture text", (all) => all.map((el) => el.textContent))).includes("Jan")); await done(p);
   });
   await check(`${engine}: by keyboard: from report to report, by the month, to the end, where the truth stands`, async () => {
     const p = await open("home/tide/#2023"); await p.focus(".handle"); await p.keyboard.press("Home"); assert.match(await now(p), /^1 Jul 2023: between/); const first = await now(p);

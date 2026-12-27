@@ -42,7 +42,8 @@ export function picture({ W, H, edge, s, target, way, day, w }) {
     now.forEach((v, k) => text(`${flip ? "l" : "r"} ${k === 1 ? "big" : "num"}`, at, ys[k] + (k === 1 ? 7 : 5), w.change(v, target), flip ? "end" : "start"));
   }
   for (const v of LINES[target]) text(`l tick`, left - 8, Y(v) + 5, v ? w.change(v, target, 0) : w.last, "end");
+  // the month under the hand steps aside
   const months = [[7, 0], [10, 0], [1, 1], [4, 1], [7, 1]];
-  for (const [m, after] of months) { const at = Date.UTC(s.year + after, m - 1, 1) / 864e5, mx = Math.min(X(at), W - edge); if (at <= s.to + 1) text(`${over(s, day) ? "l" : side(at)} tick`, mx, H - 9, w.month(m), m === 7 && after && s.to < at + 5 ? "end" : m === 7 && !after ? "start" : "middle"); }
+  for (const [m, after] of months) { const at = Date.UTC(s.year + after, m - 1, 1) / 864e5, mx = Math.min(X(at), W - edge); if (at <= s.to + 1 && Math.abs(mx - x) > (narrow ? 34 : 38)) text(`${over(s, day) ? "l" : side(at)} tick`, mx, H - 9, w.month(m), m === 7 && after && s.to < at + 5 ? "end" : m === 7 && !after ? "start" : "middle"); }
   return { shapes: out, x, y: base, base, day: (px) => Math.round(s.from + ((px - left) / (W - edge - left)) * (s.to - s.from)) };
 }

@@ -4,6 +4,7 @@
 .heads .lead { max-width: 56ch; margin-top: 12px; }
 .now { min-height: 11em; } .now .who b { font-size: clamp(26px, 2.8vw, 38px); font-stretch: 82%; letter-spacing: -.01em; line-height: 1.15; font-variant-numeric: tabular-nums; } .now .who small { font-size: 16px; color: var(--muted); }
 #says { font-size: 21px; font-weight: 700; line-height: 1.35; margin-top: 6px; max-width: 36em; text-wrap: pretty; } #more { margin-top: 6px; max-width: 60ch; }
+.tide { overflow-anchor: none; } /* the sentences change length while the day is pulled */
 .choose { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 30px; padding: 14px var(--edge); }
 .tides fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } .tides legend { padding: 0; font-weight: 700; }
 .pills { display: flex; flex-wrap: wrap; align-items: center; } .pills legend:not(.vh) { float: left; margin-right: 12px; }
@@ -18,7 +19,7 @@
 .flow .band { fill: currentColor; stroke: none; opacity: .24; } .flow .middle { stroke-width: 2.5; stroke-linejoin: round; } .flow .now { stroke: var(--ink); stroke-width: 9; } .flow .ahead { stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .75; }
 .flow .half { fill: var(--sun); stroke: currentColor; stroke-width: 1.5; } .flow .whole { fill: currentColor; } .flow .came { stroke-width: 2.5; } .flow .dot { fill: currentColor; }
 .flow text.big { font-size: 26px; font-weight: 700; font-stretch: 85%; } .flow text.num { font-size: 17px; } .flow .tick { opacity: .85; }
-.flow .handle { cursor: ew-resize; touch-action: pan-y; } .flow .knob::before { rotate: 90deg; } .flow .pull { right: auto; left: 100%; margin-left: -6px; background: var(--paper); padding: 0 5px; } .flow .unset .knob { animation-name: nudge-x; } @keyframes nudge-x { 50% { translate: 16px 0; } }
+.flow .handle { cursor: ew-resize; touch-action: pan-y; } .flow .knob::before { rotate: 90deg; } .flow .pull { right: auto; left: 100%; margin-left: -6px; background: var(--paper); padding: 0 5px; } .flow .unset .knob { animation: none; } .flow .unset .pull { animation: nudge-x 1.1s ease-in-out 1s 2; } @keyframes nudge-x { 50% { translate: 14px 0; } } /* the words move, the hand stays on its day */
 .flow .handle:focus-visible .knob { outline-color: var(--ink); }
 
 .under { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px 56px; padding: 16px var(--edge) 0; } #parts, .under legend { font-weight: 700; }
