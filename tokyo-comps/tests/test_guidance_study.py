@@ -33,7 +33,7 @@ def test_the_files_are_the_ones_the_run_wrote_and_say_what_they_are(place):
 
 def test_no_year_after_the_workshop_is_in_any_table(place):
     for cell in place[2]["targets"].values():
-        years = {int(y) for y in (*cell["years"], *cell["season"], *cell["groups"]["groups"]["fiscal year"])}
+        years = {int(y) for y in (*cell["years"], *cell["groups"]["groups"]["fiscal year"])}
         assert years <= set(config.WORKSHOP)
 
 

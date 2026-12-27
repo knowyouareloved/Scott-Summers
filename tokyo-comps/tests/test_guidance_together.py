@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from guidance import groups, season, study, together
+from guidance import groups, study, together
 
 RNG = np.random.default_rng
 
@@ -157,42 +157,3 @@ def test_the_groups_cover_every_company_year_once(world):
 def test_effective_number():
     assert together.effective(1, 0.3) == 1 and together.effective(1000, 0.0) == 1000 and together.effective(10 ** 9, 0.1) == pytest.approx(10, rel=1e-6)
 
-
-# ---------- while the reports come in ----------
-
-def _season(world):
-    own, margins = world
-    return own, season.start_margins(own), {key: m for key, m in margins.items()}
-
-
-def test_the_finer_quantiles_pass_through_the_given_ones_and_go_on_outside():
-    given = stats.norm(3, 2).ppf(season.LEVELS)
-    np.testing.assert_allclose(season.finer(given), stats.norm(3, 2).ppf(together.FINE), atol=0.01)
-    at = [int(round(200 * level)) - 1 for level in season.LEVELS]
-    np.testing.assert_allclose(season.finer(given)[at], given, atol=1e-12)
-
-
-def test_reports_filed_after_the_day_change_nothing(world):
-    own, start, model = _season(world)
-    rows = season.usable([c for c in own if c.cohort == 2024 and c.scored], start, model)
-    day, industries = season.cut(rows, 0.5), sorted({c.sector for c in own})
-    factors = together.learn(season.earlier_news(own, start, model, 2024, industries))
-    before, reported = season.standing(rows, start, model, day, factors, industries)
-    assert 0 < reported.sum() < len(rows)
-    wild = {key: m + (7.0 if any((c.code, c.fy_end) == key and c.day > day for c in rows) else 0.0) for key, m in model.items()}
-    after, _ = season.standing(rows, start, wild, day, factors, industries)
-    np.testing.assert_array_equal(before, after)
-    heard = {key: m + (7.0 if any((c.code, c.fy_end) == key and c.day <= day for c in rows) else 0.0) for key, m in model.items()}
-    other, _ = season.standing(rows, start, heard, day, factors, industries)
-    assert all(groups.middle(other[k]) > groups.middle(before[k]) for k in np.flatnonzero(~reported))
-
-
-def test_before_the_first_report_all_stand_at_the_start_and_after_the_last_at_the_model(world):
-    own, start, model = _season(world)
-    rows = season.usable([c for c in own if c.cohort == 2024 and c.scored], start, model)
-    industries, factors = sorted({c.sector for c in own}), together.learn([])
-    for stage, source in ((0.0, start), (1.0, model)):
-        cube, _ = season.standing(rows, start, model, season.cut(rows, stage), factors, industries)
-        np.testing.assert_array_equal(cube, np.stack([source[(c.code, c.fy_end)] for c in rows]))
-    days = [season.cut(rows, stage) for stage in season.STAGES[1:]]
-    assert days == sorted(days) and days[-1] == max(c.day for c in rows)

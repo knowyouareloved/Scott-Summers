@@ -31,7 +31,7 @@ from lab.study import dump, sha256
 from nowcast import panel as inyear
 from nowcast.study import read_folds
 
-from . import groups, leftout, newcomer, report, season, together
+from . import groups, leftout, newcomer, report, together
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "guidance" / "out"
@@ -173,7 +173,6 @@ def run(panel_directory: Path, study2: Path, published: Path, out: Path, setting
         years = {str(cohort): joint_year(own, margins, cohort, draws) for cohort in config.WORKSHOP}
         scored = [c for c in own if c.scored and (c.code, c.fy_end) in margins]
         results["targets"][target] = {"years": {k: v for k, v in years.items() if v is not None},
-                                      "season": season.table(own, margins, _total),
                                       "groups": groups.table(scored, [margins[(c.code, c.fy_end)] for c in scored]),
                                       "left_out": leftout.table(panel, own, target, plan, say)}
         say(f"{target}: joint years and groups done")

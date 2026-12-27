@@ -72,20 +72,6 @@ def tables(results: dict[str, Any]) -> str:
         heard = [y["after_first_outcomes"]["crps_after"] / y["after_first_outcomes"]["crps_before"] for y in cell["years"].values() if y["after_first_outcomes"]]
         if heard:
             lines += ["", f"Mean of the years: {_over_years(heard)}."]
-        lines += ["", "### While the reports come in", "",
-                  "Miss of the total of all companies, in % of last year's sales, mean of the seasons. Silent companies stand at the start-of-year forecast; "
-                  "\"hearing\" moves it by what the companies that have reported brought.", "",
-                  "| Share of companies that have reported | miss | miss, hearing | CRPS of the silent ones, hearing over alone: sums | seasons better |", "|---:|---:|---:|---:|---:|"]
-        seasons = list(cell["season"].values())
-        for stage in seasons[0]["stages"] if seasons else ():
-            some = [year["stages"][stage] for year in seasons]
-            line = [f"{100 * float(np.mean([one[way]['miss'] for one in some])):.2f}" for way in ("alone", "hearing")]
-            silent = [(one["alone"]["crps_of_silent"], one["hearing"]["crps_of_silent"]) for one in some if "crps_of_silent" in one["alone"]]
-            if silent and 0 < float(stage) < 1:
-                line += [f"{sum(h for _, h in silent) / sum(a for a, _ in silent):.3f}", f"{sum(h < a for a, h in silent)} of {len(silent)}"]
-            else:
-                line += ["", ""]
-            lines.append(f"| {100 * float(stage):.0f}% | " + " | ".join(line) + " |")
         lines += ["", "### Does it know when it does not know?", "", "| Group | company-years | 50% range held | 80% range held | outcome above the middle | typical miss | typical 80% width |",
                   "|---|---:|---:|---:|---:|---:|---:|"]
         table = cell["groups"]

@@ -46,18 +46,6 @@ Misses are in % of last year's sales.
 
 Mean of the years: 1.013 (95% interval over years 0.933 to 1.092; below 1 in 3 of 7).
 
-### While the reports come in
-
-Miss of the total of all companies, in % of last year's sales, mean of the seasons. Silent companies stand at the start-of-year forecast; "hearing" moves it by what the companies that have reported brought.
-
-| Share of companies that have reported | miss | miss, hearing | CRPS of the silent ones, hearing over alone: sums | seasons better |
-|---:|---:|---:|---:|---:|
-| 0% | 4.49 | 4.49 |  |  |
-| 25% | 1.43 | 1.74 | 0.938 | 2 of 7 |
-| 50% | 1.17 | 1.21 | 0.840 | 4 of 7 |
-| 75% | 0.62 | 0.52 | 0.713 | 4 of 6 |
-| 100% | 0.34 | 0.34 |  |  |
-
 ### Does it know when it does not know?
 
 | Group | company-years | 50% range held | 80% range held | outcome above the middle | typical miss | typical 80% width |
@@ -147,18 +135,6 @@ Misses are in % of last year's sales.
 | 2025 | 16 | 24 | 0.979 |
 
 Mean of the years: 0.976 (95% interval over years 0.916 to 1.037; below 1 in 4 of 7).
-
-### While the reports come in
-
-Miss of the total of all companies, in % of last year's sales, mean of the seasons. Silent companies stand at the start-of-year forecast; "hearing" moves it by what the companies that have reported brought.
-
-| Share of companies that have reported | miss | miss, hearing | CRPS of the silent ones, hearing over alone: sums | seasons better |
-|---:|---:|---:|---:|---:|
-| 0% | 2.42 | 2.42 |  |  |
-| 25% | 0.63 | 0.39 | 0.945 | 2 of 7 |
-| 50% | 0.50 | 0.34 | 0.792 | 2 of 7 |
-| 75% | 0.34 | 0.24 | 0.738 | 5 of 6 |
-| 100% | 0.19 | 0.19 |  |  |
 
 ### Does it know when it does not know?
 
