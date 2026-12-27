@@ -36,15 +36,15 @@ Misses are in % of last year's sales.
 
 | Fiscal year | outcomes in by 10 June | still open | CRPS of the open ones after hearing them, over before |
 |---|---:|---:|---:|
-| 2019 | 12 | 25 | 0.988 |
-| 2020 | 15 | 24 | 0.890 |
-| 2021 | 15 | 5 | 1.128 |
+| 2019 | 12 | 25 | 0.984 |
+| 2020 | 15 | 24 | 0.878 |
+| 2021 | 15 | 5 | 1.127 |
 | 2022 | 3 | 25 | 1.022 |
-| 2023 | 14 | 25 | 1.023 |
-| 2024 | 17 | 25 | 1.102 |
-| 2025 | 17 | 25 | 0.952 |
+| 2023 | 14 | 25 | 1.022 |
+| 2024 | 17 | 25 | 1.105 |
+| 2025 | 17 | 25 | 0.951 |
 
-Mean of the years: 1.015 (95% interval over years 0.939 to 1.091; below 1 in 3 of 7).
+Mean of the years: 1.013 (95% interval over years 0.933 to 1.092; below 1 in 3 of 7).
 
 ### While the reports come in
 
@@ -53,9 +53,9 @@ Miss of the total of all companies, in % of last year's sales, mean of the seaso
 | Share of companies that have reported | miss | miss, hearing | CRPS of the silent ones, hearing over alone: sums | seasons better |
 |---:|---:|---:|---:|---:|
 | 0% | 4.49 | 4.49 |  |  |
-| 25% | 1.43 | 1.66 | 0.924 | 2 of 7 |
-| 50% | 1.17 | 1.18 | 0.824 | 4 of 7 |
-| 75% | 0.62 | 0.52 | 0.701 | 4 of 6 |
+| 25% | 1.43 | 1.74 | 0.938 | 2 of 7 |
+| 50% | 1.17 | 1.21 | 0.840 | 4 of 7 |
+| 75% | 0.62 | 0.52 | 0.713 | 4 of 6 |
 | 100% | 0.34 | 0.34 |  |  |
 
 ### Does it know when it does not know?
@@ -93,18 +93,18 @@ Rank correlation between the width of a range and the size of its miss: 0.20.
 
 11 company-years; worst R-hat of the fits 1.170. CRPS as a share of the same case with the company in the fit.
 
-| Companies in the fit | own filed years used | of own share's | of the plain sum's | 80% held | industry only |
-|---|---:|---:|---:|---:|---:|
-| four fifths | 1.016 | 0.852 | 0.341 | 100% | 2.304 |
-| 14 | 1.195 | 1.003 | 0.401 | 100% | 2.973 |
+| Companies in the fit | own filed years used | of own share's | of the plain sum's | 80% held | own years, only the exchange's industry known | industry alone, no own years |
+|---|---:|---:|---:|---:|---:|---:|
+| four fifths | 1.026 | 0.861 | 0.344 | 100% | 1.384 | 2.396 |
+| 14 | 1.246 | 1.046 | 0.418 | 82% | 1.367 | 2.943 |
 
 ### What more companies are worth
 
 CRPS over that of the fit with four fifths of the companies, same hidden company-years; mean of the fiscal years and 95% interval over them. Above 1: fewer companies are worse. The row with another seed is the sampler's own noise.
 
-| Companies in the fit | own filed years used | years worse | industry only | years worse |
+| Companies in the fit | own filed years used | years worse | industry alone, no own years | years worse |
 |---|---:|---:|---:|---:|
-| 14 | 1.148 (-2.080 to 4.375) | 1 of 2 | 1.265 (-1.874 to 4.405) | 2 of 2 |
+| 14 | 1.181 (-2.662 to 5.023) | 1 of 2 | 1.211 (-2.266 to 4.687) | 1 of 2 |
 
 ## Operating profit
 
@@ -138,15 +138,15 @@ Misses are in % of last year's sales.
 
 | Fiscal year | outcomes in by 10 June | still open | CRPS of the open ones after hearing them, over before |
 |---|---:|---:|---:|
-| 2019 | 11 | 24 | 1.039 |
-| 2020 | 14 | 23 | 0.910 |
+| 2019 | 11 | 24 | 1.043 |
+| 2020 | 14 | 23 | 0.905 |
 | 2021 | 14 | 26 | 0.872 |
 | 2022 | 13 | 24 | 1.010 |
 | 2023 | 13 | 24 | 0.985 |
 | 2024 | 16 | 24 | 1.039 |
 | 2025 | 16 | 24 | 0.979 |
 
-Mean of the years: 0.976 (95% interval over years 0.917 to 1.035; below 1 in 4 of 7).
+Mean of the years: 0.976 (95% interval over years 0.916 to 1.037; below 1 in 4 of 7).
 
 ### While the reports come in
 
@@ -155,9 +155,9 @@ Miss of the total of all companies, in % of last year's sales, mean of the seaso
 | Share of companies that have reported | miss | miss, hearing | CRPS of the silent ones, hearing over alone: sums | seasons better |
 |---:|---:|---:|---:|---:|
 | 0% | 2.42 | 2.42 |  |  |
-| 25% | 0.63 | 0.38 | 0.943 | 2 of 7 |
-| 50% | 0.50 | 0.34 | 0.787 | 2 of 7 |
-| 75% | 0.34 | 0.24 | 0.735 | 5 of 6 |
+| 25% | 0.63 | 0.39 | 0.945 | 2 of 7 |
+| 50% | 0.50 | 0.34 | 0.792 | 2 of 7 |
+| 75% | 0.34 | 0.24 | 0.738 | 5 of 6 |
 | 100% | 0.19 | 0.19 |  |  |
 
 ### Does it know when it does not know?
@@ -197,15 +197,15 @@ Rank correlation between the width of a range and the size of its miss: 0.11.
 
 11 company-years; worst R-hat of the fits 1.127. CRPS as a share of the same case with the company in the fit.
 
-| Companies in the fit | own filed years used | of own share's | of the plain sum's | 80% held | industry only |
-|---|---:|---:|---:|---:|---:|
-| four fifths | 1.043 | 0.497 | 0.242 | 100% | 1.453 |
-| 14 | 0.978 | 0.466 | 0.227 | 100% | 1.369 |
+| Companies in the fit | own filed years used | of own share's | of the plain sum's | 80% held | own years, only the exchange's industry known | industry alone, no own years |
+|---|---:|---:|---:|---:|---:|---:|
+| four fifths | 1.046 | 0.498 | 0.242 | 100% | 1.452 | 1.438 |
+| 14 | 0.974 | 0.464 | 0.226 | 100% | 1.323 | 1.338 |
 
 ### What more companies are worth
 
 CRPS over that of the fit with four fifths of the companies, same hidden company-years; mean of the fiscal years and 95% interval over them. Above 1: fewer companies are worse. The row with another seed is the sampler's own noise.
 
-| Companies in the fit | own filed years used | years worse | industry only | years worse |
+| Companies in the fit | own filed years used | years worse | industry alone, no own years | years worse |
 |---|---:|---:|---:|---:|
-| 14 | 0.933 (0.563 to 1.302) | 0 of 2 | 0.952 (-0.076 to 1.980) | 1 of 2 |
+| 14 | 0.929 (0.790 to 1.068) | 0 of 2 | 0.939 (-0.010 to 1.887) | 1 of 2 |

@@ -97,15 +97,16 @@ def tables(results: dict[str, Any]) -> str:
         lines += ["", "Rank correlation between the width of a range and the size of its miss: " + ("all ranges alike." if rank is None else f"{rank:.2f}."), "",
                   "### A company the model never met", "",
                   f"{cell['left_out']['rows']} company-years; worst R-hat of the fits {cell['left_out']['worst_rhat']:.3f}. CRPS as a share of the same case with the company in the fit.", "",
-                  "| Companies in the fit | own filed years used | of own share's | of the plain sum's | 80% held | industry only |", "|---|---:|---:|---:|---:|---:|"]
+                  "| Companies in the fit | own filed years used | of own share's | of the plain sum's | 80% held | own years, only the exchange's industry known | industry alone, no own years |",
+                  "|---|---:|---:|---:|---:|---:|---:|"]
         for name, row in _arms(cell["left_out"]["arms"]):
             own = row["own"]
             share, rest = (f"{own[k]:.3f}" if own[k] is not None else "" for k in ("of_share", "of_rest"))
-            lines.append(f"| {name} | {own['of_met']:.3f} | {share} | {rest} | {100 * own['held80']:.0f}% | {row['industry']['of_met']:.3f} |")
+            lines.append(f"| {name} | {own['of_met']:.3f} | {share} | {rest} | {100 * own['held80']:.0f}% | {row['exchange']['of_met']:.3f} | {row['industry']['of_met']:.3f} |")
         lines += ["", "### What more companies are worth", "",
                   "CRPS over that of the fit with four fifths of the companies, same hidden company-years; mean of the fiscal years and 95% interval over them. "
                   "Above 1: fewer companies are worse. The row with another seed is the sampler's own noise.", "",
-                  "| Companies in the fit | own filed years used | years worse | industry only | years worse |", "|---|---:|---:|---:|---:|"]
+                  "| Companies in the fit | own filed years used | years worse | industry alone, no own years | years worse |", "|---|---:|---:|---:|---:|"]
         for name, ways in _arms(cell["left_out"]["against_four_fifths"]):
             shown = []
             for way in ("own", "industry"):

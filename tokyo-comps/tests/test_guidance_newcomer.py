@@ -161,3 +161,30 @@ def test_small_panels_are_refused_and_on_a_larger_one_both_coordinates_have_the_
 
 def test_the_constants_are_the_arena_s():
     assert len(config.FINE) == 199 and newcomer.EFFECTS == ("z_c", "z_m", "z_u", "z_h")
+
+
+def test_own_years_find_the_industry_among_several(world):
+    data, new, _, without, odd = world
+    general, row = newcomer.shared(without, "R", DAY, 1200), case(data, new, odd)
+    own = finished(data, odd)
+    ask = lambda industries, rows, seed: hier.mixture_quantiles(*newcomer.forecast(general, rows, row, np.random.default_rng(seed), industries), LEVELS)     # noqa: E731
+    one = ask(None, [], 1)
+    np.testing.assert_allclose(ask({row.sector: 7.0}, [], 1), one)
+    several: dict[str | None, float] = {name: 1.0 for name in general.sectors}
+    vague, sure = ask({**several, None: 5.0}, [], 2), ask({**several, None: 5.0}, own, 3)
+    assert vague[-1] - vague[0] > 0.95 * (one[-1] - one[0])
+    known_industry = ask(None, own, 4)
+    assert np.max(np.abs(sure - known_industry)) < 0.2 * (known_industry[-1] - known_industry[0])
+    with pytest.raises(ValueError):
+        ask({row.sector: 0.0}, [], 1)
+
+
+def test_the_table_of_industries_names_only_ours_and_leaves_room_for_none():
+    import csv
+    with open(newcomer.TABLE, encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    held = newcomer.read(newcomer.TABLE.with_name("frozen") / "shared-R.npz")[-1]
+    assert {row["ours"] for row in rows} == set(held.sectors) and len(rows) == len({row["code"] for row in rows}) == 136
+    assert newcomer.industries_of("建設業") == {None: 5.0}
+    assert newcomer.industries_of("小売業")["restaurants"] == 11 and newcomer.industries_of("小売業")[None] == 5.0
+    assert newcomer.industries_of("小売業", "3197")["restaurants"] == 10 and newcomer.industries_of("") == {None: 5.0}

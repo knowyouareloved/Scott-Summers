@@ -315,6 +315,9 @@ jobs:
     - name: The simulation behind the choice of joint scores gives the committed numbers
       if: '!cancelled()'  # each step says its own, whatever the one before found
       run: python -m guidance.joint_power --check
+    - name: Joint forecasts, totals and unseen companies on a made-up panel give the committed result, byte for byte
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: python -m guidance.study --smoke --check
   tokyo-browser:
     name: 'tokyo-comps: browser'
     needs:

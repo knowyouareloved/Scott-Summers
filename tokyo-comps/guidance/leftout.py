@@ -2,7 +2,8 @@
 
 For each fiscal year one fit is made on 20 October, before most March companies report, from what had been filed by then.
 Every company is hidden once (five parts by a seeded shuffle of the codes). A hidden company is forecast twice: with its own
-filed years (guidance/newcomer.py) and from its industry only.
+filed years (guidance/newcomer.py), once knowing which of our industries it is in and once only the exchange's, as it will be for a
+company nobody has sorted; and from its industry alone.
 
 What are more companies worth? The fits are repeated with fewer of them, twice with other companies, and once with the same
 companies and another seed. The last says how much of a difference is the sampler's own noise. Every arm forecasts
@@ -25,6 +26,7 @@ from . import newcomer
 
 LEVELS = np.array(config.QUANTILES)
 MONTH, DAY = 10, 20
+WAYS = ("own", "exchange", "industry")
 
 
 @dataclass(frozen=True)
@@ -68,7 +70,7 @@ def only(known: Known, codes: set[str]) -> Known:
 
 def table(panel: Panel, own: Sequence[Case], target: str, plan: Plan, say: Callable[[str], None]) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
-    worst = 1.0
+    worst, exchange = 1.0, newcomer.exchange_of()
     for year in plan.years:
         day = dt.date(year, MONTH, DAY)
         known = cases.known(panel.as_of(day), day, target)
@@ -92,13 +94,15 @@ def table(panel: Panel, own: Sequence[Case], target: str, plan: Plan, say: Calla
                         continue
                     with_own = crps(case, newcomer.forecast(general, known.by_code().get(case.code, []), case, _rng(case, 1)))
                     without = crps(case, newcomer.forecast(general, [], case, _rng(case, 2)))
-                    rows.append({"year": year, "arm": arm.name, "met": met[case.code], "own": with_own, "industry": without,
+                    listed = newcomer.industries_of(exchange.get(case.code, ""), case.code)
+                    unsorted = crps(case, newcomer.forecast(general, known.by_code().get(case.code, []), case, _rng(case, 3), listed))
+                    rows.append({"year": year, "arm": arm.name, "met": met[case.code], "own": with_own, "exchange": unsorted, "industry": without,
                                  **{rule: _pinball(case.baselines[rule], case.truth or 0.0) for rule in ("rest", "share") if rule in case.baselines}})
         say(f"{target} left out, fiscal {year}")
     names = list(dict.fromkeys(arm.name for arm in plan.arms))
     by_arm = {name: [r for r in rows if r["arm"] == name] for name in names}
     return {"rows": len(by_arm[ALL.name]), "worst_rhat": worst, "arms": {name: _summary(some) for name, some in by_arm.items()},
-            "against_four_fifths": {name: {way: _against(by_arm[name], by_arm[ALL.name], way) for way in ("own", "industry")} for name in names if name != ALL.name}}
+            "against_four_fifths": {name: {way: _against(by_arm[name], by_arm[ALL.name], way) for way in WAYS} for name in names if name != ALL.name}}
 
 
 def _against(some: Sequence[dict[str, Any]], full: Sequence[dict[str, Any]], way: str) -> dict[str, Any]:
@@ -115,7 +119,7 @@ def _against(some: Sequence[dict[str, Any]], full: Sequence[dict[str, Any]], way
 def _summary(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     met = float(np.mean([r["met"][0] for r in rows]))
     out: dict[str, Any] = {"n": len(rows), "met": {"crps": met, "held80": float(np.mean([r["met"][1] for r in rows]))}}
-    for way in ("own", "industry"):
+    for way in WAYS:
         by_year = {str(year): float(np.mean([r[way][0] for r in rows if r["year"] == year]) / np.mean([r["met"][0] for r in rows if r["year"] == year]))
                    for year in sorted({r["year"] for r in rows})}
         out[way] = {"crps": float(np.mean([r[way][0] for r in rows])), "of_met": float(np.mean([r[way][0] for r in rows])) / met,

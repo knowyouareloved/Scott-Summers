@@ -160,7 +160,7 @@ def after_seeing(factors: Factors, z: np.ndarray, seen: np.ndarray, industry: np
         return first, np.ones(int(open_.sum()))
     same_seen = (industry[seen][:, None] == industry[seen][None, :]).astype(float)
     same_cross = (industry[open_][:, None] == industry[seen][None, :]).astype(float)
-    keep = np.argsort(-factors.weight, kind="stable")[: 200]
+    keep = factors.weight > 1e-6 * np.max(factors.weight)
     weight = factors.weight[keep] / np.sum(factors.weight[keep])
     for w, ry, rs in zip(weight, factors.ry[keep], factors.rs[keep]):
         matrix = ry + rs * same_seen + (1 - ry - rs) * np.eye(int(seen.sum()))

@@ -15,10 +15,11 @@ has read a figure of an unseen company.
 """
 from __future__ import annotations
 
+import csv
 import datetime as dt
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
+from typing import Mapping, Sequence
 
 import numpy as np
 from scipy import special
@@ -55,19 +56,19 @@ def shared(fit: hier.Fit, target: str, day: dt.date, use: int = 400) -> Shared:
                   {name: fit.draws[rows, at[name]] for name in EFFECTS})
 
 
-def forecast(known: Shared, own: Sequence[Finished], case: Case, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def forecast(known: Shared, own: Sequence[Finished], case: Case, rng: np.random.Generator,
+             industries: Mapping[str | None, float] | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """w of the open year -> (centres, scales, degrees of freedom), one Student-t per draw, as hier.Fit.predictive gives them.
 
-    `own`: the company's finished years as known on the day (arena.cases.known). A year or an industry the fit has not met is
-    drawn from its population, the same draw wherever it appears.
+    `own`: the company's finished years as known on the day (arena.cases.known). A year the fit has not met is drawn from its
+    population, the same draw wherever it appears. `industries`: which of the fit's industries the company may belong to, with weights before
+    its own years are read (None as a key: an industry of its own, drawn from the population). The company's own years then
+    shift these weights. Left out: the case's own industry, or a new one where the fit has not met it.
     """
     unit, n = known.unit, len(known.globals)
-    met = known.sectors.index(case.sector) if case.sector in known.sectors else -1
-    spread = {name: np.exp(known.of(f"log_tau_{name}")) for name in ("c", "m", "a", "omega", "u", "h")}
-    new = {name: rng.normal(size=n) for name in ("c", "m")}
     rho, lam, kappa, nu = special.expit(known.of("logit_rho")), known.of("lam"), known.of("kappa"), 2 + np.exp(known.of("log_nu"))
-    c = known.of("c0") + spread["c"] * (known.effects["z_c"][:, met] if met >= 0 else new["c"])
-    middle = known.of("m0") + spread["m"] * (known.effects["z_m"][:, met] if met >= 0 else new["m"])
+    spread = {name: np.exp(known.of(f"log_tau_{name}")) for name in ("c", "m", "a", "omega", "u", "h")}
+    wide = lambda v: np.asarray(v)[:, None, None]                                                   # noqa: E731
     fresh: dict[int, tuple[np.ndarray, np.ndarray]] = {}
 
     def of_year(cohort: int) -> tuple[np.ndarray, np.ndarray]:
@@ -78,29 +79,67 @@ def forecast(known: Shared, own: Sequence[Finished], case: Case, rng: np.random.
             fresh[cohort] = spread["u"] * rng.normal(size=n), spread["h"] * rng.normal(size=n)
         return fresh[cohort]
 
-    a = middle[:, None, None] + spread["a"][:, None, None] * LEVELS[None, :, None]
-    omega = spread["omega"][:, None, None] * SCALES[None, None, :]
-    log = np.broadcast_to(-0.5 * LEVELS[None, :, None] ** 2 - 0.5 * SCALES[None, None, :] ** 2, (n, len(LEVELS), len(SCALES))).copy()
-    wide = lambda v: np.asarray(v)[:, None, None]                                                   # noqa: E731
-    for row in own:
-        if row.y is not None and row.before is not None:
-            u, h = of_year(row.cohort)
-            mean = a + wide(rho) * (row.before / unit - a) - wide(c * row.y / unit - u)
-            log_sd = omega + wide(lam + h + kappa * row.half)
-        else:
-            mean, log_sd = a, omega + wide(lam - 0.5 * np.log1p(-rho ** 2))
-        e = (row.w / unit - mean) * np.exp(-log_sd)
-        log -= log_sd + 0.5 * (wide(nu) + 1) * np.log1p(e * e / wide(nu))
-    weight = log.reshape(n, -1)
-    weight = np.cumsum(np.exp(weight - np.max(weight, axis=1, keepdims=True)), axis=1)
-    picked = np.sum(weight < (rng.random(n) * weight[:, -1])[:, None], axis=1)
-    i, j = np.unravel_index(picked, (len(LEVELS), len(SCALES)))
-    step = LEVELS[1] - LEVELS[0], SCALES[1] - SCALES[0]                         # anywhere in the cell, not on its middle
+    wanted: dict[str | None, float] = {}                                    # industries the fit has not met are one: a new one
+    for name, weight in (industries or {case.sector: 1.0}).items():
+        key = name if name in known.sectors else None
+        wanted[key] = wanted.get(key, 0.0) + weight
+    if not wanted or min(wanted.values()) <= 0:
+        raise ValueError("industries need weights above zero")
+    omega = wide(spread["omega"]) * SCALES[None, None, :]
+    prior = -0.5 * LEVELS[None, :, None] ** 2 - 0.5 * SCALES[None, None, :] ** 2
+    grids, middles, changes = [], [], []
+    for name, weight in wanted.items():
+        met = known.sectors.index(name) if name is not None else -1
+        c = known.of("c0") + spread["c"] * (known.effects["z_c"][:, met] if met >= 0 else rng.normal(size=n))
+        middle = known.of("m0") + spread["m"] * (known.effects["z_m"][:, met] if met >= 0 else rng.normal(size=n))
+        a = wide(middle) + wide(spread["a"]) * LEVELS[None, :, None]
+        log = np.broadcast_to(prior + np.log(weight), (n, len(LEVELS), len(SCALES))).copy()
+        for row in own:
+            if row.y is not None and row.before is not None:
+                u, h = of_year(row.cohort)
+                mean = a + wide(rho) * (row.before / unit - a) - wide(c * row.y / unit - u)
+                log_sd = omega + wide(lam + h + kappa * row.half)
+            else:
+                mean, log_sd = a, omega + wide(lam - 0.5 * np.log1p(-rho ** 2))
+            e = (row.w / unit - mean) * np.exp(-log_sd)
+            log -= log_sd + 0.5 * (wide(nu) + 1) * np.log1p(e * e / wide(nu))
+        grids.append(log)
+        middles.append(middle)
+        changes.append(c)
+    mass = np.stack(grids, axis=1).reshape(n, -1)                           # industry x level x scale, side by side
+    mass = np.cumsum(np.exp(mass - np.max(mass, axis=1, keepdims=True)), axis=1)
+    picked = np.sum(mass < (rng.random(n) * mass[:, -1])[:, None], axis=1)
+    which, i, j = np.unravel_index(picked, (len(grids), len(LEVELS), len(SCALES)))
+    rows = np.arange(n)
+    middle, c = np.stack(middles, axis=1)[rows, which], np.stack(changes, axis=1)[rows, which]
+    step = LEVELS[1] - LEVELS[0], SCALES[1] - SCALES[0]                     # anywhere in the cell, not on its middle
     level = middle + spread["a"] * (LEVELS[i] + step[0] * (rng.random(n) - 0.5))
     scale = lam + spread["omega"] * (SCALES[j] + step[1] * (rng.random(n) - 0.5))
     u, h = of_year(case.cohort)
     mean_new = level + rho * (case.before / unit - level) - c * case.y / unit + u
     return mean_new * unit, np.exp(scale + h + kappa * case.half) * unit, nu
+
+
+# ---------- the exchange's 33 industries and our 17 ----------
+
+NEW_INDUSTRY = 5.0                              # weight of "none of ours", in companies: a choice, not tuned on anything
+TABLE = Path(__file__).with_name("industries.csv")     # the 136: EDINET's code list of 27 December 2026 beside our own industries
+
+
+def exchange_of(table: Path = TABLE) -> dict[str, str]:
+    with open(table, encoding="utf-8", newline="") as handle:
+        return {row["code"]: row["exchange"] for row in csv.DictReader(handle)}
+
+
+def industries_of(exchange: str, without: str = "", table: Path = TABLE) -> dict[str | None, float]:
+    """What the exchange's industry says about ours: a weight for each known company of it, where it stands with us, and `NEW_INDUSTRY`
+    for none of ours. `without`: a company that must not speak for itself."""
+    out: dict[str | None, float] = {None: NEW_INDUSTRY}
+    with open(table, encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            if exchange and row["exchange"] == exchange and row["code"] != without:
+                out[row["ours"]] = out.get(row["ours"], 0.0) + 1
+    return out
 
 
 # ---------- on file ----------
