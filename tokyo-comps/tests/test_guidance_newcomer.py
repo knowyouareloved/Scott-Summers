@@ -114,7 +114,7 @@ def test_a_hidden_company_is_in_no_fit_that_forecasts_it(monkeypatch):
 
     ask = newcomer.forecast
     monkeypatch.setattr(entrants, "believed", watch)
-    monkeypatch.setattr(newcomer, "forecast", lambda general, rows, one, rng: (asked.append((len(fitted) - 1, one.code)), ask(general, rows, one, rng))[1])
+    monkeypatch.setattr(newcomer, "forecast", lambda general, rows, one, *rest: (asked.append((len(fitted) - 1, one.code)), ask(general, rows, one, *rest))[1])
     small = entrants.Settings(chains=1, warmup=30, draws=30, use=20, insist=False)
     leftout.table(panel, own, "R", leftout.Plan((2024,), 2, (leftout.ALL, leftout.Arm("14", 14)), small), lambda line: None)
     assert asked and all(code not in fitted[k] for k, code in asked)
