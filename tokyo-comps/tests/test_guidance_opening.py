@@ -198,14 +198,12 @@ def test_a_seal_taken_off_by_hand_is_not_scored(fresh):
 def test_a_run_that_dies_prints_nothing_and_goes_on_to_the_same_result(fresh, opened, monkeypatch, where):
     said = []
     with monkeypatch.context() as m:
-        if where == "in the forecasts":
-            m.setattr(strangers, "table", lambda *a, **k: 1 / 0)
-        else:
-            real = opening.seal._unwrap
-            calls = []
-            m.setattr(opening.seal, "_unwrap", lambda data: real(data) if not calls.append(1) and len(calls) < 3 else 1 / 0)
+        m.setattr(strangers, "table", lambda *a, **k: 1 / 0)
         with pytest.raises(ZeroDivisionError):
             opening.run(**fresh, say=said.append)
+    if where == "while the seal comes off":                                     # as a power cut leaves it: the log is written, half of the parts are out
+        for path in sorted((fresh["work"] / "parts" / "opened").iterdir())[3:]:
+            path.unlink()
     assert not fresh["out"].exists() and len(said) == 1 and "before the opening" in said[0]
     result = opening.run(**fresh, say=said.append)
     assert (fresh["out"] / "forecasts.csv.gz").read_bytes() == (opened[1]["out"] / "forecasts.csv.gz").read_bytes() and result["claims"] == opened[0]["claims"]
