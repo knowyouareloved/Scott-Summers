@@ -75,7 +75,7 @@ function page(lang, { shell, esc, more, CODE }) {
   <h2 id="cannot">${t.not}</h2>
   <div class="two">${t.nots.map(([a, b]) => `<div><h3>${a}</h3><p>${b}</p></div>`).join("")}</div>
   <details><summary>${t.fold}</summary>${t.folded.map((p) => `<p>${p}</p>`).join("")}</details>
-  ${more([[`../machine/${lang === "ja" ? "ja.html" : ""}`, t.links.inside], [`${base}tokyo-comps/#at=record${lang === "ja" ? "&amp;lang=ja" : ""}`, t.links.record], [doc("tokyo-comps/docs/ARENA.md"), t.links.rule]])}
+  ${more([[`../machine/${lang === "ja" ? "ja.html" : ""}`, t.links.inside], [`../sky/${lang === "ja" ? "ja.html" : ""}`, t.links.sky], [`${base}tokyo-comps/#at=record${lang === "ja" ? "&amp;lang=ja" : ""}`, t.links.record], [doc("tokyo-comps/docs/ARENA.md"), t.links.rule]])}
 </section>`;
   return shell({ lang, base, path: `home/company/${lang === "ja" ? "ja.html" : ""}`, other: `home/company/${lang === "ja" ? "" : "ja.html"}`, title: t.title, about: t.about, main, script: "company/page.js", cls: "contest", css: ["company/company.css"] });
 }
