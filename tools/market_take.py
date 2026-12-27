@@ -15,11 +15,13 @@ import io
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tokyo-comps"))
-from market.split import group  # noqa: E402  (standard library only, like this file)
+from market.split import GROUPS, group  # noqa: E402  (standard library only, like this file)
 
 INTO = "tokyo-comps/data/market/census"
 LIMITS = {"reports.csv.gz": 45_000_000, "filers.csv": 5_000_000, "census.json": 200_000}     # bytes as handed over
@@ -30,7 +32,25 @@ FILERS = ["edinet_code", "group", "sec_codes", "filer_name", "first_filed", "las
           "other_quarters", "quarter_unknown", "amendments", "no_csv", "linked_to"]
 SAID = {"schema", "first_day", "last_day", "days", "entries", "entries_by_type", "companies", "reports", "withdrawn", "linked_across_groups",
         "reports_by_year", "by_group", "note", "days_missing"}
+KINDS = "annual|half|other_quarters|quarter_unknown|amendments|companies"
+NOTE = "Counts of EDINET's daily lists. No document was opened and no figure of a statement was read."
 DOC, DAY, EDINET = re.compile(r"S[0-9A-Z]{7}"), re.compile(r"20\d\d-\d\d-\d\d"), re.compile(r"E\d{5}")
+
+
+def counts(said: dict[str, Any], filers: list[dict[str, str]]) -> None:
+    """census.json holds counts under names known here, two days and one sentence; or ValueError."""
+    def numbers(value: Any, names: str) -> bool:
+        return isinstance(value, dict) and all(re.fullmatch(names, k) and type(n) is int and n >= 0 for k, n in value.items())
+    ok = said["note"] == NOTE and all(type(said[k]) is int and said[k] >= 0 for k in SAID - {
+        "schema", "note", "first_day", "last_day", "entries_by_type", "reports_by_year", "by_group"})
+    ok = ok and all(isinstance(said[k], str) and DAY.fullmatch(said[k]) for k in ("first_day", "last_day"))
+    ok = ok and numbers(said["entries_by_type"], "[0-9]{3}|none|other")
+    for name, inside in (("reports_by_year", "20[0-9][0-9]"), ("by_group", "|".join(GROUPS))):
+        ok = ok and isinstance(said[name], dict) and all(re.fullmatch(inside, k) and numbers(v, KINDS) for k, v in said[name].items())
+    if not ok:
+        raise ValueError("census.json holds something else than counts")
+    if {g: v.get("companies") for g, v in said["by_group"].items()} != dict(Counter(f["group"] for f in filers)):
+        raise ValueError("census.json counts other groups than the table of filers")
 
 
 def table(text: str, columns: list[str], name: str) -> list[dict[str, str]]:
@@ -69,6 +89,7 @@ def look(folder: Path) -> dict[str, bytes]:
         raise ValueError("census.json does not count what the tables hold")
     if set(said) != SAID:
         raise ValueError(f"census.json says other things: {sorted(set(said) ^ SAID)}")
+    counts(said, filers)
     if wrong := [f["edinet_code"] for f in filers if f["group"] != group(f["edinet_code"])]:
         raise ValueError(f"{len(wrong)} companies are not in the group the public rule gives them")
     if said.get("days_missing") != 0:

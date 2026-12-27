@@ -44,6 +44,7 @@ FIELDS = {"docID": "doc_id", "docTypeCode": "doc_type", "edinetCode": "edinet_co
 COLUMNS = ["listed_on", *FIELDS.values()]
 FILER_COLUMNS = ["edinet_code", "group", "sec_codes", "filer_name", "first_filed", "last_filed",
                  "annual", "half", "other_quarters", "quarter_unknown", "amendments", "no_csv", "linked_to"]
+NOTE = "Counts of EDINET's daily lists. No document was opened and no figure of a statement was read."
 COMPANIES = "010"       # the ordinance on companies' disclosure; funds and REITs file under another one
 
 
@@ -221,7 +222,7 @@ def summary(days: Days, rows: list[dict[str, str]], who: list[dict[str, Any]]) -
             "linked_across_groups": sum(any(group[o] != f["group"] for o in f["linked_to"].split()) for f in who),
             "reports_by_year": {y: dict(sorted(c.items())) for y, c in sorted(by_year.items())},
             "by_group": {g: dict(sorted(by_group[g].items())) for g in split.GROUPS if g in by_group},
-            "note": "Counts of EDINET's daily lists. No document was opened and no figure of a statement was read."}
+            "note": NOTE}
 
 
 def missing(held: list[str], today: dt.date) -> int:

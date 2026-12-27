@@ -159,3 +159,13 @@ def test_a_name_with_an_odd_character_does_not_cost_the_whole_census(one_year, t
     server = Fake(lambda day, times, key: listing(day, [entry(filerName="例\r\n<株式会社>\x1b")] if day == "2026-06-26" else []))
     _, _, out = census(server, tmp_path)
     assert set(take().look(out)) == {"reports.csv.gz", "filers.csv", "census.json"}
+
+
+@pytest.mark.parametrize("change", [{"note": "<img src=x>"}, {"note": "anything else"}, {"entries_by_type": {"free text of any length": 1}},
+                                    {"by_group": {"sealed": {"companies": 1, "a figure": 123456789}}}, {"withdrawn": "many"}, {"last_day": "tomorrow"}])
+def test_the_counts_of_the_census_are_counts_and_nothing_else(one_year, tmp_path, change):
+    _, said, out = census(Fake(lambda day, times, key: listing(day, [entry()] if day == "2026-06-26" else [])), tmp_path)
+    assert take().look(out)
+    (out / "census.json").write_text(json.dumps({**said, **change}, ensure_ascii=False))
+    with pytest.raises(ValueError):
+        take().look(out)

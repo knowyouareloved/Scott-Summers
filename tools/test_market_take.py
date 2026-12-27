@@ -25,11 +25,13 @@ class Take(unittest.TestCase):
         self.dir = Path(tmp.name)
         self.put()
 
-    def put(self, report: str = REPORT, filer: str = FILER, reports: int = 1, missing: int = 0, **more: int) -> None:
+    def put(self, report: str = REPORT, filer: str = FILER, reports: int = 1, missing: int = 0, **more: object) -> None:
         (self.dir / "reports.csv.gz").write_bytes(gzip.compress((",".join(mt.REPORTS) + "\n" + report + "\n").encode()))
         (self.dir / "filers.csv").write_text(",".join(mt.FILERS) + "\n" + filer + "\n", encoding="utf-8")
         (self.dir / "census.json").write_text(json.dumps({
-            **dict.fromkeys(mt.SAID, 0), "schema": "tokyo-comps/market-census@1", "reports": reports, "companies": 1, "days_missing": missing, **more}))
+            **dict.fromkeys(mt.SAID, 0), "schema": "tokyo-comps/market-census@1", "reports": reports, "companies": 1, "days_missing": missing,
+            "first_day": "2020-06-25", "last_day": "2020-06-26", "entries_by_type": {"120": 1, "none": 2}, "note": mt.NOTE,
+            "reports_by_year": {"2020": {"annual": 1}}, "by_group": {mt.group("E00001"): {"annual": 1, "companies": 1}}, **more}))
 
     def test_a_good_census(self) -> None:
         self.assertEqual(set(mt.look(self.dir)), set(mt.LIMITS))
@@ -43,6 +45,8 @@ class Take(unittest.TestCase):
             "another count": lambda: self.put(reports=2),
             "a census with holes": lambda: self.put(missing=4),
             "a word more in the counts": lambda: self.put(note2=1),
+            "a figure among the counts": lambda: self.put(by_group={mt.group("E00001"): {"companies": 1, "sales": 5}}),
+            "a sentence of its own": lambda: self.put(note="look here"),
             "a company moved to another group": lambda: self.put(filer=FILER.replace(mt.group("E00001"), "reader")),
             "another filer": lambda: self.put(filer=FILER.replace("E00001", "E00002")),
             "an odd document": lambda: self.put(report=REPORT.replace("S100ABCD", "../../x")),
