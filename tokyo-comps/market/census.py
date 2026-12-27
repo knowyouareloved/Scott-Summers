@@ -41,6 +41,7 @@ FIELDS = {"docID": "doc_id", "docTypeCode": "doc_type", "edinetCode": "edinet_co
           "formCode": "form", "fundCode": "fund_code", "parentDocID": "parent_doc_id",
           "withdrawalStatus": "withdrawn", "docInfoEditStatus": "edited", "disclosureStatus": "disclosure",
           "csvFlag": "csv"}
+HELD_HERE = Path(__file__).resolve().parents[1] / "data" / "market" / "census"
 COLUMNS = ["listed_on", *FIELDS.values()]
 FILER_COLUMNS = ["edinet_code", "group", "sec_codes", "filer_name", "first_filed", "last_filed",
                  "annual", "half", "other_quarters", "quarter_unknown", "amendments", "no_csv", "linked_to"]
@@ -240,8 +241,25 @@ def to_csv(rows: Iterable[dict[str, Any]], columns: list[str]) -> str:
     return out.getvalue()
 
 
-def build(days: Days, out: Path, today: dt.date) -> dict[str, Any]:
+def no_longer_shown(former: Path, first_day: str) -> list[dict[str, str]]:
+    """The reports of the census before this one from days that EDINET has stopped showing since."""
+    path = former / "reports.csv.gz"
+    if not path.exists():
+        return []
+    rows = csv.DictReader(io.StringIO(gzip.decompress(path.read_bytes()).decode("utf-8")))
+    if rows.fieldnames != COLUMNS:
+        raise ValueError(f"{path} has other columns")
+    return [r for r in rows if r["listed_on"] < first_day]
+
+
+def build(days: Days, out: Path, today: dt.date, former: Path | None = None) -> dict[str, Any]:
+    """`former`: the folder of the census before this one. The ten years move on by a day every day: without it a census
+    of a month later would lose the oldest month."""
     rows = reports(days)
+    first = next((held["day"] for held in days.all()), None)
+    if former and first:
+        have = {r["doc_id"] for r in rows}
+        rows = [r for r in no_longer_shown(former, first) if r["doc_id"] not in have] + rows
     who = filers(rows)
     said = {**summary(days, rows, who), "days_missing": missing([h["day"] for h in days.all()], today)}
     write_atomic(out / "reports.csv.gz", gzip.compress(to_csv(rows, COLUMNS).encode(), 9, mtime=0))
@@ -258,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     days = Days(args.work)
     if args.build:
-        said = build(days, args.build, dt.datetime.now(ed.JST).date())
+        said = build(days, args.build, dt.datetime.now(ed.JST).date(), HELD_HERE)
         print(json.dumps({k: said[k] for k in ("first_day", "last_day", "days", "entries", "companies", "reports", "days_missing", "by_group")}, indent=1))
         if said["days_missing"]:
             print(f"not complete: {said['days_missing']} days are missing. Run it again: it goes on behind the days it has.", file=sys.stderr)

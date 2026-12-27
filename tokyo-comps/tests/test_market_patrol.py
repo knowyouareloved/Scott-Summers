@@ -169,3 +169,17 @@ def test_the_counts_of_the_census_are_counts_and_nothing_else(one_year, tmp_path
     (out / "census.json").write_text(json.dumps({**said, **change}, ensure_ascii=False))
     with pytest.raises(ValueError):
         take().look(out)
+
+
+def test_a_census_of_a_month_later_keeps_what_edinet_no_longer_shows(one_year, tmp_path):
+    old, new = entry("S1000001", "E00001"), entry("S1000002", "E00002", secCode="56780")
+    lists = {"2025-12-29": [old], "2026-06-26": [new]}
+    server = Fake(lambda day, times, key: listing(day, lists.get(day, [])))
+    _, first, _ = census(server, tmp_path / "a")
+    assert first["reports"] == 2
+    later = TODAY + dt.timedelta(days=31)       # no cache left, and the oldest month is gone from EDINET
+    days = ce.Days(tmp_path / "b" / "work")
+    ce.ask(server.client(today=later), days, NEVER, server.clock, quiet)
+    said = ce.build(days, tmp_path / "b" / "out", later, tmp_path / "a" / "out")
+    assert [r["doc_id"] for r in table(tmp_path / "b" / "out")] == ["S1000001", "S1000002"]
+    assert said["companies"] == 2 and said["reports"] == 2 and take().look(tmp_path / "b" / "out")

@@ -55,6 +55,9 @@ permission, and if EDINET says it is too much, it stops.
 
 **Oldest first.** EDINET shows a report for ten years, so the oldest day is the only one that waiting can lose.
 
+**A second census** keeps what the first one listed and EDINET has stopped showing since: those rows are carried over, and `first_day` in
+`census.json` says from which day on this census asked by itself. A report withdrawn after its day was asked is noticed only when that day is asked again.
+
 **Resumable.** A day of the census is one file, 200 reports of the fetch are one part with a ledger written last. A run
 that dies loses at most the part it was in. A test kills a run twice in the middle of a part, breaks three answers, and
 compares the end with an undisturbed run: the same lines.
