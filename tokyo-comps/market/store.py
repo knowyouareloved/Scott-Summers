@@ -16,7 +16,6 @@ import gzip
 import hashlib
 import json
 import sys
-from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -28,26 +27,37 @@ from .seal import Sealed
 COLUMNS = ("doc_id", "edinet_code", "filed_year", "element", "context", "unit", "value")
 
 
-def tables(parts: Parts) -> dict[tuple[str, str], list[tuple[str, ...]]]:
-    """(annual | in_year, year of filing) -> sorted lines, only of reports the ledgers call held."""
+def years(parts: Parts) -> list[tuple[str, str]]:
+    """(annual | in_year, year of filing) of everything held."""
     if parts.group == "sealed":
         raise Sealed("the lines of sealed companies are not turned into a table")
     if bad := parts.damaged():
         raise ValueError(f"not what was written: {', '.join(bad)}")
-    out: dict[tuple[str, str], list[tuple[str, ...]]] = defaultdict(list)
+    return sorted({(_kind(r), r["listed_on"][:4]) for r in parts.reports().values() if r["status"] == "held"})
+
+
+def _kind(report: dict[str, Any]) -> str:
+    return "annual" if report["doc_type"] in ANNUAL else "in_year"
+
+
+def lines(parts: Parts, kind: str, year: str) -> list[tuple[str, ...]]:
+    """The sorted lines of one kind of report and one year. One at a time: ten years of two thousand companies do
+    not fit into the memory of a small machine."""
+    out: list[tuple[str, ...]] = []
     latest = parts.reports()
     for led in parts.ledgers():
-        mine = {r["doc_id"]: r for r in led["reports"] if r["status"] == "held" and latest[r["doc_id"]]["part"] == led["part"]}
+        mine = {r["doc_id"]: r for r in led["reports"] if r["status"] == "held" and _kind(r) == kind and r["listed_on"][:4] == year
+                and latest[r["doc_id"]]["part"] == led["part"]}
+        if not mine:
+            continue
         text = gzip.decompress((parts.root / led["file"]).read_bytes()).decode("utf-8").split("\n")
         if tuple(text[0].split("\t")) != LINES:
             raise ValueError(f"{led['file']}: unknown columns {text[0]!r}")
         for line in text[1:-1]:
             doc, element, context, unit, value = line.split("\t")
-            r = mine.get(doc)
-            if r:
-                year = r["listed_on"][:4]
-                out["annual" if r["doc_type"] in ANNUAL else "in_year", year].append((doc, r["edinet_code"], year, element, context, unit, value))
-    return {k: sorted(v) for k, v in sorted(out.items())}
+            if doc in mine:
+                out.append((doc, mine[doc]["edinet_code"], year, element, context, unit, value))
+    return sorted(out)
 
 
 def write(parts: Parts, out: Path) -> dict[str, Any]:
@@ -55,7 +65,8 @@ def write(parts: Parts, out: Path) -> dict[str, Any]:
     import pyarrow.parquet as pq
 
     files: dict[str, dict[str, Any]] = {}
-    for (kind, year), rows in tables(parts).items():
+    for kind, year in years(parts):
+        rows = lines(parts, kind, year)
         path = out / kind / f"{year}.parquet"
         path.parent.mkdir(parents=True, exist_ok=True)
         table = pa.table({c: [r[i] for r in rows] for i, c in enumerate(COLUMNS)})

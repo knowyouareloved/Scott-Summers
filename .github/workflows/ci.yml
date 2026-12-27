@@ -164,6 +164,8 @@ jobs:
     - run: pip install -r requirements-dev.txt
     - name: Types
       run: mypy
+    - name: Types of the market package
+      run: mypy --config-file market/mypy.ini
     # Tests of the lab, the nowcast, the arena and the guidance need their pinned packages: they run in their own jobs below.
     - name: Python tests
       run: python -m pytest -q --ignore-glob='tests/test_lab_*' --ignore-glob='tests/test_nowcast_*' --ignore-glob='tests/test_arena_*' --ignore-glob='tests/test_guidance_*'
@@ -184,6 +186,26 @@ jobs:
         node-version: '22'
     - name: JS tests
       run: node --test tests/*.test.mjs
+  # The one part of the market package that needs more than the refresh does: Parquet (docs/MARKET.md).
+  tokyo-market-store:
+    name: 'tokyo-comps: market store'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MARKET_REQUIRED: '1'
+    defaults:
+      run:
+        working-directory: tokyo-comps
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: pip
+        cache-dependency-path: tokyo-comps/**/requirements*.txt
+    - run: pip install -r requirements-dev.txt -r market/requirements.txt
+    - name: Kept lines become a table, and a changed file is seen
+      run: python -m pytest -q tests/test_market_store.py
   tokyo-lab:
     name: 'tokyo-comps: lab'
     runs-on: ubuntu-latest
@@ -392,6 +414,8 @@ jobs:
       run: tools/land-check.sh
     - name: Each of those rules sees the fault it is there for
       run: python3 -m unittest tools/test_land_check.py
+    - name: The census of the market is taken in by name and looked at, and its workflow is still a draft
+      run: python3 -m unittest tools/test_market_take.py
     # Every command of the refresh made to fail in turn: the old files must be back and the frozen ones never move.
     - name: The refresh is all or nothing, stage by stage
       run: python3 -m unittest tools/test_refresh.py

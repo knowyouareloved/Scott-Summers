@@ -1,0 +1,109 @@
+# The whole market
+
+How this project goes from 136 companies to every listed company that files with EDINET, ten years deep. Written on
+27 December 2026, **before the first request was sent**. Everything below runs and is tested on invented companies and on
+the 5,071 real reports already held; nothing of a new company has been fetched or read.
+
+## The size, as far as it is known
+
+| | | How known |
+|---|---|---|
+| Filers EDINET marks as listed | 3,818 | [EDINET's code list](https://disclosure2dl.edinet-fsa.go.jp/searchdocument/codelist/Edinetcode.zip), 27 December 2026 |
+| Banks, insurers, brokers | 134 | the same list, by industry |
+| Reports of one company in ten years | 11.9 annual, 25.4 in-year | average of our 136, amendments included |
+| Companies that left the market in those years | not known | the census will say; for planning 4,500 companies in all, a guess |
+
+## The stages
+
+| Stage | Command | Asks EDINET for | About |
+|---|---|---|---|
+| 0 Census | `python -m market.census` | 3,652 daily lists, no document | 2.6 hours |
+| 1 Reader group, 10% | `python -m market.fetch --group reader` | 9,900 reports | 7 hours |
+| 2 Workshop, 40% | `--group workshop` | 39,600 | 29 hours |
+| 3 Sealed, 50% | `--group sealed` | 49,500 | 36 hours |
+| 4 First and third quarters | `--also-quarters` | 65,000 | 47 hours |
+
+Hours are for one request at a time with two seconds of rest after each answer; the numbers of reports rest on the guess
+above. Each stage is useful if the next never happens.
+
+**Polite.** EDINET's [terms](https://disclosure2dl.edinet-fsa.go.jp/guide/static/disclosure/WZEK0030.html) (revised on 11 December 2026) forbid "a large
+number of accesses in a short time" and name no number. The client rests, doubles its rest and waits five minutes at the
+first "too many requests", and ends the run at the second (`market/polite.py`). That is our reading of polite. It is not a
+permission, and if EDINET says it is too much, it stops.
+
+**Oldest first.** EDINET shows a report for ten years, so the oldest day is the only one that waiting can lose.
+
+**Resumable.** A day of the census is one file, 200 reports of the fetch are one part with a ledger written last. A run
+that dies loses at most the part it was in. A test kills a run twice in the middle of a part, breaks three answers, and
+compares the end with an undisturbed run: the same lines.
+
+## Who may be looked at
+
+`market/split.py` puts every company into a group by the SHA-256 of a fixed public text and its EDINET code:
+
+| Group | Share | For |
+|---|---|---|
+| known | the 136 | the studies and the locked record |
+| reader | 10% | the reader of filings may be tried, looked at and mended |
+| workshop | 40% | models may be trained and compared |
+| sealed | 50% | nobody reads what they reported before a protocol is public |
+
+A sealed report is downloaded, checked and put away in one step. What leaves the program is counts, checksums and, for each
+check, pass or fail; never a figure, also not in a log or an error message (a test looks for every figure). `market/seal.py`
+opens the seal once, and only for a protocol that is committed, part of `origin/main`, and names the seal by its checksum.
+
+The seal is no secret. The filings are public and anybody can read them. It shows in which order this project
+worked, and it keeps a figure from being seen by accident.
+
+## Is it read right?
+
+The reader is the one the studies were frozen with, imported and not changed. Taken through this new route, the 136
+companies give the frozen panels again: 109,627 and 89,737 rows, none different.
+
+On companies it was not made on, the reader makes mistakes. The refresh of 26 December added 34 such companies to the
+comparison table, and 10 of them have a figure that fails a check (0 of the 24 it was made on). All ten are about debt, cash,
+depreciation, share counts or the spelling of a name; none is sales or operating income, the two figures forecast here.
+0 of 34 leaves up to 9% possible. The reader group is there to find out.
+
+Checks inside one report (`market/gates.py`), and what they saw of figures made 3% wrong on purpose:
+
+| | Annual reports | In-year reports |
+|---|---|---|
+| Real reports of the 136 that fail a check | 0 of 1,612 | 0 of 3,459 |
+| Wrong sales seen | 88% | 86% |
+| Wrong operating income seen | 70% | 72% |
+
+Under Japanese GAAP every planted fault in operating income is seen, because the statement adds up to ordinary income. **Under IFRS
+none is**: no other place of the same report states it. There only next year's report helps, which repeats the figure. On the
+136, 42 of 2,214 such pairs differ by more than 1%, mostly restatements by the company.
+
+Before a group is used: every report the census names is held or listed with a reason, under 0.5% failed; no report under
+another filer's name; under 0.5% fail a check, and those are left out and counted; at least 97% of the pairs agree; and for the reader
+group 200 figures drawn at random and read by hand on EDINET's page, at most one wrong.
+
+**What stays unknown is published as unknown.** Operating income is stated in all annual reports under Japanese GAAP here, in 422 of
+578 under IFRS and in 8 of 17 under US GAAP. Nothing is filled in.
+
+**Banks, insurers and brokers** are shown and never scored. They have no sales in the sense of the others, and their table
+calls their revenue by a name (`OrdinaryIncome`, 経常収益) that the frozen reader takes for a profit. `market/panel.py` drops that row
+unless the company also states sales. Real estate trusts file under another ordinance and are not in.
+
+## Where it is kept
+
+Kept lines as Parquet, one file per kind and year, attached to a release; their checksums, the census and the panels in
+git. Measured on the 5,071 reports: 3.5 kB per annual report, 0.8 kB per in-year report, so about 220 MB for everything. A release
+can be edited, so the checksums in git are what counts. Downloads are not kept: the ledger has the SHA-256 of each.
+
+## The first run
+
+`market/census-workflow.draft.yml` is a draft and does nothing where it lies. It keeps every rule of the refresh: started by hand,
+on `main` only, the job with the key cannot write, the job that writes has no key and takes three files by name (`tools/market_take.py`).
+It needs a third name in rule 2 of `tools/land_check.py`, which is the owner's to allow. The same command runs on any computer
+that has the key.
+
+## Try it
+
+    python -m market.rehearse --work /tmp/market      # no key, no network: ten invented years with faults, a minute or two
+    python -m pytest tests/test_market.py
+
+Source of all data: EDINET, Financial Services Agency of Japan (PDL 1.0), processed by this project.

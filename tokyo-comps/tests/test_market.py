@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from market import census as ce, fetch as fe, gates, rehearse as rh, seal, split
+from market import census as ce, fetch as fe, gates, panel as mp, rehearse as rh, seal, split, store
 from market.polite import COOL_DOWN, REST, Stop
 from pipeline import archive as ar, inyear as iy, panel as pn, parse as ps, synthetic as sy
 
@@ -29,7 +29,7 @@ def held(world, tmp_path_factory):
     clock = rh.Clock()
     server = rh.Server(world, clock)
     assert ce.ask(rh.client(server, world["today"]), ce.Days(work), NEVER, clock, quiet) == (0, "")
-    ce.build(ce.Days(work), work / "out")
+    ce.build(ce.Days(work), work / "out", world["today"])
     return work, server, fe.read_reports(work / "out" / "reports.csv.gz")
 
 
@@ -102,10 +102,12 @@ def test_a_census_killed_twice_is_the_census_that_was_not(world, held, tmp_path)
     for minutes in (30, 60):
         left, why = ce.ask(rh.client(server, world["today"]), ce.Days(tmp_path), clock() + minutes * 60, clock, quiet)
         assert left and why == "time budget reached"
+        assert ce.build(ce.Days(tmp_path), tmp_path / "part", world["today"])["days_missing"] > 1000
         half = next((tmp_path / "days").glob("*/*.gz"))
     half.write_bytes(half.read_bytes()[:20])          # a file cut short by a dying machine
     assert ce.ask(rh.client(server, world["today"]), ce.Days(tmp_path), NEVER, clock, quiet) == (0, "")
-    ce.build(ce.Days(tmp_path), tmp_path / "out")
+    ce.build(ce.Days(tmp_path), tmp_path / "out", world["today"])
+    assert json.loads((tmp_path / "out" / "census.json").read_text())["days_missing"] == 0
     for name in ("reports.csv.gz", "filers.csv", "census.json"):
         assert (tmp_path / "out" / name).read_bytes() == (work / "out" / name).read_bytes(), name
 
@@ -296,3 +298,68 @@ def test_no_check_cries_wolf_and_planted_faults_are_seen():
 def test_a_report_filed_by_somebody_else_is_seen():
     rows, facts, meta = next(real(8))
     assert gates.check(rows, facts, {**meta, "edinet_code": "E99999"})["identity"] == "fail"
+
+
+# -- the panels ---------------------------------------------------------------------------------
+def held_here(codes, tmp_path):
+    """Kept reports of ours, brought into the new parts, with their entries as a census would list them."""
+    docs, census = [], []
+    for archive in (ar.Archive(ROOT / "data" / "history"), iy.archive_of(ROOT / "data" / "inyear")):
+        for code, facts, m in archive.filings():
+            if code in codes:
+                docs.append((m["filing_date"], m["doc_id"], m, facts))
+                census.append({"doc_id": m["doc_id"], "doc_type": m["doc_type"], "edinet_code": m["edinet_code"], "sec_code": code + "0",
+                               "submitted": m["filing_date"], "listed_on": m["filing_date"], "period_start": m.get("period_start") or "",
+                               "period_end": m.get("period_end") or ""})
+    docs.sort(key=lambda d: d[:2])
+    parts = fe.Parts(tmp_path / "work", "known")
+    for i in range(0, len(docs), 60):
+        text, ledger = ["\t".join(fe.LINES)], []
+        for day, doc, m, facts in docs[i:i + 60]:
+            text += fe.as_lines(doc, facts)
+            ledger.append({"doc_id": doc, "edinet_code": m["edinet_code"], "doc_type": m["doc_type"], "listed_on": day, "status": "held"})
+        parts.write(i // 60 + 1, "\n".join(text) + "\n", {}, ledger)
+    return parts, census
+
+
+def test_the_new_route_gives_the_frozen_panels_line_for_line(tmp_path):
+    """Hitachi (a rule of its own), Subaru (the odd name for profit), Tsuruha (a short year), Lawson (left the market).
+    Over all 136 it was done once, by hand, with the same end: 109,627 and 89,737 rows, none different."""
+    codes = {"6501", "7270", "3391", "2651"}
+    parts, census = held_here(codes, tmp_path)
+    said = mp.build(parts, census, tmp_path / "out")
+    assert said["companies"] == 4 and not said["unreadable"]
+    for name, frozen in (("history", "history"), ("inyear", "inyear")):
+        ours = gzip.decompress((tmp_path / "out" / f"{name}.csv.gz").read_bytes()).decode().split("\n")
+        theirs = (ROOT / "data" / frozen / "facts.csv").read_text(encoding="utf-8").split("\n")
+        assert ours[0] == theirs[0]
+        assert sorted(ours[1:]) == sorted([x for x in theirs[1:] if x[:4] in codes] + [""])
+
+
+def test_a_bank_has_no_ordinary_profit_made_of_its_revenue():
+    row = {"doc_id": "B1", "scope": "consolidated", "metric": "ordinary_income", "element": mp.ORDINARY_REVENUE}
+    profit = {**row, "element": "jpcrp_cor:OrdinaryIncomeLossSummaryOfBusinessResults"}
+    sales = {**row, "metric": "revenue", "element": "jpcrp_cor:NetSalesSummaryOfBusinessResults"}
+    assert mp.drop_ordinary_revenue([row, profit]) == [profit]
+    assert mp.drop_ordinary_revenue([row, sales]) == [row, sales]
+
+
+def test_next_years_report_shows_a_wrong_profit_under_ifrs():
+    """The fault no check inside one report can see (above)."""
+    archive, cfg = ar.Archive(ROOT / "data" / "history"), ps.load_elements()
+    filings = [(c, f, m) for c, f, m in archive.filings() if c == "2502"]      # Asahi
+    rows = pn.build_facts(filings, cfg)
+    compared, different = mp.next_year(rows)
+    assert compared >= 14
+    wrong = next(r for r in rows if r["metric"] == "operating_income" and r["rel_year"] == 0 and r["primary"] and r["doc_type"] == "120"
+                 and r["fiscal_year_end"] == "2023-12-31")
+    wrong["value"] *= 1.03
+    assert mp.next_year(rows) == (compared, different + 1)
+
+
+def test_nothing_reads_the_sealed_group(tmp_path):
+    parts = fe.Parts(tmp_path, "sealed")
+    with pytest.raises(seal.Sealed):
+        mp.build(parts, [], tmp_path / "out")
+    with pytest.raises(seal.Sealed):
+        store.years(parts)

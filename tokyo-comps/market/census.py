@@ -187,6 +187,13 @@ def summary(days: Days, rows: list[dict[str, str]], who: list[dict[str, Any]]) -
             "note": "Counts of EDINET's daily lists. No document was opened and no figure of a statement was read."}
 
 
+def missing(held: list[str], today: dt.date) -> int:
+    """Days of the ten years that are not held. One or two at either end may be the turn of the day during a run."""
+    have = set(held)
+    gone = [d for d in window(today) if d.isoformat() not in have]
+    return len([d for d in gone if window(today)[0] + dt.timedelta(days=2) <= d <= today - dt.timedelta(days=3)])
+
+
 def to_csv(rows: Iterable[dict[str, Any]], columns: list[str]) -> str:
     out = io.StringIO()
     w = csv.DictWriter(out, columns, lineterminator="\n", extrasaction="ignore")
@@ -195,10 +202,10 @@ def to_csv(rows: Iterable[dict[str, Any]], columns: list[str]) -> str:
     return out.getvalue()
 
 
-def build(days: Days, out: Path) -> dict[str, Any]:
+def build(days: Days, out: Path, today: dt.date) -> dict[str, Any]:
     rows = reports(days)
     who = filers(rows)
-    said = summary(days, rows, who)
+    said = {**summary(days, rows, who), "days_missing": missing([h["day"] for h in days.all()], today)}
     write_atomic(out / "reports.csv.gz", gzip.compress(to_csv(rows, COLUMNS).encode(), 9, mtime=0))
     write_atomic(out / "filers.csv", to_csv(who, FILER_COLUMNS))
     write_atomic(out / "census.json", json.dumps(said, ensure_ascii=False, indent=1) + "\n")
@@ -213,9 +220,11 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     days = Days(args.work)
     if args.build:
-        said = build(days, args.build)
-        print(json.dumps({k: said[k] for k in ("first_day", "last_day", "days", "entries", "companies", "reports", "by_group")}, indent=1))
-        return 0
+        said = build(days, args.build, dt.datetime.now(ed.JST).date())
+        print(json.dumps({k: said[k] for k in ("first_day", "last_day", "days", "entries", "companies", "reports", "days_missing", "by_group")}, indent=1))
+        if said["days_missing"]:
+            print(f"not complete: {said['days_missing']} days are missing. Run it again: it goes on behind the days it has.", file=sys.stderr)
+        return 1 if said["days_missing"] else 0
     try:
         client = Polite()
     except ed.EdinetError as e:

@@ -109,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     server = Server(world, clock, {40: too_many, 90: broken, 300: dropped, 3900: cut})
     days = ce.Days(args.work)
     print(ce.ask(client(server, world["today"]), days, float("inf"), clock))
-    said = ce.build(days, args.work / "census")
+    said = ce.build(days, args.work / "census", world["today"])
     print(json.dumps(said["by_group"]))
     rows = fe.read_reports(args.work / "census" / "reports.csv.gz")
     for group in split.GROUPS[1:]:
