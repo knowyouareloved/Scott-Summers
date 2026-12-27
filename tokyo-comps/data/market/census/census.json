@@ -1,0 +1,155 @@
+{
+ "schema": "tokyo-comps/market-census@1",
+ "first_day": "2016-12-28",
+ "last_day": "2026-12-27",
+ "days": 3652,
+ "entries": 891874,
+ "entries_by_type": {
+  "030": 39012,
+  "040": 11415,
+  "080": 824,
+  "090": 3051,
+  "100": 987,
+  "120": 75520,
+  "130": 7102,
+  "135": 38836,
+  "136": 311,
+  "140": 85165,
+  "150": 3451,
+  "160": 21988,
+  "170": 380,
+  "180": 37403,
+  "190": 1534,
+  "200": 781,
+  "210": 85,
+  "220": 6174,
+  "230": 110,
+  "235": 19511,
+  "236": 306,
+  "240": 623,
+  "250": 512,
+  "260": 1,
+  "270": 603,
+  "280": 2,
+  "290": 483,
+  "300": 285,
+  "310": 8,
+  "350": 64619,
+  "360": 9644,
+  "none": 461148
+ },
+ "companies": 4478,
+ "reports": 143510,
+ "withdrawn": 788,
+ "linked_across_groups": 57,
+ "reports_by_year": {
+  "2016": {
+   "amendments": 1,
+   "annual": 3,
+   "half": 6,
+   "other_quarters": 6
+  },
+  "2017": {
+   "amendments": 377,
+   "annual": 3593,
+   "half": 3561,
+   "other_quarters": 7115,
+   "quarter_unknown": 30
+  },
+  "2018": {
+   "amendments": 718,
+   "annual": 3694,
+   "half": 3648,
+   "other_quarters": 7302,
+   "quarter_unknown": 30
+  },
+  "2019": {
+   "amendments": 919,
+   "annual": 3769,
+   "half": 3722,
+   "other_quarters": 7482,
+   "quarter_unknown": 29
+  },
+  "2020": {
+   "amendments": 1024,
+   "annual": 3813,
+   "half": 3759,
+   "other_quarters": 7575,
+   "quarter_unknown": 29
+  },
+  "2021": {
+   "amendments": 1003,
+   "annual": 3880,
+   "half": 3781,
+   "other_quarters": 7673,
+   "quarter_unknown": 29
+  },
+  "2022": {
+   "amendments": 1416,
+   "annual": 3915,
+   "half": 3852,
+   "other_quarters": 7762,
+   "quarter_unknown": 29
+  },
+  "2023": {
+   "amendments": 1392,
+   "annual": 3950,
+   "half": 3882,
+   "other_quarters": 7839,
+   "quarter_unknown": 31
+  },
+  "2024": {
+   "amendments": 1204,
+   "annual": 3970,
+   "half": 3908,
+   "other_quarters": 4254,
+   "quarter_unknown": 11
+  },
+  "2025": {
+   "amendments": 1114,
+   "annual": 3937,
+   "half": 3905
+  },
+  "2026": {
+   "amendments": 923,
+   "annual": 3851,
+   "half": 3794
+  }
+ },
+ "by_group": {
+  "known": {
+   "amendments": 373,
+   "annual": 1344,
+   "companies": 136,
+   "half": 1325,
+   "other_quarters": 1996,
+   "quarter_unknown": 44
+  },
+  "reader": {
+   "amendments": 973,
+   "annual": 3781,
+   "companies": 437,
+   "half": 3731,
+   "other_quarters": 5620,
+   "quarter_unknown": 24
+  },
+  "workshop": {
+   "amendments": 3732,
+   "annual": 14720,
+   "companies": 1734,
+   "half": 14504,
+   "other_quarters": 21802,
+   "quarter_unknown": 55
+  },
+  "sealed": {
+   "amendments": 5013,
+   "annual": 18530,
+   "companies": 2171,
+   "half": 18258,
+   "other_quarters": 27590,
+   "quarter_unknown": 95
+  }
+ },
+ "note": "Counts of EDINET's daily lists. No document was opened and no figure of a statement was read.",
+ "days_missing": 0
+}
