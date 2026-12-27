@@ -8,8 +8,9 @@ BEFORE the seal is touched it refuses unless
     - docs/UNSEEN.md is committed as it stands and part of origin/main, and names the seal (market/seal.py);
     - every file in NAMED is, byte for byte, the one docs/UNSEEN.md names, the posteriors are those of guidance/frozen/index.json, and the arena's
       own code is what the lock of 25 December 2026 names: "as it was" (section 4);
-    - every report the census names for these companies is held or listed with a reason, and the checks inside single reports are within the
-      limits of docs/MARKET.md. This reads counts, no figure.
+    - every report the census names for these companies is held or listed with a reason, the checks inside single reports are within the
+      limits of docs/MARKET.md, and at least 97% of the figures that next year's report states again are the same (market/pairs.py). All
+      of this gives counts, no figure.
 THEN it takes off the seal, makes the panel, leaves out reports that fail a check, asks the old models, scores, writes and prints everything.
 
 It runs once. When its results stand it refuses for ever. If it dies between the two, nothing has been printed and it may be started again: then the
@@ -32,7 +33,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from arena import locking as arena
-from market import fetch, panel as market_panel, seal, split
+from market import fetch, pairs, panel as market_panel, seal, split
 from market.industries import read as read_industries
 from nowcast import panel as inyear
 from pipeline.facts import write_atomic
@@ -44,7 +45,7 @@ PROTOCOL = ROOT / "docs" / "UNSEEN.md"
 OUT = ROOT / "guidance" / "record" / "unseen"
 NAMED = ("guidance/frozen/index.json", "guidance/newcomer.py", "guidance/strangers.py", "guidance/unseen.py", "guidance/opening.py",
          "data/market/sectors.csv", "data/market/industries.csv", "nowcast/out/real/folds.csv.gz",
-         "market/seal.py", "market/split.py", "market/panel.py", "nowcast/panel.py", "nowcast/backtest.py", "nowcast/engine.py", "lab/ranges.py")
+         "market/seal.py", "market/split.py", "market/panel.py", "market/pairs.py", "nowcast/panel.py", "nowcast/backtest.py", "nowcast/engine.py", "lab/ranges.py")
 GROUP = "sealed"
 FAILED, WRONG = 0.005, 0.005                    # docs/MARKET.md, "Before a group is used": reports not got, reports that fail a check
 
@@ -115,6 +116,19 @@ def gates(parts: fetch.Parts, wanted: list[dict[str, str]]) -> tuple[dict[str, A
     return {"reports": len(mine), "held": len(held), "empty": sum(r["status"] == "empty" for r in mine), "not_got_or_read": len(not_got), "left_out_for_a_failed_check": len(wrong)}, wrong
 
 
+def next_year(parts: fetch.Parts, census: list[dict[str, str]], invented: bool) -> dict[str, Any] | None:
+    """The gate that needs two reports, or Refused. An invented market is smaller than the least group market/pairs.py speaks about: None."""
+    if invented and len({r["edinet_code"] for r in parts.reports().values()}) < pairs.LEAST:
+        return None
+    try:
+        said = pairs.count(parts, census)
+    except seal.Sealed as error:
+        raise Refused(str(error)) from error
+    if not said["holds"]:
+        raise Refused(f"next year's report states another figure in {said['different']} of {said['compared']} cases: more than 3%")
+    return {k: said[k] for k in ("compared", "different")}
+
+
 def table_of(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
@@ -158,6 +172,7 @@ def run(work: Path, census: Path, manifest: Path, out: Path = OUT, protocol: Pat
     rows = fetch.read_reports(census / "reports.csv.gz")
     parts = fetch.Parts(work, GROUP)
     counts, wrong = gates(parts, fetch.wanted(rows, GROUP))
+    again = next_year(parts, rows, invented)
     apart = linked_across(table_of(census / "filers.csv"))
     say(f"before the opening: {counts['held']} reports held, {counts['left_out_for_a_failed_check']} left out for a failed check, {len(apart)} companies with a partner in another group")
 
@@ -190,7 +205,8 @@ def run(work: Path, census: Path, manifest: Path, out: Path = OUT, protocol: Pat
     result = {**unseen.report(forecasts, outside), "invented": invented, "protocol_commit": commit,
               "companies": {"in_the_panel": len({r["code"] for r in who}), "partner_in_another_group": len(outside), "industry_not_known": sum(not r["industry"] for r in who),
                             "banks_insurers_brokers": sum(r["financial"] == "1" for r in who)},
-              "company_years_missing": why, "reports": counts, "next_year_states_it_again": {k: quality.get(f"next_year_{k}", 0) for k in ("compared", "different")},
+              "company_years_missing": why, "reports": counts,
+              "next_year_states_it_again": {**{k: quality.get(f"next_year_{k}", 0) for k in ("compared", "different")}, "asked_before_the_opening": again is not None},
               "read": {**named, **{f"guidance/frozen/shared-{t}.npz": seal.sha(newcomer_file(t)) for t in arena.TARGETS}, manifest.name: seal.sha(manifest), **before["starts"][-1]["census"]},
               "program": _program()}
     page = heading(result) + unseen.tables(result)
@@ -220,7 +236,8 @@ def heading(result: Mapping[str, Any]) -> str:
               f"- {c['in_the_panel']} companies in the panel; {c['partner_in_another_group']} with a partner in another group, in no claim and printed apart; {c['banks_insurers_brokers']} banks, insurers and brokers, not scored; "
               f"{c['industry_not_known']} whose industry EDINET's list does not know, taken as one industry.",
               f"- {r['held']} reports held of {r['reports']}; {r['left_out_for_a_failed_check']} left out because they fail a check inside the report; {r['not_got_or_read']} not got or read.",
-              f"- The next year's report states last year's figure again in {y['compared']} cases, more than 1% away in {y['different']}.",
+              f"- The next year's report states last year's figure again in {y['compared']} cases, more than 1% away in {y['different']}"
+              + ("." if y["asked_before_the_opening"] else "; too few companies here for the gate of `market/pairs.py`, which a real opening has to pass."),
               "- Company-years without a forecast or an outcome: " + ("; ".join(f"{k} {n}" for k, n in result["company_years_missing"].items()) or "none") + ".", "", ""]
     return "\n".join(lines)
 

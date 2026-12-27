@@ -127,7 +127,7 @@ The claims, the test and the groups above are unchanged. What follows says how t
 - **Named by hash:** the files of section 4, the industries of the exchange's list, and the programs between the sealed files and the verdict. The command compares every one of them each time it starts, the two files of parameters with their index, and the
   arena's code with the lock of 25 December 2026. One other byte, or a file this page does not name, and the seal stays on. Today it names none, so nothing can be opened.
 - **Before the seal comes off** it also counts, from ledgers that hold no figure: every report the census names is held or listed with a reason, under 0.5% could not be got or read, under 0.5% fail a check inside the report, none stands under
-  another filer's name ([`MARKET.md`](MARKET.md)). Otherwise it refuses.
+  another filer's name, and next year's report states last year's figure again within 1% in at least 97% of the cases ([`MARKET.md`](MARKET.md)). Otherwise it refuses.
 - **Reports that fail a check** are left out and counted, as `MARKET.md` says.
 - **One business, two codes:** a sealed company that the census links to a filer of any other group, the 136 among them, is in no claim and in no group, and is printed by itself.
 - **Thirds by size** are cut within each fiscal year, by last year's revenue, among the company-years of that comparison.

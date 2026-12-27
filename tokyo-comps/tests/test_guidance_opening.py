@@ -14,7 +14,7 @@ import pytest
 
 from arena import sequential as sq
 from guidance import opening, strangers, unseen
-from market import fetch, seal, split
+from market import fetch, pairs, seal, split
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -186,6 +186,20 @@ def ledger(given, change):
 def test_a_group_that_was_not_fetched_or_read_well_is_not_opened(fresh, change, says):
     ledger(fresh, change)
     stays_shut(fresh, says)
+
+
+def test_the_gate_of_next_years_report_is_asked_before_the_opening(fresh, monkeypatch):
+    fresh["invented"] = False                                                   # as in a real opening
+    stays_shut(fresh, "fewer than 50 companies")
+    monkeypatch.setattr(pairs, "LEAST", 1)
+    real = pairs.next_year
+    monkeypatch.setattr(pairs, "next_year", lambda rows: (real(rows)[0], real(rows)[0] // 10))
+    stays_shut(fresh, "more than 3%")
+    monkeypatch.setattr(pairs, "next_year", real)
+    monkeypatch.setattr(strangers, "table", lambda *a, **k: 1 / 0)              # far enough: the gate let it pass and the seal is off
+    with pytest.raises(ZeroDivisionError):
+        opening.run(**fresh, say=lambda *a: None)
+    assert fresh["manifest"].with_name("OPENED.json").exists()
 
 
 def test_a_seal_taken_off_by_hand_is_not_scored(fresh):
