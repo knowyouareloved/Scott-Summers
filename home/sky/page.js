@@ -70,15 +70,15 @@ function constellation(list, open) {
   pen.strokeStyle = SUN; pen.lineWidth = 1.5; pen.globalAlpha = 0.65; pen.beginPath();
   for (const [k, [, s]] of path.entries()) { const p = place(s, v); if (k) pen.lineTo(p.px, p.py); else pen.moveTo(p.px, p.py); }
   pen.stroke(); pen.globalAlpha = 1;
-  const taken = [];
-  for (const [y, s] of [...path].sort((a, b) => (b[0] === year) - (a[0] === year))) {
+  const taken = [], named = path.some(([y]) => y === year) ? year : path.at(-1)?.[0]; // no star this year: the name stands at its last one
+  for (const [y, s] of [...path].sort((a, b) => (b[0] === named) - (a[0] === named))) {
     const p = place(s, v), on = y === year; pen.fillStyle = pen.strokeStyle = SUN; pen.lineWidth = 2;
     dot(p.px, p.py, on ? 8 : 4, y === sky.open);
     if (on) { pen.globalAlpha = 0.5; dot(p.px, p.py, 14, true); pen.globalAlpha = 1; }
     const box = [p.px + (on ? 20 : 9), p.py + (on ? 5 : -6)];
-    const says = on ? `${sky.companies[chosen][lang]} ${y}` : String(y), to = box[0] + wide(says);
+    const says = y === named ? `${sky.companies[chosen][lang]} ${y}` : String(y), to = box[0] + wide(says);
     if (taken.some((t) => box[0] < t.to && t.from < to && Math.abs(t.y - box[1]) < 17)) continue; // the year on show came first
-    taken.push({ from: box[0], to, y: box[1] }); if (on) label(says, ...box); else text(says, ...box, { color: SUN, size: 13 });
+    taken.push({ from: box[0], to, y: box[1] }); if (y === named) label(says, ...box); else text(says, ...box, { color: SUN, size: 13 });
   }
 }
 const ask = () => { frame ||= requestAnimationFrame(draw); };
