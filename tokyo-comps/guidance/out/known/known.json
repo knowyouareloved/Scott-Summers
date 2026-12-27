@@ -1,0 +1,928 @@
+{
+ "calibration": {
+  "quantities": {
+   "common bias": {
+    "counts": [
+     38,
+     37,
+     40,
+     55,
+     31,
+     42,
+     35,
+     37,
+     36,
+     49
+    ],
+    "p": 0.252478897
+   },
+   "noise": {
+    "counts": [
+     35,
+     40,
+     30,
+     38,
+     51,
+     44,
+     39,
+     35,
+     48,
+     40
+    ],
+    "p": 0.4465558953
+   },
+   "one company": {
+    "counts": [
+     37,
+     42,
+     30,
+     34,
+     50,
+     44,
+     37,
+     47,
+     36,
+     43
+    ],
+    "p": 0.4654149208
+   },
+   "spread of habits": {
+    "counts": [
+     39,
+     51,
+     39,
+     37,
+     34,
+     36,
+     43,
+     44,
+     43,
+     34
+    ],
+    "p": 0.7044418223
+   },
+   "spread of years": {
+    "counts": [
+     39,
+     35,
+     34,
+     53,
+     38,
+     45,
+     51,
+     31,
+     37,
+     37
+    ],
+    "p": 0.2133093051
+   },
+   "weight, revised": {
+    "counts": [
+     46,
+     42,
+     36,
+     38,
+     40,
+     40,
+     29,
+     52,
+     39,
+     38
+    ],
+    "p": 0.5091619454
+   },
+   "weight, standing": {
+    "counts": [
+     41,
+     48,
+     34,
+     41,
+     35,
+     46,
+     32,
+     41,
+     35,
+     47
+    ],
+    "p": 0.5800514051
+   }
+  },
+  "repeats": 400
+ },
+ "company": [
+  {
+   "noise": 0.6,
+   "past_years": 0,
+   "ways": {
+    "half and half": {
+     "crps": 0.742310201,
+     "held80": 0.8796638655,
+     "se": 0.01321330947
+    },
+    "model alone": {
+     "crps": 1.0,
+     "held80": 0.7631092437,
+     "se": 0.0
+    }
+   },
+   "worlds": 100
+  },
+  {
+   "noise": 0.6,
+   "past_years": 1,
+   "ways": {
+    "company less its own mean error": {
+     "crps": 0.9054229377,
+     "held80": 0.6816806723,
+     "se": 0.02665173362
+    },
+    "company, own past errors": {
+     "crps": 0.861405258,
+     "held80": 0.6958823529,
+     "se": 0.02596159377
+    },
+    "half and half": {
+     "crps": 0.7268537618,
+     "held80": 0.8746218487,
+     "se": 0.01603773747
+    },
+    "learned": {
+     "crps": 0.7406155225,
+     "held80": 0.8518487395,
+     "se": 0.01993543645
+    },
+    "model alone": {
+     "crps": 1.0,
+     "held80": 0.7473109244,
+     "se": 0.0
+    }
+   },
+   "weight": [
+    0.6312120104,
+    0.06175464276
+   ],
+   "worlds": 100
+  },
+  {
+   "noise": 0.6,
+   "past_years": 3,
+   "ways": {
+    "company less its own mean error": {
+     "crps": 0.8143238995,
+     "held80": 0.6259663866,
+     "se": 0.02765746994
+    },
+    "company, own past errors": {
+     "crps": 0.8833042275,
+     "held80": 0.7484033613,
+     "se": 0.02367388188
+    },
+    "half and half": {
+     "crps": 0.7561101179,
+     "held80": 0.8829411765,
+     "se": 0.009419764922
+    },
+    "learned": {
+     "crps": 0.7145669488,
+     "held80": 0.8206722689,
+     "se": 0.01626580599
+    },
+    "model alone": {
+     "crps": 1.0,
+     "held80": 0.775210084,
+     "se": 0.0
+    }
+   },
+   "weight": [
+    0.7344998826,
+    0.05064930583
+   ],
+   "worlds": 100
+  },
+  {
+   "noise": 0.6,
+   "past_years": 7,
+   "ways": {
+    "company less its own mean error": {
+     "crps": 0.6955632268,
+     "held80": 0.7157142857,
+     "se": 0.0278215577
+    },
+    "company, own past errors": {
+     "crps": 0.8080899459,
+     "held80": 0.7713445378,
+     "se": 0.0249442062
+    },
+    "half and half": {
+     "crps": 0.7412105099,
+     "held80": 0.8667226891,
+     "se": 0.01692929721
+    },
+    "learned": {
+     "crps": 0.6402855523,
+     "held80": 0.7994957983,
+     "se": 0.02297566083
+    },
+    "model alone": {
+     "crps": 1.0,
+     "held80": 0.7498319328,
+     "se": 0.0
+    }
+   },
+   "weight": [
+    0.805766606,
+    0.02942395683
+   ],
+   "worlds": 100
+  },
+  {
+   "noise": 1.0,
+   "past_years": 0,
+   "ways": {
+    "half and half": {
+     "crps": 0.8464820338,
+     "held80": 0.8242016807,
+     "se": 0.01311709879
+    },
+    "model alone": {
+     "crps": 1.0,
+     "held80": 0.7549579832,
+     "se": 0.0
+    }
+   },
+   "worlds": 100
+  },
+  {
+   "noise": 1.0,
+   "past_years": 1,
+   "ways": {
+    "company less its own mean error": {
+     "crps": 1.385357718,
+     "held80": 0.6615966387,
+     "se": 0.02119387347
+    },
+    "company, own past errors": {
+     "crps": 1.126708696,
+     "held80": 0.7459663866,
+     "se": 0.02055960146
+    },
+    "half and half": {
+     "crps": 0.8611318949,
+     "held80": 0.8194957983,
+     "se": 0.01371563481
+    },
+    "learned": {
+     "crps": 0.9185103954,
+     "held80": 0.8061344538,
+     "se": 0.01568966274
+    },
+    "model alone": {
+     "crps": 1.0,
+     "held80": 0.7658823529,
+     "se": 0.0
+    }
+   },
+   "weight": [
+    0.4169709954,
+    0.07709890558
+   ],
+   "worlds": 100
+  },
+  {
+   "noise": 1.0,
+   "past_years": 3,
+   "ways": {
+    "company less its own mean error": {
+     "crps": 1.133130637,
+     "held80": 0.6446218487,
+     "se": 0.02011142991
+    },
+    "company, own past errors": {
+     "crps": 1.075625911,
+     "held80": 0.7866386555,
+     "se": 0.01873672641
+    },
+    "half and half": {
+     "crps": 0.8457894796,
+     "held80": 0.8309243697,
+     "se": 0.01196413962
+    },
+    "learned": {
+     "crps": 0.8576913851,
+     "held80": 0.8142857143,
+     "se": 0.01205066548
+    },
+    "model alone": {
+     "crps": 1.0,
+     "held80": 0.7636134454,
+     "se": 0.0
+    }
+   },
+   "weight": [
+    0.4078673773,
+    0.05232636127
+   ],
+   "worlds": 100
+  },
+  {
+   "noise": 1.0,
+   "past_years": 7,
+   "ways": {
+    "company less its own mean error": {
+     "crps": 1.034856923,
+     "held80": 0.7372268908,
+     "se": 0.02054035212
+    },
+    "company, own past errors": {
+     "crps": 1.07543507,
+     "held80": 0.7932773109,
+     "se": 0.02065204519
+    },
+    "half and half": {
+     "crps": 0.8683704005,
+     "held80": 0.8157983193,
+     "se": 0.01429871662
+    },
+    "learned": {
+     "crps": 0.8462598753,
+     "held80": 0.8074789916,
+     "se": 0.0124352426
+    },
+    "model alone": {
+     "crps": 1.0,
+     "held80": 0.7604201681,
+     "se": 0.0
+    }
+   },
+   "weight": [
+    0.4216065386,
+    0.03208642538
+   ],
+   "worlds": 100
+  },
+  {
+   "noise": 1.6,
+   "past_years": 0,
+   "ways": {
+    "half and half": {
+     "crps": 1.092719194,
+     "held80": 0.7265546218,
+     "se": 0.01573469315
+    },
+    "model alone": {
+     "crps": 1.0,
+     "held80": 0.7642857143,
+     "se": 0.0
+    }
+   },
+   "worlds": 100
+  },
+  {
+   "noise": 1.6,
+   "past_years": 1,
+   "ways": {
+    "company less its own mean error": {
+     "crps": 2.164536227,
+     "held80": 0.6442016807,
+     "se": 0.0238141745
+    },
+    "company, own past errors": {
+     "crps": 1.601960387,
+     "held80": 0.7688235294,
+     "se": 0.02260263953
+    },
+    "half and half": {
+     "crps": 1.070602292,
+     "held80": 0.7312605042,
+     "se": 0.01326117995
+    },
+    "learned": {
+     "crps": 1.043660491,
+     "held80": 0.8086554622,
+     "se": 0.01527057546
+    },
+    "model alone": {
+     "crps": 1.0,
+     "held80": 0.7625210084,
+     "se": 0.0
+    }
+   },
+   "weight": [
+    0.164586314,
+    0.05237457689
+   ],
+   "worlds": 100
+  },
+  {
+   "noise": 1.6,
+   "past_years": 3,
+   "ways": {
+    "company less its own mean error": {
+     "crps": 1.770903336,
+     "held80": 0.6532773109,
+     "se": 0.02210313375
+    },
+    "company, own past errors": {
+     "crps": 1.579380648,
+     "held80": 0.7865546218,
+     "se": 0.01873577367
+    },
+    "half and half": {
+     "crps": 1.07508887,
+     "held80": 0.7325210084,
+     "se": 0.01319194077
+    },
+    "learned": {
+     "crps": 0.9966851694,
+     "held80": 0.8081512605,
+     "se": 0.01296428776
+    },
+    "model alone": {
+     "crps": 1.0,
+     "held80": 0.7643697479,
+     "se": 0.0
+    }
+   },
+   "weight": [
+    0.1423792046,
+    0.03771679085
+   ],
+   "worlds": 100
+  },
+  {
+   "noise": 1.6,
+   "past_years": 7,
+   "ways": {
+    "company less its own mean error": {
+     "crps": 1.595317634,
+     "held80": 0.7489915966,
+     "se": 0.02068322033
+    },
+    "company, own past errors": {
+     "crps": 1.552727527,
+     "held80": 0.8057142857,
+     "se": 0.01975538405
+    },
+    "half and half": {
+     "crps": 1.071441278,
+     "held80": 0.7396638655,
+     "se": 0.01403073545
+    },
+    "learned": {
+     "crps": 0.9674735291,
+     "held80": 0.8146218487,
+     "se": 0.006488364886
+    },
+    "model alone": {
+     "crps": 1.0,
+     "held80": 0.7680672269,
+     "se": 0.0
+    }
+   },
+   "weight": [
+    0.1326094021,
+    0.0249249688
+   ],
+   "worlds": 100
+  }
+ ],
+ "market": [
+  {
+   "companies": 300,
+   "diagnostics": {
+    "accept": 0.9135214797,
+    "divergences": 0.0,
+    "draws": 1600.0,
+    "ess_min": 298.01527,
+    "ess_min_globals": 298.01527,
+    "mean_depth": 5.0,
+    "rhat_max": 1.015471388
+   },
+   "found": {
+    "c": [
+     0.4387578683,
+     0.396386081,
+     0.4804724545
+    ],
+    "rho": [
+     0.4574118473,
+     0.4373136068,
+     0.477805207
+    ],
+    "sd_of_company_levels": [
+     1.182464865,
+     1.109572494,
+     1.259964457
+    ],
+    "sd_of_log_scale_between_companies": [
+     0.4867736993,
+     0.4489738784,
+     0.5246758736
+    ],
+    "sd_of_year_shock": [
+     0.1193810171,
+     0.07926192538,
+     0.1699717115
+    ]
+   },
+   "held80": 0.9066666667,
+   "numbers": 694,
+   "put_in": {
+    "c": 0.45,
+    "rho": 0.45,
+    "sd_of_company_levels": 1.2,
+    "sd_of_log_scale_between_companies": 0.5,
+    "sd_of_year_shock": 0.15
+   },
+   "rows": 2400
+  },
+  {
+   "companies": 1000,
+   "diagnostics": {
+    "accept": 0.9290928452,
+    "divergences": 0.0,
+    "draws": 1600.0,
+    "ess_min": 227.1727928,
+    "ess_min_globals": 227.1727928,
+    "mean_depth": 5.9875,
+    "rhat_max": 1.023202541
+   },
+   "found": {
+    "c": [
+     0.4216246985,
+     0.3926242824,
+     0.4519638231
+    ],
+    "rho": [
+     0.4614429362,
+     0.4505457979,
+     0.4725104177
+    ],
+    "sd_of_company_levels": [
+     1.217170991,
+     1.176941571,
+     1.25754743
+    ],
+    "sd_of_log_scale_between_companies": [
+     0.4852696672,
+     0.4652101472,
+     0.5055957283
+    ],
+    "sd_of_year_shock": [
+     0.1796657408,
+     0.1229030583,
+     0.248222062
+    ]
+   },
+   "held80": 0.7574850299,
+   "numbers": 2094,
+   "put_in": {
+    "c": 0.45,
+    "rho": 0.45,
+    "sd_of_company_levels": 1.2,
+    "sd_of_log_scale_between_companies": 0.5,
+    "sd_of_year_shock": 0.15
+   },
+   "rows": 8000
+  },
+  {
+   "companies": 3000,
+   "diagnostics": {
+    "accept": 0.9284403545,
+    "divergences": 0.0,
+    "draws": 1600.0,
+    "ess_min": 113.6877799,
+    "ess_min_globals": 113.6877799,
+    "mean_depth": 6.0,
+    "rhat_max": 1.047580578
+   },
+   "found": {
+    "c": [
+     0.4118966592,
+     0.3889710212,
+     0.435207177
+    ],
+    "rho": [
+     0.4523961709,
+     0.4459605028,
+     0.4587112971
+    ],
+    "sd_of_company_levels": [
+     1.18982432,
+     1.167128727,
+     1.211941173
+    ],
+    "sd_of_log_scale_between_companies": [
+     0.4865245008,
+     0.4748974527,
+     0.4977914862
+    ],
+    "sd_of_year_shock": [
+     0.2447968893,
+     0.1699152966,
+     0.3412454459
+    ]
+   },
+   "held80": 0.6866666667,
+   "numbers": 6094,
+   "put_in": {
+    "c": 0.45,
+    "rho": 0.45,
+    "sd_of_company_levels": 1.2,
+    "sd_of_log_scale_between_companies": 0.5,
+    "sd_of_year_shock": 0.15
+   },
+   "rows": 24000
+  }
+ ],
+ "together": [
+  {
+   "companies": 120,
+   "found_industry": [
+    0.1156550043,
+    0.0
+   ],
+   "found_year": [
+    0.1156550043,
+    1.387778781e-17
+   ],
+   "held80": 1.0,
+   "held80_if_independent": 0.7975,
+   "industry_share": 0.0,
+   "width": 0.8374525763,
+   "worlds": 400,
+   "year_share": 0.0,
+   "years": 0
+  },
+  {
+   "companies": 120,
+   "found_industry": [
+    0.0416428086,
+    0.02211156986
+   ],
+   "found_year": [
+    0.05987388227,
+    0.01205355353
+   ],
+   "held80": 1.0,
+   "held80_if_independent": 0.845,
+   "industry_share": 0.0,
+   "width": 0.5903223094,
+   "worlds": 400,
+   "year_share": 0.0,
+   "years": 1
+  },
+  {
+   "companies": 120,
+   "found_industry": [
+    0.02333244157,
+    0.01442259354
+   ],
+   "found_year": [
+    0.02344253691,
+    0.01225883775
+   ],
+   "held80": 0.945,
+   "held80_if_independent": 0.7525,
+   "industry_share": 0.0,
+   "width": 0.3903042104,
+   "worlds": 400,
+   "year_share": 0.0,
+   "years": 3
+  },
+  {
+   "companies": 120,
+   "found_industry": [
+    0.01316760008,
+    0.0103179838
+   ],
+   "found_year": [
+    0.005455406031,
+    0.006107494208
+   ],
+   "held80": 0.875,
+   "held80_if_independent": 0.8175,
+   "industry_share": 0.0,
+   "width": 0.2829781588,
+   "worlds": 400,
+   "year_share": 0.0,
+   "years": 7
+  },
+  {
+   "companies": 3000,
+   "found_industry": [
+    0.1156550043,
+    0.0
+   ],
+   "found_year": [
+    0.1156550043,
+    1.387778781e-17
+   ],
+   "held80": 1.0,
+   "held80_if_independent": 0.87,
+   "industry_share": 0.0,
+   "width": 0.8004191384,
+   "worlds": 400,
+   "year_share": 0.0,
+   "years": 0
+  },
+  {
+   "companies": 3000,
+   "found_industry": [
+    0.0005632822751,
+    0.002232711568
+   ],
+   "found_year": [
+    0.03011956393,
+    0.01076687915
+   ],
+   "held80": 1.0,
+   "held80_if_independent": 0.7925,
+   "industry_share": 0.0,
+   "width": 0.2716998322,
+   "worlds": 400,
+   "year_share": 0.0,
+   "years": 1
+  },
+  {
+   "companies": 3000,
+   "found_industry": [
+    7.245218397e-07,
+    8.733698309e-06
+   ],
+   "found_year": [
+    0.001200305182,
+    0.002836254507
+   ],
+   "held80": 0.8175,
+   "held80_if_independent": 0.775,
+   "industry_share": 0.0,
+   "width": 0.05300051521,
+   "worlds": 400,
+   "year_share": 0.0,
+   "years": 3
+  },
+  {
+   "companies": 3000,
+   "found_industry": [
+    8.848692634e-14,
+    1.75825643e-12
+   ],
+   "found_year": [
+    2.989287848e-06,
+    1.567678485e-05
+   ],
+   "held80": 0.8025,
+   "held80_if_independent": 0.8075,
+   "industry_share": 0.0,
+   "width": 0.04667568824,
+   "worlds": 400,
+   "year_share": 0.0,
+   "years": 7
+  },
+  {
+   "companies": 120,
+   "found_industry": [
+    0.1156550043,
+    0.0
+   ],
+   "found_year": [
+    0.1156550043,
+    1.387778781e-17
+   ],
+   "held80": 0.77,
+   "held80_if_independent": 0.315,
+   "industry_share": 0.2,
+   "width": 0.8355072108,
+   "worlds": 400,
+   "year_share": 0.1,
+   "years": 0
+  },
+  {
+   "companies": 120,
+   "found_industry": [
+    0.1696624921,
+    0.06301397
+   ],
+   "found_year": [
+    0.1108679863,
+    0.04054741588
+   ],
+   "held80": 0.725,
+   "held80_if_independent": 0.22,
+   "industry_share": 0.2,
+   "width": 0.8411656302,
+   "worlds": 400,
+   "year_share": 0.1,
+   "years": 1
+  },
+  {
+   "companies": 120,
+   "found_industry": [
+    0.1834125763,
+    0.04435930627
+   ],
+   "found_year": [
+    0.1127073147,
+    0.04635473892
+   ],
+   "held80": 0.7625,
+   "held80_if_independent": 0.2625,
+   "industry_share": 0.2,
+   "width": 0.8622918721,
+   "worlds": 400,
+   "year_share": 0.1,
+   "years": 3
+  },
+  {
+   "companies": 120,
+   "found_industry": [
+    0.1923657137,
+    0.03218236471
+   ],
+   "found_year": [
+    0.1129218564,
+    0.04159993343
+   ],
+   "held80": 0.81,
+   "held80_if_independent": 0.28,
+   "industry_share": 0.2,
+   "width": 0.8874366615,
+   "worlds": 400,
+   "year_share": 0.1,
+   "years": 7
+  },
+  {
+   "companies": 3000,
+   "found_industry": [
+    0.1156550043,
+    0.0
+   ],
+   "found_year": [
+    0.1156550043,
+    1.387778781e-17
+   ],
+   "held80": 0.7325,
+   "held80_if_independent": 0.0475,
+   "industry_share": 0.2,
+   "width": 0.796363458,
+   "worlds": 400,
+   "year_share": 0.1,
+   "years": 0
+  },
+  {
+   "companies": 3000,
+   "found_industry": [
+    0.1946881536,
+    0.03690692718
+   ],
+   "found_year": [
+    0.1062869024,
+    0.04159692743
+   ],
+   "held80": 0.72,
+   "held80_if_independent": 0.08,
+   "industry_share": 0.2,
+   "width": 0.7783198498,
+   "worlds": 400,
+   "year_share": 0.1,
+   "years": 1
+  },
+  {
+   "companies": 3000,
+   "found_industry": [
+    0.1943980953,
+    0.02531165893
+   ],
+   "found_year": [
+    0.1177848745,
+    0.04678551985
+   ],
+   "held80": 0.79,
+   "held80_if_independent": 0.0625,
+   "industry_share": 0.2,
+   "width": 0.8390538731,
+   "worlds": 400,
+   "year_share": 0.1,
+   "years": 3
+  },
+  {
+   "companies": 3000,
+   "found_industry": [
+    0.1974945482,
+    0.01744942962
+   ],
+   "found_year": [
+    0.1135674246,
+    0.04062293872
+   ],
+   "held80": 0.78,
+   "held80_if_independent": 0.04,
+   "industry_share": 0.2,
+   "width": 0.8477123715,
+   "worlds": 400,
+   "year_share": 0.1,
+   "years": 7
+  }
+ ]
+}
