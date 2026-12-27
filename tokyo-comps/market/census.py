@@ -53,14 +53,21 @@ def window(today: dt.date) -> list[dt.date]:
     return [first + dt.timedelta(days=i) for i in range((today - first).days)]
 
 
+def plain(value: Any) -> str:
+    """One line without control characters or angle brackets: what tools/market_take.py lets through. Written wide, a bracket stays readable."""
+    text = "" if value is None else str(value).replace("<", "＜").replace(">", "＞")
+    return re.sub(r"[\x00-\x1f\x7f]+", " ", text).strip()
+
+
 def extract(day: dt.date, entries: Iterable[dict[str, Any]]) -> dict[str, Any]:
     kinds: Counter[str] = Counter()
     rows = []
     for e in entries:
         kind = str(e.get("docTypeCode") or "none")
+        kind = kind if kind == "none" or re.fullmatch(r"[0-9]{3}", kind) else "other"
         kinds[kind] += 1
         if kind in REPORTS:
-            rows.append([str(e.get(k) if e.get(k) is not None else "") for k in FIELDS])
+            rows.append([plain(e.get(k)) for k in FIELDS])
     return {"day": day.isoformat(), "entries": sum(kinds.values()), "types": dict(sorted(kinds.items())), "reports": rows}
 
 

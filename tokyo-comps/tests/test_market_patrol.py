@@ -153,3 +153,9 @@ def test_a_server_that_repeats_the_key_in_an_answer_does_not_get_it_into_a_file(
             data = path.read_bytes()
             text = (gzip.decompress(data) if path.suffix == ".gz" else data).decode()
             assert key not in text and form(key) not in text, path
+
+
+def test_a_name_with_an_odd_character_does_not_cost_the_whole_census(one_year, tmp_path):
+    server = Fake(lambda day, times, key: listing(day, [entry(filerName="例\r\n<株式会社>\x1b")] if day == "2026-06-26" else []))
+    _, _, out = census(server, tmp_path)
+    assert set(take().look(out)) == {"reports.csv.gz", "filers.csv", "census.json"}
