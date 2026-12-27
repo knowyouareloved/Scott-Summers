@@ -44,7 +44,7 @@ export async function game(host, { home, first = false }) {
     return;
   }
   host.dataset.playing = "";
-  let date = today(), kept = readKept(store.read(), date), free = false, set = daily(file.rounds, date, file.gone), guesses = [...kept.guesses], inStore = true, i, guess, shown, top;
+  let date = today(), free = false, set = daily(file.rounds, date, file.gone), kept = readKept(store.read(), date, set), guesses = [...kept.guesses], inStore = true, i, guess, shown, top;
   const live = h("p", { class: "vh", role: "status" });
   host.append(live);
 
@@ -140,7 +140,7 @@ export async function game(host, { home, first = false }) {
   const answer = () => {
     const r = set[i], s = score(r, guess);
     guesses.push(guess);
-    kept = add(inStore ? store.read() : JSON.stringify(kept), { day: date, free, guesses }, r, s.gain);
+    kept = add(inStore ? store.read() : JSON.stringify(kept), { day: date, free, guesses, set }, r, s.gain);
     inStore = store.write(kept);
     reveal(true);
   };
@@ -202,7 +202,7 @@ export async function game(host, { home, first = false }) {
     progress();
     if (now) { head.focus({ preventScroll: true }); see(host); }
   };
-  const newDay = () => { date = today(); if (inStore) kept = readKept(store.read(), date); else kept = readKept(JSON.stringify(kept), date); set = daily(file.rounds, date, file.gone); guesses = [...kept.guesses]; };
+  const newDay = () => { date = today(); set = daily(file.rounds, date, file.gone); kept = readKept(inStore ? store.read() : JSON.stringify(kept), date, set); guesses = [...kept.guesses]; };
   const begin = (atRandom) => {
     free = atRandom; delete host.dataset.done; field.hidden = false;
     if (free) { set = random(file.rounds, crypto.getRandomValues(new Uint32Array(1))[0], (id) => id in kept.met); guesses = []; } else {

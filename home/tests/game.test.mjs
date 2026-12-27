@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { readCases, daily, random, sets, shuffled, score, total, clamp, minus, mark, signed, dayNumber, readKept, meet, record, roundsNeeded, ROUNDS } from "../game.js";
+import { readCases, daily, random, sets, shuffled, score, total, clamp, minus, mark, signed, dayNumber, readKept, meet, add, record, roundsNeeded, ROUNDS } from "../game.js";
 
 const at = (p) => new URL(`../../${p}`, import.meta.url), json = (p) => JSON.parse(readFileSync(at(p), "utf8"));
 const file = json("home/cases.json"), sources = json("home/sources.json"), game = readCases(file), R = game.rounds, GONE = game.gone;
@@ -117,4 +117,12 @@ test("what is kept: only the first answer counts, a new day starts anew, damage 
   assert.deepEqual(readKept(JSON.stringify(kept), "2026-12-25"), kept);
   assert.deepEqual(readKept(JSON.stringify(kept), "2026-12-26"), { ...kept, day: "2026-12-26", guesses: [] });
   for (const bad of ["{", "null", "[]", '{"v":2}', '{"v":1,"day":"2026-12-25","guesses":["x"],"met":{"a":"b"}}']) assert.deepEqual(readKept(bad, "2026-12-25"), { v: 1, day: "2026-12-25", guesses: [], met: {} });
+});
+
+test("a guess is never given to another company: 29 December for somebody who began the day before the list changed", () => {
+  const set = daily(R, "2026-12-29", GONE), old = set.map((r) => r.id); assert.equal(old[1], "6920/2020-06-30"); old[1] = "9433/2026-03-31"; // KDDI stood there until its two years were found to be on two bases
+  const store = JSON.stringify({ v: 1, day: "2026-12-29", guesses: [101, 102, 103, 104], met: Object.fromEntries(old.slice(0, 4).map((id) => [id, 1])) });
+  let kept = readKept(store, "2026-12-29", set); assert.deepEqual(kept.guesses, [101], "the day goes on at the new company"); assert.equal(Object.keys(kept.met).length, 4, "the record keeps every round played");
+  kept = add(store, { day: "2026-12-29", free: false, guesses: [101, 150], set }, set[1], 3); assert.deepEqual(kept.guesses, [101, 150]); assert.deepEqual(readKept(JSON.stringify(kept), "2026-12-29", set).guesses, [101, 150]);
+  for (const day of ["2026-12-28", "2026-12-30"]) { const same = daily(R, day, GONE); assert.deepEqual(readKept(JSON.stringify({ v: 1, day, guesses: [101, 102], met: { [same[0].id]: 1, [same[1].id]: 1 } }), day, same).guesses, [101, 102]); }
 });

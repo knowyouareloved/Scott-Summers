@@ -117,24 +117,26 @@ export const signed = (v) => (v > 0 ? `+${v.toFixed(1)}` : v < 0 ? `−${Math.ab
 
 // ---------- what is kept on the device ----------
 export const KEY = "scott-summers.sum";
-/** { day, guesses } for today's set and { id: gain } for every case met once. Anything unreadable starts afresh. */
-export function readKept(textKept, today) {
+/** { day, guesses } for today's set and { id: gain } for every case met once. Anything unreadable starts afresh.
+ *  set: today's cases. A case may have left the list since the guess was made; the guesses then end before the one that took its place. */
+export function readKept(textKept, today, set = []) {
   let kept = null;
   try { kept = JSON.parse(textKept); } catch { /* damaged */ }
   const good = kept && typeof kept === "object" && kept.v === 1;
   const met = {};
   if (good && kept.met && typeof kept.met === "object") for (const [k, v] of Object.entries(kept.met)) if (Number.isFinite(v)) met[k] = v;
-  const guesses = good && kept.day === today && Array.isArray(kept.guesses) ? kept.guesses.slice(0, ROUNDS) : [];
+  let guesses = good && kept.day === today && Array.isArray(kept.guesses) ? kept.guesses.slice(0, ROUNDS) : [];
+  const other = set.findIndex((r) => !(r.id in met)); if (other >= 0) guesses = guesses.slice(0, other);
   return { v: 1, day: today, guesses: guesses.every((g) => Number.isFinite(g)) ? guesses : [], met };
 }
 /** The first answer to a case counts; meeting it again teaches nothing about the player. */
 export const meet = (kept, r, gain) => { if (!(r.id in kept.met)) kept.met[r.id] = gain; };
 /** What is in the store at this moment, with one more answer. Another tab may have written since we read it: its rounds stay,
  *  and so does the longer run of today's guesses. Past midnight the next day's guesses are not touched. */
-export function add(textKept, { day, free, guesses }, r, gain) {
+export function add(textKept, { day, free, guesses, set }, r, gain) {
   let theirs = day;
   try { const other = JSON.parse(textKept)?.day; if (/^\d{4}-\d\d-\d\d$/.test(other) && dayNumber(other) - dayNumber(day) === 1) theirs = other; } catch { /* damaged */ }
-  const kept = readKept(textKept, theirs);
+  const kept = readKept(textKept, theirs, !free && theirs === day ? set : undefined);
   meet(kept, r, gain);
   if (!free && theirs === day && guesses.length > kept.guesses.length) kept.guesses = [...guesses];
   return kept;
