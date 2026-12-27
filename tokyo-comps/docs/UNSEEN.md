@@ -42,6 +42,9 @@ Each company is sorted by its EDINET code alone (`market/split.py`: SHA-256 of a
 **On sealed companies, until they are opened, a program may print** counts of documents, of missing items and of failed sums inside *one* document. **It may not print** a figure, a growth, a share of the year, an error or a score, for one company or for a group.
 Companies that have left the market belong in all groups; without them only survivors are tested. Listed parents, subsidiaries and affiliates of the 136 are printed apart where they are known.
 
+**One business, two codes.** A company that turns into a holding company or merges may go on under a new EDINET code, so that one business could stand in the workshop with its early years and in the sealed group with its later ones. Before the opening
+such pairs are looked for in the census, by name and securities code, and counted in public. A sealed company with a partner in another group is left out of the claims and printed apart. Partners that nobody notices remain possible.
+
 ## 3. The claims
 
 For the sealed companies together, over fiscal 2019 to 2025, at the half-year point; the arena's CRPS and z; **each model as it was**.
@@ -69,7 +72,8 @@ Both claims are about **all** sealed companies, also those in industries the 136
 - Fitting the model again with the new companies makes a **new model**. That may be a good idea, but it is not this test.
 - A fit may know results of the same fiscal year only if they had been filed by the day of the forecast, as those of companies that close early in the year. A forecast from parameters that knew more is void.
 - The 136 are sorted into 17 industries of our own, strangers only into the exchange's 33. So a new company may belong to each of our industries that holds known companies of its exchange industry, weighted by how many it holds, or to
-  none of ours, with weight 5; then its own filed years shift these weights. Where the exchange's industry holds none of the 136, it belongs to none of ours, and the model draws from its idea of industries in general. The counts and the rule are files, named by
+  none of ours, with weight 5; then its own filed years shift these weights.
+  Where the exchange's industry holds none of the 136, it belongs to none of ours, and the model draws from its idea of industries in general. The counts and the rule are files, named by
   their hashes with the parameters.
 
 ## 5. The opening
