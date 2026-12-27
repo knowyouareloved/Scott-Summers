@@ -19,7 +19,8 @@ ROW = {
     "code": "0001", "fiscal_year_end": FYE, "release": "H1", "said_on": "2026-11-05", "period_end": FYE, "standard": "IFRS", "scope": "consolidated",
     "unit": "million", "revised": "no", "sales_label": "売上収益", "sales_kind": "point", "sales_low": "1,000,000", "sales_high": "",
     "sales_half": "480,123", "profit_label": "営業利益", "profit_kind": "point", "profit_low": "50,000", "profit_high": "", "profit_half": "24,000",
-    "page": "1", "address": "https://example.com/a.pdf", "sha256": "a" * 64, "read_on": "2026-12-28", "note": ""}
+    "page": "1", "address": "https://example.com/a.pdf", "sha256": "a" * 64, "read_on": "2026-12-28",
+    "watched_until": "2026-12-28", "note": ""}
 NOTICE = {**ROW, "release": "N1", "said_on": "2026-11-20", "revised": "yes", "sales_low": "1,020,000", "sales_half": "", "profit_low": "45,000", "profit_half": ""}
 
 
@@ -116,7 +117,7 @@ def test_a_range_has_a_middle_and_words_have_no_number(tmp_path):
 @pytest.mark.parametrize("change, says", [
     ({"sales_kind": "range"}, "both ends"), ({"sales_kind": "range", "sales_high": "900,000"}, "not below"), ({"sales_high": "1"}, "stays empty"),
     ({"profit_kind": "none"}, "carries no number"), ({"profit_half": ""}, "profit_half"), ({"sales_low": "about 5"}, "not a figure"),
-    ({"unit": "oku"}, "unit"), ({"said_on": "2026-02-30"}, "no such day"), ({"said_on": "2027-01-05"}, "read before"), ({"page": "0"}, "page"),
+    ({"unit": "oku"}, "unit"), ({"said_on": "2026-02-30"}, "no such day"), ({"said_on": "2027-01-05"}, "read before"), ({"watched_until": "2026-12-29"}, "watched_until"), ({"watched_until": "2026-11-04"}, "watched_until"), ({"page": "0"}, "page"),
     ({"address": "http://example.com"}, "https"), ({"sha256": "abc"}, "sha256"), ({"fiscal_year_end": "2026-03-31"}, "no such company-year"),
     ({"release": "FY"}, "release"), ({"sales_low": "0.0000001"}, "whole number of yen")])
 def test_an_impossible_entry_is_refused_and_no_figure_is_printed(tmp_path, change, says):
@@ -201,3 +202,77 @@ def test_the_committed_folder():
     yes = g.allowed(g.rows_of(g.FOLDER / "sources.csv", g.SOURCE_COLUMNS))
     read = {r["code"] for x in g.READERS for r in g.rows_of(g.FOLDER / f"readings/{x}.csv", g.READING_COLUMNS)}
     assert read <= yes
+
+
+def test_small_print(tmp_path):
+    """Each line here once passed with the rule it names taken out."""
+    exact = {**ROW, "sales_half": "480,122.456789"}                                             # one whole unit away
+    assert merged(tmp_path / "unit", [exact])[0][0]["half_check"] == "differs"
+    assert merged(tmp_path / "today", [{**ROW, "read_on": ROW["said_on"], "watched_until": ROW["said_on"]}])[0][0]["usable"] == "yes"
+    for name, change, says in (
+            ("flat", {"sales_kind": "range", "sales_high": "1,000,000"}, "not below"),
+            ("same end", {"sales_kind": "other_period", "sales_low": "", "profit_kind": "none", "profit_low": ""}, "that other period"),
+            ("mixed", {"sales_kind": "other_period", "sales_low": "", "period_end": "2026-12-31"}, "one line is for the full year")):
+        with pytest.raises(g.EntryError, match=says):
+            merged(tmp_path / name, [{**ROW, **change}])
+    _, disputes, _ = merged(tmp_path / "zero", [{**ROW, "sales_low": "0"}])
+    assert [d["field"] for d in disputes] == ["sales_share"]
+
+
+def test_nothing_stands_twice(tmp_path):
+    with pytest.raises(g.EntryError, match="stands there twice"):
+        merged(tmp_path / "source", [ROW], sources=[YES, YES])
+    with pytest.raises(g.EntryError, match="entered twice"):
+        merged(tmp_path / "entry", [ROW, ROW])
+    d = decision("sales_low", "1,100,000")
+    with pytest.raises(g.EntryError, match="decided twice"):
+        merged(tmp_path / "decision", [ROW], [{**ROW, "sales_low": "1,100,000"}], decisions=[d, d])
+    with pytest.raises(g.EntryError, match="not a day"):
+        merged(tmp_path / "day", [ROW], [{**ROW, "sales_low": "1,100,000"}], decisions=[{**d, "decided_on": "yesterday"}])
+
+
+def test_a_file_with_other_columns_or_a_torn_line_is_refused(tmp_path):
+    where = folder(tmp_path, [ROW], [ROW])
+    path = where / "readings/B.csv"
+    whole = path.read_text(encoding="utf-8")
+    path.write_text(whole.replace("sales_low,sales_high", "sales_high,sales_low", 1), encoding="utf-8")
+    with pytest.raises(g.EntryError, match="columns are not"):
+        g.merge(where, WANTED)
+    path.write_text(whole.rstrip("\n")[:-8] + "\n", encoding="utf-8")
+    with pytest.raises(g.EntryError, match="fewer fields"):
+        g.merge(where, WANTED)
+
+
+def test_ends_that_move_apart_are_neither_raised_nor_lowered(tmp_path):
+    wide = {**NOTICE, "sales_kind": "range", "sales_low": "980,000", "sales_high": "1,020,000", "profit_low": "50,000"}
+    changes = {r["target"]: r["change"] for r in merged(tmp_path, [ROW, wide])[0] if r["release"] == "N1"}
+    assert changes == {"R": "other_ends", "O": "unchanged"}
+
+
+def test_the_order_is_the_day_and_not_the_name_of_the_release(tmp_path):
+    early = {**NOTICE, "said_on": "2026-08-20"}                # a notice before the half-year release
+    numbers = merged(tmp_path, [ROW, early])[0]
+    assert g.standing_on(numbers, "0001", FYE, "R", "2026-11-12")["release"] == "H1"
+    assert g.standing_on(numbers, "0001", FYE, "R", "2026-11-04")["release"] == "N1"
+
+
+def test_the_form_can_stop_after_the_first_ones(tmp_path):
+    where = folder(tmp_path, [], [], sources=[{**YES, "code": c} for c in ("0001", "0002", "0003")])
+    full, two = (g.sheet(where, WANTED, n).splitlines() for n in (None, 2))
+    assert len(full) == 4 and two == full[:3]
+
+
+def test_nobody_vouches_for_a_day_that_was_not_watched(tmp_path):
+    """A notice both readers missed is the one mistake that two entries and the half-year check cannot see."""
+    asked = lambda name, day_, a, b=None: g.standing_on(merged(tmp_path / name, a, b)[0], "0001", FYE, "R", day_)
+    short = {**ROW, "watched_until": "2026-11-11"}
+    said = asked("one", "2026-11-12", [ROW], [short])                           # the earlier of the two readers' days counts
+    assert (said["usable"], said["why_not"], said["middle"]) == ("no", "later_notice_not_looked_for", 10**12)
+    assert asked("until", "2026-11-11", [ROW], [short])["usable"] == "yes"
+    never = {**ROW, "watched_until": ""}
+    assert asked("never", "2026-11-05", [ROW], [never])["why_not"] == "later_notice_not_looked_for"
+    assert asked("later", "2026-11-12", [never, NOTICE])["usable"] == "yes"     # whoever watched until December saw November too
+    cover = merged(tmp_path / "count", [short])[2]
+    assert cover["standing_on_the_filing_day"]["R"] == {"later_notice_not_looked_for": 1, "nothing_read": 2}
+    words = {**never, "sales_kind": "words", "sales_low": ""}
+    assert asked("words", "2026-11-12", [words])["why_not"] == "words"          # the plainer reason stays

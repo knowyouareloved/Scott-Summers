@@ -67,13 +67,16 @@ operating profit" and "business profit" are different things.
   against ours; it counts if its line has the same name, standard and scope as one that was checked.
 - The first half is 28% to 70% of the forecast year's sales, the band of [INYEAR.md](INYEAR.md). Outside it, a person looks again and writes `confirmed`.
 - Nothing about that company-year is in dispute. The open release may be the newer one.
+- Both readers looked at the company's news for anything later, up to the day asked about (`watched_until`; the earlier of their two days counts). A
+  notice that both missed is the one mistake neither the two entries nor the half-year check can see.
 
 `standing_on(rows, code, year, line, day)` gives the last thing a company had said by the end of a day, whatever it was. A forecast
 taken back is not the forecast before it.
 
 ## Limits
 
-- Two readings remove slips. They do not remove a mistake both readers make, except where the half-year check sees it.
+- Two readings remove slips. They do not remove a mistake both readers make, except where the half-year check sees it. `watched_until` says that
+  somebody looked, not that nothing was overlooked.
 - In a trial, 8 of 17 companies' releases could be opened by a program. Four sites refused, and they were left alone. The 17 were not drawn at
   random, so the share is a hint. Who can be read is not a random part of who gives a forecast.
 - A company's number may be meant as a forecast, a target or a cautious promise. The files record what was said, not what was meant.

@@ -55,13 +55,14 @@ READING_COLUMNS = (
     "code", "fiscal_year_end", "release", "said_on", "period_end", "standard", "scope", "unit", "revised",
     "sales_label", "sales_kind", "sales_low", "sales_high", "sales_half",
     "profit_label", "profit_kind", "profit_low", "profit_high", "profit_half",
-    "page", "address", "sha256", "read_on", "note")
-NOT_COMPARED = ("address", "read_on", "note")
+    "page", "address", "sha256", "read_on", "watched_until", "note")
+NOT_COMPARED = ("address", "read_on", "watched_until", "note")
 AMOUNTS = tuple(f"{t}_{x}" for t in TARGETS.values() for x in ("low", "high", "half"))
 DECISION_COLUMNS = ("code", "fiscal_year_end", "release", "field", "value", "decided_by", "decided_on", "reason")
 OUT_COLUMNS = (
     "code", "fiscal_year_end", "target", "release", "said_on", "kind", "low", "high", "middle", "change", "label", "standard", "scope",
-    "half_check", "usable", "why_not", "settled_by_hand", "page", "address", "sha256")
+    "half_check", "usable", "why_not", "settled_by_hand", "watched_until",
+    "page", "address", "sha256")
 DISPUTE_COLUMNS = ("code", "fiscal_year_end", "release", "field", "reader_a", "reader_b", "what")
 OUT_FILES = ("guidance.csv", "disputes.csv", "coverage.json")
 Key = tuple[str, str, str]                           # code, fiscal year end, release
@@ -174,8 +175,8 @@ def problems(row: Mapping[str, str], wanted: Mapping[tuple[str, str], Any]) -> l
     need(row["address"].startswith("https://"), "address: the company's own, with https")
     need(re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is not None, "sha256 of the file read")
     days: dict[str, dt.date] = {}
-    for c in ("fiscal_year_end", "said_on", "period_end", "read_on"):
-        if c == "period_end" and not row[c]:
+    for c in ("fiscal_year_end", "said_on", "period_end", "read_on", "watched_until"):
+        if c in ("period_end", "watched_until") and not row[c]:
             continue
         try:
             days[c] = day(row[c])
@@ -183,6 +184,8 @@ def problems(row: Mapping[str, str], wanted: Mapping[tuple[str, str], Any]) -> l
             out.append(f"{c}: {e}")
     if "said_on" in days and "read_on" in days:
         need(days["said_on"] <= days["read_on"], "read before it was said")
+    if {"said_on", "read_on", "watched_until"} <= days.keys():
+        need(days["said_on"] <= days["watched_until"] <= days["read_on"], "watched_until: from the day of the release to the day of reading")
     kinds = {row[f"{t}_kind"] for t in TARGETS.values()}
     if kinds & set(NUMBERED):
         need(row["period_end"] == row["fiscal_year_end"], "period_end: a number for the full year ends with the fiscal year")
@@ -313,6 +316,7 @@ def merge(folder: Path, wanted: Mapping[tuple[str, str], Any]) -> tuple[list[dic
             used.add((*key, "sales_share"))
             settled.append("sales_share")
         row["settled"] = " ".join(settled)
+        row["watched_until"] = min(a[key]["watched_until"], b[key]["watched_until"])        # empty if one of them did not look
         agreed[key] = row
     idle = sorted(decided.keys() - used)
     if idle:
@@ -351,7 +355,7 @@ def _story(cy: tuple[str, str], target: str, agreed: Mapping[Key, dict[str, str]
             "code": cy[0], "fiscal_year_end": cy[1], "target": target, "release": r["release"], "said_on": r["said_on"], "kind": kind,
             "low": ends[0] if ends else "", "high": ends[1] if ends else "", "middle": _middle(ends), "change": change,
             "label": r[f"{t}_label"], "standard": r["standard"], "scope": r["scope"], "half_check": check,
-            "usable": "no" if why else "yes", "why_not": why, "settled_by_hand": r["settled"],
+            "usable": "no" if why else "yes", "why_not": why, "settled_by_hand": r["settled"], "watched_until": r["watched_until"],
             "page": r["page"], "address": r["address"], "sha256": r["sha256"]})
     return out
 
@@ -380,9 +384,13 @@ def _coverage(folder: Path, wanted: Mapping[tuple[str, str], Any], a: Mapping[Ke
 
 
 def standing_on(numbers: Iterable[Mapping[str, Any]], code: str, fiscal_year_end: str, target: str, on: str) -> Mapping[str, Any] | None:
-    """The last thing the company had said by the end of a day, whatever it was: a number taken back is not the number before it."""
-    said = [r for r in numbers if (r["code"], r["fiscal_year_end"], r["target"]) == (code, fiscal_year_end, target) and r["said_on"] <= on]
-    return max(said, key=lambda r: (r["said_on"], r["release"]), default=None)
+    """The last thing the company had said by the end of a day, whatever it was: a number taken back is not the number before it.
+    Usable only if both readers looked for later notices up to that day: a notice both missed is a mistake no other check sees."""
+    story = [r for r in numbers if (r["code"], r["fiscal_year_end"], r["target"]) == (code, fiscal_year_end, target)]
+    said = max((r for r in story if r["said_on"] <= on), key=lambda r: (r["said_on"], r["release"]), default=None)
+    if said is not None and said["usable"] == "yes" and max(r["watched_until"] for r in story) < on:
+        return {**said, "usable": "no", "why_not": "later_notice_not_looked_for"}
+    return said
 
 
 # ---- writing ---------------------------------------------------------------------------------------------------------
