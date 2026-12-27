@@ -4,7 +4,8 @@
     python3 home/tools/tide.py            # write it
     python3 home/tools/tide.py --check    # fail if it is not what the committed output gives
 
-Standard library only. Nothing is computed here but differences from last year, in hundredths of a percent.
+Standard library only. Nothing is computed here but differences from last year, in hundredths of a percent, with two decimals: a page
+that rounds what was already rounded prints another last digit than the tables do.
 """
 import csv
 import hashlib
@@ -20,7 +21,8 @@ OPEN = "2026"
 
 
 def change(value):
-    return round(10000 * (float(value) - 1))
+    figure = round(10000 * (float(value) - 1), 2)
+    return int(figure) if figure == int(figure) else figure
 
 
 def build():
@@ -51,7 +53,7 @@ def build():
                     used.append(code)
                 days.append([day, int(first["halves"]), int(first["years"]), round(1000 * float(first["halves_of_sales"])), round(1000 * float(first["years_of_sales"])),
                              used.index(code) if code else -1, int(first["report"] == "year"), *([change(ways[w][k]) for k in ("low", "middle", "high")] for w in WAYS)])
-            years[year] = {"companies": about["companies"], "worth": round(about["worth"]), "last": round(about["last_total"] / 1e9), "truth": change(about["truth"]) if "truth" in about else None, "days": days}
+            years[year] = {"companies": about["companies"], "worth": round(about["worth"]), "last": round(about["last_total"] / 1e9), "truth": days[-1][7][1] if "truth" in about else None, "days": days}
         targets[target] = {"way": found["chosen"]["way"], "years": years}
     return {"schema": "scott-summers/tide@1", "test": False, "source_sha256": hashlib.sha256((SOURCE / "path.csv").read_bytes()).hexdigest(), "panel_day": results["panel_day"],
             "ways": list(WAYS), "companies": [names[code] for code in used], "targets": targets}

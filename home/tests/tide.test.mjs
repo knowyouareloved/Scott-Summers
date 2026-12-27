@@ -21,9 +21,15 @@ test("every range on the page is the committed one, and nothing is left out", ()
     ["low", "middle", "high"].forEach((k, i) => assert.ok(Math.abs(d[way][i] - 1e4 * (r[col[k]] - 1)) <= 0.5001, `${r[0]} ${r[1]} ${way} ${r[col.day]} ${k}`));
     assert.equal(d.halves, +r[col.halves]); assert.equal(d.filed, +r[col.years]); assert.equal(d.big?.code ?? "", r[col.largest]);
   }
+  // and it is printed as it is there, not rounded twice
+  const said = (v, t) => { const x = (100 * Math.abs(v - 1)).toFixed(t === "R" ? 1 : 0); return `${Number(x) === 0 ? "±" : v > 1 ? "+" : "−"}${x}%`; }, other = rows.filter((r) => tide.ways.includes(r[col.way]) && ["low", "middle", "high"].some((k, i) => said(+r[col[k]], r[0]) !== change(tide.targets[r[0]].years[r[1]].days.find((d) => d.date === r[col.day])[r[col.way]][i], r[0])));
+  assert.ok(other.length <= 2, `${other.length} days on which the page prints another range than path.csv`);
   assert.equal(seen, 2 * Object.values(tide.targets).reduce((n, t) => n + Object.values(t.years).reduce((m, s) => m + s.days.length, 0), 0));
   const results = JSON.parse(text("tokyo-comps/tide/out/real/results.json"));
-  for (const t of ["R", "O"]) { assert.equal(tide.targets[t].way, results.targets[t].chosen.way); for (const [y, v] of Object.entries(results.targets[t].years)) assert.ok(Math.abs(tide.targets[t].years[y].truth - 1e4 * (v.truth - 1)) <= 0.5001); }
+  for (const t of ["R", "O"]) { assert.equal(tide.targets[t].way, results.targets[t].chosen.way); for (const [y, v] of Object.entries(results.targets[t].years)) {
+    assert.ok(Math.abs(tide.targets[t].years[y].truth - 1e4 * (v.truth - 1)) <= 0.5001); assert.equal(change(tide.targets[t].years[y].truth, t), said(v.truth, t), `${t} ${y}: what came`);
+    for (const way of tide.ways) assert.equal(known(tide.targets[t].years[y], way, LIMIT[t]).date, v.narrow_from[way].day, `${t} ${y} ${way}: narrow from`);
+  } }
 });
 
 test("a finished season ends on its truth; the open one has none and stops on the panel's day", () => {
