@@ -3,7 +3,7 @@
 arena/hier.py samples every effect as a standard normal times its spread. With two to eight years a company and few
 companies an industry that is right: the data say little, and the direct form is a funnel. With hundreds of companies in every
 year and industry the data say a lot, and the same form becomes the slow one (3,000 invented companies: smallest effective size
-11 after 1,200 draws). Here the effects with many rows are sampled as they are:
+11 after 600 draws). Here the effects with many rows are sampled as they are:
 
     U = tau_u z_u,   H = tau_h z_h,   C = tau_c z_c,   M[s] = m0 + tau_m z_m[s],   A[i] = M[s] + tau_a z_a[i]
 

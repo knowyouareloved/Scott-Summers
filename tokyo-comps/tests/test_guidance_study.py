@@ -82,3 +82,14 @@ def test_the_file_alone_gives_the_locked_forecasts_back(held):
             wide.append((q[2] - q[0]) / (old.q90 - old.q10))
         assert np.median(shift) < 0.03 and max(shift) < 0.15, target
         assert 0.95 < np.median(wide) < 1.05 and min(wide) > 0.75 and max(wide) < 1.3, target
+
+
+def test_every_table_of_the_readme_is_a_table_of_the_outputs():
+    """Numbers are copied into the text by hand once; after that this keeps them true."""
+    written = set()
+    for path in ("real/tables.md", "known/known.md"):
+        written |= set((study.OUT / path).read_text(encoding="utf-8").splitlines())
+    text = (study.OUT.parent / "README.md").read_text(encoding="utf-8")
+    rows = [line for line in text.splitlines() if line.startswith("|") and line.count("|") > 4 and not line.startswith("|---")]
+    assert len(rows) > 60
+    assert [line for line in rows if line not in written] == []
