@@ -26,7 +26,7 @@ function page(lang, { shell, esc, more, CODE }) {
   const row = (id, value, note) => `<li data-who="${id}">${mark(id)}<b>${w.who[id]}</b> <span class="v">${value}</span> <small>${note}</small></li>`;
   const spoken = voices(first.R), said = spoken.map((v) => row(v.id, v.id === "said" ? w.said.figure(first.R.said, (x) => yen(x, lang)) : yen(v.at, lang), v.id === "said" ? when(first.R.said, w, lang) : v.id === "model" ? w.how.model.R : w.how[v.id]));
   if (!spoken.some((v) => v.id === "said")) said.push(row("said", "", when(first.R.said, w, lang)));
-  const { start, half } = span(first.fy_end), days = [[start, "start"], ...(pointOf(first.R.said) !== null ? [[first.R.said.on, "said"]] : []), [half, "half"], [first.made, "made"], [contest.locked_on, "locked"], [first.fy_end, "end"], [first.due, "due"]].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const { start, half } = span(first.fy_end), days = [[start, "start"], [pointOf(first.R.said) === null ? "" : first.R.said.on, "said"], [half, "half"], [first.made, "made"], [contest.locked_on, "locked"], [first.fy_end, "end"], [first.due, "due"]].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   const line = (c) => {
     const list = voices(c.R), g = gap(c), s = strip(list, g, c.R.outcome?.value ?? null);
     return `<li><button type="button" data-code="${c.code}" aria-label="${esc(w.open(c[lang]))}" disabled>${esc(c[lang])}</button>
@@ -61,7 +61,7 @@ function page(lang, { shell, esc, more, CODE }) {
 </section>
 <section class="wrap known" aria-labelledby="known">
   <h2 id="known">${t.days}</h2>
-  <ol class="when" id="days">${days.map(([d, k]) => `<li data-k="${k}"${d <= contest.locked_on ? ' class="done"' : ""}><b>${day(d, lang)}</b> ${t.dayWords[k]}</li>`).join("")}</ol>
+  <ol class="when" id="days">${days.map(([d, k]) => `<li data-k="${k}"${d <= contest.locked_on ? ' class="done"' : ""}${d ? "" : " hidden"}><b>${d ? day(d, lang) : ""}</b> ${t.dayWords[k]}</li>`).join("")}</ol>
 </section>
 <section class="wrap every" aria-labelledby="every">
   <h2 id="every">${t.all}</h2>
