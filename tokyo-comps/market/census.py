@@ -143,12 +143,17 @@ def reports(days: Days) -> list[dict[str, str]]:
     is a filer that had a securities code on ANY of its reports in the window: some of its reports are
     listed without one (docs/DATA-ROUTE.md), and a company that has left the market keeps its past."""
     seen: dict[str, dict[str, str]] = {}
+    gone = set()        # taken back on any list, also on a later one
     for held in days.all():
         for values in held["reports"]:
             row = dict(zip(COLUMNS, [held["day"], *values], strict=True))
-            if row["ordinance"] == COMPANIES and not row["fund_code"] and row["withdrawn"] in ("", "0") and row["edinet_code"]:
+            if row["withdrawn"] not in ("", "0"):
+                gone.add(row["doc_id"])
+            elif row["ordinance"] == COMPANIES and not row["fund_code"] and row["edinet_code"]:
                 old = seen.setdefault(row["doc_id"], row)
                 old["sec_code"] = old["sec_code"] or row["sec_code"]
+    for doc in gone & seen.keys():
+        del seen[doc]
     listed = {r["edinet_code"] for r in seen.values() if r["sec_code"]}
     return sorted((r for r in seen.values() if r["edinet_code"] in listed), key=lambda r: (r["listed_on"], r["doc_id"]))
 

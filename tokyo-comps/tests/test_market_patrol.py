@@ -134,3 +134,9 @@ def test_a_page_of_another_shape_costs_one_question_and_not_the_run(one_year, tm
     server = Fake(lambda day, times, key: rh.Answer(page) if day == "2026-06-26" and times == 1 else listing(day, [entry()] if day == "2026-06-26" else []))
     got, said, _ = census(server, tmp_path)
     assert got == (0, "") and said["reports"] == 1
+
+
+def test_a_report_taken_back_on_a_later_list_is_out(one_year, tmp_path):
+    lists = {"2026-06-26": [entry()], "2026-06-30": [entry(withdrawalStatus="2")]}
+    _, said, _ = census(Fake(lambda day, times, key: listing(day, lists.get(day, []))), tmp_path)
+    assert (said["reports"], said["companies"]) == (0, 0)
