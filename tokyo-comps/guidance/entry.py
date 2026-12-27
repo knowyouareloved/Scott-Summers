@@ -96,7 +96,11 @@ def plain(text: str) -> str:
 
 def amount(text: str, unit: str) -> int:
     """A figure as printed, in whole yen. A loss may carry the Japanese triangle or a minus."""
-    t = plain(text).replace(",", "").replace("−", "-")
+    t = plain(text).replace("−", "-")
+    if "," in t:
+        if not re.fullmatch(r"[-△▲]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?", t):
+            raise EntryError("commas do not stand at every third digit")
+        t = t.replace(",", "")
     if t[:1] in "△▲":
         t = "-" + t[1:]
     if not re.fullmatch(r"-?\d+(\.\d+)?", t):

@@ -18,3 +18,10 @@ def test_a_settled_unit_does_not_turn_a_number_into_a_thousandth_of_itself(tmp_p
         numbers, disputes, _ = merged(tmp_path / printed, [ROW, NOTICE], [ROW, in_thousands], decisions=[decision("unit", printed, "N1")])
         assert not disputes
         assert [r["middle"] for r in numbers if r["release"] == "N1"] == [1_020_000 * 10**6, 45_000 * 10**6]
+
+
+@pytest.mark.parametrize("typed", ["1,23", "12,34,567", ",123", "1,,234", "0,123", "1.5.2", "(5)", "1 234", "1，23"])
+def test_a_figure_with_its_commas_in_the_wrong_place_is_not_a_figure(typed):
+    with pytest.raises(g.EntryError):
+        g.amount(typed, "million")
+    assert g.amount("１，２３４", "million") == 1234 * 10**6 and g.amount("△1,234,567", "thousand") == -1234567000 and g.amount("0", "yen") == 0
