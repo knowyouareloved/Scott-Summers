@@ -101,3 +101,36 @@ def test_a_server_that_asks_for_hours_ends_the_run():
     with pytest.raises(Stop, match="86400"):
         server.client().lists(dt.date(2026, 6, 1))
     assert len(server.asked) == 1
+
+
+def test_the_list_of_another_day_is_not_taken(one_year, tmp_path):
+    def answer(day, times, key):
+        if day == "2026-06-26":
+            return listing("2026-06-25", [entry("S1000099")]) if times == 1 else listing(day, [entry()])
+        return listing(day, [])
+    _, _, out = census(Fake(answer), tmp_path)
+    assert [r["doc_id"] for r in table(out)] == ["S1000001"]
+
+
+@pytest.mark.parametrize("page", [b"{}", b'{"metadata": {"status": "200"}}', b'{"metadata": {"status": "200"}, "results": null}'])
+def test_a_page_without_a_list_is_not_a_day_without_reports(one_year, tmp_path, page):
+    server = Fake(lambda day, times, key: rh.Answer(page) if day == "2026-06-26" and times == 1 else listing(day, [entry()] if day == "2026-06-26" else []))
+    _, said, _ = census(server, tmp_path)
+    assert said["reports"] == 1
+
+
+def test_a_list_that_names_one_report_twice_and_another_not_at_all_is_asked_for_again(one_year, tmp_path):
+    def answer(day, times, key):
+        if day != "2026-06-26":
+            return listing(day, [])
+        return listing(day, [entry("S1000001"), entry("S1000001" if times == 1 else "S1000002")])
+    _, said, _ = census(Fake(answer), tmp_path)
+    assert said["reports"] == 2
+
+
+@pytest.mark.parametrize("page", [b'{"metadata": "x", "results": []}', b'{"metadata": {"status": "200"}, "results": ["x"]}',
+                                  b'{"metadata": {"status": "200", "resultset": 7}, "results": []}'])
+def test_a_page_of_another_shape_costs_one_question_and_not_the_run(one_year, tmp_path, page):
+    server = Fake(lambda day, times, key: rh.Answer(page) if day == "2026-06-26" and times == 1 else listing(day, [entry()] if day == "2026-06-26" else []))
+    got, said, _ = census(server, tmp_path)
+    assert got == (0, "") and said["reports"] == 1

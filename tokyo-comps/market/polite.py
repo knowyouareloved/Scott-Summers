@@ -91,7 +91,7 @@ class Polite(ed.Edinet):
 
     def lists(self, day: Any) -> list[dict[str, Any]]:
         """All entries of one day, asked once and not kept as they came (the census keeps its own extract)."""
-        return self._get(f"{ed.BASE}/documents.json", {"date": day.isoformat(), "type": 2}, self._read_list)
+        return self._get(f"{ed.BASE}/documents.json", {"date": day.isoformat(), "type": 2}, lambda r: _list_of(day.isoformat(), r))
 
     def zip(self, doc_id: str) -> bytes:
         """The CSV download of one document, not kept."""
@@ -100,6 +100,25 @@ class Polite(ed.Edinet):
                 raise ValueError(f"no usable zip for {doc_id} ({len(r.content)} bytes)")
             return r.content
         return self._get(f"{ed.BASE}/documents/{doc_id}", {"type": 5}, read)
+
+
+def _list_of(day: str, r: requests.Response) -> list[dict[str, Any]]:
+    """The entries of a page, or ValueError when it is not the whole list of this day: a day held is never asked for again."""
+    try:
+        entries = ed.Edinet._read_list(r)
+        meta = r.json()["metadata"]
+        about = str((meta.get("parameter") or {}).get("date") or "")
+        count = (meta.get("resultset") or {}).get("count")
+        numbers = [e.get("docID") for e in entries]
+    except (AttributeError, KeyError, TypeError):
+        raise ValueError("a page of another shape than a list") from None
+    if about and "".join(filter(str.isdigit, about)) != day.replace("-", ""):
+        raise ValueError(f"asked for {day} and was given the list of another day")
+    if not isinstance(r.json().get("results"), list) and str(count) != "0":
+        raise ValueError("a page without a list, which does not say that there is nothing")
+    if len(set(numbers)) < len(numbers):
+        raise ValueError("a list that names a report twice")
+    return entries
 
 
 def _named(r: requests.Response) -> float:
@@ -116,5 +135,6 @@ def _status(r: requests.Response) -> int:
         body = r.json()
     except ValueError:
         return 200          # the reader will refuse it
-    inside = str((body.get("metadata") or {}).get("status", body.get("StatusCode", "200")))
+    meta = body.get("metadata")
+    inside = str((meta if isinstance(meta, dict) else {}).get("status", body.get("StatusCode", "200")))
     return int(inside) if inside.isdigit() else 200
