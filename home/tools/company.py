@@ -88,7 +88,7 @@ def build(folder: Path = entry.FOLDER) -> dict[str, object]:
                       **{k: said[c["code"], t, k] for k in ("rest", "share", "model")},
                       "said": own_word(numbers, disputes, c["code"], c["fy_end"], t, c["made"]), "outcome": result(end) if end else None}
         found.append(row)
-    return {"schema": "scott-summers/contest@1", "test": False, "fiscal_year": lock["fiscal_year"], "locked_on": lock["locked_on"], "unit": "million yen",
+    return {"schema": "scott-summers/contest@1", "test": folder.resolve() != entry.FOLDER.resolve(), "fiscal_year": lock["fiscal_year"], "locked_on": lock["locked_on"], "unit": "million yen",
             "levels": lock["quantiles"], "forecasts_sha256": lock["forecasts_sha256"], "companies": found}
 
 

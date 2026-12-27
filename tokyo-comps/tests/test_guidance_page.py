@@ -59,3 +59,12 @@ def test_the_page_today_holds_no_company_number():
     if g.allowed(g.rows_of(g.FOLDER / "sources.csv", g.SOURCE_COLUMNS)):
         pytest.skip("a company may be read now")
     assert all(c[t] is None or c[t]["said"] is None for c in page.build()["companies"] for t in ("R", "O"))
+
+
+def test_a_page_made_from_another_folder_than_the_readers_own_is_marked_as_a_test(tmp_path):
+    """home/build.mjs refuses a contest.json with "test": true, so numbers invented for a trial cannot become the page by mistake."""
+    (tmp_path / "readings").mkdir()
+    for name, columns in (("sources.csv", g.SOURCE_COLUMNS), ("decisions.csv", g.DECISION_COLUMNS), ("readings/A.csv", g.READING_COLUMNS), ("readings/B.csv", g.READING_COLUMNS)):
+        (tmp_path / name).write_text(",".join(columns) + "\n", encoding="utf-8")
+    assert page.build(tmp_path)["test"] is True
+    assert page.build()["test"] is False
