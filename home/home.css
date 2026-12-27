@@ -138,6 +138,15 @@ html[data-js] .hero:not([data-playing], [data-still])::before { transform: scale
 .bar { margin-top: 12px; }
 .split[data-done] .foot { padding-top: 24px; } .split[data-done] .after { margin-top: 20px; justify-content: flex-start; }
 
+/* two pages to try, each with a small picture of its own data */
+.glimpses { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .glimpses article { padding: 0 28px 34px; } .glimpses .closer { background: var(--field); padding-left: var(--edge); } .glimpses .night { background: #0d1b23; color: #e8eff1; padding-right: var(--edge); }
+.glimpse { display: block; height: clamp(180px, 21vw, 280px); } .closer .glimpse { width: calc(100% + var(--edge) + 28px); margin-left: calc(-1 * var(--edge)); } .night .glimpse { width: calc(100% + var(--edge) + 28px); margin-left: -28px; }
+.glimpses h2 { font-size: clamp(28px, 3vw, 40px); margin-top: 20px; } .glimpses h2 a { color: inherit; } .glimpses p { max-width: 52ch; }
+.night circle { fill: #e8eff1; opacity: .85; } .as-begun { stroke: #e8eff1; stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; opacity: .7; }
+.closer .row { fill: var(--sun); stroke: rgb(16 34 43 / .35); } .closer .row.lit { fill: var(--on-sun); } .closer .mark { color: var(--on-sun); } .closer .mark.lit { color: var(--sun); }
+.closer .m-model { fill: currentColor; } .closer :is(.m-share, .m-rest) { fill: none; stroke: currentColor; stroke-width: 4; } .closer .m-share { stroke-dasharray: 4 3; } .closer .ground { fill: var(--field); stroke: var(--ink); stroke-width: 1.5; } .closer .ground.lit { fill: var(--ink); } .closer .on { color: var(--field); }
+.closer .say { fill: none; stroke: var(--ink); stroke-width: 1.5; opacity: .5; } .closer .say.lit { stroke-width: 5; opacity: 1; } .closer .nineteen { fill: var(--ink); } .closer .off { stroke: var(--ink); stroke-width: 7; } .held-end { fill: var(--sun); stroke: var(--ink); stroke-width: 5; }
+
 /* the two doors, in the apps' own colours */
 .doors { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); color: #fff; }
 .doors article { padding: 0 28px 36px; } .spend { background: #4453d6; padding-left: var(--edge) !important; } .tokyo { background: #124a3a; padding-right: var(--edge) !important; }
@@ -189,7 +198,7 @@ footer { margin: 80px var(--edge) 0; padding: 20px 0 48px; border-top: 2px solid
   .verdict { font-size: 22px; }
   .bar .marks { gap: 2px; } .bar .marks li { width: auto; flex: 1; height: 19px; border-width: 1.5px; font-size: 12px; }
   .play .split h1 { font-size: 31px; } .play .split h1:lang(ja) { font-size: 20px; } .play .split[data-under-way] .about > p { display: none; } .play .split[data-under-way] .bar { margin-top: 0; }
-  .doors, .cols { grid-template-columns: minmax(0, 1fr); } .doors article { padding-inline: 18px !important; } .ornament { height: 110px; margin-top: 24px; }
+  .doors, .cols, .glimpses { grid-template-columns: minmax(0, 1fr); } .doors article { padding-inline: 18px !important; } .glimpses article { padding-inline: 18px; } .glimpse { height: 190px; } .night .glimpse, .closer .glimpse { width: calc(100% + 36px); margin-left: -18px; } .ornament { height: 110px; margin-top: 24px; }
   dl > div { grid-template-columns: minmax(0, 1fr); }
   .found thead { display: none; } .found tr { display: grid; border-bottom: 1px solid var(--rule); padding: 9px 0; } .found :is(th, td) { border: 0; padding: 1px 0; } .found tbody th { font-weight: 700; } .found td::before { content: attr(data-head); font-weight: 400; color: var(--muted); }
 }

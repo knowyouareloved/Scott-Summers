@@ -26,6 +26,12 @@ test("every forecast on the page is the locked one", () => {
   for (const c of contest.companies) if (c.set === "evidence") { const m = json(`home/machine/company/${c.code}.json`); assert.ok(Math.abs(m.locked[1] / 1e6 - c.R.model[9]) <= 1, c.code); }
 });
 
+test("every company that Tokyo Comps sends here has its forecasts here", () => {
+  const page = json("tokyo-comps/arena/record/live/page.json"), codes = Object.keys(page.companies);
+  assert.ok(codes.length >= 119); for (const code of codes) assert.ok(contest.companies.some((c) => c.code === code), code);
+  assert.match(text("tokyo-comps/src/view/record.js"), /\.\.\/home\/company\/\$\{ctx\.lang === "ja" \? "ja\.html" : ""\}#\$\{ctx\.code\}/);
+});
+
 test("made-up numbers cannot become a page, and a company's own number is there only when it was read", () => {
   assert.equal(contest.test, false); assert.match(text("home/company/page.mjs"), /if \(contest\.test\) throw/);
   const read = contest.companies.filter((c) => c.R.said).length;

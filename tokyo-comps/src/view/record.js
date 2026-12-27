@@ -33,6 +33,7 @@ function answer(ctx, v) {
     !v.inside && h("p", null, L("rc_outside", { why: why(ctx, v.why) })),
     h("p", null, L("rc_made", { date: ctx.date(v.made) })),
     rest && h("p", null, above && [L("rc_beside", { rest: nameOf(ctx, rest.entrant) }), gap(ctx)], L("rc_tested")),
+    v.figures.some((f) => f.status === "waiting") && h("p", null, h("a", { href: `../home/company/${ctx.lang === "ja" ? "ja.html" : ""}#${ctx.code}` }, L("rc_pull"))),
   ];
 }
 
