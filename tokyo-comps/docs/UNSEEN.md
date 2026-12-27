@@ -2,7 +2,7 @@
 
 *Protocol for testing the locked models on the rest of the market. The data for it do not exist here yet.*
 
-**Status: draft of 27 December 2026.** To be public before a figure of these companies is read. Then binding.
+**Status: draft of 27 December 2026.** To be public before a figure of these companies is read. Then binding: sections 1 to 6 with the opening, section 7 with its lock.
 
 **In short.** Every rule and model of this project was built on 136 large companies. About 3,800 are listed. If the models are tried **unchanged** on the others, we learn whether the findings
 were an accident of 136 names. We do **not** learn whether they hold in other years: the years are the ones already looked at.
@@ -87,6 +87,21 @@ For models that forecast companies, industries and the market together:
 - **Dependence** is scored by the variogram score beside the energy score, which is weak at noticing wrong correlations ([Scheuerer, Hamill 2015](https://repository.library.noaa.gov/view/noaa/22327), abstract read). Two opponents are fixed: the same forecasts for each company taken as *independent*, and taken as *moving together*. A model of dependence has to come closer than both.
 - **Adding up:** forecasts that were made to add up are never compared with raw ones by the log score, which is not proper there ([Panagiotelis and others 2023](https://ideas.repec.org/a/eee/ejores/v306y2023i2p693-706.html), abstract read).
 - **The market's total gives one outcome a year.** Whether its range is right cannot be shown with seven. A past year's shock can be estimated well from thousands of companies; the *next* one is drawn from a spread learned on seven to nine years, however many companies there are.
+
+## 7. The whole market on record: fiscal 2026
+
+After the opening, and before most fiscal years end on 31 March 2027, every company's forecast is locked like the 136 in December (`ARENA.md`, Part I), in a record of its own. The day aimed at is
+15 March 2027 ([`MARKET.md`](MARKET.md)). Without the opening the lock covers the reader and workshop companies only and says so. **After 30 March 2027 there is no lock for the companies whose year ends on the 31st.**
+
+- **Who:** companies outside the 136 whose half-year report is on file, whose annual report is not, and whose fiscal year ends after the day of the lock. Banks, insurers and brokers are shown without a forecast.
+- **What:** `rest`, `share`, and `hier` as it was (section 4). A model of the whole market may stand beside them under a name of its own.
+- **From which day:** each forecast uses what was on file on the day of that company's half-year report, as in the arena. Nine-month releases will be public by the time of the lock; we do not hold them and say so.
+- **What decides:** once, when the year is closed (31 July 2027), the test of section 3 on that one year: U1 and U2 again, in this order, U2 only if U1 came out. The verdict is *closer that year*. It is read in July 2027, whatever the
+  sealed companies said in February.
+- **What it is not:** a second piece of evidence beside the arena's fiscal 2026. The same year's luck is in both, so the two records are never added up, and P1 to P3 of the arena go on by their own numbers alone.
+- **As a rule**, over the years: the arena's yearly evidence, started new for these companies. The scatter it needs is that of their own seven past years, frozen at the opening. Its odds are worked out and printed before the lock.
+
+One year stays one year, also with 3,000 companies: for revenue they are worth about twelve independent ones (section 1).
 
 ## Deviations
 
