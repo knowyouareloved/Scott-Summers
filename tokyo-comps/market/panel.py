@@ -48,7 +48,8 @@ def by_company(parts: Parts, census: list[dict[str, str]], scratch: Path) -> Ite
     if bad := parts.damaged():
         raise ValueError(f"not what was written: {', '.join(bad)}")
     entry = {r["doc_id"]: r for r in census}
-    held = {d: r for d, r in parts.reports().items() if r["status"] == "held"}
+    # A report that a newer census does not name any more was withdrawn after it was fetched.
+    held = {d: r for d, r in parts.reports().items() if r["status"] == "held" and d in entry}
     code_of = {}        # the newest securities code a filer had in the lists
     for r in census:
         if r["sec_code"]:

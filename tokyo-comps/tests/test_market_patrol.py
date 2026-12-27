@@ -183,3 +183,21 @@ def test_a_census_of_a_month_later_keeps_what_edinet_no_longer_shows(one_year, t
     said = ce.build(days, tmp_path / "b" / "out", later, tmp_path / "a" / "out")
     assert [r["doc_id"] for r in table(tmp_path / "b" / "out")] == ["S1000001", "S1000002"]
     assert said["companies"] == 2 and said["reports"] == 2 and take().look(tmp_path / "b" / "out")
+
+
+def test_a_report_taken_back_after_it_was_fetched_is_left_out_of_the_panel(tmp_path):
+    from market import fetch as fe, panel as mp
+    from pipeline import synthetic as sy
+    world = sy.generate()
+    clock = rh.Clock()
+    server = rh.Server(world, clock)
+    days = ce.Days(tmp_path / "work")
+    ce.ask(rh.client(server, world["today"]), days, NEVER, clock, quiet)
+    rows = ce.reports(days)
+    parts = fe.Parts(tmp_path / "work", "reader")
+    mine = fe.wanted(rows, "reader")[:12]
+    fe.run(rh.client(server, world["today"]), mine, parts, NEVER, 50, clock, quiet)
+    gone = mine[3]["doc_id"]
+    mp.build(parts, [r for r in rows if r["doc_id"] != gone], tmp_path / "out")
+    text = "".join(gzip.decompress((tmp_path / "out" / f"{n}.csv.gz").read_bytes()).decode() for n in ("history", "inyear"))
+    assert mine[4]["doc_id"] in text and gone not in text
