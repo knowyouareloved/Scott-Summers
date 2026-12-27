@@ -1,0 +1,119 @@
+[
+ {
+  "correlation": 0.2,
+  "scores": {
+   "energy": {
+    "independent": {
+     "one_year": 0.7342857143,
+     "seven_years": 0.96
+    },
+    "independent_costs": 0.001065447076,
+    "the same": {
+     "one_year": 1.0,
+     "seven_years": 1.0
+    }
+   },
+   "sum and difference": {
+    "independent": {
+     "one_year": 0.7985714286,
+     "seven_years": 0.96
+    },
+    "independent_costs": 0.002001900522,
+    "the same": {
+     "one_year": 1.0,
+     "seven_years": 1.0
+    }
+   },
+   "variogram": {
+    "independent": {
+     "one_year": 0.7585714286,
+     "seven_years": 0.98
+    },
+    "independent_costs": 0.01611605573,
+    "the same": {
+     "one_year": 1.0,
+     "seven_years": 1.0
+    }
+   }
+  },
+  "studies": 100
+ },
+ {
+  "correlation": 0.4,
+  "scores": {
+   "energy": {
+    "independent": {
+     "one_year": 0.9228571429,
+     "seven_years": 1.0
+    },
+    "independent_costs": 0.00419301449,
+    "the same": {
+     "one_year": 1.0,
+     "seven_years": 1.0
+    }
+   },
+   "sum and difference": {
+    "independent": {
+     "one_year": 0.9557142857,
+     "seven_years": 1.0
+    },
+    "independent_costs": 0.008048984614,
+    "the same": {
+     "one_year": 1.0,
+     "seven_years": 1.0
+    }
+   },
+   "variogram": {
+    "independent": {
+     "one_year": 0.9285714286,
+     "seven_years": 1.0
+    },
+    "independent_costs": 0.0802521518,
+    "the same": {
+     "one_year": 1.0,
+     "seven_years": 1.0
+    }
+   }
+  },
+  "studies": 100
+ },
+ {
+  "correlation": 0.6,
+  "scores": {
+   "energy": {
+    "independent": {
+     "one_year": 0.9842857143,
+     "seven_years": 1.0
+    },
+    "independent_costs": 0.01096416937,
+    "the same": {
+     "one_year": 1.0,
+     "seven_years": 1.0
+    }
+   },
+   "sum and difference": {
+    "independent": {
+     "one_year": 0.9971428571,
+     "seven_years": 1.0
+    },
+    "independent_costs": 0.02240407652,
+    "the same": {
+     "one_year": 1.0,
+     "seven_years": 1.0
+    }
+   },
+   "variogram": {
+    "independent": {
+     "one_year": 0.9957142857,
+     "seven_years": 1.0
+    },
+    "independent_costs": 0.2928406292,
+    "the same": {
+     "one_year": 1.0,
+     "seven_years": 1.0
+    }
+   }
+  },
+  "studies": 100
+ }
+]
