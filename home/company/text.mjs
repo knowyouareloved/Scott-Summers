@@ -18,7 +18,7 @@ export const TEXT = {
     ],
     fold: "For readers who know statistics", folded: [
       "“The middles” compares absolute errors: the company's number, the sums and the median of the model. “The whole ranges” uses the CRPS, twice the mean pinball loss over the 19 locked quantiles. For a single number the CRPS is its absolute error, so a point and a distribution stand on one scale.",
-      "Here the CRPS is in yen. The registered test scores sales on the logarithm and operating profit as a part of last year's sales, so its order can differ from the ruler's in close cases.",
+      "Here the CRPS is in yen. The registered test of the locked forecasts scores sales on the logarithm and operating profit as a part of last year's sales, so its order can differ from the ruler's in close cases.",
       "The model is the one named before the lock: the hierarchical regression for sales, the mixture of six for operating profit.",
     ],
     links: { inside: "Inside the forecaster", rule: "The rule, written before the lock", record: "All thirteen forecasts, in Tokyo Comps", sky: "The sky at half-year" },
@@ -40,7 +40,7 @@ export const TEXT = {
     ],
     fold: "統計に詳しい方へ", folded: [
       "「真ん中どうし」は絶対誤差の比較で、会社予想、二つの計算、モデルの中央値を使います。「幅全体」はCRPS（固定した19個の分位点でのピンボール損失の平均の2倍）です。一つの数字のCRPSは絶対誤差に等しいので、点と分布を同じ尺度で比べられます。",
-      "ここでのCRPSは円で計算しています。登録した試験では、売上高は対数で、営業利益は前年の売上高に対する割合で採点するため、僅差のときは順番が違うことがあります。",
+      "ここでのCRPSは円で計算しています。固定した予測の登録済みの試験では、売上高は対数で、営業利益は前年の売上高に対する割合で採点するため、僅差のときは順番が違うことがあります。",
       "モデルは固定の前に指名したものです。売上高は階層回帰、営業利益は六つの予測の混合です。",
     ],
     links: { inside: "予測の中身", rule: "固定の前に書いた規則（英語）", record: "13通りの予測すべて（Tokyo Comps）", sky: "半年の空" },

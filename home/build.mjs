@@ -25,7 +25,7 @@ const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-sr
 const game = readCases(json("home/cases.json")), annual = json("tokyo-comps/data/history/manifest.json").counts, inyear = json("tokyo-comps/data/inyear/manifest.json").counts;
 export const FACTS = {
   companies: annual.companies, annual: annual.filings, inyear: inyear.documents.quarterly + inyear.documents.half_year,
-  cases: game.rounds.length, scored: game.scored, standard: game.leftOut.filter((x) => x[2] === "standard").length, restated: game.leftOut.filter((x) => x[2] === "restated").length,
+  cases: game.rounds.length, scored: game.scored, standard: game.leftOut.filter((x) => x[2] === "standard").length, restated: game.leftOut.filter((x) => x[2] === "restated").length, rebased: game.leftOut.filter((x) => x[2] === "rebased").length,
   need: Math.round(game.need / 10) * 10, locked: contest.companies.length, stars: SKY.cases,
 };
 /** The still picture: the case in the middle of the list when it is ordered by how far the plain sum was off. */

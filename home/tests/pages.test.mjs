@@ -50,9 +50,9 @@ test("both languages say the same things", () => {
   for (const k of ["front", "game", "shape"]) assert.deepEqual(shape(TEXT.en[k](given)), shape(TEXT.ja[k](given)));
   const numbers = (s) => [...s.replace(/<[^>]+>/g, " ").matchAll(/\d[\d,.]*\d|\d/g)].map((m) => m[0]).filter((n) => n.length > 2).sort();
   for (const [e, j] of [front, ["home/play.html", "home/play.ja.html"]]) {
-    const body = (p) => numbers(text(p).split("<main")[1].split("</main>")[0].replace(/<svg.*?<\/svg>/gs, "")).filter((n) => !/^[\d.]+$/.test(n) || +n > 100);
+    const body = (p) => numbers(text(p).split("<main")[1].split("</main>")[0].replace(/<svg.*?<\/svg>/gs, "").replace(/¥[\d.,]+[a-z]*|[\d.,]+[兆億]円/g, "")).filter((n) => !/^[\d.]+$/.test(n) || +n > 100);
     const en = new Set(body(e)), ja = new Set(body(j));
-    for (const n of en) if (!/^20\d\d$/.test(n) && n !== "21.6" && n !== "19.6") assert.ok(ja.has(n), `${n} is on ${e} and not on ${j}`);
+    for (const n of en) if (!/^20\d\d$/.test(n)) assert.ok(ja.has(n), `${n} is on ${e} and not on ${j}`);
   }
 });
 

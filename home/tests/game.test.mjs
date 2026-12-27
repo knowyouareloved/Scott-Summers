@@ -6,7 +6,7 @@ import { gunzipSync } from "node:zlib";
 import { readCases, daily, random, sets, shuffled, score, total, clamp, minus, mark, signed, dayNumber, readKept, meet, record, roundsNeeded, ROUNDS } from "../game.js";
 
 const at = (p) => new URL(`../../${p}`, import.meta.url), json = (p) => JSON.parse(readFileSync(at(p), "utf8"));
-const file = json("home/cases.json"), sources = json("home/sources.json"), game = readCases(file), R = game.rounds;
+const file = json("home/cases.json"), sources = json("home/sources.json"), game = readCases(file), R = game.rounds, GONE = game.gone;
 const table = (() => {
   const [head, ...rows] = gunzipSync(readFileSync(at("tokyo-comps/nowcast/out/real/folds.csv.gz"))).toString("utf8").trim().split("\n").map((l) => l.split(","));
   const c = Object.fromEntries(head.map((h, i) => [h, i])), found = new Map();
@@ -36,9 +36,10 @@ test("every number of every case equals the study's frozen fold table", () => {
 
 test("a case is left out only for a reason that never looks at anyone's error", () => {
   const why = Object.groupBy(file.left_out, (x) => x[2]);
-  assert.deepEqual(Object.keys(why).sort(), ["restated", "standard"]);
-  assert.deepEqual([why.standard.length, why.restated.length], [6, 11]); // the six the paper names in section 1
-  for (const [code, fy, reason] of file.left_out) assert.equal(table.get(`${code}/${fy}/rest`).restated === "True" || reason === "standard", true);
+  assert.deepEqual(Object.keys(why).sort(), ["rebased", "restated", "standard"]);
+  assert.deepEqual([why.standard.length, why.restated.length, why.rebased.length], [6, 11, 7]); // the six the paper names in section 1
+  for (const [code, fy, reason] of file.left_out) assert.equal(table.get(`${code}/${fy}/rest`).restated === "True" || reason !== "restated", true);
+  assert.ok(why.rebased.some(([code, fy]) => code === "9434" && fy === "2020-03-31")); // SoftBank: +30% against last year as first reported, +4% by its own report
   for (const [code, fy] of file.cases) assert.equal(table.get(`${code}/${fy}/rest`).restated, "False");
 });
 
@@ -60,17 +61,24 @@ test("a trick does not pay: a hair above the sum wins most rounds and gains next
 });
 
 test("the day's ten: the same for everybody, ten companies, nothing twice before the list is through", () => {
-  const cycle = sets(R, 1).length;
+  const cycle = sets(R, 1, GONE).length;
   assert.ok(cycle >= 78 && cycle <= Math.floor(R.length / ROUNDS), `${cycle}`);
   const day = (n) => new Date(Date.UTC(2026, 11, 25 + n)).toISOString().slice(0, 10), met = new Set();
-  for (let n = 0; n < cycle; n++) { const set = daily(R, day(n)); assert.equal(new Set(set.map((r) => r.code)).size, ROUNDS); for (const r of set) { assert.ok(!met.has(r.id)); met.add(r.id); } }
-  assert.notDeepEqual(daily(R, day(cycle)).map((r) => r.id), daily(R, day(0)).map((r) => r.id));
-  assert.equal(daily(R, day(-3)).length, ROUNDS, "a clock that is behind");
+  for (let n = 0; n < cycle; n++) { const set = daily(R, day(n), GONE); assert.equal(new Set(set.map((r) => r.code)).size, ROUNDS); for (const r of set) { assert.ok(!met.has(r.id)); met.add(r.id); } }
+  assert.notDeepEqual(daily(R, day(cycle), GONE).map((r) => r.id), daily(R, day(0), GONE).map((r) => r.id));
+  assert.equal(daily(R, day(-3), GONE).length, ROUNDS, "a clock that is behind");
   assert.equal(dayNumber("2026-12-25"), 1);
   // pinned: if this changes, everybody's day changes
-  assert.deepEqual(daily(R, "2026-12-25").map((r) => r.id).slice(0, 3), PINNED);
+  assert.deepEqual(daily(R, "2026-12-25", GONE).map((r) => r.id).slice(0, 3), PINNED);
 });
 const PINNED = ["2267/2023-03-31", "8282/2020-03-31", "9506/2020-03-31"];
+
+test("when a case leaves the list, only its own place in the days changes", () => {
+  const cut = [R[10]], left = R.filter((r) => !cut.includes(r)), gone = [[10, R[10].code]], before = sets(R, 1), after = sets(left, 1, gone); let moved = 0;
+  assert.equal(after.length, before.length);
+  before.forEach((set, d) => { assert.equal(new Set(after[d].map((r) => r.code)).size, ROUNDS); set.forEach((r, k) => { if (r === after[d][k]) return; moved += 1; assert.ok(cut.includes(r), r.id); }); });
+  assert.equal(moved, before.flat().filter((r) => cut.includes(r)).length); assert.equal(new Set(after.flat().map((r) => r.id)).size, after.length * ROUNDS);
+});
 
 test("the draw is even: every place of the shuffle gets every case about as often", () => {
   const hits = Array(20).fill(0);
@@ -98,7 +106,7 @@ test("guesses, marks and totals", () => {
   assert.equal(clamp(r, 1), r.half); assert.equal(clamp(r, 1e9), 300); assert.equal(clamp(r, 101.26), 101.3);
   assert.deepEqual([0.1, 0, -0.1].map(mark), ["○", "△", "×"]);
   assert.deepEqual([1.25, 0, -3].map(signed), ["+1.3", "0.0", "−3.0"]);
-  const set = daily(R, "2026-12-25"), t = total(set, set.map((x) => x.own));
+  const set = daily(R, "2026-12-25", GONE), t = total(set, set.map((x) => x.own));
   assert.equal(t.gain, t.ownGain); assert.equal(t.n, 10); assert.equal(minus(t.sum, t.you), t.gain);
 });
 

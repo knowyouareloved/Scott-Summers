@@ -20,7 +20,8 @@ test("each finished star is a case of the second study, and each open one a lock
   assert.equal(n, facts.cases); assert.equal(YEARS.filter((y) => y !== OPEN).reduce((k, y) => k + sky.years[y].length, 0), n);
   const contest = json("home/company/contest.json");
   for (const s of sky.years[OPEN]) { const c = contest.companies.find((x) => x.code === sky.companies[s.i].code); assert.ok(Math.abs(s.y - Math.log(c.R.model[9] / c.R.last)) < 0.0011, c.code); assert.equal(c.set, "evidence"); }
-  assert.equal(sky.years[OPEN].length, 119); assert.equal(sky.test, false); assert.match(text("home/sky/page.mjs"), /if \(sky\.test\) throw/);
+  // three companies restated their last first half by more than 1%: no star, by the same rule as in finished years
+  const drawn = new Set(sky.years[OPEN].map((s) => sky.companies[s.i].code)); assert.deepEqual(contest.companies.filter((c) => c.set === "evidence" && !drawn.has(c.code)).map((c) => c.code), ["2914", "7550", "9433"]); assert.equal(sky.test, false); assert.match(text("home/sky/page.mjs"), /if \(sky\.test\) throw/);
 });
 
 test("what the pages say about the year is what its stars say", () => {

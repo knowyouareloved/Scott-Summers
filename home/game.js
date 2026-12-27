@@ -30,7 +30,7 @@ export function readCases(file) {
       yen: { lastFull: base * 1e6, half: v("half") * 1e6, full: v("full") * 1e6 },
     };
   });
-  return { rounds, scored: file.scored, leftOut: file.left_out, need: roundsNeeded(file.own_gain) };
+  return { rounds, scored: file.scored, leftOut: file.left_out, gone: file.gone, need: roundsNeeded(file.own_gain) };
 }
 
 /** How many rounds a one-sided 5% test needs to see, 8 times in 10, a player who gains as much a round as the
@@ -59,27 +59,37 @@ export function shuffled(n, seed) {
   for (let i = n - 1; i > 0; i--) { const j = roll() % (i + 1); [list[i], list[j]] = [list[j], list[i]]; }
   return list;
 }
-/** Take the shuffled list in tens, ten different companies in each; a second case of one waits for the next ten. */
-export function sets(rounds, seed) {
-  const queue = shuffled(rounds.length, seed), days = [];
+/** Take the shuffled list in tens, ten different companies in each; a second case of one waits for the next ten.
+ *  gone: [place, code] of cases that were taken out of the list later. The lots are drawn as if they were still there, and then a case
+ *  that was left over stands in, so that everybody's days stay as they were but for those few places. */
+export function sets(rounds, seed, gone = []) {
+  const slots = [...rounds]; for (const [at, code] of gone) slots.splice(at, 0, { code, gone: true });
+  const queue = shuffled(slots.length, seed), days = []; let rest = [];
   while (queue.length >= ROUNDS) {
     const set = [], codes = new Set();
     for (let i = 0; i < queue.length && set.length < ROUNDS;) {
-      const r = rounds[queue[i]];
+      const r = slots[queue[i]];
       if (codes.has(r.code)) { i += 1; continue; }
       codes.add(r.code); set.push(r); queue.splice(i, 1);
     }
-    if (set.length < ROUNDS) break;
+    if (set.length < ROUNDS) { rest = set; break; }
     days.push(set);
+  }
+  if (!gone.length) return days;
+  const spare = [...rest, ...queue.map((i) => slots[i])].filter((r) => !r.gone);
+  for (const set of days) for (const [k, r] of set.entries()) {
+    if (!r.gone) continue;
+    const fits = (x) => !set.some((y) => y.code === x.code), at = spare.findIndex(fits);
+    set[k] = at < 0 ? rounds.find(fits) : spare.splice(at, 1)[0];
   }
   return days;
 }
 /** "2026-12-25" -> 1. Days before the first count backwards, so a wrong clock still gets a set. */
 export const dayNumber = (date) => { const [y, m, d] = date.split("-").map(Number); return Date.UTC(y, m - 1, d) / 864e5 - FIRST_DAY + 1; };
 /** The ten of a day: the same for everybody, and none of them again until the whole list has been through. */
-export function daily(rounds, date) {
-  const cycle = sets(rounds, 1).length, n = dayNumber(date) - 1, turn = Math.floor(n / cycle);
-  return sets(rounds, turn + 1)[n - turn * cycle];
+export function daily(rounds, date, gone = []) {
+  const cycle = sets(rounds, 1, gone).length, n = dayNumber(date) - 1, turn = Math.floor(n / cycle);
+  return sets(rounds, turn + 1, gone)[n - turn * cycle];
 }
 /** Ten at random, first from the cases this player has not seen. */
 export function random(rounds, seed, seen = () => false) {

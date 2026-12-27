@@ -39,11 +39,14 @@ node home/tests/browser.mjs            # three browsers, if Playwright is there 
 
 `tools/cases.py` takes every scored forecast of full-year sales made after the half-year report from the second study's
 frozen fold table (`tokyo-comps/nowcast/out/real/folds.csv.gz`), 825 of them, and looks up each figure in the filings the
-study read (`tokyo-comps/data/inyear/facts.csv`). If a filing and the table disagree, it stops. 17 cases are left out by
-two rules that never look at how far a forecast was off, because last year's and this year's figures would not be on one
+study read (`tokyo-comps/data/inyear/facts.csv`). If a filing and the table disagree, it stops. 24 cases are left out by
+three rules that never look at how far a forecast was off, because last year's and this year's figures would not be on one
 basis: 6 where the accounting standard changed between the half-year report and the annual report, 11 where the
-half-year report restated last year's first half by more than 1%. They are listed in `cases.json` under `left_out`.
-That leaves 808, of 135 companies.
+half-year report restated last year's first half by more than 1%, and 7 where the annual report restated last year's full
+year by more than 1%. The third rule was added on 27 December 2026, when a second reading of every case found SoftBank's year
+to March 2020 at +30%, where its own report says +4%. They are listed in `cases.json` under `left_out`.
+That leaves 801, of 135 companies. Where the seven stood in the list is kept under `gone`: the day's ten are drawn as if they
+were still there and a case that was left over stands in, so everybody's days stay the same but for those places.
 
 - **Last year** is the first half as this year's report states it again, and the full year from the last annual report
   on file that day. **This year** is the half-year report's own figure. **What happened** is the first annual report.
@@ -100,7 +103,8 @@ has won: the end is the visitor's own, until the annual report is filed.
 
 ## The sky at half-year (`sky/`)
 
-One star is one company in one fiscal year: 808 finished ones (the game's cases, 2019 to 2025) and the 119 locked ones of fiscal 2026.
+One star is one company in one fiscal year: 801 finished ones (the game's cases, 2019 to 2025) and 116 of the 119 locked
+ones of fiscal 2026 (three restated their last first half by more than 1%, so their two years are not on one basis).
 Across stands the change of the first half's sales, up the change of the full year's, both as logarithms. On the dashed line a year went on as it
 began. How widely the stars scatter around that line is what a forecast at the half year is up against, and the way the whole cloud
 moves from year to year is the shock that all companies share.
@@ -123,9 +127,9 @@ Points gained in a round = the sum's miss − the player's miss. It is the size 
 rounds won: the full year ended above the sum in about three cases out of four, so "the sum plus a tenth" would win most
 rounds and know nothing. With misses added up it gains next to nothing (a test checks that).
 
-**What ten rounds can show: nothing about skill.** Over the 808 cases the own-share rule gains 1.96 points a round on the
-sum, with a standard deviation of 5.53. A one-sided test at 5% sees such a player 8 times in 10 after
-((1.645 + 0.842) × 5.53 / 1.96)² ≈ 50 rounds. That is about rounds drawn at random from this list; it says nothing about
+**What ten rounds can show: nothing about skill.** Over the 801 cases the own-share rule gains 1.97 points a round on the
+sum, with a standard deviation of 5.55. A one-sided test at 5% sees such a player 8 times in 10 after
+((1.645 + 0.842) × 5.55 / 1.97)² ≈ 50 rounds. That is about rounds drawn at random from this list; it says nothing about
 years that are not in it, where companies share one economy and rounds would not be independent.
 
 ## What the game does not say
