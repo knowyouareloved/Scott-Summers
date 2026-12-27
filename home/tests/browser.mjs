@@ -135,7 +135,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await c.close();
   });
   await check(`${engine}: on paper, white words keep the colour behind them, and marks that are only a colour are there`, async () => {
-    for (const path of ["", "home/ja.html", "home/play.html", "home/shape.html", "home/machine/", "home/trace/"]) {
+    for (const path of ["", "home/ja.html", "home/play.html", "home/shape.html", "home/machine/", "home/trace/", "home/company/", "home/sky/", "home/tide/"]) {
       const p = await open(path, { broken: true }); await p.waitForTimeout(300); await p.emulateMedia({ media: "print" });
       assert.deepEqual(await p.evaluate(() => {
         const light = (c) => { const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number); return a > 0.5 ? (0.3 * r + 0.6 * g + 0.1 * b) / 255 : null; }, lost = [];

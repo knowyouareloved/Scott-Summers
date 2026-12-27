@@ -41,3 +41,5 @@ body { overflow-anchor: none; } /* the sentences change length while the day is 
   .tides .three { grid-template-columns: minmax(0, 1fr); }
   .numbers thead { display: none; } .numbers tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--rule); } .numbers :is(th, td) { display: block; border: 0; padding: 1px 0; } .numbers td::before { content: attr(data-head); color: var(--muted); } .numbers em { display: inline; }
 }
+
+@media print { .pills span, .bar i, .whole li::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

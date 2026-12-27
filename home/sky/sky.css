@@ -39,3 +39,5 @@
   .years span { padding: 9px 8px; font-size: 16px; } .zoom { margin-left: 0; } .years legend { float: none; } .years fieldset { gap: 0; } .tools > p { flex: 1 1 auto; } .tools select { max-width: 100%; }
   .skies .three { grid-template-columns: minmax(0, 1fr); } .ledger thead { display: none; } .ledger tr { display: flex; flex-wrap: wrap; gap: 0 18px; padding: 8px 0; border-bottom: 1px solid var(--rule); } .ledger :is(th, td) { border: 0; padding: 1px 0; text-align: left; } .ledger tbody th { flex-basis: 100%; } .ledger td::before { content: attr(data-head); color: var(--muted); } .ledger .no { display: none; } .ledger .one { padding-left: 18px; } .ledger .one th { padding-left: 0 !important; } .ledger tbody .plain { padding: 4px 0; min-height: 0; }
 }
+
+@media print { .sky { print-color-adjust: exact; -webkit-print-color-adjust: exact; } } /* light words need the dark ground; everything inside inherits it */
