@@ -166,7 +166,7 @@ totals and the plain sums of 30 November were counted a second time by a throwaw
 3. **For profit `hearing` is kept** (interval score 0.77, CRPS 0.77, held 5 of 7 on 30 November against 3), but it was better in 4 years, level in fiscal 2023, and worse in 2024 and 2025. `stretched` was worse in every year but one, level there: one wild year, and
    all ranges of the following years are far too wide.
 4. **Addition was closer where the model should shine.** Once every half-year report is in, the sum of plain sums missed the profit total by 6.0% of last year's on average, the model's middle by 6.7%; on 31 May 5.8% and 6.3%. For sales, growth carried was closer
-   in June (0.59% against 1.28% on 20 June). The model's middle was closer than all three rules for profit on 31 August, 31 October, 10 November (8.2%; the best rule 9.9%) and on both days of June, and for sales on 1 July, 31 August, 31 October, 30 November and 31 March.
+   on 20 June (0.59% against 1.28%), no longer on 25 June (0.72% against 0.66%). The model's middle was closer than all three rules for profit on 31 August, 31 October, 10 November (8.2%; the best rule 9.9%) and on both days of June, and for sales on 1 July, 31 August, 31 October, 30 November and 31 March.
 5. **The first voices mislead.** On 1 July the few half-year reports that are in come from companies whose year began in autumn; their half ended in spring. Listening to them made the sales forecast worse (mean miss 9.3% against 6.7%).
 6. **The two judges disagree, in both figures.** The variogram within industries says yes to shared parts for sales (0.88 on the opening day and 0.93 on 30 November, better in 6 of 7 years each) and no for profit (0.98 and 1.04; 3 and 2 of 7): the opposite of what the total says.
    (`guidance/` found 0.97 for sales with another unit, widths in place of scores.) That is what seven years look like.
@@ -177,11 +177,11 @@ totals and the plain sums of 30 November were counted a second time by a throwaw
 
 | | 1 July (6 years) | 31 October | 30 November | 31 May | 25 June |
 |---|---:|---:|---:|---:|---:|
-| Sales, `apart` | 6.4, held 3 | 5.8, held 3 | 2.1, held 3 | 2.0, held 3 | 0.6, held 3 |
+| Sales, `apart` | 6.3, held 3 | 5.8, held 3 | 2.1, held 3 | 2.0, held 3 | 0.6, held 3 |
 | Operating profit, `hearing` | 48, held 4 | 37, held 5 | 17, held 5 | 15, held 5 | 6, held 5 |
 | Halves in, years in (of last year's sales, sales basket) | 3%, 0% | 18%, 1% | 100%, 2% | 100%, 16% | 100%, 82% |
 
-- November takes about two thirds of the width away. From December to the end of May almost nothing is learned. The rest comes in the second half of June.
+- By the end of November about two thirds of the width of the opening day are gone. From December to the end of May almost nothing is learned. The rest comes in the second half of June.
 - **As good as known** (section 1; the page says *narrow*, since a range that misses is no knowledge). Profit: in June in five years, on the day of the last report in one (2022), and on 29 November in fiscal 2019, when the range was wrong. Sales: in June in four years; before June in three, of which two (2019, 2020) then missed on most days.
 - **A range is right or wrong for a whole year.** The sales range shown held what came on 8 of 1,031 days in fiscal 2020 to 2022 and on 1,110 of 1,118 in 2023 to 2025. Whoever counts days there counts one year several hundred times.
 
@@ -189,8 +189,8 @@ totals and the plain sums of 30 November were counted a second time by a throwaw
 
 [`tide/out/known/known.md`](../tide/out/known/known.md): 1,000 invented markets a world.
 
-- **Where the model is right it works.** The 80% range of `hearing` held 77% to 81% on every named day (the pass mark was 77% to 83%), and the draws given the reports agree with the exact conditional distribution from full matrices (`tests/test_guidance_tide.py`).
-  Hearing the reporters cuts the CRPS of the total to 0.56 to 0.67 of `apart`'s while some companies have reported and others have not; when all halves are in, there is nobody left to hear (0.91).
+- **Where the model is right it works.** With shares drawn from the prior the 80% range of `hearing` held 77% to 81% on every named day (the pass mark was 77% to 83%). In the second world of D3, with shares a little above, it held 78% to 80% but for 76% on 1 July, which is below the pass mark. The draws given the reports agree with the exact conditional distribution from full matrices (`tests/test_guidance_tide.py`).
+  Hearing the reporters cuts the CRPS of the total to 0.56 to 0.69 of `apart`'s on the days when some companies have reported and others have not, but only to 0.86 on 10 November; when all halves are in, there is nobody left to hear (0.91).
 - **Without any dependence it costs nothing:** CRPS at most 1% higher.
 - **`apart` in a world with dependence** holds 37% to 67%. That is the size of the mistake it makes there.
 - **A shock three times the usual** breaks every range: `hearing` holds 31% to 50% until November, and recovers (62% to 78%) in spring, when the first annual reports show the shock.
@@ -200,7 +200,7 @@ So the gain of hearing is large where shared parts are real and steady. Our seve
 
 ## 4. The stand-in
 
-[`tide/out/standin/standin.md`](../tide/out/standin/standin.md): the published 19 quantiles against the model's own 199 levels, sampled again with the arena's seeds. The middle of the total hardly moves (median 0.1% to 1.7% of the range's width). **The range is 5% to 9% too narrow with the 19**, because
+[`tide/out/standin/standin.md`](../tide/out/standin/standin.md): the published 19 quantiles against the model's own 199 levels, sampled again with the arena's seeds. The middle of the total hardly moves (median 0.1% to 1.7% of the range's width; at most 18%, for profit). **The range is 5% to 9% too narrow with the 19**, because
 the far tails of a few large companies are cut. Both choices of section 7 stay the same; the sales range on 30 November holds 4 of 7 with the 199 and 3 of 7 with the 19. The tables and the page use the 19, because they can be checked in minutes from committed files.
 
 ## 5. Fiscal 2026 as of 24 December 2026
@@ -209,8 +209,8 @@ A nowcast from public reports, exploratory, not locked. All half-year reports ar
 
 | Change on last year | Shown: 80% range (middle) | The other way | Sum of plain sums | Sum of usual shares | Growth carried |
 |---|---|---|---:|---:|---:|
-| Sales, 133 companies | +10.2% to +12.1% (+11.2%), `apart` | +10.2% to +13.3%, `hearing` | +6.2% | +12.5% | +12.6% |
-| Operating profit, 126 companies | +8% to +24% (+16%), `hearing` | +11% to +22%, `apart` | +10% | +20% | +20% |
+| Sales, 133 companies | +10.2% to +12.1% (+11.2%), `apart` | +10.2% to +13.3%, `hearing` | +6.2% | +12.6% | +12.6% |
+| Operating profit, 126 companies | +8% to +24% (+16%), `hearing` | +10% to +22%, `apart` | +10% | +20% | +20% |
 
 For sales read this with section 1: ranges like this one held 3 of 7 times.
 

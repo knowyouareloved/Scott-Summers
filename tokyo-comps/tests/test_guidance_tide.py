@@ -152,3 +152,39 @@ def test_a_company_that_moved_its_year_end_is_not_counted_among_those_that_left(
     years = json.loads((study.OUT / "real" / "results.json").read_text(encoding="utf-8"))["targets"]["R"]["years"]
     count = {year: tuple(int(y["left_out"].get(why, {"companies": 0})["companies"]) for why in ("not_comparable", "no_annual_report")) for year, y in years.items()}
     assert count == {"2019": (1, 0), "2020": (1, 1), "2021": (0, 0), "2022": (1, 0), "2023": (0, 0), "2024": (0, 1), "2025": (1, 1)}
+
+
+def test_what_the_document_says_came_out_is_what_the_files_say():
+    text = (study.ROOT / "docs" / "TIDE.md").read_text(encoding="utf-8")
+    found = json.loads((study.OUT / "real" / "results.json").read_text(encoding="utf-8"))["targets"]
+    signed = lambda v, digits: f"{100 * (v - 1):+.{digits}f}%"                                      # noqa: E731
+    for target, name, digits, ways in (("R", "Sales, 133 companies", 1, ("apart", "hearing")), ("O", "Operating profit, 126 companies", 0, ("hearing", "apart"))):
+        now = found[target]["in_progress"]["today"]
+        first, other = (now[way] for way in ways)
+        row = [f"{signed(first['low'], digits)} to {signed(first['high'], digits)} ({signed(first['middle'], digits)}), `{ways[0]}`",
+               f"{signed(other['low'], digits)} to {signed(other['high'], digits)}, `{ways[1]}`", *(signed(now["rules"][rule], digits) for rule in config.RULES)]
+        assert f"| {name} | " + " | ".join(row) + " |" in text
+    for target, name, digits in (("R", "Sales, `apart`", 1), ("O", "Operating profit, `hearing`", 0)):
+        way, cells = found[target]["chosen"]["way"], []
+        for day in ("1 Jul", "31 Oct", "30 Nov", "31 May", "25 Jun"):
+            of = [y["named"][day]["ways"][way] for y in found[target]["years"].values() if day in y["named"]]
+            cells.append(f"{100 * np.mean([w['high'] - w['low'] for w in of]):.{digits if day != '25 Jun' or target == 'R' else 0}f}, held {sum(w['held'] for w in of)}")
+        assert f"| {name} | " + " | ".join(cells) + " |" in text
+    miss = lambda day, who: 100 * np.mean([(y["named"][day]["ways"].get(who) or y["named"][day]["rules"].get(who))["miss"] for y in found["R"]["years"].values()])      # noqa: E731
+    assert miss("20 Jun", "carried") < miss("20 Jun", "apart") and miss("25 Jun", "carried") > miss("25 Jun", "apart")
+    assert f"({miss('20 Jun', 'carried'):.2f}% against {miss('20 Jun', 'apart'):.2f}%), no longer on 25 June ({miss('25 Jun', 'carried'):.2f}% against {miss('25 Jun', 'apart'):.2f}%)" in text
+
+
+def test_the_document_says_where_the_invented_markets_missed_the_pass_mark():
+    text = (study.ROOT / "docs" / "TIDE.md").read_text(encoding="utf-8").split("## 3. Known answers")[1].split("## 4.")[0]
+    table = (study.OUT / "known" / "known.md").read_text(encoding="utf-8")
+    held, share = {}, {}
+    for world in ("As assumed, shares drawn from the prior", "Shares a little above the prior's mean"):
+        rows = [[c.strip() for c in line.split("|")[1:-1]] for line in table.split(f"## {world}\n")[1].split("\n## ")[0].splitlines() if line.startswith("| ") and "%" in line]
+        held[world], share[world] = {r[0]: int(r[5][:-1]) for r in rows}, {r[0]: float(r[6]) for r in rows}
+    first, second = held.values()
+    assert (min(first.values()), max(first.values())) == (77, 81) and "77% to 81%" in text
+    assert {day: h for day, h in second.items() if h < 77} == {"1 Jul": 76} and "76% on 1 July" in text and "below the pass mark" in text
+    first, _ = share.values()
+    waiting = [v for day, v in first.items() if day not in ("1 Jul", "10 Nov", "30 Nov")]
+    assert f"{min(waiting):.2f} to {max(waiting):.2f}" in text and f"{first['10 Nov']:.2f} on 10 November" in text
