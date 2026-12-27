@@ -10,7 +10,7 @@ import { WORDS, yearName, yen } from "./words.js";
 import { TEXT, TOUR, LOCKED } from "./text.mjs";
 import { pages as trace } from "./trace/page.mjs";
 import { pages as machine } from "./machine/page.mjs";
-import { pages as company, contest, FIRST as ASKED } from "./company/page.mjs";
+import { pages as company, contest } from "./company/page.mjs";
 import { voices, reach, grounds, distance } from "./company/contest.js";
 import { ruler, MARK } from "./company/draw.js";
 import { pages as sky, sky as stars, FIRST as LAST_YEAR, facts as SKY } from "./sky/page.mjs";
@@ -313,6 +313,8 @@ export function skyGlimpse() {
   const seen = all.map((s) => ({ s, p: place(s, v) })).filter(({ p }) => !p.out);
   return `<svg class="glimpse" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="as-begun" d="M${v.X(-1).toFixed(0)} ${v.Y(-1).toFixed(0)}L${v.X(1).toFixed(0)} ${v.Y(1).toFixed(0)}"/>${seen.map(({ s, p }) => `<circle cx="${p.px.toFixed(0)}" cy="${p.py.toFixed(0)}" r="${radius(s.size, all.length).toFixed(1)}"/>`).join("")}</svg>`;
 }
+/** Always the same company: a refresh that brings outcomes may write the pages of the contest, and no other page may change with them. */
+const ASKED = "7203";
 export function rulerGlimpse() {
   const W = 640, H = 260, x = W / 2, list = voices(contest.companies.find((c) => c.code === ASKED).R), range = reach(list), ys = Object.fromEntries(list.map((v, i) => [v.id, (H * (i + 0.5)) / list.length])), lit = [list[0].id], end = list[0].at + (range[1] - range[0]) * 0.12;
   const d = ruler({ W, H, x, narrow: false, range, list, ys, cut: grounds(list, range, distance), lit, end, labels: [], hide: false }), step = H / list.length;
