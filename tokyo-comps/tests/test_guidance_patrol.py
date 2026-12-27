@@ -58,3 +58,11 @@ def test_an_arena_record_altered_together_with_its_own_checksums_is_noticed(tmp_
     names = [line.split("  ", 1)[1] for line in (other / "SHA256SUMS").read_text().splitlines()]
     (other / "SHA256SUMS").write_text("".join(f"{arena.sha((other / n).read_bytes())}  {n}\n" for n in names))
     assert locking.moved(lock, arena.read(other), protocol=tmp_path / "GUIDANCE.md")[0]
+
+
+@pytest.mark.parametrize("name, value", [("MIN_SCORED", 20), ("LEVEL", 0.10), ("MIN_INDUSTRIES", 5), ("BORROWED", (0.0, 0.01, 0.0, 0.01, 0.0))])
+def test_a_rule_changed_after_the_lock_stops_the_score(tmp_path, arena_lock, monkeypatch, name, value):  # noqa: F811
+    lock = make(tmp_path, arena_lock, rows_of(arena_lock))
+    assert locking.moved(lock, arena_lock, protocol=tmp_path / "GUIDANCE.md") == ([], [])
+    monkeypatch.setattr(config, name, value)
+    assert locking.moved(lock, arena_lock, protocol=tmp_path / "GUIDANCE.md")[0]

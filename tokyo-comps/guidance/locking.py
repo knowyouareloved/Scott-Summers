@@ -220,4 +220,6 @@ def moved(lock: Lock, arena_lock: arena.Lock, protocol: Path = PROTOCOL, root: P
         fatal.append("the arena's lock.json (who is in the evidence, and when the year closes)")
     if sha(protocol_part(protocol.read_text(encoding="utf-8")).encode("utf-8")) != lock.meta["protocol_sha256"]:
         fatal.append("docs/GUIDANCE.md, Part I")
+    rules = {"level": config.LEVEL, "min_scored": config.MIN_SCORED, "min_industries": config.MIN_INDUSTRIES, "borrowed": list(config.BORROWED)}
+    fatal += [f"guidance/config.py: {name}" for name, value in rules.items() if lock.meta[name] != value]
     return fatal, [name for name in CODE if sha((root / name).read_bytes()) != lock.meta["read"].get(name)]
