@@ -64,6 +64,17 @@ def score(lock: locking.Lock, arena_lock: arena.Lock, outcomes: Sequence[arena_s
                                     np.array([r["q"][17] - r["q"][1] for r in rows]), [industry(c) for c in codes])
         return {"model": partner, **_round(asdict(w))}
 
+    def plain_sum(target: str) -> dict[str, Any]:
+        """How far the plain sum missed for the companies in this record, and for the rest of the arena's evidence (section 2: who is missing is not chance)."""
+        out = {}
+        arenas = {c["code"] for c in arena_lock.meta["companies"] if c["set"] == "evidence" and c[target] is not None}
+        ours = {code for code, t in inside if t == target}
+        for name, group in (("counted", ours), ("not_counted", arenas - ours)):
+            codes = sorted(c for c in group if (c, target) in truth)
+            miss = [abs(point("rest", c, target) - arena_score.scaled(float(truth[c, target]), target, models["rest", c, target]["scale"])) for c in codes]
+            out[name] = {"n": len(codes), "mean_miss": round(float(np.mean(miss)), 6) if miss else None, "median_miss": round(float(np.median(miss)), 6) if miss else None}
+        return out
+
     claims: list[dict[str, Any]] = []
     for c in lock.meta["claims"]:
         row = {"id": c["id"], "after": c["after"], **compared(c["target"], c["a"], c["b"])}
@@ -86,7 +97,7 @@ def score(lock: locking.Lock, arena_lock: arena.Lock, outcomes: Sequence[arena_s
             by[company["why_not"]] = by.get(company["why_not"], 0) + 1
     return {"schema": "tokyo-comps/guidance-results@1", "rehearsal": lock.meta["rehearsal"], "fiscal_year": lock.meta["fiscal_year"], "locked_on": lock.meta["locked_on"],
             "closes": lock.meta["closes"], "closed": closed, "claims": claims, "shown_without_a_claim": [compared(*s) for s in lock.meta["shown"]],
-            "weight_of_the_model": {t: weight(t) for t in ("R", "O")}, "outside_the_evidence": reasons, "left_out": left}
+            "weight_of_the_model": {t: weight(t) for t in ("R", "O")}, "plain_sum": {t: plain_sum(t) for t in ("R", "O")} if closed else None, "outside_the_evidence": reasons, "left_out": left}
 
 
 def sentence(result: Mapping[str, Any]) -> str:

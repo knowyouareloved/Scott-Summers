@@ -1,4 +1,5 @@
 """What a patrol found in guidance/: entries, lock and score, on MADE-UP company numbers."""
+import dataclasses
 import datetime as dt
 import json
 
@@ -66,3 +67,17 @@ def test_a_rule_changed_after_the_lock_stops_the_score(tmp_path, arena_lock, mon
     assert locking.moved(lock, arena_lock, protocol=tmp_path / "GUIDANCE.md") == ([], [])
     monkeypatch.setattr(config, name, value)
     assert locking.moved(lock, arena_lock, protocol=tmp_path / "GUIDANCE.md")[0]
+
+
+def test_how_the_plain_sum_did_for_the_companies_nobody_could_read_is_printed_beside_it(tmp_path, arena_lock):  # noqa: F811
+    """docs/GUIDANCE.md, section 2: who is missing is not chance, so the reader is shown what was easy or hard about them."""
+    from guidance import score
+    from test_guidance_record import industry, outcomes_where
+    unread = sorted(c["code"] for c in arena_lock.meta["companies"] if c["set"] == "evidence")[:30]
+    lock = make(tmp_path, arena_lock, rows_of(arena_lock), no=unread)
+    outcomes = outcomes_where(arena_lock, 1 / 1.01)                             # the plain sum is right for everybody ...
+    outcomes = [dataclasses.replace(o, value=o.value * 1.1) if o.company["code"] in unread and o.target == "R" else o for o in outcomes]      # ... but for those
+    beside = score.score(lock, arena_lock, outcomes, industry, closed=True)["plain_sum"]["R"]
+    assert beside["counted"]["n"] == sum(c["why_not"] is None for c in lock.meta["companies"] if c["target"] == "R") and beside["not_counted"]["n"] == 119 - beside["counted"]["n"]
+    assert beside["counted"]["mean_miss"] == pytest.approx(0, abs=1e-6) and beside["not_counted"]["mean_miss"] > 0.05
+    assert score.score(lock, arena_lock, outcomes, industry, closed=False)["plain_sum"] is None
