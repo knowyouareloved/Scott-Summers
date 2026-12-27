@@ -186,7 +186,16 @@ totals and the plain sums of 30 November were counted a second time by a throwaw
 
 ## 3. Known answers
 
-[`tide/out/known/known.md`](../tide/out/known/known.md): KNOWN_PLACEHOLDER
+[`tide/out/known/known.md`](../tide/out/known/known.md): 1,000 invented markets a world.
+
+- **Where the model is right it works.** The 80% range of `hearing` held 77% to 81% on every named day (the pass mark was 77% to 83%), and the draws given the reports agree with the exact conditional distribution from full matrices (`tests/test_guidance_tide.py`).
+  Hearing the reporters cuts the CRPS of the total to 0.56 to 0.67 of `apart`'s while some companies have reported and others have not; when all halves are in, there is nobody left to hear (0.91).
+- **Without any dependence it costs nothing:** CRPS at most 1% higher.
+- **`apart` in a world with dependence** holds 37% to 67%. That is the size of the mistake it makes there.
+- **A shock three times the usual** breaks every range: `hearing` holds 31% to 50% until November, and recovers (62% to 78%) in spring, when the first annual reports show the shock.
+- **Dependence that appears only in the year itself** is not learned from earlier ones: 39% to 72%.
+
+So the gain of hearing is large where shared parts are real and steady. Our seven years show such a gain for profit and not for sales. Whether that is the world or the luck of seven draws cannot be told.
 
 ## 4. The stand-in
 
