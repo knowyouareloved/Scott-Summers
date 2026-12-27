@@ -216,6 +216,8 @@ def moved(lock: Lock, arena_lock: arena.Lock, protocol: Path = PROTOCOL, root: P
     fatal = []
     if arena_lock.meta["forecasts_sha256"] != lock.meta["arena"]["forecasts_sha256"]:
         fatal.append("the arena's forecasts")
+    if sha((arena_lock.folder / "lock.json").read_bytes()) != lock.meta["arena"]["lock_sha256"]:
+        fatal.append("the arena's lock.json (who is in the evidence, and when the year closes)")
     if sha(protocol_part(protocol.read_text(encoding="utf-8")).encode("utf-8")) != lock.meta["protocol_sha256"]:
         fatal.append("docs/GUIDANCE.md, Part I")
     return fatal, [name for name in CODE if sha((root / name).read_bytes()) != lock.meta["read"].get(name)]

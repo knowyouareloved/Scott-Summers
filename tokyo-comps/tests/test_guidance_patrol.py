@@ -44,3 +44,17 @@ def test_the_last_day_is_the_31st_of_january(tmp_path, arena_lock):  # noqa: F81
     assert make(tmp_path / "a", arena_lock, rows_of(arena_lock), day=dt.date(2027, 1, 31)).meta["locked_on"] == "2027-01-31"
     with pytest.raises(LockError, match="no lock after"):
         make(tmp_path / "b", arena_lock, rows_of(arena_lock), day=dt.date(2027, 2, 1))
+
+
+def test_an_arena_record_altered_together_with_its_own_checksums_is_noticed(tmp_path, arena_lock):  # noqa: F811
+    lock = make(tmp_path, arena_lock, rows_of(arena_lock))
+    other = tmp_path / "arena"
+    other.mkdir()
+    for p in (arena.RECORD / "2026").iterdir():
+        (other / p.name).write_bytes(p.read_bytes())
+    meta = json.loads((other / "lock.json").read_text(encoding="utf-8"))
+    meta["companies"][0]["set"] = "outside"
+    (other / "lock.json").write_text(json.dumps(meta), encoding="utf-8")
+    names = [line.split("  ", 1)[1] for line in (other / "SHA256SUMS").read_text().splitlines()]
+    (other / "SHA256SUMS").write_text("".join(f"{arena.sha((other / n).read_bytes())}  {n}\n" for n in names))
+    assert locking.moved(lock, arena.read(other), protocol=tmp_path / "GUIDANCE.md")[0]
