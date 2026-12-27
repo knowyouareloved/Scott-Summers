@@ -140,3 +140,16 @@ def test_a_report_taken_back_on_a_later_list_is_out(one_year, tmp_path):
     lists = {"2026-06-26": [entry()], "2026-06-30": [entry(withdrawalStatus="2")]}
     _, said, _ = census(Fake(lambda day, times, key: listing(day, lists.get(day, []))), tmp_path)
     assert (said["reports"], said["companies"]) == (0, 0)
+
+
+@pytest.mark.parametrize("form", [str, lambda k: quote(k, safe="")])
+def test_a_server_that_repeats_the_key_in_an_answer_does_not_get_it_into_a_file(one_year, tmp_path, form):
+    key = "abc+/=& 0123456789"
+    server = Fake(lambda day, times, key: listing(day, [entry(filerName=f"例 {form(key)}", docDescription=f"?Subscription-Key={form(key)}"),
+                                                       entry("S1000002", docTypeCode=form(key))] if day == "2026-06-26" else []))
+    census(server, tmp_path, key=key)
+    for path in tmp_path.rglob("*"):
+        if path.is_file():
+            data = path.read_bytes()
+            text = (gzip.decompress(data) if path.suffix == ".gz" else data).decode()
+            assert key not in text and form(key) not in text, path

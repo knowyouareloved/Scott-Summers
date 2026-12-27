@@ -91,7 +91,9 @@ class Polite(ed.Edinet):
 
     def lists(self, day: Any) -> list[dict[str, Any]]:
         """All entries of one day, asked once and not kept as they came (the census keeps its own extract)."""
-        return self._get(f"{ed.BASE}/documents.json", {"date": day.isoformat(), "type": 2}, lambda r: _list_of(day.isoformat(), r))
+        entries = self._get(f"{ed.BASE}/documents.json", {"date": day.isoformat(), "type": 2}, lambda r: _list_of(day.isoformat(), r))
+        # A server may repeat the question in its answer, and what the census keeps becomes a public file.
+        return [{k: ed.redact(v, self.key) if isinstance(v, str) else v for k, v in e.items()} for e in entries]
 
     def zip(self, doc_id: str) -> bytes:
         """The CSV download of one document, not kept."""
