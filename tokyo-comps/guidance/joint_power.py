@@ -17,22 +17,13 @@ import sys
 import numpy as np
 
 from .power import OUT
+from .together import crps, energy
 
 SEED = 20261229
 YEARS, DRAWS, REPEATS = 1400, 800, 7
 SHAPES = ((119, 17), (1000, 33))
 SHARES = ((0.1, 0.2), (0.05, 0.1))              # (the year's part, the industry's part) of the variance
 SCORES = ("energy", "variogram, all pairs", "variogram, same industry", "CRPS of the total")
-
-
-def crps(draws: np.ndarray, truth: float) -> float:
-    x = np.sort(draws)
-    n = len(x)
-    return float(np.abs(x - truth).mean() - ((2 * np.arange(1, n + 1) - n - 1) * x).sum() / (n * (n - 1)))
-
-
-def energy(draws: np.ndarray, truth: np.ndarray) -> float:
-    return float(np.linalg.norm(draws - truth, axis=1).mean() - 0.5 * np.linalg.norm(draws - np.roll(draws, len(draws) // 2, axis=0), axis=1).mean())
 
 
 def one_year(industry: np.ndarray, year: float, group: float, rng: np.random.Generator) -> list[float]:

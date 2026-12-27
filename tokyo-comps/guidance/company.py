@@ -27,7 +27,6 @@ W_MEAN, W_SD = 0.5, 0.25                        # priors: both weights lean to e
 MU_SD = 0.5
 SPREAD = 0.5                                    # half-Cauchy scale of ta and tu
 NU = 5.0
-NORMAL80 = 2.5631031310892007                   # width of a standard normal's 80% range
 
 
 @dataclass(frozen=True)
