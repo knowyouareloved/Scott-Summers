@@ -14,7 +14,7 @@ so it can be used in the first year. `fit` learns from finished years in which t
 
 w = 0 is the model alone, w = 1 the company as it is, a = - w x (the company's habitual error). The company's number is thus
 one more noisy measurement with a habit of its own, pooled over companies. Without a finished year there is nothing to
-fit and `fit` refuses: the disagreements x alone do not say who is right (guidance/README.md, section 5).
+fit and `fit` refuses: the disagreements x alone do not say who is right (guidance/README.md, section 6).
 """
 from __future__ import annotations
 

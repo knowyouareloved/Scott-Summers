@@ -111,7 +111,7 @@ def _list_of(day: str, r: requests.Response) -> list[dict[str, Any]]:
         meta = r.json()["metadata"]
         about = str((meta.get("parameter") or {}).get("date") or "")
         count = (meta.get("resultset") or {}).get("count")
-        numbers = [e.get("docID") for e in entries]
+        numbers = [e["docID"] for e in entries if e.get("docID")]
     except (AttributeError, KeyError, TypeError):
         raise ValueError("a page of another shape than a list") from None
     if about and "".join(filter(str.isdigit, about)) != day.replace("-", ""):

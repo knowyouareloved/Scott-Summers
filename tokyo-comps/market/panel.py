@@ -2,7 +2,7 @@
 
     python -m market.panel --work DIR --census DIR --group reader --out DIR
 
-Writes history.csv.gz and inyear.csv.gz in the columns of data/history/facts.csv and data/inyear/facts.csv, so that
+Writes companies.csv, and history.csv.gz and inyear.csv.gz in the columns of data/history/facts.csv and data/inyear/facts.csv, so that
 whatever reads those reads these, and quality.json: the checks, and one more that needs two reports. The reader is
 `pipeline/panel.py` and `pipeline/inyear.py` as they were frozen, imported and not changed. What it was not made for is
 kept away from it here:
@@ -11,7 +11,8 @@ kept away from it here:
   figures calls their income OrdinaryIncome, 経常収益, and the frozen reader would take that for an ordinary PROFIT.
   Every such row goes, unless the company also states sales in the same report (then it uses the name for its
   profit, as three of the 136 do).
-* A company of these industries is marked `financial` in companies.csv. It is shown and never scored.
+* A company of these industries is marked `financial` in companies.csv (1, 0, or nothing where EDINET's code list does not know the
+  company any more). It is shown and never scored.
 
 One company at a time, so that two thousand of them need no more memory than one."""
 from __future__ import annotations
@@ -22,7 +23,7 @@ import json
 import sys
 import tempfile
 from collections import Counter, defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,8 @@ from pipeline import parse as ps
 from pipeline.facts import write_atomic
 
 from .fetch import ANNUAL, Parts, read_reports
+from .industries import FINANCE
+from .industries import read as read_industries
 from .seal import Sealed
 
 Row = dict[str, Any]
@@ -102,15 +105,27 @@ def next_year(rows: list[Row], tolerance: float = 0.01) -> tuple[int, int]:
     return len(both), sum(abs(own[k] - again[k]) > tolerance * max(abs(own[k]), abs(again[k])) for k in both)
 
 
-def build(parts: Parts, census: list[dict[str, str]], out: Path) -> dict[str, Any]:
+def companies(who: list[tuple[str, str]], listed: Mapping[str, Mapping[str, str]]) -> str:
+    """Who is in the panel, and which industry the exchange puts it in. `sector` is empty: ours are for the 136 (guidance/newcomer.py)."""
+    lines = ["code,edinet_code,industry,financial,sector"]
+    for code, edinet_code in sorted(who):
+        industry = listed.get(edinet_code, {}).get("industry", "")
+        lines.append(f'{code},{edinet_code},"{industry}",{int(industry in FINANCE) if industry else ""},')
+    return "\n".join(lines) + "\n"
+
+
+def build(parts: Parts, census: list[dict[str, str]], out: Path, listed: Mapping[str, Mapping[str, str]] | None = None) -> dict[str, Any]:
+    """`listed`: EDINET code -> its row in data/market/industries.csv, read from there if not given."""
     cfg = ps.load_elements()
     problems: list[dict[str, str]] = []
     count: Counter[str] = Counter()
+    who: list[tuple[str, str]] = []
     write_atomic(out / ".keep", "")     # makes the folder
     (out / ".keep").unlink()
     with tempfile.TemporaryDirectory(dir=out) as tmp, \
             gzip.GzipFile(out / "history.csv.gz", "wb", mtime=0) as a, gzip.GzipFile(out / "inyear.csv.gz", "wb", mtime=0) as b:
-        for i, (_, filings) in enumerate(by_company(parts, census, Path(tmp))):
+        for i, (edinet_code, filings) in enumerate(by_company(parts, census, Path(tmp))):
+            who.append((filings[0][0], edinet_code))
             annual = drop_ordinary_revenue(pn.build_facts((f for f in filings if f[2]["doc_type"] in ANNUAL), cfg, problems))
             in_year = drop_ordinary_revenue(iy.build_facts((f for f in filings if f[2]["doc_type"] not in ANNUAL), annual, cfg, problems))
             for file, rows, columns in ((a, annual, pn.FACT_COLUMNS), (b, in_year, iy.FACT_COLUMNS)):
@@ -122,6 +137,7 @@ def build(parts: Parts, census: list[dict[str, str]], out: Path) -> dict[str, An
             years = {(r["period"], r["fiscal_year_end"]) for r in in_year if r["metric"] == "revenue" and int(r["primary"])
                      and int(r["rel_year"]) == 0 and r["basis"] == "ytd"}
             count["half_and_full_year"] += sum(("H1", y) in years for p, y in years if p == "FY")
+    write_atomic(out / "companies.csv", companies(who, read_industries() if listed is None else listed))
     said = {"schema": "tokyo-comps/market-panel@1", "group": parts.group, **dict(sorted(count.items())), "unreadable": problems}
     write_atomic(out / "quality.json", json.dumps(said, ensure_ascii=False, indent=1) + "\n")
     return said
