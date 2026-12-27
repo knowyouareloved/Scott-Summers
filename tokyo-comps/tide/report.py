@@ -32,10 +32,12 @@ def tables(results: dict[str, Any]) -> str:
         for year, y in years.items():
             gone = "; ".join(f"{int(v['companies'])} {k} ({_pct(v['share_of_sales'])}%)" for k, v in y["left_out"].items()) or "none"
             lines.append(f"| {year} | {y['companies']} | {y['worth']:.0f} | {y['last_total'] / 1e12:.1f} | {_pct(y['truth'], digits)} | {y['opens']} | {y['ends']} | {y['restated']} | {gone} |")
-        lines += ["", "## Which way to add up", "", "| Step | Interval score, mean ratio | Lower in years | CRPS, mean ratio | Taken | Ratio by year |", "|---|---:|---:|---:|---|---|"]
+        lines += ["", "## Which way to add up", "", "The rule reads the mean of the yearly ratios. The last two columns, the ratio of the means over years, decide nothing; they were added after the first table.", "",
+                  "| Step | Interval score, mean ratio | Lower in years | CRPS, mean ratio | Taken | Ratio by year | Interval score, ratio of means | CRPS, ratio of means |", "|---|---:|---:|---:|---|---|---:|---:|"]
         for step in found["chosen"]["steps"]:
             by = ", ".join(f"{v:.2f}" for v in step["by_year"].values())
-            lines.append(f"| `{step['way']}` against `{step['against']}` | {step['interval']:.3f} | {step['better_years']} of {len(years)} | {step['crps']:.3f} | {'yes' if step['taken'] else 'no'} | {by} |")
+            lines.append(f"| `{step['way']}` against `{step['against']}` | {step['interval']:.3f} | {step['better_years']} of {len(years)} | {step['crps']:.3f} | {'yes' if step['taken'] else 'no'} | {by} | "
+                         f"{step['of_means']['interval']:.3f} | {step['of_means']['crps']:.3f} |")
         lines += ["", f"Shown: **`{found['chosen']['way']}`**.", "", "## Held, and how wide", "",
                   "Of the years that had opened: in how many the 80% range held the total, and its mean width.", "",
                   "| Day | Halves in, of sales | Years in, of sales | " + " | ".join(f"`{w}`" for w in config.WAYS) + " |", "|---|---:|---:|" + "---|" * len(config.WAYS)]
@@ -91,9 +93,10 @@ def tables(results: dict[str, Any]) -> str:
         if "in_progress" in found:
             now = found["in_progress"]
             today = now["today"]
-            r = today[now["way"]]
             lines += ["", f"## Fiscal {config.OPEN_YEAR}, as of {now['as_of']}: a nowcast, exploratory, not locked", "",
                       f"{now['companies']} companies, last year {now['last_total'] / 1e12:.1f} trillion yen; {today['halves']} half-year and {today['years']} annual reports in ({_pct(today['years_of_sales'])}% of sales). "
-                      f"Middle {_pct(r['middle'], digits)}, 80% range {_pct(r['low'], digits)} to {_pct(r['high'], digits)}. " + "; ".join(f"{RULE_NAMES[k]} {_pct(v, digits)}" for k, v in today["rules"].items()) + "."]
+                      f"The way chosen above is `{now['way']}`.", "", "| | Middle | 80% range |", "|---|---:|---|"]
+            lines += [f"| `{w}` | {_pct(today[w]['middle'], digits)} | {_pct(today[w]['low'], digits)} to {_pct(today[w]['high'], digits)} |" for w in config.WAYS]
+            lines += [f"| {RULE_NAMES[k]} | {_pct(v, digits)} | |" for k, v in today["rules"].items()]
         lines.append("")
     return "\n".join(lines)

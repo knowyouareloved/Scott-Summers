@@ -5,6 +5,7 @@ import datetime as dt
 
 YEARS = tuple(range(2019, 2026))                # fiscal years replayed: the workshop
 OPEN_YEAR = 2026                                # the year in progress: shown, never scored
+PANEL_DAY = dt.date(2026, 12, 24)               # the last day the frozen panel knows
 OPENS = (7, 1)                                  # 1 July of Y, unless the last base report came later
 NAMED = {"1 Jul": (0, 7, 1), "31 Aug": (0, 8, 31), "31 Oct": (0, 10, 31), "10 Nov": (0, 11, 10), "30 Nov": (0, 11, 30),
          "31 Mar": (1, 3, 31), "31 May": (1, 5, 31), "20 Jun": (1, 6, 20), "25 Jun": (1, 6, 25)}      # (calendar year after Y, month, day)

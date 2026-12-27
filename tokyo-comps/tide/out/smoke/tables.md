@@ -4,135 +4,6 @@
 
 Everything in percent of the same companies' last year. Written by `python -m tide.study`; the method is `docs/TIDE.md`, Part I.
 
-# Operating profit
-
-## The baskets
-
-| Fiscal year | Companies | Worth equal ones | Last year, trillion yen | What came | Opens | Last report | Restated | Left out (share of sales) |
-|---|---:|---:|---:|---:|---|---|---:|---|
-| 2019 | 38 | 13 | 4.7 | 118.4 | 2019-07-01 | 2020-06-30 | 1 | none |
-| 2020 | 37 | 10 | 5.3 | 106.0 | 2020-07-01 | 2021-06-30 | 2 | 2 standard_changed (6.6%) |
-| 2021 | 40 | 7 | 5.9 | 152.9 | 2021-07-01 | 2022-06-30 | 1 | none |
-| 2022 | 37 | 6 | 8.7 | 71.2 | 2022-07-01 | 2023-06-30 | 2 | 3 no_annual_report (9.1%); 1 standard_changed (1.8%) |
-| 2023 | 37 | 6 | 6.2 | 115.4 | 2023-07-01 | 2024-07-01 | 0 | 1 no_annual_report (2.5%) |
-| 2024 | 40 | 6 | 7.7 | 117.5 | 2024-07-01 | 2025-06-30 | 0 | none |
-| 2025 | 40 | 6 | 9.0 | 66.4 | 2025-07-01 | 2026-06-30 | 2 | none |
-
-## Which way to add up
-
-| Step | Interval score, mean ratio | Lower in years | CRPS, mean ratio | Taken | Ratio by year |
-|---|---:|---:|---:|---|---|
-| `together` against `apart` | 1.009 | 5 of 7 | 0.988 | no | 0.89, 0.85, 0.84, 0.88, 1.38, 1.31, 0.91 |
-| `hearing` against `apart` | 0.770 | 6 of 7 | 0.877 | yes | 0.86, 0.60, 0.33, 0.46, 0.95, 0.91, 1.28 |
-| `stretched` against `hearing` | 1.078 | 3 of 7 | 0.979 | no | 1.05, 0.95, 0.70, 1.02, 1.58, 1.39, 0.86 |
-
-Shown: **`hearing`**.
-
-## Held, and how wide
-
-Of the years that had opened: in how many the 80% range held the total, and its mean width.
-
-| Day | Halves in, of sales | Years in, of sales | `apart` | `together` | `hearing` | `stretched` |
-|---|---:|---:|---|---|---|---|
-| 1 Jul | 21% | 0% | 3 of 7, 34.6 | 3 of 7, 44.8 | 3 of 7, 34.6 | 6 of 7, 50.4 |
-| 31 Aug | 57% | 0% | 5 of 7, 14.0 | 5 of 7, 22.2 | 6 of 7, 17.5 | 6 of 7, 24.4 |
-| 31 Oct | 67% | 19% | 5 of 7, 11.1 | 5 of 7, 17.0 | 6 of 7, 14.5 | 6 of 7, 20.4 |
-| 10 Nov | 82% | 19% | 4 of 7, 8.4 | 5 of 7, 11.5 | 5 of 7, 8.2 | 6 of 7, 10.1 |
-| 30 Nov | 100% | 23% | 5 of 7, 4.9 | 5 of 7, 5.8 | 5 of 7, 5.2 | 5 of 7, 5.7 |
-| 31 Mar | 100% | 60% | 3 of 7, 1.5 | 6 of 7, 2.2 | 6 of 7, 1.9 | 6 of 7, 2.0 |
-| 31 May | 100% | 67% | 1 of 7, 1.3 | 6 of 7, 1.9 | 6 of 7, 1.6 | 6 of 7, 1.7 |
-| 20 Jun | 100% | 76% | 1 of 7, 1.1 | 4 of 7, 1.4 | 2 of 7, 1.2 | 4 of 7, 1.3 |
-| 25 Jun | 100% | 89% | 3 of 7, 0.6 | 5 of 7, 0.8 | 4 of 7, 0.6 | 4 of 7, 0.7 |
-
-## The miss of the middle
-
-Mean over years.
-
-| Day | `apart` | `together` | `hearing` | `stretched` | sum of plain sums | sum of usual shares | growth carried |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 Jul | 23.80 | 22.88 | 21.69 | 21.19 | 23.55 | 23.48 | 23.61 |
-| 31 Aug | 6.67 | 6.91 | 3.72 | 3.45 | 14.18 | 7.06 | 8.13 |
-| 31 Oct | 5.39 | 5.40 | 3.17 | 2.94 | 13.01 | 6.10 | 15.29 |
-| 10 Nov | 3.89 | 3.80 | 2.77 | 2.82 | 12.88 | 5.18 | 15.04 |
-| 30 Nov | 1.73 | 1.71 | 1.61 | 1.61 | 12.99 | 2.70 | 13.84 |
-| 31 Mar | 0.89 | 0.85 | 0.63 | 0.63 | 2.98 | 1.03 | 10.51 |
-| 31 May | 0.83 | 0.81 | 0.71 | 0.71 | 2.35 | 1.14 | 8.44 |
-| 20 Jun | 0.75 | 0.73 | 0.62 | 0.62 | 2.26 | 0.91 | 6.05 |
-| 25 Jun | 0.31 | 0.31 | 0.23 | 0.24 | 1.06 | 0.44 | 2.70 |
-| **Mean of the days, then of the years** | **4.92** | **4.82** | **3.91** | **3.80** | **9.47** | **5.34** | **11.51** |
-| 2019 | 3.92 | 3.88 | 3.78 | 3.75 | 6.26 | 3.65 | 8.58 |
-| 2020 | 5.26 | 4.99 | 4.17 | 4.10 | 3.80 | 6.00 | 17.65 |
-| 2021 | 10.18 | 10.25 | 5.62 | 5.13 | 20.17 | 10.31 | 11.35 |
-| 2022 | 4.66 | 4.69 | 3.74 | 3.61 | 8.80 | 4.94 | 9.29 |
-| 2023 | 2.29 | 2.23 | 2.88 | 2.88 | 5.86 | 2.64 | 6.00 |
-| 2024 | 3.12 | 2.80 | 2.39 | 2.41 | 9.10 | 3.79 | 13.88 |
-| 2025 | 4.98 | 4.91 | 4.77 | 4.73 | 12.32 | 6.05 | 13.83 |
-
-## The same without the companies whose annual report restates last year
-
-Mean over years.
-
-| Day | `apart` | `together` | `hearing` | `stretched` | sum of plain sums | sum of usual shares | growth carried |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 Jul | 20.30 | 19.68 | 18.15 | 17.95 | 21.41 | 20.20 | 19.81 |
-| 31 Aug | 6.91 | 7.09 | 3.79 | 3.61 | 13.61 | 6.73 | 7.33 |
-| 31 Oct | 5.89 | 6.11 | 3.45 | 3.27 | 11.65 | 6.19 | 17.46 |
-| 10 Nov | 4.71 | 4.76 | 3.73 | 3.73 | 11.83 | 5.47 | 16.25 |
-| 30 Nov | 1.86 | 1.87 | 1.68 | 1.69 | 11.12 | 2.53 | 11.86 |
-| 31 Mar | 0.92 | 0.89 | 0.69 | 0.69 | 3.28 | 1.10 | 9.89 |
-| 31 May | 0.89 | 0.86 | 0.74 | 0.74 | 2.84 | 1.22 | 7.76 |
-| 20 Jun | 0.81 | 0.79 | 0.70 | 0.70 | 2.75 | 1.00 | 5.02 |
-| 25 Jun | 0.32 | 0.32 | 0.24 | 0.24 | 1.26 | 0.46 | 2.50 |
-| **Mean of the days, then of the years** | **4.73** | **4.71** | **3.69** | **3.62** | **8.86** | **4.99** | **10.87** |
-| 2019 | 3.93 | 3.87 | 3.77 | 3.72 | 6.35 | 3.69 | 8.69 |
-| 2020 | 4.82 | 4.60 | 3.79 | 3.72 | 3.55 | 5.66 | 16.93 |
-| 2021 | 9.77 | 9.77 | 5.31 | 4.79 | 19.51 | 9.96 | 11.31 |
-| 2022 | 4.67 | 4.77 | 3.75 | 3.65 | 9.05 | 4.93 | 9.34 |
-| 2023 | 2.29 | 2.23 | 2.88 | 2.88 | 5.86 | 2.64 | 6.00 |
-| 2024 | 3.12 | 2.80 | 2.39 | 2.41 | 9.10 | 3.79 | 13.88 |
-| 2025 | 4.53 | 4.90 | 3.90 | 4.18 | 8.61 | 4.24 | 9.96 |
-
-## Whole ranges: `hearing` against rules with a range from their own past misses
-
-Year-days on which the rule had at least three earlier totals. Mean over days, then over years.
-
-| | Years | CRPS | of the rule's | Held | the rule's held |
-|---|---:|---:|---:|---:|---:|
-| sum of plain sums | 6 | 2.85 | 0.51 (lower in 5) | 65% | 85% |
-| sum of usual shares | 6 | 2.85 | 0.75 (lower in 6) | 65% | 86% |
-| growth carried | 6 | 2.85 | 0.35 (lower in 6) | 65% | 77% |
-
-## As good as known: the 80% range never again wider than 10%
-
-| Fiscal year | `apart`: day, years in (of sales), held on later days | `together`: day, years in (of sales), held on later days | `hearing`: day, years in (of sales), held on later days | `stretched`: day, years in (of sales), held on later days |
-|---|---|---|---|---|
-| 2019 | 2019-11-08, 1 (14%), 71% | 2019-11-11, 1 (14%), 96% | 2019-11-11, 1 (14%), 83% | 2019-11-12, 1 (14%), 86% |
-| 2020 | 2020-10-13, 1 (15%), 3% | 2020-11-06, 1 (15%), 4% | 2020-11-05, 1 (15%), 3% | 2020-11-05, 1 (15%), 3% |
-| 2021 | 2021-11-05, 1 (16%), 8% | 2021-11-08, 1 (16%), 40% | 2021-11-08, 1 (16%), 72% | 2021-11-10, 1 (16%), 83% |
-| 2022 | 2022-11-07, 1 (19%), 57% | 2022-11-14, 1 (19%), 95% | 2022-11-07, 1 (19%), 91% | 2022-11-14, 1 (19%), 100% |
-| 2023 | 2023-11-09, 1 (19%), 100% | 2023-11-13, 1 (19%), 100% | 2023-11-08, 1 (19%), 96% | 2023-11-13, 1 (19%), 100% |
-| 2024 | 2024-11-05, 2 (24%), 41% | 2024-11-11, 2 (24%), 84% | 2024-11-07, 2 (24%), 63% | 2024-11-08, 2 (24%), 73% |
-| 2025 | 2025-11-10, 2 (25%), 57% | 2025-11-11, 2 (25%), 91% | 2025-11-10, 2 (25%), 83% | 2025-11-10, 2 (25%), 83% |
-
-## Do shared parts describe the companies?
-
-Variogram score within industries, `together` over `apart`: below 1 they do.
-
-| Fiscal year | On the opening day | On 30 November | Learned: news, year / industry / stretch | surprise, year / industry / stretch | resolved by a half year |
-|---|---:|---:|---|---|---:|
-| 2019 | 0.928 | 1.020 | 0.12 / 0.12 / 1.02 (0 years) | 0.12 / 0.12 / 1.04 (0 years) | 80% |
-| 2020 | 0.963 | 0.913 | 0.08 / 0.09 / 0.95 (1 years) | 0.08 / 0.11 / 1.04 (1 years) | 97% |
-| 2021 | 0.813 | 1.056 | 0.14 / 0.51 / 1.54 (2 years) | 0.12 / 0.29 / 1.10 (2 years) | 97% |
-| 2022 | 1.015 | 1.178 | 0.18 / 0.51 / 1.52 (3 years) | 0.10 / 0.27 / 1.13 (3 years) | 97% |
-| 2023 | 0.947 | 0.940 | 0.17 / 0.51 / 1.44 (4 years) | 0.10 / 0.21 / 1.10 (4 years) | 98% |
-| 2024 | 0.864 | 1.038 | 0.15 / 0.50 / 1.36 (5 years) | 0.09 / 0.19 / 1.05 (5 years) | 98% |
-| 2025 | 0.886 | 1.001 | 0.14 / 0.47 / 1.31 (6 years) | 0.08 / 0.16 / 1.04 (6 years) | 98% |
-| Mean, better in | 0.917, 6 of 7 | 1.021, 2 of 7 | | | |
-
-## Fiscal 2026, as of 2026-11-25: a nowcast, exploratory, not locked
-
-40 companies, last year 6.0 trillion yen; 40 half-year and 5 annual reports in (30.6% of sales). Middle 108.3, 80% range 104.7 to 112.0. growth carried 168.8; sum of usual shares 104.7; sum of plain sums 124.8.
-
 # Sales
 
 ## The baskets
@@ -149,11 +20,13 @@ Variogram score within industries, `together` over `apart`: below 1 they do.
 
 ## Which way to add up
 
-| Step | Interval score, mean ratio | Lower in years | CRPS, mean ratio | Taken | Ratio by year |
-|---|---:|---:|---:|---|---|
-| `together` against `apart` | 1.205 | 4 of 7 | 1.158 | no | 0.97, 0.92, 0.85, 2.06, 1.45, 1.56, 0.62 |
-| `hearing` against `apart` | 1.000 | 3 of 7 | 1.165 | no | 1.03, 0.55, 0.89, 1.65, 1.03, 1.05, 0.80 |
-| `stretched` against `apart` | 1.460 | 3 of 7 | 1.429 | no | 1.00, 0.57, 1.19, 3.46, 1.75, 1.66, 0.58 |
+The rule reads the mean of the yearly ratios. The last two columns, the ratio of the means over years, decide nothing; they were added after the first table.
+
+| Step | Interval score, mean ratio | Lower in years | CRPS, mean ratio | Taken | Ratio by year | Interval score, ratio of means | CRPS, ratio of means |
+|---|---:|---:|---:|---|---|---:|---:|
+| `together` against `apart` | 1.205 | 4 of 7 | 1.158 | no | 0.97, 0.92, 0.85, 2.06, 1.45, 1.56, 0.62 | 1.063 | 1.062 |
+| `hearing` against `apart` | 1.000 | 3 of 7 | 1.165 | no | 1.03, 0.55, 0.89, 1.65, 1.03, 1.05, 0.80 | 0.868 | 0.984 |
+| `stretched` against `apart` | 1.460 | 3 of 7 | 1.429 | no | 1.00, 0.57, 1.19, 3.46, 1.75, 1.66, 0.58 | 1.116 | 1.126 |
 
 Shown: **`apart`**.
 
@@ -260,4 +133,155 @@ Variogram score within industries, `together` over `apart`: below 1 they do.
 
 ## Fiscal 2026, as of 2026-11-25: a nowcast, exploratory, not locked
 
-42 companies, last year 97.2 trillion yen; 42 half-year and 5 annual reports in (29.6% of sales). Middle 112.74, 80% range 112.43 to 113.09. growth carried 118.38; sum of usual shares 112.74; sum of plain sums 109.71.
+42 companies, last year 97.2 trillion yen; 42 half-year and 5 annual reports in (29.6% of sales). The way chosen above is `apart`.
+
+| | Middle | 80% range |
+|---|---:|---|
+| `apart` | 112.74 | 112.43 to 113.09 |
+| `together` | 112.77 | 112.34 to 113.21 |
+| `hearing` | 112.78 | 112.49 to 113.04 |
+| `stretched` | 112.78 | 112.44 to 113.10 |
+| growth carried | 118.38 | |
+| sum of usual shares | 112.74 | |
+| sum of plain sums | 109.71 | |
+
+# Operating profit
+
+## The baskets
+
+| Fiscal year | Companies | Worth equal ones | Last year, trillion yen | What came | Opens | Last report | Restated | Left out (share of sales) |
+|---|---:|---:|---:|---:|---|---|---:|---|
+| 2019 | 38 | 13 | 4.7 | 118.4 | 2019-07-01 | 2020-06-30 | 1 | none |
+| 2020 | 37 | 10 | 5.3 | 106.0 | 2020-07-01 | 2021-06-30 | 2 | 2 standard_changed (6.6%) |
+| 2021 | 40 | 7 | 5.9 | 152.9 | 2021-07-01 | 2022-06-30 | 1 | none |
+| 2022 | 37 | 6 | 8.7 | 71.2 | 2022-07-01 | 2023-06-30 | 2 | 3 no_annual_report (9.1%); 1 standard_changed (1.8%) |
+| 2023 | 37 | 6 | 6.2 | 115.4 | 2023-07-01 | 2024-07-01 | 0 | 1 no_annual_report (2.5%) |
+| 2024 | 40 | 6 | 7.7 | 117.5 | 2024-07-01 | 2025-06-30 | 0 | none |
+| 2025 | 40 | 6 | 9.0 | 66.4 | 2025-07-01 | 2026-06-30 | 2 | none |
+
+## Which way to add up
+
+The rule reads the mean of the yearly ratios. The last two columns, the ratio of the means over years, decide nothing; they were added after the first table.
+
+| Step | Interval score, mean ratio | Lower in years | CRPS, mean ratio | Taken | Ratio by year | Interval score, ratio of means | CRPS, ratio of means |
+|---|---:|---:|---:|---|---|---:|---:|
+| `together` against `apart` | 1.009 | 5 of 7 | 0.988 | no | 0.89, 0.85, 0.84, 0.88, 1.38, 1.31, 0.91 | 0.917 | 0.966 |
+| `hearing` against `apart` | 0.770 | 6 of 7 | 0.877 | yes | 0.86, 0.60, 0.33, 0.46, 0.95, 0.91, 1.28 | 0.628 | 0.762 |
+| `stretched` against `hearing` | 1.078 | 3 of 7 | 0.979 | no | 1.05, 0.95, 0.70, 1.02, 1.58, 1.39, 0.86 | 0.983 | 0.959 |
+
+Shown: **`hearing`**.
+
+## Held, and how wide
+
+Of the years that had opened: in how many the 80% range held the total, and its mean width.
+
+| Day | Halves in, of sales | Years in, of sales | `apart` | `together` | `hearing` | `stretched` |
+|---|---:|---:|---|---|---|---|
+| 1 Jul | 21% | 0% | 3 of 7, 34.6 | 3 of 7, 44.8 | 3 of 7, 34.6 | 6 of 7, 50.4 |
+| 31 Aug | 57% | 0% | 5 of 7, 14.0 | 5 of 7, 22.2 | 6 of 7, 17.5 | 6 of 7, 24.4 |
+| 31 Oct | 67% | 19% | 5 of 7, 11.1 | 5 of 7, 17.0 | 6 of 7, 14.5 | 6 of 7, 20.4 |
+| 10 Nov | 82% | 19% | 4 of 7, 8.4 | 5 of 7, 11.5 | 5 of 7, 8.2 | 6 of 7, 10.1 |
+| 30 Nov | 100% | 23% | 5 of 7, 4.9 | 5 of 7, 5.8 | 5 of 7, 5.2 | 5 of 7, 5.7 |
+| 31 Mar | 100% | 60% | 3 of 7, 1.5 | 6 of 7, 2.2 | 6 of 7, 1.9 | 6 of 7, 2.0 |
+| 31 May | 100% | 67% | 1 of 7, 1.3 | 6 of 7, 1.9 | 6 of 7, 1.6 | 6 of 7, 1.7 |
+| 20 Jun | 100% | 76% | 1 of 7, 1.1 | 4 of 7, 1.4 | 2 of 7, 1.2 | 4 of 7, 1.3 |
+| 25 Jun | 100% | 89% | 3 of 7, 0.6 | 5 of 7, 0.8 | 4 of 7, 0.6 | 4 of 7, 0.7 |
+
+## The miss of the middle
+
+Mean over years.
+
+| Day | `apart` | `together` | `hearing` | `stretched` | sum of plain sums | sum of usual shares | growth carried |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 Jul | 23.80 | 22.88 | 21.69 | 21.19 | 23.55 | 23.48 | 23.61 |
+| 31 Aug | 6.67 | 6.91 | 3.72 | 3.45 | 14.18 | 7.06 | 8.13 |
+| 31 Oct | 5.39 | 5.40 | 3.17 | 2.94 | 13.01 | 6.10 | 15.29 |
+| 10 Nov | 3.89 | 3.80 | 2.77 | 2.82 | 12.88 | 5.18 | 15.04 |
+| 30 Nov | 1.73 | 1.71 | 1.61 | 1.61 | 12.99 | 2.70 | 13.84 |
+| 31 Mar | 0.89 | 0.85 | 0.63 | 0.63 | 2.98 | 1.03 | 10.51 |
+| 31 May | 0.83 | 0.81 | 0.71 | 0.71 | 2.35 | 1.14 | 8.44 |
+| 20 Jun | 0.75 | 0.73 | 0.62 | 0.62 | 2.26 | 0.91 | 6.05 |
+| 25 Jun | 0.31 | 0.31 | 0.23 | 0.24 | 1.06 | 0.44 | 2.70 |
+| **Mean of the days, then of the years** | **4.92** | **4.82** | **3.91** | **3.80** | **9.47** | **5.34** | **11.51** |
+| 2019 | 3.92 | 3.88 | 3.78 | 3.75 | 6.26 | 3.65 | 8.58 |
+| 2020 | 5.26 | 4.99 | 4.17 | 4.10 | 3.80 | 6.00 | 17.65 |
+| 2021 | 10.18 | 10.25 | 5.62 | 5.13 | 20.17 | 10.31 | 11.35 |
+| 2022 | 4.66 | 4.69 | 3.74 | 3.61 | 8.80 | 4.94 | 9.29 |
+| 2023 | 2.29 | 2.23 | 2.88 | 2.88 | 5.86 | 2.64 | 6.00 |
+| 2024 | 3.12 | 2.80 | 2.39 | 2.41 | 9.10 | 3.79 | 13.88 |
+| 2025 | 4.98 | 4.91 | 4.77 | 4.73 | 12.32 | 6.05 | 13.83 |
+
+## The same without the companies whose annual report restates last year
+
+Mean over years.
+
+| Day | `apart` | `together` | `hearing` | `stretched` | sum of plain sums | sum of usual shares | growth carried |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 Jul | 20.30 | 19.68 | 18.15 | 17.95 | 21.41 | 20.20 | 19.81 |
+| 31 Aug | 6.91 | 7.09 | 3.79 | 3.61 | 13.61 | 6.73 | 7.33 |
+| 31 Oct | 5.89 | 6.11 | 3.45 | 3.27 | 11.65 | 6.19 | 17.46 |
+| 10 Nov | 4.71 | 4.76 | 3.73 | 3.73 | 11.83 | 5.47 | 16.25 |
+| 30 Nov | 1.86 | 1.87 | 1.68 | 1.69 | 11.12 | 2.53 | 11.86 |
+| 31 Mar | 0.92 | 0.89 | 0.69 | 0.69 | 3.28 | 1.10 | 9.89 |
+| 31 May | 0.89 | 0.86 | 0.74 | 0.74 | 2.84 | 1.22 | 7.76 |
+| 20 Jun | 0.81 | 0.79 | 0.70 | 0.70 | 2.75 | 1.00 | 5.02 |
+| 25 Jun | 0.32 | 0.32 | 0.24 | 0.24 | 1.26 | 0.46 | 2.50 |
+| **Mean of the days, then of the years** | **4.73** | **4.71** | **3.69** | **3.62** | **8.86** | **4.99** | **10.87** |
+| 2019 | 3.93 | 3.87 | 3.77 | 3.72 | 6.35 | 3.69 | 8.69 |
+| 2020 | 4.82 | 4.60 | 3.79 | 3.72 | 3.55 | 5.66 | 16.93 |
+| 2021 | 9.77 | 9.77 | 5.31 | 4.79 | 19.51 | 9.96 | 11.31 |
+| 2022 | 4.67 | 4.77 | 3.75 | 3.65 | 9.05 | 4.93 | 9.34 |
+| 2023 | 2.29 | 2.23 | 2.88 | 2.88 | 5.86 | 2.64 | 6.00 |
+| 2024 | 3.12 | 2.80 | 2.39 | 2.41 | 9.10 | 3.79 | 13.88 |
+| 2025 | 4.53 | 4.90 | 3.90 | 4.18 | 8.61 | 4.24 | 9.96 |
+
+## Whole ranges: `hearing` against rules with a range from their own past misses
+
+Year-days on which the rule had at least three earlier totals. Mean over days, then over years.
+
+| | Years | CRPS | of the rule's | Held | the rule's held |
+|---|---:|---:|---:|---:|---:|
+| sum of plain sums | 6 | 2.85 | 0.51 (lower in 5) | 65% | 85% |
+| sum of usual shares | 6 | 2.85 | 0.75 (lower in 6) | 65% | 86% |
+| growth carried | 6 | 2.85 | 0.35 (lower in 6) | 65% | 77% |
+
+## As good as known: the 80% range never again wider than 10%
+
+| Fiscal year | `apart`: day, years in (of sales), held on later days | `together`: day, years in (of sales), held on later days | `hearing`: day, years in (of sales), held on later days | `stretched`: day, years in (of sales), held on later days |
+|---|---|---|---|---|
+| 2019 | 2019-11-08, 1 (14%), 71% | 2019-11-11, 1 (14%), 96% | 2019-11-11, 1 (14%), 83% | 2019-11-12, 1 (14%), 86% |
+| 2020 | 2020-10-13, 1 (15%), 3% | 2020-11-06, 1 (15%), 4% | 2020-11-05, 1 (15%), 3% | 2020-11-05, 1 (15%), 3% |
+| 2021 | 2021-11-05, 1 (16%), 8% | 2021-11-08, 1 (16%), 40% | 2021-11-08, 1 (16%), 72% | 2021-11-10, 1 (16%), 83% |
+| 2022 | 2022-11-07, 1 (19%), 57% | 2022-11-14, 1 (19%), 95% | 2022-11-07, 1 (19%), 91% | 2022-11-14, 1 (19%), 100% |
+| 2023 | 2023-11-09, 1 (19%), 100% | 2023-11-13, 1 (19%), 100% | 2023-11-08, 1 (19%), 96% | 2023-11-13, 1 (19%), 100% |
+| 2024 | 2024-11-05, 2 (24%), 41% | 2024-11-11, 2 (24%), 84% | 2024-11-07, 2 (24%), 63% | 2024-11-08, 2 (24%), 73% |
+| 2025 | 2025-11-10, 2 (25%), 57% | 2025-11-11, 2 (25%), 91% | 2025-11-10, 2 (25%), 83% | 2025-11-10, 2 (25%), 83% |
+
+## Do shared parts describe the companies?
+
+Variogram score within industries, `together` over `apart`: below 1 they do.
+
+| Fiscal year | On the opening day | On 30 November | Learned: news, year / industry / stretch | surprise, year / industry / stretch | resolved by a half year |
+|---|---:|---:|---|---|---:|
+| 2019 | 0.928 | 1.020 | 0.12 / 0.12 / 1.02 (0 years) | 0.12 / 0.12 / 1.04 (0 years) | 80% |
+| 2020 | 0.963 | 0.913 | 0.08 / 0.09 / 0.95 (1 years) | 0.08 / 0.11 / 1.04 (1 years) | 97% |
+| 2021 | 0.813 | 1.056 | 0.14 / 0.51 / 1.54 (2 years) | 0.12 / 0.29 / 1.10 (2 years) | 97% |
+| 2022 | 1.015 | 1.178 | 0.18 / 0.51 / 1.52 (3 years) | 0.10 / 0.27 / 1.13 (3 years) | 97% |
+| 2023 | 0.947 | 0.940 | 0.17 / 0.51 / 1.44 (4 years) | 0.10 / 0.21 / 1.10 (4 years) | 98% |
+| 2024 | 0.864 | 1.038 | 0.15 / 0.50 / 1.36 (5 years) | 0.09 / 0.19 / 1.05 (5 years) | 98% |
+| 2025 | 0.886 | 1.001 | 0.14 / 0.47 / 1.31 (6 years) | 0.08 / 0.16 / 1.04 (6 years) | 98% |
+| Mean, better in | 0.917, 6 of 7 | 1.021, 2 of 7 | | | |
+
+## Fiscal 2026, as of 2026-11-25: a nowcast, exploratory, not locked
+
+40 companies, last year 6.0 trillion yen; 40 half-year and 5 annual reports in (30.6% of sales). The way chosen above is `hearing`.
+
+| | Middle | 80% range |
+|---|---:|---|
+| `apart` | 108.2 | 104.8 to 111.7 |
+| `together` | 108.2 | 104.4 to 112.3 |
+| `hearing` | 108.3 | 104.7 to 112.0 |
+| `stretched` | 108.3 | 104.7 to 112.1 |
+| growth carried | 168.8 | |
+| sum of usual shares | 104.7 | |
+| sum of plain sums | 124.8 | |

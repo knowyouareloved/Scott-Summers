@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "tide" / "out"
 Say = Callable[[str], None]
 FILES = ("results.json", "path.csv", "tables.md")
-COLUMNS = ("target", "year", "way", "day", "halves", "years", "halves_of_sales", "years_of_sales", "filed", "low", "q25", "middle", "q75", "high")
+COLUMNS = ("target", "year", "way", "day", "largest", "report", "halves", "years", "halves_of_sales", "years_of_sales", "filed", "low", "q25", "middle", "q75", "high")
 
 
 def interval_score(low: float, high: float, came: float) -> float:
@@ -62,6 +62,12 @@ def standing(season: flow.Season, day: dt.date) -> dict[str, Any]:
     size = np.array([r.scale for r in rows]) / season.basket.last_sales
     return {"halves": int(np.sum(half | done)), "years": int(np.sum(done)), "halves_of_sales": float(np.sum(size[half | done])), "years_of_sales": float(np.sum(size[done])),
             "filed": float(sum(rows[k].truth for k in np.flatnonzero(done))) / season.basket.last_total}
+
+
+def largest(now: Basket, day: dt.date) -> dict[str, str]:
+    """Of the companies that filed on this day the one with the largest sales last year, and which report it was."""
+    filed = [(r.scale, r.code, kind) for r in now.rows for kind, when in (("half", r.half_day), ("year", r.truth_day)) if when == day]
+    return {"largest": max(filed)[1], "report": max(filed)[2]} if filed else {"largest": "", "report": ""}
 
 
 def narrow_from(path: Sequence[dict[str, Any]], way: str, limit: float) -> dict[str, Any] | None:
@@ -118,7 +124,7 @@ def one_year(baskets: Sequence[Basket], now: Basket, industries: Sequence[str], 
                               "not_restated": {**{way: abs(float(np.median(season.total(day, way, same))) - truth_same) / abs(last_same) for way in config.WAYS},
                                                **{rule: abs(value - truth_same) / abs(last_same) for rule, value in without.items()}}}
     for day in change_days(now, now.ends()):
-        step: dict[str, Any] = {"day": day.isoformat(), **standing(season, day)}
+        step: dict[str, Any] = {"day": day.isoformat(), **largest(now, day), **standing(season, day)}
         for way in config.WAYS:
             step[way] = spread(season.total(day, way) / now.last_total)
             step[way]["held"] = bool(step[way]["low"] <= came <= step[way]["high"]) if step["years"] < len(now.rows) else True
@@ -158,7 +164,9 @@ def choose(years: dict[str, Any]) -> dict[str, Any]:
     for way in config.WAYS[1:]:
         ratio = {score: [mean(y, way, score) / mean(y, taken, score) for y in years.values()] for score in ("interval", "crps")}
         step = {"way": way, "against": taken, "interval": float(np.mean(ratio["interval"])), "better_years": int(np.sum(np.array(ratio["interval"]) < 1)),
-                "crps": float(np.mean(ratio["crps"])), "by_year": dict(zip(years, ratio["interval"]))}
+                "crps": float(np.mean(ratio["crps"])), "by_year": dict(zip(years, ratio["interval"])),
+                "of_means": {score: float(np.mean([mean(y, way, score) for y in years.values()]) / np.mean([mean(y, taken, score) for y in years.values()]))
+                             for score in ("interval", "crps")}}
         step["taken"] = bool(step["interval"] < 1 and step["better_years"] >= config.BETTER_YEARS and step["crps"] <= config.CRPS_ALLOWED)
         steps.append(step)
         taken = way if step["taken"] else taken
@@ -169,7 +177,7 @@ def in_progress(baskets: Sequence[Basket], now: Basket, industries: Sequence[str
     season, out = replay(baskets, now, industries, draws)
     out |= {"as_of": last_day.isoformat(), "way": way, "path": []}
     for day in change_days(now, last_day):
-        out["path"].append({"day": day.isoformat(), **standing(season, day), way: spread(season.total(day, way) / now.last_total)})
+        out["path"].append({"day": day.isoformat(), **largest(now, day), **standing(season, day), **{each: spread(season.total(day, each) / now.last_total) for each in config.WAYS}})
     out["today"] = {**out["path"][-1], "rules": {rule: value / now.last_total for rule, value in flow.rules(now, last_day).items()}}
     return out
 
@@ -179,7 +187,10 @@ def run(name: str, out: Path, draws: int, say: Say) -> None:
     panel = inyear.read(directory)
     everything = basket.read(ROOT, name, panel)
     industries = basket.sectors(everything)
-    last_day = panel.last_day()
+    # the real panel was built when 25 December had just begun in Japan: it holds what was filed up to the 24th (data/INYEAR.md)
+    last_day = config.PANEL_DAY if name == "real" else panel.last_day()
+    if panel.last_day() > last_day:
+        raise SystemExit(f"the panel holds reports filed after {last_day}")
     results: dict[str, Any] = {"schema": "tokyo-comps/tide@1", "label": report.LABEL, "synthetic": panel.synthetic, "draws": draws, "panel_day": last_day.isoformat(),
                                "sources": {path: sha256(ROOT / path) for path in (f"nowcast/out/{name}/folds.csv.gz", f"arena/out/{name}/folds.csv.gz",
                                                                                   f"data/{directory.name}/facts.csv")}, "targets": {}}
@@ -219,7 +230,7 @@ def run(name: str, out: Path, draws: int, say: Say) -> None:
 def read_path(folder: Path) -> list[dict[str, Any]]:
     """path.csv with numbers as numbers."""
     with open(folder / "path.csv", encoding="utf-8", newline="") as handle:
-        words = COLUMNS[:4]
+        words = COLUMNS[:6]
         return [{key: value if key in words else float(value) for key, value in row.items()} for row in csv.DictReader(handle)]
 
 
