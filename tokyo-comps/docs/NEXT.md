@@ -111,3 +111,9 @@ Four numbers per candidate, twelve in all, read **once**:
 
 **After the look** nothing in a candidate is changed to score better. A fault in a program may be mended if a test with a known answer shows it; then both results are printed and it counts as a second look. Fits of `pair` without one of its parts, and with a second seed, are made to explain the
 result. None of them can become a candidate.
+
+## Amendments made before the first score
+
+| # | Day | Part I said | Holds instead | Why |
+|---|---|---|---|---|
+| A1 | 27 Dec 2026 | Section 5: the sampler's rule holds for every fit | for every fit that a scored or an open forecast rests on; the others are named in the tables | Seen while the posteriors were being sampled, from the sampler's numbers alone: the second fit for profit (February 2019, 99 company-years, hardly more than one year a company) does not mix even four times as long (R-hat 1.055). Seven unscored company-years of fiscal 2018 rest on it. No forecast had been scored |

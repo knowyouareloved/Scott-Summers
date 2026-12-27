@@ -391,6 +391,7 @@
   "ess_min": 14.36953689,
   "fits": 8,
   "ok": false,
+  "poor_but_not_judged": [],
   "rhat_max": 1.123830769
  },
  "schema": "tokyo-comps/next-workshop@1",

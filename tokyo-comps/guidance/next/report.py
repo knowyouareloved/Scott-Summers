@@ -93,9 +93,15 @@ def together(pairs: pd.DataFrame) -> dict[str, Any]:
 
 
 def healthy(fits: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    worst = {"fits": len(fits), "rhat_max": max(f["rhat_max"] for f in fits), "ess_min": min(f["ess_min"] for f in fits),
-             "diverged_share_max": max(f["divergences"] / f["draws"] for f in fits), "divergences": sum(f["divergences"] for f in fits), "draws": sum(f["draws"] for f in fits)}
-    return {**worst, "ok": bool(worst["rhat_max"] <= config.RHAT and worst["ess_min"] >= config.ESS and worst["diverged_share_max"] <= config.DIVERGED)}
+    """Of the fits a scored or an open forecast rests on (docs/NEXT.md, amendment A1); the others are named."""
+    def well(f: dict[str, Any]) -> bool:
+        return bool(f["rhat_max"] <= config.RHAT and f["ess_min"] >= config.ESS and f["divergences"] / f["draws"] <= config.DIVERGED)
+
+    judged, others = [f for f in fits if f["judged"]], [f for f in fits if not f["judged"]]
+    return {"fits": len(judged), "rhat_max": max(f["rhat_max"] for f in judged), "ess_min": min(f["ess_min"] for f in judged),
+            "diverged_share_max": max(f["divergences"] / f["draws"] for f in judged), "divergences": sum(f["divergences"] for f in judged),
+            "draws": sum(f["draws"] for f in judged), "ok": all(map(well, judged)),
+            "poor_but_not_judged": [{k: f[k] for k in ("target", "day", "rhat_max", "ess_min", "forecasts")} for f in others if not well(f)]}
 
 
 def decide(cubes: dict[str, Cube], joint: dict[str, Any], health: dict[str, Any]) -> dict[str, Any]:
@@ -173,6 +179,8 @@ def markdown(found: dict[str, Any]) -> str:
     s = found["sampler"]
     out += ["", f"Sampler of `pair`: {s['fits']} fits, worst R-hat {s['rhat_max']:.3f}, smallest effective size {s['ess_min']:.0f}, {s['divergences']:.0f} of {s['draws']:.0f} draws diverged "
             f"(at most {100 * s['diverged_share_max']:.2f}% in one fit): {'passes' if s['ok'] else 'does NOT pass'}."]
+    out += [f"Not counted, because no scored or open forecast rests on it: {NAMES[f['target']].lower()}, {f['day']}, R-hat {f['rhat_max']:.3f}, effective size {f['ess_min']:.0f}, "
+            f"{f['forecasts']} company-years of fiscal 2018." for f in s["poor_but_not_judged"]]
     for t, cell in found["targets"].items():
         unit, words = _points(t)
         out += ["", f"## {NAMES[t]}", "", f"{cell['n']} company-years ({cell['left_out']} left out because a method has no forecast). CRPS and interval score in {words}.", "",

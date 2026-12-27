@@ -123,6 +123,7 @@ def walk(panel: Panel, everything: Sequence[Case], old: Mapping[str, Mapping[str
         for slot in needed[target]:
             day = calendar[target][0][slot].day
             now = both.known(panel, day)
+            rests = [own for key in wanted if use[target].get(key) == slot and (own := by[target].get(key)) is not None]
             if "pair" in who:
                 flags = pair.SALES if target == "R" else pair.PROFIT
                 rows, flags = both.rows(now, target), pair.without(flags, settings.off) if settings.off else flags
@@ -130,6 +131,7 @@ def walk(panel: Panel, everything: Sequence[Case], old: Mapping[str, Mapping[str
                 fit = pair.believed(rows, config.UNIT[target], seed, flags, settings.chains, settings.warmup, settings.draws, settings.insist)
                 fits[(target, slot)] = fit
                 run.fits.append({"target": target, "day": day.isoformat(), "rows": len(rows.base.w), "first_halves_with_a_loss": int(rows.loss.sum()),
+                                 "forecasts": len(rests), "judged": sum(c.scored or (c.truth is None and c.cohort > max(config.WORKSHOP)) for c in rests),
                                  **fit.diagnostics, "summary": fit.summary()})
             if "forest" in who:
                 forests[(target, slot)] = forest.fit(now, seasons, (target,), settings.trees)
