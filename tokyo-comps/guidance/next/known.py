@@ -152,7 +152,7 @@ def world(name: str, repeat: int, companies: int = 100, years: int = 6) -> dict[
     for i in range(companies):
         sector = sectors[e["sector_of"][i]]
         sale = pair.predictive(fit_r, Open(names[i], sector, years, True, w_r[years, i] * unit_r, y_r[years, i] * unit_r), draws, 300).draw(draws)
-        growth = np.expm1(sale - w_r[years, i] * unit_r + y_r[years, i] * unit_r)
+        growth = np.expm1(np.clip(sale - w_r[years, i] * unit_r + y_r[years, i] * unit_r, *config.GROWTH))      # held as in forecast.growth
         case = Open(names[i], sector, years, True, w_o[years, i] * unit_o, y_o[years, i] * unit_o, bool(loss[years, i]), g1[years, i])
         made["old"].append(pair.predictive(old, case, draws, 300).quantiles(LEVELS))
         made["new"].append(pair.predictive(new, case, draws, 300, growth).quantiles(LEVELS))
