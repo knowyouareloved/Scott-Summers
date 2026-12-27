@@ -68,7 +68,9 @@ Both claims are about **all** sealed companies, also those in industries the 136
   worked out from its reports is named with its hash too: it is an addition to the locked model, tried on companies left out of the 136.
 - Fitting the model again with the new companies makes a **new model**. That may be a good idea, but it is not this test.
 - A fit may know results of the same fiscal year only if they had been filed by the day of the forecast, as those of companies that close early in the year. A forecast from parameters that knew more is void.
-- A new company's industry is one of the 136's 17 or none of them, by a table from the exchange's 33 industries that is written, and named by its hash, before the opening. In an industry the 136 lack, the model draws from its idea of industries in general.
+- The 136 are sorted into 17 industries of our own, strangers only into the exchange's 33. So a new company may belong to each of our industries that holds known companies of its exchange industry, weighted by how many it holds, or to
+  none of ours, with weight 5; then its own filed years shift these weights. Where the exchange's industry holds none of the 136, it belongs to none of ours, and the model draws from its idea of industries in general. The counts and the rule are files, named by
+  their hashes with the parameters.
 
 ## 5. The opening
 
@@ -94,7 +96,7 @@ For models that forecast companies, industries and the market together:
 ## 7. The whole market on record: fiscal 2026
 
 After the opening, and before most fiscal years end on 31 March 2027, every company's forecast is locked like the 136 in December (`ARENA.md`, Part I), in a record of its own. The day aimed at is
-15 March 2027 (`docs/MARKET.md`). Without the opening the lock covers the reader and workshop companies only and says so. **After 30 March 2027 there is no lock for the companies whose year ends on the 31st.**
+15 March 2027 ([`MARKET.md`](MARKET.md)). Without the opening the lock covers the reader and workshop companies only and says so. **After 30 March 2027 there is no lock for the companies whose year ends on the 31st.**
 
 - **Who:** companies outside the 136 whose half-year report is on file, whose annual report is not, and whose fiscal year ends after the day of the lock. Banks, insurers and brokers are shown without a forecast.
 - **What:** `rest`, `share`, and `hier` as it was (section 4). A model of the whole market may stand beside them under a name of its own.
