@@ -5,7 +5,7 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
 import { PAGES, PREFIX, FACTS, TYPICAL, SHAPES } from "../build.mjs";
-import { TEXT, LOCKED } from "../text.mjs";
+import { TEXT, TOUR, LOCKED } from "../text.mjs";
 import { WORDS } from "../words.js";
 
 const at = (p) => new URL(`../../${p}`, import.meta.url), read = (p) => readFileSync(at(p)), text = (p) => read(p).toString("utf8");
@@ -40,7 +40,22 @@ test("a first visit to the front page is under 100 KB, the case file and the typ
     const sum = Object.values(parts).reduce((a, b) => a + b, 0);
     assert.ok(sum < 100_000, `${page}: ${sum} ${JSON.stringify(parts)}`);
   }
-  assert.ok(read("home/share.png").length < 200_000);
+  for (const f of ["share", "share-sky", "share-company", "share-tide"]) assert.ok(read(`home/${f}.png`).length < 200_000);
+});
+
+test("every page of the tour says where one is and what comes next, under the same names everywhere", () => {
+  const file = (url) => (url.endsWith("/") ? `${url}index.html` : url);
+  for (const [k, lang] of [[1, "en"], [2, "ja"]]) {
+    const { names } = TEXT[lang].tour(FACTS); assert.deepEqual(Object.keys(names), TOUR.map(([id]) => id));
+    assert.deepEqual(all.filter((p) => p !== "404.html" && !front.includes(p) && text(p).startsWith(`<html lang="${lang}"`, text(p).indexOf("<html"))).sort(), TOUR.map((x) => file(x[k])).sort());
+    TOUR.forEach((x, i) => {
+      const html = text(file(x[k])), way = html.split('id="pages"')[1].split("</nav>")[0], next = TOUR[i + 1];
+      assert.ok(html.includes(`<p class="tagline">${names[x[0]]}</p>`), x[0]); assert.match(way, new RegExp(`aria-current="page">${names[x[0]].replace("?", "\\?")}<`));
+      if (next) assert.match(way.split("</a>")[0], new RegExp(`${names[next[0]].replace("?", "\\?")}$`));
+      const shown = html.match(/og:image" content="[^"]*\/(home\/[\w-]+\.png)"/)[1]; assert.ok(existsSync(at(shown)), shown);
+    });
+    const page = text(front[k - 1]); for (const name of Object.values(names)) assert.ok(page.includes(`>${name}</a></h3>`), `${name} is not on ${front[k - 1]}`);
+  }
 });
 
 test("both languages say the same things", () => {

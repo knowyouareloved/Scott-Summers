@@ -13,7 +13,7 @@ export const TEXT = {
     ],
     table: "The same sky as a table", caption: (y) => `Fiscal ${y}, by industry`, heads: ["Industry", "Companies", "First half, middle", "Whole year, middle", "8 in 10 ended, measured from where the first half pointed"], short: ["Companies: ", "First half: ", "Whole year: ", "8 in 10: "], to: "to",
     source: `Finished years are the ${f.cases} cases of our second study, sales only, each with both years on one accounting basis. ${f.missing}`, missing: "Fiscal 2021 has the fewest: that spring many companies changed how they count sales, and a year counted in two ways has no star.",
-    links: { contest: "Who is closer? The forecasts of the years in progress", cases: "How the cases were chosen", shape: "The shape of a year" },
+    links: { cases: "How the cases were chosen" },
   }),
   ja: (f) => ({
     title: "半年の空：良い出だし、悪い出だしのあと、会社の1年はどこへ行ったか", about: `日本の上場企業${f.n}社の、${f.stars}年度分の地図。上半期がどう変わり、通期がどう変わったか。そして、半年の時点では誰にもわからなかった差。`,
@@ -28,6 +28,6 @@ export const TEXT = {
     ],
     table: "同じ空を表で", caption: (y) => `${y}年度、業種別`, heads: ["業種", "会社数", "上半期（中央）", "通期（中央）", "上半期の勢いが示した所から見た、10社に8社の範囲"], short: ["会社数：", "上半期：", "通期：", "10社に8社："], to: "〜",
     source: `終わった年度は、二つ目の研究の${f.cases}件です。売上だけで、どれも両年が同じ会計基準で比べられます。${f.missing}`, missing: "いちばん少ないのは2021年度です。その春に売上の数え方を変えた会社が多く、二通りに数えた年には星がありません。",
-    links: { contest: "いちばん近いのは誰か（進行中の年度の予測）", cases: "事例の選び方（英語）", shape: "1年のかたち" },
+    links: { cases: "事例の選び方（英語）" },
   }),
 };

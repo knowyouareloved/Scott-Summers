@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { readCases, minus } from "./game.js";
 import { frame, roof, shapes } from "./plot.js";
 import { WORDS, yearName, yen } from "./words.js";
-import { TEXT, LOCKED } from "./text.mjs";
+import { TEXT, TOUR, LOCKED } from "./text.mjs";
 import { pages as trace } from "./trace/page.mjs";
 import { pages as machine } from "./machine/page.mjs";
 import { pages as company, contest, FIRST as ASKED } from "./company/page.mjs";
@@ -44,9 +44,22 @@ const still = (lang) => {
 const comps = (lang, view = "") => { const parts = [view, lang === "ja" && "lang=ja"].filter(Boolean); return parts.length ? `#${parts.join("&")}` : ""; };
 const ICON = "home/icon.svg";
 
-/** base: the way back to the root of the site from this page. css: a page's own stylesheets, after home.css. */
+const file = ([, en, ja], lang) => (lang === "ja" ? ja : en);
+/** What a page of the tour offers at its end: the next one, and all of them with this one marked. */
+function onward(lang, base, here) {
+  const t = TEXT[lang].tour(FACTS), k = TOUR.findIndex(([id]) => id === here), next = TOUR[k + 1], [href, name, say] = next ? [base + file(next, lang), t.names[next[0]], t.says[next[0]]] : [`${base}tokyo-comps/${comps(lang, "at=record")}`, ...t.last];
+  return `<nav class="onward wrap" id="pages" aria-labelledby="onward">
+  <div class="next"><p>${t.next}</p><p class="name"><a href="${href}">${name}</a></p><p>${say}</p></div>
+  <div><h2 id="onward">${t.title}</h2>
+    <ol>${TOUR.map((x) => `<li><a href="${base}${file(x, lang)}"${x[0] === here ? ' aria-current="page"' : ""}>${t.names[x[0]]}</a></li>`).join("")}</ol></div>
+</nav>
+`;
+}
+
+/** base: the way back to the root of the site from this page. css: a page's own stylesheets, after home.css. A page of the tour carries its name at the top
+ *  and the way on at its end; the front page has the sentence about the project and pictures instead. */
 function shell({ lang, base, path, other, title, about, main, script, cls, css = [] }) {
-  const t = TEXT[lang], url = SITE + path;
+  const t = TEXT[lang], url = SITE + path, here = TOUR.find((x) => file(x, lang) === path)?.[0], share = ["sky", "company", "tide"].includes(here) ? `share-${here}` : "share";
   return `<!DOCTYPE html>
 <!-- Written by home/build.mjs from home/text.mjs: change those, not this file. -->
 <html lang="${lang}">
@@ -59,13 +72,14 @@ function shell({ lang, base, path, other, title, about, main, script, cls, css =
 <meta name="description" content="${esc(about)}">
 <meta name="theme-color" content="#ffd23f">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Scott Summers">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(about)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}home/share.png">
+<meta property="og:image" content="${SITE}home/${share}.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(t.shareAlt)}">
+<meta property="og:image:alt" content="${esc(share === "share" ? t.shareAlt : t.tour(FACTS).says[here])}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="${lang}" href="${url}">
@@ -80,18 +94,18 @@ function shell({ lang, base, path, other, title, about, main, script, cls, css =
 <a class="skip" href="#main">${esc(t.skip)}</a>
 <header class="top">
   <p class="brand"><a href="${lang === "ja" ? `${base}home/ja.html` : base || "./"}"${path === "" || path === "home/ja.html" ? ' aria-current="page"' : ""}>Scott Summers</a></p>
-  <p class="tagline">${t.tagline}</p>
+  <p class="tagline">${here ? t.tour(FACTS).names[here] : t.tagline}</p>
   <nav aria-label="${esc(t.nav)}">
     <a href="${base}spendscape/">Spendscape</a>
     <a href="${base}tokyo-comps/${comps(lang)}">Tokyo Comps</a>
-    <a href="${base}home/${lang === "ja" ? "play.ja" : "play"}.html"${script === "game-page.js" ? ' aria-current="page"' : ""}>${esc(t.play)}</a>
+    <a href="#pages">${esc(t.all)}</a>
   </nav>
   <p class="lang"><a href="${base}${other || (base ? "" : "./")}" lang="${lang === "en" ? "ja" : "en"}" hreflang="${lang === "en" ? "ja" : "en"}">${lang === "en" ? "日本語" : "English"}</a></p>
 </header>
 <main id="main" tabindex="-1">
 ${main}
 </main>
-<footer>
+${here ? onward(lang, base, here) : ""}<footer>
   ${t.foot.map((p) => `<p>${p}</p>`).join("\n  ")}
 </footer>
 </body>
@@ -136,7 +150,7 @@ function shape(lang) {
 <section class="why wrap">
   <h2>${t.why}</h2>
   <div class="cols"><div>${t.whyText.map((p) => `<p>${p}</p>`).join("")}</div><div>${t.limits.map((p) => `<p>${p}</p>`).join("")}
-    ${more([[lang === "ja" ? "play.ja.html" : "play.html", t.play], [doc("tokyo-comps/docs/NOWCAST.md"), t.paper]])}</div></div>
+    ${more([[doc("tokyo-comps/docs/NOWCAST.md"), t.paper]])}</div></div>
 </section>
 <section class="every wrap">
   <h2>${t.all}</h2>
@@ -157,7 +171,12 @@ function shape(lang) {
 const more = (links) => `<p class="more">${links.map(([href, text]) => `<a href="${href}">${text}</a>`).join("\n      ")}</p>`;
 
 function front(lang) {
-  const base = lang === "ja" ? "../" : "", t = TEXT[lang].front({ ...FACTS, base }), doc = (p) => `${CODE}/blob/main/${p}`, r = TYPICAL, w = WORDS[lang];
+  const base = lang === "ja" ? "../" : "", t = TEXT[lang].front({ ...FACTS, base }), doc = (p) => `${CODE}/blob/main/${p}`, r = TYPICAL, w = WORDS[lang], tour = TEXT[lang].tour(FACTS);
+  const way = (id) => base + file(TOUR.find((x) => x[0] === id), lang), seen = (id, cls, picture) => `<article class="${cls}">
+      ${picture()}
+      <h3><a href="${way(id)}">${tour.names[id]}</a></h3>
+      <p>${tour.says[id]}</p>
+    </article>`;
   const main = `<section class="split hero" id="game" data-shown>
   <h1><span>${t.h1[0]}</span> <span>${t.h1[1]}</span></h1>
   <div class="about">
@@ -188,24 +207,6 @@ function front(lang) {
   </article>
 </section>
 
-<section class="glimpses" aria-label="${esc(t.glimpses)}">
-  <article class="closer">
-    ${rulerGlimpse()}
-    <h2><a href="${base}home/company/${lang === "ja" ? "ja.html" : ""}">${t.closer}</a></h2>
-    <p>${t.closerSay}</p>
-  </article>
-  <article class="night">
-    ${skyGlimpse()}
-    <h2><a href="${base}home/sky/${lang === "ja" ? "ja.html" : ""}">${t.sky}</a></h2>
-    <p>${t.skySay}</p>
-  </article>
-  <article class="tide">
-    ${tideGlimpse()}
-    <h2><a href="${base}home/tide/${lang === "ja" ? "ja.html" : ""}">${t.tide}</a></h2>
-    <p>${t.tideSay}</p>
-  </article>
-</section>
-
 <section class="found wrap" aria-labelledby="found">
   <h2 id="found">${t.found}</h2>
   <div class="cols">
@@ -215,14 +216,24 @@ function front(lang) {
         <tbody>${t.rows.map(([a, ...b]) => `<tr><th scope="row">${a}</th>${b.map((x, k) => `<td data-head="${t.heads[k + 1]}${lang === "ja" ? "：" : ": "}">${x}</td>`).join("")}</tr>`).join("")}</tbody>
       </table></div>
     <div>${t.foundSo.map((p) => `<p>${p}</p>`).join("")}
-    ${more([[doc("tokyo-comps/docs/RESEARCH.md"), t.paper1], [doc("tokyo-comps/docs/NOWCAST.md"), t.paper2], [`${base}home/${lang === "ja" ? "shape.ja" : "shape"}.html`, TEXT[lang].shapeName]])}</div>
+    ${more([[doc("tokyo-comps/docs/RESEARCH.md"), t.paper1], [doc("tokyo-comps/docs/NOWCAST.md"), t.paper2]])}</div>
   </div>
+</section>
+
+<section class="look" id="pages" aria-labelledby="look">
+  <h2 class="wrap" id="look">${t.look}</h2>
+  <div class="glimpses">
+    ${seen("sky", "night", skyGlimpse)}
+    ${seen("company", "closer", rulerGlimpse)}
+    ${seen("tide", "tide", tideGlimpse)}
+  </div>
+  <ul class="wrap rest">${["play", "shape", "machine", "trace"].map((id) => `<li><h3><a href="${way(id)}">${tour.names[id]}</a></h3><p>${tour.says[id]}</p></li>`).join("")}</ul>
 </section>
 
 <section class="record wrap" aria-labelledby="record">
   <h2 id="record">${t.record}</h2>
   <div class="cols"><div>${t.recordWhy.map((p) => `<p>${p}</p>`).join("")}
-    ${LOCKED ? more([[`${base}tokyo-comps/${comps(lang, "at=record")}`, t.recordSee], [`${base}home/machine/${lang === "ja" ? "ja.html" : ""}`, t.recordInside], [doc("tokyo-comps/docs/ARENA.md"), t.recordRule]]) : ""}</div>
+    ${LOCKED ? more([[`${base}tokyo-comps/${comps(lang, "at=record")}`, t.recordSee], [doc("tokyo-comps/docs/ARENA.md"), t.recordRule]]) : ""}</div>
   <ol class="when">${t.when.map(([a, b], i) => `<li${LOCKED && !i ? ' class="done"' : ""}><b>${a}</b> ${b}</li>`).join("")}</ol></div>
 </section>
 
@@ -249,7 +260,7 @@ function play(lang) {
 <section class="rules wrap">
   <h2>${t.rules}</h2>
   <dl>${t.rule.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
-  ${more([[lang === "ja" ? "shape.ja.html" : "shape.html", TEXT[lang].shapeName], [doc("tokyo-comps/docs/NOWCAST.md"), t.paper], [doc("home/README.md"), t.data]])}
+  ${more([[doc("tokyo-comps/docs/NOWCAST.md"), t.paper], [doc("home/README.md"), t.data]])}
 </section>`;
   return shell({ lang, base, path: lang === "ja" ? "home/play.ja.html" : "home/play.html", other: lang === "ja" ? "home/play.html" : "home/play.ja.html", title: t.title, about: t.about, main, script: "game-page.js", cls: "play" });
 }
@@ -274,7 +285,7 @@ function lost() {
   <h1><span>${e.h1[0]}</span> <span>${e.h1[1]}</span></h1>
   <div class="about"><p>${e.say}</p></div>
   <div class="clue"><p lang="ja">${j.say}</p></div>
-  <nav class="foot" aria-label="${esc(e.nav)}"><a href="${P}">Scott Summers</a> <a href="${P}spendscape/">Spendscape</a> <a href="${P}tokyo-comps/">Tokyo Comps</a> <a href="${P}home/play.html">${esc(TEXT.en.play)}</a> <a href="${P}home/ja.html" lang="ja">日本語</a></nav>
+  <nav class="foot" aria-label="${esc(e.nav)}"><a href="${P}">Scott Summers</a> <a href="${P}spendscape/">Spendscape</a> <a href="${P}tokyo-comps/">Tokyo Comps</a> <a href="${P}home/play.html">${esc(TEXT.en.play)}</a> <a href="${P}#pages">${esc(TEXT.en.all)}</a> <a href="${P}home/ja.html" lang="ja">日本語</a></nav>
 </main>
 </body>
 </html>
@@ -296,20 +307,20 @@ function pitch() {
   return `<svg class="ornament" viewBox="0 0 640 230" preserveAspectRatio="none" aria-hidden="true">${rows.map((xs, k) => { const y = 38 + k * 52; return `<path class="all" d="M${xs[0]} ${y}H${xs[4]}"/><path class="mid50" d="M${xs[1]} ${y}H${xs[3]}"/><path class="mid" d="M${xs[2]} ${y - 17}V${y + 17}"/>`; }).join("")}<path class="now" d="M345 0V230"/></svg>`;
 }
 
-/** Two small pictures that do show data: a finished year's sky, and one company's locked forecasts on the ruler. No words in them: the text beside says it. */
-function skyGlimpse() {
+/** Three small pictures that do show data: a finished year's sky, one company's locked forecasts on the ruler, a season of reports. No words in them: the text beside says it. */
+export function skyGlimpse() {
   const W = 640, H = 260, all = stars.years[LAST_YEAR], v = view(W, H, { left: 24, right: 24, top: 20, bottom: 20 }, { x: 0.04, y: 0.045, zoom: 1.7 });
   const seen = all.map((s) => ({ s, p: place(s, v) })).filter(({ p }) => !p.out);
   return `<svg class="glimpse" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="as-begun" d="M${v.X(-1).toFixed(0)} ${v.Y(-1).toFixed(0)}L${v.X(1).toFixed(0)} ${v.Y(1).toFixed(0)}"/>${seen.map(({ s, p }) => `<circle cx="${p.px.toFixed(0)}" cy="${p.py.toFixed(0)}" r="${radius(s.size, all.length).toFixed(1)}"/>`).join("")}</svg>`;
 }
-function rulerGlimpse() {
+export function rulerGlimpse() {
   const W = 640, H = 260, x = W / 2, list = voices(contest.companies.find((c) => c.code === ASKED).R), range = reach(list), ys = Object.fromEntries(list.map((v, i) => [v.id, (H * (i + 0.5)) / list.length])), lit = [list[0].id], end = list[0].at + (range[1] - range[0]) * 0.12;
   const d = ruler({ W, H, x, narrow: false, range, list, ys, cut: grounds(list, range, distance), lit, end, labels: [], hide: false }), step = H / list.length;
   const tag = ([name, a]) => `<${name}${attrs(a)}/>`, rows = list.map((v, i) => `<path class="row${i ? "" : " lit"}" d="M0 ${(i * step).toFixed(1)}h${x}v${step.toFixed(1)}H0z"/><g class="mark${i ? "" : " lit"}">${tag(MARK[v.id](x - 40, +ys[v.id].toFixed(1), 9))}</g>`).join("");
   return `<svg class="glimpse" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${rows}${d.shapes.map(tag).join("")}<circle class="held-end" cx="${d.at.toFixed(1)}" cy="${d.Y(end).toFixed(1)}" r="15"/></svg>`;
 }
 /** The page's own picture of its first season on 31 December, without its words. */
-function tideGlimpse() {
+export function tideGlimpse() {
   const W = 1280, H = 270, target = seasons.targets[FIGURE], p = picture({ W, H, edge: 24, s: target.years[SEASON], target: FIGURE, way: target.way, day: STILL, w: WORDS_OF_TIDE.en });
   return `<svg class="glimpse" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${p.shapes.filter(([name]) => name !== "text").map(([name, a]) => `<${name}${attrs(a)}/>`).join("")}<circle class="held-end" cx="${p.x.toFixed(1)}" cy="${p.y}" r="15"/></svg>`;
 }

@@ -43,7 +43,7 @@ function page(lang, { shell, esc, more, CODE }) {
     ${rows.map(([name, s, k]) => `<tbody data-k="${k}"><tr><th scope="row">${esc(name)}</th>${[s.n, w.pct(s.x), w.pct(s.y), `${w.pct(s.low)} ${t.to} ${w.pct(s.high)}`].map((v, i) => `<td data-head="${esc(t.short[i])}">${v}</td>`).join("")}</tr></tbody>`).join("\n    ")}
   </table>
   <p class="source">${t.source}</p>
-  ${more([[`../company/${ja ? "ja.html" : ""}`, t.links.contest], [`../shape${ja ? ".ja" : ""}.html`, t.links.shape], [`${CODE}/blob/main/home/README.md`, t.links.cases]])}
+  ${more([[`${CODE}/blob/main/home/README.md`, t.links.cases]])}
 </section>`;
   return shell({ lang, base, path: `home/sky/${ja ? "ja.html" : ""}`, other: `home/sky/${ja ? "" : "ja.html"}`, title: t.title, about: t.about, main: main.replace("<table id=", `<table data-to="${t.to}" id=`), script: "sky/page.js", cls: "skies", css: ["sky/sky.css"] });
 }

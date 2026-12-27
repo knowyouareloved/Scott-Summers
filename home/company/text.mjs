@@ -21,7 +21,7 @@ export const TEXT = {
       "Here the CRPS is in yen. The registered test of the locked forecasts scores sales on the logarithm and operating profit as a part of last year's sales, so its order can differ from the ruler's in close cases.",
       "The model is the one named before the lock: the hierarchical regression for sales, the mixture of six for operating profit.",
     ],
-    links: { inside: "Inside the forecaster", rule: "The rule, written before the lock", record: "All thirteen forecasts, in Tokyo Comps", sky: "The sky at half-year" },
+    links: { rule: "The rule, written before the lock", record: "All thirteen forecasts, in Tokyo Comps" },
   }),
   ja: (f) => ({
     title: "いちばん近いのは誰か：まだ終わらない1年の予測", about: `日本の会社${f.n}社の年度は、どこで終わるか。足し算、いつもの割合、モデルの予測はもう記録に残っています。1年の終わりを動かして、誰がいちばん近くなるかを見てください。`,
@@ -43,6 +43,6 @@ export const TEXT = {
       "ここでのCRPSは円で計算しています。固定した予測の登録済みの試験では、売上高は対数で、営業利益は前年の売上高に対する割合で採点するため、僅差のときは順番が違うことがあります。",
       "モデルは固定の前に指名したものです。売上高は階層回帰、営業利益は六つの予測の混合です。",
     ],
-    links: { inside: "予測の中身", rule: "固定の前に書いた規則（英語）", record: "13通りの予測すべて（Tokyo Comps）", sky: "半年の空" },
+    links: { rule: "固定の前に書いた規則（英語）", record: "13通りの予測すべて（Tokyo Comps）" },
   }),
 };

@@ -126,7 +126,7 @@ function page(lang, { shell, esc, more, CODE }) {
   <div class="shock"><h3>${t.shock[0]}</h3><p>${t.shock[1]}</p>
     <dl>${[SHOCK.usual, SHOCK.shock].map((n, i) => `<div><dt>${t.shocks[i]}</dt><dd><b>${n}</b> ${ticks(n)}</dd></div>`).join("")}</dl></div>
   <div class="three-up two">${t.nots.map(([a, b]) => `<div><h3>${a}</h3><p>${b}</p></div>`).join("")}</div>
-  ${more([[`${base}tokyo-comps/`, t.links.record], [doc("tokyo-comps/docs/ARENA.md"), t.links.rule], [doc("tokyo-comps/arena/out/known/known.md"), t.links.known]])}
+  ${more([[`${base}tokyo-comps/#at=record${lang === "ja" ? "&amp;lang=ja" : ""}`, t.links.record], [doc("tokyo-comps/docs/ARENA.md"), t.links.rule], [doc("tokyo-comps/arena/out/known/known.md"), t.links.known]])}
 </section>`;
   return shell({ lang, base, path: `home/machine/${lang === "ja" ? file : ""}`, other: `home/machine/${lang === "ja" ? "" : "ja.html"}`, title: t.title, about: t.about, main, script: "machine/page.js", cls: "machine", css: ["machine/machine.css"] });
 }

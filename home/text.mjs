@@ -5,11 +5,19 @@ import { day } from "./words.js";
 /** The day the first forecasts were locked (tokyo-comps/arena/record/2026/lock.json), or null while that is still to come. */
 export const LOCKED = "2026-12-25";
 const N = (v) => v.toLocaleString("en-US");
+/** The pages beside the two tools, in the order a newcomer should read them: what a visitor is offered next, on every page. */
+export const TOUR = [["play", "home/play.html", "home/play.ja.html"], ["shape", "home/shape.html", "home/shape.ja.html"], ["sky", "home/sky/", "home/sky/ja.html"], ["machine", "home/machine/", "home/machine/ja.html"], ["company", "home/company/", "home/company/ja.html"], ["tide", "home/tide/", "home/tide/ja.html"], ["trace", "home/trace/", "home/trace/ja.html"]];
 const EDINET = '出典：<a href="https://disclosure2.edinet-fsa.go.jp/">EDINET</a>（金融庁）';
 
 export const TEXT = {
   en: {
-    skip: "Skip to the content", nav: "Pages", play: "Beat the sum",
+    skip: "Skip to the content", nav: "Pages", play: "Beat the sum", all: "More pages",
+    tour: (f) => ({
+      title: "Seven pages, in the order we would read them", next: "Next",
+      names: { play: "Beat the sum", shape: "The shape of a year", sky: "The sky at half-year", machine: "Inside the forecaster", company: "Who is closer?", tide: "When is the total known?", trace: "Follow one number" },
+      says: { play: "Ten real half-year reports, the names hidden. Guess where each year ended.", shape: `How the sales of ${f.companies} companies spread over their year. Half the year is rarely half the sales.`, sky: "Companies with the same first half, and how differently their years ended. That gap is what a forecast is up against.", machine: "The locked model running in your browser: three numbers in, twenty possible years out.", company: `The locked forecasts for ${f.locked} companies. Pull the end of a year and see whose would be nearest.`, tide: "Companies report one by one. Pull the day and watch what can be said about all of them together.", trace: "One figure on its way from a company's report to the forecast that stands on it." },
+      last: ["The locked forecasts", "All thirteen, company by company, under “On the record” in Tokyo Comps."],
+    }),
     tagline: "Your spending, the companies behind it, and honest forecasts of both.",
     shareAlt: "Half the year is on file. Where will it end? One line of a company's sales is drawn to the half year, and then goes on as dashes.",
     foot: [
@@ -39,7 +47,7 @@ export const TEXT = {
         "“No clear difference” is not “no difference”. Seven or eight years can only show a large edge. And one rule stood out afterwards: this year's first half divided by its usual share of the year. For sales its error was 23% smaller than the plain sum's. Because we found it after looking, it still has to prove itself.",
       ],
       paper1: "The first study", paper2: "The second study",
-      glimpses: "Three pages to try", closer: "Who is closer?", closerSay: `Where will ${f.locked} companies end their year? The forecasts are locked. Pull the end up or down and see whose would be nearest.`, sky: "The sky at half-year", skySay: `${f.stars} finished company-years as stars. Two that stand one above the other had the same first half and ended differently. That gap is what a forecast is up against.`, tide: "When is the whole known?", tideSay: "Companies report one by one. Pull the day through a year and watch what can be said about all of them together: a lot in November, almost nothing all winter, the rest in June.",
+      look: "See for yourself",
       record: "The test that counts is still to come",
       recordWhy: [
         "Every past year has now been looked at. A cleverer model that does well on them would convince nobody, us included.",
@@ -47,7 +55,7 @@ export const TEXT = {
         "One year cannot settle it, because all companies share its luck. We expect to need three or more. In our simulations three years gave an answer only about 3 times in 10, even if the rule is as good as it looked.",
       ],
       when: [LOCKED ? [day(LOCKED, "en"), "The rule is written down and the forecasts are locked."] : ["Next", "The rule is written down, then the forecasts are locked."], ["By the end of March 2027", "First annual reports due, for years that end in December."], ["By the end of June 2027", "Most of them due, for years that end in March."], ["Each July from 2027", "One year closes and is added to the evidence."]],
-      recordSee: "The locked forecasts, under “On the record” in Tokyo Comps", recordInside: "Inside the forecaster: three numbers in, twenty possible years out", recordRule: "The rule, written before the lock",
+      recordSee: "The locked forecasts, under “On the record” in Tokyo Comps", recordRule: "The rule, written before the lock",
       built: "How it is built",
       how: [
         ["The data", `A Python pipeline reads ${N(f.annual)} annual and ${N(f.inyear)} quarterly and half-year reports from EDINET, Japan's filing system. Each figure keeps its document, its element and the day it was filed. <a href="${f.base}home/trace/">Follow one number</a> from its filing to the locked forecast.`],
@@ -69,12 +77,11 @@ export const TEXT = {
         ["The own-share rule", "The second piece of arithmetic: this year's first half divided by the share of a year this company's first half usually brings. You are told that share, so you know everything the two rules know."],
         ["The cases", `${N(f.cases)} of the ${N(f.scored)} sales forecasts that our second study scored, for years ending between 2019 and 2026. ${f.standard + f.restated + f.rebased} are left out because their figures cannot be compared: in ${f.standard} the accounting standard changed inside the year, and in ${f.restated + f.rebased} last year's first half or full year was restated by more than 1%. No case is left out for being hard.`],
         ["The day's ten", "Everyone gets the same ten companies on the same date, drawn by lot. None comes back until the whole list has been through, after about 80 days. “Ten at random” draws first from cases you have not met."],
-        ["What ten rounds can tell", `Not whether you are good at it. On these past cases, a player as good as the own-share rule would need about ${f.need} rounds before the lead could be told from chance.`],
+        ["What ten rounds can tell", `Not whether you are good at it. On these past cases, a player as good as the usual-share rule would need about ${f.need} rounds before the lead could be told from chance.`],
         ["What is kept", "Your guesses stay in this browser and are sent nowhere. “Forget my rounds” deletes them."],
       ],
       paper: "The study behind the cases", data: "How the case file is made",
     }),
-    shapeName: "The shape of a year",
     shape: (f) => ({
       title: "The shape of a year: how sales spread over the months, for 136 Japanese companies",
       about: `How much of its yearly sales each of ${f.n} listed Japanese companies has made by the half year, over ten years of reports, and why that matters for a forecast.`,
@@ -84,7 +91,7 @@ export const TEXT = {
       label: (q) => `Average share of the year's sales by quarter: ${q.map((v) => `${v.toFixed(1)}%`).join(", ")}.`, labelHalf: (h) => `Average share of the year's sales in the first half: ${h}%.`,
       done: (v) => `${v}% by the half year,`, range: (a, b, n) => `from ${a}% to ${b}% over ${n} years.`, noQuarters: "Too few quarterly reports: only the two halves are shown.",
       why: "Why it matters for a forecast",
-      whyText: ["When the first half is reported, somebody has to say what the rest will bring. The plain sum takes last year's second half as it was. The own-share rule trusts the shape instead: it divides the first half by the share it usually has.", "Where the dots lie close together, that is a short step. Where they lie far apart, it is a leap."],
+      whyText: ["When the first half is reported, somebody has to say what the rest will bring. The plain sum takes last year's second half as it was. The usual-share rule trusts the shape instead: it divides the first half by the share it usually has.", "Where the dots lie close together, that is a short step. Where they lie far apart, it is a leap."],
       limits: [`For half of these companies the first half's share stayed within ${f.middle} points from its lowest year to its highest. In ${f.under} of ${f.n} it was below 50% on average, which is also what growth looks like: a company that grows sells more in its second half.`, "The widest spreads include the pandemic years. An average over ten years describes the past. It does not promise that the next year will have the same shape."],
       play: "Try it yourself in Beat the sum", paper: "The study that compares the two rules",
       all: `All ${f.n} companies`, search: "Find a company", sector: "Sector", everySector: "All sectors", order: "Order", byHalf: "Smallest first half first", bySteady: "Steadiest first", byWild: "Least steady first", showAll: `Show all ${f.n}`, count: "{n} companies", none: "No company matches. Try part of a name, or its four-character code.",
@@ -92,7 +99,13 @@ export const TEXT = {
     lost: { title: "Page not found: Scott Summers", h1: ["This page", "is not on file."], say: "The address may be old or mistyped. These pages exist:", nav: "Pages that exist" },
   },
   ja: {
-    skip: "本文へ", nav: "ページ", play: "足し算に勝てるか",
+    skip: "本文へ", nav: "ページ", play: "足し算に勝てるか", all: "ほかのページ",
+    tour: (f) => ({
+      title: "七つのページ、おすすめの順に", next: "次は",
+      names: { play: "足し算に勝てるか", shape: "1年のかたち", sky: "半年の空", machine: "予測の中身", company: "いちばん近いのは誰か", tide: "合計は、いつわかるのか", trace: "一つの数字を追う" },
+      says: { play: "実際の半期の報告書を10件。会社名を隠したまま、1年の終わりを予想します。", shape: `${f.companies}社の売上が1年の中でどう分かれるか。半年で、ちょうど半分とは限りません。`, sky: "上半期の伸びが同じでも、1年の終わりは違いました。その差が、予測の難しさです。", machine: "固定したモデルがブラウザの中で動きます。三つの数字から、あり得る20通りの1年へ。", company: `${f.locked}社の固定した予測。1年の終わりを動かすと、誰の予測がいちばん近くなるかがわかります。`, tide: "会社は一社ずつ報告します。日付を動かして、全体について何が言えるかを見てください。", trace: "一つの数字が、会社の報告書から、それをもとにした予測まで進む道のりです。" },
+      last: ["固定した予測", "13通りすべてを、会社ごとに。Tokyo Compsの「予測の記録」で見られます。"],
+    }),
     tagline: "あなたの支出、その先にある会社、そして両方の正直な予測。",
     shareAlt: "半年分は、もう出ている。1年の終わりはどこ？ 会社の売上の線が中間まで引かれ、その先は破線になっている。",
     foot: [
@@ -122,7 +135,7 @@ export const TEXT = {
         "「はっきりした差なし」は「差がない」という意味ではありません。7、8年分では、大きな差しか見えません。また、あとから一つのやり方が目につきました。今年の上半期を「いつもの割合」で割ると、売上では外れ幅が足し算より23％小さくなりました。見たあとで見つけたものなので、本当かどうかはこれから確かめます。",
       ],
       paper1: "一つ目の研究（英語）", paper2: "二つ目の研究（英語）",
-      glimpses: "試せるページが三つ", closer: "いちばん近いのは誰か", closerSay: `${f.locked}社の1年はどこで終わるか。予測はもう固定してあります。終わりを上下に動かすと、誰の予測がいちばん近くなるかがわかります。`, sky: "半年の空", skySay: `終わった「会社の1年」${f.stars}件を星にしました。縦に並ぶ二つの星は、上半期の伸びが同じで、1年の終わりが違います。その差が、予測の難しさです。`, tide: "全体は、いつわかるのか", tideSay: "会社は一社ずつ報告します。日付を1年分動かして、全社の合計について何が言えるかを見てください。11月に多くがわかり、冬はほとんど何もわからず、残りは6月です。",
+      look: "ご自分で確かめてください",
       record: "本当の試験は、これからです",
       recordWhy: [
         "過去の年は、もうすべて見てしまいました。そこで良い成績を出す賢いモデルを作っても、誰も納得しません。私たち自身もです。",
@@ -130,7 +143,7 @@ export const TEXT = {
         "1年では決まりません。どの会社も、その年の運を分け合っているからです。3年以上かかると見ています。シミュレーションでは、その方法が見えたとおりに良いとしても、3年で答えが出たのは10回に3回ほどでした。",
       ],
       when: [LOCKED ? [day(LOCKED, "ja"), "規則を書き、予測を固定しました。"] : ["次に", "規則を書き、そのあと予測を固定します。"], ["2027年3月末まで", "12月期の会社の有価証券報告書が、最初に出そろいます。"], ["2027年6月末まで", "3月期の会社、つまり大半が出そろいます。"], ["2027年から毎年7月", "1年分を締め切り、証拠に加えます。"]],
-      recordSee: "固定した予測（Tokyo Compsの「予測の記録」）", recordInside: "予測の中身：三つの数字から、あり得る20通りの1年へ", recordRule: "固定の前に書いた規則（英語）",
+      recordSee: "固定した予測（Tokyo Compsの「予測の記録」）", recordRule: "固定の前に書いた規則（英語）",
       built: "しくみ",
       how: [
         ["データ", `日本の開示システムEDINETから、有価証券報告書${N(f.annual)}件と、四半期・半期の報告書${N(f.inyear)}件をPythonで読み取っています。どの数字にも、書類、要素、提出日が付いています。<a href="${f.base}home/trace/ja.html">一つの数字を追う</a>と、書類から固定した予測までの道のりが見られます。`],
@@ -157,7 +170,6 @@ export const TEXT = {
       ],
       paper: "事例のもとになった研究（英語）", data: "事例ファイルの作り方（英語）",
     }),
-    shapeName: "1年のかたち",
     shape: (f) => ({
       title: "1年のかたち：日本企業136社の売上は、どの月に集まるか",
       about: `日本の上場企業${f.n}社について、中間までに年間売上のどれだけを上げてきたかを、10年分の報告書から示します。それが予測になぜ関わるかも説明します。`,

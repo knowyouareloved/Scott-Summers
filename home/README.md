@@ -1,7 +1,17 @@
-# The front door and "Beat the sum"
+# The front page and seven pages to try
 
-The first page of the site (`index.html` at the root), its Japanese twin, the 404 page and a small game played on real
-half-year reports. No dependency, no build tool, no request to another site.
+Everything of the site that is neither Spendscape nor Tokyo Comps: the front page (`index.html` at the root), seven pages that each show one thing about
+forecasting a company's year, and the 404 page, in English and Japanese. No dependency, no request to another site. This file says how they are
+made, where their numbers come from and what they must not say.
+
+**The order.** The front page goes from the question (a year to guess) to the two tools, then to what two studies found, then to the pages, then to the
+test that is still open. Every page has its name at the top and at its end the next one: Beat the sum, The shape of a year, The sky at half-year,
+Inside the forecaster, Who is closer?, When is the total known?, Follow one number. The order, the names and the sentence about each stand once,
+in `text.mjs` (`TOUR`, `tour`), and are used on every page, on the front page and in the shared pictures.
+
+**The words.** *Plain sum*: this first half plus last year's second half. *Usual share*: this first half divided by the share of a year it usually has.
+*The model*: the hierarchical one locked in December. *Locked*: public before the outcome, with a test that fails if a byte changes. *Workshop*: years that
+were known when a method was made; what a method does there proves nothing. *8 in 10*: what a range is made to hold.
 
 | File | What it is |
 |---|---|
@@ -18,14 +28,15 @@ half-year reports. No dependency, no build tool, no request to another site.
 | `company/` | "Who is closer?": pull the end of a year and see which locked forecast is nearest (below) |
 | `sky/` | "The sky at half-year": every company-year as a star (below) |
 | `tide/` | "When is the whole known?": pull the day through a year of reports and see the range of the total (below) |
-| `share.png` | the picture a shared link shows, written by `tools/share.mjs` |
+| `share.png`, `share-*.png` | the picture a shared link shows: one for the site, one each for three pages; written by `tools/share.mjs` |
 
-The pages are committed as written, so they work without JavaScript. Only the game needs it. Change `text.mjs` or
+The pages are committed as written, so they can be read without JavaScript. The game, the ruler, the map and the day need it. Change `text.mjs` or
 `build.mjs`, never the HTML:
 
 ```sh
 node home/build.mjs                    # write the pages
 node --test home/tests/*.test.mjs      # rules, data, pages
+node home/tools/share.mjs              # the shared pictures (needs Playwright's Chromium)
 python3 home/tools/cases.py --check    # the cases are what the frozen files give (needs pandas)
 python3 home/tools/shape.py --check    # the same for the shape of a year (standard library and tokyo-comps/nowcast)
 python3 home/tools/trace.py --check    # the records of "Follow one number" likewise; --replay reads four reports with the old readers
@@ -53,7 +64,7 @@ were still there and a case that was left over stands in, so everybody's days st
 
 - **Last year** is the first half as this year's report states it again, and the full year from the last annual report
   on file that day. **This year** is the half-year report's own figure. **What happened** is the first annual report.
-- **The sum** is this year's first half plus last year's second half. **The own-share rule** is this year's first half
+- **The sum** is this year's first half plus last year's second half. **The usual-share rule** is this year's first half
   divided by the average share its first half had in earlier years known that day. **The range** is the one the study
   made around the sum that day, meant to hold 8 times in 10.
 - Every figure is divided by last year's full year and rounded to a tenth before anything is subtracted, so what is
@@ -143,7 +154,7 @@ Points gained in a round = the sum's miss − the player's miss. It is the size 
 rounds won: the full year ended above the sum in about three cases out of four, so "the sum plus a tenth" would win most
 rounds and know nothing. With misses added up it gains next to nothing (a test checks that).
 
-**What ten rounds can show: nothing about skill.** Over the 801 cases the own-share rule gains 1.97 points a round on the
+**What ten rounds can show: nothing about skill.** Over the 801 cases the usual-share rule gains 1.97 points a round on the
 sum, with a standard deviation of 5.55. A one-sided test at 5% sees such a player 8 times in 10 after
 ((1.645 + 0.842) × 5.55 / 1.97)² ≈ 50 rounds. That is about rounds drawn at random from this list; it says nothing about
 years that are not in it, where companies share one economy and rounds would not be independent.
