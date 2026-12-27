@@ -38,7 +38,7 @@ export const TEXT = {
         "So what both tools say about companies comes from simple rules, and beside a range they print how often such ranges held before: about 7 times in 10, where 8 was the aim. Spendscape's plans for your own money come from a simulator. It was shown only after passing a test written down first, on made-up households.",
         "“No clear difference” is not “no difference”. Seven or eight years can only show a large edge. And one rule stood out afterwards: this year's first half divided by its usual share of the year. For sales its error was 23% smaller than the plain sum's. Because we found it after looking, it still has to prove itself.",
       ],
-      paper1: "The first study", paper2: "The second study",
+      paper1: "The first study", paper2: "The second study", sky: "The sky at half-year: every company-year as a star",
       record: "The test that counts is still to come",
       recordWhy: [
         "Every past year has now been looked at. A cleverer model that does well on them would convince nobody, us included.",
@@ -46,7 +46,7 @@ export const TEXT = {
         "One year cannot settle it, because all companies share its luck. We expect to need three or more. In our simulations three years gave an answer only about 3 times in 10, even if the rule is as good as it looked.",
       ],
       when: [LOCKED ? [day(LOCKED, "en"), "The rule is written down and the forecasts are locked."] : ["Next", "The rule is written down, then the forecasts are locked."], ["By the end of March 2027", "First annual reports due, for years that end in December."], ["By the end of June 2027", "Most of them due, for years that end in March."], ["Each July from 2027", "One year closes and is added to the evidence."]],
-      recordSee: "The locked forecasts, under “On the record” in Tokyo Comps", recordInside: "Inside the forecaster: three numbers in, twenty possible years out", recordRule: "The rule, written before the lock",
+      recordCloser: "Who is closer? Pull the end of the year and see", recordSee: "The locked forecasts, under “On the record” in Tokyo Comps", recordInside: "Inside the forecaster: three numbers in, twenty possible years out", recordRule: "The rule, written before the lock",
       built: "How it is built",
       how: [
         ["The data", `A Python pipeline reads ${N(f.annual)} annual and ${N(f.inyear)} quarterly and half-year reports from EDINET, Japan's filing system. Each figure keeps its document, its element and the day it was filed. <a href="${f.base}home/trace/">Follow one number</a> from its filing to the locked forecast.`],
@@ -120,7 +120,7 @@ export const TEXT = {
         "そのため、会社についての予測は、どちらの道具でも単純なやり方によるものです。予測の幅には、同じような幅がこれまで何回当たったかを添えています。10回に約7回で、目標は8回でした。Spendscapeの支出の計画はシミュレーションによるもので、前もって書いた試験に、架空の家計で合格してから載せました。",
         "「はっきりした差なし」は「差がない」という意味ではありません。7、8年分では、大きな差しか見えません。また、あとから一つのやり方が目につきました。今年の上半期を「いつもの割合」で割ると、売上では外れ幅が足し算より23％小さくなりました。見たあとで見つけたものなので、本当かどうかはこれから確かめます。",
       ],
-      paper1: "一つ目の研究（英語）", paper2: "二つ目の研究（英語）",
+      paper1: "一つ目の研究（英語）", paper2: "二つ目の研究（英語）", sky: "半年の空：会社の1年を星にした地図",
       record: "本当の試験は、これからです",
       recordWhy: [
         "過去の年は、もうすべて見てしまいました。そこで良い成績を出す賢いモデルを作っても、誰も納得しません。私たち自身もです。",
@@ -128,7 +128,7 @@ export const TEXT = {
         "1年では決まりません。どの会社も、その年の運を分け合っているからです。3年以上かかると見ています。シミュレーションでは、その方法が見えたとおりに良いとしても、3年で答えが出たのは10回に3回ほどでした。",
       ],
       when: [LOCKED ? [day(LOCKED, "ja"), "規則を書き、予測を固定しました。"] : ["次に", "規則を書き、そのあと予測を固定します。"], ["2027年3月末まで", "12月期の会社の有価証券報告書が、最初に出そろいます。"], ["2027年6月末まで", "3月期の会社、つまり大半が出そろいます。"], ["2027年から毎年7月", "1年分を締め切り、証拠に加えます。"]],
-      recordSee: "固定した予測（Tokyo Compsの「予測の記録」）", recordInside: "予測の中身：三つの数字から、あり得る20通りの1年へ", recordRule: "固定の前に書いた規則（英語）",
+      recordCloser: "いちばん近いのは誰か：1年の終わりを動かしてみる", recordSee: "固定した予測（Tokyo Compsの「予測の記録」）", recordInside: "予測の中身：三つの数字から、あり得る20通りの1年へ", recordRule: "固定の前に書いた規則（英語）",
       built: "しくみ",
       how: [
         ["データ", `日本の開示システムEDINETから、有価証券報告書${N(f.annual)}件と、四半期・半期の報告書${N(f.inyear)}件をPythonで読み取っています。どの数字にも、書類、要素、提出日が付いています。<a href="${f.base}home/trace/ja.html">一つの数字を追う</a>と、書類から固定した予測までの道のりが見られます。`],

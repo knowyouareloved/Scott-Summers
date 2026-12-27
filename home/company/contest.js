@@ -13,8 +13,9 @@ export function readContest(file) {
   }
   return file;
 }
-/** The company's own number as one point. A company may give two ends instead of one number; then the point is halfway. */
-export const pointOf = (said) => (said && !said.none ? said.value ?? (said.low + said.high) / 2 : null);
+/** The company's own number as one point. A company may give two ends instead of one number; then the point is halfway. It may also
+ *  give no number for the year: then "kind" says what was found instead (the words of tokyo-comps/guidance). */
+export const pointOf = (said) => (!said ? null : Number.isFinite(said.value) ? said.value : Number.isFinite(said.low) && Number.isFinite(said.high) ? (said.low + said.high) / 2 : null);
 /** Everybody who said something about this figure, the highest first. */
 export function voices(figure) {
   const own = pointOf(figure.said), all = [["said", own === null ? null : [own]], ["model", figure.model], ["share", figure.share], ["rest", figure.rest]];

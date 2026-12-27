@@ -64,11 +64,11 @@ test("the list begins with the widest gap and counts the narrow ones", () => {
 
 test("a company's own number: one figure, two ends, unchanged, raised, lowered, none", () => {
   const w = WORDS.en, on = "2026-11-06", first = (value) => ({ value, on: "2026-05-09" });
-  assert.equal(pointOf({ low: 10, high: 20 }), 15); assert.equal(pointOf({ none: true }), null); assert.equal(pointOf(null), null);
+  assert.equal(pointOf({ low: 10, high: 20 }), 15); assert.equal(pointOf({ kind: "words" }), null); assert.equal(pointOf(null), null);
   assert.equal(when({ value: 5e6, on }, w, "en"), "said on 6 Nov 2026");
   assert.equal(when({ value: 5e6, on, first: first(5e6) }, w, "en"), "first said on 9 May 2026, unchanged on 6 Nov 2026");
   assert.equal(when({ value: 5e6, on, first: first(4e6) }, w, "en"), "raised from ¥4.00tn on 6 Nov 2026"); assert.match(when({ value: 5e6, on, first: first(6e6) }, w, "en"), /^lowered from/);
-  assert.equal(when({ none: true }, w, "en"), "gives no forecast"); assert.match(when(null, WORDS.ja, "ja"), /まだ/);
+  assert.equal(when({ kind: "none" }, w, "en"), "gives no forecast"); assert.match(when(null, WORDS.ja, "ja"), /まだ/);
   assert.equal(yen(-12000, "en"), "−¥12.0bn"); assert.equal(yen(0, "en"), "¥0");
   const own = voices({ ...contest.companies[0].R, said: { value: 1, on } }); assert.equal(own.at(-1).id, "said"); assert.equal(own.length, 4);
 });

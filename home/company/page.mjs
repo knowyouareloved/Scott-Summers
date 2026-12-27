@@ -1,6 +1,6 @@
 // "Who is closer?" as HTML, in two languages, for home/build.mjs. The list is drawn here, so it stands without JavaScript.
 import { readFileSync } from "node:fs";
-import { readContest, voices, apart } from "./contest.js";
+import { readContest, voices, apart, pointOf } from "./contest.js";
 import { strip, MARK } from "./draw.js";
 import { WORDS, yen, when } from "./words.js";
 import { TEXT } from "./text.mjs";
@@ -12,7 +12,7 @@ if (contest.test) throw new Error("contest.json is marked as made up: it may not
 export const FIRST = "7203", FEW = 12;
 const gap = (c) => apart(voices(c.R));
 export const ORDER = [...contest.companies].sort((a, b) => gap(b).share - gap(a).share || (a.code < b.code ? -1 : 1));
-export const facts = { n: contest.companies.length, read: contest.companies.filter((c) => c.R.said && !c.R.said.none).length, close: contest.companies.filter((c) => gap(c).share <= 0.02).length };
+export const facts = { n: contest.companies.length, read: contest.companies.filter((c) => pointOf(c.R.said) !== null).length, close: contest.companies.filter((c) => gap(c).share <= 0.02).length };
 const DAY = 864e5, shift = (iso, days) => new Date(Date.parse(iso) + days * DAY).toISOString().slice(0, 10);
 /** The first day of a twelve-month year, and the last day of its sixth month. */
 export function span(end) {

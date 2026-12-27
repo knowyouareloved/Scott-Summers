@@ -318,7 +318,7 @@ jobs:
   home:
     name: 'home: front page and game'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
@@ -340,6 +340,8 @@ jobs:
       run: python home/tools/shape.py --check
     - name: The records of "Follow one number" likewise
       run: python home/tools/trace.py --check
+    - name: The forecasts of "Who is closer?" are the locked ones, and the stars stand where the cases put them
+      run: python home/tools/company.py --check && python home/tools/sky.py --check
     - run: npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1
     - run: npx playwright install --with-deps chromium firefox webkit
     - run: node home/tests/browser.mjs
@@ -351,6 +353,10 @@ jobs:
         AXE: node_modules/axe-core/axe.min.js
         AXE_REQUIRED: '1'
     - run: node home/tests/browser-machine.mjs
+      env:
+        AXE: node_modules/axe-core/axe.min.js
+        AXE_REQUIRED: '1'
+    - run: node home/tests/browser-company.mjs
       env:
         AXE: node_modules/axe-core/axe.min.js
         AXE_REQUIRED: '1'

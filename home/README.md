@@ -15,6 +15,8 @@ half-year reports. No dependency, no build tool, no request to another site.
 | `shape.json`, `shape-page.js` | "The shape of a year" (`shape.html`, `shape.ja.html`): how each company's sales spread over its fiscal year, written by `tools/shape.py` from the frozen in-year panel; search and order for the cards |
 | `trace/` | "Follow one number": the way of one figure from its report to the locked forecast ([its own page](trace/README.md)), records written by `tools/trace.py` |
 | `machine/` | "Inside the forecaster": the locked model's arithmetic, running in the page (below) |
+| `company/` | "Who is closer?": pull the end of a year and see which locked forecast is nearest (below) |
+| `sky/` | "The sky at half-year": every company-year as a star (below) |
 | `share.png` | the picture a shared link shows, written by `tools/share.mjs` |
 
 The pages are committed as written, so they work without JavaScript. Only the game needs it. Change `text.mjs` or
@@ -27,6 +29,9 @@ python3 home/tools/cases.py --check    # the cases are what the frozen files giv
 python3 home/tools/shape.py --check    # the same for the shape of a year (standard library and tokyo-comps/nowcast)
 python3 home/tools/trace.py --check    # the records of "Follow one number" likewise; --replay reads four reports with the old readers
 node home/tests/browser-trace.mjs      # that page in three browsers
+python3 home/tools/company.py --check  # the forecasts of "Who is closer?" are the locked ones (standard library)
+python3 home/tools/sky.py --check      # the stars stand where the cases and the lock put them (standard library)
+node home/tests/browser-company.mjs    # those two pages in three browsers
 node home/tests/browser.mjs            # three browsers, if Playwright is there (see the top of the file)
 ```
 
@@ -74,6 +79,40 @@ python3 home/tools/machine.py --check      # the numbers
 node --test home/tests/machine.test.mjs    # the arithmetic
 node home/tests/browser-machine.mjs        # the page, in three browsers
 ```
+
+## Who is closer? (`company/`)
+
+For each of the 123 company-years locked on 25 December 2026: what the plain sum, the company's usual share and the model named before
+the lock say about the full year. The visitor pulls the end of the year along a ruler and sees whose forecast would be nearest. Nobody
+has won: the end is the visitor's own, until the annual report is filed.
+
+- `contest.json` is written by `tools/company.py` from `tokyo-comps/arena/record/2026` (read, never written). A test compares all of it
+  with the lock again, in another language.
+- **The company's own forecast is not in the file.** Each figure has a field for it, `said`, and it is null: no source has been found
+  that clearly allows its use. The page says "has not been read here yet". When it is filled, the field takes `{value, on, first: {value,
+  on}}`, or `{low, high, on}`, or `{kind}` where a company gives no figure for the year (`none`, `words`, `other_period`, `withdrawn`,
+  `not_reached`, the words of `tokyo-comps/guidance`). Tests run all of these on invented numbers. A file marked `"test": true` is
+  shown with a line that says so, and `build.mjs` refuses to make a page of it.
+- "The middles" compares distances. "The whole ranges" is the CRPS over the 19 locked quantiles, in yen; for a single number the CRPS is
+  the distance. The registered test uses other units (logarithms for sales), so close cases can come out in another order there.
+- What the page must not say, held by a test: that somebody beats, wins, fails or is wrong. There is no table of companies by error.
+
+## The sky at half-year (`sky/`)
+
+One star is one company in one fiscal year: 808 finished ones (the game's cases, 2019 to 2025) and the 119 locked ones of fiscal 2026.
+Across stands the change of the first half's sales, up the change of the full year's, both as logarithms. On the dashed line a year went on as it
+began. How widely the stars scatter around that line is what a forecast at the half year is up against, and the way the whole cloud
+moves from year to year is the shock that all companies share.
+
+- For the open year only the place across is known. The height is the middle of the locked model, so these stars are hollow, and they
+  scatter less than real years do. The page says so and a test holds it.
+- The radius follows the logarithm of last year's sales. Yellow is only what the visitor picked. A star outside the picture waits at
+  its edge and is counted in words.
+- "The middle" is the median of each direction, not one company.
+- `sky.json` holds columns of whole numbers per year. The page was tried with 3,800 invented companies in ten years (about 720 KB, 280 KB
+  packed). Those are made in the browser test and are nowhere on the site.
+- Keyboard: arrow keys step to the next star in that direction; a few stars are never the nearest one, so Page Down and Page Up go through all
+  of them. A screen reader hears each star; the table below the map says the same by industry, down to the company.
 
 ## The score
 

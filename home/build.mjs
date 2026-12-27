@@ -1,5 +1,5 @@
 // Writes the pages that need no JavaScript: index.html (English), home/ja.html, home/play.html, home/play.ja.html and
-// 404.html, and home/shape.html and home/shape.ja.html. One template, two languages, and every figure that can be counted is counted from a committed file.
+// 404.html, home/shape.html and home/shape.ja.html, and the pages of trace/, machine/, company/ and sky/. One template, two languages, and every figure that can be counted is counted from a committed file.
 //
 //   node home/build.mjs            write them
 //   node home/build.mjs --check    fail if a committed page is not what this script writes
@@ -191,14 +191,14 @@ function front(lang) {
         <tbody>${t.rows.map(([a, ...b]) => `<tr><th scope="row">${a}</th>${b.map((x, k) => `<td data-head="${t.heads[k + 1]}${lang === "ja" ? "：" : ": "}">${x}</td>`).join("")}</tr>`).join("")}</tbody>
       </table></div>
     <div>${t.foundSo.map((p) => `<p>${p}</p>`).join("")}
-    ${more([[doc("tokyo-comps/docs/RESEARCH.md"), t.paper1], [doc("tokyo-comps/docs/NOWCAST.md"), t.paper2], [`${base}home/${lang === "ja" ? "shape.ja" : "shape"}.html`, TEXT[lang].shapeName]])}</div>
+    ${more([[doc("tokyo-comps/docs/RESEARCH.md"), t.paper1], [doc("tokyo-comps/docs/NOWCAST.md"), t.paper2], [`${base}home/${lang === "ja" ? "shape.ja" : "shape"}.html`, TEXT[lang].shapeName], [`${base}home/sky/${lang === "ja" ? "ja.html" : ""}`, t.sky]])}</div>
   </div>
 </section>
 
 <section class="record wrap" aria-labelledby="record">
   <h2 id="record">${t.record}</h2>
   <div class="cols"><div>${t.recordWhy.map((p) => `<p>${p}</p>`).join("")}
-    ${LOCKED ? more([[`${base}tokyo-comps/${comps(lang, "at=record")}`, t.recordSee], [`${base}home/machine/${lang === "ja" ? "ja.html" : ""}`, t.recordInside], [doc("tokyo-comps/docs/ARENA.md"), t.recordRule]]) : ""}</div>
+    ${LOCKED ? more([[`${base}home/company/${lang === "ja" ? "ja.html" : ""}`, t.recordCloser], [`${base}tokyo-comps/${comps(lang, "at=record")}`, t.recordSee], [`${base}home/machine/${lang === "ja" ? "ja.html" : ""}`, t.recordInside], [doc("tokyo-comps/docs/ARENA.md"), t.recordRule]]) : ""}</div>
   <ol class="when">${t.when.map(([a, b], i) => `<li${LOCKED && !i ? ' class="done"' : ""}><b>${a}</b> ${b}</li>`).join("")}</ol></div>
 </section>
 

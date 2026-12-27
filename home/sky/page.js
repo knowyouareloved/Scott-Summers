@@ -143,9 +143,9 @@ $("play").addEventListener("click", () => {
   playing = setInterval(() => { k += 1; if (k < all.length) show(all[k]); if (k >= all.length - 1) stop(); }, 1900);
 });
 function hits() {
-  const found = find(sky.companies, q.value);
+  const all = find(sky.companies, q.value, Infinity), found = all.slice(0, 8);
   $("hits").replaceChildren(...found.map((c) => h("li", {}, h("button", { type: "button", click: () => { q.value = ""; hits(); choose(c.i); look(); } }, `${c[lang]} `, h("small", {}, c.code)))));
-  $("found").textContent = q.value.trim() ? (found.length ? w.found(found.length) : w.none) : "";
+  $("found").textContent = q.value.trim() ? (found.length ? w.found(all.length, found.length) : w.none) : "";
 }
 
 try {

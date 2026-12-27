@@ -5,8 +5,8 @@
 
 Reads the locked record of tokyo-comps/arena (never writes there): three forecasts per company-year and figure, in million yen.
 "rest" is the plain sum, "share" the company's own usual share, "model" the one named before the lock (hier for sales, pool for
-operating profit). The company's own forecast has a place of its own, "said": null as long as nobody has read it. It is filled
-from tokyo-comps/data/guidance/ once that folder exists, and by nothing else.
+operating profit). The company's own forecast has a place of its own, "said": null as long as nobody has read it. It is to be
+filled from tokyo-comps/data/guidance/ once companies' releases may be used, and by nothing else.
 """
 from __future__ import annotations
 

@@ -45,7 +45,7 @@ function draw() {
   const names = best.ids.map((id) => w.who[id]);
   for (const [k, v] of Object.entries({ "aria-valuemin": Math.round(range[0]), "aria-valuemax": Math.round(range[1]), "aria-valuenow": Math.round(at), "aria-valuetext": end === null ? w.untouched : w.valueText(y(end), names), "aria-disabled": !!out })) handle.setAttribute(k, v);
   $("ends").textContent = out ? w.out(y(out.value), out.on) : end === null ? w.before : w.ends(y(end));
-  $("best").textContent = end === null ? "" : best.miss < 0.5 ? w.level(names) : w.best(names, y(best.miss), part(best.miss));
+  $("best").textContent = end === null ? "" : best.miss < 0.5 ? w.level(names) : (way === "range" ? w.bestRange : w.best)(names, y(best.miss), part(best.miss));
   $("chose").textContent = end === null ? "" : `${way === "range" ? `${w.rangeNote} ` : ""}${out ? w.once : w.chose}`;
 }
 function show() {
