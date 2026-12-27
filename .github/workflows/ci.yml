@@ -290,6 +290,9 @@ jobs:
     - name: The score is what the lock and the held reports give, or there is no lock
       if: '!cancelled()'  # each step says its own, whatever the one before found
       run: python -m guidance.score --check
+    - name: The simulation behind the choice of joint scores gives the committed numbers
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: python -m guidance.joint_power --check
   tokyo-browser:
     name: 'tokyo-comps: browser'
     needs:

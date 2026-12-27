@@ -67,7 +67,8 @@ Both claims are about **all** sealed companies, also those in industries the 136
 - Those parameters, per day of a forecast, become **one file with a hash**, written by the locked code before any figure of an unseen company is read. The rule by which a new company's own level and spread are
   worked out from its reports is named with its hash too: it is an addition to the locked model, tried on companies left out of the 136.
 - Fitting the model again with the new companies makes a **new model**. That may be a good idea, but it is not this test.
-- A fit that knew the 136's results of the same year would know that year's shock. Such a forecast is void.
+- A fit may know results of the same fiscal year only if they had been filed by the day of the forecast, as those of companies that close early in the year. A forecast from parameters that knew more is void.
+- A new company's industry is one of the 136's 17 or none of them, by a table from the exchange's 33 industries that is written, and named by its hash, before the opening. In an industry the 136 lack, the model draws from its idea of industries in general.
 
 ## 5. The opening
 
@@ -84,14 +85,16 @@ sealed companies are frozen, with their hashes, before the same opening. There i
 For models that forecast companies, industries and the market together:
 
 - **Totals** are scored at each level by itself (company, industry, market), as growth on last year, against the plain sum at that level. No single number over the levels: the largest companies would decide it.
-- **Dependence** is scored by the variogram score beside the energy score, which is weak at noticing wrong correlations ([Scheuerer, Hamill 2015](https://repository.library.noaa.gov/view/noaa/22327), abstract read). Two opponents are fixed: the same forecasts for each company taken as *independent*, and taken as *moving together*. A model of dependence has to come closer than both.
+- **Dependence** is scored by the variogram score over pairs of companies **of the same industry**. The energy score is weak at noticing wrong correlations ([Scheuerer, Hamill 2015](https://repository.library.noaa.gov/view/noaa/22327), abstract read), and here it is close to useless: with 119
+  companies it puts the exactly right model ahead of "independent" in 56% of simulated single years and 72% of seven-year means, where the variogram within industries does so in 90% and nearly always (`python -m guidance.joint_power`, [`guidance/record/joint.md`](../guidance/record/joint.md)).
+  So a tie in the energy score says nothing. It is printed with that remark. Two opponents are fixed: the same forecasts for each company taken as *independent*, and taken as *moving together*. A model of dependence has to come closer than both.
 - **Adding up:** forecasts that were made to add up are never compared with raw ones by the log score, which is not proper there ([Panagiotelis and others 2023](https://ideas.repec.org/a/eee/ejores/v306y2023i2p693-706.html), abstract read).
 - **The market's total gives one outcome a year.** Whether its range is right cannot be shown with seven. A past year's shock can be estimated well from thousands of companies; the *next* one is drawn from a spread learned on seven to nine years, however many companies there are.
 
 ## 7. The whole market on record: fiscal 2026
 
 After the opening, and before most fiscal years end on 31 March 2027, every company's forecast is locked like the 136 in December (`ARENA.md`, Part I), in a record of its own. The day aimed at is
-15 March 2027 ([`MARKET.md`](MARKET.md)). Without the opening the lock covers the reader and workshop companies only and says so. **After 30 March 2027 there is no lock for the companies whose year ends on the 31st.**
+15 March 2027 (`docs/MARKET.md`). Without the opening the lock covers the reader and workshop companies only and says so. **After 30 March 2027 there is no lock for the companies whose year ends on the 31st.**
 
 - **Who:** companies outside the 136 whose half-year report is on file, whose annual report is not, and whose fiscal year ends after the day of the lock. Banks, insurers and brokers are shown without a forecast.
 - **What:** `rest`, `share`, and `hier` as it was (section 4). A model of the whole market may stand beside them under a name of its own.
