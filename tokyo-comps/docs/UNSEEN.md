@@ -75,6 +75,10 @@ Both claims are about **all** sealed companies, also those in industries the 136
   none of ours, with weight 5; then its own filed years shift these weights.
   Where the exchange's industry holds none of the 136, it belongs to none of ours, and the model draws from its idea of industries in general. The counts and the rule are files, named by
   their hashes with the parameters.
+- **The files are there** and go into the protocol by hash when it becomes binding: `guidance/frozen/index.json` (names the two files of parameters and their hashes, 30 days for revenue and 29 for operating profit, July 2018 to July
+  2026), `guidance/newcomer.py` (the rule), `data/market/sectors.csv` (the counts), `guidance/strangers.py` (from a panel to the table that is scored) and `nowcast/out/real/folds.csv.gz` (the errors of `rest` and `share` on the 136, by
+  the day they became known: the ranges of the two rules come from these alone, never from the strangers' errors). Asked about 28 of our own companies as if they were strangers, the rules give study 2's numbers back to the digits printed, and
+  `hier` moves by less than 4% of its range for the typical company-year (`tests/test_guidance_strangers.py`).
 
 ## 5. The opening
 

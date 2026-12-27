@@ -89,3 +89,18 @@ def test_a_bank_is_not_scored_and_a_builder_is_of_no_industry_we_have(ours):
     two = Panel([d for d in panel.documents() if d.code in (first, second)], panel.sector)
     rows, why = strangers.table(two, {first: "銀行業", second: "建設業"}, learned, None, (2025,))
     assert why["finance"] == 1 and set(rows.code) == {second} and not rows.industry_we_have.any()
+
+
+def test_a_year_in_progress_gives_the_locked_forecasts_and_no_outcome(ours):
+    panel, exchange, learned, sure, _, _ = ours
+    rows, why = strangers.table(panel, exchange, learned, sure, (2026,), still_open=True)
+    assert len(rows) and rows.truth.isna().all()
+    lock = pd.read_csv(ROOT / "arena" / "record" / "2026" / "forecasts.csv", dtype={"code": str})
+    lock = lock[lock.code.isin(panel.codes)].set_index(["target", "entrant", "code", "fy_end"])
+    seen = 0
+    for row in rows[rows.entrant.isin(strangers.RULES)].to_dict("records"):
+        key = (row["target"], row["entrant"], row["code"], row["fy_end"])
+        if key in lock.index:
+            seen += 1
+            np.testing.assert_allclose([row[q] for q in strangers.QCOLS], [float(lock.loc[key][q]) for q in strangers.QCOLS], rtol=0, atol=3e-6, err_msg=str(key))
+    assert seen > 60 and not {"R: no_report", "O: no_report"} & set(why)

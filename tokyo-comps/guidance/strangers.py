@@ -89,9 +89,10 @@ def case_of(task: engine.Task, target: str) -> Case | None:
 
 
 def table(panel: Panel, exchange: Mapping[str, str], learned: Old | None = None, use: Mapping[str, Mapping[str | None, float]] | None = None,
-          years: Sequence[int] = config.WORKSHOP) -> tuple[pd.DataFrame, dict[str, int]]:
+          years: Sequence[int] = config.WORKSHOP, still_open: bool = False) -> tuple[pd.DataFrame, dict[str, int]]:
     """-> (rows, why company-years are missing). `exchange`: company -> the exchange's industry. `use`: company -> weights of our
-    industries, where they are known better than by the exchange's."""
+    industries, where they are known better than by the exchange's. `still_open`: only the years without an annual report, with no outcome:
+    what a lock of a year in progress puts on record (docs/UNSEEN.md, section 7)."""
     learned = learned or old()
     nothing = engine.Training([], [], [])
     rows: list[dict[str, Any]] = []
@@ -124,12 +125,17 @@ def table(panel: Panel, exchange: Mapping[str, str], learned: Old | None = None,
             parts = newcomer.forecast(general, own, case, np.random.default_rng(seed_of(SEED, target, code, fy_end)), among)
             q = case.year(hier.mixture_quantiles(*parts, LEVELS))
             quantiles["hier"] = np.maximum(q, np.log(case.ytd)) if target == "R" else q
-            if cell.truth is None or any(q is None for q in quantiles.values()):
-                why[f"{target}: {'no_range_yet' if cell.truth is not None else cell.truth_status}"] += 1
+            missing = "no_range_yet" if any(q is None for q in quantiles.values()) else ""
+            if not missing and still_open:
+                missing = "" if cell.truth_status == "no_report" else "closed"
+            elif not missing and cell.truth is None:
+                missing = cell.truth_status
+            if missing:
+                why[f"{target}: {missing}"] += 1
                 continue
             common = {"year": case.cohort, "code": code, "industry": exchange.get(code, ""), "target": target, "fy_end": fy_end.isoformat(), "day": day.isoformat(),
                       "last_sales": case.scale, "own_years": len(own), "first_half_loss": target == "O" and case.ytd < 0,
-                      "industry_we_have": len(among) > 1 or None not in among, "truth": cell.truth}
+                      "industry_we_have": len(among) > 1 or None not in among, "truth": np.nan if cell.truth is None else cell.truth}
             rows += [{**common, "entrant": name, **dict(zip(QCOLS, map(float, values)))} for name, values in quantiles.items() if values is not None]
     return pd.DataFrame(rows), dict(sorted(why.items()))
 
