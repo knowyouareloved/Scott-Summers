@@ -46,10 +46,9 @@ def draw_prior(rng: np.random.Generator) -> dict[str, float]:
 def effects(t: dict[str, float], rng: np.random.Generator, sectors: int, years: int, companies: int) -> dict[str, np.ndarray]:
     """The effects the spreads imply, with one year more than is fitted."""
     sizes = dict(zip(SPREADS, (sectors, sectors, companies, companies, years + 1, years + 1, sectors, sectors)))
-    out = {name: t[f"tau_{name}"] * rng.normal(size=size) for name, size in sizes.items()}
-    out["sector_of"] = np.arange(companies) % sectors
-    out["level"] = t["m0"] + out["m"][out["sector_of"]] + out["a"]
-    return out
+    made = {name: t[f"tau_{name}"] * rng.normal(size=size) for name, size in sizes.items()}
+    sector = np.arange(companies) % sectors
+    return {**made, "sector_of": sector, "level": t["m0"] + made["m"][sector] + made["a"]}
 
 
 def simulate(t: dict[str, float], e: dict[str, np.ndarray], y: np.ndarray, loss: np.ndarray, g1: np.ndarray, g2: np.ndarray, half_from: int,

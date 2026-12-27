@@ -27,6 +27,7 @@ CHAINS, WARMUP, DRAWS = arena.CHAINS, arena.WARMUP, arena.DRAWS
 TARGET_ACCEPT, MAX_DEPTH = arena.TARGET_ACCEPT, arena.MAX_DEPTH
 USE = 800                                       # posterior draws a forecast is mixed from
 PER_DRAW = 5                                    # pairs drawn from each of them for the joint distribution
+GROWTH = (-3.0, 1.5)                            # a drawn change of the rest's sales, in logs, is held inside this (a Student-t has no end, its exponential no mean)
 RHAT, ESS, DIVERGED = 1.05, 100.0, 0.005        # health (docs/NEXT.md, section 5): the first two repeat the arena's rule
 
 # ---- `forest` ----

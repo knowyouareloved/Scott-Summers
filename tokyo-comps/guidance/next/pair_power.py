@@ -17,7 +17,7 @@ from typing import Any
 import numpy as np
 from scipy import special
 
-from lab.study import dump
+from lab.study import dump, rounded
 
 HERE = Path(__file__).resolve().parent / "record"
 SEED = 20261228
@@ -100,15 +100,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     rows = table()
     if args.check:
-        if json.loads((HERE / "pair.json").read_text(encoding="utf-8")) != json.loads(json.dumps(rows)):
+        if json.loads((HERE / "pair.json").read_text(encoding="utf-8")) != json.loads(json.dumps(rounded(rows))):
             print("FAILED: the simulation gives other numbers than guidance/next/record/pair.json", file=sys.stderr)
             return 1
         print("ok: the simulation gives the committed numbers")
         return 0
     HERE.mkdir(parents=True, exist_ok=True)
     dump(HERE / "pair.json", rows)
-    (HERE / "pair.md").write_text(markdown(rows), encoding="utf-8", newline="\n")
-    print(markdown(rows))
+    text = markdown(json.loads((HERE / "pair.json").read_text(encoding="utf-8")))
+    (HERE / "pair.md").write_text(text, encoding="utf-8", newline="\n")
+    print(text)
     return 0
 
 

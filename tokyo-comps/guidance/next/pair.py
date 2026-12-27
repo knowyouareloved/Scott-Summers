@@ -179,9 +179,9 @@ def log_density(q: np.ndarray, rows: Rows, flags: int) -> tuple[float, np.ndarra
 
 class Model(ctypes.Structure):
     """The struct of the same name in pair.c."""
-    _fields_ = [(name, ctypes.c_void_p) for name in ("prior", "sector_of", "company", "year", "half", "w", "before", "y", "loose_company", "loose_w",
-                                                     "size", "lean", "loss", "g1", "g2", "work")]
-    _fields_ += [(name, ctypes.c_int32) for name in ("flags", "companies", "sectors", "years", "n", "loose")]
+    _fields_ = [*((name, ctypes.c_void_p) for name in ("prior", "sector_of", "company", "year", "half", "w", "before", "y", "loose_company", "loose_w",
+                                                       "size", "lean", "loss", "g1", "g2", "work")),
+                *((name, ctypes.c_int32) for name in ("flags", "companies", "sectors", "years", "n", "loose"))]
 
 
 @lru_cache(maxsize=1)
@@ -273,6 +273,12 @@ class Mixture:
     scale: np.ndarray
     nu: np.ndarray
     alpha: np.ndarray
+    share: np.ndarray | None = None             # lambda: how much of a change of sales in the rest of the year reaches the profit
+
+    def given(self, g2: np.ndarray) -> "Mixture":
+        """The profit's mixture once sales in the rest of the year grow by g2, one value per component."""
+        assert self.share is not None
+        return Mixture(self.centre + self.share * g2, self.scale, self.nu, self.alpha, self.share)
 
     def height(self, x: np.ndarray) -> np.ndarray:
         """The distribution function at the points x."""
@@ -312,7 +318,7 @@ class Open:
 
 
 def predictive(fit: Fit, case: Open, rng: np.random.Generator, use: int, g2: np.ndarray | None = None) -> Mixture:
-    """w of an open company-year, one component per posterior draw used. `g2`: the growth of sales in the rest, one per component.
+    """w of an open company-year, one component per posterior draw used. `g2`: the growth of sales in the rest, one per component (else none).
 
     A company, industry or year the fit has not met is drawn from its population, once per posterior draw."""
     picked = np.linspace(0, len(fit.draws) - 1, use).astype(int)
@@ -331,15 +337,16 @@ def predictive(fit: Fit, case: Open, rng: np.random.Generator, use: int, g2: np.
     log_sd = (get("lam") + np.exp(get("log_tau_omega")) * effect("z_omega", d.companies, case.code)
               + np.exp(get("log_tau_h")) * effect("z_h", d.years, case.year) + case.half * get("kappa"))
     centre = level + rho * (case.before / fit.unit - level) - c * y + np.exp(get("log_tau_u")) * effect("z_u", d.years, case.year)
-    alpha = np.zeros(use)
+    alpha, share = np.zeros(use), None
     if fit.flags & 1:
         log_sd = log_sd + (get("d0") + np.exp(get("log_tau_d")) * effect("z_d", d.sectors, case.sector)) * float(size_of(np.array(y))) + case.loss * get("delta")
     if fit.flags & 2:
         alpha = get("alpha0") + get("alpha1") * float(lean_of(np.array(y)))
-    if fit.flags & 4 and g2 is not None:
+    if fit.flags & 4:
         share = get("lambda0") + np.exp(get("log_tau_lambda")) * effect("z_lambda", d.sectors, case.sector)
-        centre = centre + share * (g2 - (1 - c) * case.g1) / fit.unit
-    return Mixture(centre * fit.unit, np.exp(log_sd) * fit.unit, 2 + np.exp(get("log_nu")), alpha)
+        centre = centre - share * (1 - c) * case.g1 / fit.unit
+    made = Mixture(centre * fit.unit, np.exp(log_sd) * fit.unit, 2 + np.exp(get("log_nu")), alpha, share)
+    return made if g2 is None or share is None else made.given(g2)
 
 
 def start_points(rows: Rows, chains: int, rng: np.random.Generator) -> list[np.ndarray]:
@@ -391,8 +398,8 @@ def kept(rows: Rows, unit: float, seed: Sequence[int], flags: int, chains: int, 
     if not where:
         return fit(rows, unit, seed, flags, chains, warmup, draws)
     key = hashlib.sha256()
-    for name in (Path(__file__), SOURCE, Path(__file__).with_name("config.py"), Path(nuts.__file__)):
-        key.update(name.read_bytes())
+    for source in (Path(__file__), SOURCE, Path(__file__).with_name("config.py"), Path(nuts.__file__)):
+        key.update(source.read_bytes())
     for name, value in (*vars(rows.base).items(), ("loss", rows.loss), ("g1", rows.g1), ("g2", rows.g2)):
         key.update(name.encode() + (value.tobytes() if isinstance(value, np.ndarray) else repr(value).encode()))
     key.update(repr((unit, tuple(seed), flags, chains, warmup, draws)).encode())
