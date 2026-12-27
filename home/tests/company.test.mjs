@@ -100,7 +100,7 @@ test("when outcomes arrive the refresh may write the pages of this contest and n
 });
 
 test("a company that gave a range, or no figure, is not given a figure or a day of publishing by the page as it is written", () => {
-  const with7203 = (said) => { const p = rebuilt((file) => { file.companies.find((c) => c.code === "7203").R.said = said; }); return PAGES.map((k) => p[k].split("<main")[1].split("</main>")[0]); };
+  const with7203 = (said) => { const p = rebuilt((file) => { for (const c of file.companies) c.R.outcome = null; file.companies.find((c) => c.code === "7203").R.said = said; }); return PAGES.map((k) => p[k].split("<main")[1].split("</main>")[0]); };
   const [en, ja] = with7203({ low: 50e6, high: 54e6, on: "2026-11-05" });
   assert.match(en, /The company<\/b> <span class="v">¥50\.0tn to ¥54\.0tn</); assert.match(ja, /会社予想<\/b> <span class="v">50兆円〜54兆円|50\.0兆円〜54\.0兆円/); assert.match(en, /<li data-k="said" class="done"><b>5 Nov 2026<\/b> The company publishes its forecast/);
   for (const kind of ["none", "words", "other_period", "withdrawn", "not_used"]) for (const html of with7203({ kind, on: "2026-11-05" })) { assert.match(html, /<li data-k="said"[^>]* hidden><b><\/b>/, kind); assert.match(html, /data-who="said"[^]*?<span class="v"><\/span>/); }
