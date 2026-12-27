@@ -194,9 +194,9 @@ Made after the look, with fewer fits, so the rows are compared with each other (
 ## 6. The program
 
 - **Sampler of `pair`:** 49 fits that judged forecasts rest on, worst R-hat 1.038, smallest effective size 125, 1 of 150,000 draws diverged. One early fit does not mix (amendment A1).
-- **Known answers** ([`known.md`](../guidance/next/out/known/known.md)): simulation-based calibration over 300 panels rejects none of 23 quantities after Holm's correction. The smallest p is 0.010, for d, whose
-  true value ranks a little too often in the upper half: that may be chance, or the sampler puts the state's weight slightly too low. In invented worlds where the new parts are true, ranges after a loss hold 82% (old model 61%) with a CRPS 9% lower; where the old model is true
-  the new parts cost 0.4%; and where no loss had been seen before, they still hold 78%. The model does what it was made for. The real years do something else.
+- **Known answers** ([`known.md`](../guidance/next/out/known/known.md)): simulation-based calibration over 300 panels rejects none of 23 quantities after Holm's correction. The smallest p is 0.006, for d, whose
+  true value ranks a little too often in the upper half: that may be chance, or the sampler puts the state's weight slightly too low. In invented worlds where the new parts are true, ranges after a loss hold 82% (old model 62%) with a CRPS 9% lower; where the old model is true
+  the new parts cost 0.3%; and where no loss had been seen before, they still hold 78%. The model does what it was made for. The real years do something else.
 - **`forest`:** finds a spread that is four times as wide after a loss, and the correlation that was put in, on invented companies (`tests/test_guidance_next.py`).
 - **No look ahead:** false figures planted in later filings move no earlier forecast by a bit (same file).
 
@@ -206,7 +206,7 @@ Made after the look, with fewer fits, so the rows are compared with each other (
 - **Found afterwards, and so only an idea:** `stack` was ahead of `pool` for profit in 6 of 7 years (saved 2.8%, interval +0.6% to +4.9%). It is one of fifteen comparisons printed for profit and none of those that decide, and `stack` holds the same
   forecasts as `pool` and two more. It could be *locked without a claim* beside the others, and would then be tested at no extra cost.
 - **What a next attempt should try is not a better range per company but the year:** what a slump does to all, and how it turns. Seven years hold one such event. The rest of the market adds companies to it and no second event (`UNSEEN.md`, section 1).
-- **Should a lock want these forecasts:** for the 136, one command and 3.5 minutes of one core gave the open years again, `pair` and `forest` to the last printed digit (`stack` to one in a million, because it reads its own past from a rounded file). **For the whole market `pair` is
+- **Should a lock want these forecasts:** for the 136, one command and about 3.5 minutes of one core give the open years. `forest` comes out as committed; `pair`, and `stack` through it, differ from the committed file by the sampler's noise (Deviations). **For the whole market `pair` is
   not ready.** On 1,000 invented companies one fit of both halves took 14 minutes of one core and had not mixed (R-hat 1.15 and 1.07; [`cost.md`](../guidance/next/record/cost.md)). It would need several times the draws, and three times as many companies about three times as long: hours
   per fitting day, not minutes. Neither model has been tried on 3,800.
 
@@ -228,4 +228,11 @@ python -m guidance.next.study --smoke --check      # everything again on made-up
 ## Deviations
 
 - **The invented worlds, not the forecasts, had a fault:** one of 16 worlds drew a growth of sales without the band the forecasts keep it in, and its quantiles were read wrongly. Mended before the real table was read; the worlds were run again, the 300 calibration panels
-  were kept after five of them, made again, came out equal.
+  were kept after five of them, made again, came out equal. (All of it was sampled again after the next point.)
+- **After the look: the sampler of `pair` depended on the processor.** numpy's logarithm ends in another last digit with and without the AVX-512 unit. The state, ln((1 + |y|) / 2), came from it, 11 of the 1,999 values used here differ, and a chain that starts from another digit ends as
+  another chain. GitHub's machines showed it: every number of the run on made-up companies differed. The state is now worked out in `pair.c`; with numpy's AVX-512 or AVX2 code switched off, and with two compilers, the chains are equal bit for bit. A processor or C library without fused
+  multiply-add can still differ. The rule, the model and its constants are untouched.
+  **The committed real run was not replaced.** It keeps the hashes of the two files that made it. Sampled again with the mended program it gives the same verdict in every cell: `pair` K1 0.970 (0.973), 3 years, K2 62%, K3 0.984 (0.987), K4 0.973 (0.974); `stack` K1 0.960 (0.961),
+  4 years, K2 68% (67%), K3 1.032 (1.033), K4 0.986; `forest` identical. In brackets the committed numbers. This counts as a second look, and nothing was chosen by it.
+- **A test failed because a chain was caught.** In one short run on made-up companies a chain fell into a narrow corner, 59 of 250 draws diverged, and it left only after some 400 draws. The test now follows the rule of the real fits (four chains, again and twice as long where they disagree) at the
+  same bar of 1.05; 40 of 40 seeds pass, 3 of them at the second try. In the real fits that count, no chain stood still for more than 4 draws and one draw diverged in all. The one fit left out by A1 has this trouble.
