@@ -131,10 +131,11 @@ def markdown(found: dict[str, Any]) -> str:
     lines = ["# Known answers: invented markets", "", f"*{found['worlds']} markets a world, {COMPANIES} companies, {found['draws']} draws. Written by `python -m tide.known`.*", "",
              "How often the 80% range of the total held (its standard error is at most "
              f"{100 * np.sqrt(0.25 / found['worlds']):.1f} points, near 80% {100 * np.sqrt(0.16 / found['worlds']):.1f}), and the CRPS of the total as a share of `apart`'s.", ""]
-    for title, days in found["table"].items():
+    for title in WORLDS:
+        days = found["table"][title]
         lines += [f"## {title[0].upper()}{title[1:]}", "", "| Day | " + " | ".join(f"{way}: held | CRPS" for way in config.WAYS) + " |",
                   "|---|" + "---:|---:|" * len(config.WAYS)]
-        lines += [f"| {name} | " + " | ".join(f"{100 * ways[w]['held80']:.0f}% | {ways[w]['crps_of_apart']:.2f}" for w in config.WAYS) + " |" for name, ways in days.items()]
+        lines += [f"| {name} | " + " | ".join(f"{100 * ways[w]['held80']:.0f}% | {ways[w]['crps_of_apart']:.2f}" for w in config.WAYS) + " |" for name, ways in ((name, days[name]) for name in config.NAMED)]
         lines.append("")
     return "\n".join(lines)
 
