@@ -58,7 +58,8 @@ permission, and if EDINET says it is too much, it stops.
 **Oldest first.** EDINET shows a report for ten years, so the oldest day is the only one that waiting can lose.
 
 **A second census** keeps what the first one listed and EDINET has stopped showing since: those rows are carried over, and `first_day` in
-`census.json` says from which day on this census asked by itself. A report withdrawn after its day was asked is noticed only when that day is asked again.
+`census.json` says from which day on this census asked by itself. A report withdrawn after its day was asked is
+left out from the day on which EDINET lists the notice of the withdrawal.
 
 **Resumable.** A day of the census is one file, 200 reports of the fetch are one part with a ledger written last. A run
 that dies loses at most the part it was in. A test kills a run twice in the middle of a part, breaks three answers, and
@@ -114,6 +115,10 @@ that looks the same as a fault.
 Before a group is used: every report the census names is held or listed with a reason, under 0.5% failed; no report under
 another filer's name; under 0.5% fail a check, and those are left out and counted; at least 97% of the pairs agree; and for the reader
 group 200 figures drawn at random and read by hand on EDINET's page, at most one wrong.
+
+`python -m market.pairs` counts the pairs of any group, also of the sealed one while it is sealed. It gives five numbers about the whole group
+(companies, reports not read, pairs compared, pairs that differ, and whether the gate holds), none for a group of fewer than 50 companies or against a
+census that leaves out what is held, and never a figure, a company or the size of a difference.
 
 **What stays unknown is published as unknown.** Operating income is stated in all annual reports under Japanese GAAP here, in 422 of
 578 under IFRS and in 8 of 17 under US GAAP. Nothing is filled in.

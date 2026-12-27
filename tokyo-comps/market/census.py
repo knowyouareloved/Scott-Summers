@@ -62,15 +62,21 @@ def plain(value: Any) -> str:
 
 
 def extract(day: dt.date, entries: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    """`taken_back`: the numbers of withdrawn documents. EDINET empties the entry of a withdrawn one, its type included, so
+    that it is no report on its own day any more; the notice of the withdrawal stands on a later list and names it as its parent."""
     kinds: Counter[str] = Counter()
-    rows = []
+    rows, back = [], set()
     for e in entries:
+        state = str(e.get("withdrawalStatus") or "0")
+        if state != "0" and (doc := plain(e.get("parentDocID" if state == "1" else "docID"))):
+            back.add(doc)
         kind = str(e.get("docTypeCode") or "none")
         kind = kind if kind == "none" or re.fullmatch(r"[0-9]{3}", kind) else "other"
         kinds[kind] += 1
         if kind in REPORTS:
             rows.append([plain(e.get(k)) for k in FIELDS])
-    return {"day": day.isoformat(), "entries": sum(kinds.values()), "types": dict(sorted(kinds.items())), "reports": rows}
+    return {"day": day.isoformat(), "entries": sum(kinds.values()), "types": dict(sorted(kinds.items())), "reports": rows,
+            "taken_back": sorted(back)}
 
 
 class Days:
@@ -147,18 +153,20 @@ def kind(row: dict[str, str]) -> str:
     return "quarter_unknown" if not said else "half" if said[1] in "2２" else "other_quarters"
 
 
+def taken_back(days: Days) -> set[str]:
+    return {doc for held in days.all() for doc in held.get("taken_back", ())}
+
+
 def reports(days: Days) -> list[dict[str, str]]:
-    """Every report of a company once, by the first day it was listed; withdrawn ones (counted in census.json) and funds are out. A company
+    """Every report of a company once, by the first day it was listed; withdrawn ones and funds are out. A company
     is a filer that had a securities code on ANY of its reports in the window: some of its reports are
     listed without one (docs/DATA-ROUTE.md), and a company that has left the market keeps its past."""
     seen: dict[str, dict[str, str]] = {}
-    gone = set()        # taken back on any list, also on a later one
+    gone = taken_back(days)        # on any list, also on a later one than the report's
     for held in days.all():
         for values in held["reports"]:
             row = dict(zip(COLUMNS, [held["day"], *values], strict=True))
-            if row["withdrawn"] not in ("", "0"):
-                gone.add(row["doc_id"])
-            elif row["ordinance"] == COMPANIES and not row["fund_code"] and row["edinet_code"]:
+            if row["withdrawn"] in ("", "0") and row["ordinance"] == COMPANIES and not row["fund_code"] and row["edinet_code"]:
                 old = seen.setdefault(row["doc_id"], row)
                 old["sec_code"] = old["sec_code"] or row["sec_code"]
     for doc in gone & seen.keys():
@@ -209,8 +217,6 @@ def summary(days: Days, rows: list[dict[str, str]], who: list[dict[str, Any]]) -
     by_year: dict[str, Counter[str]] = defaultdict(Counter)
     by_group: dict[str, Counter[str]] = defaultdict(Counter)
     group = {f["edinet_code"]: f["group"] for f in who}
-    at = {name: i for i, name in enumerate(FIELDS.values())}
-    withdrawn = {r[at["doc_id"]] for h in held for r in h["reports"] if r[at["withdrawn"]] not in ("", "0") and r[at["edinet_code"]] in group}
     for r in rows:
         by_year[r["listed_on"][:4]][kind(r)] += 1
         by_group[group[r["edinet_code"]]][kind(r)] += 1
@@ -219,7 +225,7 @@ def summary(days: Days, rows: list[dict[str, str]], who: list[dict[str, Any]]) -
     return {"schema": "tokyo-comps/market-census@1", "first_day": held[0]["day"] if held else None,
             "last_day": held[-1]["day"] if held else None, "days": len(held), "entries": sum(h["entries"] for h in held),
             "entries_by_type": dict(sorted(types.items())), "companies": len(who), "reports": len(rows),
-            "withdrawn": len(withdrawn),
+            "withdrawn": len(taken_back(days)),       # of every kind and filer: a withdrawn entry says no more than its number
             "linked_across_groups": sum(any(group[o] != f["group"] for o in f["linked_to"].split()) for f in who),
             "reports_by_year": {y: dict(sorted(c.items())) for y, c in sorted(by_year.items())},
             "by_group": {g: dict(sorted(by_group[g].items())) for g in split.GROUPS if g in by_group},
@@ -258,7 +264,7 @@ def build(days: Days, out: Path, today: dt.date, former: Path | None = None) -> 
     rows = reports(days)
     first = next((held["day"] for held in days.all()), None)
     if former and first:
-        have = {r["doc_id"] for r in rows}
+        have = {r["doc_id"] for r in rows} | taken_back(days)
         rows = [r for r in no_longer_shown(former, first) if r["doc_id"] not in have] + rows
     who = filers(rows)
     said = {**summary(days, rows, who), "days_missing": missing([h["day"] for h in days.all()], today)}

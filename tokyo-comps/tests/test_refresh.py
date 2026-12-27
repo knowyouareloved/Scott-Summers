@@ -212,6 +212,19 @@ def test_trouble_that_passes_is_retried(tmp_path, pauses, trouble):
         assert pauses[0] >= 7
 
 
+@pytest.mark.parametrize("page", [
+    {"metadata": {"status": "200", "parameter": {"date": "2026-05-31", "type": "2"}, "resultset": {"count": 1}}, "results": [{"docID": "B"}]},
+    {"metadata": {"status": "200"}, "results": None}, {"metadata": "x", "results": [{"docID": "B"}]},
+    {"metadata": {"status": "200"}, "results": [{"docID": "A"}, {"docID": "A"}]}])
+def test_the_page_of_another_day_or_of_no_day_is_asked_for_again_and_not_kept(tmp_path, pauses, page):
+    """What stands in the cache is never asked for again, so a wrong list would hide a day's reports for good."""
+    right = {"metadata": {"status": "200", "parameter": {"date": "2026-06-01", "type": "2"}, "resultset": {"count": 1}}, "results": [{"docID": "A"}]}
+    c = client(tmp_path, Response(page), Response(right))
+    c.today = dt.date(2026, 7, 1)
+    assert c.documents(DAY) == [{"docID": "A"}] and c.s.calls == 2
+    assert client(tmp_path).documents(DAY) == [{"docID": "A"}]
+
+
 @pytest.mark.parametrize("no", [Response(status=401), Response({"StatusCode": 401, "message": "bad key " + KEY})])
 def test_a_clear_no_is_not_asked_again_and_the_key_stays_secret(tmp_path, pauses, no):
     c = client(tmp_path, no)

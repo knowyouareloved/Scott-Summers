@@ -1,6 +1,7 @@
 """market/: census, split, fetch, seal, checks. Invented companies and a stand-in server (market/rehearse.py)."""
 import contextlib
 import datetime as dt
+import functools
 import gzip
 import io
 import json
@@ -12,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from market import census as ce, fetch as fe, gates, industries as ind, panel as mp, rehearse as rh, seal, split, store
+from market import census as ce, fetch as fe, gates, industries as ind, pairs, panel as mp, rehearse as rh, seal, split, store
 from market.polite import COOL_DOWN, REST, Stop
 from pipeline import archive as ar, edinet as ed, inyear as iy, panel as pn, parse as ps, synthetic as sy
 
@@ -201,7 +202,7 @@ def lines(folder: Path, sealed=False) -> list[str]:
     out = []
     for p in sorted(folder.glob("*.sealed" if sealed else "*.lines.gz")):
         data = p.read_bytes()
-        out += gzip.decompress(seal._unwrap(data) if sealed else data).decode().split("\n")[1:-1]
+        out += gzip.decompress(seal.unwrap(data) if sealed else data).decode().split("\n")[1:-1]
     return sorted(out)
 
 
@@ -307,6 +308,12 @@ def test_the_seal_opens_once_for_a_public_protocol_that_names_it(sealed):
         go()
 
 
+def test_the_seal_is_not_opened_without_the_test_it_is_for(sealed, capsys):
+    _, folder, manifest, protocol, _, out, repo = sealed
+    assert seal.main(["--open", "--work", str(folder.parents[1]), "--manifest", str(manifest)]) == 1
+    assert "guidance.opening" in capsys.readouterr().err and not out.exists() and not (repo / "OPENED.json").exists()
+
+
 @pytest.mark.parametrize("fault, says", [("edited", "not committed"), ("not pushed", "not public"), ("other seal", "does not name"), ("part changed", "not those of the manifest")])
 def test_the_seal_stays_shut(sealed, fault, says):
     go, folder, manifest, protocol, git, out, _ = sealed
@@ -353,22 +360,28 @@ def test_a_report_filed_by_somebody_else_is_seen():
 
 
 # -- the panels ---------------------------------------------------------------------------------
-def held_here(codes, tmp_path):
+@functools.cache
+def six_of_ours():
+    """Read once: going through all 5,071 kept reports takes its time."""
+    return [(code, facts, m) for archive in (ar.Archive(ROOT / "data" / "history"), iy.archive_of(ROOT / "data" / "inyear"))
+            for code, facts, m in archive.filings() if code in {"6501", "7270", "3391", "2651", "2502", "2801"}]
+
+
+def held_here(codes, tmp_path, group="known", change=lambda line: line):
     """Kept reports of ours, brought into the new parts, with their entries as a census would list them."""
     docs, census = [], []
-    for archive in (ar.Archive(ROOT / "data" / "history"), iy.archive_of(ROOT / "data" / "inyear")):
-        for code, facts, m in archive.filings():
-            if code in codes:
-                docs.append((m["filing_date"], m["doc_id"], m, facts))
-                census.append({"doc_id": m["doc_id"], "doc_type": m["doc_type"], "edinet_code": m["edinet_code"], "sec_code": code + "0",
-                               "submitted": m["filing_date"], "listed_on": m["filing_date"], "period_start": m.get("period_start") or "",
-                               "period_end": m.get("period_end") or ""})
+    for code, facts, m in six_of_ours():
+        if code in codes:
+            docs.append((m["filing_date"], m["doc_id"], m, facts))
+            census.append({"doc_id": m["doc_id"], "doc_type": m["doc_type"], "edinet_code": m["edinet_code"], "sec_code": code + "0",
+                           "submitted": m["filing_date"], "listed_on": m["filing_date"], "period_start": m.get("period_start") or "",
+                           "period_end": m.get("period_end") or ""})
     docs.sort(key=lambda d: d[:2])
-    parts = fe.Parts(tmp_path / "work", "known")
+    parts = fe.Parts(tmp_path / "work", group)
     for i in range(0, len(docs), 60):
         text, ledger = ["\t".join(fe.LINES)], []
         for day, doc, m, facts in docs[i:i + 60]:
-            text += fe.as_lines(doc, facts)
+            text += [change(line) for line in fe.as_lines(doc, facts)]
             ledger.append({"doc_id": doc, "edinet_code": m["edinet_code"], "doc_type": m["doc_type"], "listed_on": day, "status": "held"})
         parts.write(i // 60 + 1, "\n".join(text) + "\n", {}, ledger)
     return parts, census
@@ -386,6 +399,58 @@ def test_the_new_route_gives_the_frozen_panels_line_for_line(tmp_path):
         theirs = (ROOT / "data" / frozen / "facts.csv").read_text(encoding="utf-8").split("\n")
         assert ours[0] == theirs[0]
         assert sorted(ours[1:]) == sorted([x for x in theirs[1:] if x[:4] in codes] + [""])
+
+
+def test_the_sealed_group_gives_one_count_and_it_is_the_true_one(tmp_path, monkeypatch, capsys):
+    """Asahi, Kikkoman and Subaru stand in for sealed companies; one operating income under IFRS is made 3% wrong."""
+    codes = {"2502", "2801", "7270"}
+    wrong = []
+    annual = {d for d, r in ar.Archive(ROOT / "data" / "history").index["filings"].items() if r["doc_type"] == "120"}
+
+    def change(line):
+        doc, element, context, unit, value = line.split("\t")
+        if element == "jpigp_cor:OperatingProfitLossIFRS" and context == "CurrentYearDuration" and doc in annual and not wrong:
+            wrong.append(doc)
+            return "\t".join((doc, element, context, unit, str(round(int(value) * 1.03))))
+        return line
+    parts, census = held_here(codes, tmp_path / "sealed", "sealed", change)
+    clean, _ = held_here(codes, tmp_path / "clean")
+    with pytest.raises(seal.Sealed, match="fewer than"):
+        pairs.count(parts, census)
+    monkeypatch.setattr(pairs, "LEAST", 3)
+    said = pairs.count(parts, census)
+    true = mp.build(clean, census, tmp_path / "out")
+    assert len(wrong) == 1 and (said["companies"], said["compared"], said["reports_not_read"]) == (3, true["next_year_compared"], 0)
+    assert said["different"] == true["next_year_different"] + 1 and said["compared"] > 30
+    assert set(said) == {"schema", "group", "companies", "reports_not_read", "compared", "different", "holds"}
+    assert said["holds"] == (said["compared"] - said["different"] >= 0.97 * said["compared"])
+    # a census of one company is a question about one company
+    with pytest.raises(seal.Sealed, match="a part"):
+        pairs.count(parts, [r for r in census if r["sec_code"] == "25020"])
+    assert {p.name.split(".", 1)[1] for p in parts.root.iterdir()} == {"ledger.json", "sealed"}      # no scratch left behind
+    assert capsys.readouterr() == ("", "")
+
+
+def test_what_the_count_leaves_on_the_disk_cannot_be_read_by_accident(tmp_path):
+    parts, census = held_here({"2502"}, tmp_path, "sealed")
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    assert next(mp.by_company(parts, census, scratch, counting=True))[1]
+    left = b"".join(p.read_bytes() for p in scratch.iterdir())
+    assert len(left) > 100_000 and b"jpcrp" not in left and b"CurrentYear" not in left
+    with pytest.raises(seal.Sealed):
+        next(mp.by_company(parts, census, scratch))
+
+
+def test_a_count_that_fails_does_not_say_on_what(tmp_path, monkeypatch, capsys):
+    parts, census = held_here({"2502"}, tmp_path, "sealed")
+
+    def choke(*a):
+        raise ValueError("sales of 123456789 yen")
+    monkeypatch.setattr(pairs, "LEAST", 1)
+    monkeypatch.setattr(pn, "build_facts", choke)
+    said = pairs.count(parts, census)
+    assert said["reports_not_read"] == len(census) and not said["holds"] and "123456789" not in json.dumps(said) + "".join(capsys.readouterr())
 
 
 def test_a_bank_has_no_ordinary_profit_made_of_its_revenue():

@@ -124,7 +124,7 @@ class Edinet:
         path = self.cache / "lists" / f"{date.isoformat()}.json"
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
-        results = self._get(f"{BASE}/documents.json", {"date": date.isoformat(), "type": 2}, self._read_list)
+        results = self._get(f"{BASE}/documents.json", {"date": date.isoformat(), "type": 2}, list_of(date))
         # An empty working day is a public holiday or a fault on their side. We
         # can't tell which, so it is asked for again next time.
         if (self.today - date).days > 2 and (results or date.weekday() >= 5):
@@ -159,6 +159,40 @@ class Edinet:
         data = self._get(f"{BASE}/documents/{doc_id}", {"type": 5}, read)
         write_atomic(path, data)
         return data
+
+
+RECORDS = {"docInfoEditStatus": ("1",), "disclosureStatus": ("1", "3"), "withdrawalStatus": ("1",)}
+
+
+def list_of(day: dt.date) -> Callable[[requests.Response], list[dict[str, Any]]]:
+    """A reader of one day's list, which raises ValueError when the page is not the whole list of this day: a day that is
+    held is not asked for again, so a wrong page would stay. The page's form is that of EDINET's specification of June 2026
+    (https://disclosure2dl.edinet-fsa.go.jp/guide/static/disclosure/download/ESE140206.pdf, 3-1-2): `parameter.date` is the day asked for, as YYYY-MM-DD.
+
+    A report may stand in a list more than once: every later correction of its entry, and the start and the end of its being
+    withheld, is a record of its own under the same number (S100WUWE stands three times in the list of 4 December 2025). The report
+    itself stands there once. A page that names one twice is asked for again, and believed when the same page comes back."""
+    before: list[list[dict[str, Any]]] = []
+
+    def read(r: requests.Response) -> list[dict[str, Any]]:
+        try:
+            entries = Edinet._read_list(r)
+            body = r.json()
+            meta = body.get("metadata") or {}
+            about = str((meta.get("parameter") or {}).get("date") or "")
+            count = (meta.get("resultset") or {}).get("count")
+            plain = [e["docID"] for e in entries if e.get("docID") and not any(str(e.get(k)) in v for k, v in RECORDS.items())]
+        except (AttributeError, KeyError, TypeError):
+            raise ValueError("a page of another shape than a list") from None
+        if about and "".join(filter(str.isdigit, about)) != f"{day:%Y%m%d}":
+            raise ValueError(f"asked for {day} and was given the list of another day")
+        if not isinstance(body.get("results"), list) and str(count) != "0":
+            raise ValueError("a page without a list, which does not say that there is nothing")
+        if len(set(plain)) < len(plain) and entries not in before:
+            before.append(entries)
+            raise ValueError("a list that names a report twice")
+        return entries
+    return read
 
 
 def _good_zip(data: bytes) -> bool:

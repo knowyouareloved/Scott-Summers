@@ -128,6 +128,42 @@ def test_a_list_that_names_one_report_twice_and_another_not_at_all_is_asked_for_
     assert said["reports"] == 2
 
 
+def test_a_report_corrected_three_times_on_one_day_does_not_block_the_day(one_year, tmp_path):
+    """As S100WUWE stands in the real list of 4 December 2025: three records of one report, none of them the report itself."""
+    edits = [entry(docInfoEditStatus="1", opeDateTime=f"2026-06-30 1{i}:00") for i in range(3)]
+    lists = {"2026-06-26": [entry(docInfoEditStatus="2")], "2026-06-30": [*edits, entry("S1000002"), entry("S1000002", disclosureStatus="1")]}
+    server = Fake(lambda day, times, key: listing(day, lists.get(day, [])))
+    got, said, _ = census(server, tmp_path)
+    assert got == (0, "") and said["reports"] == 2 and said["days_missing"] == 0
+    assert sum(d == "2026-06-30" for _, d in server.asked) == 1
+
+
+def test_an_odd_page_that_comes_back_the_same_is_believed(one_year, tmp_path):
+    server = Fake(lambda day, times, key: listing(day, [entry(), entry()] if day == "2026-06-26" else []))
+    got, said, _ = census(server, tmp_path)
+    assert got == (0, "") and said["reports"] == 1 and sum(d == "2026-06-26" for _, d in server.asked) == 2
+
+
+def test_a_withdrawn_report_is_out_in_the_form_of_the_specification(one_year, tmp_path):
+    """Its own entry is emptied, type and filer included; the notice stands on a later day and names it as its parent. A run
+    that read the first list before the withdrawal has the report, and learns of it from the notice."""
+    empty = dict.fromkeys(entry()) | {"docID": "S1000002", "withdrawalStatus": "2"}
+    notice = entry("S1000009", withdrawalStatus="1", parentDocID="S1000001")
+    lists = {"2026-06-26": [entry("S1000001"), empty, entry("S1000003")], "2026-07-10": [notice]}
+    _, said, out = census(Fake(lambda day, times, key: listing(day, lists.get(day, []))), tmp_path)
+    assert [r["doc_id"] for r in table(out)] == ["S1000003"] and said["withdrawn"] == 2
+    assert take().look(out)
+
+
+def test_an_error_in_the_form_of_the_specification_with_space_before_it(one_year):
+    """401 and 429 come as a page with StatusCode at its top."""
+    for code, says in ((401, "refused"), (429, "second time")):
+        server = Fake(lambda day, times, key, code=code: rh.Answer(b"\r\n" + json.dumps({"StatusCode": code, "message": "no"}).encode()))
+        with pytest.raises(Stop, match=says):
+            server.client().lists(dt.date(2026, 6, 1))
+        assert len(server.asked) == (1 if code == 401 else 2)
+
+
 @pytest.mark.parametrize("page", [b'{"metadata": "x", "results": []}', b'{"metadata": {"status": "200"}, "results": ["x"]}',
                                   b'{"metadata": {"status": "200", "resultset": 7}, "results": []}'])
 def test_a_page_of_another_shape_costs_one_question_and_not_the_run(one_year, tmp_path, page):

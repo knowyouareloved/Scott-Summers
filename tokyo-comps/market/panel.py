@@ -32,6 +32,7 @@ from pipeline import panel as pn
 from pipeline import parse as ps
 from pipeline.facts import write_atomic
 
+from . import seal
 from .fetch import ANNUAL, Parts, read_reports
 from .industries import FINANCE
 from .industries import read as read_industries
@@ -43,10 +44,12 @@ ORDINARY_REVENUE = "jpcrp_cor:OrdinaryIncomeSummaryOfBusinessResults"
 BUCKETS = 64
 
 
-def by_company(parts: Parts, census: list[dict[str, str]], scratch: Path) -> Iterator[tuple[str, list[Filing]]]:
+def by_company(parts: Parts, census: list[dict[str, str]], scratch: Path, counting: bool = False) -> Iterator[tuple[str, list[Filing]]]:
     """(EDINET code, its reports), one company after another. The parts are in the order of filing days, so the
-    lines are first dealt into BUCKETS files by company, and then one bucket at a time is read."""
-    if parts.group == "sealed":
+    lines are first dealt into BUCKETS files by company, and then one bucket at a time is read. `counting` is for
+    market/pairs.py alone: it lets the sealed group through, and the files in between are masked as the parts are."""
+    sealed = parts.group == "sealed"
+    if sealed and not counting:
         raise Sealed("the reports of sealed companies are not read")
     if bad := parts.damaged():
         raise ValueError(f"not what was written: {', '.join(bad)}")
@@ -57,21 +60,21 @@ def by_company(parts: Parts, census: list[dict[str, str]], scratch: Path) -> Ite
     for r in census:
         if r["sec_code"]:
             code_of[r["edinet_code"]] = r["sec_code"][:4]
-    files = [(scratch / f"{i}.tsv").open("w", encoding="utf-8") for i in range(BUCKETS)]
+    files = [(scratch / f"{i}.tsv").open("wb") for i in range(BUCKETS)]
+    mask, unmask = (seal.mask, seal.unwrap) if sealed else (bytes, bytes)
     for led in parts.ledgers():
-        for line in gzip.decompress((parts.root / led["file"]).read_bytes()).decode("utf-8").split("\n")[1:-1]:
+        for line in gzip.decompress(unmask((parts.root / led["file"]).read_bytes())).decode("utf-8").split("\n")[1:-1]:
             doc = line[: line.index("\t")]
             if doc in held and held[doc]["part"] == led["part"]:
                 who = held[doc]["edinet_code"]
-                files[int(who[1:]) % BUCKETS].write(f"{who}\t{line}\n")
+                files[int(who[1:]) % BUCKETS].write(mask(f"{who}\t{line}\n".encode()))
     for f in files:
         f.close()
     for i in range(BUCKETS):
         facts: dict[str, dict[str, list[ps.Fact]]] = defaultdict(lambda: defaultdict(list))
-        with (scratch / f"{i}.tsv").open(encoding="utf-8") as f:
-            for line in f:
-                who, doc, element, context, unit, value = line.rstrip("\n").split("\t")
-                facts[who][doc].append(ps.Fact(element, context, unit, value))
+        for line in mask((scratch / f"{i}.tsv").read_bytes()).decode("utf-8").split("\n")[:-1]:
+            who, doc, element, context, unit, value = line.split("\t")
+            facts[who][doc].append(ps.Fact(element, context, unit, value))
         for who, docs in sorted(facts.items()):
             yield who, [(code_of.get(who, who), docs[d], meta(entry[d])) for d in sorted(docs)]
 

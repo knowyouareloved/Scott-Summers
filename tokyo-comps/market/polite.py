@@ -91,7 +91,7 @@ class Polite(ed.Edinet):
 
     def lists(self, day: Any) -> list[dict[str, Any]]:
         """All entries of one day, asked once and not kept as they came (the census keeps its own extract)."""
-        entries = self._get(f"{ed.BASE}/documents.json", {"date": day.isoformat(), "type": 2}, lambda r: _list_of(day.isoformat(), r))
+        entries = self._get(f"{ed.BASE}/documents.json", {"date": day.isoformat(), "type": 2}, ed.list_of(day))
         # A server may repeat the question in its answer, and what the census keeps becomes a public file.
         return [{k: ed.redact(v, self.key) if isinstance(v, str) else v for k, v in e.items()} for e in entries]
 
@@ -104,25 +104,6 @@ class Polite(ed.Edinet):
         return self._get(f"{ed.BASE}/documents/{doc_id}", {"type": 5}, read)
 
 
-def _list_of(day: str, r: requests.Response) -> list[dict[str, Any]]:
-    """The entries of a page, or ValueError when it is not the whole list of this day: a day held is never asked for again."""
-    try:
-        entries = ed.Edinet._read_list(r)
-        meta = r.json()["metadata"]
-        about = str((meta.get("parameter") or {}).get("date") or "")
-        count = (meta.get("resultset") or {}).get("count")
-        numbers = [e["docID"] for e in entries if e.get("docID")]
-    except (AttributeError, KeyError, TypeError):
-        raise ValueError("a page of another shape than a list") from None
-    if about and "".join(filter(str.isdigit, about)) != day.replace("-", ""):
-        raise ValueError(f"asked for {day} and was given the list of another day")
-    if not isinstance(r.json().get("results"), list) and str(count) != "0":
-        raise ValueError("a page without a list, which does not say that there is nothing")
-    if len(set(numbers)) < len(numbers):
-        raise ValueError("a list that names a report twice")
-    return entries
-
-
 def _named(r: requests.Response) -> float:
     """The seconds the server asks to be left alone, 0 if it names none."""
     said = str(r.headers.get("Retry-After", "")).strip()
@@ -131,7 +112,7 @@ def _named(r: requests.Response) -> float:
 
 def _status(r: requests.Response) -> int:
     """EDINET sends some errors as a page with status 200 and the real status inside."""
-    if r.status_code != 200 or not r.content[:1] == b"{":
+    if r.status_code != 200 or r.content.lstrip(b"\xef\xbb\xbf \r\n\t")[:1] != b"{":
         return int(r.status_code)
     try:
         body = r.json()
