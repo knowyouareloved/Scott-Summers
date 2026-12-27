@@ -325,6 +325,10 @@ jobs:
     - name: Seven seasons of the total, and fiscal 2026 so far, come out as committed
       if: '!cancelled()'  # each step says its own, whatever the one before found
       run: python -m tide.study --smoke --check && python -m tide.study --check
+    # The candidates for the next model (docs/NEXT.md): made-up companies as a whole, the real tables from the committed forecasts.
+    - name: The next model gives its committed output, and its tables follow from its committed forecasts
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: python -m guidance.next.study --smoke --check && python -m guidance.next.study --check
     - name: Joint forecasts, totals and unseen companies on a made-up panel give the committed result, byte for byte
       if: '!cancelled()'  # each step says its own, whatever the one before found
       run: python -m guidance.study --smoke --check
