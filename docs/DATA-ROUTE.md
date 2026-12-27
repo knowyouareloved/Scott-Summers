@@ -87,7 +87,8 @@ so on its page and gives the link that opens it by hand.
 
 **What it does.** `tools/refresh.py` runs eight stages: the comparison figures and prices, the short forecasts
 beside them, annual reports, half-year reports, the ranges for next year, the company file with its copy in
-Spendscape, and last `python -m arena.score`, which holds the locked forecasts against whatever has been reported.
+Spendscape, then `python -m arena.score`, which holds the locked forecasts against whatever has been reported, and last
+the page "Who is closer?" (`home/company/`), which shows the outcomes that arrived.
 
 **What it promises**, each point with a test that makes it fail (`tools/test_refresh.py`, `tokyo-comps/tests/test_extend.py`):
 
