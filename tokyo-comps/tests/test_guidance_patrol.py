@@ -31,3 +31,16 @@ def test_notices_of_one_day_are_in_the_order_of_their_numbers(tmp_path):
     many = [{**NOTICE, "release": f"N{k}", "sales_low": str(1_000_000 + k)} for k in range(1, 11)]
     numbers, _, _ = merged(tmp_path, [ROW, *many])
     assert g.standing_on(numbers, "0001", FYE, "R", "2026-12-01")["release"] == "N10"
+
+
+def test_a_lock_is_not_older_than_what_was_read_for_it(tmp_path, arena_lock):  # noqa: F811
+    """A lock made in February and dated the 31st of January would give itself away here."""
+    late = {"read_on": "2027-02-05", "watched_until": "2027-02-05"}
+    with pytest.raises(LockError, match="after the day"):
+        make(tmp_path, arena_lock, rows_of(arena_lock, c7203=late), day=dt.date(2027, 1, 31))
+
+
+def test_the_last_day_is_the_31st_of_january(tmp_path, arena_lock):  # noqa: F811
+    assert make(tmp_path / "a", arena_lock, rows_of(arena_lock), day=dt.date(2027, 1, 31)).meta["locked_on"] == "2027-01-31"
+    with pytest.raises(LockError, match="no lock after"):
+        make(tmp_path / "b", arena_lock, rows_of(arena_lock), day=dt.date(2027, 2, 1))

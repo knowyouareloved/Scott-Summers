@@ -28,7 +28,7 @@ def rows_of(arena_lock, **changes):
     for c in arena_lock.meta["companies"]:
         row = dict.fromkeys(entry.READING_COLUMNS, "")
         row.update(code=c["code"], fiscal_year_end=c["fy_end"], release="H1", said_on=c["made"], period_end=c["fy_end"], standard=c["standard"], scope=c["scope"],
-                   unit="million", revised="no", page="1", address="https://example.invalid/", sha256="0" * 64, read_on="2027-01-10", watched_until="2027-01-10", note="MADE UP")
+                   unit="million", revised="no", page="1", address="https://example.invalid/", sha256="0" * 64, read_on="2026-12-29", watched_until="2026-12-29", note="MADE UP")
         for t, line in LINE.items():
             if c[t] is None:
                 row.update({f"{line}_kind": "none", f"{line}_half": "0"})
@@ -50,7 +50,7 @@ def write(folder, name, columns, rows):
 def make(tmp_path, arena_lock, rows, day=DAY, other=None, no=(), stale=False):
     """The two readers' forms, SOURCE's program over them, and the lock. `other`: what reader B wrote, if not the same; `no`: companies without a yes."""
     folder = tmp_path / "guidance"
-    said = {"robots_read_on": "2027-01-05", "terms_read_on": "2027-01-05", "decided_by": "a test", "decided_on": "2027-01-06"}
+    said = {"robots_read_on": "2026-12-28", "terms_read_on": "2026-12-28", "decided_by": "a test", "decided_on": "2026-12-28"}
     write(folder, "sources.csv", entry.SOURCE_COLUMNS, [{**dict.fromkeys(entry.SOURCE_COLUMNS, ""), "code": c["code"], **({"verdict": "no"} if c["code"] in no else {"verdict": "yes", **said})}
                                                         for c in arena_lock.meta["companies"]])
     write(folder, "readings/A.csv", entry.READING_COLUMNS, [r for r in rows if r["code"] not in no])
@@ -97,7 +97,7 @@ def test_a_range_is_taken_at_its_middle_in_yen_and_half_and_half_lies_between(tm
 def test_the_number_of_the_day_counts_and_not_the_newest(tmp_path, arena_lock):
     rows = rows_of(arena_lock)
     toyota = next(r for r in rows if r["code"] == "7203")
-    later = {**toyota, "release": "Q3", "said_on": "2027-01-08", "sales_low": str(2 * int(toyota["sales_low"])), "sales_half": "", "profit_half": ""}
+    later = {**toyota, "release": "Q3", "said_on": "2027-01-08", "read_on": "2027-01-10", "watched_until": "2027-01-10", "sales_low": str(2 * int(toyota["sales_low"])), "sales_half": "", "profit_half": ""}
     lock = make(tmp_path, arena_lock, [*rows, later])
     assert lock.points["company", "7203", "R"] == pytest.approx(np.log(float(toyota["sales_low"]) * 1e6))
 

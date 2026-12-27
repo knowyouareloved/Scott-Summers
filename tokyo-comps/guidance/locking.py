@@ -112,6 +112,10 @@ def standing_numbers(folder: Path, arena_lock: arena.Lock, lock_day: dt.date) ->
             raise LockError("guidance.csv is not what the two readers' entries give: python -m guidance.entry compare")
     except entry.EntryError as error:
         raise LockError(f"the companies' numbers cannot be used as they stand: {error}") from error
+    for name, column in (("readings/A.csv", "read_on"), ("readings/B.csv", "read_on"), ("decisions.csv", "decided_on"), ("sources.csv", "decided_on")):
+        with (folder / name).open(encoding="utf-8", newline="") as handle:
+            if any(entry.plain(row[column]) > lock_day.isoformat() for row in csv.DictReader(handle)):
+                raise LockError(f"refused: {name} holds an entry made after the day of this lock, {lock_day}")
     disputed = {(d["code"], d["fiscal_year_end"]) for d in disputes}
     rows = []
     for c in sorted(arena_lock.meta["companies"], key=lambda c: str(c["code"])):
