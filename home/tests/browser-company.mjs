@@ -65,7 +65,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     const p = await open("home/company/#7203"), box = await p.locator("#stage").boundingBox();
     assert.match(await p.textContent("#ends"), /Nobody is closest yet/); assert.equal(await p.locator("li.lit").count(), 0);
     const knob = await p.locator(".knob").boundingBox(), x = knob.x + knob.width / 2; await p.mouse.move(x, knob.y + knob.height / 2); await p.mouse.down(); await p.mouse.move(x, box.y + 40, { steps: 6 }); await p.mouse.up();
-    assert.equal(await p.getAttribute("li.lit", "data-who"), "share"); assert.match(await p.textContent("#best"), /^Usual share is closest, ¥[\d.]+[a-z]+ off \([\d.]+%\)\.$/); assert.match(await p.textContent("#chose"), /Nobody has won/);
+    assert.equal(await p.getAttribute("li.lit", "data-who"), "share"); assert.match(await p.textContent("#best"), /^Usual share is closest, ¥[\d.]+[a-z]+ off \([\d.]+% of last year's figure\)\.$/); assert.match(await p.textContent("#chose"), /Nobody has won/);
     await p.mouse.click(x + 160, box.y + box.height - 30); assert.equal(await p.getAttribute("li.lit", "data-who"), "rest");
     await p.focus(".handle"); await p.keyboard.press("PageUp"); assert.match(await p.getAttribute(".handle", "aria-valuetext"), /closest$/);
     await p.click("#ways label:nth-of-type(2)"); assert.match(await p.textContent("#best"), /scores best, ¥/);
