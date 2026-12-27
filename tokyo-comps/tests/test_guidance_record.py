@@ -56,15 +56,15 @@ NOTHING = dict(low="", high="", ytd_actual="", said_on="", first_on="", url="", 
 
 def test_who_is_in_and_who_is_not_and_why(tmp_path, arena_lock):
     ytd = next(c for c in arena_lock.meta["companies"] if c["code"] == "7203")["R"]["ytd"]
-    lock = make(tmp_path, rows_of(arena_lock, R7203={"ytd_actual": ytd + 2_000_000}, R7267={"kind": "none", **NOTHING}, R7201={"kind": "unread", **NOTHING},
+    lock = make(tmp_path, rows_of(arena_lock, R7203={"ytd_actual": ytd + 2_000_000}, R7267={"kind": "none", **NOTHING}, R7201={"kind": "not_reached", **NOTHING}, R7202={"kind": "words", **NOTHING},
                                   R7269={"agreed": "no"}, R7270={"said_on": "2026-12-20"}, R7261={"ytd_actual": ""}))
     why = {(c["code"], c["target"]): c["why_not"] for c in lock.meta["companies"]}
-    assert [why[c, "R"] for c in ("7203", "7267", "7201", "7269", "7270", "7261")] == \
-        ["another_measure", "company_gives_none", "not_read", "readers_differ", "said_after_the_day", "another_measure"]
+    assert [why[c, "R"] for c in ("7203", "7267", "7201", "7202", "7269", "7270", "7261")] == \
+        ["another_measure", "company_gives_none", "not_read", "words_only", "readers_differ", "said_after_the_day", "another_measure"]
     assert why["2503", "R"] == "year_ended_before_lock"                  # Kirin: 31 December, and the lock is of 15 January
     assert why["2695", "R"] == "outside_the_arenas_evidence"
     assert why["6758", "R"] is None
-    assert sum(v is None for (_, t), v in why.items() if t == "R") == 119 - 17 - 6
+    assert sum(v is None for (_, t), v in why.items() if t == "R") == 119 - 17 - 7
     assert ("company", "7203", "R") not in lock.points and ("company", "6758", "R") in lock.points
 
 
@@ -149,7 +149,7 @@ def test_before_the_close_only_the_count_is_given(tmp_path, arena_lock):
     assert empty["claims"][0]["verdict"] == "no_outcome"
 
 
-def test_a_company_that_is_always_right_is_shown_closer_and_opens_the_second_claim(tmp_path, arena_lock):
+def test_a_company_that_is_always_right_is_closer_that_year_and_opens_the_second_claim(tmp_path, arena_lock):
     lock = make(tmp_path, rows_of(arena_lock))
     result = score.score(lock, arena_lock, outcomes_where(arena_lock, 1.0), industry, closed=True)
     assert [c["verdict"] for c in result["claims"]] == [compare.CLOSER, compare.CLOSER]
@@ -158,7 +158,7 @@ def test_a_company_that_is_always_right_is_shown_closer_and_opens_the_second_cla
     assert result["outside_the_evidence"]["R"] == {"year_ended_before_lock": 17, "outside_the_arenas_evidence": 4}
 
 
-def test_the_second_claim_stays_shut_when_the_first_is_not_shown(tmp_path, arena_lock):
+def test_the_second_claim_stays_shut_when_the_first_did_not_come_out(tmp_path, arena_lock):
     lock = make(tmp_path, rows_of(arena_lock))
     result = score.score(lock, arena_lock, outcomes_where(arena_lock, 1 / 1.01), industry, closed=True)          # the plain sum is exactly right
     assert [c["verdict"] for c in result["claims"]] == [compare.OTHER, "not_opened"]
@@ -166,7 +166,8 @@ def test_the_second_claim_stays_shut_when_the_first_is_not_shown(tmp_path, arena
 
 
 def test_too_few_outcomes_give_no_verdict(tmp_path, arena_lock):
-    result = score.score(make(tmp_path, rows_of(arena_lock)), arena_lock, outcomes_where(arena_lock, 1.0, 60), industry, closed=True)
+    result = score.score(make(tmp_path, rows_of(arena_lock)), arena_lock, outcomes_where(arena_lock, 1.0, 90), industry, closed=True)
+    assert 3 < result["claims"][0]["n"] < config.MIN_SCORED
     assert result["claims"][0]["verdict"] == compare.TOO_FEW
 
 

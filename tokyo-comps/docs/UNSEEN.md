@@ -1,0 +1,92 @@
+# Companies nobody here has looked at
+
+*Protocol for testing the locked models on the rest of the market. The data for it do not exist here yet.*
+
+**Status: draft of 27 December 2026.** To be public before a figure of these companies is read. Then binding.
+
+**In short.** Every rule and model of this project was built on 136 large companies. About 3,800 are listed. If the models are tried **unchanged** on the others, we learn whether the findings
+were an accident of 136 names. We do **not** learn whether they hold in other years: the years are the ones already looked at.
+
+## 1. What this test can say
+
+| Question | Can it answer? |
+|---|---|
+| Does it hold for companies that nobody chose or looked at? | **Yes**: an advantage as large as on the 136 is found in nearly every simulated market, half of it in about half of them or more |
+| Does it hold for small companies, and in industries the 136 lack? | Yes, as a table by groups named below. This is where it can fail, and so where the test is worth something |
+| Does it hold in years to come? | **No.** All companies share a year's luck |
+
+Measured on the 136, half-year point, the pieces a company's score z is made of (standard deviations, rough, from seven years; `python -m guidance.unseen_power`,
+all figures in [`guidance/record/unseen.md`](../guidance/record/unseen.md)):
+
+| Pair | company | its industry that year | the whole year | a year's mean is known to ±, with 119 companies | with 3,500 |
+|---|---:|---:|---:|---:|---:|
+| own share, plain sum; revenue | 0.30 | 0.10 | 0.08 | 0.09 | 0.08 |
+| `hier`, own share; revenue | 0.24 | 0.10 | 0.06 | 0.07 | 0.07 |
+| `pool`, plain sum; operating profit | 0.20 | 0.07 | 0.01 | 0.03 | 0.02 |
+| `hier`, plain sum; operating profit | 0.25 | 0.05 (and 0.10 in every year) | 0.04 | 0.05 | 0.04 |
+
+So for revenue thousands of companies say hardly more about a year than a hundred do: together they are worth about twelve independent ones. For operating profit they help more: about 40 for `hier`, up to 150 for `pool`.
+If our 136 are split in two by lot, 1,000 times, the second half agrees with the first every time, on all four pairs. For companies *like ours* the answer is known.
+
+## 2. Who may be looked at
+
+Each company is sorted by its EDINET code alone (`market/split.py`: SHA-256 of a fixed text and the code), before the list of its filings is fetched:
+
+| Group | Share | What it is for |
+|---|---:|---|
+| reader | 10% | checking that filings are read rightly; any figure may be looked at |
+| workshop | 40% | building, comparing and choosing models of the whole market |
+| sealed | 50% | opened once |
+| known | the 136 | outside; two studies have looked at them |
+
+**On sealed companies, until they are opened, a program may print** counts of documents, of missing items and of failed sums inside *one* document. **It may not print** a figure, a growth, a share of the year, an error or a score, for one company or for a group.
+Companies that have left the market belong in all groups; without them only survivors are tested. Listed parents, subsidiaries and affiliates of the 136 are printed apart where they are known.
+
+## 3. The claims
+
+For the sealed companies together, over fiscal 2019 to 2025, at the half-year point; the arena's CRPS and z; **each model as it was**.
+
+| | Claim | Seen on the 136 |
+|---|---|---:|
+| **U1** | Operating profit: `hier` scores better than the plain sum | mean z 0.107 |
+| **U2** | Revenue: `hier` scores better than `share` | mean z 0.066 |
+
+Each at 2.5%, two-sided. **Test:** the mean over the seven years of the yearly mean z, with industries as clusters (all years of an industry together), t with one degree less than there are industries. The mean CRPS has to agree.
+**Word:** "also holds for companies that were not used". Never "proven", never without "in the same years".
+`share` against the plain sum is printed without a claim: for that rule the result is all but foregone. So is `pool`, the model of the arena's P3, if it can be
+carried over: it is a mixture of six forecasts with weights and error pools of their own, all of which would have to be frozen, and each is a chance to let something through.
+
+Both claims are about **all** sealed companies, also those in industries the 136 lack; the two groups are printed apart as well. Banks, insurers and brokers are outside: their reports have no such figures.
+
+**Tables without a claim:** the same by size (thirds of last year's revenue), by industry, by year, for loss-making companies, for industries that the 136 do not have; and whether the 80% ranges held, in each.
+
+## 4. "As it was"
+
+- The model's parameters come from the 136 alone, and for each forecast only from what had been filed by its day. A new company enters with its own earlier reports and the model's general idea of a company, nothing else.
+- Those parameters, per day of a forecast, become **one file with a hash**, written by the locked code before any figure of an unseen company is read. The rule by which a new company's own level and spread are
+  worked out from its reports is named with its hash too: it is an addition to the locked model, tried on companies left out of the 136.
+- Fitting the model again with the new companies makes a **new model**. That may be a good idea, but it is not this test.
+- A fit that knew the 136's results of the same year would know that year's shock. Such a forecast is void.
+
+## 5. The opening
+
+One command, once. It refuses without this page's hash in a public commit, writes which files it read with their hashes, and prints everything in section 3, whatever it says. New models of the whole market that are to be tested on the
+sealed companies are frozen, with their hashes, before the same opening. There is no second one: afterwards the sealed companies are workshop like the rest.
+
+**The order is fixed:** (1) this page public; (2) the reader has passed its gates on the reader group; (3) the same checks on the sealed group, by counts only, made public; (4) the opening.
+**A fault of the reader found after the opening** is not mended for this test: the reports it touches are left out, the result is printed with and without them, and nothing is read again.
+
+**What the seal is worth.** The filings are public and anybody can read them. The seal shows the order in which this project worked; it cannot show that nobody looked. The strongest test of any model here is still a forecast on record before the outcome.
+
+## 6. Distributions of many companies at once, and totals
+
+For models that forecast companies, industries and the market together:
+
+- **Totals** are scored at each level by itself (company, industry, market), as growth on last year, against the plain sum at that level. No single number over the levels: the largest companies would decide it.
+- **Dependence** is scored by the variogram score beside the energy score, which is weak at noticing wrong correlations ([Scheuerer, Hamill](https://repository.library.noaa.gov/view/noaa/22327), abstract read). Two opponents are fixed: the same forecasts for each company taken as *independent*, and taken as *moving together*. A model of dependence has to come closer than both.
+- **Adding up:** forecasts that were made to add up are never compared with raw ones by the log score, which is not proper there ([Panagiotelis and others 2023](https://ideas.repec.org/a/eee/ejores/v306y2023i2p693-706.html), abstract read).
+- **The market's total gives one outcome a year.** Whether its range is right cannot be shown with seven. A past year's shock can be estimated well from thousands of companies; the *next* one is drawn from a spread learned on seven to nine years, however many companies there are.
+
+## Deviations
+
+None so far.

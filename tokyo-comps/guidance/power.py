@@ -35,7 +35,8 @@ STUDIES = 1000                      # per past year and row
 AGREE = 0.45
 RATIOS = (0.8, 1.0, 1.25, 1.6, 2.0)
 WORLDS = (("fair", 0.0, 0.3), ("cautious", 0.5, 0.3), ("cautious, wild year", 0.5, 0.6))
-SIZES = (119, 102, 80, 60)
+SIZES = (119, 102, 60, 45, 30)
+FEW = 10                             # industries that are left when the companies one can read are not spread over all of them
 
 
 def table(target: str, model: str) -> pd.DataFrame:
@@ -72,17 +73,21 @@ def many_verdicts(a: np.ndarray, b: np.ndarray, used: np.ndarray, industries: np
     return mean, (mean - half > 0) & (ahead > 0), (mean + half < 0) & (ahead < 0)
 
 
-def one_row(t: pd.DataFrame, n: int, ratio: float, caution: float, shock: float, rng: np.random.Generator, studies: int) -> dict[str, float]:
+def one_row(t: pd.DataFrame, n: int, ratio: float, caution: float, shock: float, rng: np.random.Generator, studies: int,
+            few: int | None = None) -> dict[str, float]:
     unit = (t.model / t.width).to_numpy()
     typical = float(np.median(np.abs(unit)))
     found: dict[str, list[np.ndarray]] = {}
     for _, year in t.groupby("cohort"):
         u, width, industries = (year.model / year.width).to_numpy(), year.width.to_numpy(), year.sector.to_numpy()
         m = len(year)
-        used = rng.random((studies, m)).argsort(1) < min(n, m)
+        _, at = np.unique(industries, return_inverse=True)
+        lot = rng.random((studies, m))
+        if few is not None:             # the companies come from `few` industries drawn at random, as many as those hold, n at most
+            lot += rng.random((studies, int(at.max()) + 1)).argsort(1).argsort(1)[:, at] >= few
+        used = (lot.argsort(1).argsort(1) < min(n, m)) & (lot < 1)
         other = AGREE * u + np.sqrt(1 - AGREE ** 2) * rng.choice(unit, (studies, m))
         other *= np.abs(u).mean() / np.abs(other).mean() / ratio
-        _, at = np.unique(industries, return_inverse=True)
         together = rng.normal(0, shock, (studies, 1)) + rng.normal(0, shock, (studies, at.max() + 1))[:, at]
         company = (other + typical * (together - caution)) * width
         model, rest = year.model.to_numpy(), year.rest.to_numpy()
@@ -91,6 +96,20 @@ def one_row(t: pd.DataFrame, n: int, ratio: float, caution: float, shock: float,
             found.setdefault(name, []).append(np.stack(many_verdicts(np.abs(a), np.broadcast_to(np.abs(b), company.shape), used, industries)))
     return {f"{name}: {what}": round(float(np.concatenate(parts, axis=1)[k].mean()), 3)
             for name, parts in found.items() for k, what in enumerate(("z", "closer", "other way"))}
+
+
+def false_alarms_few(t: pd.DataFrame, rng: np.random.Generator, studies: int) -> list[dict[str, float]]:
+    """The claim that is made, nothing to find, with few companies in few industries of the same size: how often "closer"."""
+    score = pd.Series(compare.z(t.share.abs().to_numpy(), t.rest.abs().to_numpy()))
+    pool = (score - score.groupby([t.cohort, t.sector]).transform("mean")).to_numpy()
+    rows = []
+    for n, g in ((60, 15), (45, 15), (45, FEW), (40, FEW), (30, FEW), (30, 6)):
+        at = np.arange(n) % g
+        x = rng.choice(pool, (studies, n)) + rng.normal(0, 0.08, (studies, g))[:, at]
+        mean = x.mean(1)
+        error = np.sqrt((((x - mean[:, None]) @ np.eye(g)[at]) ** 2).sum(1) * g / (g - 1)) / n
+        rows.append({"n": n, "industries": g, "closer": round(float((mean / error > stats.t.ppf(1 - config.LEVEL / 2, g - 1)).mean()), 3)})
+    return rows
 
 
 def false_alarms(t: pd.DataFrame, rng: np.random.Generator, studies: int) -> list[dict[str, float]]:
@@ -113,7 +132,7 @@ def false_alarms(t: pd.DataFrame, rng: np.random.Generator, studies: int) -> lis
 
 def build(studies: int = STUDIES) -> dict[str, object]:
     rows, stream = [], 0
-    for target, sizes in (("R", SIZES), ("O", (112, 80, 60))):
+    for target, sizes in (("R", SIZES), ("O", (112, 60, 45))):
         t = table(target, config.PARTNER[target])
         for n in sizes:
             for ratio in RATIOS:
@@ -121,10 +140,18 @@ def build(studies: int = STUDIES) -> dict[str, object]:
                     stream += 1
                     rows.append({"target": target, "n": n, "ratio": ratio, "world": world,
                                  **one_row(t, n, ratio, caution, shock, np.random.default_rng([SEED, stream]), studies)})
+    narrow, t = [], table("R", config.PARTNER["R"])
+    for n in (45, 30):
+        for ratio in (1.0, 1.6):
+            for world, caution, shock in WORLDS:
+                stream += 1
+                narrow.append({"n": n, "industries": FEW, "ratio": ratio, "world": world,
+                               **one_row(t, n, ratio, caution, shock, np.random.default_rng([SEED, stream]), studies, FEW)})
     evidence = {f"{x:.1f}": [round(compare.over_years([x] * k)[0], 1) for k in range(1, 7)] for x in (0.1, 0.2, 0.3, 0.4)}
     return {"schema": "tokyo-comps/guidance-power@1", "simulated": True, "seed": SEED, "studies_per_past_year": studies, "agree": AGREE,
             "level": config.LEVEL, "borrowed": past_means(), "false_alarms": false_alarms(table("R", "hier"), np.random.default_rng([SEED, 0]), 20 * studies),
-            "rows": rows, "evidence_if_every_year_shows": evidence}
+            "false_alarms_few": false_alarms_few(table("R", "hier"), np.random.default_rng([SEED, 9999]), 20 * studies), "rows": rows, "rows_few_industries": narrow,
+            "evidence_if_every_year_shows": evidence}
 
 
 def markdown(result: dict[str, object]) -> str:
@@ -142,11 +169,18 @@ def markdown(result: dict[str, object]) -> str:
                      for name in ("company, plain sum", "company, model", "half and half, company")]
             lines.append(f"| {r['n']} | {r['ratio']} | {r['world']} | " + " | ".join(cells) + " |")
         lines.append("")
-    lines += ["## Nothing to find: how often the test says \"closer\" (2.5% is right)", "",
+    lines += [f"## Revenue, when the readable companies come from {FEW} industries only", "", "| Scored, at most | Ratio | World | Company against plain sum | Company against model |",
+              "|---:|---:|---|---:|---:|"]
+    for r in result["rows_few_industries"]:                                                         # type: ignore[attr-defined]
+        cells = [f"{pct(r[f'{name}: closer'])} / {pct(r[f'{name}: other way'])}" for name in ("company, plain sum", "company, model")]
+        lines.append(f"| {r['n']} | {r['ratio']} | {r['world']} | " + " | ".join(cells) + " |")
+    lines += ["", "## Nothing to find: how often the test says \"closer\" (2.5% is right)", "",
               "| Common luck of a year, sd of mean z | Industries as clusters (used) | Companies counted singly (not used) |", "|---:|---:|---:|"]
     for f in result["false_alarms"]:                                                                # type: ignore[attr-defined]
         lines.append(f"| {f['luck']:.2f} | {100 * f['industries as clusters']:.1f}% | {100 * f['companies counted singly']:.1f}% |")
-    lines += ["", "The first row is the claim that is made, \"closer in this fiscal year\". The others show the same test read as \"closer as a rule\": wrong.", "",
+    lines += ["", "With few companies, the claim that is made: " + ", ".join(
+        f"{100 * f['closer']:.1f}% for {f['n']} in {f['industries']} industries" for f in result["false_alarms_few"]) + "."]             # type: ignore[attr-defined]
+    lines += ["", "The first row of the table is the claim that is made, \"closer in this fiscal year\". The others show the same test read as \"closer as a rule\": wrong.", "",
               "## \"Closer as a rule\": evidence after 1 to 6 years (20 is needed), with the borrowed scatter", "", "| Every year shows a mean z of | 1 | 2 | 3 | 4 | 5 | 6 |",
               "|---:|" + "---:|" * 6]
     for x, values in result["evidence_if_every_year_shows"].items():                                # type: ignore[attr-defined]
@@ -159,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     result = build()
-    files = {"power.json": json.dumps(result, indent=1) + "\n", "power.md": markdown(result)}
+    files = {"power.json": json.dumps(result, separators=(",", ":")) + "\n", "power.md": markdown(result)}
     if args.check:
         wrong = [name for name, text in files.items() if not (OUT / name).exists() or (OUT / name).read_text(encoding="utf-8") != text]
         print("differs: " + ", ".join(wrong) if wrong else "the committed files are what this gives", file=sys.stderr)

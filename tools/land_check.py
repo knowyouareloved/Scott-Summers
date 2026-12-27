@@ -8,7 +8,7 @@ second or two. `tools/test_land_check.py` plants a fault for every rule and expe
 
 1. A test that needs scipy, pandas, matplotlib, scikit-learn, the lab, the nowcast or the arena runs only
    where their pinned versions are installed: such a file under tokyo-comps/tests must be named
-   test_lab_*.py, test_nowcast_*.py or test_arena_*.py (the plain test job skips the three patterns). Any
+   test_lab_*.py, test_nowcast_*.py, test_arena_*.py or test_guidance_*.py (the plain test job skips the four patterns). Any
    import form, anywhere in the file, in any subfolder, conftest.py included.
 2. Two workflows run here and no third. ci.yml only reads: no secret, no write permission, and it says so
    itself. refresh.yml is started by hand only, and none of its jobs has both the EDINET key and the right
@@ -33,7 +33,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 PINNED = {"scipy", "pandas", "matplotlib", "sklearn", "lab", "nowcast", "arena"}
-PINNED_TESTS = ("test_lab_", "test_nowcast_", "test_arena_")
+PINNED_TESTS = ("test_lab_", "test_nowcast_", "test_arena_", "test_guidance_")
 SHIPPED = ("index.html", "styles.css", "src", "styles")  # what a visitor's browser can be told to load
 PANEL_FILES = ("facts.csv", "panel.csv")
 
@@ -64,7 +64,7 @@ def rule_test_names(root: Path) -> list[str]:
             continue
         if needs:
             out.append(f"{path.relative_to(root)} imports {', '.join(sorted(needs))}: only a file named "
-                       "test_lab_*, test_nowcast_* or test_arena_* may (the plain test job has no pinned packages)")
+                       "test_lab_*, test_nowcast_*, test_arena_* or test_guidance_* may (the plain test job has no pinned packages)")
     return out
 
 

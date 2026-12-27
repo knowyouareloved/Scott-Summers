@@ -32,7 +32,10 @@ SCHEMA = "tokyo-comps/guidance-lock@1"
 MIDDLE = 9                              # of the 19 quantiles
 COLUMNS = ("code", "fy_end", "target", "kind", "low", "high", "unit", "ytd_actual", "label", "standard", "said_on", "first_on", "url", "document_sha256",
            "agreed", "note")
-KINDS = ("point", "range", "none", "unread")            # none: the company gives no number; unread: we could not or may not read it
+SAID = ("point", "range")
+WHY = {"none": "company_gives_none", "words": "words_only", "other_period": "another_period", "withdrawn": "withdrawn",
+       "not_reached": "not_read"}       # not_reached: we could not read it, or may not
+KINDS = (*SAID, *WHY)
 POINT_COLUMNS = ("entrant", "code", "fy_end", "target", "value")
 FILES = ("numbers.csv", "forecasts.csv", "lock.json")
 CODE = ("guidance/config.py", "guidance/compare.py", "guidance/locking.py", "guidance/score.py", "arena/score.py", "arena/locking.py", "arena/sequential.py")
@@ -105,7 +108,7 @@ def read_numbers(text: str) -> list[Number]:
             raise LockError(f"{where}: kind, target or agreed is not one of the words allowed")
         n = Number(r["code"], r["fy_end"], r["target"], r["kind"], yen(r["low"]), yen(r["high"]), float(r["unit"] or 0), yen(r["ytd_actual"]), r["label"], r["standard"],
                    r["said_on"], r["first_on"], r["url"], r["document_sha256"], r["agreed"] == "yes", r["note"])
-        if n.kind in ("point", "range"):
+        if n.kind in SAID:
             if n.low is None or n.high is None or n.low > n.high or (n.kind == "point") != (n.low == n.high):
                 raise LockError(f"{where}: a point needs one value and a range two in order")
             if not (n.said_on and n.url and len(n.document_sha256) == 64 and n.unit > 0):
@@ -120,10 +123,8 @@ def why_not(n: Number, company: Mapping[str, Any], lock_day: dt.date) -> str | N
     """The reason a company-year is outside the evidence, or None. The first that applies; nobody decides a case by hand."""
     if company["set"] != "evidence":
         return "outside_the_arenas_evidence"
-    if n.kind == "unread":
-        return "not_read"
-    if n.kind == "none":
-        return "company_gives_none"
+    if n.kind in WHY:
+        return WHY[n.kind]
     if dt.date.fromisoformat(n.said_on) > dt.date.fromisoformat(company["made"]):
         return "said_after_the_day"
     if not n.agreed:
@@ -146,7 +147,7 @@ def points_of(numbers: Sequence[Number], reasons: Mapping[tuple[str, str], str |
     models = {(r["entrant"], r["code"], r["target"]): r for r in locked.rows}
     out = {}
     for n in numbers:
-        if n.kind not in ("point", "range") or reasons[n.code, n.target] in ("another_measure", "readers_differ", "not_comparable", "said_after_the_day"):
+        if n.kind not in SAID or reasons[n.code, n.target] in ("another_measure", "readers_differ", "not_comparable", "said_after_the_day"):
             continue
         partner = models[config.PARTNER[n.target], n.code, n.target]
         own = on_scale(n.middle, n.target, partner["scale"])

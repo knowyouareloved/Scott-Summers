@@ -27,7 +27,7 @@ SHOWN = (("R", COMPANY, "share"), ("O", COMPANY, "rest"), ("O", COMPANY, "pool")
 PARTNER = {"R": "hier", "O": "pool"}            # the locked model that stands beside the company in HALF: the models of P2 and P3
 
 LEVEL = 0.05                                    # two-sided
-MIN_SCORED = 60                                 # company-years below which there is no verdict (as in the arena)
+MIN_SCORED = 40                                 # company-years below which there is no verdict. The arena asks for 60; many companies' numbers will not be readable
 MIN_INDUSTRIES = 10                             # industries below which there is none either
 
 LOCK_BY = dt.date(2027, 1, 20)                  # the day aimed at

@@ -26,7 +26,8 @@ from arena import sequential as sq
 
 from . import config
 
-CLOSER, OTHER, CANNOT_TELL, TOO_FEW = "closer", "other_way", "cannot_tell", "too_few"
+# never "shown": that is the arena's word for a rule, and one year shows none
+CLOSER, OTHER, CANNOT_TELL, TOO_FEW = "closer_that_year", "other_way_that_year", "cannot_tell", "too_few"
 
 
 @dataclass(frozen=True)

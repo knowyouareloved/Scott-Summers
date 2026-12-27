@@ -2,10 +2,11 @@
 import json
 
 import numpy as np
+import pandas as pd
 import pytest
 from scipy import stats
 
-from guidance import compare, config, power, split
+from guidance import compare, config, power, unseen_power
 
 
 def made_up(n=90, g=15, edge=0.0, seed=1):
@@ -107,26 +108,37 @@ def test_the_committed_power_is_what_the_program_gives():
     assert power.main(["--check"]) == 0
 
 
+def test_the_odds_in_the_protocol_are_the_simulated_ones():
+    result = json.loads((power.OUT / "power.json").read_text(encoding="utf-8"))
+    page = (power.ROOT / "docs" / "GUIDANCE.md").read_text(encoding="utf-8")
+    columns = [("company, plain sum: closer", 1.0, "fair"), ("company, plain sum: closer", 1.6, "fair"), ("company, plain sum: closer", 1.6, "cautious"),
+               ("company, model: closer", 1.6, "fair"), ("company, model: closer", 1.6, "cautious")]
+    for n, label, rows in ((102, "102", "rows"), (60, "60", "rows"), (45, "45", "rows"), (45, f"45, from {power.FEW} industries only", "rows_few_industries")):
+        cells = [next(r[name] for r in result[rows] if (r.get("target", "R"), r["n"], r["ratio"], r["world"]) == ("R", n, ratio, world)) for name, ratio, world in columns]
+        assert f"| {label} | " + " | ".join(f"{100 * v:.0f}%" for v in cells) + " |" in page
+
+
 def test_the_false_alarm_is_near_its_level_only_for_the_claim_that_is_made():
     rows = json.loads((power.OUT / "power.json").read_text(encoding="utf-8"))["false_alarms"]
     assert rows[0]["luck"] == 0 and rows[0]["industries as clusters"] < 0.035
     assert rows[-1]["industries as clusters"] > 0.2
 
 
-# ---------- the split ----------
-
-def test_the_groups_have_the_shares_that_were_said():
-    groups = [split.group(f"E{k:05d}") for k in range(20000)]
-    for name, share in ((split.READER, 0.1), (split.WORKSHOP, 0.4), (split.SEALED, 0.5)):
-        assert abs(groups.count(name) / 20000 - share) < 4 * np.sqrt(share * (1 - share) / 20000)
+def test_the_committed_figures_on_unseen_companies_are_what_the_program_gives():
+    assert unseen_power.main(["--check"]) == 0
 
 
-def test_the_split_can_be_repeated_by_hand():
-    """printf 'scott-summers/unseen/1|E00001' | sha256sum  ->  d8017efc..., 161b90bd..., 8385763f... : as a share of ffffffff, 0.84, 0.09, 0.51."""
-    assert [split.group(code) for code in ("E00001", "E00002", "E00003")] == [split.SEALED, split.READER, split.SEALED]
-    assert split.group("E00001", used={"E00001"}) == split.USED
-    with pytest.raises(ValueError):
-        split.group("7203")
+def test_the_pieces_of_a_made_up_market_are_found_again():
+    rng = np.random.default_rng(8)
+    year, industry, company = 0.08, 0.10, 0.25
+    rows = []
+    shock = rng.normal(0, year, 60)
+    for y in range(60):
+        together = rng.normal(0, industry, 15)
+        rows += [(y, f"i{k % 15}", str(k), 0.1 + shock[y] + together[k % 15] + rng.normal(0, company)) for k in range(120)]
+    p = unseen_power.pieces(pd.DataFrame(rows, columns=["cohort", "sector", "code", "z"]))
+    assert (p["year"], p["industry_year"], p["company"]) == (pytest.approx(float(shock.std(ddof=1)), abs=0.02), pytest.approx(industry, abs=0.015), pytest.approx(company, abs=0.01))
+    assert p["industry_always"] < 0.03
 
 
 def test_the_quantile_is_the_one_for_two_sides():
