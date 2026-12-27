@@ -12,13 +12,16 @@ the same hidden company-years, so arms are compared pair by pair; the interval t
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
+import json
 from dataclasses import dataclass, replace
+from pathlib import Path
 from typing import Any, Callable, Sequence
 
 import numpy as np
 from scipy import stats
 
-from arena import cases, config, entrants, hier
+from arena import cases, config, entrants, hier, native
 from arena.cases import Case, Known
 from nowcast.panel import Panel
 
@@ -73,6 +76,12 @@ def table(panel: Panel, own: Sequence[Case], target: str, plan: Plan, say: Calla
     worst, exchange = 1.0, newcomer.exchange_of()
     for year in plan.years:
         day = dt.date(year, MONTH, DAY)
+        path = _kept(target, year, plan) if plan.settings.cache else None
+        if path is not None and path.exists():                              # a run that was stopped goes on where it was
+            some, high = json.loads(path.read_text(encoding="utf-8"))
+            rows, worst = rows + some, max(worst, high)
+            continue
+        before, high = len(rows), 1.0
         known = cases.known(panel.as_of(day), day, target)
         test = [c for c in own if c.cohort == year and c.scored and c.day > day]
         if len(known.linked()) < config.MIN_ROWS or not test:
@@ -87,7 +96,7 @@ def table(panel: Panel, own: Sequence[Case], target: str, plan: Plan, say: Calla
                 order = np.random.default_rng([config.SEED, year, hidden, arm.draw]).permutation(len(others))
                 chosen = others if arm.size is None else [others[k] for k in order[: arm.size]]
                 fit = entrants.believed(only(known, set(chosen)), target, hier.FULL, replace(plan.settings, shift=arm.shift))
-                worst = max(worst, fit.diagnostics["rhat_max"])
+                high = max(high, fit.diagnostics["rhat_max"])
                 general = newcomer.shared(fit, target, day, plan.settings.use)
                 for case in test:
                     if part[case.code] != hidden:
@@ -98,11 +107,25 @@ def table(panel: Panel, own: Sequence[Case], target: str, plan: Plan, say: Calla
                     unsorted = crps(case, newcomer.forecast(general, known.by_code().get(case.code, []), case, _rng(case, 3), listed))
                     rows.append({"year": year, "arm": arm.name, "met": met[case.code], "own": with_own, "exchange": unsorted, "industry": without,
                                  **{rule: _pinball(case.baselines[rule], case.truth or 0.0) for rule in ("rest", "share") if rule in case.baselines}})
+        worst = max(worst, high)
+        if path is not None:
+            path.with_suffix(".part").write_text(json.dumps([rows[before:], high]), encoding="utf-8")
+            path.with_suffix(".part").replace(path)
         say(f"{target} left out, fiscal {year}")
     names = list(dict.fromkeys(arm.name for arm in plan.arms))
     by_arm = {name: [r for r in rows if r["arm"] == name] for name in names}
     return {"rows": len(by_arm[ALL.name]), "worst_rhat": worst, "arms": {name: _summary(some) for name, some in by_arm.items()},
             "against_four_fifths": {name: {way: _against(by_arm[name], by_arm[ALL.name], way) for way in WAYS} for name in names if name != ALL.name}}
+
+
+def _kept(target: str, year: int, plan: Plan) -> Path:
+    """Where a finished year is kept in the private cache, named by everything it depends on: code, plan and the frozen panel."""
+    key = hashlib.sha256(repr((target, year, plan)).encode())
+    here = Path(__file__).resolve().parent
+    for path in (here / "leftout.py", here / "newcomer.py", *(here.parent / "arena" / name for name in ("hier.py", "hier.c", "nuts.py", "config.py", "cases.py", "entrants.py")),
+                 here.parent / "data" / "inyear" / "facts.csv", here.parent / "data" / "market" / "sectors.csv"):
+        key.update(path.read_bytes())
+    return native.cache_directory() / f"leftout-{key.hexdigest()[:24]}.json"
 
 
 def _against(some: Sequence[dict[str, Any]], full: Sequence[dict[str, Any]], way: str) -> dict[str, Any]:
