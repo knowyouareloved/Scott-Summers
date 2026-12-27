@@ -51,6 +51,7 @@ function page(lang, { shell, esc, more, CODE }) {
   <div class="stage" id="stage">
     <ol class="voices" id="voices">${said.join("")}</ol>
     <svg id="ruler" role="img" aria-label=""></svg>
+    <div class="open" id="open"></div>
   </div>
   <div class="foot">
     <div class="said"><noscript><p>${t.noscript}</p></noscript><p id="alone"></p><p class="fair">${t.fair}</p></div>

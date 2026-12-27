@@ -5,12 +5,12 @@
 .contest fieldset { border: 0; margin: 8px 0 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 22px; align-items: center; } .contest legend { padding: 0; float: left; font-weight: 700; }
 .contest fieldset label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; } .contest input[type="radio"] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); } .contest .about input { accent-color: var(--on-sun); color-scheme: light; }
 .contest fieldset :checked + span { font-weight: 700; } .contest :disabled + span { opacity: .55; }
-#verdict { margin-top: 6px; font-size: 21px; line-height: 1.35; text-wrap: pretty; } #verdict b { font-weight: 700; } .contest .clue { min-height: 12.5em; } #chose { margin-top: 4px; }
+#verdict { margin-top: 6px; font-size: 21px; line-height: 1.35; text-wrap: pretty; } #verdict b { font-weight: 700; } #chose { margin-top: 4px; }
 .trial { grid-column: 1 / -1; background: var(--ink); color: var(--paper); font-weight: 700; padding: 10px var(--edge); }
 
-.stage { grid-column: 1 / -1; position: relative; height: clamp(360px, 52vh, 480px); margin-top: 8px; }
+.stage { --tall: clamp(360px, 52vh, 480px); grid-column: 1 / -1; position: relative; height: calc(var(--tall) + var(--up, 0px)); margin-top: calc(8px - var(--up, 0px)); pointer-events: none; } .open { position: absolute; inset: 0 0 0 50%; pointer-events: auto; } .stage .handle { pointer-events: auto; }
 .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.voices { position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 50%; padding: 0; display: grid; grid-auto-rows: 1fr; color: var(--on-sun); }
+.voices { position: absolute; z-index: 1; left: 0; top: var(--up, 0px); bottom: 0; width: 50%; padding: 0; display: grid; grid-auto-rows: 1fr; color: var(--on-sun); }
 .voices li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 0 10px; align-content: center; padding: 4px 28px 4px var(--edge); border-top: 1px solid rgb(16 34 43 / .35); }
 .voices .mark { width: 18px; height: 20px; align-self: center; } .voices b { font-size: 19px; } .voices .v { font-weight: 700; font-size: 23px; font-stretch: 88%; font-variant-numeric: tabular-nums; text-align: right; } .voices small { grid-column: 2 / -1; font-size: 15px; line-height: 1.35; }
 .voices .lit { background: var(--on-sun); color: var(--sun); }
@@ -22,7 +22,7 @@
 #ruler .nineteen { fill: var(--ink); } #ruler .off { stroke: var(--ink); stroke-width: 7; fill: none; } #ruler .tick { font: 400 15px var(--font); fill: var(--muted); }
 .split[data-shown] :is(#ruler, #ruler .ground) { color: var(--on-sun); stroke: var(--on-sun); } .split[data-shown] #ruler .tick { fill: var(--on-sun); stroke: none; }
 .contest .handle-v { right: auto; bottom: auto; top: 50%; translate: 0 -50%; margin: 0; font-size: 30px; background: var(--paper); } .split[data-shown] .handle-v { background: none; color: var(--on-sun); }
-.contest .pull { right: auto; left: calc(100% + 78px); top: 50%; translate: 0 -50%; background: var(--paper); padding: 0 4px; font-size: 19px; } .fixed { cursor: default; }
+.contest .pull { right: auto; top: 50%; translate: 0 -50%; background: var(--paper); padding: 0 4px; font-size: 19px; } .fixed { cursor: default; }
 .contest .split .foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 56px; padding-top: 14px; } .said { color: var(--on-sun); } .contest .foot p { max-width: 58ch; }
 .contest .split:not([data-ready]) .stage { height: auto; } .contest .split:not([data-ready]) .voices { position: static; }
 
@@ -38,9 +38,9 @@
 .contest details { margin-top: 28px; max-width: 86ch; } .contest summary { cursor: pointer; font-weight: 700; padding: 8px 0; min-height: 40px; } .contest details p + p { margin-top: 10px; }
 
 @media (max-width: 760px) {
-  .stage { height: 420px; } #verdict { font-size: 17px; }
+  .stage { --tall: 420px; } #verdict { font-size: 17px; }
   .voices li { grid-template-columns: 18px minmax(0, 1fr); gap: 0 6px; padding: 4px 8px 4px var(--edge); } .voices b { font-size: 16px; line-height: 1.25; } .voices .v { grid-column: 2; text-align: left; font-size: 20px; line-height: 1.2; } .voices small { grid-column: 2; font-size: 13px; line-height: 1.25; }
-  #ruler .tick { font-size: 13px; } .contest .handle-v { font-size: 19px; } .contest .pull { left: calc(100% + 6px); font-size: 16px; }
+  #ruler .tick { font-size: 13px; } .contest .handle-v { font-size: 19px; } .contest .pull { font-size: 16px; }
   .contest .split .foot { gap: 8px 26px; font-size: 15px; } .contest .foot fieldset { display: block; } .contest legend { float: none; }
   .lines li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding-bottom: 8px; } .lines svg { grid-column: 1 / -1; } .due { grid-column: 1 / -1; }
   .cannot .two { grid-template-columns: minmax(0, 1fr); }

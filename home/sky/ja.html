@@ -42,7 +42,8 @@
 </header>
 <main id="main" tabindex="-1">
 <section class="sky" id="sky" data-year="2025">
-  <div class="title"><h1>始まりは似ていた。終わりは違った。</h1><p>星の一つひとつが、ある会社の1年です。右にあるほど上半期の売上が伸び、上にあるほど通期の売上が伸びました。半期の報告書でわかるのは、どれだけ右にあるかまでです。どれだけ上に行くかは、その日にはまだ決まっていません。</p></div>
+  <div class="title"><h1>始まりは似ていた。終わりは違った。</h1><p>星の一つひとつが、ある会社の1年です。右にあるほど上半期の売上が、上にあるほど通期の売上が伸びました。半期の報告書でわかるのは、どれだけ右かまでです。どれだけ上かは、その日にはまだ決まっていません。</p><p class="size">いまは136社です。市場全体が入るように作ってあり、これから増やしていくつもりです。</p></div>
+  <form class="seek" id="seek" role="search" hidden><label for="q">会社を探す</label><input type="search" id="q" placeholder="会社を探す" autocomplete="off" aria-describedby="found"><ul id="hits"></ul><p id="found" role="status"></p></form>
   <div class="map" id="map" hidden><canvas id="canvas"></canvas></div>
   <noscript><p class="quiet">地図にはJavaScriptが必要です。下の表は、なくても読めます。</p></noscript>
   <div class="card" id="card" role="status">
@@ -51,13 +52,12 @@
     <p class="more" id="links" hidden></p>
   </div>
   <form class="years" id="years" hidden>
-    <fieldset><legend>年度</legend><label><input type="radio" name="year" value="2019"><span>2019</span></label><label><input type="radio" name="year" value="2020"><span>2020</span></label><label><input type="radio" name="year" value="2021"><span>2021</span></label><label><input type="radio" name="year" value="2022"><span>2022</span></label><label><input type="radio" name="year" value="2023"><span>2023</span></label><label><input type="radio" name="year" value="2024"><span>2024</span></label><label><input type="radio" name="year" value="2025" checked><span>2025</span></label><label><input type="radio" name="year" value="2026"><span>2026</span></label></fieldset>
+    <fieldset><legend class="vh">年度</legend><label><input type="radio" name="year" value="2019"><span>2019</span></label><label><input type="radio" name="year" value="2020"><span>2020</span></label><label><input type="radio" name="year" value="2021"><span>2021</span></label><label><input type="radio" name="year" value="2022"><span>2022</span></label><label><input type="radio" name="year" value="2023"><span>2023</span></label><label><input type="radio" name="year" value="2024"><span>2024</span></label><label><input type="radio" name="year" value="2025" checked><span>2025</span></label><label><input type="radio" name="year" value="2026"><span>2026</span></label></fieldset>
     <button type="button" class="plain" id="play">年を順に動かす</button>
     <p class="zoom"><button type="button" class="step" id="in" aria-label="拡大">+</button><button type="button" class="step" id="out" aria-label="縮小">−</button> <button type="button" class="plain" id="whole">空全体</button></p>
   </form>
 </section>
 <form class="wrap tools" id="tools" hidden>
-  <div class="find"><label for="q">会社を探す</label><input type="search" id="q" autocomplete="off" aria-describedby="found"><ul id="hits"></ul><p id="found" role="status"></p></div>
   <p><label for="industry">業種</label><select id="industry"><option value="">すべての業種</option><option value="2">コンビニ・スーパー・ドラッグストア</option><option value="6">ネットサービス</option><option value="7">レジャー・ゲーム</option><option value="8">医薬品</option><option value="1">半導体製造装置</option><option value="10">外食</option><option value="12">専門店</option><option value="11">小売</option><option value="5">日用品・化粧品</option><option value="15">空運・宅配</option><option value="14">総合商社</option><option value="0">自動車</option><option value="13">通信</option><option value="9">鉄道</option><option value="16">電力・ガス</option><option value="3">電機</option><option value="4">食品・飲料</option></select></p>
 </form>
 <section class="wrap reading" aria-labelledby="reading">

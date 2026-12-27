@@ -14,7 +14,8 @@ function page(lang, { shell, esc, more, CODE }) {
   const all = TEXT[lang]({ ...facts, missing: "" }), t = TEXT[lang]({ ...facts, missing: facts.few === 2021 ? all.missing : "" }), w = WORDS[lang], base = "../../", ja = lang === "ja", now = summary(sky.years[FIRST]);
   const rows = sky.sectors.map(([, en, jp], k) => [ja ? jp : en, summary(sky.years[FIRST].filter((s) => sky.companies[s.i].sector === k)), k]).filter(([, s]) => s.n).sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1));
   const main = `<section class="sky" id="sky" data-year="${FIRST}">
-  <div class="title"><h1>${t.h1}</h1><p>${t.lead}</p></div>
+  <div class="title"><h1>${t.h1}</h1><p>${t.lead}</p><p class="size">${t.size}</p></div>
+  <form class="seek" id="seek" role="search" hidden><label for="q">${t.search}</label><input type="search" id="q" placeholder="${t.search}" autocomplete="off" aria-describedby="found"><ul id="hits"></ul><p id="found" role="status"></p></form>
   <div class="map" id="map" hidden><canvas id="canvas"></canvas></div>
   <noscript><p class="quiet">${t.noscript}</p></noscript>
   <div class="card" id="card" role="status">
@@ -23,13 +24,12 @@ function page(lang, { shell, esc, more, CODE }) {
     <p class="more" id="links" hidden></p>
   </div>
   <form class="years" id="years" hidden>
-    <fieldset><legend>${t.year}</legend>${YEARS.map((y) => `<label><input type="radio" name="year" value="${y}"${y === FIRST ? " checked" : ""}><span>${y}</span></label>`).join("")}</fieldset>
+    <fieldset><legend class="vh">${t.year}</legend>${YEARS.map((y) => `<label><input type="radio" name="year" value="${y}"${y === FIRST ? " checked" : ""}><span>${y}</span></label>`).join("")}</fieldset>
     <button type="button" class="plain" id="play">${w.play}</button>
     <p class="zoom"><button type="button" class="step" id="in" aria-label="${t.zoomIn}">+</button><button type="button" class="step" id="out" aria-label="${t.zoomOut}">−</button> <button type="button" class="plain" id="whole">${t.whole}</button></p>
   </form>
 </section>
 <form class="wrap tools" id="tools" hidden>
-  <div class="find"><label for="q">${t.search}</label><input type="search" id="q" autocomplete="off" aria-describedby="found"><ul id="hits"></ul><p id="found" role="status"></p></div>
   <p><label for="industry">${t.industry}</label><select id="industry"><option value="">${w.all}</option>${sky.sectors.map(([, en, jp], k) => [k, ja ? jp : en]).sort((a, b) => (a[1] < b[1] ? -1 : 1)).map(([k, name]) => `<option value="${k}">${esc(name)}</option>`).join("")}</select></p>
 </form>
 <section class="wrap reading" aria-labelledby="reading">

@@ -3,7 +3,7 @@ import { readSky, summary, view, hold, place, radius, nearest, toward, along, ma
 import { WORDS } from "./words.js";
 
 const lang = document.documentElement.lang === "ja" ? "ja" : "en", w = WORDS[lang], $ = (id) => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)");
-const host = $("sky"), map = $("map"), canvas = $("canvas"), pen = canvas.getContext("2d"), years = $("years"), tools = $("tools"), q = $("q"), table = $("table"), link = lang === "ja" ? "ja.html" : "";
+const host = $("sky"), map = $("map"), canvas = $("canvas"), pen = canvas.getContext("2d"), years = $("years"), seek = $("seek"), tools = $("tools"), q = $("q"), table = $("table"), link = lang === "ja" ? "ja.html" : "";
 const INK = "#0d1b23", STAR = "#e8eff1", FAINT = "#9db0b9", SUN = "#ffd23f", FONT = getComputedStyle(document.body).fontFamily;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (k === "click") el.addEventListener("click", v); else el.setAttribute(k, v); el.append(...kids); return el; };
 
@@ -63,6 +63,7 @@ function draw(now = performance.now()) {
   if (before) ask();
 }
 function label(s, x, y, color = SUN) { pen.font = `700 15px ${FONT}`; const wide = pen.measureText(s).width, at = Math.min(x, v.W - wide - 8); pen.fillStyle = INK; pen.globalAlpha = 0.82; pen.fillRect(at - 5, y - 16, wide + 10, 22); pen.globalAlpha = 1; text(s, at, y, { color, size: 15, weight: 700 }); }
+const wide = (s) => { pen.font = `700 15px ${FONT}`; return pen.measureText(s).width; };
 /** A company's years, joined up in their order. The year on show is the big one. */
 function constellation(list, open) {
   const path = Object.entries(sky.years).map(([y, all]) => [+y, all.find((s) => s.i === chosen)]).filter(([, s]) => s).map(([y, s]) => [y, y === year ? list.find((x) => x.i === chosen) : s]);
@@ -75,8 +76,9 @@ function constellation(list, open) {
     dot(p.px, p.py, on ? 8 : 4, y === sky.open);
     if (on) { pen.globalAlpha = 0.5; dot(p.px, p.py, 14, true); pen.globalAlpha = 1; }
     const box = [p.px + (on ? 20 : 9), p.py + (on ? 5 : -6)];
-    if (taken.some(([a, b]) => Math.abs(a - box[0]) < 42 && Math.abs(b - box[1]) < 17)) continue;
-    taken.push(box); if (on) label(String(y), ...box); else text(String(y), ...box, { color: SUN, size: 13 });
+    const says = on ? `${sky.companies[chosen][lang]} ${y}` : String(y), to = box[0] + wide(says);
+    if (taken.some((t) => box[0] < t.to && t.from < to && Math.abs(t.y - box[1]) < 17)) continue; // the year on show came first
+    taken.push({ from: box[0], to, y: box[1] }); if (on) label(says, ...box); else text(says, ...box, { color: SUN, size: 13 });
   }
 }
 const ask = () => { frame ||= requestAnimationFrame(draw); };
@@ -153,14 +155,15 @@ try {
   if (!answer.ok) throw new Error(`sky.json: ${answer.status}`);
   sky = readSky(await answer.json());
   if (sky.test) host.prepend(h("p", { class: "trial" }, w.trial));
-  for (const el of [map, years, tools]) el.hidden = false;
+  for (const el of [map, seek, years, tools]) el.hidden = false;
   for (const [k, x] of Object.entries({ tabindex: "0", role: "application" })) map.setAttribute(k, x);
   canvas.setAttribute("aria-hidden", "true");
   for (const b of table.tBodies) { const th = b.rows[0].cells[0]; th.replaceChildren(h("button", { type: "button", class: "plain", "aria-expanded": "false", click: (e) => { const on = e.target.getAttribute("aria-expanded") !== "true"; e.target.setAttribute("aria-expanded", on); sectorRow(b); } }, th.textContent)); }
   years.addEventListener("change", () => { stop(); show(+years.elements.year.value); });
   $("industry").addEventListener("change", (e) => { industry = e.target.value === "" ? null : +e.target.value; chosen = null; draw(); say(); });
   q.addEventListener("input", hits);
-  for (const f of [years, tools]) f.addEventListener("submit", (e) => { e.preventDefault(); $("hits").querySelector("button")?.click(); });
+  for (const f of [years, tools]) f.addEventListener("submit", (e) => e.preventDefault());
+  seek.addEventListener("submit", (e) => { e.preventDefault(); $("hits").querySelector("button")?.click(); });
   $("in").addEventListener("click", () => zoom(1.6)); $("out").addEventListener("click", () => zoom(1 / 1.6)); $("whole").addEventListener("click", whole);
   const asked = decodeURIComponent(location.hash.slice(1)).split("/"), c = sky.companies.find((x) => asked.includes(x.code));
   if ($("industry").value !== "") industry = +$("industry").value;

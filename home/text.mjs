@@ -39,7 +39,7 @@ export const TEXT = {
         "“No clear difference” is not “no difference”. Seven or eight years can only show a large edge. And one rule stood out afterwards: this year's first half divided by its usual share of the year. For sales its error was 23% smaller than the plain sum's. Because we found it after looking, it still has to prove itself.",
       ],
       paper1: "The first study", paper2: "The second study",
-      glimpses: "Two pages to try", closer: "Who is closer?", closerSay: `Where will ${f.locked} companies end their year? The forecasts are locked. Pull the end up or down and see whose would be nearest.`, sky: "The sky at half-year", skySay: `${f.stars} company-years as stars. Two that stand one above the other had the same first half and ended differently. That gap is what a forecast is up against.`,
+      glimpses: "Two pages to try", closer: "Who is closer?", closerSay: `Where will ${f.locked} companies end their year? The forecasts are locked. Pull the end up or down and see whose would be nearest.`, sky: "The sky at half-year", skySay: `${f.stars} finished company-years as stars. Two that stand one above the other had the same first half and ended differently. That gap is what a forecast is up against.`,
       record: "The test that counts is still to come",
       recordWhy: [
         "Every past year has now been looked at. A cleverer model that does well on them would convince nobody, us included.",
@@ -122,7 +122,7 @@ export const TEXT = {
         "「はっきりした差なし」は「差がない」という意味ではありません。7、8年分では、大きな差しか見えません。また、あとから一つのやり方が目につきました。今年の上半期を「いつもの割合」で割ると、売上では外れ幅が足し算より23％小さくなりました。見たあとで見つけたものなので、本当かどうかはこれから確かめます。",
       ],
       paper1: "一つ目の研究（英語）", paper2: "二つ目の研究（英語）",
-      glimpses: "試せるページが二つ", closer: "いちばん近いのは誰か", closerSay: `${f.locked}社の1年はどこで終わるか。予測はもう固定してあります。終わりを上下に動かすと、誰の予測がいちばん近くなるかがわかります。`, sky: "半年の空", skySay: `${f.stars}件の「会社の1年」を星にしました。縦に並ぶ二つの星は、上半期の伸びが同じで、1年の終わりが違います。その差が、予測の難しさです。`,
+      glimpses: "試せるページが二つ", closer: "いちばん近いのは誰か", closerSay: `${f.locked}社の1年はどこで終わるか。予測はもう固定してあります。終わりを上下に動かすと、誰の予測がいちばん近くなるかがわかります。`, sky: "半年の空", skySay: `終わった「会社の1年」${f.stars}件を星にしました。縦に並ぶ二つの星は、上半期の伸びが同じで、1年の終わりが違います。その差が、予測の難しさです。`,
       record: "本当の試験は、これからです",
       recordWhy: [
         "過去の年は、もうすべて見てしまいました。そこで良い成績を出す賢いモデルを作っても、誰も納得しません。私たち自身もです。",

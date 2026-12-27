@@ -29,6 +29,13 @@ function statements() {
   rows.replaceChildren(...list.map((v) => row(v.id, v.id === "said" && own.value === undefined ? w.said.range(y(own.low), y(own.high)) : y(v.at), about[v.id])));
   if (!list.some((v) => v.id === "said")) rows.append(row("said", "", about.said));
 }
+/** How high the ruler may begin: right under the longest sentence that this company, figure and way of comparing can bring. */
+function rise() {
+  const kept = end, about = host.querySelector(".about"); let low = 0;
+  for (const at of [null, range[0], range[1], ...list.map((v) => v.at), ...list.map((v) => (v.at + range[1]) / 2)]) { if (company[figure].outcome === null) end = at; words(); low = Math.max(low, $("chose").getBoundingClientRect().bottom, $("best").getBoundingClientRect().bottom); }
+  end = kept; words();
+  stage.style.setProperty("--up", `${Math.max(0, Math.round(about.getBoundingClientRect().bottom - low - 14))}px`);
+}
 function draw() {
   const box = stage.getBoundingClientRect(), W = box.width, H = box.height, x = W / 2, ys = {}, f = company[figure];
   if (!W) return;
@@ -40,10 +47,15 @@ function draw() {
   picture.setAttribute("aria-label", w.ruler(list.map((v) => `${w.who[v.id]} ${y(v.at)}`)));
   for (const li of rows.children) li.classList.toggle("lit", best.ids.includes(li.dataset.who));
   const at = end ?? (range[0] + range[1]) / 2, out = f.outcome;
-  handle.style.left = `${drawn.at}px`; handle.style.top = `${drawn.Y(at)}px`;   handle.classList.toggle("unset", end === null); handle.classList.toggle("fixed", !!out); tag.textContent = end === null ? "" : y(end);
-  tag.style.left = `${Math.min(drawn.text, W - tag.offsetWidth - 4) - drawn.at + 30}px`; // the widest figures still fit on a small phone
+  handle.style.left = `${drawn.at}px`; handle.style.top = `${drawn.Y(at)}px`;
+  handle.classList.toggle("unset", end === null); handle.classList.toggle("fixed", !!out); tag.textContent = end === null ? "" : y(end);
+  for (const el of [tag, hint]) el.style.left = `${Math.min(drawn.text, W - el.offsetWidth - 4) - drawn.at + 30}px`; // the widest figures still fit on a small phone
   const names = best.ids.map((id) => w.who[id]);
   for (const [k, v] of Object.entries({ "aria-valuemin": Math.round(range[0]), "aria-valuemax": Math.round(range[1]), "aria-valuenow": Math.round(at), "aria-valuetext": end === null ? w.untouched : w.valueText(y(end), names), "aria-disabled": !!out })) handle.setAttribute(k, v);
+  words();
+}
+function words() {
+  const out = company[figure].outcome, best = end === null ? null : closest(list, end, miss), names = best?.ids.map((id) => w.who[id]);
   $("ends").textContent = out ? w.out(y(out.value), out.on) : end === null ? w.before : w.ends(y(end));
   $("best").textContent = end === null ? "" : best.miss < 0.5 ? w.level(names) : (way === "range" ? w.bestRange : w.best)(names, y(best.miss), part(best.miss));
   $("chose").textContent = end === null ? "" : `${way === "range" ? `${w.rangeNote} ` : ""}${out ? w.once : w.chose}`;
@@ -53,7 +65,7 @@ function show() {
   list = voices(f); range = reach(list, out?.value ?? null); end = out ? out.value : null;
   $("who").textContent = company[lang]; $("year").textContent = w.year(company.fy_end);
   host.toggleAttribute("data-shown", !!out); host.querySelector("h1 span:last-child").textContent = w.heads[out ? 1 : 0];
-  statements(); draw();
+  statements(); rise(); draw();
 }
 function choose(code, focus) {
   company = file.companies.find((c) => c.code === code) ?? company;
@@ -82,7 +94,7 @@ handle.addEventListener("pointerdown", (e) => {
 handle.addEventListener("pointermove", (e) => { if (grip?.id === e.pointerId) put(drawn.value(e.clientY - grip.off - stage.getBoundingClientRect().top)); });
 for (const e of ["pointerup", "pointercancel"]) handle.addEventListener(e, () => { grip = null; });
 // a tap anywhere on the open side puts the end there; a swipe still scrolls the page
-stage.addEventListener("click", (e) => { const box = stage.getBoundingClientRect(); if (!handle.contains(e.target) && e.clientX > box.left + box.width / 2) put(drawn.value(e.clientY - box.top)); });
+$("open").addEventListener("click", (e) => { const box = stage.getBoundingClientRect(); put(drawn.value(e.clientY - box.top)); });
 handle.addEventListener("keydown", (e) => {
   const step = (range[1] - range[0]) / 100, by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key];
   if (!by && e.key !== "Home" && e.key !== "End") return;
@@ -99,13 +111,14 @@ try {
   stage.append(handle); host.dataset.ready = "";
   for (const el of [given, ways]) { el.hidden = false; el.addEventListener("submit", (e) => e.preventDefault()); }
   given.addEventListener("change", () => { figure = given.elements.figure.value; choose($("company").value); });
-  ways.addEventListener("change", () => { way = ways.elements.way.value; draw(); });
+  ways.addEventListener("change", () => { way = ways.elements.way.value; rise(); draw(); });
   for (const [i, li] of lines.entries()) { const b = li.querySelector("button"); b.disabled = false; li.hidden = i >= FEW; b.addEventListener("click", () => { figure = "R"; given.elements.figure[0].checked = true; choose(b.dataset.code, true); }); }
   $("all").hidden = false;
   $("all").addEventListener("click", () => { for (const li of lines) li.hidden = false; $("all").hidden = true; lines[FEW].querySelector("button").focus(); });
   figure = given.elements.figure.value; way = ways.elements.way.value; // a browser that goes back keeps what was chosen
   const asked = decodeURIComponent(location.hash.slice(1));
   choose(file.companies.some((c) => c.code === asked) ? asked : $("company").value || host.dataset.first);
-  new ResizeObserver(draw).observe(stage);
-  document.fonts?.ready.then(draw);
+  let wide = 0;
+  new ResizeObserver(() => { if (stage.clientWidth !== wide) { wide = stage.clientWidth; rise(); } draw(); }).observe(stage);
+  document.fonts?.ready.then(() => { rise(); draw(); });
 } catch (e) { console.warn(e); $("ends").textContent = w.lost; }

@@ -42,7 +42,8 @@
 </header>
 <main id="main" tabindex="-1">
 <section class="sky" id="sky" data-year="2025">
-  <div class="title"><h1>They began alike. They did not end alike.</h1><p>Every star is one company's year. The further right it stands, the more its first half grew. The higher it stands, the more its whole year grew. The half-year report says how far right. How high is still open that day.</p></div>
+  <div class="title"><h1>They began alike. They did not end alike.</h1><p>Every star is one company's year. Further right, its first half grew more. Higher up, its whole year did. The half-year report says how far right. How high is still open that day.</p><p class="size">136 companies so far. The map is built to hold the whole market and is meant to grow.</p></div>
+  <form class="seek" id="seek" role="search" hidden><label for="q">Find a company</label><input type="search" id="q" placeholder="Find a company" autocomplete="off" aria-describedby="found"><ul id="hits"></ul><p id="found" role="status"></p></form>
   <div class="map" id="map" hidden><canvas id="canvas"></canvas></div>
   <noscript><p class="quiet">The map needs JavaScript. The table below does not.</p></noscript>
   <div class="card" id="card" role="status">
@@ -51,13 +52,12 @@
     <p class="more" id="links" hidden></p>
   </div>
   <form class="years" id="years" hidden>
-    <fieldset><legend>Fiscal year</legend><label><input type="radio" name="year" value="2019"><span>2019</span></label><label><input type="radio" name="year" value="2020"><span>2020</span></label><label><input type="radio" name="year" value="2021"><span>2021</span></label><label><input type="radio" name="year" value="2022"><span>2022</span></label><label><input type="radio" name="year" value="2023"><span>2023</span></label><label><input type="radio" name="year" value="2024"><span>2024</span></label><label><input type="radio" name="year" value="2025" checked><span>2025</span></label><label><input type="radio" name="year" value="2026"><span>2026</span></label></fieldset>
+    <fieldset><legend class="vh">Fiscal year</legend><label><input type="radio" name="year" value="2019"><span>2019</span></label><label><input type="radio" name="year" value="2020"><span>2020</span></label><label><input type="radio" name="year" value="2021"><span>2021</span></label><label><input type="radio" name="year" value="2022"><span>2022</span></label><label><input type="radio" name="year" value="2023"><span>2023</span></label><label><input type="radio" name="year" value="2024"><span>2024</span></label><label><input type="radio" name="year" value="2025" checked><span>2025</span></label><label><input type="radio" name="year" value="2026"><span>2026</span></label></fieldset>
     <button type="button" class="plain" id="play">Play the years</button>
     <p class="zoom"><button type="button" class="step" id="in" aria-label="Zoom in">+</button><button type="button" class="step" id="out" aria-label="Zoom out">−</button> <button type="button" class="plain" id="whole">Whole sky</button></p>
   </form>
 </section>
 <form class="wrap tools" id="tools" hidden>
-  <div class="find"><label for="q">Find a company</label><input type="search" id="q" autocomplete="off" aria-describedby="found"><ul id="hits"></ul><p id="found" role="status"></p></div>
   <p><label for="industry">Industry</label><select id="industry"><option value="">All industries</option><option value="15">Airlines and parcel delivery</option><option value="0">Automakers</option><option value="1">Chip-making equipment</option><option value="12">Clothing, electronics and home stores</option><option value="2">Convenience stores, supermarkets and drugstores</option><option value="16">Electricity and gas</option><option value="3">Electronics &amp; industrials</option><option value="4">Food, drink and tobacco</option><option value="5">Household and personal goods</option><option value="7">Leisure and games</option><option value="6">Online shopping and internet services</option><option value="8">Pharmaceuticals</option><option value="9">Railways</option><option value="10">Restaurants and cafes</option><option value="11">Retail</option><option value="13">Telecom</option><option value="14">Trading houses (sogo shosha)</option></select></p>
 </form>
 <section class="wrap reading" aria-labelledby="reading">

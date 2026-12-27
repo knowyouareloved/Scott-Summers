@@ -71,6 +71,14 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await p.click("#ways label:nth-of-type(2)"); assert.match(await p.textContent("#best"), /scores best, ¥/);
     await p.click("text=Operating profit"); assert.match(await p.textContent("#ends"), /Nobody is closest yet/); await done(p);
   });
+  await check(`${engine}: on a phone the handle is on the first screen, and the ruler stays where it is while it is pulled`, async () => {
+    for (const lang of ["", "ja.html"]) {
+      const p = await open(`home/company/${lang}#7203`, { viewport: { width: 390, height: 844 } }), at = () => p.evaluate(() => { const g = document.querySelector("#ruler .ground").getBoundingClientRect(), r = document.querySelector(".pull").getBoundingClientRect(); return { top: g.top + scrollY, bottom: r.bottom }; }), before = await at();
+      assert.ok(before.bottom < 844, `${before.bottom}`); await p.evaluate(() => scrollTo(0, 0)); await p.focus(".handle"); for (const key of ["Home", "End", "PageDown"]) { await p.keyboard.press(key); const now = await at(); assert.ok(Math.abs(now.top - before.top) < 1, `${key}: ${now.top} and ${before.top}`);
+        assert.ok(await p.evaluate(() => document.getElementById("chose").getBoundingClientRect().bottom <= document.querySelector("#ruler .ground").getBoundingClientRect().top), "the sentence stays above the ruler"); }
+      await done(p);
+    }
+  });
   await check(`${engine}: a company from the list, a company without operating profit, an address with a code`, async () => {
     const p = await open("home/company/#8001"); assert.equal(await p.textContent("#who"), "ITOCHU"); assert.ok(await p.isDisabled('[name="figure"][value="O"]')); assert.match(await p.textContent("#alone"), /no operating profit/);
     await p.click("#all"); assert.equal(await p.locator("#lines li:visible").count(), 123); await p.click('[data-code="7974"]'); assert.equal(await p.textContent("#who"), "Nintendo"); assert.ok(await p.isEnabled('[name="figure"][value="O"]'));
@@ -91,6 +99,14 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await p.click("#in"); assert.ok(await p.evaluate(() => document.getElementById("sky").classList.contains("near"))); await p.click("#whole"); assert.ok(!(await p.evaluate(() => document.getElementById("sky").classList.contains("near"))));
     await p.check('[name="year"][value="2026"]', { force: true }); assert.match(await p.textContent("#more"), /locked on 25 Dec 2026/); assert.match(await p.textContent("#caption"), /2026/);
     await p.click('tbody [aria-expanded="false"]'); const one = (await texts(p, ".one button"))[0]; await p.click(".one button"); assert.equal(await p.textContent("#name"), one); await done(p);
+  });
+  await check(`${engine}: a found company keeps its name and its star while the years play`, async () => {
+    for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+      const p = await open("home/sky/", { viewport }), q = await p.locator("#q").boundingBox(); assert.ok(q.y + q.height < viewport.height, "the search is on the first screen");
+      await p.fill("#q", "toyota m"); const hit = await p.locator("#hits button").first().boundingBox(); assert.ok(hit.y >= 0 && hit.y + hit.height <= viewport.height, "and so is what it finds"); await p.keyboard.press("Enter");
+      await p.click("#play"); const seen = new Set(); for (let k = 0; k < 40 && !seen.has("2026"); k += 1) { seen.add(await p.getAttribute("#sky", "data-year")); assert.equal(await p.textContent("#name"), "Toyota Motor"); await p.waitForTimeout(500); }
+      assert.ok(seen.size >= 7, [...seen].join()); assert.match(await p.textContent("#says"), /^Fiscal 2026\. First half: \+9\.4%/); assert.match(await p.textContent(".size"), /^136 companies so far/); await done(p);
+    }
   });
   await check(`${engine}: 3,800 made-up companies: every picture drawn in good time`, async () => {
     const p = await open("home/sky/#2020", { on: made }); assert.match(await p.textContent(".trial"), /made up/); assert.match(await p.textContent("#says"), /^3,800 companies/); assert.match(await p.textContent("#more"), /1,700 more companies are counted, not drawn/);
