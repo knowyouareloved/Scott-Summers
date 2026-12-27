@@ -2,7 +2,8 @@
 
 *Sales and operating profit of the full year, together, from the half-year report. Protocol and results of the search for a successor to `hier`.*
 
-**Status: Part I was committed on 27 December 2026, before any forecast of the new models was scored on a real company.** It is not a lock and not a registration: every fiscal year used
+**Status: finished on 27 December 2026. None of the three candidates passed, so `hier` has no successor and nothing here is proposed for a lock (Part II).** Part I was committed before any
+forecast of the new models was scored on a real company. It is not a lock and not a registration: every fiscal year used
 here had been looked at many times. The locked models ([`ARENA.md`](ARENA.md)) stay as they are and stay in their contest. What passes here is a *candidate* for a later lock, nothing more.
 
 For education only. Nothing here is investment advice or concerns a share price. Nobody outside the project has reviewed this. No company's own forecast is used.
@@ -117,3 +118,112 @@ result. None of them can become a candidate.
 | # | Day | Part I said | Holds instead | Why |
 |---|---|---|---|---|
 | A1 | 27 Dec 2026 | Section 5: the sampler's rule holds for every fit | for every fit that a scored or an open forecast rests on; the others are named in the tables | Seen while the posteriors were being sampled, from the sampler's numbers alone: the second fit for profit (February 2019, 99 company-years, hardly more than one year a company) does not mix even four times as long (R-hat 1.055). Seven unscored company-years of fiscal 2018 rest on it. No forecast had been scored |
+
+---
+
+# Part II. What came out
+
+***Workshop: exploratory, all of it.** Tables: [`guidance/next/out/real/tables.md`](../guidance/next/out/real/tables.md). One look, on 27 December 2026.*
+
+**In short.** Three new ways to forecast sales and profit, and none passed the rule written before. For operating profit all three had a lower mean CRPS than `hier` (4.5% to 5.6%), but each was ahead in only 3 or 4 of 7 years and the rule
+asked for 5. After a first half with a loss their ranges held 61% to 67% instead of 41%. That is better and still not right. The likely reason is that a loss is less a trait of a company than an event of a year: 53 of the 76 fell in fiscal 2020 and 2021, and in 2021 nearly all were missed in the same direction.
+
+## 1. The rule
+
+| Candidate | K1 profit over `hier` (at most 0.98; 5 years) | K2 after a loss, 80% held (at least 65%); interval score (`hier`: 33.3) | K3 sales over `hier` (at most 1.01) | K4 together (at most 1.00) | |
+|---|---:|---:|---:|---:|---|
+| `forest` | 0.960, **3 of 7** | **61%**, 22.4 | **1.115** | **1.023** | dropped: fails all four |
+| `pair` | 0.973, **3 of 7** | **62%**, 25.1 | 0.987 | 0.974 | dropped: fails K1, K2 |
+| `stack` | 0.961, **4 of 7** | 67%, 19.1 | **1.033** | 0.986 | dropped: fails K1, K3 |
+
+Bold is what failed. Two misses are narrow (`stack` lacks one year, `pair` three points of coverage). The bars stay where they were: moving them after the look would make them worthless.
+
+## 2. Operating profit, 843 company-years
+
+| | CRPS, % of sales | over the plain sum's, mean of years | 80% held | against `hier`: saved | 95% interval over years |
+|---|---:|---:|---:|---:|---|
+| `stack` | 1.61 | 0.802 | 81% | +5.6% | −7.3% to +18.3% |
+| `forest` | 1.61 | 0.810 | 76% | +5.2% | −6.1% to +16.1% |
+| `pair` | 1.63 | 0.810 | 74% | +4.5% | −13.4% to +22.2% |
+| `pool` (locked) | 1.65 | 0.825 | 82% | | |
+| `trees` (locked) | 1.64 | 0.825 | 73% | | |
+| `hier` (locked) | 1.70 | 0.840 | 70% | | |
+| own share | 1.97 | 0.970 | 75% | | |
+| plain sum | 2.03 | 1.000 | 73% | | |
+
+Every interval against `hier` contains zero. The gain is one year for each: fiscal 2020 for `pair` (0.68 of `hier`'s CRPS), 2021 for `forest` (0.76). Without that year `pair` would be worse than `hier` on average (1.02) and `forest` level with it (0.99).
+
+## 3. After a first half with a loss
+
+80% range held, and interval score in % of sales (lower is better):
+
+| Fiscal year | company-years | `hier` | `pool` | `pair` | `forest` | `stack` |
+|---|---:|---:|---:|---:|---:|---:|
+| 2020 | 33 | 45%, 36.9 | 76%, 13.7 | 79%, 13.4 | 36%, 33.3 | 76%, 12.4 |
+| 2021 | 20 | 10%, 43.7 | 55%, 29.3 | 20%, 54.3 | 85%, 16.1 | 55%, 32.0 |
+| 2022 to 2025 | 23 | 61%, 19.1 | 65%, 19.4 | 74%, 16.7 | 74%, 12.4 | 65%, 17.4 |
+| all | 76 | 41%, 33.3 | 67%, 19.5 | 62%, 25.1 | 61%, 22.4 | 67%, 19.1 |
+
+- **2020.** No loss had been seen. `forest` can only repeat what it has seen and held 36%. `pair` knew that a large fall means a wide range and that lost sales take profit with them, and held 79%.
+- **2021.** The year turned. Of the 20, 16 were already better than a year before, and the outcome lay **above** `hier`'s range in 17 and below it in 1. `pair` was as wrong (16 above). It had learned from 2020 what a slump does and met a rebound.
+  A wider range for each company is the wrong tool for a miss that nearly all share. `forest` had just been given the 33 cases of 2020 and did well.
+- **So the 76 are closer to two or three events than to 76 tests.** No percentage in this table deserves more trust than that.
+- **`pool`, already locked for profit since 25 December, held 67% of them** with an interval score of 19.5, as good as anything new. That was not in the list of weaknesses, which looked at `hier` alone. Whoever wants a range after a loss should take `pool`'s.
+
+## 4. Revenue, and the two together
+
+- **Revenue:** `pair` 0.987 of `hier` (saved 0.9%, interval −2.3% to +4.4%), 80% held 77% against 76%, lowest year 69% instead of 59%. `forest` is 11.5% worse than `hier`, `stack` 3.3%.
+- **Together** (762 company-years): `pair` 0.974 and `stack` 0.986 of `hier` with a learned correlation, below 1 in 3 of 7 years each; again fiscal 2020 makes the mean. Sales and profit do go together: `hier` learns a correlation of about 0.5 from its own past errors, and
+  that alone improved its joint score in 6 of 7 years, by 0.9%. That needs no new model.
+
+## 5. What the parts do
+
+Made after the look, with fewer fits, so the rows are compared with each other ([`explain.md`](../guidance/next/out/explain/explain.md)). A second seed moves the CRPS by 0.3%.
+
+| `pair` for profit | CRPS over that with all parts, mean of years | fiscal 2020 | 80% held after a loss |
+|---|---:|---:|---:|
+| all parts | 1 | 1 | 62% |
+| without the link from sales to profit | 1.037 | 1.37 | 55% |
+| without the state (size of the change, a loss) | 1.003 | 1.01 | 53% |
+| without skew | **0.981** | 0.93 | 67% |
+
+- **The link did the work,** and nearly all of it in fiscal 2020: a slump of sales that is carried into profit. About 20% of a change in sales reaches the profit (80% range 15% to 24%).
+- **The state** widened the ranges where it should and left the CRPS as it was. The size of the change mattered. The loss itself added little once the size was known (delta 0.19, −0.03 to 0.39, at the end).
+- **Skew was a mistake.** It learned from the first years that surprises are on the upper side after a fall, and paid for it. Without it the ranges after a loss would have held 67%. That is known only because the years were looked at, so this version is not a candidate either.
+
+## 6. The program
+
+- **Sampler of `pair`:** 49 fits that judged forecasts rest on, worst R-hat 1.038, smallest effective size 125, 1 of 150,000 draws diverged. One early fit does not mix (amendment A1).
+- **Known answers** ([`known.md`](../guidance/next/out/known/known.md)): simulation-based calibration over 300 panels rejects none of 23 quantities after Holm's correction. The smallest p is 0.010, for d, whose
+  true value ranks a little too often in the upper half: the sampler may put the state's weight slightly too low. In invented worlds where the new parts are true, ranges after a loss hold 82% (old model 61%) with a CRPS 9% lower; where the old model is true
+  the new parts cost 0.4%; and where no loss had been seen before, they still hold 78%. The model does what it was made for. The real years do something else.
+- **`forest`:** finds a spread that is four times as wide after a loss, and the correlation that was put in, on invented companies (`tests/test_guidance_next.py`).
+- **No look ahead:** false figures planted in later filings move no earlier forecast by a bit (same file).
+
+## 7. What follows
+
+- **Nothing here goes into the lock of March 2027 as a claim.** The old models stay.
+- **Found afterwards, and so only an idea:** `stack` was ahead of `pool` for profit in 6 of 7 years (saved 2.8%, interval +0.6% to +4.9%). It is one of fifteen comparisons printed for profit and none of those that decide, and `stack` holds the same
+  forecasts as `pool` and two more. It could be *locked without a claim* beside the others, and would then be tested for nothing.
+- **What a next attempt should try is not a better range per company but the year:** what a slump does to all, and how it turns. Seven years hold one such event. The rest of the market adds companies to it and no second event (`UNSEEN.md`, section 1).
+- **Should a lock want these forecasts:** COST
+
+```
+python -m guidance.next.study --open DIRECTORY     # forecasts of the open years and the hashes they rest on
+python -m guidance.next.study --check              # the tables follow from the committed forecasts, code and data have the committed hashes
+python -m guidance.next.study --smoke --check      # everything again on made-up companies, byte for byte
+```
+
+  The open years of fiscal 2026 are written in [`forecasts.csv`](../guidance/next/out/real/forecasts.csv). They are **not a lock** and carry no claim.
+
+## 8. Limits
+
+- The features were chosen because these years showed the fault, and still the rule was not met. With other bars it would have been, which is why the bars had to stand first.
+- 136 large companies that were alive in 2026. Two of the seven years are one pandemic.
+- `pair` passes a fall of sales on to profit by one straight line per industry. A company with high fixed costs and a deep fall loses more.
+- Everything was done inside one project; nobody outside has checked it.
+
+## Deviations
+
+- **The invented worlds, not the forecasts, had a fault:** one of 16 worlds drew a growth of sales without the band the forecasts keep it in, and its quantiles were read wrongly. Mended before the real table was read; the worlds were run again, the 300 calibration panels
+  were kept after five of them, made again, came out equal.

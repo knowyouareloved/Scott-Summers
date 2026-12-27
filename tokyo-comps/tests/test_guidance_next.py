@@ -10,7 +10,7 @@ from scipy import stats
 
 from arena import cases
 from arena.cases import QCOLS, Finished, Known
-from guidance.next import both, config, forecast, forest, pair_power, report, study
+from guidance.next import both, config, forecast, forest, known, pair_power, report, study
 from lab.study import sha256
 from nowcast import backtest, prior, synth
 from nowcast.panel import FY, Fact, Panel
@@ -209,3 +209,12 @@ def test_every_forecast_is_in_order_and_sales_are_not_below_what_was_reported(pl
     assert np.isfinite(q).all() and (np.diff(q, axis=1) >= 0).all()
     sales = folds.target == "R"
     assert (q[sales, 0] >= np.log(folds.ytd[sales].to_numpy(dtype=float)) - 1e-6).all()
+
+
+def test_the_known_answers_on_file_are_those_of_this_code_and_the_sampler_passes():
+    found = json.loads((known.OUT / "known.json").read_text(encoding="utf-8"))
+    assert found["code"] == known.code_hash()
+    assert (known.OUT / "known.md").read_text(encoding="utf-8") == known.markdown(found)
+    assert found["calibration"]["repeats"] == 300 and not found["calibration"]["rejected_after_holm"]
+    new = found["worlds"]["all new parts are true"]
+    assert new["old"]["held80_loss"] < 0.7 < new["new"]["held80_loss"] < 0.9 and new["crps_ratio"] < 1
