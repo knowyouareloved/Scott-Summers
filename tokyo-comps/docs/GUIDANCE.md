@@ -30,16 +30,16 @@ outside the project has reviewed this protocol.
 
 - **The day.** The latest number the company published on or before the day its half-year report was filed: the day `made` in the arena's lock, the day whose
   information the other forecasts stand on. Later revisions change nothing. They would compare a forecast made in November with one made in February.
-- **The measure.** The number counts only if the half-year figure **printed in the same release** equals the arena's half-year figure for that company, within one unit of the
-  release's rounding. That one check catches another profit line ("core" or "business" profit), another standard, the parent company alone, a wrong company, year or unit.
+- **The measure.** The number counts only if the half-year figure **printed in the same release** is the arena's half-year figure for that company, less than one unit of the
+  release's rounding away. That one check catches another profit line ("core" or "business" profit), another standard, the parent company alone, a wrong company, year or unit.
 - **A range** counts at its middle, in yen, and is marked. **Words** ("high single-digit growth"), a number for **another period** (nine months), a withdrawn number or none: no number.
   Nothing is filled in.
 - **Two readers** write each number down without seeing the other's. Where they differ and the rule for disputes did not settle it before the lock, the number does not count.
 - **Unit:** the company-year and figure in the evidence of the arena's lock (119 for revenue, 112 for operating profit), if its fiscal year has not ended on the day of this lock.
   If the lock comes after 31 December 2026, the 17 companies whose year ends that day are shown and carry no evidence.
 
-Why a company-year is outside is written into the lock by the program, one of: `outside_the_arenas_evidence`, `not_read` (the site refused, or its terms do not allow it),
-`company_gives_none`, `words_only`, `another_period`, `withdrawn`, `said_after_the_day`, `readers_differ`, `another_measure`, `not_comparable`, `year_ended_before_lock`.
+Why a company-year is outside is written into the lock by the program, one of: `outside_the_arenas_evidence`; `not_read` (the site refused, or nobody said yes to its terms); `none`, `words`, `other_period`,
+`withdrawn` (what the company said); `other_measure`, `measure_not_checked`; `open_dispute`; `not_comparable`; `year_ended_before_lock`. How the numbers are read stands in [`data/GUIDANCE.md`](../data/GUIDANCE.md).
 
 **Who is missing is not chance.** Companies in trouble or in the middle of a merger give no number more often, and some large groups' sites refuse a program. Every claim is therefore
 about **companies whose number could be read**. How far the plain sum missed for the others is printed beside it.
@@ -70,7 +70,10 @@ Outcome, closing day (31 July 2027) and the reasons for leaving out a company-ye
 | **C1** | Revenue: the company's number was closer than the **plain sum** | yes, mean z between 0.15 and 0.35 | The simplest question, and the only one a single year can answer with good odds |
 | **C2**, opened only if C1 came out *closer that year* | Revenue: the company's number was closer than **`hier`**, the model locked for P2 | not clear; if anything the company | What one asks next. The likeliest answer is "cannot tell" |
 
-Both are tested on both sides at 5%, so each can come out the other way; the order keeps the chance of any false statement in the claimed direction at 2.5%.
+**Why the company is expected ahead.** It knows more (section 3), and where the question was asked before it came out ahead: a 2025 working paper on listed Japanese firms, 2002 to 2023, found the companies' own earnings
+forecasts more accurate than three machine learning methods ([Aoki, Ishida, Jin, Yoneda](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5365902), abstract read). This project does not claim to be the first to ask.
+
+Both are tested on both sides at 5%, so each can come out the other way; the order keeps the chance of a false "closer that year" for the company, in either claim, at about 2.5%.
 
 **Printed with their intervals, without a claim:** the company against `share` (revenue), against the plain sum and `pool` (operating profit); and whether a model **adds** something to the company's number:
 
@@ -92,6 +95,7 @@ Three sentences look alike and are not:
 **The test for sentence 2.** The mean of z, its standard error with all companies of an industry moving together, Student's t with one degree less than there are industries. It is read **once**, when the year is
 closed. Before that only the number of outcomes is shown: those that report first are not a sample. A comparison on a single cross-section is possible on condition of that period's shocks
 ([Qu, Timmermann, Zhu](https://rady.ucsd.edu/_files/faculty-research/timmermann/Crosssectional%20Comparison%20Tests_January_27_2021.pdf)), and that condition is the words "in fiscal 2026".
+The test itself is not theirs: they need units that are independent once the common shocks are given, and do not say how few industries are enough. That a t over so few industries keeps its level rests on our own simulation (below).
 With fewer than 40 outcomes, or fewer than 10 industries, there is **no verdict**, only a table.
 
 | Word | When, after the close |
@@ -111,22 +115,23 @@ of 0.3, the evidence would read 2.4, 6.3, 17.6 and 52 after one to four years; a
 ### The odds
 
 Simulated before any number was read (`python -m guidance.power`; all rows in [`guidance/record/power.md`](../guidance/record/power.md)). The misses of the arithmetic and the models are real ones; **everything about the companies' numbers is a guess.**
-"Typical" below: the company misses by 1/1.6 of what `hier` misses by. "Cautious": its number also lies half a typical miss too low.
+"Typical" below: the company misses by 1/1.6 of what `hier` misses by. "Cautious": its number also lies half a typical miss too low; "optimistic": as much too high.
 
-| Outcomes scored | C1 comes out: as good as the model | C1: typical | C1: typical, cautious | C2 comes out: typical | C2: typical, cautious |
-|---:|---:|---:|---:|---:|---:|
-| 102 | 72% | 97% | 86% | 56% | 19% |
-| 60 | 70% | 92% | 80% | 41% | 15% |
-| 45 | 66% | 89% | 76% | 35% | 13% |
-| 45, from 10 industries only | 62% | 85% | 71% | 30% | 11% |
+| Outcomes scored | C1 comes out: as good as the model | C1: typical | C1: typical, cautious | C1: typical, optimistic | C2 comes out: typical | C2: typical, cautious |
+|---:|---:|---:|---:|---:|---:|---:|
+| 102 | 72% | 97% | 86% | 96% | 55% | 20% |
+| 60 | 70% | 92% | 80% | 92% | 42% | 15% |
+| 45 | 67% | 89% | 77% | 87% | 35% | 13% |
+| 45, from 10 industries only | 62% | 85% | 71% | 84% | 31% | 12% |
 
-- C1 loses little when fewer companies can be read, and more when companies are cautious. C2 mostly ends "cannot tell".
+- C1 loses little when fewer companies can be read, and more when companies are cautious. Optimism costs it next to nothing, because the plain sum itself is usually too low.
+  C2 mostly ends "cannot tell".
 - If there is nothing to find, "closer" is said in 3.0% of simulated years instead of 2.5%. Counting every company singly would say it in 4.8%.
 - **Read as "as a rule", the same test is wrong in 6% to 29%** of years, depending on how much luck the companies of a year share.
 
 ## 7. The lock
 
-- **In it:** every number with its day, address, unit, document hash and both readers' agreement, also the ones that do not count and why; the compared points; claims, test and borrowed scatter; the
+- **In it:** what each company had said by that day, with day, address and document hash, also where it does not count and why; worked out again from both readers' forms, which are named by their hashes; the compared points; claims, test and borrowed scatter; the
   hash of Part I and of **every** file that was read to make it, the arena's lock among them. `python -m guidance.locking` does not exist on purpose: a lock is made by a person who has read this page.
 - **When:** public by 20 January 2027. **Not after 31 January**: from then on nine-month releases move the companies' numbers. They could not change a number in the lock, since only numbers up to the half-year report count; they could change what we would like to claim.
   If it is late, fiscal 2026 is shown without a claim.

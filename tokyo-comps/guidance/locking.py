@@ -2,7 +2,7 @@
 
 A lock is a folder `guidance/record/<fiscal year>/`:
 
-    numbers.csv      the companies' numbers as they were read, one row per company-year and figure of the arena's lock; also the ones that do not count
+    numbers.csv      what each company had said by the day of its half-year report, one row per company-year and figure of the arena's lock, also where nothing counts
     forecasts.csv    the points that are compared: company, half and half, on the arena's scale
     lock.json        claims, test, who is in the evidence and who is not and why, and the SHA-256 of EVERY file that was read to make it
     SHA256SUMS       of the three
@@ -23,22 +23,19 @@ from typing import Any, Mapping, Sequence
 from arena import locking as arena
 from arena.locking import LockError, sha
 
-from . import config
+from . import config, entry
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / "guidance" / "record"
 PROTOCOL = ROOT / "docs" / "GUIDANCE.md"
 SCHEMA = "tokyo-comps/guidance-lock@1"
 MIDDLE = 9                              # of the 19 quantiles
-COLUMNS = ("code", "fy_end", "target", "kind", "low", "high", "unit", "ytd_actual", "label", "standard", "said_on", "first_on", "url", "document_sha256",
-           "agreed", "note")
-SAID = ("point", "range")
-WHY = {"none": "company_gives_none", "words": "words_only", "other_period": "another_period", "withdrawn": "withdrawn",
-       "not_reached": "not_read"}       # not_reached: we could not read it, or may not
-KINDS = (*SAID, *WHY)
+INPUTS = ("sources.csv", "readings/A.csv", "readings/B.csv", "decisions.csv", "guidance.csv")      # of data/guidance/: what was read, by whom, and what a program made of it
+COLUMNS = ("code", "fiscal_year_end", "target", "kind", "low", "high", "release", "said_on", "change", "label", "standard", "scope", "half_check", "settled_by_hand",
+           "address", "sha256", "why_not")
 POINT_COLUMNS = ("entrant", "code", "fy_end", "target", "value")
 FILES = ("numbers.csv", "forecasts.csv", "lock.json")
-CODE = ("guidance/config.py", "guidance/compare.py", "guidance/locking.py", "guidance/score.py", "arena/score.py", "arena/locking.py", "arena/sequential.py")
+CODE = ("guidance/entry.py", "guidance/config.py", "guidance/compare.py", "guidance/locking.py", "guidance/score.py", "arena/score.py", "arena/locking.py", "arena/sequential.py")
 
 
 class Reads:
@@ -49,30 +46,22 @@ class Reads:
 
     def text(self, path: Path) -> str:
         data = path.read_bytes()
-        name = path.resolve().relative_to(self.root.resolve()).as_posix() if path.resolve().is_relative_to(self.root.resolve()) else path.name
+        full, root = path.resolve(), self.root.resolve()
+        name = full.relative_to(root).as_posix() if full.is_relative_to(root) else f"{full.parent.name}/{full.name}"
         self.seen[name] = sha(data)
         return data.decode("utf-8")
 
 
 @dataclass(frozen=True)
 class Number:
-    """What a company said in one release. Yen throughout."""
+    """What a company had said by the day its half-year report was filed; one row for every company-year and figure, also where there is nothing."""
     code: str
     fy_end: str
     target: str
-    kind: str
-    low: float | None           # low = high for one number
+    kind: str                   # guidance.entry.KINDS, or "" where no release was read
+    low: float | None           # yen; low = high for one number
     high: float | None
-    unit: float                 # the release's rounding: 1_000_000 where it prints millions
-    ytd_actual: float | None    # the same release's own figure for the half-year, of the same line
-    label: str
-    standard: str
-    said_on: str
-    first_on: str
-    url: str
-    document_sha256: str
-    agreed: bool                # two readers wrote the same down independently
-    note: str
+    why_not: str                # empty where the number counts
 
     @property
     def middle(self) -> float:
@@ -96,58 +85,63 @@ def protocol_part(text: str) -> str:
     return text[start:end].strip().rstrip("-").rstrip()
 
 
+def why_not(standing: Mapping[str, Any] | None, company: Mapping[str, Any], target: str, lock_day: dt.date, disputed: bool = False) -> str:
+    """The reason a company-year is outside the evidence, or "". The first that applies; nobody decides a case by hand. The words of
+    guidance.entry are kept: none, words, other_period, withdrawn, other_measure, measure_not_checked, open_dispute."""
+    if company["set"] != "evidence":
+        return "outside_the_arenas_evidence"
+    if standing is None:
+        return "open_dispute" if disputed else "not_read"
+    if standing["usable"] != "yes":
+        return str(standing["why_not"])
+    if target == "R" and int(standing["low"]) <= 0:
+        return "not_comparable"
+    if dt.date.fromisoformat(company["fy_end"]) <= lock_day:
+        return "year_ended_before_lock"
+    return ""
+
+
+def standing_numbers(folder: Path, arena_lock: arena.Lock, lock_day: dt.date) -> list[dict[str, Any]]:
+    """The last thing each company had said by the day of its half-year report, worked out again from what the two readers wrote."""
+    halves: dict[tuple[str, str], dict[str, Any]] = {}
+    for c in arena_lock.meta["companies"]:
+        halves[c["code"], c["fy_end"]] = {"known_on": c["made"], "half": {t: int(c[t]["ytd"]) for t in arena.TARGETS if c[t] is not None}}
+    try:
+        numbers, disputes, _ = entry.merge(folder, halves)
+        if entry.build(folder, halves)["guidance.csv"] != (folder / "guidance.csv").read_text(encoding="utf-8"):
+            raise LockError("guidance.csv is not what the two readers' entries give: python -m guidance.entry compare")
+    except entry.EntryError as error:
+        raise LockError(f"the companies' numbers cannot be used as they stand: {error}") from error
+    disputed = {(d["code"], d["fiscal_year_end"]) for d in disputes}
+    rows = []
+    for c in sorted(arena_lock.meta["companies"], key=lambda c: str(c["code"])):
+        for t in arena.TARGETS:
+            if c[t] is None:
+                continue
+            said = entry.standing_on(numbers, c["code"], c["fy_end"], t, c["made"])
+            rows.append({**{k: "" for k in COLUMNS}, **{k: v for k, v in (said or {}).items() if k in COLUMNS}, "code": c["code"], "fiscal_year_end": c["fy_end"],
+                         "target": t, "why_not": why_not(said, c, t, lock_day, (c["code"], c["fy_end"]) in disputed)})
+    return rows
+
+
 def read_numbers(text: str) -> list[Number]:
     reader = csv.DictReader(io.StringIO(text))
     if tuple(reader.fieldnames or ()) != COLUMNS:
         raise LockError("the companies' numbers have other columns than agreed: " + ",".join(reader.fieldnames or ()))
-    yen = lambda v: float(v) if v else None                                                        # noqa: E731
-    out = []
-    for r in reader:
-        where = f"{r['code']} {r['target']}"
-        if r["kind"] not in KINDS or r["target"] not in arena.TARGETS or r["agreed"] not in ("yes", "no"):
-            raise LockError(f"{where}: kind, target or agreed is not one of the words allowed")
-        n = Number(r["code"], r["fy_end"], r["target"], r["kind"], yen(r["low"]), yen(r["high"]), float(r["unit"] or 0), yen(r["ytd_actual"]), r["label"], r["standard"],
-                   r["said_on"], r["first_on"], r["url"], r["document_sha256"], r["agreed"] == "yes", r["note"])
-        if n.kind in SAID:
-            if n.low is None or n.high is None or n.low > n.high or (n.kind == "point") != (n.low == n.high):
-                raise LockError(f"{where}: a point needs one value and a range two in order")
-            if not (n.said_on and n.url and len(n.document_sha256) == 64 and n.unit > 0):
-                raise LockError(f"{where}: a number needs its day, address, document hash and unit")
-        elif n.low is not None or n.high is not None:
-            raise LockError(f"{where}: {n.kind}, and yet a value")
-        out.append(n)
-    return out
-
-
-def why_not(n: Number, company: Mapping[str, Any], lock_day: dt.date) -> str | None:
-    """The reason a company-year is outside the evidence, or None. The first that applies; nobody decides a case by hand."""
-    if company["set"] != "evidence":
-        return "outside_the_arenas_evidence"
-    if n.kind in WHY:
-        return WHY[n.kind]
-    if dt.date.fromisoformat(n.said_on) > dt.date.fromisoformat(company["made"]):
-        return "said_after_the_day"
-    if not n.agreed:
-        return "readers_differ"
-    if n.ytd_actual is None or abs(n.ytd_actual - company[n.target]["ytd"]) > n.unit:
-        return "another_measure"            # core profit against operating income, another standard, the parent company alone
-    if n.target == "R" and n.middle <= 0:
-        return "not_comparable"
-    if dt.date.fromisoformat(company["fy_end"]) <= lock_day:
-        return "year_ended_before_lock"
-    return None
+    return [Number(r["code"], r["fiscal_year_end"], r["target"], r["kind"], float(r["low"]) if r["low"] else None, float(r["high"]) if r["high"] else None, r["why_not"])
+            for r in reader]
 
 
 def on_scale(yen: float, target: str, scale: float) -> float:
     return math.log(yen) if target == "R" else yen / scale
 
 
-def points_of(numbers: Sequence[Number], reasons: Mapping[tuple[str, str], str | None], locked: arena.Lock) -> dict[tuple[str, str, str], float]:
-    """The company's number and the middle between it and the locked model, for every number that is a number of the same measure."""
+def points_of(numbers: Sequence[Number], locked: arena.Lock) -> dict[tuple[str, str, str], float]:
+    """The company's number and the middle between it and the locked model: for the evidence, and for numbers that are only outside it by their calendar."""
     models = {(r["entrant"], r["code"], r["target"]): r for r in locked.rows}
     out = {}
     for n in numbers:
-        if n.kind not in SAID or reasons[n.code, n.target] in ("another_measure", "readers_differ", "not_comparable", "said_after_the_day"):
+        if n.low is None or n.why_not not in ("", "year_ended_before_lock"):
             continue
         partner = models[config.PARTNER[n.target], n.code, n.target]
         own = on_scale(n.middle, n.target, partner["scale"])
@@ -160,9 +154,9 @@ def _forecasts_text(points: Mapping[tuple[str, str, str], float], ends: Mapping[
     return ",".join(POINT_COLUMNS) + "\n" + "".join(f"{e},{code},{ends[code]},{t},{value:.9f}\n" for (e, code, t), value in sorted(points.items()))
 
 
-def create(folder: Path, numbers: Path, lock_day: dt.date, arena_folder: Path = arena.RECORD / "2026", protocol: Path = PROTOCOL, root: Path = ROOT,
+def create(folder: Path, guidance: Path, lock_day: dt.date, arena_folder: Path = arena.RECORD / "2026", protocol: Path = PROTOCOL, root: Path = ROOT,
            rehearsal: bool = False) -> Lock:
-    """Once per fiscal year. Refuses a folder that exists, a day after the last one allowed, and rows that are missing, doubled or of nobody."""
+    """Once per fiscal year, from data/guidance/. Refuses a folder that exists, a day after the last one allowed, and entries that do not hold together."""
     if folder.exists():
         raise LockError(f"refused: {folder} exists. A year is locked once; a lock is never replaced")
     if lock_day > config.LOCK_UNTIL:
@@ -172,18 +166,12 @@ def create(folder: Path, numbers: Path, lock_day: dt.date, arena_folder: Path = 
     for name in ("forecasts.csv", "lock.json"):
         reads.text(arena_folder / name)
     part = protocol_part(reads.text(protocol))
-    text = reads.text(numbers)
+    for name in INPUTS:
+        reads.text(guidance / name)
+    standing = standing_numbers(guidance, locked, lock_day)
+    text = entry.as_csv(standing, COLUMNS)
     rows = read_numbers(text)
-    wanted = {(c["code"], t): c for c in locked.meta["companies"] for t in arena.TARGETS if c[t] is not None}
-    keys = [(n.code, n.target) for n in rows]
-    if len(set(keys)) != len(keys) or set(keys) != set(wanted):
-        lost, extra = sorted(set(wanted) - set(keys)), sorted(set(keys) - set(wanted))
-        raise LockError(f"every company-year of the arena's lock needs one row, also when nothing was read: missing {lost[:5]}, not wanted {extra[:5]}, "
-                        f"doubled {len(keys) - len(set(keys))}")
-    if any(n.fy_end != wanted[n.code, n.target]["fy_end"] for n in rows):
-        raise LockError("a number for another fiscal year than the one that was locked")
-    reasons = {(n.code, n.target): why_not(n, wanted[n.code, n.target], lock_day) for n in rows}
-    points = points_of(rows, reasons, locked)
+    points = points_of(rows, locked)
     ends = {c["code"]: c["fy_end"] for c in locked.meta["companies"]}
     forecasts = _forecasts_text(points, ends)
     for name in CODE:
@@ -193,7 +181,7 @@ def create(folder: Path, numbers: Path, lock_day: dt.date, arena_folder: Path = 
             "protocol_sha256": sha(part.encode("utf-8")), "numbers_sha256": sha(text.encode("utf-8")), "forecasts_sha256": sha(forecasts.encode("utf-8")),
             "level": config.LEVEL, "min_scored": config.MIN_SCORED, "min_industries": config.MIN_INDUSTRIES, "borrowed": list(config.BORROWED),
             "claims": [asdict(c) for c in config.CLAIMS], "shown": [list(s) for s in config.SHOWN], "read": dict(sorted(reads.seen.items())),
-            "companies": [{"code": code, "target": t, "fy_end": ends[code], "why_not": why} for (code, t), why in sorted(reasons.items(), key=lambda x: (x[0][1], x[0][0]))]}
+            "companies": [{"code": n.code, "target": n.target, "fy_end": n.fy_end, "why_not": n.why_not or None} for n in sorted(rows, key=lambda n: (n.target, n.code))]}
     folder.mkdir(parents=True)
     contents = {"numbers.csv": text, "forecasts.csv": forecasts, "lock.json": json.dumps(meta, ensure_ascii=False, indent=1) + "\n"}
     for name, content in contents.items():

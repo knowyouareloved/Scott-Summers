@@ -112,7 +112,7 @@ def test_the_odds_in_the_protocol_are_the_simulated_ones():
     result = json.loads((power.OUT / "power.json").read_text(encoding="utf-8"))
     page = (power.ROOT / "docs" / "GUIDANCE.md").read_text(encoding="utf-8")
     columns = [("company, plain sum: closer", 1.0, "fair"), ("company, plain sum: closer", 1.6, "fair"), ("company, plain sum: closer", 1.6, "cautious"),
-               ("company, model: closer", 1.6, "fair"), ("company, model: closer", 1.6, "cautious")]
+               ("company, plain sum: closer", 1.6, "optimistic"), ("company, model: closer", 1.6, "fair"), ("company, model: closer", 1.6, "cautious")]
     for n, label, rows in ((102, "102", "rows"), (60, "60", "rows"), (45, "45", "rows"), (45, f"45, from {power.FEW} industries only", "rows_few_industries")):
         cells = [next(r[name] for r in result[rows] if (r.get("target", "R"), r["n"], r["ratio"], r["world"]) == ("R", n, ratio, world)) for name, ratio, world in columns]
         assert f"| {label} | " + " | ".join(f"{100 * v:.0f}%" for v in cells) + " |" in page

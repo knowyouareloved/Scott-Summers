@@ -51,14 +51,15 @@ For the sealed companies together, over fiscal 2019 to 2025, at the half-year po
 | **U1** | Operating profit: `hier` scores better than the plain sum | mean z 0.107 |
 | **U2** | Revenue: `hier` scores better than `share` | mean z 0.066 |
 
-Each at 2.5%, two-sided. **Test:** the mean over the seven years of the yearly mean z, with industries as clusters (all years of an industry together), t with one degree less than there are industries. The mean CRPS has to agree.
+Each at 2.5%, two-sided. **Test** (`guidance/unseen.py`): the mean over the seven years of the yearly mean z, every year with the same weight; each company against its year's mean, with industries as clusters (all years of an industry
+together); t with one degree less than there are industries. The mean CRPS has to agree. Under 15 industries or without one of the seven years there is no verdict.
 **Word:** "also holds for companies that were not used". Never "proven", never without "in the same years".
 `share` against the plain sum is printed without a claim: for that rule the result is all but foregone. So is `pool`, the model of the arena's P3, if it can be
 carried over: it is a mixture of six forecasts with weights and error pools of their own, all of which would have to be frozen, and each is a chance to let something through.
 
 Both claims are about **all** sealed companies, also those in industries the 136 lack; the two groups are printed apart as well. Banks, insurers and brokers are outside: their reports have no such figures.
 
-**Tables without a claim:** the same by size (thirds of last year's revenue), by industry, by year, for loss-making companies, for industries that the 136 do not have; and whether the 80% ranges held, in each.
+**Tables without a claim:** the same by size (thirds of last year's revenue), by industry, by year, for companies with an operating loss in the first half (on the 136 the model's ranges are far too narrow there), for industries that the 136 do not have; and whether the 80% ranges held, in each.
 
 ## 4. "As it was"
 
@@ -83,7 +84,7 @@ sealed companies are frozen, with their hashes, before the same opening. There i
 For models that forecast companies, industries and the market together:
 
 - **Totals** are scored at each level by itself (company, industry, market), as growth on last year, against the plain sum at that level. No single number over the levels: the largest companies would decide it.
-- **Dependence** is scored by the variogram score beside the energy score, which is weak at noticing wrong correlations ([Scheuerer, Hamill](https://repository.library.noaa.gov/view/noaa/22327), abstract read). Two opponents are fixed: the same forecasts for each company taken as *independent*, and taken as *moving together*. A model of dependence has to come closer than both.
+- **Dependence** is scored by the variogram score beside the energy score, which is weak at noticing wrong correlations ([Scheuerer, Hamill 2015](https://repository.library.noaa.gov/view/noaa/22327), abstract read). Two opponents are fixed: the same forecasts for each company taken as *independent*, and taken as *moving together*. A model of dependence has to come closer than both.
 - **Adding up:** forecasts that were made to add up are never compared with raw ones by the log score, which is not proper there ([Panagiotelis and others 2023](https://ideas.repec.org/a/eee/ejores/v306y2023i2p693-706.html), abstract read).
 - **The market's total gives one outcome a year.** Whether its range is right cannot be shown with seven. A past year's shock can be estimated well from thousands of companies; the *next* one is drawn from a spread learned on seven to nine years, however many companies there are.
 

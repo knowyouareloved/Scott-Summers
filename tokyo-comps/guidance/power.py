@@ -7,7 +7,7 @@ Real: the misses of the plain sum and of the locked models' middles, with their 
 table (arena/out/real/folds.csv.gz, fiscal 2019 to 2025). GUESSED: everything about the companies' own numbers, namely
 
     ratio     the model's typical miss divided by the company's (1.6: the company misses by 1/1.6 of what the model misses by)
-    caution   how far the company's numbers sit below the truth, in typical misses of the model
+    caution   how far the company's numbers sit below the truth, in typical misses of the model; below zero: above it, still optimistic
     shock     how much all companies' numbers of a year, and all of an industry, are off together, in the same unit
     AGREE     how alike company and model miss (correlation 0.45), before caution and shock are added
 
@@ -34,7 +34,7 @@ SEED = 20261227
 STUDIES = 1000                      # per past year and row
 AGREE = 0.45
 RATIOS = (0.8, 1.0, 1.25, 1.6, 2.0)
-WORLDS = (("fair", 0.0, 0.3), ("cautious", 0.5, 0.3), ("cautious, wild year", 0.5, 0.6))
+WORLDS = (("fair", 0.0, 0.3), ("cautious", 0.5, 0.3), ("cautious, wild year", 0.5, 0.6), ("optimistic", -0.5, 0.3))
 SIZES = (119, 102, 60, 45, 30)
 FEW = 10                             # industries that are left when the companies one can read are not spread over all of them
 
@@ -160,7 +160,7 @@ def markdown(result: dict[str, object]) -> str:
     lines = ["# What one fiscal year can show about the companies' own numbers (simulation)", "",
              "**Everything about the companies' numbers in here is a guess, made before any was read.** The misses of the plain sum and the models are real",
              f"(workshop years 2019 to 2025). {result['studies_per_past_year']} studies per past year and row, seed {result['seed']}.",
-             "Ratio: the model's typical miss divided by the company's. Cautious: the company's number half a typical miss too low. Wild year: twice the common shock.",
+             "Ratio: the model's typical miss divided by the company's. Cautious: the company's number half a typical miss too low; optimistic: as much too high. Wild year: twice the common shock.",
              "Each cell: verdict for the first side / for the second; what is missing to 100% ends \"cannot tell\".", ""]
     for target, title in (("R", "Revenue (model: `hier`)"), ("O", "Operating profit (model: `pool`)")):
         lines += [f"## {title}", "", "| Scored | Ratio | World | Company against plain sum | Company against model | Half and half against company |", "|---:|---:|---|---:|---:|---:|"]
