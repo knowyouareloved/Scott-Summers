@@ -1,0 +1,17 @@
+code,robots,robots_read_on,terms,terms_address,terms_read_on,verdict,decided_by,decided_on,note
+2267,no rules: the site answers with a web page,2026-12-27,,,,,,,site in maintenance on that day
+2502,refused: 403,2026-12-27,,,,,,,left alone
+2702,open,2026-12-27,"copying needs consent, quoting parts of the site is refused, asks before an address is printed",https://www.mcdonalds.co.jp/policy/,2026-12-27,,,,the terms its investor site links to; the list of releases is served from ircms.irstreet.com
+3064,connection cut,2026-12-27,,,,,,,left alone
+3086,open except /mt/,2026-12-27,,,,,,,the host that serves the release files cut the connection
+3382,no rules: the site answers with a web page,2026-12-27,no copying except where the law allows it; links need consent,https://www.7andi.com/copyright.html,2026-12-27,,,,
+4452,open for the investor pages,2026-12-27,"no use of any kind without written consent, except personal and not for profit; using the site counts as agreeing",https://www.kao.com/jp/terms-of-use/,2026-12-27,,,,
+4689,refused: 403,2026-12-27,,,,,,,left alone
+4755,"/ir/ closed, /investors/ open",2026-12-27,,,,,,,terms of the corporate site not found
+6146,open,2026-12-27,use beyond private use or what the law allows needs consent; links need consent,https://www.disco.co.jp/jp/lg/,2026-12-27,,,,
+6525,open for the investor pages,2026-12-27,,,,,,,list of releases not found by a program
+7201,"open, names use as AI input as allowed",2026-12-27,rights stay with the company; links to the top page only,https://www.nissan-global.com/JP/ABOUT/,2026-12-27,,,,
+7203,no rules: the site answers with a web page,2026-12-27,no use that infringes its rights; links to the top page only; using the site counts as agreeing,https://global.toyota/jp/terms-of-use/,2026-12-27,,,,
+7974,open for the investor pages,2026-12-27,,,,,,,terms not found
+9020,refused: 403,2026-12-27,,,,,,,left alone
+9501,refused: 403,2026-12-27,,,,,,,left alone

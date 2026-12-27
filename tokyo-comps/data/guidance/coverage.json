@@ -1,0 +1,20 @@
+{
+ "schema": "tokyo-comps/guidance@1",
+ "company_years": 123,
+ "states": {
+  "no_decision_on_terms": 123
+ },
+ "standing_on_the_filing_day": {
+  "R": {
+   "nothing_read": 123
+  },
+  "O": {
+   "nothing_read": 123
+  }
+ },
+ "two_readings": {
+  "releases_read_twice": 0,
+  "fields_compared": 0,
+  "fields_that_differed": 0
+ }
+}
