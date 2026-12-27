@@ -4,7 +4,7 @@
 .heads .lead { max-width: 56ch; margin-top: 12px; }
 .now { min-height: 11em; } .now .who b { font-size: clamp(26px, 2.8vw, 38px); font-stretch: 82%; letter-spacing: -.01em; line-height: 1.15; font-variant-numeric: tabular-nums; } .now .who small { font-size: 16px; color: var(--muted); }
 #says { font-size: 21px; font-weight: 700; line-height: 1.35; margin-top: 6px; max-width: 36em; text-wrap: pretty; } #more { margin-top: 6px; max-width: 60ch; }
-.tide { overflow-anchor: none; } /* the sentences change length while the day is pulled */
+html, .tide { overflow-anchor: none; } /* the sentences change length while the day is pulled: on html it holds for the window itself, whatever stands below */
 .choose { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 30px; padding: 14px var(--edge); }
 .tides fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } .tides legend { padding: 0; font-weight: 700; }
 .pills { display: flex; flex-wrap: wrap; align-items: center; } .pills legend:not(.vh) { float: left; margin-right: 12px; }
