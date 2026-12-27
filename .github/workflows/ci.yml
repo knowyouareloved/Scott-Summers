@@ -315,6 +315,13 @@ jobs:
     - name: The simulation behind the choice of joint scores gives the committed numbers
       if: '!cancelled()'  # each step says its own, whatever the one before found
       run: python -m guidance.joint_power --check
+    # The total of all companies, day by day (docs/TIDE.md): from committed tables alone, about two minutes.
+    - name: Types of the tide package
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: mypy --config-file tide/mypy.ini
+    - name: Seven seasons of the total, and fiscal 2026 so far, come out as committed
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: python -m tide.study --smoke --check && python -m tide.study --check
     - name: Joint forecasts, totals and unseen companies on a made-up panel give the committed result, byte for byte
       if: '!cancelled()'  # each step says its own, whatever the one before found
       run: python -m guidance.study --smoke --check
@@ -370,6 +377,8 @@ jobs:
       run: python home/tools/trace.py --check
     - name: The forecasts of "Who is closer?" are the locked ones, and the stars stand where the cases put them
       run: python home/tools/company.py --check && python home/tools/sky.py --check
+    - name: The seasons of "When is the whole known?" are the committed ones
+      run: python home/tools/tide.py --check
     - run: npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1
     - run: npx playwright install --with-deps chromium firefox webkit
     - run: node home/tests/browser.mjs
@@ -385,6 +394,10 @@ jobs:
         AXE: node_modules/axe-core/axe.min.js
         AXE_REQUIRED: '1'
     - run: node home/tests/browser-company.mjs
+      env:
+        AXE: node_modules/axe-core/axe.min.js
+        AXE_REQUIRED: '1'
+    - run: node home/tests/browser-tide.mjs
       env:
         AXE: node_modules/axe-core/axe.min.js
         AXE_REQUIRED: '1'

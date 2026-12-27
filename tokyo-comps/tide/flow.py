@@ -95,7 +95,8 @@ def resolved(rows: Sequence[Row]) -> float:
 
 def learn_all(earlier: Sequence[Basket], day: dt.date, industries: Sequence[str], draws: int, tag: str) -> Learned:
     """From earlier baskets of the same target, and of them only what had been filed by `day`."""
-    news, surprise, halves = [], [], []
+    news: list[together.Year] = []
+    surprise: list[together.Year] = []
     seen = [[r for r in basket.rows if r.half_day is not None and r.half_day <= day] for basket in earlier]
     v = resolved([r for rows in seen for r in rows])
     for basket, rows in zip(earlier, seen):

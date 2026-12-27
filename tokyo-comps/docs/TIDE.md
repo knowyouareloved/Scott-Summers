@@ -147,3 +147,85 @@ given what has been reported agree with the exact conditional normal distributio
 
 The year in progress is shown as it stood on the last day the panel knows (24 December 2026): a nowcast from public reports, exploratory, **not locked**, no advice. It uses the way chosen above and
 learns from fiscal 2025 and earlier. The few annual reports of fiscal 2026 already filed enter the total as figures; how well single companies were forecast is not printed, as everywhere in this project.
+
+---
+
+# Part II. What came out
+
+***Workshop, exploratory, seven totals.** Every number is in [`tide/out/real/tables.md`](../tide/out/real/tables.md) (`python -m tide.study`), day by day in `path.csv` beside it. The fourteen
+totals and the plain sums of 30 November were counted a second time by a throwaway program that shares no code with the package; they agree to five digits.*
+
+## 1. The losses first
+
+1. **For sales, sharing a year and an industry did not earn its place** by the rule of section 7. Against `apart` the interval score was 1.39 times (`together`), 1.27 times (`hearing`) and 1.44 times (`stretched`) as high, though
+   lower in 4 of 7 years each. So `apart` is what the page shows, and **its 80% range is too narrow**: on 30 November it held 3 of 7 totals. If it were right, three or fewer would happen once in thirty times.
+2. **That rule was a poor one, and I keep it.** It averages yearly ratios, and a ratio can grow without limit but never fall below zero: three calm years in which a narrow range happened to hold (ratios of about 2) outweigh four in which it failed.
+   The ratio of the means over years, computed after the first table, is 0.74 for `hearing`, and 0.84 for the CRPS: it would have chosen `hearing` for sales too. Changing a rule because its answer is disliked would make every number here worthless, so
+   the page shows `apart` for sales, says how close it was, and lets the reader switch.
+3. **For profit `hearing` is kept** (interval score 0.77, CRPS 0.77, held 5 of 7 on 30 November against 3), but it was better in 4 years, level in fiscal 2023, and worse in 2024 and 2025. `stretched` was worse in every year but one, level there: one wild year, and
+   all ranges of the following years are far too wide.
+4. **Addition was closer where the model should shine.** Once every half-year report is in, the sum of plain sums missed the profit total by 6.0% of last year's on average, the model's middle by 6.7%; on 31 May 5.8% and 6.3%. For sales, growth carried was closer
+   in June (0.59% against 1.28% on 20 June). The model's middle was closer than all three rules for profit on 31 August, 31 October, 10 November (8.2%; the best rule 9.9%) and on both days of June, and for sales on 1 July, 31 August, 31 October, 30 November and 31 March.
+5. **The first voices mislead.** On 1 July the few half-year reports that are in come from companies whose year began in autumn; their half ended in spring. Listening to them made the sales forecast worse (mean miss 9.3% against 6.7%).
+6. **The two judges disagree, in both figures.** The variogram within industries says yes to shared parts for sales (0.88 on the opening day and 0.93 on 30 November, better in 6 of 7 years each) and no for profit (0.98 and 1.04; 3 and 2 of 7): the opposite of what the total says.
+   (`guidance/` found 0.97 for sales with another unit, widths in place of scores.) That is what seven years look like.
+
+## 2. Is the total known long before the last report?
+
+**No.** Mean width of the 80% range shown, in percent of last year's total, and in how many years it held:
+
+| | 1 July (6 years) | 31 October | 30 November | 31 May | 25 June |
+|---|---:|---:|---:|---:|---:|
+| Sales, `apart` | 6.4, held 3 | 5.8, held 3 | 2.1, held 3 | 2.0, held 3 | 0.6, held 3 |
+| Operating profit, `hearing` | 48, held 4 | 37, held 5 | 17, held 5 | 15, held 5 | 6, held 5 |
+| Halves in, years in (of last year's sales, sales basket) | 3%, 0% | 18%, 1% | 100%, 2% | 100%, 16% | 100%, 82% |
+
+- November takes about two thirds of the width away. From December to the end of May almost nothing is learned. The rest comes in the second half of June.
+- **As good as known** (section 1). Profit: in June in five years, on the day of the last report in one (2022), and on 29 November in fiscal 2019, when the range was wrong. Sales: in June in four years; before June in three, of which two (2019, 2020) then missed on most days.
+- **A range is right or wrong for a whole year.** The sales range shown held what came on 8 of 1,031 days in fiscal 2020 to 2022 and on 1,110 of 1,118 in 2023 to 2025. Whoever counts days there counts one year several hundred times.
+
+## 3. Known answers
+
+[`tide/out/known/known.md`](../tide/out/known/known.md): KNOWN_PLACEHOLDER
+
+## 4. The stand-in
+
+[`tide/out/standin/standin.md`](../tide/out/standin/standin.md): the published 19 quantiles against the model's own 199 levels, sampled again with the arena's seeds. The middle of the total hardly moves (median 0.1% to 1.7% of the range's width). **The range is 5% to 9% too narrow with the 19**, because
+the far tails of a few large companies are cut. Both choices of section 7 stay the same; the sales range on 30 November holds 4 of 7 with the 199 and 3 of 7 with the 19. The tables and the page use the 19, because they can be checked in minutes from committed files.
+
+## 5. Fiscal 2026 as of 24 December 2026
+
+A nowcast from public reports, exploratory, not locked. All half-year reports are in, and 11 annual ones (3% of last year's sales).
+
+| Change on last year | Shown: 80% range (middle) | The other way | Sum of plain sums | Sum of usual shares | Growth carried |
+|---|---|---|---:|---:|---:|
+| Sales, 133 companies | +10.2% to +12.1% (+11.2%), `apart` | +10.2% to +13.3%, `hearing` | +6.2% | +12.5% | +12.6% |
+| Operating profit, 126 companies | +8% to +24% (+16%), `hearing` | +11% to +22%, `apart` | +10% | +20% | +20% |
+
+For sales read this with section 1: ranges like this one held 3 of 7 times.
+
+## 6. Limits found on the way
+
+- Early closers of a year are partly known to the later fits of `hier`, and their surprises are heard here again: a small double count in autumn.
+- News is counted in units of the start-of-year range. For profit those ranges were far too narrow (learned stretch 1.7 to 2.2), so one company with a tiny range can shout. Scores are held within 6.
+- The shares ry and rs are learned from earlier years and not revised by the year itself. A year of a new kind (2020) is heard with the ears of the old ones.
+- The day of filing is not the day of knowing (section 3 of Part I). For the exchange, the last two weeks of June happen weeks earlier.
+
+# Part III. A proposal: the total of fiscal 2026 on the record
+
+*For the owner and the keeper of the protocols. Nothing is locked by this page.*
+
+- **What:** the 19 quantiles of the total of 24 December 2026, sales and operating profit, by all four ways, and the three simple rules, for the companies of the arena's lock whose year had not ended on the day of the lock.
+- **What is new in it:** only how the companies are added up. Their own forecasts are locked and public since 25 December.
+- **What decides:** nothing in one year. A total is one number. The use is to begin a series in which the choice of section 7 is made on new years, with the ratio of the means in place of the mean of the ratios, and that change is written down before.
+- **When:** before 31 January 2027, or not for this year: the December companies announce in February. Outcomes by the rules of Part I, section 4, closing 31 July 2027.
+- **My advice:** do it with the next lock that is made anyway, not alone. The page needs none of it.
+
+# Deviations from Part I
+
+| # | What | Why |
+|---|---|---|
+| D1 | The ratio of the means over years stands beside the registered mean of the yearly ratios. It decides nothing | Added after the first table, when the weakness of the registered one was seen (Part II, 1, point 2) |
+| D2 | Fiscal 2026 is shown with all four ways in the tables and with two on the page, not only with the chosen one | The chosen one is known to be too narrow for sales |
+| D3 | Section 9's "world as assumed" is two worlds: shares drawn from the prior, which is what "drawn from the model" means, and shares fixed a little above its mean | Written before the first invented table |
+| D4 | The page opens with operating profit | More is open there, so the narrowing can be seen |

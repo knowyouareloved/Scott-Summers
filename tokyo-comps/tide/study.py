@@ -163,7 +163,7 @@ def choose(years: dict[str, Any]) -> dict[str, Any]:
     taken, steps = "apart", []
     for way in config.WAYS[1:]:
         ratio = {score: [mean(y, way, score) / mean(y, taken, score) for y in years.values()] for score in ("interval", "crps")}
-        step = {"way": way, "against": taken, "interval": float(np.mean(ratio["interval"])), "better_years": int(np.sum(np.array(ratio["interval"]) < 1)),
+        step: dict[str, Any] = {"way": way, "against": taken, "interval": float(np.mean(ratio["interval"])), "better_years": int(np.sum(np.array(ratio["interval"]) < 1)),
                 "crps": float(np.mean(ratio["crps"])), "by_year": dict(zip(years, ratio["interval"])),
                 "of_means": {score: float(np.mean([mean(y, way, score) for y in years.values()]) / np.mean([mean(y, taken, score) for y in years.values()]))
                              for score in ("interval", "crps")}}

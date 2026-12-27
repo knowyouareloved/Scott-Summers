@@ -112,12 +112,14 @@ def read(root: Path, name: str, panel: Panel, now: bool = True) -> list[Basket]:
         for year in sorted(by_year):
             if year > config.OPEN_YEAR:
                 continue
-            rows, gone = [], []
+            rows: list[Row] = []
+            gone: list[tuple[str, float]] = []
             for key, r in sorted(by_year[year], key=lambda pair: pair[0]):
                 row, reason = _row(target, r, float(flat[key]), half["rest"].get(key), half["share"].get(key), model.get(key), panel, year)
-                (gone if reason else rows).append(reason or row)
-                if reason:
-                    gone[-1] = (reason, float(r["rev0"]))
+                if row is not None:
+                    rows.append(row)
+                else:
+                    gone.append((str(reason), float(r["rev0"])))
             if not rows:
                 continue
             every = sum(row.scale for row in rows) + sum(scale for _, scale in gone)

@@ -1,5 +1,5 @@
 // Writes the pages that need no JavaScript: index.html (English), home/ja.html, home/play.html, home/play.ja.html and
-// 404.html, home/shape.html and home/shape.ja.html, and the pages of trace/, machine/, company/ and sky/. One template, two languages, and every figure that can be counted is counted from a committed file.
+// 404.html, home/shape.html and home/shape.ja.html, and the pages of trace/, machine/, company/, sky/ and tide/. One template, two languages, and every figure that can be counted is counted from a committed file.
 //
 //   node home/build.mjs            write them
 //   node home/build.mjs --check    fail if a committed page is not what this script writes
@@ -15,6 +15,9 @@ import { voices, reach, grounds, distance } from "./company/contest.js";
 import { ruler, MARK } from "./company/draw.js";
 import { pages as sky, sky as stars, FIRST as LAST_YEAR, facts as SKY } from "./sky/page.mjs";
 import { view, place, radius } from "./sky/sky.js";
+import { pages as tide, tide as seasons, FIRST as SEASON, FIGURE, STILL } from "./tide/page.mjs";
+import { picture } from "./tide/draw.js";
+import { WORDS as WORDS_OF_TIDE } from "./tide/words.js";
 
 const at = (p) => new URL(`../${p}`, import.meta.url), json = (p) => JSON.parse(readFileSync(at(p), "utf8"));
 /** Where GitHub Pages serves the repository. Only the 404 page and the absolute links a share needs know it. */
@@ -196,6 +199,11 @@ function front(lang) {
     <h2><a href="${base}home/sky/${lang === "ja" ? "ja.html" : ""}">${t.sky}</a></h2>
     <p>${t.skySay}</p>
   </article>
+  <article class="tide">
+    ${tideGlimpse()}
+    <h2><a href="${base}home/tide/${lang === "ja" ? "ja.html" : ""}">${t.tide}</a></h2>
+    <p>${t.tideSay}</p>
+  </article>
 </section>
 
 <section class="found wrap" aria-labelledby="found">
@@ -300,10 +308,15 @@ function rulerGlimpse() {
   const tag = ([name, a]) => `<${name}${attrs(a)}/>`, rows = list.map((v, i) => `<path class="row${i ? "" : " lit"}" d="M0 ${(i * step).toFixed(1)}h${x}v${step.toFixed(1)}H0z"/><g class="mark${i ? "" : " lit"}">${tag(MARK[v.id](x - 40, +ys[v.id].toFixed(1), 9))}</g>`).join("");
   return `<svg class="glimpse" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${rows}${d.shapes.map(tag).join("")}<circle class="held-end" cx="${d.at.toFixed(1)}" cy="${d.Y(end).toFixed(1)}" r="15"/></svg>`;
 }
+/** The page's own picture of its first season on 31 December, without its words. */
+function tideGlimpse() {
+  const W = 1280, H = 270, target = seasons.targets[FIGURE], p = picture({ W, H, edge: 24, s: target.years[SEASON], target: FIGURE, way: target.way, day: STILL, w: WORDS_OF_TIDE.en });
+  return `<svg class="glimpse" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${p.shapes.filter(([name]) => name !== "text").map(([name, a]) => `<${name}${attrs(a)}/>`).join("")}<circle class="held-end" cx="${p.x.toFixed(1)}" cy="${p.y}" r="15"/></svg>`;
+}
 
 /** What a page in a folder of its own is given (home/trace/page.mjs): it imports nothing from here, so there is no circle. */
 export const KIT = { shell, esc, more, json, CODE, FACTS };
-export const PAGES = { "index.html": () => front("en"), "home/ja.html": () => front("ja"), "home/play.html": () => play("en"), "home/play.ja.html": () => play("ja"), "home/shape.html": () => shape("en"), "home/shape.ja.html": () => shape("ja"), "404.html": lost, ...trace(KIT), ...machine(KIT), ...company(KIT), ...sky(KIT) };
+export const PAGES = { "index.html": () => front("en"), "home/ja.html": () => front("ja"), "home/play.html": () => play("en"), "home/play.ja.html": () => play("ja"), "home/shape.html": () => shape("en"), "home/shape.ja.html": () => shape("ja"), "404.html": lost, ...trace(KIT), ...machine(KIT), ...company(KIT), ...sky(KIT), ...tide(KIT) };
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").at(-1))) {
   const check = process.argv.includes("--check"), stale = [];

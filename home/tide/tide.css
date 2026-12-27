@@ -2,7 +2,7 @@
 .heads { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; padding: clamp(18px, 2.2vw, 32px) var(--edge) 0; }
 .heads h1 { font-weight: 700; font-stretch: 75%; letter-spacing: -.02em; line-height: .98; font-size: clamp(38px, 4.8vw, 68px); text-wrap: balance; } .heads h1:lang(ja) { font-size: clamp(27px, 3.3vw, 46px); line-height: 1.3; letter-spacing: 0; word-break: auto-phrase; }
 .heads .lead { max-width: 56ch; margin-top: 12px; }
-.now { min-height: 12.4em; } .now .who b { font-size: clamp(26px, 2.8vw, 38px); font-stretch: 82%; letter-spacing: -.01em; line-height: 1.15; font-variant-numeric: tabular-nums; } .now .who small { font-size: 16px; color: var(--muted); }
+.now { min-height: 11em; } .now .who b { font-size: clamp(26px, 2.8vw, 38px); font-stretch: 82%; letter-spacing: -.01em; line-height: 1.15; font-variant-numeric: tabular-nums; } .now .who small { font-size: 16px; color: var(--muted); }
 #says { font-size: 21px; font-weight: 700; line-height: 1.35; margin-top: 6px; max-width: 36em; text-wrap: pretty; } #more { margin-top: 6px; max-width: 60ch; }
 .choose { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 30px; padding: 14px var(--edge); }
 .tides fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } .tides legend { padding: 0; font-weight: 700; }
@@ -11,14 +11,14 @@
 .pills :checked + span { background: var(--ink); color: var(--paper); font-weight: 700; } .pills :focus-visible + span { outline: 3px solid currentColor; outline-offset: 2px; } .pills [value="2026"]:not(:checked) + span { outline: 1px dashed var(--muted); outline-offset: -3px; }
 #play { margin-left: auto; min-width: 11em; text-align: center; }
 
-.flow { position: relative; height: clamp(380px, 54vh, 520px); border-block: 1px solid var(--rule); overflow: clip; cursor: pointer; } .flow svg { display: block; width: 100%; height: 100%; }
+.flow { position: relative; height: clamp(380px, 55vh, 520px); border-block: 1px solid var(--rule); overflow: clip; cursor: pointer; } .flow svg { display: block; width: 100%; height: 100%; }
 .flow:not([data-ready]) { height: auto; cursor: default; }
 .flow .sun { fill: var(--sun); } .flow text { font: 400 15px var(--font); fill: currentColor; font-variant-numeric: tabular-nums; } .flow .l { color: var(--on-sun); } .flow .r { color: var(--ink); }
 .flow path { fill: none; stroke: currentColor; } .flow .line { stroke-width: 1; opacity: .28; } .flow .zero { opacity: .8; } .flow .base { opacity: .8; }
 .flow .band { fill: currentColor; stroke: none; opacity: .24; } .flow .middle { stroke-width: 2.5; stroke-linejoin: round; } .flow .now { stroke: var(--ink); stroke-width: 9; } .flow .ahead { stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .75; }
 .flow .half { fill: var(--sun); stroke: currentColor; stroke-width: 1.5; } .flow .whole { fill: currentColor; } .flow .came { stroke-width: 2.5; } .flow .dot { fill: currentColor; }
 .flow text.big { font-size: 26px; font-weight: 700; font-stretch: 85%; } .flow text.num { font-size: 17px; } .flow .tick { opacity: .85; }
-.flow .handle { cursor: ew-resize; touch-action: pan-y; } .flow .knob::before { rotate: 90deg; } .flow .pull { right: auto; left: 100%; margin-left: -6px; } .flow .unset .knob { animation-name: nudge-x; } @keyframes nudge-x { 50% { translate: 16px 0; } }
+.flow .handle { cursor: ew-resize; touch-action: pan-y; } .flow .knob::before { rotate: 90deg; } .flow .pull { right: auto; left: 100%; margin-left: -6px; background: var(--paper); padding: 0 5px; } .flow .unset .knob { animation-name: nudge-x; } @keyframes nudge-x { 50% { translate: 16px 0; } }
 .flow .handle:focus-visible .knob { outline-color: var(--ink); }
 
 .under { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px 56px; padding: 16px var(--edge) 0; } #parts, .under legend { font-weight: 700; }
@@ -33,9 +33,10 @@
 .trial { background: var(--ink); color: var(--paper); font-weight: 700; padding: 10px var(--edge); }
 
 @media (max-width: 760px) {
-  .heads, .under { grid-template-columns: minmax(0, 1fr); } .heads .lead { font-size: 16px; line-height: 1.45; } .now { margin-top: 14px; min-height: 15em; } #says { font-size: 19px; }
+  .tide { display: flex; flex-direction: column; } .heads { display: contents; } .heads > div { padding: 0 var(--edge); } .heads h1 { padding-top: 10px; } .heads .lead { font-size: 16px; line-height: 1.4; margin-top: 8px; } .choose, .under { order: 1; }
+  .under { grid-template-columns: minmax(0, 1fr); } .now { margin: 12px 0 8px; min-height: 11.4em; } #says { font-size: 18px; line-height: 1.3; margin-top: 2px; } #more { font-size: 15px; line-height: 1.4; margin-top: 4px; }
   .choose { gap: 4px 16px; } .pills span { padding: 9px 8px; } .pills legend:not(.vh) { float: none; width: 100%; } #play { margin-left: 0; }
-  .flow { height: 400px; } .flow text { font-size: 13px; } .flow text.big { font-size: 21px; } .flow text.num { font-size: 15px; }
+  .flow { height: 320px; } .flow text { font-size: 13px; } .flow text.big { font-size: 21px; } .flow text.num { font-size: 15px; }
   .tides .three { grid-template-columns: minmax(0, 1fr); }
   .numbers thead { display: none; } .numbers tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--rule); } .numbers :is(th, td) { display: block; border: 0; padding: 1px 0; } .numbers td::before { content: attr(data-head); color: var(--muted); } .numbers em { display: inline; }
 }
