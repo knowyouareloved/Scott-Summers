@@ -1,0 +1,298 @@
+"""market/: census, split, fetch, seal, checks. Invented companies and a stand-in server (market/rehearse.py)."""
+import datetime as dt
+import gzip
+import json
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from market import census as ce, fetch as fe, gates, rehearse as rh, seal, split
+from market.polite import COOL_DOWN, REST, Stop
+from pipeline import archive as ar, inyear as iy, panel as pn, parse as ps, synthetic as sy
+
+ROOT = Path(__file__).resolve().parents[1]
+NEVER = float("inf")
+quiet = lambda *a, **k: None  # noqa: E731
+
+
+@pytest.fixture(scope="module")
+def world():
+    return sy.generate()
+
+
+@pytest.fixture(scope="module")
+def held(world, tmp_path_factory):
+    """A census without a fault, and its reports."""
+    work = tmp_path_factory.mktemp("census")
+    clock = rh.Clock()
+    server = rh.Server(world, clock)
+    assert ce.ask(rh.client(server, world["today"]), ce.Days(work), NEVER, clock, quiet) == (0, "")
+    ce.build(ce.Days(work), work / "out")
+    return work, server, fe.read_reports(work / "out" / "reports.csv.gz")
+
+
+# -- the client -----------------------------------------------------------------
+def one_day(world, faults, key=rh.KEY):
+    clock = rh.Clock()
+    server = rh.Server(world, clock, faults)
+    return rh.client(server, world["today"], key), server, clock
+
+
+def test_it_rests_after_every_answer(world):
+    client, server, _ = one_day(world, {})
+    for i in range(5):
+        client.lists(dt.date(2020, 6, 1) + dt.timedelta(days=i))
+    times = [t for t, _ in server.asked]
+    assert min(b - a for a, b in zip(times, times[1:])) >= REST
+
+
+def test_the_first_429_costs_five_minutes_and_doubles_the_rest_and_the_second_ends_the_run(world):
+    client, server, _ = one_day(world, {1: rh.too_many, 5: rh.too_many})
+    client.lists(dt.date(2020, 6, 1))
+    assert server.asked[1][0] - server.asked[0][0] >= COOL_DOWN
+    client.lists(dt.date(2020, 6, 2))
+    assert server.asked[2][0] - server.asked[1][0] >= 2 * REST
+    client.lists(dt.date(2020, 6, 3))
+    with pytest.raises(Stop, match="429"):
+        client.lists(dt.date(2020, 6, 4))
+    assert len(server.asked) == 5
+
+
+def test_a_refused_key_ends_the_run_with_one_question_and_is_not_repeated(world):
+    client, server, _ = one_day(world, {}, key="wrong-key-value")
+    with pytest.raises(Stop) as e:
+        client.lists(dt.date(2020, 6, 1))
+    assert client.asked == 1 and "wrong-key-value" not in str(e.value)
+
+
+def test_five_requests_in_a_row_that_never_come_right_end_the_run(world):
+    client, server, _ = one_day(world, {n: rh.broken for n in range(1, 100)})
+    said = []
+    with pytest.raises(Stop, match="in a row"):
+        for i in range(9):
+            try:
+                client.lists(dt.date(2020, 6, 1) + dt.timedelta(days=i))
+            except Stop:
+                raise
+            except Exception as e:
+                said.append(str(e))
+    assert len(said) == 4 and client.asked == 15
+
+
+def test_the_key_is_struck_out_of_a_dropped_line(world):
+    client, _, _ = one_day(world, {n: rh.dropped for n in range(1, 9)})
+    with pytest.raises(Exception) as e:
+        client.lists(dt.date(2020, 6, 1))
+    assert rh.KEY not in str(e.value) and "***" in str(e.value)
+
+
+# -- the census -----------------------------------------------------------------
+def test_every_day_once_and_the_oldest_first(world, held):
+    _, server, _ = held
+    asked = [what for _, what in server.asked]
+    assert asked == sorted(set(asked)) and asked[0] == "2016-12-01" and asked[-1] == "2026-11-30"
+
+
+def test_a_census_killed_twice_is_the_census_that_was_not(world, held, tmp_path):
+    work, _, _ = held
+    clock = rh.Clock()
+    server = rh.Server(world, clock, {40: rh.too_many, 90: rh.broken, 300: rh.dropped})
+    for minutes in (30, 60):
+        left, why = ce.ask(rh.client(server, world["today"]), ce.Days(tmp_path), clock() + minutes * 60, clock, quiet)
+        assert left and why == "time budget reached"
+        half = next((tmp_path / "days").glob("*/*.gz"))
+    half.write_bytes(half.read_bytes()[:20])          # a file cut short by a dying machine
+    assert ce.ask(rh.client(server, world["today"]), ce.Days(tmp_path), NEVER, clock, quiet) == (0, "")
+    ce.build(ce.Days(tmp_path), tmp_path / "out")
+    for name in ("reports.csv.gz", "filers.csv", "census.json"):
+        assert (tmp_path / "out" / name).read_bytes() == (work / "out" / name).read_bytes(), name
+
+
+def test_a_report_without_a_securities_code_belongs_to_a_filer_that_had_one(tmp_path):
+    base = {"ordinanceCode": "010", "docTypeCode": "120", "csvFlag": "1", "withdrawalStatus": "0", "docDescription": "有価証券報告書"}
+    entries = [{**base, "docID": "A1", "edinetCode": "E1", "secCode": None}, {**base, "docID": "A2", "edinetCode": "E1", "secCode": "12340"},
+               {**base, "docID": "B1", "edinetCode": "E2", "secCode": None},                              # never listed
+               {**base, "docID": "C1", "edinetCode": "E3", "secCode": "89510", "ordinanceCode": "030"},   # a REIT
+               {**base, "docID": "D1", "edinetCode": "E4", "secCode": "55550", "withdrawalStatus": "1"},
+               {**base, "docID": "A2", "edinetCode": "E1", "secCode": "12340"}]
+    days = ce.Days(tmp_path)
+    days.write(dt.date(2020, 1, 6), {**ce.extract(dt.date(2020, 1, 6), entries), "asked_on": "2026-12-27"})
+    assert [r["doc_id"] for r in ce.reports(days)] == ["A1", "A2"]
+
+
+@pytest.mark.parametrize("doc_type, said, kind", [
+    ("140", "四半期報告書-第64期第3四半期(2016/08/21-2016/11/20)", "other_quarters"), ("140", "四半期報告書－第56期第２四半期", "half"),
+    ("140", "四半期報告書", "quarter_unknown"), ("160", "半期報告書-第114期", "half"), ("120", "有価証券報告書", "annual"),
+    ("150", "訂正四半期報告書-第83期第2四半期", "amendments")])
+def test_what_the_list_says_a_report_is(doc_type, said, kind):
+    assert ce.kind({"doc_type": doc_type, "description": said}) == kind
+
+
+# -- the split --------------------------------------------------------------------
+def test_the_split_is_fixed_for_good():
+    """If this fails, somebody changed the text or the shares after the split was public."""
+    assert [split.group(f"E{n:05d}") for n in range(1, 13)] == FIXED
+    n = [split.group(f"X{i}") for i in range(20000)]
+    assert abs(n.count("reader") / 20000 - 0.1) < 0.01 and abs(n.count("sealed") / 20000 - 0.5) < 0.015
+    assert len(split.known_filers()) == 136 and split.group("E02144") == "known"
+
+
+FIXED = ["sealed", "sealed", "reader", "sealed", "sealed", "workshop", "reader", "sealed", "sealed", "sealed", "sealed", "sealed"]
+
+
+# -- the fetch ------------------------------------------------------------------------
+def lines(folder: Path, sealed=False) -> list[str]:
+    out = []
+    for p in sorted(folder.glob("*.sealed" if sealed else "*.lines.gz")):
+        data = p.read_bytes()
+        out += gzip.decompress(seal._unwrap(data) if sealed else data).decode().split("\n")[1:-1]
+    return sorted(out)
+
+
+def test_a_fetch_that_dies_again_and_again_ends_with_the_same_lines(world, held, tmp_path):
+    rows = fe.wanted(held[2], "reader")
+    whole, broken = fe.Parts(tmp_path / "a", "reader"), fe.Parts(tmp_path / "b", "reader")
+    clock = rh.Clock()
+    assert fe.run(rh.client(rh.Server(world, clock), world["today"]), rows, whole, NEVER, 50, clock, quiet) == (0, "")
+    clock = rh.Clock()
+    server = rh.Server(world, clock, {3: rh.cut, 20: rh.dropped, 60: rh.broken})
+    get, calls = server.get, []
+
+    def dying(*a, **k):
+        calls.append(1)
+        if len(calls) in (70, 133):
+            raise KeyboardInterrupt         # the machine goes away in the middle of a part
+        return get(*a, **k)
+    server.get = dying
+    for _ in range(9):
+        try:
+            left, why = fe.run(rh.client(server, world["today"]), rows, broken, clock() + 200, 50, clock, quiet)
+        except KeyboardInterrupt:
+            continue
+        if not left:
+            break
+    assert (left, why) == (0, "") and lines(whole.root) == lines(broken.root) and len(lines(whole.root)) > 5000
+    assert len({r["doc_id"] for r in rows}) == len(broken.reports()) and not broken.damaged()
+    # nothing held was asked for twice: at most two parts of 50 were lost, and three answers came broken
+    assert len(server.asked) <= len(rows) + 2 * 50 + 3
+
+
+def test_the_kept_lines_are_what_the_old_archive_keeps(world, held, tmp_path):
+    rows = [r for r in fe.wanted(held[2], "reader")][:30]
+    clock, parts = rh.Clock(), fe.Parts(tmp_path, "reader")
+    fe.run(rh.client(rh.Server(world, clock), world["today"]), rows, parts, NEVER, 50, clock, quiet)
+    zips = {**world["zips"], **world["in_year"]["zips"]}
+    want = sorted(x for r in rows for x in fe.as_lines(r["doc_id"], [
+        f for f in ps.read_zip(zips[r["doc_id"]]) if (ar.keep if r["doc_type"] in fe.ANNUAL else iy.keep)(f)]))
+    assert lines(parts.root) == want
+
+
+def test_a_sealed_group_shows_no_figure_anywhere_but_in_the_seal(world, held, tmp_path, capsys):
+    rows = fe.wanted(held[2], "sealed")[:80]
+    clock, parts = rh.Clock(), fe.Parts(tmp_path, "sealed")
+    fe.run(rh.client(rh.Server(world, clock, {7: rh.cut, 11: rh.cut, 12: rh.cut, 13: rh.cut}), world["today"]), rows, parts, NEVER, 25, clock)
+    fe.write_atomic(parts.root / "summary.json", json.dumps(fe.summary(parts)))
+    figures = {v for x in lines(parts.root, sealed=True) if re.fullmatch(r"-?\d{5,}", v := x.split("\t")[4])}
+    assert len(figures) > 1000
+    shown = capsys.readouterr().out + "".join(p.read_text() for p in parts.root.glob("*.json"))
+    # listing days, checksums and document numbers are not figures
+    words = set(re.findall(r"-?\d{5,}", re.sub(r'"(zip_)?sha256": "[0-9a-f]+"|"[^"]*\.sealed": "[0-9a-f]+"|"doc_id": "\w+"|"(zip_)?bytes": \d+', "", shown)))
+    assert not figures & words
+    for p in parts.root.glob("*.sealed"):
+        with pytest.raises(gzip.BadGzipFile):
+            gzip.decompress(p.read_bytes())
+        assert b"jppfs_cor" not in p.read_bytes()
+
+
+def test_a_reader_that_chokes_says_the_kind_of_trouble_only(world, held, monkeypatch, tmp_path):
+    def choke(*a):
+        raise ValueError("sales of 123456789 yen")
+    monkeypatch.setattr(pn, "filing_rows", choke)
+    monkeypatch.setattr(iy, "filing_rows", choke)
+    clock, parts = rh.Clock(), fe.Parts(tmp_path, "sealed")
+    fe.run(rh.client(rh.Server(world, clock), world["today"]), fe.wanted(held[2], "sealed")[:5], parts, NEVER, 25, clock, quiet)
+    assert {(r["read"], r["why"]) for r in parts.reports().values()} == {("no", "ValueError")}
+    assert "123456789" not in (parts.root / "00001.ledger.json").read_text()
+
+
+def test_a_changed_part_is_seen(world, held, tmp_path):
+    clock, parts = rh.Clock(), fe.Parts(tmp_path, "reader")
+    fe.run(rh.client(rh.Server(world, clock), world["today"]), fe.wanted(held[2], "reader")[:5], parts, NEVER, 25, clock, quiet)
+    parts.lines_path(1).write_bytes(parts.lines_path(1).read_bytes() + b"x")
+    assert parts.damaged() == ["00001.lines.gz"]
+
+
+# -- the seal ----------------------------------------------------------------------------
+@pytest.fixture
+def sealed(tmp_path):
+    folder = tmp_path / "work" / "parts" / "sealed"
+    folder.mkdir(parents=True)
+    (folder / "00001.sealed").write_bytes(seal.close(gzip.compress(b"doc_id\nX 1234567\n")))
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)  # noqa: E731
+    git("init", "-q", "-b", "main")
+    manifest = repo / "seal.json"
+    manifest.write_text(json.dumps(seal.manifest(folder)))
+    protocol = repo / "PROTOCOL.md"
+    protocol.write_text(f"The seal: {seal.sha(manifest)}\n")
+    git("add", ".")
+    git("commit", "-qm", "protocol")
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
+    go = lambda: seal.open_all(folder, manifest, protocol, tmp_path / "open", repo / "OPENED.json", repo)  # noqa: E731
+    return go, folder, manifest, protocol, git, tmp_path / "open", repo
+
+
+def test_the_seal_opens_once_for_a_public_protocol_that_names_it(sealed):
+    go, _, _, _, _, out, repo = sealed
+    assert go() == 1 and gzip.decompress((out / "00001.lines.gz").read_bytes()) == b"doc_id\nX 1234567\n"
+    assert json.loads((repo / "OPENED.json").read_text())["parts"] == 1
+    with pytest.raises(seal.Sealed, match="opened before"):
+        go()
+
+
+@pytest.mark.parametrize("fault, says", [("edited", "not committed"), ("not pushed", "not public"), ("other seal", "does not name"), ("part changed", "not those of the manifest")])
+def test_the_seal_stays_shut(sealed, fault, says):
+    go, folder, manifest, protocol, git, out, _ = sealed
+    if fault == "edited":
+        protocol.write_text(protocol.read_text() + "one more word\n")
+    elif fault == "not pushed":
+        protocol.write_text(protocol.read_text() + "one more word\n")
+        git("commit", "-qam", "later")
+    elif fault == "other seal":
+        manifest.write_text(manifest.read_text() + " ")
+    else:
+        (folder / "00001.sealed").write_bytes(seal.close(gzip.compress(b"other")))
+    with pytest.raises(seal.Sealed, match=says):
+        go()
+    assert not out.exists()
+
+
+# -- the checks, on real reports held here ---------------------------------------------------
+def real(n: int):
+    archive, cfg = ar.Archive(ROOT / "data" / "history"), ps.load_elements()
+    for i, (code, facts, meta) in enumerate(archive.filings()):
+        if i % n == 0:
+            yield pn.filing_rows(code, facts, meta, cfg), facts, meta
+
+
+def test_no_check_cries_wolf_and_planted_faults_are_seen():
+    seen = {"JGAAP": [0, 0], "IFRS": [0, 0]}
+    for rows, facts, meta in real(8):
+        assert "fail" not in gates.check(rows, facts, meta).values(), meta["doc_id"]
+        row = gates._stated(rows, "operating_income", "statement", 0)
+        if row is None or row["standard"] not in seen:
+            continue
+        row["value"] *= 1.03
+        seen[row["standard"]][0] += "fail" in gates.check(rows, facts, meta).values()
+        seen[row["standard"]][1] += 1
+    # Japanese GAAP: every one, by the sum down to ordinary income. IFRS has no such sum: nothing inside one
+    # report shows it, which docs/MARKET.md says and next year's report has to show.
+    assert seen["JGAAP"][0] == seen["JGAAP"][1] > 80 and seen["IFRS"][0] == 0
+
+
+def test_a_report_filed_by_somebody_else_is_seen():
+    rows, facts, meta = next(real(8))
+    assert gates.check(rows, facts, {**meta, "edinet_code": "E99999"})["identity"] == "fail"
