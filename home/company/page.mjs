@@ -24,9 +24,9 @@ function page(lang, { shell, esc, more, CODE }) {
   const t = TEXT[lang]({ ...facts, locked: day(contest.locked_on, lang) }), w = WORDS[lang], base = "../../", doc = (p) => `${CODE}/blob/main/${p}`, first = contest.companies.find((c) => c.code === FIRST);
   const tag = ([name, a]) => `<${name}${Object.entries(a).map(([k, v]) => ` ${k}="${esc(v)}"`).join("")}/>`, mark = (id) => `<svg class="mark" viewBox="0 0 16 18" aria-hidden="true">${tag(MARK[id](8, 9, 5))}</svg>`;
   const row = (id, value, note) => `<li data-who="${id}">${mark(id)}<b>${w.who[id]}</b> <span class="v">${value}</span> <small>${note}</small></li>`;
-  const spoken = voices(first.R), said = spoken.map((v) => row(v.id, yen(v.at, lang), v.id === "said" ? when(first.R.said, w, lang) : v.id === "model" ? w.how.model.R : w.how[v.id]));
+  const spoken = voices(first.R), said = spoken.map((v) => row(v.id, v.id === "said" ? w.said.figure(first.R.said, (x) => yen(x, lang)) : yen(v.at, lang), v.id === "said" ? when(first.R.said, w, lang) : v.id === "model" ? w.how.model.R : w.how[v.id]));
   if (!spoken.some((v) => v.id === "said")) said.push(row("said", "", when(first.R.said, w, lang)));
-  const { start, half } = span(first.fy_end), days = [[start, "start"], ...(first.R.said?.on ? [[first.R.said.on, "said"]] : []), [half, "half"], [first.made, "made"], [contest.locked_on, "locked"], [first.fy_end, "end"], [first.due, "due"]].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const { start, half } = span(first.fy_end), days = [[start, "start"], ...(pointOf(first.R.said) !== null ? [[first.R.said.on, "said"]] : []), [half, "half"], [first.made, "made"], [contest.locked_on, "locked"], [first.fy_end, "end"], [first.due, "due"]].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   const line = (c) => {
     const list = voices(c.R), g = gap(c), s = strip(list, g, c.R.outcome?.value ?? null);
     return `<li><button type="button" data-code="${c.code}" aria-label="${esc(w.open(c[lang]))}" disabled>${esc(c[lang])}</button>

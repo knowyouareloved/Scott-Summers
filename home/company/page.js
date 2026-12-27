@@ -1,5 +1,5 @@
 // "Who is closer?" in the browser. The visitor pulls the end of the year; contest.js says who is closest there, draw.js draws it.
-import { readContest, voices, closest, distance, score, grounds, reach, ticks } from "./contest.js";
+import { readContest, pointOf, voices, closest, distance, score, grounds, reach, ticks } from "./contest.js";
 import { ruler, MARK } from "./draw.js";
 import { WORDS, yen, when } from "./words.js";
 import { day } from "../words.js";
@@ -26,7 +26,7 @@ function statements() {
     return li;
   };
   const own = f.said, about = { said: when(own, w, lang), model: w.how.model[figure], share: w.how.share, rest: w.how.rest };
-  rows.replaceChildren(...list.map((v) => row(v.id, v.id === "said" && own.value === undefined ? w.said.range(y(own.low), y(own.high)) : y(v.at), about[v.id])));
+  rows.replaceChildren(...list.map((v) => row(v.id, v.id === "said" ? w.said.figure(own, y) : y(v.at), about[v.id])));
   if (!list.some((v) => v.id === "said")) rows.append(row("said", "", about.said));
 }
 /** How high the ruler may begin: right under the longest sentence that this company, figure and way of comparing can bring. */
@@ -78,7 +78,7 @@ function choose(code, focus) {
 /** The days of this company. The year is twelve months long: the lock takes no other. */
 function days() {
   const [Y, M] = new Date(Date.parse(company.fy_end) + 864e5).toISOString().split("-").map(Number), month = (k, back = 0) => new Date(Date.UTC(Y - 1, M - 1 + k, 1 - back)).toISOString().slice(0, 10);
-  const at = { start: month(0), said: company.R.said?.on, half: month(6, 1), made: company.made, locked: file.locked_on, end: company.fy_end, due: company.due };
+  const at = { start: month(0), said: pointOf(company.R.said) === null ? null : company.R.said.on, half: month(6, 1), made: company.made, locked: file.locked_on, end: company.fy_end, due: company.due };
   const items = [...$("days").children];
   for (const li of items) { const d = at[li.dataset.k]; li.hidden = !d; if (d) { li.firstElementChild.textContent = day(d, lang); li.classList.toggle("done", d <= file.locked_on); } }
   $("days").replaceChildren(...items.sort((a, b) => ((at[a.dataset.k] ?? "") < (at[b.dataset.k] ?? "") ? -1 : 1)));

@@ -1,7 +1,10 @@
 // "Who is closer?": the numbers are the locked ones, the ruler is cut where it should be, and the page claims nothing.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, cpSync, symlinkSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { readContest, voices, closest, distance, score, grounds, reach, ticks, apart, pointOf } from "../company/contest.js";
 import { WORDS, when, yen } from "../company/words.js";
@@ -78,6 +81,29 @@ test("a company's own number: one figure, two ends, unchanged, raised, lowered, 
   assert.equal(when({ kind: "none" }, w, "en"), "gives no forecast"); assert.match(when(null, WORDS.ja, "ja"), /まだ/);
   assert.equal(yen(-12000, "en"), "−¥12.0bn"); assert.equal(yen(0, "en"), "¥0");
   const own = voices({ ...contest.companies[0].R, said: { value: 1, on } }); assert.equal(own.at(-1).id, "said"); assert.equal(own.length, 4);
+});
+
+/** The whole site written again in a copy of its own, from a contest.json that was changed: { page: HTML }. */
+const rebuilt = (change) => {
+  const dir = mkdtempSync(`${tmpdir()}/contest-`), file = structuredClone(json("home/company/contest.json"));
+  try {
+    cpSync(at("home"), `${dir}/home`, { recursive: true }); symlinkSync(fileURLToPath(at("tokyo-comps")), `${dir}/tokyo-comps`);
+    change(file); writeFileSync(`${dir}/home/company/contest.json`, JSON.stringify(file)); execFileSync(process.execPath, [`${dir}/home/build.mjs`], { stdio: "pipe" });
+    return Object.fromEntries(["index.html", "home/ja.html", "home/sky/index.html", "home/sky/ja.html", "home/tide/index.html", "home/machine/index.html", "home/play.html", ...PAGES].map((p) => [p, readFileSync(`${dir}/${p}`, "utf8")]));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+};
+
+test("when outcomes arrive the refresh may write the pages of this contest and no other: no other page changes with them", () => {
+  assert.match(text("tools/refresh.py"), /\("home\/company\/contest\.json", "home\/company\/index\.html", "home\/company\/ja\.html"\)/);
+  const now = rebuilt((file) => { for (const c of file.companies.filter((x) => x.fy_end <= "2027-03-31")) for (const t of ["R", "O"]) if (c[t]) c[t].outcome = { value: c[t].rest[9], on: "2027-06-20", doc: "S100TEST" }; });
+  for (const [page, html] of Object.entries(now)) if (PAGES.includes(page)) assert.notEqual(html, text(page), page); else assert.ok(html === text(page), `${page} changes when an outcome arrives`);
+});
+
+test("a company that gave a range, or no figure, is not given a figure or a day of publishing by the page as it is written", () => {
+  const with7203 = (said) => { const p = rebuilt((file) => { file.companies.find((c) => c.code === "7203").R.said = said; }); return PAGES.map((k) => p[k].split("<main")[1].split("</main>")[0]); };
+  const [en, ja] = with7203({ low: 50e6, high: 54e6, on: "2026-11-05" });
+  assert.match(en, /The company<\/b> <span class="v">¥50\.0tn to ¥54\.0tn</); assert.match(ja, /会社予想<\/b> <span class="v">50兆円〜54兆円|50\.0兆円〜54\.0兆円/); assert.match(en, /5 Nov 2026<\/b> The company publishes its forecast/);
+  for (const kind of ["none", "words", "other_period", "withdrawn", "not_used"]) for (const html of with7203({ kind, on: "2026-11-05" })) { assert.doesNotMatch(html, /publishes its forecast|業績予想を公表/, kind); assert.match(html, /data-who="said"[^]*?<span class="v"><\/span>/); }
 });
 
 test("a year of twelve months begins and halves where the calendar says", () => {

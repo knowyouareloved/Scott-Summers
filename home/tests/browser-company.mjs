@@ -14,7 +14,7 @@ const read = async (p) => JSON.parse(await readFile(new URL(`../${p}`, import.me
 
 /** The contest with invented company numbers and outcomes: a figure, two ends, none, raised, unchanged. */
 const rehearsal = structuredClone(contest); rehearsal.test = true;
-rehearsal.companies.forEach((c, i) => { for (const t of ["R", "O"]) { const f = c[t]; if (!f) continue; const v = Math.round(f.model[9] * (1 + (((i * 7) % 11) - 5) / 100)); f.said = i % 13 === 5 ? { kind: "none" } : i % 9 === 4 ? { low: Math.min(v, Math.round(v * 1.04)), high: Math.max(v, Math.round(v * 1.04)), on: c.made } : { value: v, on: c.made, ...(i % 3 ? { before: Math.round(v * 0.96) } : { since: c.made.replace(/-\d\d-/, "-05-") }) }; if (i % 10 === 0) f.outcome = { value: f.share[7], on: "2027-03-28", doc: "S100TEST" }; } });
+rehearsal.companies.forEach((c, i) => { for (const t of ["R", "O"]) { const f = c[t]; if (!f) continue; const v = Math.round(f.model[9] * (1 + (((i * 7) % 11) - 5) / 100)); f.said = i % 13 === 5 ? { kind: "none", on: c.made } : i % 9 === 4 ? { low: Math.min(v, Math.round(v * 1.04)), high: Math.max(v, Math.round(v * 1.04)), on: c.made } : { value: v, on: c.made, ...(i % 3 ? { before: Math.round(v * 0.96) } : { since: c.made.replace(/-\d\d-/, "-05-") }) }; if (i % 10 === 0) f.outcome = { value: f.share[7], on: "2027-03-28", doc: "S100TEST" }; } });
 /** 3,800 invented companies in ten years. */
 const roll = dice(7), u = () => (roll() + 1) / 4294967297, bell = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(6.283185 * u()), MANY = 3800;
 const crowd = { ...sky, test: true, unread: 1700, companies: Array.from({ length: MANY }, (_, i) => [`T${String(i).padStart(4, "0")}`, `Made-up ${i}`, `架空${i}`, i % sky.sectors.length]) };
@@ -93,7 +93,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     const p = await open("home/company/", { on: made }), done10 = rehearsal.companies[0]; assert.match(await p.textContent(".trial"), /made up/); assert.equal(await p.locator("#voices li").count(), 4);
     await p.selectOption("#company", done10.code); assert.match(await p.textContent("#ends"), /^It ended at/); assert.match(await p.textContent("h1"), /This year is over/); assert.equal(await p.getAttribute(".handle", "aria-disabled"), "true");
     const was = await p.textContent(".handle-v"); await p.focus(".handle"); await p.keyboard.press("Home"); assert.equal(await p.textContent(".handle-v"), was);
-    await p.selectOption("#company", rehearsal.companies[5].code); assert.match(await p.textContent('[data-who="said"]'), /gives no forecast/); await p.selectOption("#company", rehearsal.companies[4].code); assert.match(await p.textContent('[data-who="said"] .v'), / to /); await done(p, made);
+    await p.selectOption("#company", rehearsal.companies[5].code); assert.match(await p.textContent('[data-who="said"]'), /gives no forecast/); assert.equal(await p.isVisible('[data-k="said"]'), false, "and no day on which it published one"); await p.selectOption("#company", rehearsal.companies[4].code); assert.match(await p.textContent('[data-who="said"] .v'), / to /); assert.equal(await p.isVisible('[data-k="said"]'), true); await done(p, made);
   });
   await check(`${engine}: the sky: a star by finger, by key, by name; the years; the zoom; the table`, async () => {
     const p = await open("home/sky/"); assert.equal(await p.textContent("#name"), "Fiscal 2025"); assert.doesNotMatch(await p.textContent("#more"), /counted, not drawn/);
