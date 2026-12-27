@@ -155,7 +155,10 @@ def refresh_rules(name: str, whole: str) -> list[str]:
 
 def market_rules(name: str, whole: str) -> list[str]:
     """The step of market.yml that is given the key runs one command: the census, which asks for lists only."""
-    steps = [s for s in re.split(r"^    - ", without_yaml_comments(whole), flags=re.M) if KEY_USE in s]
+    alone = without_yaml_comments(whole)
+    if not re.search(r"^concurrency:\n  group: refresh\s*$", alone, re.M):
+        return [f"{name} must share the concurrency group 'refresh': one key asks one question at a time"]
+    steps = [s for s in re.split(r"^    - ", alone, flags=re.M) if KEY_USE in s]
     runs = [re.sub(r"\s+", " ", s.partition("run:")[2]).strip(" |") for s in steps]
     return [] if runs == [CENSUS] else [f"{name}: the key is for one step that runs '{CENSUS}', and it says {runs}"]
 

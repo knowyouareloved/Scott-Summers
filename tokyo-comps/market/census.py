@@ -99,7 +99,8 @@ class Days:
 
 def ask(client: Any, days: Days, deadline: float, clock: Callable[[], float] = time.monotonic,
         log: Callable[..., None] = print) -> tuple[int, str]:
-    """Ask for every day not settled. Returns (days left, why it ended: "" when nothing is left)."""
+    """Ask for every day not settled. Returns (days left, why it ended early, or ""). A single day without a good
+    answer does not end the run: whether a day is missing is for `build` to say, which forgives the edges."""
     todo = [d for d in window(client.today) if not days.settled(d, client.today)]
     log(f"census: {len(todo)} days to ask for, oldest first")
     failed = 0
@@ -117,7 +118,7 @@ def ask(client: Any, days: Days, deadline: float, clock: Callable[[], float] = t
         days.write(day, {**held, "asked_on": client.today.isoformat()})
         if (i + 1) % 200 == 0:
             log(f"  {i + 1} of {len(todo)} days, up to {day}")
-    return failed, "" if not failed else f"{failed} days gave no answer"
+    return failed, ""
 
 
 # -- what the days say ----------------------------------------------------------
@@ -137,7 +138,7 @@ def kind(row: dict[str, str]) -> str:
 
 
 def reports(days: Days) -> list[dict[str, str]]:
-    """Every report of a company once, by the first day it was listed; withdrawn ones and funds are out. A company
+    """Every report of a company once, by the first day it was listed; withdrawn ones (counted in census.json) and funds are out. A company
     is a filer that had a securities code on ANY of its reports in the window: some of its reports are
     listed without one (docs/DATA-ROUTE.md), and a company that has left the market keeps its past."""
     seen: dict[str, dict[str, str]] = {}
@@ -174,6 +175,8 @@ def summary(days: Days, rows: list[dict[str, str]], who: list[dict[str, Any]]) -
     by_year: dict[str, Counter[str]] = defaultdict(Counter)
     by_group: dict[str, Counter[str]] = defaultdict(Counter)
     group = {f["edinet_code"]: f["group"] for f in who}
+    at = {name: i for i, name in enumerate(FIELDS.values())}
+    withdrawn = {r[at["doc_id"]] for h in held for r in h["reports"] if r[at["withdrawn"]] not in ("", "0") and r[at["edinet_code"]] in group}
     for r in rows:
         by_year[r["listed_on"][:4]][kind(r)] += 1
         by_group[group[r["edinet_code"]]][kind(r)] += 1
@@ -182,6 +185,7 @@ def summary(days: Days, rows: list[dict[str, str]], who: list[dict[str, Any]]) -
     return {"schema": "tokyo-comps/market-census@1", "first_day": held[0]["day"] if held else None,
             "last_day": held[-1]["day"] if held else None, "days": len(held), "entries": sum(h["entries"] for h in held),
             "entries_by_type": dict(sorted(types.items())), "companies": len(who), "reports": len(rows),
+            "withdrawn": len(withdrawn),
             "reports_by_year": {y: dict(sorted(c.items())) for y, c in sorted(by_year.items())},
             "by_group": {g: dict(sorted(by_group[g].items())) for g in split.GROUPS if g in by_group},
             "note": "Counts of EDINET's daily lists. No document was opened and no figure of a statement was read."}
@@ -233,7 +237,7 @@ def main(argv: list[str] | None = None) -> int:
     left, why = ask(client, days, time.monotonic() + args.budget_minutes * 60)
     print(f"census: {client.asked} requests, {client.bytes / 1e6:.0f} MB, {client.warned} answers 429, {left} days left"
           + (f" ({why})" if why else ""))
-    return 0 if not left or why == "time budget reached" else 1
+    return 0 if why in ("", "time budget reached") else 1
 
 
 if __name__ == "__main__":

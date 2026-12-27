@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: market
+  group: refresh      # the same as refresh.yml, so that the two never ask EDINET at the same time
   cancel-in-progress: false
 jobs:
   ask:
@@ -85,6 +85,7 @@ jobs:
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git switch -c "$BRANCH"
         git add tokyo-comps/data/market/census
+        if git diff --cached --quiet; then echo "Nothing new since the last census." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
         git commit -q -m "Data: census of the market"
         git push origin "HEAD:refs/heads/$BRANCH"
         echo "What EDINET's daily lists hold: who filed what, and when. No document was opened. Close and reopen this pull request to start the checks." > "$RUNNER_TEMP/body.md"

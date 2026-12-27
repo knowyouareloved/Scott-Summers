@@ -185,6 +185,7 @@ class Rules(unittest.TestCase):
             "the look of the other workflow": ("tools/market_take.py --apply", "tools/refresh.py --apply", "let through"),
             "a push to main": ('"HEAD:refs/heads/$BRANCH"', "HEAD:main", "somewhere else"),
             "packages without a checksum": ("--require-hashes ", "", "checksum"),
+            "beside a running refresh": ("  group: refresh ", "  group: market ", "one question at a time"),
             "documents instead of lists": (census, "        python -m market.fetch --work cache/market --census x --group sealed\n", "one step that runs"),
             "documents after the lists": (census, census + "        python -m market.fetch --work cache/market --census x --group sealed\n", "one step that runs"),
             "the key shown": (census, census + "        echo $EDINET_API_KEY | rev\n", "one step that runs"),

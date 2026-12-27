@@ -6,7 +6,7 @@ Its specification answers 429 with: leave enough time, and reconsider the interv
 
 * one request at a time, and REST seconds of rest after every answer;
 * the first 429 of a run: rest at least five minutes, and twice the rest from then on; the second one ends the run;
-* a refused key ends the run at once; so does a server that fails FAILURES times in a row.
+* a refused key (401) or a closed door (403) ends the run at once; so do FAILURES questions in a row without a good answer.
 
 A run that ends this way has lost nothing: what it holds is written, and the next run goes on from there."""
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pipeline import edinet as ed
 
 REST = 2.0           # seconds between the end of one answer and the next question
 COOL_DOWN = 300.0    # after the first 429
-FAILURES = 5         # answers in a row that never came right
+FAILURES = 5         # questions in a row that never got a good answer
 
 
 class Stop(RuntimeError):
@@ -54,8 +54,8 @@ class Polite(ed.Edinet):
                 r = self.s.get(url, params=params, timeout=90)
                 self.bytes += len(r.content)
                 status = _status(r)
-                if status == 401:
-                    raise Stop("EDINET refused the key (401)")
+                if status in (401, 403):
+                    raise Stop(f"EDINET refused the key or shut the door ({status})")
                 if status == 429:
                     self.warned += 1
                     if self.warned > 1:
@@ -63,14 +63,15 @@ class Polite(ed.Edinet):
                     self.min_interval *= 2
                     problem, pause = "HTTP 429", max(COOL_DOWN, self._retry_after(r))
                 elif status == 404:
-                    raise ed.EdinetError(f"EDINET has no such document (404): {url}")
+                    problem = "HTTP 404"
+                    break       # a clear no: asking again does not help
                 elif status == 200:
                     value = read(r)
                     self.failed_in_a_row = 0
                     return value
                 else:
                     problem = f"HTTP {status}"
-            except (requests.RequestException, ValueError) as e:
+            except (requests.RequestException, ed.EdinetError, ValueError) as e:
                 problem = f"{type(e).__name__}: {e}"
             finally:
                 self._answered = self.clock()

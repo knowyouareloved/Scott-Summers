@@ -74,7 +74,7 @@ The probe and the cache step read no figure from any statement. That mattered: t
 | `tokyo-comps/.github/workflows/*.yml`, `spendscape/.github/workflows/*.yml` | **no**: GitHub only runs workflows in the root `.github/workflows` | none | none here | nothing; they are the reference copies of what runs in the two older repositories |
 
 `tools/land_check.py` fails if a fourth workflow appears, if `ci.yml` gains a secret or a write permission, or if
-`refresh.yml` or `market.yml` is loosened in any of the ways a test tries (27 and 16 of them: a schedule, the key in the job that writes, a push to
+`refresh.yml` or `market.yml` is loosened in any of the ways a test tries (27 and 17 of them: a schedule, the key in the job that writes, a push to
 `main`, and so on). So this table cannot go stale unnoticed.
 
 ## The refresh

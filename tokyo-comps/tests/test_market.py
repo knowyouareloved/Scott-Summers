@@ -1,4 +1,5 @@
 """market/: census, split, fetch, seal, checks. Invented companies and a stand-in server (market/rehearse.py)."""
+import contextlib
 import datetime as dt
 import gzip
 import json
@@ -11,7 +12,7 @@ import pytest
 
 from market import census as ce, fetch as fe, gates, panel as mp, rehearse as rh, seal, split, store
 from market.polite import COOL_DOWN, REST, Stop
-from pipeline import archive as ar, inyear as iy, panel as pn, parse as ps, synthetic as sy
+from pipeline import archive as ar, edinet as ed, inyear as iy, panel as pn, parse as ps, synthetic as sy
 
 ROOT = Path(__file__).resolve().parents[1]
 NEVER = float("inf")
@@ -82,6 +83,19 @@ def test_five_requests_in_a_row_that_never_come_right_end_the_run(world):
     assert len(said) == 4 and client.asked == 15
 
 
+def test_a_shut_door_ends_the_run_and_five_clear_noes_in_a_row_too(world):
+    client, _, _ = one_day(world, {1: lambda _: rh.Answer(b"", 403)})
+    with pytest.raises(Stop, match="403"):
+        client.lists(dt.date(2020, 6, 1))
+    assert client.asked == 1
+    client, _, _ = one_day(world, {n: lambda _: rh.page(404, "Not Found") for n in range(1, 99)})
+    with pytest.raises(Stop, match="in a row"):
+        for i in range(9):
+            with contextlib.suppress(ed.EdinetError):
+                client.lists(dt.date(2020, 6, 1) + dt.timedelta(days=i))
+    assert client.asked == 5
+
+
 def test_the_key_is_struck_out_of_a_dropped_line(world):
     client, _, _ = one_day(world, {n: rh.dropped for n in range(1, 9)})
     with pytest.raises(Exception) as e:
@@ -111,6 +125,19 @@ def test_a_census_killed_twice_is_the_census_that_was_not(world, held, tmp_path)
     assert json.loads((tmp_path / "out" / "census.json").read_text())["days_missing"] == 0
     for name in ("reports.csv.gz", "filers.csv", "census.json"):
         assert (tmp_path / "out" / name).read_bytes() == (work / "out" / name).read_bytes(), name
+
+
+def test_a_day_that_never_answers_does_not_keep_the_others_waiting(world, tmp_path, monkeypatch):
+    """At the edge of the ten years it is forgiven, in the middle it is missing (found by a reviewer)."""
+    monkeypatch.setattr(ce, "YEARS", 1)     # one year shows it as well as ten
+    for bad, missing in (("2025-12-01", 0), ("2026-06-01", 1)):
+        clock = rh.Clock()
+        server = rh.Server(world, clock)
+        get = server.get
+        server.get = lambda url, params, timeout, get=get, bad=bad: rh.page(404, "Not Found") if params.get("date") == bad else get(url, params, timeout)
+        days = ce.Days(tmp_path / bad)
+        assert ce.ask(rh.client(server, world["today"]), days, NEVER, clock, quiet) == (1, "")
+        assert ce.build(days, tmp_path / bad / "out", world["today"])["days_missing"] == missing
 
 
 def test_a_report_without_a_securities_code_belongs_to_a_filer_that_had_one(tmp_path):

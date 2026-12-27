@@ -4,7 +4,7 @@
     python3 tools/market_take.py --apply DIR
 
 The writing job believes nothing about what it was handed. It takes three files by name and no other, looks at each
-(size, columns, plain characters, counts that agree with each other), and puts them into
+(size, columns, plain characters, counts that agree with each other, every company in the group that the public rule gives it), and puts them into
 tokyo-comps/data/market/census/. Anything else in DIR, or anything odd in the three, and nothing is taken.
 Standard library only: no installed package runs in a job with the right to write."""
 from __future__ import annotations
@@ -18,6 +18,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tokyo-comps"))
+from market.split import group  # noqa: E402  (standard library only, like this file)
+
 INTO = "tokyo-comps/data/market/census"
 LIMITS = {"reports.csv.gz": 45_000_000, "filers.csv": 5_000_000, "census.json": 200_000}     # bytes as handed over
 UNPACKED = 200_000_000
@@ -25,6 +28,8 @@ REPORTS = ["listed_on", "doc_id", "doc_type", "edinet_code", "sec_code", "filer_
            "period_end", "description", "ordinance", "form", "fund_code", "parent_doc_id", "withdrawn", "edited", "disclosure", "csv"]
 FILERS = ["edinet_code", "group", "sec_codes", "filer_name", "first_filed", "last_filed", "annual", "half",
           "other_quarters", "quarter_unknown", "amendments", "no_csv"]
+SAID = {"schema", "first_day", "last_day", "days", "entries", "entries_by_type", "companies", "reports", "withdrawn",
+        "reports_by_year", "by_group", "note", "days_missing"}
 DOC, DAY, EDINET = re.compile(r"S[0-9A-Z]{7}"), re.compile(r"20\d\d-\d\d-\d\d"), re.compile(r"E\d{5}")
 
 
@@ -62,6 +67,10 @@ def look(folder: Path) -> dict[str, bytes]:
     said = json.loads(got["census.json"])
     if said.get("schema") != "tokyo-comps/market-census@1" or (said.get("reports"), said.get("companies")) != (len(reports), len(filers)):
         raise ValueError("census.json does not count what the tables hold")
+    if set(said) != SAID:
+        raise ValueError(f"census.json says other things: {sorted(set(said) ^ SAID)}")
+    if wrong := [f["edinet_code"] for f in filers if f["group"] != group(f["edinet_code"])]:
+        raise ValueError(f"{len(wrong)} companies are not in the group the public rule gives them")
     if said.get("days_missing") != 0:
         raise ValueError("the census is not complete")
     if {r["edinet_code"] for r in reports} != {f["edinet_code"] for f in filers} or len({r["doc_id"] for r in reports}) != len(reports):

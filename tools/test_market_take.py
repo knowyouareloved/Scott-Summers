@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import market_take as mt  # noqa: E402
 
 REPORT = "2020-06-25,S100ABCD,120,E00001,12340,株式会社例,2020-06-25 09:00,2019-04-01,2020-03-31,有価証券報告書,010,030000,,,0,0,0,1"
-FILER = "E00001,sealed,12340,株式会社例,2020-06-25,2020-06-25,1,0,0,0,0,0"
+FILER = f"E00001,{mt.group('E00001')},12340,株式会社例,2020-06-25,2020-06-25,1,0,0,0,0,0"
 
 
 class Take(unittest.TestCase):
@@ -25,10 +25,11 @@ class Take(unittest.TestCase):
         self.dir = Path(tmp.name)
         self.put()
 
-    def put(self, report: str = REPORT, filer: str = FILER, reports: int = 1, missing: int = 0) -> None:
+    def put(self, report: str = REPORT, filer: str = FILER, reports: int = 1, missing: int = 0, **more: int) -> None:
         (self.dir / "reports.csv.gz").write_bytes(gzip.compress((",".join(mt.REPORTS) + "\n" + report + "\n").encode()))
         (self.dir / "filers.csv").write_text(",".join(mt.FILERS) + "\n" + filer + "\n", encoding="utf-8")
-        (self.dir / "census.json").write_text(json.dumps({"schema": "tokyo-comps/market-census@1", "reports": reports, "companies": 1, "days_missing": missing}))
+        (self.dir / "census.json").write_text(json.dumps({
+            **dict.fromkeys(mt.SAID, 0), "schema": "tokyo-comps/market-census@1", "reports": reports, "companies": 1, "days_missing": missing, **more}))
 
     def test_a_good_census(self) -> None:
         self.assertEqual(set(mt.look(self.dir)), set(mt.LIMITS))
@@ -41,6 +42,8 @@ class Take(unittest.TestCase):
             "a page": lambda: self.put(report=REPORT.replace("株式会社例", "<script>")),
             "another count": lambda: self.put(reports=2),
             "a census with holes": lambda: self.put(missing=4),
+            "a word more in the counts": lambda: self.put(note2=1),
+            "a company moved to another group": lambda: self.put(filer=FILER.replace(mt.group("E00001"), "reader")),
             "another filer": lambda: self.put(filer=FILER.replace("E00001", "E00002")),
             "an odd document": lambda: self.put(report=REPORT.replace("S100ABCD", "../../x")),
             "a report twice": lambda: self.put(report=REPORT + "\n" + REPORT, reports=2),
