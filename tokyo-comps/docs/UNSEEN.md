@@ -116,6 +116,27 @@ After the opening, and before most fiscal years end on 31 March 2027, every comp
 
 One year stays one year, also with 3,000 companies: for revenue they are worth about twelve independent ones (section 1).
 
+## Added on 27 December 2026: the command, and what it settles
+
+The claims, the test and the groups above are unchanged. What follows says how the program carries them out where the text left room, and was written before any filing of these companies was fetched.
+
+    python -m guidance.opening --hashes            # the lines this page has to hold when it becomes binding
+    python -m guidance.opening --work DIR --census DIR --manifest FILE
+    python -m guidance.opening --rehearse DIR      # the same command on invented companies, then a second time, which is refused
+
+- **Named by hash:** the files of section 4, the industries of the exchange's list, and the programs between the sealed files and the verdict. The command compares every one of them each time it starts, the two files of parameters with their index, and the
+  arena's code with the lock of 25 December 2026. One other byte, or a file this page does not name, and the seal stays on. Today it names none, so nothing can be opened.
+- **Before the seal comes off** it also counts, from ledgers that hold no figure: every report the census names is held or listed with a reason, under 0.5% could not be got or read, under 0.5% fail a check inside the report, none stands under
+  another filer's name ([`MARKET.md`](MARKET.md)). Otherwise it refuses.
+- **Reports that fail a check** are left out and counted, as `MARKET.md` says.
+- **One business, two codes:** a sealed company that the census links to a filer of any other group, the 136 among them, is in no claim and in no group, and is printed by itself.
+- **Thirds by size** are cut within each fiscal year, by last year's revenue, among the company-years of that comparison.
+- **Two years that end in one fiscal year**, when a company moves its closing day, are two company-years.
+- **Companies whose industry the exchange's list does not know**, most of them gone from the market, count together as one industry.
+- **Once:** when the results stand, the command refuses for ever, also if somebody puts them away. If it dies after the seal is off and before anything is printed, it may be started again with the same files. If one of them has to be mended for that, its new hash
+  stands on this page, in public, before the next start, and the mend under "Deviations". Every start is kept in `OPENING.json` beside the seal.
+- **One count more may be printed before the opening** than section 2 lists: in how many cases, over all sealed companies together, next year's report states last year's figure again within 1%. It needs two documents of a company. It is a number of cases, never a figure or a company.
+
 ## Deviations
 
 None so far.

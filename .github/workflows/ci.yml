@@ -315,6 +315,9 @@ jobs:
     - name: The simulation behind the choice of joint scores gives the committed numbers
       if: '!cancelled()'  # each step says its own, whatever the one before found
       run: python -m guidance.joint_power --check
+    - name: The one opening of the sealed companies, on invented ones, and a second one refused
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: python -m guidance.opening --rehearse "$RUNNER_TEMP/opening"
     # The total of all companies, day by day (docs/TIDE.md): from committed tables alone, about two minutes.
     - name: Types of the tide package
       if: '!cancelled()'  # each step says its own, whatever the one before found

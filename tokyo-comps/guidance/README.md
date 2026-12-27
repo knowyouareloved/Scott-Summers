@@ -11,6 +11,8 @@ project has reviewed this. Nothing here is investment advice, and nothing concer
 |---|---|
 | `newcomer.py`, `frozen/` | the locked model asked about a company it never met; what it had learned by each day, on file |
 | `strangers.py` | from a panel of strangers to the table [`docs/UNSEEN.md`](../docs/UNSEEN.md) scores: the model, and the two simple rules with the ranges they had |
+| `unseen.py` | the two claims about unseen companies, the test, and the groups that are printed without a verdict |
+| `opening.py` | the one command that opens the sealed companies: checks every named file, takes off the seal, scores and prints, once. `--rehearse DIR` runs it on invented companies |
 | `leftout.py` | the same tried on our own companies, a fifth hidden at a time; what more companies are worth |
 | `together.py` | from one forecast per company to one of all of them at once, and totals |
 | `groups.py` | whose ranges held, group by group |

@@ -18,7 +18,7 @@ def market(edge=1.0, companies=300, industries=30, year_luck=0.0, seed=1, years=
                 truth = rng.normal()
                 for name, size in (("hier", edge * swing), (other, 1.0)):
                     q = truth + rng.normal(0, size) + size * shape
-                    rows.append((y, f"c{k}", f"i{k % industries}", target, name, truth, *q))
+                    rows.append((y, f"c{k}", f"{y + 1}-03-31", f"i{k % industries}", target, name, 1e9 * (1 + k), k % 9 == 0, k % 2 == 0, truth, *q))
     return pd.DataFrame(rows, columns=list(unseen.NEEDED))
 
 
@@ -72,6 +72,34 @@ def test_what_is_refused(equal):
     broken.loc[broken.index[0], "truth"] += 1e-9
     with pytest.raises(ValueError, match="different outcomes"):
         unseen.pairs(broken, "O", "hier", "rest")
+
+
+def test_each_third_holds_a_third_of_every_year_by_last_years_sales(equal):
+    p = unseen.pairs(equal, "O", "hier", "rest")
+    assert p.groupby(["year", "size"]).size().unique().tolist() == [100]
+    sales = p.groupby("size").last_sales.agg(["min", "max"])
+    assert sales.loc["smallest third", "max"] < sales.loc["middle third", "min"] and sales.loc["middle third", "max"] < sales.loc["largest third", "min"]
+
+
+def test_two_years_that_end_in_one_fiscal_year_are_two_and_stop_nothing(equal):
+    """A company that moves its closing day; before, the whole report ended in an error, after the one opening."""
+    more = equal[(equal.year == 2020) & (equal.code == "c1")].assign(fy_end="2020-12-31")
+    assert len(unseen.pairs(pd.concat([equal, more]), "O", "hier", "rest")) == len(unseen.pairs(equal, "O", "hier", "rest")) + 1
+
+
+def test_a_market_too_thin_for_a_verdict_gives_one_all_the_same():
+    thin = market(companies=20, industries=1)
+    claim = unseen.report(thin)["claims"][0]
+    assert claim["verdict"] == unseen.TOO_FEW and claim["found"]["low"] is None and "no interval" in unseen.tables(unseen.report(thin))
+    none = unseen.report(thin[thin.target == "R"])
+    assert none["claims"][0]["found"] is None and "No company-year." in unseen.tables(none)
+    assert unseen.report(thin.iloc[:0])["claims"][1]["verdict"] == unseen.TOO_FEW
+
+
+def test_companies_set_apart_are_in_no_claim_and_no_group(equal):
+    whole, less = unseen.report(equal)["claims"][0], unseen.report(equal, apart={"c1", "c2"})["claims"][0]
+    assert less["found"]["companies"] == whole["found"]["companies"] - 2 and less["apart"][0]["companies"] == 2 and not whole["apart"]
+    assert sum(g["n"] for g in less["groups"] if g["by"] == "size") == less["found"]["n"]
 
 
 def test_the_groups_add_up_to_the_whole(equal):
