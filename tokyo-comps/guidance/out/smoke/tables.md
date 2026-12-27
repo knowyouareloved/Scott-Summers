@@ -12,11 +12,11 @@ Learned from earlier years only. Scores over those of independent companies, bel
 
 | | independent | factors | all together |
 |---|---:|---:|---:|
-| CRPS of the total of all companies | 1 | 1.060 (1.162; 3 of 7) | 1.468 (1.716; 1 of 7) |
-| CRPS of the industries' totals | 1 | 1.036 (1.089; 1 of 7) | 1.034 (1.126; 1 of 7) |
-| variogram score, pairs of one industry | 1 | 0.818 (0.820; 7 of 7) | 2.944 (3.037; 0 of 7) |
+| **variogram score, pairs of one industry (decides)** | 1 | 0.818 (0.820; 7 of 7) | 2.944 (3.037; 0 of 7) |
 | variogram score, all pairs | 1 | 0.999 (0.960; 5 of 7) | 3.340 (3.624; 0 of 7) |
 | energy score | 1 | 0.997 (0.993; 4 of 7) | 1.053 (1.061; 0 of 7) |
+| CRPS of the total of all companies | 1 | 1.060 (1.162; 3 of 7) | 1.468 (1.716; 1 of 7) |
+| CRPS of the industries' totals | 1 | 1.036 (1.089; 1 of 7) | 1.034 (1.126; 1 of 7) |
 | 80% range of the total held | 6 of 7 | 7 of 7 | 7 of 7 |
 | 80% range of an industry's total held | 86% of 49 | 90% of 49 | 92% of 49 |
 
@@ -114,11 +114,11 @@ Learned from earlier years only. Scores over those of independent companies, bel
 
 | | independent | factors | all together |
 |---|---:|---:|---:|
-| CRPS of the total of all companies | 1 | 1.017 (1.146; 2 of 7) | 1.158 (1.766; 2 of 7) |
-| CRPS of the industries' totals | 1 | 1.009 (1.023; 3 of 7) | 1.028 (1.076; 2 of 7) |
-| variogram score, pairs of one industry | 1 | 0.984 (0.985; 3 of 7) | 4.939 (5.019; 0 of 7) |
+| **variogram score, pairs of one industry (decides)** | 1 | 0.984 (0.985; 3 of 7) | 4.939 (5.019; 0 of 7) |
 | variogram score, all pairs | 1 | 1.000 (1.000; 3 of 7) | 5.027 (5.067; 0 of 7) |
 | energy score | 1 | 1.010 (1.010; 2 of 7) | 1.118 (1.122; 0 of 7) |
+| CRPS of the total of all companies | 1 | 1.017 (1.146; 2 of 7) | 1.158 (1.766; 2 of 7) |
+| CRPS of the industries' totals | 1 | 1.009 (1.023; 3 of 7) | 1.028 (1.076; 2 of 7) |
 | 80% range of the total held | 5 of 7 | 5 of 7 | 7 of 7 |
 | 80% range of an industry's total held | 82% of 56 | 89% of 56 | 93% of 56 |
 

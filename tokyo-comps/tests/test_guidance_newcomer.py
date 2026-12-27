@@ -179,12 +179,13 @@ def test_own_years_find_the_industry_among_several(world):
         ask({row.sector: 0.0}, [], 1)
 
 
-def test_the_table_of_industries_names_only_ours_and_leaves_room_for_none():
-    import csv
-    with open(newcomer.TABLE, encoding="utf-8", newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    held = newcomer.read(newcomer.TABLE.with_name("frozen") / "shared-R.npz")[-1]
-    assert {row["ours"] for row in rows} == set(held.sectors) and len(rows) == len({row["code"] for row in rows}) == 136
-    assert newcomer.industries_of("建設業") == {None: 5.0}
-    assert newcomer.industries_of("小売業")["restaurants"] == 11 and newcomer.industries_of("小売業")[None] == 5.0
-    assert newcomer.industries_of("小売業", "3197")["restaurants"] == 10 and newcomer.industries_of("") == {None: 5.0}
+def test_the_exchange_s_industry_becomes_weights_and_leaves_room_for_none():
+    held = newcomer.read(newcomer.Path(newcomer.__file__).with_name("frozen") / "shared-R.npz")[-1]
+    ours = newcomer.exchange_of()
+    assert len(ours) == 136 and {sector for _, sector in ours.values()} == set(held.sectors)
+    for industry in {industry for industry, _ in ours.values()}:
+        weights = newcomer.industries_of(industry)
+        assert weights.pop(None) == 5.0 and sum(weights.values()) == sum(one == industry for one, _ in ours.values())
+    assert newcomer.industries_of("建設業") == {None: 5.0}                 # construction: none of ours
+    whole, less = newcomer.industries_of("小売業"), newcomer.industries_of("小売業", "restaurants")
+    assert less["restaurants"] == whole["restaurants"] - 1 and {k: v for k, v in less.items() if k != "restaurants"} == {k: v for k, v in whole.items() if k != "restaurants"}

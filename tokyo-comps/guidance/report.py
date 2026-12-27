@@ -45,9 +45,9 @@ def tables(results: dict[str, Any]) -> str:
         lines += [f"## {NAMES[target]}", "", "### All companies at once", "",
                   "Learned from earlier years only. Scores over those of independent companies, below 1 is better: sums over the years; in brackets the mean of the yearly ratios and the years in which it was better.", "",
                   "| | " + " | ".join(WAYS) + " |", "|---|" + "---:|" * len(WAYS)]
-        picks = {"CRPS of the total of all companies": lambda y, w: y["all"]["ways"][w]["crps"], "CRPS of the industries' totals": _industry_mean,
-                 "variogram score, pairs of one industry": lambda y, w: y["joint"][w]["variogram_same_industry"],
-                 "variogram score, all pairs": lambda y, w: y["joint"][w]["variogram_all_pairs"], "energy score": lambda y, w: y["joint"][w]["energy"]}
+        picks = {"**variogram score, pairs of one industry (decides)**": lambda y, w: y["joint"][w]["variogram_same_industry"],
+                 "variogram score, all pairs": lambda y, w: y["joint"][w]["variogram_all_pairs"], "energy score": lambda y, w: y["joint"][w]["energy"],
+                 "CRPS of the total of all companies": lambda y, w: y["all"]["ways"][w]["crps"], "CRPS of the industries' totals": _industry_mean}
         for name, pick in picks.items():
             parts = [_ratio(cell, pick, way) for way in WAYS]
             lines.append(f"| {name} | " + " | ".join("1" if w == "independent" else f"{r:.3f} ({m:.3f}; {b} of {n})" for w, (r, m, b, n) in zip(WAYS, parts)) + " |")

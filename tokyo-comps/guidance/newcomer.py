@@ -26,6 +26,7 @@ from scipy import special
 
 from arena import hier
 from arena.cases import Case, Finished
+from market import industries
 
 EFFECTS = ("z_c", "z_m", "z_u", "z_h")
 LEVELS = np.linspace(-4.5, 4.5, 73)             # the grid, in standard deviations of the population
@@ -57,11 +58,11 @@ def shared(fit: hier.Fit, target: str, day: dt.date, use: int = 400) -> Shared:
 
 
 def forecast(known: Shared, own: Sequence[Finished], case: Case, rng: np.random.Generator,
-             industries: Mapping[str | None, float] | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+             among: Mapping[str | None, float] | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """w of the open year -> (centres, scales, degrees of freedom), one Student-t per draw, as hier.Fit.predictive gives them.
 
     `own`: the company's finished years as known on the day (arena.cases.known). A year the fit has not met is drawn from its
-    population, the same draw wherever it appears. `industries`: which of the fit's industries the company may belong to, with weights before
+    population, the same draw wherever it appears. `among`: which of the fit's industries the company may belong to, with weights before
     its own years are read (None as a key: an industry of its own, drawn from the population). The company's own years then
     shift these weights. Left out: the case's own industry, or a new one where the fit has not met it.
     """
@@ -80,7 +81,7 @@ def forecast(known: Shared, own: Sequence[Finished], case: Case, rng: np.random.
         return fresh[cohort]
 
     wanted: dict[str | None, float] = {}                                    # industries the fit has not met are one: a new one
-    for name, weight in (industries or {case.sector: 1.0}).items():
+    for name, weight in (among or {case.sector: 1.0}).items():
         key = name if name in known.sectors else None
         wanted[key] = wanted.get(key, 0.0) + weight
     if not wanted or min(wanted.values()) <= 0:
@@ -123,22 +124,24 @@ def forecast(known: Shared, own: Sequence[Finished], case: Case, rng: np.random.
 # ---------- the exchange's 33 industries and our 17 ----------
 
 NEW_INDUSTRY = 5.0                              # weight of "none of ours", in companies: a choice, not tuned on anything
-TABLE = Path(__file__).with_name("industries.csv")     # the 136: EDINET's code list of 27 December 2026 beside our own industries
 
 
-def exchange_of(table: Path = TABLE) -> dict[str, str]:
-    with open(table, encoding="utf-8", newline="") as handle:
-        return {row["code"]: row["exchange"] for row in csv.DictReader(handle)}
+def exchange_of(ours: Path = industries.OURS) -> dict[str, tuple[str, str]]:
+    """The 136: securities code -> (the exchange's industry, ours)."""
+    listed = industries.read()
+    with open(ours, encoding="utf-8", newline="") as handle:
+        return {row["code"]: (listed[row["edinet_code"]]["industry"], row["sector"]) for row in csv.DictReader(handle)}
 
 
-def industries_of(exchange: str, without: str = "", table: Path = TABLE) -> dict[str | None, float]:
-    """What the exchange's industry says about ours: a weight for each known company of it, where it stands with us, and `NEW_INDUSTRY`
-    for none of ours. `without`: a company that must not speak for itself."""
+def industries_of(exchange: str, without: str | None = None) -> dict[str | None, float]:
+    """What the exchange's industry says about ours: a weight for each known company of it, where it stands with us (data/market/sectors.csv), and
+    `NEW_INDUSTRY` for none of ours. `without`: one company fewer in this industry of ours, for a company that must not speak for itself."""
     out: dict[str | None, float] = {None: NEW_INDUSTRY}
-    with open(table, encoding="utf-8", newline="") as handle:
+    with open(industries.INTO / "sectors.csv", encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle):
-            if exchange and row["exchange"] == exchange and row["code"] != without:
-                out[row["ours"]] = out.get(row["ours"], 0.0) + 1
+            count = int(row["ours"]) - (row["sector"] == without)
+            if row["industry"] == exchange and row["sector"] and count > 0:
+                out[row["sector"]] = float(count)
     return out
 
 

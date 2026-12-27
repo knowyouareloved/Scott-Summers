@@ -94,7 +94,7 @@ def table(panel: Panel, own: Sequence[Case], target: str, plan: Plan, say: Calla
                         continue
                     with_own = crps(case, newcomer.forecast(general, known.by_code().get(case.code, []), case, _rng(case, 1)))
                     without = crps(case, newcomer.forecast(general, [], case, _rng(case, 2)))
-                    listed = newcomer.industries_of(exchange.get(case.code, ""), case.code)
+                    listed = newcomer.industries_of(*exchange.get(case.code, ("", None)))
                     unsorted = crps(case, newcomer.forecast(general, known.by_code().get(case.code, []), case, _rng(case, 3), listed))
                     rows.append({"year": year, "arm": arm.name, "met": met[case.code], "own": with_own, "exchange": unsorted, "industry": without,
                                  **{rule: _pinball(case.baselines[rule], case.truth or 0.0) for rule in ("rest", "share") if rule in case.baselines}})
