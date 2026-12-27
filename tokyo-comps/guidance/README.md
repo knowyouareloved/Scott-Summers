@@ -34,7 +34,7 @@ python -m guidance.known                     # known answers -> guidance/out/kno
    nothing that can be seen: 0.99 (revenue) and 1.00 (operating profit) of the CRPS it has when the company was in the fit. That makes the test on unseen companies possible ([`docs/UNSEEN.md`](../docs/UNSEEN.md)).
 2. **More companies like ours did not visibly sharpen the forecasts** (section 3). The reason to read the whole market is an honest test and other kinds of company, not accuracy.
 3. **Knowing that companies miss together did not make the joint forecast better** by the score that decides. It did repair the ranges of industry totals (section 4).
-4. **The model does not know when it does not know** in one plain case: operating profit after a first half with an operating loss. Its 80% range held 41% of 76 outcomes (section 5).
+4. **The model does not know when it does not know** in one plain case: operating profit after a first half with an operating loss. Its 80% range held 41% of 76 outcomes (section 5); the mixture locked for profit, `pool`, held 67% of them ([`docs/NEXT.md`](../docs/NEXT.md)).
 5. **Without past years of a company's own forecasts nothing about them can be learned**, and three years give most of what there is to get (section 6, invented companies).
 
 ## 2. A company the model never met

@@ -9,8 +9,10 @@ entry says why first. What could be finished without the answer is finished.
   ([docs/GUIDANCE.md](docs/GUIDANCE.md)), the forms for two readers, the lock and the score are written and tried on invented companies; the protocol is a
   draft. Others have asked the same and found the company ahead ([docs/LITERATURE.md](docs/LITERATURE.md)); that is what is expected here too.
 - **What did not work.** Knowing that companies miss together did not make the joint forecast better by the score that decides, for sales or for profit. After a first
-  half with an operating loss the locked model's 80% range held 41% of 76 outcomes. With fewer companies in the fit the forecasts were not visibly
+  half with an operating loss the 80% range of the hierarchical model (`hier`) held 41% of 76 outcomes; that of the mixture locked for profit (`pool`) held 67%. With fewer companies in the fit the forecasts were not visibly
   worse, so more companies like ours are no promise of better ones ([guidance/README.md](guidance/README.md)).
+- **No better model yet** ([docs/NEXT.md](docs/NEXT.md), `guidance/next/`). Three candidates to follow `hier`, with the rule that decides written before any score. None passed: for
+  profit each had a smaller average error, but was ahead in only 3 or 4 of 7 years where 5 were asked. Nothing is proposed for a lock.
 - **The total while the reports arrive** ([docs/TIDE.md](docs/TIDE.md), `tide/`). Seven past seasons, day by day, method written first. For sales the ranges were too narrow: at
   the end of November they held 3 of 7 totals. For profit they held 5, and the plain sum's middle was closer than the model's. A page shows it:
   [When is the total known?](https://hiroyukisen.com/Scott-Summers/home/tide/)
