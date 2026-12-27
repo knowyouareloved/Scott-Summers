@@ -169,7 +169,7 @@
       }
      },
      "left_out": {
-      "no_annual_report": {
+      "not_comparable": {
        "companies": 1.0,
        "share_of_sales": 0.0005126396723
       },
@@ -871,7 +871,7 @@
       }
      },
      "left_out": {
-      "no_annual_report": {
+      "not_comparable": {
        "companies": 1.0,
        "share_of_sales": 0.002034225375
       },
@@ -2610,13 +2610,9 @@
       }
      },
      "left_out": {
-      "no_annual_report": {
-       "companies": 1.0,
-       "share_of_sales": 0.00326065012
-      },
       "not_comparable": {
-       "companies": 1.0,
-       "share_of_sales": 0.002805811724
+       "companies": 2.0,
+       "share_of_sales": 0.006066461844
       },
       "standard_changed": {
        "companies": 1.0,
@@ -5356,8 +5352,12 @@
      },
      "left_out": {
       "no_annual_report": {
-       "companies": 2.0,
-       "share_of_sales": 0.007037462884
+       "companies": 1.0,
+       "share_of_sales": 0.003910617965
+      },
+      "not_comparable": {
+       "companies": 1.0,
+       "share_of_sales": 0.003126844919
       }
      },
      "named": {
@@ -6413,7 +6413,7 @@
        "companies": 2.0,
        "share_of_sales": 0.007735491097
       },
-      "no_annual_report": {
+      "not_comparable": {
        "companies": 1.0,
        "share_of_sales": 0.000351535585
       },
@@ -7116,8 +7116,12 @@
      },
      "left_out": {
       "no_annual_report": {
-       "companies": 2.0,
-       "share_of_sales": 0.003258052211
+       "companies": 1.0,
+       "share_of_sales": 0.001762561274
+      },
+      "not_comparable": {
+       "companies": 1.0,
+       "share_of_sales": 0.001495490938
       },
       "standard_changed": {
        "companies": 3.0,
@@ -8862,7 +8866,7 @@
        "companies": 30.0,
        "share_of_sales": 0.1046673711
       },
-      "no_annual_report": {
+      "not_comparable": {
        "companies": 1.0,
        "share_of_sales": 0.00264268758
       },
@@ -11608,8 +11612,12 @@
      },
      "left_out": {
       "no_annual_report": {
-       "companies": 2.0,
-       "share_of_sales": 0.005851691372
+       "companies": 1.0,
+       "share_of_sales": 0.003251701612
+      },
+      "not_comparable": {
+       "companies": 1.0,
+       "share_of_sales": 0.00259998976
       }
      },
      "named": {

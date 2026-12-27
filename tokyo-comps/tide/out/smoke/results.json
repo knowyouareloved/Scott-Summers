@@ -2662,8 +2662,12 @@
      },
      "left_out": {
       "no_annual_report": {
-       "companies": 3.0,
-       "share_of_sales": 0.09092486107
+       "companies": 1.0,
+       "share_of_sales": 0.07223451656
+      },
+      "not_comparable": {
+       "companies": 2.0,
+       "share_of_sales": 0.01869034451
       },
       "standard_changed": {
        "companies": 1.0,
@@ -8953,8 +8957,12 @@
        "share_of_sales": 0.5836451866
       },
       "no_annual_report": {
-       "companies": 3.0,
-       "share_of_sales": 0.08746197798
+       "companies": 1.0,
+       "share_of_sales": 0.06948345725
+      },
+      "not_comparable": {
+       "companies": 2.0,
+       "share_of_sales": 0.01797852074
       },
       "standard_changed": {
        "companies": 1.0,

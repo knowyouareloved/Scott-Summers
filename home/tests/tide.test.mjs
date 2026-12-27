@@ -62,6 +62,8 @@ test("the answer on the page is what the numbers say", () => {
 
 test("the page keeps to what the method allows", () => {
   for (const p of PAGES) { const w = words(p); assert.doesNotMatch(w, /\b(beats?|proven|best model|buy|sell)\b|undefined|NaN/i); assert.equal((text(p).match(/<tr><th scope="row">/g) ?? []).length, 14); }
+  // left out by hindsight: four that moved their year end, three taken over, those that changed their standard. Not by hindsight: a new way of counting sales, which came on a date
+  for (const [p, moved, known, all] of [[PAGES[0], /moved their year end/, /by a date known beforehand/, /counted sales in a new way are left out of that year, which nobody could have known/], [PAGES[1], /決算期を変えた/, /前もって決まっていた日付/, /数え方を変えた会社は、その年度から除いています。7月の時点では誰にもわからなかった/]]) { assert.match(words(p), moved); assert.match(words(p), known); assert.doesNotMatch(words(p), all); }
   assert.match(words(PAGES[0]), /years are \d totals/); assert.match(words(PAGES[0]), /workshop/); assert.match(words(PAGES[1]), /証明するものではありません/);
   const s = tide.targets.O.years[2026]; for (const [lang, says] of [["en", /not locked, no investment advice/], ["ja", /投資助言でもありません/]]) assert.match(spoken(WORDS[lang], s, "O", "hearing", s.last, tide.panel_day).more.join(" "), says);
   assert.deepEqual(Object.keys(TEXT.en(facts)), Object.keys(TEXT.ja(facts))); assert.deepEqual(Object.keys(WORDS.en), Object.keys(WORDS.ja)); assert.deepEqual([FIRST, FIGURE], [2025, "O"]);

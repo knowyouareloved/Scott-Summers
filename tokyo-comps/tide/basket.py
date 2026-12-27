@@ -93,6 +93,13 @@ def _base(annual: Document, metric: str) -> tuple[float, str] | None:
     return None if before is None else _stated(annual, before, metric)
 
 
+def without_report(panel: Panel, code: str, fy_end: dt.date) -> str:
+    """Why there is no annual report for the twelve months to `fy_end`: the company closed another year instead, or it left."""
+    ends = {d.fiscal_year_end for d in panel.by_code[code]}
+    base = max(end for end in ends if consecutive(end, fy_end))
+    return "not_comparable" if any(end > base and end != fy_end for end in ends) else "no_annual_report"
+
+
 def read(root: Path, name: str, panel: Panel, now: bool = True) -> list[Basket]:
     """Every basket of the panel `name` ("real" or "smoke"), sales first. Years before the replay are kept: they are what is learned from."""
     folds = read_folds(root / "nowcast" / "out" / name / "folds.csv.gz")
@@ -140,7 +147,7 @@ def _row(target: str, r: Mapping[str, Any], flat: float, rest: Mapping[str, Any]
     annual = panel.first_report(code, fy_end, FY)
     if annual is None:
         if year < config.OPEN_YEAR:
-            return None, "no_annual_report"
+            return None, without_report(panel, code, fy_end)
     elif status != "ok" or not np.isfinite(float(r["truth"])):
         return None, "not_comparable"
     truth, truth_day, restated = np.nan, None, False

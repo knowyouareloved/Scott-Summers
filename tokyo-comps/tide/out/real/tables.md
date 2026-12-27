@@ -10,13 +10,13 @@ Everything in percent of the same companies' last year. Written by `python -m ti
 
 | Fiscal year | Companies | Worth equal ones | Last year, trillion yen | What came | Opens | Last report | Restated | Left out (share of sales) |
 |---|---:|---:|---:|---:|---|---|---:|---|
-| 2019 | 129 | 32 | 292.0 | 98.34 | 2019-07-01 | 2020-08-31 | 2 | 2 new_revenue_standard (0.8%); 1 no_annual_report (0.0%); 2 standard_changed (1.2%) |
-| 2020 | 128 | 42 | 260.6 | 93.34 | 2020-08-31 | 2021-06-30 | 1 | 2 no_annual_report (0.3%); 3 standard_changed (10.8%) |
+| 2019 | 129 | 32 | 292.0 | 98.34 | 2019-07-01 | 2020-08-31 | 2 | 2 new_revenue_standard (0.8%); 1 not_comparable (0.0%); 2 standard_changed (1.2%) |
+| 2020 | 128 | 42 | 260.6 | 93.34 | 2020-08-31 | 2021-06-30 | 1 | 1 no_annual_report (0.2%); 1 not_comparable (0.1%); 3 standard_changed (10.8%) |
 | 2021 | 80 | 21 | 199.2 | 115.60 | 2021-07-01 | 2022-06-30 | 0 | 51 new_revenue_standard (23.3%); 1 standard_changed (3.3%) |
-| 2022 | 100 | 27 | 272.4 | 118.29 | 2022-07-01 | 2023-06-30 | 1 | 30 new_revenue_standard (10.5%); 1 no_annual_report (0.3%); 2 standard_changed (0.6%) |
+| 2022 | 100 | 27 | 272.4 | 118.29 | 2022-07-01 | 2023-06-30 | 1 | 30 new_revenue_standard (10.5%); 1 not_comparable (0.3%); 2 standard_changed (0.6%) |
 | 2023 | 132 | 32 | 360.7 | 104.85 | 2023-07-01 | 2024-06-28 | 2 | none |
 | 2024 | 127 | 28 | 365.8 | 104.38 | 2024-07-01 | 2025-06-30 | 1 | 1 no_annual_report (0.3%); 6 standard_changed (3.3%) |
-| 2025 | 132 | 30 | 392.9 | 102.72 | 2025-07-01 | 2026-07-27 | 3 | 2 no_annual_report (0.6%) |
+| 2025 | 132 | 30 | 392.9 | 102.72 | 2025-07-01 | 2026-07-27 | 3 | 1 no_annual_report (0.3%); 1 not_comparable (0.3%) |
 
 ## Which way to add up
 
@@ -151,13 +151,13 @@ Variogram score within industries, `together` over `apart`: below 1 they do.
 
 | Fiscal year | Companies | Worth equal ones | Last year, trillion yen | What came | Opens | Last report | Restated | Left out (share of sales) |
 |---|---:|---:|---:|---:|---|---|---:|---|
-| 2019 | 112 | 34 | 15.6 | 91.0 | 2019-07-01 | 2020-08-31 | 3 | 1 no_annual_report (0.1%); 2 standard_changed (1.7%) |
-| 2020 | 121 | 40 | 16.0 | 76.0 | 2020-08-31 | 2021-06-30 | 1 | 1 no_annual_report (0.2%); 2 standard_changed (0.9%) |
+| 2019 | 112 | 34 | 15.6 | 91.0 | 2019-07-01 | 2020-08-31 | 3 | 1 not_comparable (0.1%); 2 standard_changed (1.7%) |
+| 2020 | 121 | 40 | 16.0 | 76.0 | 2020-08-31 | 2021-06-30 | 1 | 1 not_comparable (0.2%); 2 standard_changed (0.9%) |
 | 2021 | 124 | 28 | 13.0 | 133.3 | 2021-07-01 | 2022-06-30 | 1 | 1 standard_changed (4.0%) |
-| 2022 | 123 | 28 | 18.4 | 115.1 | 2022-07-01 | 2023-06-30 | 4 | 1 no_annual_report (0.3%); 1 not_comparable (0.3%); 1 standard_changed (0.4%) |
+| 2022 | 123 | 28 | 18.4 | 115.1 | 2022-07-01 | 2023-06-30 | 4 | 2 not_comparable (0.6%); 1 standard_changed (0.4%) |
 | 2023 | 124 | 28 | 21.2 | 132.3 | 2023-07-01 | 2024-06-28 | 2 | none |
 | 2024 | 120 | 23 | 27.0 | 100.9 | 2024-07-01 | 2025-06-30 | 4 | 6 standard_changed (4.0%) |
-| 2025 | 125 | 25 | 28.5 | 95.6 | 2025-07-01 | 2026-07-27 | 4 | 2 no_annual_report (0.7%) |
+| 2025 | 125 | 25 | 28.5 | 95.6 | 2025-07-01 | 2026-07-27 | 4 | 1 no_annual_report (0.4%); 1 not_comparable (0.3%) |
 
 ## Which way to add up
 

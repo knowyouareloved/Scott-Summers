@@ -138,3 +138,17 @@ def test_learning_without_a_past_is_the_prior():
     alone = flow.learn([], 20_000, np.random.default_rng(0))
     assert alone.years == 0 and abs(alone.mean[0] - 0.125) < 0.02 and np.median(alone.stretch) == pytest.approx(1.0, abs=0.03)
     assert together.learn([]).mean()[0] == pytest.approx(alone.mean[0])
+
+
+def test_a_company_that_moved_its_year_end_is_not_counted_among_those_that_left():
+    from nowcast import panel as inyear
+    from tide import basket
+    panel = inyear.read(basket.Path(__file__).resolve().parents[1] / "data" / "inyear")
+    # Pigeon, Ryohin Keikaku, Nitori and Tsuruha closed a shorter or longer year and went on reporting; the other three were taken over
+    moved = (("7956", D(2020, 1, 31)), ("7453", D(2021, 2, 28)), ("9843", D(2023, 2, 20)), ("3391", D(2025, 5, 15)))
+    left = (("8028", D(2021, 2, 28)), ("2651", D(2025, 2, 28)), ("3141", D(2026, 2, 28)))
+    assert [basket.without_report(panel, code, end) for code, end in moved] == ["not_comparable"] * 4
+    assert [basket.without_report(panel, code, end) for code, end in left] == ["no_annual_report"] * 3
+    years = json.loads((study.OUT / "real" / "results.json").read_text(encoding="utf-8"))["targets"]["R"]["years"]
+    count = {year: tuple(int(y["left_out"].get(why, {"companies": 0})["companies"]) for why in ("not_comparable", "no_annual_report")) for year, y in years.items()}
+    assert count == {"2019": (1, 0), "2020": (1, 1), "2021": (0, 0), "2022": (1, 0), "2023": (0, 0), "2024": (0, 1), "2025": (1, 1)}
