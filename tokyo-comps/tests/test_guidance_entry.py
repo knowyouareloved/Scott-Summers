@@ -276,3 +276,17 @@ def test_nobody_vouches_for_a_day_that_was_not_watched(tmp_path):
     assert cover["standing_on_the_filing_day"]["R"] == {"later_notice_not_looked_for": 1, "nothing_read": 2}
     words = {**never, "sales_kind": "words", "sales_low": ""}
     assert asked("words", "2026-11-12", [words])["why_not"] == "words"          # the plainer reason stays
+
+
+def test_a_company_without_an_operating_profit_can_be_entered_as_it_prints(tmp_path):
+    """Trading houses and others file none, and the locked record holds none for them: nobody has to type a figure that is not there."""
+    wanted = {key: {**one, "half": {"R": HALF["R"]}} for key, one in WANTED.items()}
+    bare = {**ROW, "profit_label": "", "profit_kind": "none", "profit_low": "", "profit_half": ""}
+    numbers, disputes, _ = g.merge(folder(tmp_path / "a", [bare], [bare]), wanted)
+    sales, profit = numbers
+    assert not disputes and sales["usable"] == "yes" and profit["usable"] == "no" and profit["middle"] in ("", None)
+    with pytest.raises(g.EntryError, match="profit_half"):                  # where the record holds one, it is asked for as before
+        g.merge(folder(tmp_path / "b", [bare], [bare]), WANTED)
+    with pytest.raises(g.EntryError, match="profit_half"):                  # and a forecast of it needs its half-year beside it
+        some = {**bare, "profit_kind": "point", "profit_low": "50,000", "profit_label": "営業利益"}
+        g.merge(folder(tmp_path / "c", [some], [some]), wanted)

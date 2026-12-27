@@ -192,7 +192,8 @@ def problems(row: Mapping[str, str], wanted: Mapping[tuple[str, str], Any]) -> l
     if "other_period" in kinds:
         need(not kinds & set(NUMBERED), "one line is for the full year and one is not: say so in the note and enter the other as none")
         need("period_end" in days and row["period_end"] != row["fiscal_year_end"], "period_end: the last day of that other period")
-    for t in TARGETS.values():
+    held = wanted.get((row["code"], row["fiscal_year_end"]), {"half": TARGETS})["half"]
+    for target, t in TARGETS.items():
         kind = row[f"{t}_kind"]
         need(kind in KINDS, f"{t}_kind: " + ", ".join(KINDS))
         values: dict[str, int] = {}
@@ -212,7 +213,7 @@ def problems(row: Mapping[str, str], wanted: Mapping[tuple[str, str], Any]) -> l
             need(not row[f"{t}_low"] and not row[f"{t}_high"], f"{t}: kind {kind} carries no number")
         if kind in NUMBERED:
             need(bool(row[f"{t}_label"]), f"{t}_label: the name of the line as printed")
-        if row["release"] == "H1":
+        if row["release"] == "H1" and (target in held or kind in NUMBERED):      # some companies print no such line, and the record holds none
             need(bool(row[f"{t}_half"]), f"{t}_half: the half-year figure in the same release")
     return out
 
