@@ -105,6 +105,9 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await p.check('[name="year"][value="2026"]', { force: true }); assert.match(await p.textContent("#more"), /locked on 25 Dec 2026/); assert.match(await p.textContent("#caption"), /2026/);
     await p.click('tbody [aria-expanded="false"]'); const one = (await texts(p, ".one button"))[0]; await p.click(".one button"); assert.equal(await p.textContent("#name"), one); await done(p);
   });
+  await check(`${engine}: an industry without a star in a year is not met with silence`, async () => {
+    for (const [file, says] of [["", /^No company of this industry has a star in fiscal 2021/], ["ja.html", /^2021年度には、この業種の星がありません/]]) { const p = await open(`home/sky/${file}#2021`); await p.selectOption("#industry", { index: 1 + await p.evaluate(() => [...document.querySelectorAll("#industry option")].slice(1).findIndex((o) => /Railways|鉄道/.test(o.textContent))) }); assert.match(await p.textContent("#says"), says); await done(p); }
+  });
   await check(`${engine}: a found company keeps its name and its star while the years play`, async () => {
     for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
       const p = await open("home/sky/", { viewport }), q = await p.locator("#q").boundingBox(); assert.ok(q.y + q.height < viewport.height, "the search is on the first screen");

@@ -88,7 +88,7 @@ function say() {
   const s = own(), open = year === sky.open, c = chosen === null ? null : sky.companies[chosen], group = industry === null ? stars() : stars().filter((x) => sky.companies[x.i].sector === industry), name = w.year(year), sum = summary(group);
   canvas.setAttribute("aria-label", ""); map.setAttribute("aria-label", c && s ? w.star(c, s, open) : w.picture(summary(stars())));
   $("name").textContent = c ? c[lang] : industry === null ? name : sky.sectors[industry][lang === "ja" ? 2 : 1];
-  $("says").textContent = c ? (s ? w.here(s, name, open) : w.notHere(c[lang], year)) : group.length ? w.sky(sum, industry === null ? "" : name) : "";
+  $("says").textContent = c ? (s ? w.here(s, name, open) : w.notHere(c[lang], year)) : group.length ? w.sky(sum, industry === null ? "" : name) : w.nobody(year);
   const lost = +canvas.dataset.out || 0;
   $("more").textContent = c ? w.ownYears : [open ? w.open(sky.locked_on) : group.length ? w.band(sum) : "", industry === null && eye.zoom === 1 ? w.out(lost) : "", industry === null ? w.unread(sky.unread) : ""].filter(Boolean).join(" ");
   const links = $("links"); links.hidden = !c || sky.test;
