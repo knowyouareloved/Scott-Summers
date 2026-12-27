@@ -156,7 +156,16 @@ Without them this record still makes sense: C1 and C2 need no past.
 
 # Part II. What others have found
 
-*To be written (literature).*
+*Read on 27 December 2026; every paper, and how far it was read, in [`LITERATURE.md`](LITERATURE.md). The short of it:*
+
+- **The question is old, and the company should be expected to win.** A working paper of 2025 found Japanese listed companies' own earnings forecasts more accurate than three machine learning methods, 2002 to 2023
+  ([Aoki, Ishida, Jin, Yoneda 2025](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5365902), abstract). It does not say on which day of the year, nor by how much, nor whether for sales. That agrees with what C1 expects and is no evidence for it.
+- **Adding a model to the company's number may give nothing.** For the sign of next year's change in profit, the company's first forecast was right in 69.4% of cases and a forest that was given the company's forecasts in 68.4%
+  ([Jeong 2025](https://www.saa.or.jp/english/professional/pdf/2025_Jeong.pdf)). A paper of 2026 asks the question of this protocol's section 5 directly ([Peng 2026](https://doi.org/10.2139/ssrn.7292383)); it could not be opened.
+- **Too high at the start, much less so by the half-year.** For sales, forecasts of 2003 to 2005 were on average 0.8% of total assets too high at the start of the year and 0.5% on days 181 to 270, with a median near zero, and the later ones were
+  too low ([Kato, Skinner, Kunimura 2006](https://www.osaka-ue.ac.jp/file/general/7059)). The size changes from year to year. The odds in section 6 therefore cover companies without a lean, too low and too high.
+- **About half of the sales numbers given on those days only repeat the older one** (same paper). A repeated number may be old news. Section 2 counts it all the same, and the lock keeps the day on which it was first said.
+- **Not found:** the comparison at the half-year for sales or operating profit. The search was short, and three papers that may hold it were not read. So nothing here is called new. What this record adds is the public date before the outcome, and that every step can be repeated.
 
 # Part III. Results
 

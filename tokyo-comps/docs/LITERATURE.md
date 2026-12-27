@@ -1,6 +1,6 @@
 # What others have found: companies' own forecasts, and forecasting many companies at once
 
-*Reading notes of 27 December 2026 for `GUIDANCE.md`, `UNSEEN.md` and `MARKET.md` in this folder. Not a complete review.*
+*Reading notes of 27 December 2026 for [`GUIDANCE.md`](GUIDANCE.md), [`UNSEEN.md`](UNSEEN.md) and `MARKET.md` in this folder. Not a complete review.*
 
 **In short.** The question of this round is old: a paper of 1984 already sets time-series models against management and analysts, for revenue and for profit. For Japan, a working paper of 2025 found the
 **companies' own earnings forecasts more accurate than three machine learning methods**. Another, of 2026, asks whether the company's forecast improves such a method; it could not be opened, so its answer is not known here. A
