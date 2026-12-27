@@ -27,7 +27,7 @@ were known when a method was made; what a method does there proves nothing. *8 i
 | `machine/` | "Inside the forecaster": the locked model's arithmetic, running in the page (below) |
 | `company/` | "Who is closer?": pull the end of a year and see which locked forecast is nearest (below) |
 | `sky/` | "The sky at half-year": every company-year as a star (below) |
-| `tide/` | "When is the whole known?": pull the day through a year of reports and see the range of the total (below) |
+| `tide/` | "When is the total known?": pull the day through a year of reports and see the range of the total (below) |
 | `share.png`, `share-*.png` | the picture a shared link shows: one for the site, one each for three pages; written by `tools/share.mjs` |
 
 The pages are committed as written, so they can be read without JavaScript. The game, the ruler, the map and the day need it. Change `text.mjs` or
@@ -44,7 +44,7 @@ node home/tests/browser-trace.mjs      # that page in three browsers
 python3 home/tools/company.py --check  # the forecasts of "Who is closer?" are the locked ones (standard library)
 python3 home/tools/sky.py --check      # the stars stand where the cases and the lock put them (standard library)
 node home/tests/browser-company.mjs    # those two pages in three browsers
-python3 home/tools/tide.py --check     # the seasons of "When is the whole known?" are the committed ones (standard library)
+python3 home/tools/tide.py --check     # the seasons of "When is the total known?" are the committed ones (standard library)
 node home/tests/browser-tide.mjs       # that page in three browsers
 node home/tests/browser.mjs            # three browsers, if Playwright is there (see the top of the file)
 ```
@@ -135,7 +135,7 @@ moves from year to year is the shock that all companies share.
 - Keyboard: arrow keys step to the next star in that direction; a few stars are never the nearest one, so Page Down and Page Up go through all
   of them. A screen reader hears each star; the table below the map says the same by industry, down to the company.
 
-## When is the whole known? (`tide/`)
+## When is the total known? (`tide/`)
 
 The total sales and operating profit of all our companies on every day of a fiscal year, from 1 July to the last annual report: seven finished years and the one in progress. The
 method, the losing variants and the limits are in `tokyo-comps/docs/TIDE.md`; nothing is computed here.

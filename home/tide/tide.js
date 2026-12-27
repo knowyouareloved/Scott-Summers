@@ -1,4 +1,4 @@
-// "When is the whole known?": what stands in tide.json, and what can be said on a day. No page in here, so that tests can use it.
+// "When is the total known?": what stands in tide.json, and what can be said on a day. No page in here, so that tests can use it.
 export const DAY = 864e5, num = (iso) => Date.parse(iso) / DAY, iso = (n) => new Date(n * DAY).toISOString().slice(0, 10);
 /** "As good as known": the 80% range is never again wider than this, in hundredths of a percent of last year (docs/TIDE.md, section 1). */
 export const LIMIT = { R: 200, O: 1000 };

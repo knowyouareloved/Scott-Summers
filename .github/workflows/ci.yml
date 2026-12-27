@@ -377,7 +377,7 @@ jobs:
       run: python home/tools/trace.py --check
     - name: The forecasts of "Who is closer?" are the locked ones, and the stars stand where the cases put them
       run: python home/tools/company.py --check && python home/tools/sky.py --check
-    - name: The seasons of "When is the whole known?" are the committed ones
+    - name: The seasons of "When is the total known?" are the committed ones
       run: python home/tools/tide.py --check
     - run: npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1
     - run: npx playwright install --with-deps chromium firefox webkit

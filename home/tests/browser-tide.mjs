@@ -1,4 +1,4 @@
-// "When is the whole known?" in real browsers: `node home/tests/browser-tide.mjs` (see browser.mjs for PLAYWRIGHT, BROWSERS, CHROMIUM, AXE, SHOTS).
+// "When is the total known?" in real browsers: `node home/tests/browser-tide.mjs` (see browser.mjs for PLAYWRIGHT, BROWSERS, CHROMIUM, AXE, SHOTS).
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -74,7 +74,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   });
   await check(`${engine}: without the file the page says so; without JavaScript the picture and the numbers stand`, async () => {
     const p = await open("home/tide/", { on: lost, wait: null }); await p.waitForFunction(() => /did not load/.test(document.getElementById("says").textContent)); await p.context().close();
-    const q = await open("home/tide/", { javaScriptEnabled: false, wait: null }); assert.match(await q.locator("main").innerText(), /31 Dec 2025[\s\S]*As good as known from/); assert.equal(await q.locator("form:visible").count(), 0); assert.ok((await q.locator("#picture").boundingBox()).height > 300); await q.context().close();
+    const q = await open("home/tide/", { javaScriptEnabled: false, wait: null }); assert.match(await q.locator("main").innerText(), /31 Dec 2025[\s\S]*Narrow from/); assert.equal(await q.locator("form:visible").count(), 0); assert.ok((await q.locator("#picture").boundingBox()).height > 300); await q.context().close();
   });
   await b.close();
 }

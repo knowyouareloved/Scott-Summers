@@ -1,4 +1,4 @@
-// "When is the whole known?": the numbers are the committed ones, the sentences follow from them, and the page claims no more than the method allows.
+// "When is the total known?": the numbers are the committed ones, the sentences follow from them, and the page claims no more than the method allows.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -56,7 +56,7 @@ test("the answer on the page is what the numbers say", () => {
 
 test("the page keeps to what the method allows", () => {
   for (const p of PAGES) { const w = words(p); assert.doesNotMatch(w, /\b(beats?|proven|best model|buy|sell)\b|undefined|NaN/i); assert.equal((text(p).match(/<tr><th scope="row">/g) ?? []).length, 14); }
-  assert.match(words(PAGES[0]), /years are \d totals/); assert.match(words(PAGES[0]), /workshop/); assert.match(words(PAGES[1]), /作業場/);
+  assert.match(words(PAGES[0]), /years are \d totals/); assert.match(words(PAGES[0]), /workshop/); assert.match(words(PAGES[1]), /証明するものではありません/);
   const s = tide.targets.O.years[2026]; for (const [lang, says] of [["en", /not locked, no investment advice/], ["ja", /投資助言でもありません/]]) assert.match(spoken(WORDS[lang], s, "O", "hearing", s.last, tide.panel_day).more.join(" "), says);
   assert.deepEqual(Object.keys(TEXT.en(facts)), Object.keys(TEXT.ja(facts))); assert.deepEqual(Object.keys(WORDS.en), Object.keys(WORDS.ja)); assert.deepEqual([FIRST, FIGURE], [2025, "O"]);
 });

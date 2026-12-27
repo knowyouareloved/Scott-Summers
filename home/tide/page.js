@@ -1,4 +1,4 @@
-// "When is the whole known?" in the browser. The visitor pulls the day; tide.js says what was known on it, draw.js draws it.
+// "When is the total known?" in the browser. The visitor pulls the day; tide.js says what was known on it, draw.js draws it.
 import { readTide, on, over } from "./tide.js";
 import { picture } from "./draw.js";
 import { WORDS, change, spoken } from "./words.js";
@@ -21,7 +21,7 @@ function draw() {
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.replaceChildren(...drawn.shapes.map(shape)); svg.setAttribute("aria-label", w.picture(s.year, figure));
   handle.style.left = `${drawn.x}px`; handle.style.top = `${drawn.y}px`;
   const d = on(s, day), now = spoken(w, s, figure, way, day, tide.panel_day), end = over(s, day);
-  $("who").textContent = now.who; $("small").textContent = now.small; $("says").textContent = now.says; $("more").textContent = now.more.join(lang === "ja" ? "" : " "); $("kept").textContent = w.kept[tide.targets[figure].way];
+  $("who").textContent = now.who; $("small").textContent = now.small; $("says").textContent = now.says; $("more").textContent = now.more.join(lang === "ja" ? "" : " "); $("kept").textContent = w.kept(figure, tide.targets[figure].way);
   const parts = { whole: d.yearPart, half: d.halfPart - d.yearPart, none: 1000 - d.halfPart };
   for (const el of $("bar").children) { el.style.width = `${parts[el.dataset.k] / 10}%`; el.hidden = !parts[el.dataset.k]; }
   for (const li of $("shares").children) li.firstElementChild.textContent = w.part(parts[li.dataset.k]);

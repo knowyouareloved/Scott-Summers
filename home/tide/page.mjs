@@ -1,4 +1,4 @@
-// "When is the whole known?" as HTML, in two languages, for home/build.mjs. The still picture and the tables are written here, so they stand without JavaScript.
+// "When is the total known?" as HTML, in two languages, for home/build.mjs. The still picture and the tables are written here, so they stand without JavaScript.
 import { readFileSync } from "node:fs";
 import { readTide, summary, ledger, known, holds, on, num, record, LIMIT } from "./tide.js";
 import { picture } from "./draw.js";
@@ -15,7 +15,7 @@ export const FIGURE = "O";
 export const FIRST = Math.max(...Object.values(tide.targets.R.years).filter((s) => !s.open).map((s) => s.year)), STILL = num(`${FIRST}-12-31`);
 const R = summary("R", tide.targets.R), O = summary("O", tide.targets.O), mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
 const miss = (t, day, who) => (100 * mean(Object.values(results.targets[t].years).map((y) => (y.named[day].ways[who] ?? y.named[day].rules[who]).miss))).toFixed(1);
-/** How the days on which the total was as good as known fell: in June, with the last report, or before June, and how many of those early ones mostly missed. */
+/** How the days on which the range became narrow for good fell: in June, with the last report, or before June, and how many of those early ones mostly missed. */
 const when = (s, way) => {
   const all = s.known.map((d, k) => { const { season } = s.rows[k], after = record({ ...season, days: season.days.filter((x) => x.at >= d.at) }, way); return { last: d.at >= season.last, june: d.date.slice(5, 7) === "06", wrong: after.held < after.days / 2 }; }), early = all.filter((x) => !x.last && !x.june);
   return { inJune: all.filter((x) => x.june && !x.last).length, atEnd: all.filter((x) => x.last).length, early: early.length, wrong: early.filter((x) => x.wrong).length };
@@ -57,7 +57,7 @@ function page(lang, { shell, esc, more, CODE }) {
   <div class="under">
     <div class="whole"><p id="parts">${t.parts}</p><div class="bar" id="bar" aria-hidden="true"><i data-k="whole"></i><i data-k="half"></i><i data-k="none"></i></div>
       <ul aria-labelledby="parts" id="shares">${part("whole", d.yearPart)}${part("half", d.halfPart - d.yearPart)}${part("none", 1000 - d.halfPart)}</ul></div>
-    <form id="ways" hidden><fieldset><legend>${t.ways}</legend>${["apart", "hearing"].map((x) => radio("way", x, t.way[x], x === way)).join("")}</fieldset><p id="kept">${w.kept[way]}</p></form>
+    <form id="ways" hidden><fieldset><legend>${t.ways}</legend>${["apart", "hearing"].map((x) => radio("way", x, t.way[x], x === way)).join("")}</fieldset><p id="kept">${w.kept(FIGURE, way)}</p></form>
     <noscript><p>${t.noscript}</p></noscript>
   </div>
   <p class="vh" role="status" id="status"></p>
@@ -68,7 +68,7 @@ function page(lang, { shell, esc, more, CODE }) {
 </section>
 <section class="wrap narrow" aria-labelledby="narrow">
   <h2 id="narrow">${t.narrow}</h2>
-  <div class="three">${t.narrowText.map((p) => `<p>${p}</p>`).join("")}</div>
+  <div class="three">${t.narrowText.map(([a, b]) => `<div><h3>${a}</h3><p>${b}</p></div>`).join("")}</div>
 </section>
 <section class="wrap numbers" aria-labelledby="numbers">
   <h2 id="numbers">${t.table}</h2>
@@ -80,7 +80,7 @@ function page(lang, { shell, esc, more, CODE }) {
   <h2 id="cannot">${t.not}</h2>
   <div class="three">${t.nots.map(([a, b]) => `<div><h3>${a}</h3><p>${b}</p></div>`).join("")}</div>
   <details><summary>${t.fold}</summary>${t.folded.map((p) => `<p>${p}</p>`).join("")}</details>
-  ${more([[`${CODE}/blob/main/tokyo-comps/docs/TIDE.md`, t.links.method], [`../company/${ja ? "ja.html" : ""}`, t.links.closer], [`../sky/${ja ? "ja.html" : ""}`, t.links.sky], [`../shape${ja ? ".ja" : ""}.html`, t.links.shape]])}
+  ${more([[`${CODE}/blob/main/tokyo-comps/docs/TIDE.md`, t.links.method]])}
 </section>`;
   return shell({ lang, base: "../../", path: `home/tide/${ja ? "ja.html" : ""}`, other: `home/tide/${ja ? "" : "ja.html"}`, title: t.title, about: t.about, main, script: "tide/page.js", cls: "tides", css: ["tide/tide.css"] });
 }
