@@ -6,6 +6,7 @@ Its specification answers 429 with: leave enough time, and reconsider the interv
 
 * one request at a time, and REST seconds of rest after every answer;
 * the first 429 of a run: rest at least five minutes, and twice the rest from then on; the second one ends the run;
+* a server that names a time to wait (Retry-After) is given that time, and one that names more than LONG ends the run;
 * a refused key (401) or a closed door (403) ends the run at once; so do FAILURES questions in a row without a good answer.
 
 A run that ends this way has lost nothing: what it holds is written, and the next run goes on from there."""
@@ -22,6 +23,7 @@ from pipeline import edinet as ed
 
 REST = 2.0           # seconds between the end of one answer and the next question
 COOL_DOWN = 300.0    # after the first 429
+LONG = 1800.0        # a longer wait than this is a wish to be left alone
 FAILURES = 5         # questions in a row that never got a good answer
 
 
@@ -49,7 +51,7 @@ class Polite(ed.Edinet):
             if wait > 0:
                 self.sleep(wait)
             self.asked += 1
-            pause = 5.0 * 4 ** attempt      # 5, 20, 80 seconds
+            pause, must = 5.0 * 4 ** attempt, False      # 5, 20, 80 seconds; `must`: also before the next question of all
             try:
                 r = self.s.get(url, params=params, timeout=90)
                 self.bytes += len(r.content)
@@ -61,7 +63,7 @@ class Polite(ed.Edinet):
                     if self.warned > 1:
                         raise Stop("EDINET said 'too many requests' (429) a second time")
                     self.min_interval *= 2
-                    problem, pause = "HTTP 429", max(COOL_DOWN, self._retry_after(r))
+                    problem, pause, must = "HTTP 429", max(COOL_DOWN, _named(r)), True
                 elif status == 404:
                     problem = "HTTP 404"
                     break       # a clear no: asking again does not help
@@ -71,11 +73,15 @@ class Polite(ed.Edinet):
                     return value
                 else:
                     problem = f"HTTP {status}"
+                    if named := _named(r):
+                        pause, must = max(pause, named), True
+                if must and pause > LONG:
+                    raise Stop(f"EDINET asks for {pause:.0f} seconds of rest")
             except (requests.RequestException, ed.EdinetError, ValueError) as e:
                 problem = f"{type(e).__name__}: {e}"
             finally:
                 self._answered = self.clock()
-            if attempt + 1 < self.retries:
+            if must or attempt + 1 < self.retries:
                 self.sleep(pause)
         self.failed_in_a_row += 1
         said = ed.redact(f"EDINET request failed ({problem}): {url}", self.key)
@@ -94,6 +100,12 @@ class Polite(ed.Edinet):
                 raise ValueError(f"no usable zip for {doc_id} ({len(r.content)} bytes)")
             return r.content
         return self._get(f"{ed.BASE}/documents/{doc_id}", {"type": 5}, read)
+
+
+def _named(r: requests.Response) -> float:
+    """The seconds the server asks to be left alone, 0 if it names none."""
+    said = str(r.headers.get("Retry-After", "")).strip()
+    return float(said) if said.isascii() and said.isdigit() else 0.0
 
 
 def _status(r: requests.Response) -> int:
