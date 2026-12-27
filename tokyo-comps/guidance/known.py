@@ -5,10 +5,12 @@
 1. company   invented companies that publish a number: which way of using it is best with 0, 1, 3 and 7 past years?
 2. sampler   is guidance/company.py's sampler right? Simulation-based calibration, as in arena/known.py.
 3. together  how well do the year's and the industries' shares show, by the number of years and of companies, and do totals hold?
-4. market    the hierarchical model with 300, 1,000 and 3,000 invented companies.
+4. market    the hierarchical model with 300, 1,000 and 3,000 invented companies, one world each.
+5. shocks    the same with 400 companies in twenty worlds: is the shock of a year found, and what is known of the next one?
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import time
@@ -164,6 +166,32 @@ def market_table(say: Callable[[str], None]) -> list[dict[str, Any]]:
     return rows
 
 
+def shock_table(worlds: int, companies: int = 400, years: int = 8) -> dict[str, Any]:
+    """Many worlds instead of one: are the shocks of the finished years found, is their spread, and does the coming year's range hold?"""
+    rows = []
+    for k in range(worlds):
+        rng = np.random.default_rng([SEED, 7, k])
+        truth = arena_known.fill(dict(arena_known.CENTRE), rng, 33, years, companies)
+        data, new = arena_known.simulate(truth, rng, half_from=6)
+        fit = market.fit(data, 1.0, [SEED, 8, k], chains=2, warmup=350, draws=400)
+        shocks = np.exp(fit.of("log_tau_u"))[:, None] * fit.of("z_u") 
+        low, high = np.quantile(shocks, [0.1, 0.9], axis=0)
+        spread = fit.summary()["sd_of_year_shock"]
+        held = []
+        for i in range(0, companies, 4):
+            q = hier.mixture_quantiles(*fit.predictive(data.companies[i], data.sectors[truth["sector_of"][i]], years, bool(new["half"][i]), new["before"][i], new["y"][i],
+                                                       np.random.default_rng([SEED, 9, k, i])), np.array([0.1, 0.5, 0.9]))
+            held.append(q[0] <= new["w"][i] <= q[2])
+        put = truth["u"][:years]
+        rows.append([float(np.mean((put >= low) & (put <= high))), float(np.sqrt(np.mean((shocks.mean(axis=0) - put) ** 2))), float(np.mean(high - low)), spread[0],
+                     float(spread[1] <= truth["tau_u"] <= spread[2]), float(np.std(put)), float(np.mean(held)), fit.diagnostics["rhat_max"]])
+    got = np.array(rows)
+    return {"worlds": worlds, "companies": companies, "years": years, "put_in": arena_known.CENTRE["tau_u"], "years_inside_80": float(np.mean(got[:, 0])),
+            "typical_miss_of_a_year": float(np.mean(got[:, 1])), "typical_width_of_a_year": float(np.mean(got[:, 2])), "spread_found": [float(np.mean(got[:, 3])), float(np.std(got[:, 3]))],
+            "spread_inside_80": float(np.mean(got[:, 4])), "spread_of_the_shocks_that_came": [float(np.mean(got[:, 5])), float(np.std(got[:, 5]))],
+            "held80": [float(np.mean(got[:, 6])), float(np.min(got[:, 6])), float(np.max(got[:, 6]))], "worst_rhat": float(np.max(got[:, 7]))}
+
+
 def markdown(found: dict[str, Any]) -> str:
     lines = ["# Worlds with a known answer", "", "Invented companies throughout. No real company's own forecast has been read.", "", "## The company's number", "",
              f"119 companies, {found['company'][0]['worlds']} worlds a row. CRPS over that of the model alone (standard error); below 1 is better.", "",
@@ -190,23 +218,37 @@ def markdown(found: dict[str, Any]) -> str:
         span = lambda v: f"{v[0]:.3f} ({v[1]:.3f} to {v[2]:.3f})"                                   # noqa: E731
         lines.append(f"| {row['companies']:,} | {row['rows']:,} | {row['numbers']:,} | {d['rhat_max']:.3f} | {d['ess_min']:.0f} | {d['divergences']:.0f} | {100 * row['held80']:.0f}% | "
                      f"{span(f['rho'])} | {span(f['sd_of_year_shock'])} |")
+    lines += ["", "Each row is ONE invented world. All companies of the year that is forecast share one shock, so the share held moves with it from world to world and says nothing about size."]
+    many = found["shocks"]
+    lines += ["", f"**The same in {many['worlds']} worlds** of {many['companies']} companies and {many['years']} finished years (worst R-hat {many['worst_rhat']:.3f}):", "",
+              "| | |", "|---|---:|",
+              f"| shocks of finished years inside their 80% range | {100 * many['years_inside_80']:.0f}% |",
+              f"| how far a finished year's shock is missed, typically; width of its 80% range | {many['typical_miss_of_a_year']:.3f}; {many['typical_width_of_a_year']:.3f} |",
+              f"| spread of the shocks: put in; found (sd between worlds) | {many['put_in']:.2f}; {many['spread_found'][0]:.2f} ({many['spread_found'][1]:.2f}) |",
+              f"| the spread put in was inside its 80% range | {100 * many['spread_inside_80']:.0f}% of worlds |",
+              f"| 80% range of the coming year held, mean of worlds (lowest, highest) | {100 * many['held80'][0]:.0f}% ({100 * many['held80'][1]:.0f}%, {100 * many['held80'][2]:.0f}%) |"]
     return "\n".join([*lines, ""])
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     say: Callable[[str], None] = lambda line: print(line, file=sys.stderr, flush=True)               # noqa: E731
+    parts: dict[str, Callable[[], Any]] = {"company": lambda: company_table(100), "calibration": lambda: calibration(400), "together": lambda: together_table(400),
+                                           "market": lambda: market_table(say), "shocks": lambda: shock_table(20)}
+    parser.add_argument("--only", nargs="+", choices=list(parts), help="compute these parts again and keep the others")
+    args = parser.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
-    kept = OUT / ".partial.json"
+    kept, final = OUT / ".partial.json", OUT / "known.json"
     done: dict[str, Any] = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {}
-    parts: tuple[tuple[str, Callable[[], Any]], ...] = (("company", lambda: company_table(100)), ("calibration", lambda: calibration(400)),
-                                                        ("together", lambda: together_table(400)), ("market", lambda: market_table(say)))
-    for name, make in parts:                    # a run that was stopped goes on where it was
+    if args.only and not done:
+        done = {name: one for name, one in json.loads(final.read_text(encoding="utf-8")).items() if name not in args.only}
+    for name, make in parts.items():            # a run that was stopped goes on where it was
         if name not in done:
             done[name] = make()
             kept.write_text(json.dumps(done), encoding="utf-8")
             say(name)
-    dump(OUT / "known.json", done)
-    (OUT / "known.md").write_text(markdown(json.loads((OUT / "known.json").read_text(encoding="utf-8"))), encoding="utf-8", newline="\n")
+    dump(final, done)
+    (OUT / "known.md").write_text(markdown(json.loads(final.read_text(encoding="utf-8"))), encoding="utf-8", newline="\n")
     kept.unlink()
     return 0
 
