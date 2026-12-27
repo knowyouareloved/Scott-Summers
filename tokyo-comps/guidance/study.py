@@ -29,10 +29,9 @@ from arena.cases import Case, QCOLS
 from arena.study import SMOKE as ARENA_SMOKE
 from lab.study import dump, sha256
 from nowcast import panel as inyear
-from nowcast.panel import Panel
 from nowcast.study import read_folds
 
-from . import groups, leftout, newcomer, report, together
+from . import groups, leftout, newcomer, report, season, together
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "guidance" / "out"
@@ -154,19 +153,10 @@ def first_outcomes(own: Sequence[Case], margins: dict[tuple[str, dt.date], np.nd
     z[seen] = together.scores(cube[seen], truth[seen])                      # the open ones stay at zero and are never read
     mean, sd = together.after_seeing(factors, z, seen, _industries(rows))
     still = np.flatnonzero(~seen)
-    before = [_crps_of(cube[k], truth[k]) for k in still]
-    after = [_crps_of(together.moved(cube[k], m, s), truth[k]) for k, m, s in zip(still, mean, sd)]
+    before = [together.crps_of(cube[k], truth[k]) for k in still]
+    after = [together.crps_of(together.moved(cube[k], m, s), truth[k]) for k, m, s in zip(still, mean, sd)]
     return {"day": day.isoformat(), "seen": int(seen.sum()), "open": int(len(still)), "crps_before": float(np.mean(before)),
             "crps_after": float(np.mean(after)), "mean_shift": float(np.mean(mean))}
-
-
-def _crps_of(margin: np.ndarray, truth: float) -> float:
-    gap = truth - margin
-    return float(2 * np.mean(np.where(gap >= 0, together.FINE * gap, (together.FINE - 1) * gap)))
-
-
-def forecasts(panel: Panel, everything: Sequence[Case], target: str, settings: entrants.Settings, say: Say) -> entrants.Made:
-    return entrants.hier_alone(panel, everything, target, settings, say)
 
 
 def run(panel_directory: Path, study2: Path, published: Path, out: Path, settings: entrants.Settings, plan: leftout.Plan, draws: int, say: Say) -> dict[str, Any]:
@@ -176,19 +166,20 @@ def run(panel_directory: Path, study2: Path, published: Path, out: Path, setting
                                "panel_sha256": sha256(panel_directory / "facts.csv"), "draws": draws, "targets": {}}
     for target in config.TARGETS:
         own = [c for c in everything if c.target == target]
-        margins = margins_of(forecasts(panel, everything, target, settings, say))
+        margins = margins_of(entrants.hier_alone(panel, everything, target, settings, say))
         apart = same_as_published(own, margins, published)
         if apart > 1e-6:
             raise SystemExit(f"refused: hier's forecasts for {target} are not the published ones (largest distance {apart:.2g})")
         years = {str(cohort): joint_year(own, margins, cohort, draws) for cohort in config.WORKSHOP}
         scored = [c for c in own if c.scored and (c.code, c.fy_end) in margins]
         results["targets"][target] = {"years": {k: v for k, v in years.items() if v is not None},
+                                      "season": season.table(own, margins, _total),
                                       "groups": groups.table(scored, [margins[(c.code, c.fy_end)] for c in scored]),
                                       "left_out": leftout.table(panel, own, target, plan, say)}
         say(f"{target}: joint years and groups done")
     out.mkdir(parents=True, exist_ok=True)
     dump(out / "results.json", results)
-    (out / "tables.md").write_text(report.tables(results), encoding="utf-8", newline="\n")
+    (out / "tables.md").write_text(report.tables(json.loads((out / "results.json").read_text(encoding="utf-8"))), encoding="utf-8", newline="\n")
     (out / "SHA256SUMS").write_text("".join(f"{sha256(out / name)}  {name}\n" for name in ("results.json", "tables.md")), encoding="utf-8", newline="\n")
     return results
 

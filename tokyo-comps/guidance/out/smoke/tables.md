@@ -8,15 +8,15 @@ panel `07989268b7db` · 400 joint draws a year
 
 ### All companies at once
 
-Learned from earlier years only. A share below 1 means better than treating companies as independent.
+Learned from earlier years only. Scores over those of independent companies, below 1 is better: sums over the years; in brackets the mean of the yearly ratios and the years in which it was better.
 
 | | independent | factors | all together |
 |---|---:|---:|---:|
-| CRPS of the total of all companies | 1 | 1.162 (better in 3 of 7 years) | 1.716 (better in 1 of 7 years) |
-| CRPS of the industries' totals | 1 | 1.089 (better in 1 of 7 years) | 1.126 (better in 1 of 7 years) |
-| variogram score, pairs of one industry | 1 | 0.820 (better in 7 of 7 years) | 3.037 (better in 0 of 7 years) |
-| variogram score, all pairs | 1 | 0.960 (better in 5 of 7 years) | 3.624 (better in 0 of 7 years) |
-| energy score | 1 | 0.993 (better in 4 of 7 years) | 1.061 (better in 0 of 7 years) |
+| CRPS of the total of all companies | 1 | 1.060 (1.162; 3 of 7) | 1.468 (1.716; 1 of 7) |
+| CRPS of the industries' totals | 1 | 1.036 (1.089; 1 of 7) | 1.034 (1.126; 1 of 7) |
+| variogram score, pairs of one industry | 1 | 0.818 (0.820; 7 of 7) | 2.944 (3.037; 0 of 7) |
+| variogram score, all pairs | 1 | 0.999 (0.960; 5 of 7) | 3.340 (3.624; 0 of 7) |
+| energy score | 1 | 0.997 (0.993; 4 of 7) | 1.053 (1.061; 0 of 7) |
 | 80% range of the total held | 6 of 7 | 7 of 7 | 7 of 7 |
 | 80% range of an industry's total held | 86% of 49 | 90% of 49 | 92% of 49 |
 
@@ -44,6 +44,20 @@ Misses are in % of last year's sales.
 | 2024 | 17 | 25 | 1.102 |
 | 2025 | 17 | 25 | 0.952 |
 
+Mean of the years: 1.015 (95% interval over years 0.939 to 1.091; below 1 in 3 of 7).
+
+### While the reports come in
+
+Miss of the total of all companies, in % of last year's sales, mean of the seasons. Silent companies stand at the start-of-year forecast; "hearing" moves it by what the companies that have reported brought.
+
+| Share of companies that have reported | miss | miss, hearing | CRPS of the silent ones, hearing over alone: sums | seasons better |
+|---:|---:|---:|---:|---:|
+| 0% | 4.49 | 4.49 |  |  |
+| 25% | 1.43 | 1.66 | 0.924 | 2 of 7 |
+| 50% | 1.17 | 1.18 | 0.824 | 4 of 7 |
+| 75% | 0.62 | 0.52 | 0.701 | 4 of 6 |
+| 100% | 0.34 | 0.34 |  |  |
+
 ### Does it know when it does not know?
 
 | Group | company-years | 50% range held | 80% range held | outcome above the middle | typical miss | typical 80% width |
@@ -67,11 +81,11 @@ Misses are in % of last year's sales.
 | size, by last year's sales: largest third | 81 | 60% | 85% | 56% | 0.65 | 3.13 |
 | size, by last year's sales: middle third | 82 | 52% | 87% | 56% | 0.69 | 2.99 |
 | size, by last year's sales: smallest third | 84 | 57% | 86% | 62% | 0.56 | 2.92 |
-| year ends in: March | 154 | 56% | 88% | 56% | 0.63 | 2.96 |
-| year ends in: another month | 93 | 58% | 83% | 60% | 0.64 | 3.15 |
 | width of the range: middle third | 82 | 59% | 90% | 48% | 0.61 | 3.05 |
 | width of the range: narrowest third | 84 | 58% | 89% | 64% | 0.53 | 2.70 |
 | width of the range: widest third | 81 | 53% | 78% | 62% | 0.84 | 3.59 |
+| year ends in: March | 154 | 56% | 88% | 56% | 0.63 | 2.96 |
+| year ends in: another month | 93 | 58% | 83% | 60% | 0.64 | 3.15 |
 
 Rank correlation between the width of a range and the size of its miss: 0.20.
 
@@ -96,15 +110,15 @@ CRPS over that of the fit with four fifths of the companies, same hidden company
 
 ### All companies at once
 
-Learned from earlier years only. A share below 1 means better than treating companies as independent.
+Learned from earlier years only. Scores over those of independent companies, below 1 is better: sums over the years; in brackets the mean of the yearly ratios and the years in which it was better.
 
 | | independent | factors | all together |
 |---|---:|---:|---:|
-| CRPS of the total of all companies | 1 | 1.146 (better in 2 of 7 years) | 1.766 (better in 2 of 7 years) |
-| CRPS of the industries' totals | 1 | 1.023 (better in 3 of 7 years) | 1.076 (better in 2 of 7 years) |
-| variogram score, pairs of one industry | 1 | 0.985 (better in 3 of 7 years) | 5.019 (better in 0 of 7 years) |
-| variogram score, all pairs | 1 | 1.000 (better in 3 of 7 years) | 5.067 (better in 0 of 7 years) |
-| energy score | 1 | 1.010 (better in 2 of 7 years) | 1.122 (better in 0 of 7 years) |
+| CRPS of the total of all companies | 1 | 1.017 (1.146; 2 of 7) | 1.158 (1.766; 2 of 7) |
+| CRPS of the industries' totals | 1 | 1.009 (1.023; 3 of 7) | 1.028 (1.076; 2 of 7) |
+| variogram score, pairs of one industry | 1 | 0.984 (0.985; 3 of 7) | 4.939 (5.019; 0 of 7) |
+| variogram score, all pairs | 1 | 1.000 (1.000; 3 of 7) | 5.027 (5.067; 0 of 7) |
+| energy score | 1 | 1.010 (1.010; 2 of 7) | 1.118 (1.122; 0 of 7) |
 | 80% range of the total held | 5 of 7 | 5 of 7 | 7 of 7 |
 | 80% range of an industry's total held | 82% of 56 | 89% of 56 | 93% of 56 |
 
@@ -132,11 +146,27 @@ Misses are in % of last year's sales.
 | 2024 | 16 | 24 | 1.039 |
 | 2025 | 16 | 24 | 0.979 |
 
+Mean of the years: 0.976 (95% interval over years 0.917 to 1.035; below 1 in 4 of 7).
+
+### While the reports come in
+
+Miss of the total of all companies, in % of last year's sales, mean of the seasons. Silent companies stand at the start-of-year forecast; "hearing" moves it by what the companies that have reported brought.
+
+| Share of companies that have reported | miss | miss, hearing | CRPS of the silent ones, hearing over alone: sums | seasons better |
+|---:|---:|---:|---:|---:|
+| 0% | 2.42 | 2.42 |  |  |
+| 25% | 0.63 | 0.38 | 0.943 | 2 of 7 |
+| 50% | 0.50 | 0.34 | 0.787 | 2 of 7 |
+| 75% | 0.34 | 0.24 | 0.735 | 5 of 6 |
+| 100% | 0.19 | 0.19 |  |  |
+
 ### Does it know when it does not know?
 
 | Group | company-years | 50% range held | 80% range held | outcome above the middle | typical miss | typical 80% width |
 |---|---:|---:|---:|---:|---:|---:|
 | all | 266 | 50% | 79% | 47% | 0.32 | 1.20 |
+| first half: operating loss | 34 | 32% | 53% | 41% | 0.45 | 1.22 |
+| first half: operating profit | 232 | 53% | 83% | 48% | 0.28 | 1.20 |
 | fiscal year: 2019 | 35 | 37% | 80% | 40% | 0.38 | 1.16 |
 | fiscal year: 2020 | 37 | 46% | 65% | 46% | 0.37 | 1.31 |
 | fiscal year: 2021 | 40 | 40% | 72% | 57% | 0.39 | 1.20 |
@@ -155,13 +185,11 @@ Misses are in % of last year's sales.
 | size, by last year's sales: largest third | 86 | 47% | 72% | 52% | 0.35 | 1.19 |
 | size, by last year's sales: middle third | 87 | 53% | 83% | 51% | 0.30 | 1.23 |
 | size, by last year's sales: smallest third | 93 | 51% | 83% | 40% | 0.31 | 1.17 |
-| year ends in: March | 169 | 47% | 79% | 43% | 0.34 | 1.19 |
-| year ends in: another month | 97 | 56% | 79% | 56% | 0.25 | 1.22 |
 | width of the range: middle third | 87 | 54% | 83% | 46% | 0.26 | 1.21 |
 | width of the range: narrowest third | 93 | 48% | 83% | 45% | 0.28 | 1.10 |
 | width of the range: widest third | 86 | 48% | 72% | 51% | 0.37 | 1.34 |
-| first half: operating loss | 34 | 32% | 53% | 41% | 0.45 | 1.22 |
-| first half: operating profit | 232 | 53% | 83% | 48% | 0.28 | 1.20 |
+| year ends in: March | 169 | 47% | 79% | 43% | 0.34 | 1.19 |
+| year ends in: another month | 97 | 56% | 79% | 56% | 0.25 | 1.22 |
 
 Rank correlation between the width of a range and the size of its miss: 0.11.
 

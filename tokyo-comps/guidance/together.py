@@ -129,6 +129,12 @@ def crps(draws: np.ndarray, truth: float) -> float:
     return float(np.mean(np.abs(ordered - truth)) - np.sum((2 * np.arange(1, n + 1) - n - 1) * ordered) / (n * (n - 1)))
 
 
+def crps_of(margin: np.ndarray, truth: float) -> float:
+    """The CRPS of one company's distribution given by its quantiles at FINE: twice the mean pinball loss."""
+    gap = truth - margin
+    return float(2 * np.mean(np.where(gap >= 0, FINE * gap, (FINE - 1) * gap)))
+
+
 def energy(draws: np.ndarray, truth: np.ndarray) -> float:
     """E|X - x| - E|X - X'| / 2 in as many dimensions as companies; pairs are the draws and the same draws moved by one half."""
     other = np.roll(draws, len(draws) // 2, axis=0)
