@@ -4,6 +4,7 @@ import gzip
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -130,6 +131,17 @@ def test_a_report_without_a_securities_code_belongs_to_a_filer_that_had_one(tmp_
     ("150", "訂正四半期報告書-第83期第2四半期", "amendments")])
 def test_what_the_list_says_a_report_is(doc_type, said, kind):
     assert ce.kind({"doc_type": doc_type, "description": said}) == kind
+
+
+def test_the_writing_job_takes_what_the_asking_job_hands_over(held):
+    """The two do not share code (the writing job runs no package), so here they meet."""
+    sys.path.insert(0, str(ROOT.parent / "tools"))
+    try:
+        import market_take as mt
+    finally:
+        sys.path.pop(0)
+    assert set(mt.look(held[0] / "out")) == {"reports.csv.gz", "filers.csv", "census.json"}
+    assert (mt.REPORTS, mt.FILERS) == (ce.COLUMNS, ce.FILER_COLUMNS)
 
 
 # -- the split --------------------------------------------------------------------

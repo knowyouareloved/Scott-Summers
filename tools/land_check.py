@@ -10,9 +10,10 @@ second or two. `tools/test_land_check.py` plants a fault for every rule and expe
    where their pinned versions are installed: such a file under tokyo-comps/tests must be named
    test_lab_*.py, test_nowcast_*.py, test_arena_*.py or test_guidance_*.py (the plain test job skips the four patterns). Any
    import form, anywhere in the file, in any subfolder, conftest.py included.
-2. Two workflows run here and no third. ci.yml only reads: no secret, no write permission, and it says so
-   itself. refresh.yml is started by hand only, and none of its jobs has both the EDINET key and the right
-   to write; the job with the key takes no write token along, and the one that writes names no push to main.
+2. Three workflows run here and no fourth. ci.yml only reads: no secret, no write permission, and it says so
+   itself. refresh.yml and market.yml are started by hand only, and none of their jobs has both the EDINET key and
+   the right to write; the job with the key takes no write token along, and the one that writes names no push to
+   main. With the key, market.yml runs the census (lists, no document) and nothing else.
 3. Spendscape ships nothing that loads a test file or a prototype.
 4. The two copies of the company file are one file.
 5. Synthetic data cannot pass for data: a folder of tokyo-comps/data that holds a panel has a manifest,
@@ -103,11 +104,14 @@ def names_secret(whole: str) -> bool:
 
 KEY_USE = "EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}"
 INSTALLS = "pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt"
+TAKES = {"refresh.yml": "tools/refresh.py --apply", "market.yml": "tools/market_take.py --apply"}     # what looks at a hand-over
+CENSUS = "python -m market.census --work cache/market --budget-minutes 285"
 MAY_WRITE = "    permissions:\n      contents: write\n      pull-requests: write\n"
 
 
 def refresh_rules(name: str, whole: str) -> list[str]:
     out, text = [], without_yaml_comments(whole)
+    take = TAKES[Path(name).name]
     head, _, jobs_text = text.partition("\njobs:\n")
     trigger = re.search(r"^on:[^\n]*\n((?: +[^\n]*\n|\n)*)", head + "\n", re.M)
     events = re.findall(r"^  (\S.*?) *$", trigger.group(1), re.M) if trigger else []     # whole lines: a name may stand in quotes
@@ -125,8 +129,8 @@ def refresh_rules(name: str, whole: str) -> list[str]:
         writes, key = bool(re.search(WRITE, job)), names_secret(job)
         if writes and key:
             out.append(f"{which} has a secret and the right to write: that takes two jobs")
-        if writes and (re.search(WRITE, job.replace(MAY_WRITE, "", 1)) or "--apply" not in job):
-            out.append(f"{which} may write contents and pull requests, nothing more, and only what tools/refresh.py --apply let through")
+        if writes and (re.search(WRITE, job.replace(MAY_WRITE, "", 1)) or take not in job):
+            out.append(f"{which} may write contents and pull requests, nothing more, and only what {take} let through")
         if key and names_secret(job.replace(KEY_USE, "")):
             out.append(f"{which} uses a secret in another way than as the variable EDINET_API_KEY of a step")
         if key and re.search(r"^    env:", job, re.M):
@@ -149,19 +153,27 @@ def refresh_rules(name: str, whole: str) -> list[str]:
     return out
 
 
+def market_rules(name: str, whole: str) -> list[str]:
+    """The step of market.yml that is given the key runs one command: the census, which asks for lists only."""
+    steps = [s for s in re.split(r"^    - ", without_yaml_comments(whole), flags=re.M) if KEY_USE in s]
+    runs = [re.sub(r"\s+", " ", s.partition("run:")[2]).strip(" |") for s in steps]
+    return [] if runs == [CENSUS] else [f"{name}: the key is for one step that runs '{CENSUS}', and it says {runs}"]
+
+
 def rule_workflow(root: Path) -> list[str]:
     folder = root / ".github" / "workflows"
     files = sorted(p.name for p in folder.iterdir()) if folder.is_dir() else []
     out = []
-    if "ci.yml" not in files or set(files) - {"ci.yml", "refresh.yml"}:
-        out.append(f".github/workflows holds {files}: only ci.yml and refresh.yml may run here")
+    if "ci.yml" not in files or set(files) - {"ci.yml", *TAKES}:
+        out.append(f".github/workflows holds {files}: only ci.yml, refresh.yml and market.yml may run here")
     for name in files:
         whole = (folder / name).read_text(encoding="utf-8")
         where = f".github/workflows/{name}"
         for value in re.findall(r"^ *(?:- +)?[\w-]+: +([^\s'\"|>#&*\[{][^\n]*)$", whole, re.M):
             if re.search(r":( |$)", value.split(" #")[0]):     # YAML takes it for a second key, and GitHub refuses the whole file
                 out.append(f"{where} is not valid: a value with a colon and a space in it needs quotes or 'run: |': {value}")
-        out += refresh_rules(where, whole) if name == "refresh.yml" else only_reads(where, whole)
+        out += refresh_rules(where, whole) if name in TAKES else only_reads(where, whole)
+        out += market_rules(where, whole) if name == "market.yml" else []
         if re.search(r"\bpull_request_target\b", without_yaml_comments(whole)):
             out.append(f"{where} runs on pull_request_target (it would run a stranger's code with this repository's rights)")
     return out

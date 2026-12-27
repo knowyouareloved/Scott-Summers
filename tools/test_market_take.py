@@ -1,4 +1,4 @@
-"""tools/market_take.py takes a good census and nothing else; the draft workflow keeps the rules of refresh.yml.
+"""tools/market_take.py takes a good census and nothing else. (The workflow that calls it: test_land_check.py.)
 
     python3 -m unittest tools/test_market_take.py        (standard library only)"""
 from __future__ import annotations
@@ -12,10 +12,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import land_check as lc  # noqa: E402
 import market_take as mt  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[1]
 REPORT = "2020-06-25,S100ABCD,120,E00001,12340,株式会社例,2020-06-25 09:00,2019-04-01,2020-03-31,有価証券報告書,010,030000,,,0,0,0,1"
 FILER = "E00001,sealed,12340,株式会社例,2020-06-25,2020-06-25,1,0,0,0,0,0"
 
@@ -56,13 +54,6 @@ class Take(unittest.TestCase):
                 change()
                 with self.assertRaises((ValueError, OSError)):
                     mt.look(self.dir)
-
-    def test_the_draft_keeps_every_rule_of_the_refresh(self) -> None:
-        text = (ROOT / "tokyo-comps/market/census-workflow.draft.yml").read_text(encoding="utf-8")
-        self.assertEqual(lc.refresh_rules("draft", text), [])
-
-    def test_the_draft_is_not_in_use(self) -> None:
-        self.assertFalse((ROOT / ".github/workflows/market.yml").exists())
 
 
 if __name__ == "__main__":

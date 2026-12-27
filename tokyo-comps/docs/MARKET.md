@@ -26,6 +26,22 @@ the 5,071 real reports already held; nothing of a new company has been fetched o
 Hours are for one request at a time with two seconds of rest after each answer; the numbers of reports rest on the guess
 above. Each stage is useful if the next never happens.
 
+**The order is 0, 1, 3, 2.** The sealed half comes before the workshop, for two reasons. The forecast of the whole market for
+fiscal 2026 has to be locked in public before most of those years end, on 31 March 2027, and it needs the sealed companies' reports of
+autumn 2026, which may be used only after the opening. And on the 136 a model trained on 27, 55 or 109 companies gave nearly the same forecasts, so
+more companies to train on are the least urgent thing here.
+
+| By | Must have happened | If not |
+|---|---|---|
+| 10 January 2027 | census in the repository | everything below moves, and the last line decides |
+| 24 January | reader group fetched and its gates met, or the reader mended | the sealed group is not fetched with a reader that fails |
+| 14 February | sealed group fetched, its counts and the seal's checksum public | |
+| 28 February | protocol public, then the one opening | **no opening for the lock of this year** |
+| 15 March | whole-market lock of fiscal 2026 public | the first market lock covers the reader and workshop companies only, and says so |
+
+These days are ours, not EDINET's, and they start with a step only the owner can take. A day that cannot be kept is not
+kept by skipping a gate.
+
 **Polite.** EDINET's [terms](https://disclosure2dl.edinet-fsa.go.jp/guide/static/disclosure/WZEK0030.html) (revised on 11 December 2026) forbid "a large
 number of accesses in a short time" and name no number. The client rests, doubles its rest and waits five minutes at the
 first "too many requests", and ends the run at the second (`market/polite.py`). That is our reading of polite. It is not a
@@ -73,9 +89,11 @@ Checks inside one report (`market/gates.py`), and what they saw of figures made 
 | Wrong sales seen | 88% | 86% |
 | Wrong operating income seen | 70% | 72% |
 
-Under Japanese GAAP every planted fault in operating income is seen, because the statement adds up to ordinary income. **Under IFRS
+Under Japanese GAAP all 1,017 planted faults in the operating income of annual reports are seen (and nearly all in-year), because the
+statement adds up to ordinary income. **Under IFRS
 none is**: no other place of the same report states it. There only next year's report helps, which repeats the figure. On the
-136, 42 of 2,214 such pairs differ by more than 1%, mostly restatements by the company.
+136, 42 of 2,214 such pairs differ by more than 1%. They have not been read one by one: a company may restate a year, and
+that looks the same as a fault.
 
 Before a group is used: every report the census names is held or listed with a reason, under 0.5% failed; no report under
 another filer's name; under 0.5% fail a check, and those are left out and counted; at least 97% of the pairs agree; and for the reader
@@ -96,10 +114,11 @@ can be edited, so the checksums in git are what counts. Downloads are not kept: 
 
 ## The first run
 
-`market/census-workflow.draft.yml` is a draft and does nothing where it lies. It keeps every rule of the refresh: started by hand,
-on `main` only, the job with the key cannot write, the job that writes has no key and takes three files by name (`tools/market_take.py`).
-It needs a third name in rule 2 of `tools/land_check.py`, which is the owner's to allow. The same command runs on any computer
-that has the key.
+`.github/workflows/market.yml`: Actions, *Census of the market*, Run workflow. It is started by hand and on `main` only; the job with the
+key cannot write; the job that writes has no key and takes three files by name (`tools/market_take.py`). `tools/land_check.py` holds it to that, and
+to one command beside the key: the census, which asks for lists and can open no document. The later stages need a change to that rule,
+which somebody has to propose and the owner has to merge. If it stops early, start it again: it goes on behind the days it has.
+The same commands run on any computer that has the key.
 
 ## Try it
 

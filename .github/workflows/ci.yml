@@ -1,8 +1,8 @@
 # Every check of both projects, each run inside its own folder, and one check that they agree.
 # The jobs are the ones in spendscape/.github/workflows/ci.yml and tokyo-comps/.github/workflows/ci.yml,
 # where each is explained; those two files are kept for reference. Below them, what only this repository has.
-# Read-only: nothing in this file can write to the repository, and it uses no secret. The one other workflow,
-# refresh.yml, is started by hand.
+# Read-only: nothing in this file can write to the repository, and it uses no secret. The two other workflows,
+# refresh.yml and market.yml, are started by hand.
 name: CI
 on:
   push:
@@ -414,7 +414,7 @@ jobs:
       run: tools/land-check.sh
     - name: Each of those rules sees the fault it is there for
       run: python3 -m unittest tools/test_land_check.py
-    - name: The census of the market is taken in by name and looked at, and its workflow is still a draft
+    - name: The census of the market is taken in by name and looked at
       run: python3 -m unittest tools/test_market_take.py
     # Every command of the refresh made to fail in turn: the old files must be back and the frozen ones never move.
     - name: The refresh is all or nothing, stage by stage

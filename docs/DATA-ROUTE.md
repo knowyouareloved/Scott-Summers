@@ -6,14 +6,14 @@ each workflow may write, and how the files of December 2026 were produced, so th
 or check it.
 
 **In short.** The figures of December 2026 were fetched once, in the older repository that has the key, and copied here as files; everything
-after the download can be repeated without a key. New figures will come through one workflow, started by hand, that opens a pull request and
-cannot write to `main`. It has been rehearsed offline. It has never run on GitHub, because the key is not in this repository yet.
+after the download can be repeated without a key. New figures come through one workflow, started by hand, that opens a pull request and
+cannot write to `main`; it ran for the first time on 26 December 2026 (run 52016749182, pull request #43). A second one, the census of the
+whole market, asks for lists only and is described in [MARKET.md](../tokyo-comps/docs/MARKET.md). It has not run yet.
 
 ## Where the key is, and where it is not
 
 - The key is a GitHub Actions secret named `EDINET_API_KEY`.
-- On 25 December 2026 **this repository does not hold it**; adding it is the owner's step (see "The refresh"). A
-  one-word workflow on the branch `nowcast-data` asked on 24 December (run 51604327432: "absent"). It tests for an
+- The owner added it here on 26 December 2026. Until then this repository did not hold it: a one-word workflow on the branch `nowcast-data` asked on 24 December (run 51604327432: "absent"). It tests for an
   empty string; it never prints, passes on or stores the value.
 - The older repository `knowyouareloved/tokyo-comps` holds it. So the in-year reports were fetched there, on its
   branch `weave-data`, by its workflow `history.yml`, and the result was copied here as files.
@@ -69,10 +69,12 @@ The probe and the cache step read no figure from any statement. That mattered: t
 | `.github/workflows/ci.yml` | yes | push to `main`, pull requests | `contents: read`, no secret | nothing |
 | `.github/workflows/refresh.yml`, job `fetch` | yes | by hand only | `contents: read`, the EDINET key | nothing; it hands over a patch |
 | the same, job `propose` | yes, after `fetch` | | `contents: write`, `pull-requests: write`, **no key** | a branch `refresh/…` and a pull request |
+| `.github/workflows/market.yml`, job `ask` | yes | by hand only | `contents: read`, the EDINET key | nothing; it hands over three files. With the key it can only run the census (lists, no document) |
+| the same, job `propose` | yes, after `ask` | | `contents: write`, `pull-requests: write`, **no key** | the three files of `tokyo-comps/data/market/census/` on a branch `refresh/market-…`, and a pull request |
 | `tokyo-comps/.github/workflows/*.yml`, `spendscape/.github/workflows/*.yml` | **no**: GitHub only runs workflows in the root `.github/workflows` | none | none here | nothing; they are the reference copies of what runs in the two older repositories |
 
-`tools/land_check.py` fails if a third workflow appears, if `ci.yml` gains a secret or a write permission, or if
-`refresh.yml` is loosened in any of twenty-seven ways a test tries (a schedule, the key in the job that writes, a push to
+`tools/land_check.py` fails if a fourth workflow appears, if `ci.yml` gains a secret or a write permission, or if
+`refresh.yml` or `market.yml` is loosened in any of the ways a test tries (27 and 16 of them: a schedule, the key in the job that writes, a push to
 `main`, and so on). So this table cannot go stale unnoticed.
 
 ## The refresh
