@@ -202,7 +202,7 @@ def lines(folder: Path, sealed=False) -> list[str]:
     out = []
     for p in sorted(folder.glob("*.sealed" if sealed else "*.lines.gz")):
         data = p.read_bytes()
-        out += gzip.decompress(seal.unwrap(data) if sealed else data).decode().split("\n")[1:-1]
+        out += gzip.decompress(seal._unwrap(data) if sealed else data).decode().split("\n")[1:-1]
     return sorted(out)
 
 

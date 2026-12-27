@@ -61,7 +61,7 @@ def by_company(parts: Parts, census: list[dict[str, str]], scratch: Path, counti
         if r["sec_code"]:
             code_of[r["edinet_code"]] = r["sec_code"][:4]
     files = [(scratch / f"{i}.tsv").open("wb") for i in range(BUCKETS)]
-    mask, unmask = (seal.mask, seal.unwrap) if sealed else (bytes, bytes)
+    mask, unmask = (seal.mask, seal._unwrap) if sealed else (bytes, bytes)
     for led in parts.ledgers():
         for line in gzip.decompress(unmask((parts.root / led["file"]).read_bytes())).decode("utf-8").split("\n")[1:-1]:
             doc = line[: line.index("\t")]

@@ -43,7 +43,7 @@ def close(data: bytes) -> bytes:
     return HEAD + mask(data)
 
 
-def unwrap(data: bytes) -> bytes:
+def _unwrap(data: bytes) -> bytes:
     if not data.startswith(HEAD):
         raise Sealed("this is not a sealed part")
     return mask(data[len(HEAD):])
@@ -90,7 +90,7 @@ def open_all(folder: Path, manifest_path: Path, protocol: Path, out: Path, log: 
                                "manifest_sha256": named, "parts": len(files)}, indent=1) + "\n", encoding="utf-8")
     out.mkdir(parents=True, exist_ok=True)
     for name in files:
-        lines = unwrap((folder / name).read_bytes())
+        lines = _unwrap((folder / name).read_bytes())
         (out / name.replace(".sealed", ".lines.gz")).write_bytes(lines)
         beside = folder / name.replace(".sealed", ".ledger.json")
         if beside.exists():     # what became of every report, now of an open part: market/panel.py reads the two together
