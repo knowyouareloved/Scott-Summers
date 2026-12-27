@@ -70,7 +70,7 @@ export function marks(lo, hi, most = 7) {
   }
   return [0];
 }
-const flat = (s) => s.normalize("NFKC").toLowerCase();
+const flat = (s) => s.normalize("NFKC").toLowerCase().replace(/[‘’]/g, "'"); // a phone types a curved apostrophe
 /** Companies whose names or code hold every word; those that begin with it first. */
 export function find(companies, text, most = 8) {
   const words = flat(text).split(/\s+/).filter(Boolean);

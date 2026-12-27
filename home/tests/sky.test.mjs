@@ -59,6 +59,7 @@ test("a finger finds the nearest star, and the picture never loses the sky", () 
 
 test("a company is found by its name in either language, by its code, and by full-width letters", () => {
   const names = (q) => find(sky.companies, q).map((c) => c.code);
+  assert.deepEqual(names("McDonald’s"), ["2702"], "the apostrophe a phone types");
   assert.equal(names("toyota m")[0], "7203"); assert.equal(names("トヨタ自")[0], "7203"); assert.equal(names("7203")[0], "7203"); assert.equal(names("７２０３")[0], "7203"); assert.deepEqual(names("  "), []); assert.deepEqual(names("zzzz"), []);
 });
 
