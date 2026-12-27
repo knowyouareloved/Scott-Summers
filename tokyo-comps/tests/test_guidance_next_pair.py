@@ -1,5 +1,9 @@
 """`pair`: its density, its arithmetic and its forecast against answers known beforehand."""
 import dataclasses
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -99,6 +103,28 @@ def test_the_distribution_function_is_the_integral_of_the_density_that_is_fitted
         assert area == pytest.approx(float(np.diff(mix.height(np.array([a, b])))[0]), abs=1e-7)
 
 
+@pytest.mark.skipif(pair.library() is None, reason="no C compiler here")
+def test_every_processor_samples_the_same_chain():
+    """numpy picks its log and exp by the processor. On GitHub's, without AVX-512, their last digits differed, and so did every chain."""
+    code = ("import hashlib, sys; sys.path[:0] = ['.', 'tests']\n"
+            "from test_guidance_next_pair import panel\nfrom guidance.next import pair\n"
+            "_, rows, _ = panel(seed=8, companies=30)\n"
+            "print(hashlib.sha256(pair.fit(rows, 1.0, [1], 7, chains=1, warmup=80, draws=20).draws.tobytes()).hexdigest())")
+    said = set()
+    for off in ("", "X86_V4 AVX512_ICL AVX512_SPR", "X86_V4 X86_V3 AVX512_ICL AVX512_SPR"):
+        done = subprocess.run([sys.executable, "-W", "ignore", "-c", code], cwd=Path(__file__).parents[1], env={**os.environ, "NPY_DISABLE_CPU_FEATURES": off},
+                              capture_output=True, text=True, check=True)
+        said.add(done.stdout.strip())
+    assert len(said) == 1
+
+
+def test_the_state_is_the_logarithm_and_the_tangent_it_says_it_is():
+    y = np.concatenate([[0.0, -1.0, 1.0, 300.0, -300.0, 800.0, -800.0], RNG(1).standard_t(2, 2000)])
+    size, lean = pair.state_of(y)
+    np.testing.assert_allclose(size, np.log((1 + np.abs(y)) / 2), rtol=1e-13, atol=1e-15)
+    np.testing.assert_allclose(lean, np.tanh(y / 2), rtol=1e-13, atol=1e-15)
+
+
 def test_draws_quantiles_and_the_distribution_function_agree():
     mix = one()
     wide = Mixture(*(np.repeat(part, 200_000) for part in (mix.centre, mix.scale, mix.nu, mix.alpha)))
@@ -112,8 +138,9 @@ def test_draws_quantiles_and_the_distribution_function_agree():
 
 def test_a_half_year_with_a_loss_gets_the_wider_range_that_was_put_in():
     t, rows, _ = panel(seed=8, companies=80, years=6, delta=1.0, d0=0.0, tau_d=0.0)
-    fit = pair.fit(rows, 1.0, [1], PROFIT, chains=2, warmup=250, draws=250)
-    assert fit.diagnostics["rhat_max"] < 1.1
+    # by the rule of the real fits: four chains, once more and twice as long where they do not agree (a chain can be caught in a narrow corner for some hundred draws)
+    fit = pair.believed(rows, 1.0, [1], PROFIT, chains=4, warmup=400, draws=400)
+    assert fit.diagnostics["rhat_max"] <= config.RHAT and fit.diagnostics["ess_min"] >= config.ESS
     low, high = np.quantile(fit.of("delta"), [0.01, 0.99])
     assert low < 1.0 < high and low > 0.3
     d = rows.base

@@ -41,6 +41,9 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 CODE = ("pair.c", "pair.py", "both.py", "forest.py", "forecast.py", "config.py")
+# The committed real run was sampled by these two files as they stood at the one look (docs/NEXT.md, Deviations). They were mended afterwards so that every
+# processor samples the same chain; the run was not replaced.
+AT_THE_LOOK = {"pair.c": "cf245cdfa5fed68a7c0f24943fde52ac487f000385959ab816a3690c66402b80", "pair.py": "377d2a8e77f6253a33de185c5aaf9b5a0ffd6adcc5afb1d714c12bd01736d4cf"}
 JOINT = ("hier, independent", "hier, learned correlation", "pair", "forest", "stack")
 
 
@@ -57,6 +60,12 @@ def specification(smoke: bool) -> dict[str, Any]:
     return {"config_sha256": config.config_hash(), "code_sha256": {name: sha256(HERE / name) for name in CODE},
             "arena_code_sha256": {name: sha256(ROOT / "arena" / name) for name in ("cases.py", "combine.py", "nuts.py", "trees.py", "config.py", "native.py")},
             "panel_sha256": sha256(at["panel"] / "facts.csv"), "arena_folds_sha256": sha256(at["folds"]), "arena_entries_sha256": sha256(at["entries"])}
+
+
+def at_the_look() -> dict[str, Any]:
+    """The specification of the committed real run: today's, but for the two files that were mended since."""
+    now = specification(False)
+    return {**now, "code_sha256": {**now["code_sha256"], **AT_THE_LOOK}}
 
 
 def packed(frame: pd.DataFrame, path: Path) -> None:
@@ -198,7 +207,7 @@ def check(smoke: bool) -> list[str]:
         for name in ("folds.csv.gz", "pairs.csv.gz", "fits.json"):
             (fresh / name).write_bytes((held / name).read_bytes())
         tables(fresh, False)
-        dump(fresh / "specification.json", specification(False))
+        dump(fresh / "specification.json", at_the_look())
         wrong += [name for name in ("results.json", "tables.md", "specification.json") if sha256(fresh / name) != sha256(held / name)]
         listed = {line.split("  ")[1]: line.split("  ")[0] for line in (held / "SHA256SUMS").read_text(encoding="utf-8").splitlines()}
         wrong += [f"{name} (SHA256SUMS)" for name in WRITTEN if listed.get(name) != sha256(held / name)]

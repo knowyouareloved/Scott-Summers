@@ -194,7 +194,7 @@ def test_the_files_are_what_the_run_wrote_and_say_what_they_are(place):
         assert sha256(out / file) == digest, file
     text = (out / "tables.md").read_text(encoding="utf-8")
     assert text == report.markdown(found) and "not evidence" in text and found["synthetic"] == (name == "smoke")
-    assert json.loads((out / "specification.json").read_text(encoding="utf-8")) == json.loads(json.dumps(study.specification(name == "smoke")))
+    assert json.loads((out / "specification.json").read_text(encoding="utf-8")) == json.loads(json.dumps(study.specification(True) if name == "smoke" else study.at_the_look()))
 
 
 def test_no_outcome_after_the_workshop_is_shown(place):

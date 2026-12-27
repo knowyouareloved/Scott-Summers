@@ -70,12 +70,22 @@ class Rows:
         return out
 
 
+def state_of(y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """ln((1 + |y|) / 2) and tanh(y / 2). From pair.c, so that every machine starts its chains from the same digits; numpy's where there is no compiler."""
+    lib, flat = library(), np.ascontiguousarray(y, dtype=float).ravel()
+    if lib is None:
+        return np.log((1 + np.abs(y)) / 2), np.tanh(np.asarray(y) / 2)
+    size, lean = np.empty(len(flat)), np.empty(len(flat))
+    lib.pair_state(ctypes.c_int(len(flat)), *(ctypes.c_void_p(block.ctypes.data) for block in (flat, size, lean)))
+    return size.reshape(np.shape(y)), lean.reshape(np.shape(y))
+
+
 def size_of(y: np.ndarray) -> np.ndarray:
-    return np.log((1 + np.abs(y)) / 2)
+    return state_of(y)[0]
 
 
 def lean_of(y: np.ndarray) -> np.ndarray:
-    return np.tanh(np.asarray(y) / 2)
+    return state_of(y)[1]
 
 
 def prior_vector() -> np.ndarray:
@@ -203,6 +213,7 @@ def library() -> ctypes.CDLL | None:
             os.replace(built, target)
     loaded = ctypes.CDLL(str(target))
     loaded.pair_logp.restype = ctypes.c_double
+    loaded.pair_state.restype = None
     return loaded
 
 

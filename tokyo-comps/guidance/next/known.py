@@ -53,16 +53,19 @@ def effects(t: dict[str, float], rng: np.random.Generator, sectors: int, years: 
 
 def simulate(t: dict[str, float], e: dict[str, np.ndarray], y: np.ndarray, loss: np.ndarray, g1: np.ndarray, g2: np.ndarray, half_from: int,
              rng: np.random.Generator) -> tuple[Rows, np.ndarray]:
-    """y, loss, g1, g2: (years + 1, companies). -> (the finished years, w of every year with the one before the first in front)."""
+    """y, loss, g1, g2: (years + 1, companies). -> (the finished years, w of every year with the one before the first in front).
+
+    What was drawn is kept to twelve decimals: the last digits of numpy's exp and log depend on the processor, and a chain follows every digit it is given."""
+    y, g1, g2 = (np.round(values, 12) for values in (y, g1, g2))
     s, companies, years = e["sector_of"], y.shape[1], y.shape[0] - 1
     sd = np.exp(t["lam"] + e["omega"])
-    w = [e["level"] + sd / np.sqrt(1 - t["rho"] ** 2) * rng.standard_t(t["nu"], companies)]
+    w = [np.round(e["level"] + sd / np.sqrt(1 - t["rho"] ** 2) * rng.standard_t(t["nu"], companies), 12)]
     c, share = t["c0"] + e["c"][s], t["lambda0"] + e["lambda"][s]
     for k in range(years + 1):
         log_sd = np.log(sd) + e["h"][k] + t["kappa"] * (k >= half_from) + (t["d0"] + e["d"][s]) * pair.size_of(y[k]) + t["delta"] * loss[k]
         alpha = t["alpha0"] + t["alpha1"] * pair.lean_of(y[k])
         mean = (e["level"] + t["rho"] * (w[-1] - e["level"]) - c * y[k] + e["u"][k] + share * (g2[k] - (1 - c) * g1[k]))
-        w.append(pair.Mixture(mean, np.exp(log_sd), np.full(companies, t["nu"]), alpha).draw(rng))
+        w.append(pair.Mixture(mean, np.exp(log_sd), np.full(companies, t["nu"]), alpha).draw(rng).round(12))
     ws, who = np.array(w), np.tile(np.arange(companies), years)
     when = np.repeat(np.arange(years), companies)
     base = Data(tuple(f"c{i:03d}" for i in range(companies)), tuple(f"s{k:02d}" for k in range(len(e["m"]))), tuple(range(years)), s, who, when,

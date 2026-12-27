@@ -52,6 +52,16 @@ static double digam(double x) {
     return ln(x) - 0.5 * i - z * (1.0 / 12 - z * (1.0 / 120 - z * (1.0 / 252 - z * (1.0 / 240 - z * (1.0 / 132 - z * 691.0 / 32760))))) - shift;
 }
 
+/* What a change y of the first half says about the state: ln((1 + |y|) / 2) and tanh(y / 2). Worked out here and not in numpy, whose log takes the
+ * vector unit it finds: with and without AVX-512 the last digit differs, and a chain that starts from another digit ends as another chain. */
+void pair_state(int n, const double *y, double *size, double *lean) {
+    for (int k = 0; k < n; k++) {
+        double up = ex(y[k]);
+        size[k] = ln(0.5 * (1.0 + fabs(y[k])));
+        lean[k] = y[k] > 700.0 ? 1.0 : (up - 1.0) / (up + 1.0);
+    }
+}
+
 /* flags: which of the new parts are switched on */
 enum { STATE = 1, SKEW = 2, LINK = 4 };
 enum { L_RHO, C0, LT_C, M0, LT_M, LT_A, LAM, LT_W, KAPPA, LT_U, LT_H, L_NU, D0, LT_D, DELTA, A0, A1, L0, LT_L, GLOBALS };
