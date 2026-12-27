@@ -1,5 +1,32 @@
 # What changed
 
+## Beat the company, end of December 2026
+
+Started to answer one question: at the half year, who is closer to what the year becomes, the company or a rule? It cannot be answered yet, and this
+entry says why first. What could be finished without the answer is finished.
+
+- **The companies' own forecasts are not here.** No source was found that clearly allows their use, so no number was entered. The protocol
+  ([docs/GUIDANCE.md](docs/GUIDANCE.md)), the forms for two readers, the lock and the score are written and tried on invented companies; the protocol is a
+  draft. Others have asked the same and found the company ahead ([docs/LITERATURE.md](docs/LITERATURE.md)); that is what is expected here too.
+- **What did not work.** Knowing that companies miss together did not make the joint forecast better by the score that decides, for sales or for profit. After a first
+  half with an operating loss the 80% range of the hierarchical model (`hier`) held 41% of 76 outcomes; that of the mixture locked for profit (`pool`) held 67%. With fewer companies in the fit the forecasts were not visibly
+  worse, so more companies like ours are no promise of better ones ([guidance/README.md](guidance/README.md)).
+- **No better model yet** ([docs/NEXT.md](docs/NEXT.md), `guidance/next/`). Three candidates to follow `hier`, with the rule that decides written before any score. None passed: for
+  profit each had a smaller average error, but was ahead in only 3 or 4 of 7 years where 5 were asked. Nothing is proposed for a lock.
+- **The total while the reports arrive** ([docs/TIDE.md](docs/TIDE.md), `tide/`). Seven past seasons, day by day, method written first. For sales the ranges were too narrow: at
+  the end of November they held 3 of 7 totals. For profit they held 5, and the plain sum's middle was closer than the model's. A page shows it:
+  [When is the total known?](https://hiroyukisen.com/Scott-Summers/home/tide/)
+- **The locked model and companies it never met** (`guidance/newcomer.py`, `strangers.py`). It can be asked about them without a new fit; on our own companies, hidden from it, nothing
+  visible was lost. That makes a test on the rest of the market possible ([docs/UNSEEN.md](docs/UNSEEN.md), a draft).
+- **The way to every listed company** ([docs/MARKET.md](docs/MARKET.md), `market/`). A census, a fetch that can be interrupted, checks that say how many planted faults they miss, and a
+  sealed half. Rehearsed on invented companies. The first real request waits for the owner.
+- **Two more pages** on the site: [Who is closer?](https://hiroyukisen.com/Scott-Summers/home/company/), the locked forecasts of 123 companies on a ruler, and
+  [The sky at half-year](https://hiroyukisen.com/Scott-Summers/home/sky/), every company-year as a star.
+- **Seven cases left the game.** Their annual reports had restated last year's sales by more than 1%, so the two years were not on one basis; SoftBank's year to March 2020 stood at
+  +30% where its own report says +4%.
+
+Not touched: the locked record, both registered studies, the frozen data.
+
 ## Arena, December 2026
 
 Forecasts put on record before the annual reports that will answer them exist, with the rule that will score them.
@@ -33,8 +60,8 @@ Forecasts put on record before the annual reports that will answer them exist, w
   `pipeline/extend.py`). The old monthly job extended `data/history` in place. Two registered studies and the locked
   record stand on that folder by checksum, so the first refresh would have broken all three, and CI with them.
 
-Known limits: the refresh has never run on GitHub, because the key is not in this repository yet. It was rehearsed
-offline with three made-up filings (`tools/rehearse_refresh.py` at the root).
+Known limits when this was written: the refresh had never run on GitHub and was rehearsed offline (`tools/rehearse_refresh.py` at the root). It
+first ran on 26 December 2026.
 
 ## Nowcast, December 2026
 

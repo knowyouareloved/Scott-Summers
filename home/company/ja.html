@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<!-- Written by home/build.mjs from home/text.mjs: change those, not this file. -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Everything comes from this site: no fonts, scripts, pictures or trackers from anyone else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>いちばん近いのは誰か：報告書がまだ出ていない1年の予測</title>
+<meta name="description" content="日本の会社123社の年度は、どこで終わるか。足し算、いつもの割合、モデルの予測はもう記録に残っています。1年の終わりを動かして、誰がいちばん近くなるかを見てください。">
+<meta name="theme-color" content="#ffd23f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scott Summers">
+<meta property="og:title" content="いちばん近いのは誰か：報告書がまだ出ていない1年の予測">
+<meta property="og:description" content="日本の会社123社の年度は、どこで終わるか。足し算、いつもの割合、モデルの予測はもう記録に残っています。1年の終わりを動かして、誰がいちばん近くなるかを見てください。">
+<meta property="og:url" content="https://hiroyukisen.com/Scott-Summers/home/company/ja.html">
+<meta property="og:image" content="https://hiroyukisen.com/Scott-Summers/home/share-company.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="123社の固定した予測。1年の終わりを動かすと、誰の予測がいちばん近くなるかがわかります。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://hiroyukisen.com/Scott-Summers/home/company/ja.html">
+<link rel="alternate" hreflang="ja" href="https://hiroyukisen.com/Scott-Summers/home/company/ja.html">
+<link rel="alternate" hreflang="en" href="https://hiroyukisen.com/Scott-Summers/home/company/">
+<link rel="icon" href="../../home/icon.svg" type="image/svg+xml">
+<script src="../../home/js.js"></script>
+<link rel="preload" href="../../tokyo-comps/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../home/home.css">
+<link rel="stylesheet" href="../../home/company/company.css">
+<script type="module" src="../../home/company/page.js"></script>
+</head>
+<body class="contest">
+<a class="skip" href="#main">本文へ</a>
+<header class="top">
+  <p class="brand"><a href="../../home/ja.html">Scott Summers</a></p>
+  <p class="tagline">いちばん近いのは誰か</p>
+  <nav aria-label="ページ">
+    <a href="../../spendscape/">Spendscape</a>
+    <a href="../../tokyo-comps/#lang=ja">Tokyo Comps</a>
+    <a href="#pages">ほかのページ</a>
+  </nav>
+  <p class="lang"><a href="../../home/company/" lang="en" hreflang="en">English</a></p>
+</header>
+<main id="main" tabindex="-1">
+<section class="split" id="contest" data-first="7203">
+  <h1><span>予測は、もう出ている。</span> <span>報告書は、まだ。</span></h1>
+  <div class="about">
+    <p class="lead">日本の上場企業123社の1年はどこで終わるか。二つの計算とモデルの予測を、2026年12月25日に固定しました。会社自身の予想も並べるべきですが、まだ読み取っていません。</p>
+    <form id="given" hidden>
+      <p><label>会社 <select id="company"><option value="2212">山崎製パン</option><option value="2229">カルビー</option><option value="2267">ヤクルト本社</option><option value="2269">明治ホールディングス</option><option value="2371">カカクコム</option><option value="2432">ディー・エヌ・エー</option><option value="2502">アサヒグループホールディングス</option><option value="2503">キリンホールディングス</option><option value="2587">サントリー食品インターナショナル</option><option value="2593">伊藤園</option><option value="2670">エービーシー・マート</option><option value="2695">くら寿司</option><option value="2702">日本マクドナルドホールディングス</option><option value="2768">双日</option><option value="2782">セリア</option><option value="2801">キッコーマン</option><option value="2802">味の素</option><option value="2897">日清食品ホールディングス</option><option value="2914">日本たばこ産業</option><option value="3038">神戸物産</option><option value="3064">MonotaRO</option><option value="3086">Ｊ．フロント リテイリング</option><option value="3087">ドトール・日レスホールディングス</option><option value="3088">マツキヨココカラ＆カンパニー</option><option value="3092">ZOZO</option><option value="3099">三越伊勢丹ホールディングス</option><option value="3197">すかいらーくホールディングス</option><option value="3382">セブン＆アイ・ホールディングス</option><option value="3391">ツルハホールディングス</option><option value="3397">トリドールホールディングス</option><option value="3543">コメダホールディングス</option><option value="3774">インターネットイニシアティブ</option><option value="4452">花王</option><option value="4502">武田薬品工業</option><option value="4503">アステラス製薬</option><option value="4507">塩野義製薬</option><option value="4519">中外製薬</option><option value="4523">エーザイ</option><option value="4568">第一三共</option><option value="4578">大塚ホールディングス</option><option value="4661">オリエンタルランド</option><option value="4680">ラウンドワン</option><option value="4689">LINEヤフー</option><option value="4755">楽天グループ</option><option value="4911">資生堂</option><option value="4912">ライオン</option><option value="6146">ディスコ</option><option value="6501">日立製作所</option><option value="6503">三菱電機</option><option value="6504">富士電機</option><option value="6525">KOKUSAI ELECTRIC</option><option value="6701">日本電気</option><option value="6702">富士通</option><option value="6752">パナソニック ホールディングス</option><option value="6753">シャープ</option><option value="6758">ソニーグループ</option><option value="6857">アドバンテスト</option><option value="7201">日産自動車</option><option value="7202">いすゞ自動車</option><option value="7203" selected>トヨタ自動車</option><option value="7211">三菱自動車工業</option><option value="7261">マツダ</option><option value="7267">本田技研工業</option><option value="7269">スズキ</option><option value="7270">SUBARU</option><option value="7272">ヤマハ発動機</option><option value="7550">ゼンショーホールディングス</option><option value="7564">ワークマン</option><option value="7611">ハイデイ日高</option><option value="7649">スギホールディングス</option><option value="7729">東京精密</option><option value="7735">SCREENホールディングス</option><option value="7956">ピジョン</option><option value="7974">任天堂</option><option value="8001">伊藤忠商事</option><option value="8002">丸紅</option><option value="8015">豊田通商</option><option value="8031">三井物産</option><option value="8035">東京エレクトロン</option><option value="8053">住友商事</option><option value="8058">三菱商事</option><option value="8113">ユニ・チャーム</option><option value="8153">モスフードサービス</option><option value="8194">ライフコーポレーション</option><option value="8227">しまむら</option><option value="8233">高島屋</option><option value="8267">イオン</option><option value="8282">ケーズホールディングス</option><option value="9001">東武鉄道</option><option value="9005">東急</option><option value="9007">小田急電鉄</option><option value="9008">京王電鉄</option><option value="9009">京成電鉄</option><option value="9020">東日本旅客鉄道</option><option value="9021">西日本旅客鉄道</option><option value="9022">東海旅客鉄道</option><option value="9023">東京地下鉄</option><option value="9041">近鉄グループホールディングス</option><option value="9042">阪急阪神ホールディングス</option><option value="9048">名古屋鉄道</option><option value="9064">ヤマトホールディングス</option><option value="9142">九州旅客鉄道</option><option value="9143">SGホールディングス</option><option value="9201">日本航空</option><option value="9202">ANAホールディングス</option><option value="9432">NTT</option><option value="9433">KDDI</option><option value="9434">ソフトバンク</option><option value="9436">沖縄セルラー電話</option><option value="9501">東京電力ホールディングス</option><option value="9502">中部電力</option><option value="9503">関西電力</option><option value="9506">東北電力</option><option value="9508">九州電力</option><option value="9531">東京ガス</option><option value="9532">大阪ガス</option><option value="9602">東宝</option><option value="9603">エイチ・アイ・エス</option><option value="9831">ヤマダホールディングス</option><option value="9843">ニトリホールディングス</option><option value="9861">吉野家ホールディングス</option><option value="9936">王将フードサービス</option><option value="9989">サンドラッグ</option></select></label></p>
+      <fieldset><legend class="vh">項目</legend><label><input type="radio" name="figure" value="R" checked> <span>売上高</span></label><label><input type="radio" name="figure" value="O"> <span>営業利益</span></label></fieldset>
+    </form>
+  </div>
+  <div class="clue">
+    <p class="who"><span id="who">トヨタ自動車</span> <small id="year">2027年3月31日に終わる年度</small></p>
+    <p id="verdict"><b id="ends">いちばん近いのが誰かは、まだ決まっていません。有価証券報告書が出ていないからです。</b> <span id="best"></span></p>
+    <p id="chose"></p>
+  </div>
+  <div class="stage" id="stage">
+    <ol class="voices" id="voices"><li data-who="share"><svg class="mark" viewBox="0 0 16 18" aria-hidden="true"><path class="m-share" d="M8 1.5v15"/></svg><b>いつもの割合</b> <span class="v">56.2兆円</span> <small>上半期 ÷ 1年に占めるいつもの割合</small></li><li data-who="model"><svg class="mark" viewBox="0 0 16 18" aria-hidden="true"><circle class="m-model" cx="8" cy="9" r="5"/></svg><b>モデル</b> <span class="v">55.2兆円</span> <small>予測の幅の真ん中</small></li><li data-who="rest"><svg class="mark" viewBox="0 0 16 18" aria-hidden="true"><path class="m-rest" d="M8 1.5v15"/></svg><b>足し算</b> <span class="v">53.0兆円</span> <small>上半期＋前年の残り</small></li><li data-who="said"><svg class="mark" viewBox="0 0 16 18" aria-hidden="true"><rect class="m-said" x="3" y="4" width="10" height="10"/></svg><b>会社予想</b> <span class="v"></span> <small>会社自身の予想は、まだここに読み取っていません。</small></li></ol>
+    <svg id="ruler" role="img" aria-label=""></svg>
+    <div class="open" id="open"></div>
+  </div>
+  <div class="foot">
+    <div class="said"><noscript><p>物差しにはJavaScriptが必要です。左の数字と下の一覧は、なくても読めます。</p></noscript><p id="alone"></p><p class="fair">計算とモデルが見るのは報告書だけです。会社は自社の受注なども見られます。</p></div>
+    <div><form id="ways" hidden><fieldset><legend>比べ方</legend><label><input type="radio" name="way" value="middle" checked> <span>真ん中どうし</span></label><label><input type="radio" name="way" value="range"> <span>幅全体</span></label></fieldset></form><p>点はモデル自身の迷いです。となり合う二つの点の間で終わる見込みは、どこも同じです。</p></div>
+  </div>
+  <p class="vh" role="status" id="status"></p>
+</section>
+<section class="wrap known" aria-labelledby="known">
+  <h2 id="known">いつ、何がわかっていたか</h2>
+  <ol class="when" id="days"><li data-k="said" class="done" hidden><b></b> 会社が業績予想を公表。</li><li data-k="start" class="done"><b>2026年4月1日</b> 年度が始まる。</li><li data-k="half" class="done"><b>2026年9月30日</b> 上半期が終わる。</li><li data-k="made" class="done"><b>2026年11月12日</b> 半期の報告書を提出。計算とモデルが使うのは、この日までに公表されたものだけです。</li><li data-k="locked" class="done"><b>2026年12月25日</b> 予測を固定。気づかれずに変えることはできません。</li><li data-k="end"><b>2027年3月31日</b> 年度が終わる。</li><li data-k="due"><b>2027年6月30日</b> 有価証券報告書の期限。そのあとは、終わりを選ぶことはできません。</li></ol>
+</section>
+<section class="wrap every" aria-labelledby="every">
+  <h2 id="every">予測が最も分かれている会社</h2>
+  <p>1社の売上高を1行で示し、開きの大きい順に並べました。各行は、両端の印のちょうど中間から左右に12％までを表します。123社のうち22社では、印の開きが2％以内です。そこでは、1年がどう終わっても、予測の差はほとんど見分けられません。</p>
+  <ul class="legend"><li><svg class="mark" viewBox="0 0 16 18" aria-hidden="true"><circle class="m-model" cx="8" cy="9" r="5"/></svg>モデル</li><li><svg class="mark" viewBox="0 0 16 18" aria-hidden="true"><path class="m-share" d="M8 1.5v15"/></svg>いつもの割合</li><li><svg class="mark" viewBox="0 0 16 18" aria-hidden="true"><path class="m-rest" d="M8 1.5v15"/></svg>足し算</li></ul>
+  <ol class="lines" id="lines">
+  <li><button type="button" data-code="6857" aria-label="アドバンテストを物差しで見る" disabled>アドバンテスト</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M22.2 17H377.8"/><path class="m-share" d="M377.8 8v18"/><circle class="m-model" cx="270.1" cy="17" r="6"/><path class="m-rest" d="M22.2 8v18"/></svg>
+      <span class="gap">開き22%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9506" aria-label="東北電力を物差しで見る" disabled>東北電力</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M23.4 17H376.6"/><path class="m-share" d="M376.6 8v18"/><circle class="m-model" cx="304.1" cy="17" r="6"/><path class="m-rest" d="M23.4 8v18"/></svg>
+      <span class="gap">開き22%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="6525" aria-label="KOKUSAI ELECTRICを物差しで見る" disabled>KOKUSAI ELECTRIC</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M30.3 17H369.7"/><path class="m-share" d="M369.7 8v18"/><circle class="m-model" cx="242.4" cy="17" r="6"/><path class="m-rest" d="M30.3 8v18"/></svg>
+      <span class="gap">開き21%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="3391" aria-label="ツルハホールディングスを物差しで見る" disabled>ツルハホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M40.8 17H359.2"/><path class="m-share" d="M359.2 8v18"/><circle class="m-model" cx="350.3" cy="17" r="6"/><path class="m-rest" d="M40.8 8v18"/></svg>
+      <span class="gap">開き20%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="4507" aria-label="塩野義製薬を物差しで見る" disabled>塩野義製薬</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M55.4 17H344.6"/><path class="m-share" d="M344.6 8v18"/><circle class="m-model" cx="306.4" cy="17" r="6"/><path class="m-rest" d="M55.4 8v18"/></svg>
+      <span class="gap">開き18%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="8035" aria-label="東京エレクトロンを物差しで見る" disabled>東京エレクトロン</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M59.3 17H340.7"/><path class="m-share" d="M340.7 8v18"/><circle class="m-model" cx="274.2" cy="17" r="6"/><path class="m-rest" d="M59.3 8v18"/></svg>
+      <span class="gap">開き18%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="7974" aria-label="任天堂を物差しで見る" disabled>任天堂</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、モデル、足し算、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M70.2 17H329.8"/><path class="m-share" d="M329.8 8v18"/><path class="m-rest" d="M129.5 8v18"/><circle class="m-model" cx="70.2" cy="17" r="6"/></svg>
+      <span class="gap">開き16%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="4680" aria-label="ラウンドワンを物差しで見る" disabled>ラウンドワン</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M95.0 17H305.0"/><path class="m-share" d="M305 8v18"/><circle class="m-model" cx="219" cy="17" r="6"/><path class="m-rest" d="M95 8v18"/></svg>
+      <span class="gap">開き13%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="8031" aria-label="三井物産を物差しで見る" disabled>三井物産</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M103.3 17H296.7"/><path class="m-share" d="M296.7 8v18"/><circle class="m-model" cx="225.1" cy="17" r="6"/><path class="m-rest" d="M103.3 8v18"/></svg>
+      <span class="gap">開き12%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="3774" aria-label="インターネットイニシアティブを物差しで見る" disabled>インターネットイニシアティブ</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M105.6 17H294.4"/><path class="m-share" d="M294.4 8v18"/><circle class="m-model" cx="279" cy="17" r="6"/><path class="m-rest" d="M105.6 8v18"/></svg>
+      <span class="gap">開き12%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="7564" aria-label="ワークマンを物差しで見る" disabled>ワークマン</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M109.6 17H290.4"/><path class="m-share" d="M290.4 8v18"/><circle class="m-model" cx="243.6" cy="17" r="6"/><path class="m-rest" d="M109.6 8v18"/></svg>
+      <span class="gap">開き11%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="8015" aria-label="豊田通商を物差しで見る" disabled>豊田通商</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M111.5 17H288.5"/><path class="m-share" d="M288.5 8v18"/><circle class="m-model" cx="249.7" cy="17" r="6"/><path class="m-rest" d="M111.5 8v18"/></svg>
+      <span class="gap">開き11%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="2371" aria-label="カカクコムを物差しで見る" disabled>カカクコム</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M116.3 17H283.7"/><path class="m-share" d="M283.7 8v18"/><circle class="m-model" cx="239.9" cy="17" r="6"/><path class="m-rest" d="M116.3 8v18"/></svg>
+      <span class="gap">開き11%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="3064" aria-label="MonotaROを物差しで見る" disabled>MonotaRO</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M126.3 17H273.7"/><circle class="m-model" cx="273.7" cy="17" r="6"/><path class="m-share" d="M272 8v18"/><path class="m-rest" d="M126.3 8v18"/></svg>
+      <span class="gap">開き9.3%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="8002" aria-label="丸紅を物差しで見る" disabled>丸紅</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M129.1 17H270.9"/><circle class="m-model" cx="270.9" cy="17" r="6"/><path class="m-share" d="M256.8 8v18"/><path class="m-rest" d="M129.1 8v18"/></svg>
+      <span class="gap">開き9.0%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="4523" aria-label="エーザイを物差しで見る" disabled>エーザイ</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M131.9 17H268.1"/><path class="m-share" d="M268.1 8v18"/><circle class="m-model" cx="246" cy="17" r="6"/><path class="m-rest" d="M131.9 8v18"/></svg>
+      <span class="gap">開き8.6%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="3382" aria-label="セブン＆アイ・ホールディングスを物差しで見る" disabled>セブン＆アイ・ホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M132.8 17H267.2"/><path class="m-share" d="M267.2 8v18"/><circle class="m-model" cx="189.4" cy="17" r="6"/><path class="m-rest" d="M132.8 8v18"/></svg>
+      <span class="gap">開き8.5%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="9041" aria-label="近鉄グループホールディングスを物差しで見る" disabled>近鉄グループホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M132.9 17H267.1"/><path class="m-share" d="M267.1 8v18"/><circle class="m-model" cx="191.9" cy="17" r="6"/><path class="m-rest" d="M132.9 8v18"/></svg>
+      <span class="gap">開き8.5%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="4689" aria-label="LINEヤフーを物差しで見る" disabled>LINEヤフー</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M134.5 17H265.5"/><path class="m-share" d="M265.5 8v18"/><circle class="m-model" cx="232.4" cy="17" r="6"/><path class="m-rest" d="M134.5 8v18"/></svg>
+      <span class="gap">開き8.3%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="6146" aria-label="ディスコを物差しで見る" disabled>ディスコ</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M134.6 17H265.4"/><circle class="m-model" cx="265.4" cy="17" r="6"/><path class="m-share" d="M264.3 8v18"/><path class="m-rest" d="M134.6 8v18"/></svg>
+      <span class="gap">開き8.3%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="7272" aria-label="ヤマハ発動機を物差しで見る" disabled>ヤマハ発動機</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M136.8 17H263.2"/><path class="m-share" d="M263.2 8v18"/><circle class="m-model" cx="229.7" cy="17" r="6"/><path class="m-rest" d="M136.8 8v18"/></svg>
+      <span class="gap">開き8.0%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="4503" aria-label="アステラス製薬を物差しで見る" disabled>アステラス製薬</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M136.9 17H263.1"/><path class="m-share" d="M263.1 8v18"/><circle class="m-model" cx="262.6" cy="17" r="6"/><path class="m-rest" d="M136.9 8v18"/></svg>
+      <span class="gap">開き8.0%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9042" aria-label="阪急阪神ホールディングスを物差しで見る" disabled>阪急阪神ホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M139.2 17H260.8"/><path class="m-share" d="M260.8 8v18"/><circle class="m-model" cx="210.6" cy="17" r="6"/><path class="m-rest" d="M139.2 8v18"/></svg>
+      <span class="gap">開き7.7%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="2768" aria-label="双日を物差しで見る" disabled>双日</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M139.5 17H260.5"/><circle class="m-model" cx="260.5" cy="17" r="6"/><path class="m-share" d="M258.3 8v18"/><path class="m-rest" d="M139.5 8v18"/></svg>
+      <span class="gap">開き7.6%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="7261" aria-label="マツダを物差しで見る" disabled>マツダ</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M141.1 17H258.9"/><path class="m-share" d="M258.9 8v18"/><circle class="m-model" cx="206.3" cy="17" r="6"/><path class="m-rest" d="M141.1 8v18"/></svg>
+      <span class="gap">開き7.4%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9532" aria-label="大阪ガスを物差しで見る" disabled>大阪ガス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M141.1 17H258.9"/><path class="m-share" d="M258.9 8v18"/><circle class="m-model" cx="207.5" cy="17" r="6"/><path class="m-rest" d="M141.1 8v18"/></svg>
+      <span class="gap">開き7.4%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="7270" aria-label="SUBARUを物差しで見る" disabled>SUBARU</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M142.3 17H257.7"/><path class="m-share" d="M257.7 8v18"/><circle class="m-model" cx="198.6" cy="17" r="6"/><path class="m-rest" d="M142.3 8v18"/></svg>
+      <span class="gap">開き7.3%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9201" aria-label="日本航空を物差しで見る" disabled>日本航空</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M142.6 17H257.4"/><path class="m-share" d="M257.4 8v18"/><circle class="m-model" cx="222.7" cy="17" r="6"/><path class="m-rest" d="M142.6 8v18"/></svg>
+      <span class="gap">開き7.2%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="7611" aria-label="ハイデイ日高を物差しで見る" disabled>ハイデイ日高</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M143.2 17H256.8"/><path class="m-share" d="M256.8 8v18"/><circle class="m-model" cx="219.3" cy="17" r="6"/><path class="m-rest" d="M143.2 8v18"/></svg>
+      <span class="gap">開き7.2%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="7267" aria-label="本田技研工業を物差しで見る" disabled>本田技研工業</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M144.0 17H256.0"/><path class="m-share" d="M256 8v18"/><circle class="m-model" cx="214.9" cy="17" r="6"/><path class="m-rest" d="M144 8v18"/></svg>
+      <span class="gap">開き7.1%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="2914" aria-label="日本たばこ産業を物差しで見る" disabled>日本たばこ産業</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M144.1 17H255.9"/><path class="m-share" d="M255.9 8v18"/><circle class="m-model" cx="239.7" cy="17" r="6"/><path class="m-rest" d="M144.1 8v18"/></svg>
+      <span class="gap">開き7.1%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="8153" aria-label="モスフードサービスを物差しで見る" disabled>モスフードサービス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M144.8 17H255.2"/><path class="m-share" d="M255.2 8v18"/><circle class="m-model" cx="234.8" cy="17" r="6"/><path class="m-rest" d="M144.8 8v18"/></svg>
+      <span class="gap">開き7.0%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9502" aria-label="中部電力を物差しで見る" disabled>中部電力</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M145.0 17H255.0"/><path class="m-share" d="M255 8v18"/><circle class="m-model" cx="244.1" cy="17" r="6"/><path class="m-rest" d="M145 8v18"/></svg>
+      <span class="gap">開き6.9%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9143" aria-label="SGホールディングスを物差しで見る" disabled>SGホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M145.8 17H254.2"/><circle class="m-model" cx="254.2" cy="17" r="6"/><path class="m-share" d="M238.9 8v18"/><path class="m-rest" d="M145.8 8v18"/></svg>
+      <span class="gap">開き6.8%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9503" aria-label="関西電力を物差しで見る" disabled>関西電力</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M146.2 17H253.8"/><path class="m-share" d="M253.8 8v18"/><circle class="m-model" cx="244.5" cy="17" r="6"/><path class="m-rest" d="M146.2 8v18"/></svg>
+      <span class="gap">開き6.8%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9531" aria-label="東京ガスを物差しで見る" disabled>東京ガス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M146.9 17H253.1"/><path class="m-share" d="M253.1 8v18"/><circle class="m-model" cx="182.2" cy="17" r="6"/><path class="m-rest" d="M146.9 8v18"/></svg>
+      <span class="gap">開き6.7%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9202" aria-label="ANAホールディングスを物差しで見る" disabled>ANAホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M148.3 17H251.7"/><path class="m-share" d="M251.7 8v18"/><circle class="m-model" cx="233.3" cy="17" r="6"/><path class="m-rest" d="M148.3 8v18"/></svg>
+      <span class="gap">開き6.5%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="4661" aria-label="オリエンタルランドを物差しで見る" disabled>オリエンタルランド</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M150.1 17H249.9"/><path class="m-share" d="M249.9 8v18"/><circle class="m-model" cx="180.7" cy="17" r="6"/><path class="m-rest" d="M150.1 8v18"/></svg>
+      <span class="gap">開き6.3%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="8053" aria-label="住友商事を物差しで見る" disabled>住友商事</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M150.3 17H249.7"/><path class="m-share" d="M249.7 8v18"/><circle class="m-model" cx="226.3" cy="17" r="6"/><path class="m-rest" d="M150.3 8v18"/></svg>
+      <span class="gap">開き6.3%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="4568" aria-label="第一三共を物差しで見る" disabled>第一三共</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M151.6 17H248.4"/><circle class="m-model" cx="248.4" cy="17" r="6"/><path class="m-share" d="M229.1 8v18"/><path class="m-rest" d="M151.6 8v18"/></svg>
+      <span class="gap">開き6.1%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="7729" aria-label="東京精密を物差しで見る" disabled>東京精密</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M151.9 17H248.1"/><path class="m-share" d="M248.1 8v18"/><circle class="m-model" cx="246.5" cy="17" r="6"/><path class="m-rest" d="M151.9 8v18"/></svg>
+      <span class="gap">開き6.1%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="2502" aria-label="アサヒグループホールディングスを物差しで見る" disabled>アサヒグループホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M152.0 17H248.0"/><path class="m-share" d="M248 8v18"/><circle class="m-model" cx="203.2" cy="17" r="6"/><path class="m-rest" d="M152 8v18"/></svg>
+      <span class="gap">開き6.1%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="4578" aria-label="大塚ホールディングスを物差しで見る" disabled>大塚ホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M153.1 17H246.9"/><path class="m-share" d="M246.9 8v18"/><circle class="m-model" cx="240.8" cy="17" r="6"/><path class="m-rest" d="M153.1 8v18"/></svg>
+      <span class="gap">開き5.9%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="9142" aria-label="九州旅客鉄道を物差しで見る" disabled>九州旅客鉄道</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M153.2 17H246.8"/><path class="m-share" d="M246.8 8v18"/><circle class="m-model" cx="198.4" cy="17" r="6"/><path class="m-rest" d="M153.2 8v18"/></svg>
+      <span class="gap">開き5.9%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="4755" aria-label="楽天グループを物差しで見る" disabled>楽天グループ</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M153.2 17H246.8"/><circle class="m-model" cx="246.8" cy="17" r="6"/><path class="m-share" d="M246.3 8v18"/><path class="m-rest" d="M153.2 8v18"/></svg>
+      <span class="gap">開き5.9%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="7735" aria-label="SCREENホールディングスを物差しで見る" disabled>SCREENホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M153.4 17H246.6"/><path class="m-share" d="M246.6 8v18"/><circle class="m-model" cx="223.3" cy="17" r="6"/><path class="m-rest" d="M153.4 8v18"/></svg>
+      <span class="gap">開き5.9%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="8001" aria-label="伊藤忠商事を物差しで見る" disabled>伊藤忠商事</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M153.6 17H246.4"/><path class="m-share" d="M246.4 8v18"/><circle class="m-model" cx="227.3" cy="17" r="6"/><path class="m-rest" d="M153.6 8v18"/></svg>
+      <span class="gap">開き5.9%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="3543" aria-label="コメダホールディングスを物差しで見る" disabled>コメダホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M153.6 17H246.4"/><path class="m-share" d="M246.4 8v18"/><circle class="m-model" cx="222.6" cy="17" r="6"/><path class="m-rest" d="M153.6 8v18"/></svg>
+      <span class="gap">開き5.9%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="7203" aria-label="トヨタ自動車を物差しで見る" disabled>トヨタ自動車</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M154.1 17H245.9"/><path class="m-share" d="M245.9 8v18"/><circle class="m-model" cx="218.5" cy="17" r="6"/><path class="m-rest" d="M154.1 8v18"/></svg>
+      <span class="gap">開き5.8%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9508" aria-label="九州電力を物差しで見る" disabled>九州電力</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M154.3 17H245.7"/><path class="m-share" d="M245.7 8v18"/><circle class="m-model" cx="230" cy="17" r="6"/><path class="m-rest" d="M154.3 8v18"/></svg>
+      <span class="gap">開き5.8%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="6504" aria-label="富士電機を物差しで見る" disabled>富士電機</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M155.6 17H244.4"/><path class="m-share" d="M244.4 8v18"/><circle class="m-model" cx="206.8" cy="17" r="6"/><path class="m-rest" d="M155.6 8v18"/></svg>
+      <span class="gap">開き5.6%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="7269" aria-label="スズキを物差しで見る" disabled>スズキ</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M157.3 17H242.7"/><path class="m-share" d="M242.7 8v18"/><circle class="m-model" cx="219.7" cy="17" r="6"/><path class="m-rest" d="M157.3 8v18"/></svg>
+      <span class="gap">開き5.4%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9022" aria-label="東海旅客鉄道を物差しで見る" disabled>東海旅客鉄道</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M157.9 17H242.1"/><path class="m-share" d="M242.1 8v18"/><circle class="m-model" cx="193.3" cy="17" r="6"/><path class="m-rest" d="M157.9 8v18"/></svg>
+      <span class="gap">開き5.3%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9501" aria-label="東京電力ホールディングスを物差しで見る" disabled>東京電力ホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M158.9 17H241.1"/><path class="m-share" d="M241.1 8v18"/><circle class="m-model" cx="212.5" cy="17" r="6"/><path class="m-rest" d="M158.9 8v18"/></svg>
+      <span class="gap">開き5.2%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9434" aria-label="ソフトバンクを物差しで見る" disabled>ソフトバンク</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M160.0 17H240.0"/><circle class="m-model" cx="240" cy="17" r="6"/><path class="m-share" d="M212.2 8v18"/><path class="m-rest" d="M160 8v18"/></svg>
+      <span class="gap">開き5.0%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="6503" aria-label="三菱電機を物差しで見る" disabled>三菱電機</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M160.3 17H239.7"/><path class="m-share" d="M239.7 8v18"/><circle class="m-model" cx="228.4" cy="17" r="6"/><path class="m-rest" d="M160.3 8v18"/></svg>
+      <span class="gap">開き5.0%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="6758" aria-label="ソニーグループを物差しで見る" disabled>ソニーグループ</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M160.5 17H239.5"/><path class="m-share" d="M239.5 8v18"/><circle class="m-model" cx="204.7" cy="17" r="6"/><path class="m-rest" d="M160.5 8v18"/></svg>
+      <span class="gap">開き5.0%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="3092" aria-label="ZOZOを物差しで見る" disabled>ZOZO</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M161.1 17H238.9"/><path class="m-share" d="M238.9 8v18"/><circle class="m-model" cx="202.1" cy="17" r="6"/><path class="m-rest" d="M161.1 8v18"/></svg>
+      <span class="gap">開き4.9%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="8058" aria-label="三菱商事を物差しで見る" disabled>三菱商事</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M161.4 17H238.6"/><path class="m-share" d="M238.6 8v18"/><circle class="m-model" cx="233.8" cy="17" r="6"/><path class="m-rest" d="M161.4 8v18"/></svg>
+      <span class="gap">開き4.9%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="7201" aria-label="日産自動車を物差しで見る" disabled>日産自動車</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M162.0 17H238.0"/><path class="m-share" d="M238 8v18"/><circle class="m-model" cx="195.9" cy="17" r="6"/><path class="m-rest" d="M162 8v18"/></svg>
+      <span class="gap">開き4.8%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9861" aria-label="吉野家ホールディングスを物差しで見る" disabled>吉野家ホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M162.2 17H237.8"/><path class="m-share" d="M237.8 8v18"/><circle class="m-model" cx="226.4" cy="17" r="6"/><path class="m-rest" d="M162.2 8v18"/></svg>
+      <span class="gap">開き4.8%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="2587" aria-label="サントリー食品インターナショナルを物差しで見る" disabled>サントリー食品インターナショナル</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M163.3 17H236.7"/><path class="m-share" d="M236.7 8v18"/><circle class="m-model" cx="229.5" cy="17" r="6"/><path class="m-rest" d="M163.3 8v18"/></svg>
+      <span class="gap">開き4.6%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="2782" aria-label="セリアを物差しで見る" disabled>セリア</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M163.4 17H236.6"/><circle class="m-model" cx="236.6" cy="17" r="6"/><path class="m-share" d="M232 8v18"/><path class="m-rest" d="M163.4 8v18"/></svg>
+      <span class="gap">開き4.6%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="3197" aria-label="すかいらーくホールディングスを物差しで見る" disabled>すかいらーくホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M163.9 17H236.1"/><path class="m-share" d="M236.1 8v18"/><circle class="m-model" cx="221.9" cy="17" r="6"/><path class="m-rest" d="M163.9 8v18"/></svg>
+      <span class="gap">開き4.6%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="4519" aria-label="中外製薬を物差しで見る" disabled>中外製薬</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M164.0 17H236.0"/><path class="m-share" d="M236 8v18"/><circle class="m-model" cx="232.3" cy="17" r="6"/><path class="m-rest" d="M164 8v18"/></svg>
+      <span class="gap">開き4.6%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="8267" aria-label="イオンを物差しで見る" disabled>イオン</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M164.3 17H235.7"/><circle class="m-model" cx="235.7" cy="17" r="6"/><path class="m-share" d="M230.1 8v18"/><path class="m-rest" d="M164.3 8v18"/></svg>
+      <span class="gap">開き4.5%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="7550" aria-label="ゼンショーホールディングスを物差しで見る" disabled>ゼンショーホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M164.4 17H235.6"/><circle class="m-model" cx="235.6" cy="17" r="6"/><path class="m-share" d="M215 8v18"/><path class="m-rest" d="M164.4 8v18"/></svg>
+      <span class="gap">開き4.5%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="8113" aria-label="ユニ・チャームを物差しで見る" disabled>ユニ・チャーム</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M164.7 17H235.3"/><path class="m-share" d="M235.3 8v18"/><circle class="m-model" cx="210.4" cy="17" r="6"/><path class="m-rest" d="M164.7 8v18"/></svg>
+      <span class="gap">開き4.5%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="7956" aria-label="ピジョンを物差しで見る" disabled>ピジョン</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M164.8 17H235.2"/><path class="m-share" d="M235.2 8v18"/><circle class="m-model" cx="233.9" cy="17" r="6"/><path class="m-rest" d="M164.8 8v18"/></svg>
+      <span class="gap">開き4.4%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="4502" aria-label="武田薬品工業を物差しで見る" disabled>武田薬品工業</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M165.5 17H234.5"/><path class="m-share" d="M234.5 8v18"/><circle class="m-model" cx="226.5" cy="17" r="6"/><path class="m-rest" d="M165.5 8v18"/></svg>
+      <span class="gap">開き4.4%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9603" aria-label="エイチ・アイ・エスを物差しで見る" disabled>エイチ・アイ・エス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、いつもの割合、足し算、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M165.8 17H234.2"/><circle class="m-model" cx="234.2" cy="17" r="6"/><path class="m-rest" d="M178.9 8v18"/><path class="m-share" d="M165.8 8v18"/></svg>
+      <span class="gap">開き4.3%</span> <span class="due">期限 2027年1月31日</span></li>
+  <li><button type="button" data-code="6501" aria-label="日立製作所を物差しで見る" disabled>日立製作所</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M166.0 17H234.0"/><circle class="m-model" cx="234" cy="17" r="6"/><path class="m-share" d="M230 8v18"/><path class="m-rest" d="M166 8v18"/></svg>
+      <span class="gap">開き4.3%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="3397" aria-label="トリドールホールディングスを物差しで見る" disabled>トリドールホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M166.4 17H233.6"/><path class="m-share" d="M233.6 8v18"/><circle class="m-model" cx="211.7" cy="17" r="6"/><path class="m-rest" d="M166.4 8v18"/></svg>
+      <span class="gap">開き4.2%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="2801" aria-label="キッコーマンを物差しで見る" disabled>キッコーマン</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M166.7 17H233.3"/><circle class="m-model" cx="233.3" cy="17" r="6"/><path class="m-share" d="M229.5 8v18"/><path class="m-rest" d="M166.7 8v18"/></svg>
+      <span class="gap">開き4.2%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="2670" aria-label="エービーシー・マートを物差しで見る" disabled>エービーシー・マート</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M167.2 17H232.8"/><path class="m-share" d="M232.8 8v18"/><circle class="m-model" cx="218.5" cy="17" r="6"/><path class="m-rest" d="M167.2 8v18"/></svg>
+      <span class="gap">開き4.1%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="9436" aria-label="沖縄セルラー電話を物差しで見る" disabled>沖縄セルラー電話</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M167.7 17H232.3"/><path class="m-share" d="M232.3 8v18"/><circle class="m-model" cx="224.9" cy="17" r="6"/><path class="m-rest" d="M167.7 8v18"/></svg>
+      <span class="gap">開き4.1%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="3087" aria-label="ドトール・日レスホールディングスを物差しで見る" disabled>ドトール・日レスホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M168.3 17H231.7"/><path class="m-share" d="M231.7 8v18"/><circle class="m-model" cx="217.9" cy="17" r="6"/><path class="m-rest" d="M168.3 8v18"/></svg>
+      <span class="gap">開き4.0%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="3088" aria-label="マツキヨココカラ＆カンパニーを物差しで見る" disabled>マツキヨココカラ＆カンパニー</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M168.5 17H231.5"/><path class="m-share" d="M231.5 8v18"/><circle class="m-model" cx="198.4" cy="17" r="6"/><path class="m-rest" d="M168.5 8v18"/></svg>
+      <span class="gap">開き4.0%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="2897" aria-label="日清食品ホールディングスを物差しで見る" disabled>日清食品ホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M169.3 17H230.7"/><path class="m-share" d="M230.7 8v18"/><circle class="m-model" cx="225.3" cy="17" r="6"/><path class="m-rest" d="M169.3 8v18"/></svg>
+      <span class="gap">開き3.9%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="7649" aria-label="スギホールディングスを物差しで見る" disabled>スギホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M170.3 17H229.7"/><path class="m-share" d="M229.7 8v18"/><circle class="m-model" cx="223.9" cy="17" r="6"/><path class="m-rest" d="M170.3 8v18"/></svg>
+      <span class="gap">開き3.7%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="6701" aria-label="日本電気を物差しで見る" disabled>日本電気</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M170.4 17H229.6"/><path class="m-share" d="M229.6 8v18"/><circle class="m-model" cx="218.3" cy="17" r="6"/><path class="m-rest" d="M170.4 8v18"/></svg>
+      <span class="gap">開き3.7%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="4452" aria-label="花王を物差しで見る" disabled>花王</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M171.5 17H228.5"/><path class="m-share" d="M228.5 8v18"/><circle class="m-model" cx="217.9" cy="17" r="6"/><path class="m-rest" d="M171.5 8v18"/></svg>
+      <span class="gap">開き3.6%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="2802" aria-label="味の素を物差しで見る" disabled>味の素</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M171.5 17H228.5"/><circle class="m-model" cx="228.5" cy="17" r="6"/><path class="m-share" d="M222.7 8v18"/><path class="m-rest" d="M171.5 8v18"/></svg>
+      <span class="gap">開き3.6%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="7202" aria-label="いすゞ自動車を物差しで見る" disabled>いすゞ自動車</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M171.5 17H228.5"/><path class="m-share" d="M228.5 8v18"/><circle class="m-model" cx="205.1" cy="17" r="6"/><path class="m-rest" d="M171.5 8v18"/></svg>
+      <span class="gap">開き3.6%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9009" aria-label="京成電鉄を物差しで見る" disabled>京成電鉄</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M171.9 17H228.1"/><path class="m-share" d="M228.1 8v18"/><circle class="m-model" cx="214.3" cy="17" r="6"/><path class="m-rest" d="M171.9 8v18"/></svg>
+      <span class="gap">開き3.5%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="8282" aria-label="ケーズホールディングスを物差しで見る" disabled>ケーズホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M172.3 17H227.7"/><circle class="m-model" cx="227.7" cy="17" r="6"/><path class="m-share" d="M214.5 8v18"/><path class="m-rest" d="M172.3 8v18"/></svg>
+      <span class="gap">開き3.5%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="4912" aria-label="ライオンを物差しで見る" disabled>ライオン</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M173.2 17H226.8"/><path class="m-share" d="M226.8 8v18"/><circle class="m-model" cx="220.8" cy="17" r="6"/><path class="m-rest" d="M173.2 8v18"/></svg>
+      <span class="gap">開き3.4%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="2432" aria-label="ディー・エヌ・エーを物差しで見る" disabled>ディー・エヌ・エー</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M173.3 17H226.7"/><path class="m-share" d="M226.7 8v18"/><circle class="m-model" cx="215.2" cy="17" r="6"/><path class="m-rest" d="M173.3 8v18"/></svg>
+      <span class="gap">開き3.4%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="2229" aria-label="カルビーを物差しで見る" disabled>カルビー</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M174.0 17H226.0"/><path class="m-share" d="M226 8v18"/><circle class="m-model" cx="215.4" cy="17" r="6"/><path class="m-rest" d="M174 8v18"/></svg>
+      <span class="gap">開き3.3%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9020" aria-label="東日本旅客鉄道を物差しで見る" disabled>東日本旅客鉄道</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M175.4 17H224.6"/><path class="m-share" d="M224.6 8v18"/><circle class="m-model" cx="211.5" cy="17" r="6"/><path class="m-rest" d="M175.4 8v18"/></svg>
+      <span class="gap">開き3.1%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="4911" aria-label="資生堂を物差しで見る" disabled>資生堂</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M177.2 17H222.8"/><path class="m-share" d="M222.8 8v18"/><circle class="m-model" cx="221.7" cy="17" r="6"/><path class="m-rest" d="M177.2 8v18"/></svg>
+      <span class="gap">開き2.9%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="9602" aria-label="東宝を物差しで見る" disabled>東宝</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M177.2 17H222.8"/><circle class="m-model" cx="222.8" cy="17" r="6"/><path class="m-share" d="M217.5 8v18"/><path class="m-rest" d="M177.2 8v18"/></svg>
+      <span class="gap">開き2.9%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="2503" aria-label="キリンホールディングスを物差しで見る" disabled>キリンホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M177.8 17H222.2"/><path class="m-share" d="M222.2 8v18"/><circle class="m-model" cx="216.7" cy="17" r="6"/><path class="m-rest" d="M177.8 8v18"/></svg>
+      <span class="gap">開き2.8%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="3038" aria-label="神戸物産を物差しで見る" disabled>神戸物産</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M177.8 17H222.2"/><path class="m-share" d="M222.2 8v18"/><circle class="m-model" cx="216.6" cy="17" r="6"/><path class="m-rest" d="M177.8 8v18"/></svg>
+      <span class="gap">開き2.8%</span> <span class="due">期限 2027年1月31日</span></li>
+  <li><button type="button" data-code="8233" aria-label="高島屋を物差しで見る" disabled>高島屋</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M178.1 17H221.9"/><path class="m-share" d="M221.9 8v18"/><circle class="m-model" cx="201.6" cy="17" r="6"/><path class="m-rest" d="M178.1 8v18"/></svg>
+      <span class="gap">開き2.8%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="9432" aria-label="NTTを物差しで見る" disabled>NTT</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M179.8 17H220.2"/><circle class="m-model" cx="220.2" cy="17" r="6"/><path class="m-share" d="M210.1 8v18"/><path class="m-rest" d="M179.8 8v18"/></svg>
+      <span class="gap">開き2.5%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="2212" aria-label="山崎製パンを物差しで見る" disabled>山崎製パン</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M181.0 17H219.0"/><path class="m-share" d="M219 8v18"/><circle class="m-model" cx="213.5" cy="17" r="6"/><path class="m-rest" d="M181 8v18"/></svg>
+      <span class="gap">開き2.4%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="9831" aria-label="ヤマダホールディングスを物差しで見る" disabled>ヤマダホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M181.2 17H218.8"/><circle class="m-model" cx="218.8" cy="17" r="6"/><path class="m-share" d="M193.7 8v18"/><path class="m-rest" d="M181.2 8v18"/></svg>
+      <span class="gap">開き2.4%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9843" aria-label="ニトリホールディングスを物差しで見る" disabled>ニトリホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、いつもの割合、モデル、足し算。"><path class="axis" d="M0 17h400"/><path class="between" d="M182.7 17H217.3"/><path class="m-rest" d="M217.3 8v18"/><circle class="m-model" cx="212.6" cy="17" r="6"/><path class="m-share" d="M182.7 8v18"/></svg>
+      <span class="gap">開き2.2%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="3099" aria-label="三越伊勢丹ホールディングスを物差しで見る" disabled>三越伊勢丹ホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M183.0 17H217.0"/><path class="m-share" d="M217 8v18"/><circle class="m-model" cx="196.9" cy="17" r="6"/><path class="m-rest" d="M183 8v18"/></svg>
+      <span class="gap">開き2.1%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="2695" aria-label="くら寿司を物差しで見る" disabled>くら寿司</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M183.5 17H216.5"/><circle class="m-model" cx="216.5" cy="17" r="6"/><path class="m-share" d="M205.8 8v18"/><path class="m-rest" d="M183.5 8v18"/></svg>
+      <span class="gap">開き2.1%</span> <span class="due">期限 2027年1月31日</span></li>
+  <li><button type="button" data-code="9433" aria-label="KDDIを物差しで見る" disabled>KDDI</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M184.2 17H215.8"/><circle class="m-model" cx="215.8" cy="17" r="6"/><path class="m-share" d="M212.6 8v18"/><path class="m-rest" d="M184.2 8v18"/></svg>
+      <span class="gap">開き2.0%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="7211" aria-label="三菱自動車工業を物差しで見る" disabled>三菱自動車工業</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、いつもの割合、モデル、足し算。"><path class="axis" d="M0 17h400"/><path class="between" d="M184.7 17H215.3"/><path class="m-rest" d="M215.3 8v18"/><circle class="m-model" cx="197.4" cy="17" r="6"/><path class="m-share" d="M184.7 8v18"/></svg>
+      <span class="gap">開き1.9%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9023" aria-label="東京地下鉄を物差しで見る" disabled>東京地下鉄</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M184.8 17H215.2"/><circle class="m-model" cx="215.2" cy="17" r="6"/><path class="m-share" d="M213 8v18"/><path class="m-rest" d="M184.8 8v18"/></svg>
+      <span class="gap">開き1.9%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="6752" aria-label="パナソニック ホールディングスを物差しで見る" disabled>パナソニック ホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M184.9 17H215.1"/><circle class="m-model" cx="215.1" cy="17" r="6"/><path class="m-share" d="M203.3 8v18"/><path class="m-rest" d="M184.9 8v18"/></svg>
+      <span class="gap">開き1.9%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9989" aria-label="サンドラッグを物差しで見る" disabled>サンドラッグ</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M185.1 17H214.9"/><circle class="m-model" cx="214.9" cy="17" r="6"/><path class="m-share" d="M209.9 8v18"/><path class="m-rest" d="M185.1 8v18"/></svg>
+      <span class="gap">開き1.9%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="2267" aria-label="ヤクルト本社を物差しで見る" disabled>ヤクルト本社</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M185.9 17H214.1"/><circle class="m-model" cx="214.1" cy="17" r="6"/><path class="m-share" d="M212.7 8v18"/><path class="m-rest" d="M185.9 8v18"/></svg>
+      <span class="gap">開き1.8%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="2593" aria-label="伊藤園を物差しで見る" disabled>伊藤園</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、いつもの割合、足し算、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M186.1 17H213.9"/><circle class="m-model" cx="213.9" cy="17" r="6"/><path class="m-rest" d="M209.3 8v18"/><path class="m-share" d="M186.1 8v18"/></svg>
+      <span class="gap">開き1.8%</span> <span class="due">期限 2027年7月31日</span></li>
+  <li><button type="button" data-code="2269" aria-label="明治ホールディングスを物差しで見る" disabled>明治ホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M186.2 17H213.8"/><path class="m-share" d="M213.8 8v18"/><circle class="m-model" cx="212.3" cy="17" r="6"/><path class="m-rest" d="M186.2 8v18"/></svg>
+      <span class="gap">開き1.7%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="3086" aria-label="Ｊ．フロント リテイリングを物差しで見る" disabled>Ｊ．フロント リテイリング</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M186.3 17H213.7"/><path class="m-share" d="M213.7 8v18"/><circle class="m-model" cx="187.9" cy="17" r="6"/><path class="m-rest" d="M186.3 8v18"/></svg>
+      <span class="gap">開き1.7%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="2702" aria-label="日本マクドナルドホールディングスを物差しで見る" disabled>日本マクドナルドホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M187.3 17H212.7"/><path class="m-share" d="M212.7 8v18"/><circle class="m-model" cx="206.1" cy="17" r="6"/><path class="m-rest" d="M187.3 8v18"/></svg>
+      <span class="gap">開き1.6%</span> <span class="due">期限 2027年3月31日</span></li>
+  <li><button type="button" data-code="8194" aria-label="ライフコーポレーションを物差しで見る" disabled>ライフコーポレーション</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M187.5 17H212.5"/><circle class="m-model" cx="212.5" cy="17" r="6"/><path class="m-share" d="M209.6 8v18"/><path class="m-rest" d="M187.5 8v18"/></svg>
+      <span class="gap">開き1.6%</span> <span class="due">期限 2027年5月31日</span></li>
+  <li><button type="button" data-code="9021" aria-label="西日本旅客鉄道を物差しで見る" disabled>西日本旅客鉄道</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M188.5 17H211.5"/><path class="m-share" d="M211.5 8v18"/><circle class="m-model" cx="192.6" cy="17" r="6"/><path class="m-rest" d="M188.5 8v18"/></svg>
+      <span class="gap">開き1.5%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="8227" aria-label="しまむらを物差しで見る" disabled>しまむら</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M188.9 17H211.1"/><circle class="m-model" cx="211.1" cy="17" r="6"/><path class="m-share" d="M208.8 8v18"/><path class="m-rest" d="M188.9 8v18"/></svg>
+      <span class="gap">開き1.4%</span> <span class="due">期限 2027年5月20日</span></li>
+  <li><button type="button" data-code="9936" aria-label="王将フードサービスを物差しで見る" disabled>王将フードサービス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M192.7 17H207.3"/><path class="m-share" d="M207.3 8v18"/><circle class="m-model" cx="202" cy="17" r="6"/><path class="m-rest" d="M192.7 8v18"/></svg>
+      <span class="gap">開き0.9%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9064" aria-label="ヤマトホールディングスを物差しで見る" disabled>ヤマトホールディングス</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M194.0 17H206.0"/><circle class="m-model" cx="206" cy="17" r="6"/><path class="m-share" d="M201.8 8v18"/><path class="m-rest" d="M194 8v18"/></svg>
+      <span class="gap">開き0.8%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9005" aria-label="東急を物差しで見る" disabled>東急</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M194.8 17H205.2"/><circle class="m-model" cx="205.2" cy="17" r="6"/><path class="m-share" d="M202 8v18"/><path class="m-rest" d="M194.8 8v18"/></svg>
+      <span class="gap">開き0.7%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9007" aria-label="小田急電鉄を物差しで見る" disabled>小田急電鉄</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、モデル、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M194.8 17H205.2"/><path class="m-share" d="M205.2 8v18"/><circle class="m-model" cx="203.9" cy="17" r="6"/><path class="m-rest" d="M194.8 8v18"/></svg>
+      <span class="gap">開き0.7%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="6702" aria-label="富士通を物差しで見る" disabled>富士通</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、モデル、いつもの割合、足し算。"><path class="axis" d="M0 17h400"/><path class="between" d="M195.7 17H204.3"/><path class="m-rest" d="M204.3 8v18"/><path class="m-share" d="M196 8v18"/><circle class="m-model" cx="195.7" cy="17" r="6"/></svg>
+      <span class="gap">開き0.5%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9001" aria-label="東武鉄道を物差しで見る" disabled>東武鉄道</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、足し算、いつもの割合、モデル。"><path class="axis" d="M0 17h400"/><path class="between" d="M195.9 17H204.1"/><circle class="m-model" cx="204.1" cy="17" r="6"/><path class="m-share" d="M201.7 8v18"/><path class="m-rest" d="M195.9 8v18"/></svg>
+      <span class="gap">開き0.5%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9008" aria-label="京王電鉄を物差しで見る" disabled>京王電鉄</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、いつもの割合、モデル、足し算。"><path class="axis" d="M0 17h400"/><path class="between" d="M196.4 17H203.6"/><path class="m-rest" d="M203.6 8v18"/><circle class="m-model" cx="200.7" cy="17" r="6"/><path class="m-share" d="M196.4 8v18"/></svg>
+      <span class="gap">開き0.5%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="9048" aria-label="名古屋鉄道を物差しで見る" disabled>名古屋鉄道</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、いつもの割合、モデル、足し算。"><path class="axis" d="M0 17h400"/><path class="between" d="M197.6 17H202.4"/><path class="m-rest" d="M202.4 8v18"/><circle class="m-model" cx="201.3" cy="17" r="6"/><path class="m-share" d="M197.6 8v18"/></svg>
+      <span class="gap">開き0.3%</span> <span class="due">期限 2027年6月30日</span></li>
+  <li><button type="button" data-code="6753" aria-label="シャープを物差しで見る" disabled>シャープ</button>
+      <svg viewBox="0 0 400 34" role="img" aria-label="低いほうから、モデル、足し算、いつもの割合。"><path class="axis" d="M0 17h400"/><path class="between" d="M198.5 17H201.5"/><path class="m-share" d="M201.5 8v18"/><path class="m-rest" d="M199.8 8v18"/><circle class="m-model" cx="198.5" cy="17" r="6"/></svg>
+      <span class="gap">開き0.2%</span> <span class="due">期限 2027年6月30日</span></li>
+  </ol>
+  <p><button type="button" class="go" id="all" hidden>123社すべてを表示</button></p>
+</section>
+<section class="wrap cannot" aria-labelledby="cannot">
+  <h2 id="cannot">このページではわからないこと</h2>
+  <div class="two"><div><h3>誰の予測が優れているか</h3><p>1社の1年は、一度きりの勝負です。123社あっても123回分にはなりません。同じ景気の中にいるからです。固定した予測を採点する規則は先に書いてあり、1年では決まりません。</p></div><div><h3>会社がどう見ているか</h3><p>会社自身の予想を読み取るまでは、このページは会社の見方について何も述べません。違っているとも言えません。</p></div></div>
+  <details><summary>統計に詳しい方へ</summary><p>「真ん中どうし」は絶対誤差の比較で、会社予想、二つの計算、モデルの中央値を使います。「幅全体」はCRPS（固定した19個の分位点でのピンボール損失の平均の2倍）です。一つの数字のCRPSは絶対誤差に等しいので、点と分布を同じ尺度で比べられます。</p><p>ここでのCRPSは円で計算しています。固定した予測の登録済みの試験では、売上高は対数で、営業利益は前年の売上高に対する割合で採点するため、僅差のときは順番が違うことがあります。</p><p>モデルは固定の前に指名したものです。売上高は階層回帰、営業利益は六つの予測の混合です。</p></details>
+  <p class="more"><a href="../../tokyo-comps/#at=record&amp;lang=ja">13通りの予測すべて（Tokyo Comps）</a>
+      <a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/tokyo-comps/docs/ARENA.md">固定の前に書いた規則（英語）</a></p>
+</section>
+</main>
+<nav class="onward wrap" id="pages" aria-labelledby="onward">
+  <div class="next"><p>次は</p><p class="name"><a href="../../home/tide/ja.html">合計は、いつわかるのか</a></p><p>会社は一社ずつ報告します。日付を動かして、全体について何が言えるかを見てください。</p></div>
+  <div><h2 id="onward">七つのページ、おすすめの順に</h2>
+    <ol><li><a href="../../home/play.ja.html">足し算に勝てるか</a></li><li><a href="../../home/shape.ja.html">1年のかたち</a></li><li><a href="../../home/sky/ja.html">半年の空</a></li><li><a href="../../home/machine/ja.html">予測の中身</a></li><li><a href="../../home/company/ja.html" aria-current="page">いちばん近いのは誰か</a></li><li><a href="../../home/tide/ja.html">合計は、いつわかるのか</a></li><li><a href="../../home/trace/ja.html">一つの数字を追う</a></li></ol></div>
+</nav>
+<footer>
+  <p>投資の助言ではありません。株価については何も述べていません。会社が自ら公表する業績予想はこのデータに含まれておらず、比較もしていません。研究は、プロジェクトの外の人による査読を受けていません。</p>
+  <p>出典：<a href="https://disclosure2.edinet-fsa.go.jp/">EDINET</a>（金融庁）。公共データ利用規約（第1.0版）に基づき、本プロジェクトが加工しています。</p>
+  <p>名前は、視力で知られるコミックの登場人物にちなんだものです。Marvelとは提携も承認もありません。MITライセンス。日本語は母語話者の確認を受けていません。</p>
+</footer>
+</body>
+</html>

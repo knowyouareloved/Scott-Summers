@@ -6,14 +6,14 @@ each workflow may write, and how the files of December 2026 were produced, so th
 or check it.
 
 **In short.** The figures of December 2026 were fetched once, in the older repository that has the key, and copied here as files; everything
-after the download can be repeated without a key. New figures will come through one workflow, started by hand, that opens a pull request and
-cannot write to `main`. It has been rehearsed offline. It has never run on GitHub, because the key is not in this repository yet.
+after the download can be repeated without a key. New figures come through one workflow, started by hand, that opens a pull request and
+cannot write to `main`; it ran for the first time on 26 December 2026 (run 52016749182, pull request #43). A second one, the census of the
+whole market, asks for lists only and is described in [MARKET.md](../tokyo-comps/docs/MARKET.md). It has not run yet.
 
 ## Where the key is, and where it is not
 
 - The key is a GitHub Actions secret named `EDINET_API_KEY`.
-- On 25 December 2026 **this repository does not hold it**; adding it is the owner's step (see "The refresh"). A
-  one-word workflow on the branch `nowcast-data` asked on 24 December (run 51604327432: "absent"). It tests for an
+- The owner added it here on 26 December 2026. Until then this repository did not hold it: a one-word workflow on the branch `nowcast-data` asked on 24 December (run 51604327432: "absent"). It tests for an
   empty string; it never prints, passes on or stores the value.
 - The older repository `knowyouareloved/tokyo-comps` holds it. So the in-year reports were fetched there, on its
   branch `weave-data`, by its workflow `history.yml`, and the result was copied here as files.
@@ -69,10 +69,12 @@ The probe and the cache step read no figure from any statement. That mattered: t
 | `.github/workflows/ci.yml` | yes | push to `main`, pull requests | `contents: read`, no secret | nothing |
 | `.github/workflows/refresh.yml`, job `fetch` | yes | by hand only | `contents: read`, the EDINET key | nothing; it hands over a patch |
 | the same, job `propose` | yes, after `fetch` | | `contents: write`, `pull-requests: write`, **no key** | a branch `refresh/…` and a pull request |
+| `.github/workflows/market.yml`, job `ask` | yes | by hand only | `contents: read`, the EDINET key | nothing; it hands over three files. With the key it can only run the census (lists, no document) |
+| the same, job `propose` | yes, after `ask` | | `contents: write`, `pull-requests: write`, **no key** | the three files of `tokyo-comps/data/market/census/` on a branch `refresh/market-…`, and a pull request |
 | `tokyo-comps/.github/workflows/*.yml`, `spendscape/.github/workflows/*.yml` | **no**: GitHub only runs workflows in the root `.github/workflows` | none | none here | nothing; they are the reference copies of what runs in the two older repositories |
 
-`tools/land_check.py` fails if a third workflow appears, if `ci.yml` gains a secret or a write permission, or if
-`refresh.yml` is loosened in any of twenty-seven ways a test tries (a schedule, the key in the job that writes, a push to
+`tools/land_check.py` fails if a fourth workflow appears, if `ci.yml` gains a secret or a write permission, or if
+`refresh.yml` or `market.yml` is loosened in any of the ways a test tries (a schedule, the key in the job that writes, a push to
 `main`, and so on). So this table cannot go stale unnoticed.
 
 ## The refresh
@@ -85,9 +87,10 @@ again, and they run. Merge when they are green. Without the key the run stops at
 If GitHub does not allow workflows to open pull requests (Settings, Actions, General; off by default), the run says
 so on its page and gives the link that opens it by hand.
 
-**What it does.** `tools/refresh.py` runs seven stages: the comparison figures and prices, the short forecasts
+**What it does.** `tools/refresh.py` runs eight stages: the comparison figures and prices, the short forecasts
 beside them, annual reports, half-year reports, the ranges for next year, the company file with its copy in
-Spendscape, and last `python -m arena.score`, which holds the locked forecasts against whatever has been reported.
+Spendscape, then `python -m arena.score`, which holds the locked forecasts against whatever has been reported, and last
+the page "Who is closer?" (`home/company/`), which shows the outcomes that arrived.
 
 **What it promises**, each point with a test that makes it fail (`tools/test_refresh.py`, `tokyo-comps/tests/test_extend.py`):
 
@@ -127,16 +130,15 @@ so a refresh there would have taken away what they stand on. Now:
 The page's "This year so far" therefore keeps showing the frozen study's last day, and says which day that is. Letting
 it move on with new reports would print the frozen study's record beside forecasts that study never scored.
 
-**What has been seen, and what not.** The workflow has never run on GitHub: the key is not in this repository. What has
-run is `python3 tools/rehearse_refresh.py DIR`: the same command, the project's own pipeline, study and scorer, against a stand-in for
-EDINET with three made-up filings, then the second job's part and the checks CI would run on the result. It changed
-66 files, all on the list; no frozen file moved; the made-up annual report of a company outside the evidence was
+**What has been seen, and what not.** The workflow ran on GitHub for the first time on 26 December 2026 and opened pull request #43:
+158 files, all on the list, no frozen file among them. The 34 companies of the comparison page that had never been fetched came with it, and
+10 of them have a figure that fails a check ([QUALITY.md](../tokyo-comps/data/QUALITY.md)). It brought two false alarms in the tests, both mended.
+Before that, `python3 tools/rehearse_refresh.py DIR` had been run: the same command, the project's own pipeline, study and scorer, against a stand-in for
+EDINET with made-up filings, then the second job's part and the checks CI would run on the result. No frozen file moved; the made-up annual report of a company outside the evidence was
 scored as such. The first rehearsal also found four checks that would have turned red after the first real refresh,
 because they compared the day's data with the registered runs; they are mended.
 
-First seen on the first real run: EDINET's and the price feeds' real answers, GitHub's cache, the hand-over between the two jobs and
-the pull request itself. Expect it to be larger than later ones: 34 companies of the comparison page have never been fetched, and the
-extracts in `data/debug` are replaced by fuller ones in `data/facts`.
+Not seen yet: a refresh that brings an outcome of the locked record, and one that finds a report of a company that has left the market.
 
 ## Repeating it
 

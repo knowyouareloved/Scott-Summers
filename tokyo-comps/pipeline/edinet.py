@@ -37,7 +37,9 @@ HALF_YEAR_REPORT_AMENDED = "170"  # 訂正半期報告書
 IN_YEAR_REPORTS = (QUARTERLY_REPORT, QUARTERLY_REPORT_AMENDED, HALF_YEAR_REPORT, HALF_YEAR_REPORT_AMENDED)
 
 JST = dt.timezone(dt.timedelta(hours=9))
-MAX_PAUSE = 120.0  # seconds; also the most we wait on a Retry-After
+MAX_PAUSE = 120.0  # seconds; also the most we wait on a Retry-After, but after a 429
+COOL_DOWN = 300.0  # after the first "too many requests" (429)
+LONG = 1800.0      # a longer wait than this is a wish to be left alone
 
 _KEY_RE = re.compile(r"(Subscription-Key=)[^&\s'\"]+", re.I)
 
@@ -80,6 +82,7 @@ class Edinet:
         self.min_interval = min_interval
         self.retries = retries
         self._last = 0.0
+        self.warned = 0  # answers 429
         # EDINET's days are Japanese days; the runner's clock is UTC
         self.today = today or dt.datetime.now(JST).date()
 
@@ -87,16 +90,28 @@ class Edinet:
     def _get(self, url: str, params: dict[str, Any], read: Callable[[requests.Response], Any]) -> Any:
         """GET and `read` the answer. A busy server, a dropped line and an
         answer that `read` rejects with ValueError are tried again, with a
-        growing pause; a clear no (bad key, no such document) is not."""
+        growing pause; a clear no (bad key, no such document) is not. "Too many
+        requests" costs five minutes and doubles the rest between questions; after a
+        second one this client asks nothing more (as market/polite.py)."""
+        if self.warned > 1:
+            raise EdinetError("EDINET said 'too many requests' (429) twice: nothing more is asked in this run")
         params = {**params, "Subscription-Key": self.key}
         problem = ""
         for attempt in range(self.retries):
             wait = self.min_interval - (time.monotonic() - self._last)
             if wait > 0:
                 time.sleep(wait)
-            pause = min(2.0 ** attempt * 2, 30)
+            pause, must = min(2.0 ** attempt * 2, 30), False
             try:
                 r = self.s.get(url, params=params, timeout=60)
+                if status_of(r) == 429:     # also as a page with status 200, the form of EDINET's specification
+                    self.warned += 1
+                    problem, pause, must = "HTTP 429", max(COOL_DOWN, named_wait(r)), True
+                    if self.warned > 1 or pause > LONG:
+                        self.warned = max(self.warned, 2)
+                        raise EdinetError("EDINET said 'too many requests' (429) and is left alone")
+                    self.min_interval *= 2
+                    continue
                 if r.status_code == 200:
                     return read(r)
                 problem = f"HTTP {r.status_code}"
@@ -109,6 +124,8 @@ class Edinet:
                 problem = f"{type(e).__name__}: {e}"
             finally:
                 self._last = time.monotonic()
+                if must and self.warned < 2:
+                    time.sleep(pause)
             if attempt + 1 < self.retries:
                 time.sleep(pause + random.uniform(0, 1))  # don't come back in step with everyone else
         raise EdinetError(redact(f"EDINET request failed ({problem}): {url}", self.key))
@@ -124,7 +141,7 @@ class Edinet:
         path = self.cache / "lists" / f"{date.isoformat()}.json"
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
-        results = self._get(f"{BASE}/documents.json", {"date": date.isoformat(), "type": 2}, self._read_list)
+        results = self._get(f"{BASE}/documents.json", {"date": date.isoformat(), "type": 2}, list_of(date))
         # An empty working day is a public holiday or a fault on their side. We
         # can't tell which, so it is asked for again next time.
         if (self.today - date).days > 2 and (results or date.weekday() >= 5):
@@ -159,6 +176,59 @@ class Edinet:
         data = self._get(f"{BASE}/documents/{doc_id}", {"type": 5}, read)
         write_atomic(path, data)
         return data
+
+
+RECORDS = {"docInfoEditStatus": ("1",), "disclosureStatus": ("1", "3"), "withdrawalStatus": ("1",)}
+
+
+def list_of(day: dt.date) -> Callable[[requests.Response], list[dict[str, Any]]]:
+    """A reader of one day's list, which raises ValueError when the page is not the whole list of this day: a day that is
+    held is not asked for again, so a wrong page would stay. The page's form is that of EDINET's specification of June 2026
+    (https://disclosure2dl.edinet-fsa.go.jp/guide/static/disclosure/download/ESE140206.pdf, 3-1-2): `parameter.date` is the day asked for, as YYYY-MM-DD.
+
+    A report may stand in a list more than once: every later correction of its entry, and the start and the end of its being
+    withheld, is a record of its own under the same number (S100WUWE stands three times in the list of 4 December 2025). The report
+    itself stands there once. A page that names one twice is asked for again, and believed when the same page comes back."""
+    before: list[list[dict[str, Any]]] = []
+
+    def read(r: requests.Response) -> list[dict[str, Any]]:
+        try:
+            entries = Edinet._read_list(r)
+            body = r.json()
+            meta = body.get("metadata") or {}
+            about = str((meta.get("parameter") or {}).get("date") or "")
+            count = (meta.get("resultset") or {}).get("count")
+            plain = [e["docID"] for e in entries if e.get("docID") and not any(str(e.get(k)) in v for k, v in RECORDS.items())]
+        except (AttributeError, KeyError, TypeError):
+            raise ValueError("a page of another shape than a list") from None
+        if about and "".join(filter(str.isdigit, about)) != f"{day:%Y%m%d}":
+            raise ValueError(f"asked for {day} and was given the list of another day")
+        if not isinstance(body.get("results"), list) and str(count) != "0":
+            raise ValueError("a page without a list, which does not say that there is nothing")
+        if len(set(plain)) < len(plain) and entries not in before:
+            before.append(entries)
+            raise ValueError("a list that names a report twice")
+        return entries
+    return read
+
+
+def named_wait(r: requests.Response) -> float:
+    """The seconds the server asks to be left alone, 0 if it names none."""
+    said = str(r.headers.get("Retry-After", "")).strip()
+    return float(said) if said.isascii() and said.isdigit() else 0.0
+
+
+def status_of(r: requests.Response) -> int:
+    """EDINET sends some errors as a page with status 200 and the real status inside."""
+    if r.status_code != 200 or r.content.lstrip(b"\xef\xbb\xbf \r\n\t")[:1] != b"{":
+        return int(r.status_code)
+    try:
+        body = r.json()
+    except ValueError:
+        return 200          # the reader will refuse it
+    meta = body.get("metadata")
+    inside = str((meta if isinstance(meta, dict) else {}).get("status", body.get("StatusCode", "200")))
+    return int(inside) if inside.isdigit() else 200
 
 
 def _good_zip(data: bytes) -> bool:

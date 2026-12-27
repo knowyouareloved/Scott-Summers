@@ -16,7 +16,7 @@ import { readCases, daily, score, total, signed, ROUNDS } from "../game.js";
 const pw = await browsers(), site = await serve(), day = "2026-12-25";
 const AXE = process.env.AXE || fileURLToPath(new URL("../../spendscape/node_modules/axe-core/axe.min.js", import.meta.url)), axe = existsSync(AXE);
 if (process.env.AXE_REQUIRED && !axe) { console.error("the accessibility rules are missing"); process.exit(1); }
-const { rounds } = readCases(JSON.parse(await readFile(new URL("../cases.json", import.meta.url), "utf8"))), set = daily(rounds, day);
+const { rounds, gone } = readCases(JSON.parse(await readFile(new URL("../cases.json", import.meta.url), "utf8"))), set = daily(rounds, day, gone);
 if (process.env.SHOTS) mkdirSync(process.env.SHOTS, { recursive: true });
 let checks = 0, failed = 0;
 const check = async (name, run) => { if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return; try { await run(); checks += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.message).split("\n").slice(0, 6).join("\n  ")}`); } };
@@ -135,7 +135,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
     await c.close();
   });
   await check(`${engine}: on paper, white words keep the colour behind them, and marks that are only a colour are there`, async () => {
-    for (const path of ["", "home/ja.html", "home/play.html", "home/shape.html", "home/machine/", "home/trace/"]) {
+    for (const path of ["", "home/ja.html", "home/play.html", "home/shape.html", "home/machine/", "home/trace/", "home/company/", "home/sky/", "home/tide/"]) {
       const p = await open(path, { broken: true }); await p.waitForTimeout(300); await p.emulateMedia({ media: "print" });
       assert.deepEqual(await p.evaluate(() => {
         const light = (c) => { const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number); return a > 0.5 ? (0.3 * r + 0.6 * g + 0.1 * b) / 255 : null; }, lost = [];
@@ -156,11 +156,11 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   });
   await check(`${engine}: a page left open overnight does not offer yesterday's ten as today's`, async () => {
     for (const path of ["", "home/play.html"]) {
-      const p = await open(path, { reducedMotion: "reduce" }), next = daily(rounds, "2026-12-26"), wake = async (iso) => { await p.clock.setFixedTime(new Date(`${iso}T08:00:00`)); await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); }, sees = () => p.evaluate(() => document.querySelector("svg[role=img]").getAttribute("aria-label")), half = (r) => `This year: ${r.half.toFixed(1)}`;
+      const p = await open(path, { reducedMotion: "reduce" }), next = daily(rounds, "2026-12-26", gone), wake = async (iso) => { await p.clock.setFixedTime(new Date(`${iso}T08:00:00`)); await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); }, sees = () => p.evaluate(() => document.querySelector("svg[role=img]").getAttribute("aria-label")), half = (r) => `This year: ${r.half.toFixed(1)}`;
       assert.ok((await sees()).includes(half(set[0]))); await wake("2026-12-26"); assert.ok((await sees()).includes(half(next[0])), "not begun: the new day's");
       if (path) { assert.match(await p.textContent(".which"), /no\. 2/); await say(p, 120); await p.click(".after .go"); await wake("2026-12-27"); assert.ok((await sees()).includes(half(next[1])), "begun: it can be finished"); for (let k = 1; k < 10; k++) { await say(p, 120); await p.click(".after .go"); } await p.waitForSelector("[data-done]"); }
       else { await say(p, 120); }
-      await wake("2026-12-28"); await p.waitForSelector("[data-asking]"); assert.ok((await sees()).includes(half(daily(rounds, "2026-12-28")[0]))); assert.deepEqual(p.errors, []); await p.context().close();
+      await wake("2026-12-28"); await p.waitForSelector("[data-asking]"); assert.ok((await sees()).includes(half(daily(rounds, "2026-12-28", gone)[0]))); assert.deepEqual(p.errors, []); await p.context().close();
     }
   });
   await check(`${engine}: free play, forgetting, the filings, copying`, async () => {

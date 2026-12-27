@@ -1,8 +1,8 @@
 # Every check of both projects, each run inside its own folder, and one check that they agree.
 # The jobs are the ones in spendscape/.github/workflows/ci.yml and tokyo-comps/.github/workflows/ci.yml,
 # where each is explained; those two files are kept for reference. Below them, what only this repository has.
-# Read-only: nothing in this file can write to the repository, and it uses no secret. The one other workflow,
-# refresh.yml, is started by hand.
+# Read-only: nothing in this file can write to the repository, and it uses no secret. The two other workflows,
+# refresh.yml and market.yml, are started by hand.
 name: CI
 on:
   push:
@@ -164,9 +164,11 @@ jobs:
     - run: pip install -r requirements-dev.txt
     - name: Types
       run: mypy
-    # Tests of the lab, the nowcast and the arena need their pinned packages: they run in their own jobs below.
+    - name: Types of the market package
+      run: mypy --config-file market/mypy.ini
+    # Tests of the lab, the nowcast, the arena and the guidance need their pinned packages: they run in their own jobs below.
     - name: Python tests
-      run: python -m pytest -q --ignore-glob='tests/test_lab_*' --ignore-glob='tests/test_nowcast_*' --ignore-glob='tests/test_arena_*'
+      run: python -m pytest -q --ignore-glob='tests/test_lab_*' --ignore-glob='tests/test_nowcast_*' --ignore-glob='tests/test_arena_*' --ignore-glob='tests/test_guidance_*'
     - name: comps.json is what the committed facts and mappings produce
       run: python -m pipeline.build --from-facts --check
     # Not `pipeline.panel --check`: that one also reads data/facts, which every refresh renews.
@@ -184,6 +186,26 @@ jobs:
         node-version: '22'
     - name: JS tests
       run: node --test tests/*.test.mjs
+  # The one part of the market package that needs more than the refresh does: Parquet (docs/MARKET.md).
+  tokyo-market-store:
+    name: 'tokyo-comps: market store'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MARKET_REQUIRED: '1'
+    defaults:
+      run:
+        working-directory: tokyo-comps
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: pip
+        cache-dependency-path: tokyo-comps/**/requirements*.txt
+    - run: pip install -r requirements-dev.txt -r market/requirements.txt
+    - name: Kept lines become a table, and a changed file is seen
+      run: python -m pytest -q tests/test_market_store.py
   tokyo-lab:
     name: 'tokyo-comps: lab'
     runs-on: ubuntu-latest
@@ -264,6 +286,52 @@ jobs:
       run: python -m arena.score --check
     - name: The numbers behind "Inside the forecaster" are what the locked model gives
       run: python ../home/tools/machine.py --check
+  # The companies' own forecasts: protocol (docs/GUIDANCE.md, docs/UNSEEN.md), simulated power, second lock and its score.
+  tokyo-guidance:
+    name: 'tokyo-comps: guidance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '1'
+    defaults:
+      run:
+        working-directory: tokyo-comps
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: pip
+        cache-dependency-path: tokyo-comps/**/requirements*.txt
+    - run: pip install -r requirements-dev.txt -r arena/requirements.txt
+    - name: Types
+      run: mypy --config-file guidance/mypy.ini
+    - name: Tests, among them that the committed simulations are what the programs give
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: python -m pytest -q tests/test_guidance_*.py
+    - name: The score is what the lock and the held reports give, or there is no lock
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: python -m guidance.score --check
+    - name: The simulation behind the choice of joint scores gives the committed numbers
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: python -m guidance.joint_power --check
+    - name: The one opening of the sealed companies, on invented ones, and a second one refused
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: python -m guidance.opening --rehearse "$RUNNER_TEMP/opening"
+    # The total of all companies, day by day (docs/TIDE.md): from committed tables alone, about two minutes.
+    - name: Types of the tide package
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: mypy --config-file tide/mypy.ini
+    - name: Seven seasons of the total, and fiscal 2026 so far, come out as committed
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: python -m tide.study --smoke --check && python -m tide.study --check
+    # The candidates for the next model (docs/NEXT.md): made-up companies as a whole, the real tables from the committed forecasts.
+    - name: The next model gives its committed output, and its tables follow from its committed forecasts
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: python -m guidance.next.study --smoke --check && python -m guidance.next.study --check
+    - name: Joint forecasts, totals and unseen companies on a made-up panel give the committed result, byte for byte
+      if: '!cancelled()'  # each step says its own, whatever the one before found
+      run: python -m guidance.study --smoke --check
   tokyo-browser:
     name: 'tokyo-comps: browser'
     needs:
@@ -292,7 +360,7 @@ jobs:
   home:
     name: 'home: front page and game'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
@@ -314,6 +382,10 @@ jobs:
       run: python home/tools/shape.py --check
     - name: The records of "Follow one number" likewise
       run: python home/tools/trace.py --check
+    - name: The forecasts of "Who is closer?" are the locked ones, and the stars stand where the cases put them
+      run: python home/tools/company.py --check && python home/tools/sky.py --check
+    - name: The seasons of "When is the total known?" are the committed ones
+      run: python home/tools/tide.py --check
     - run: npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1
     - run: npx playwright install --with-deps chromium firefox webkit
     - run: node home/tests/browser.mjs
@@ -325,6 +397,14 @@ jobs:
         AXE: node_modules/axe-core/axe.min.js
         AXE_REQUIRED: '1'
     - run: node home/tests/browser-machine.mjs
+      env:
+        AXE: node_modules/axe-core/axe.min.js
+        AXE_REQUIRED: '1'
+    - run: node home/tests/browser-company.mjs
+      env:
+        AXE: node_modules/axe-core/axe.min.js
+        AXE_REQUIRED: '1'
+    - run: node home/tests/browser-tide.mjs
       env:
         AXE: node_modules/axe-core/axe.min.js
         AXE_REQUIRED: '1'
@@ -357,6 +437,8 @@ jobs:
       run: tools/land-check.sh
     - name: Each of those rules sees the fault it is there for
       run: python3 -m unittest tools/test_land_check.py
+    - name: The census of the market is taken in by name and looked at
+      run: python3 -m unittest tools/test_market_take.py
     # Every command of the refresh made to fail in turn: the old files must be back and the frozen ones never move.
     - name: The refresh is all or nothing, stage by stage
       run: python3 -m unittest tools/test_refresh.py

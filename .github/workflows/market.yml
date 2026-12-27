@@ -1,0 +1,93 @@
+# The census of the whole market (tokyo-comps/docs/MARKET.md). Started by hand: Actions, "Census of the market",
+# Run workflow. Asks EDINET for its daily lists of ten years, one request at a time with two seconds of rest, about 2.6
+# hours. No document is downloaded, and tools/land_check.py lets this file run nothing with the key but the census.
+#
+# Two jobs, as in refresh.yml, so that no job has both the key and the right to write:
+#   ask      has the EDINET key, can only read this repository. Hands over three files.
+#   propose  has no key and runs no installed package. Takes the three files by name, looks at each (tools/market_take.py),
+#            commits them to a branch of its own and opens a pull request. A person reads and merges it.
+name: Census of the market
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: refresh      # the same as refresh.yml, so that the two never ask EDINET at the same time
+  cancel-in-progress: false
+jobs:
+  ask:
+    name: 'ask: with the key, read only'
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: The packages, each at one version and known by its checksum
+      run: |
+        pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt
+    # The days held already: a run that died goes on behind them. Nothing in it is secret.
+    - uses: actions/cache/restore@v4
+      with:
+        path: tokyo-comps/cache/market
+        key: market-${{ github.run_id }}
+        restore-keys: market-
+    - name: Ask for the days not held
+      id: ask
+      working-directory: tokyo-comps
+      env:
+        EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+      run: |
+        python -m market.census --work cache/market --budget-minutes 285
+    - uses: actions/cache/save@v4
+      if: always() && steps.ask.outcome != 'skipped'
+      with:
+        path: tokyo-comps/cache/market
+        key: market-${{ github.run_id }}-${{ github.run_attempt }}
+    - name: What the days say
+      shell: bash   # with pipefail: a census with days missing stops here, and the next run goes on behind it
+      working-directory: tokyo-comps
+      run: |
+        python -m market.census --work cache/market --build "$RUNNER_TEMP/census" | tee -a "$GITHUB_STEP_SUMMARY"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: census
+        path: ${{ runner.temp }}/census
+        retention-days: 30
+  propose:
+    name: 'propose: without the key, opens a pull request'
+    needs: ask
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: census
+        path: ${{ runner.temp }}/census
+    - name: Three files by name, looked at, and no other
+      run: python3 tools/market_take.py --apply "$RUNNER_TEMP/census"
+    - name: A branch and a pull request
+      env:
+        GH_TOKEN: ${{ github.token }}
+        BRANCH: refresh/market-${{ github.run_id }}-${{ github.run_attempt }}
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git switch -c "$BRANCH"
+        git add tokyo-comps/data/market/census
+        if git diff --cached --quiet; then echo "Nothing new since the last census." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+        git commit -q -m "Data: census of the market"
+        git push origin "HEAD:refs/heads/$BRANCH"
+        echo "What EDINET's daily lists hold: who filed what, and when. No document was opened. Close and reopen this pull request to start the checks." > "$RUNNER_TEMP/body.md"
+        gh pr create --base main --head "$BRANCH" --title "Data: census of the market" --body-file "$RUNNER_TEMP/body.md" ||
+          echo "The census is on the branch $BRANCH; this repository does not let workflows open pull requests, so open it yourself." >> "$GITHUB_STEP_SUMMARY"

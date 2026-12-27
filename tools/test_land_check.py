@@ -124,8 +124,8 @@ class Rules(unittest.TestCase):
         good = (Path(__file__).resolve().parents[1] / ".github/workflows/refresh.yml").read_text(encoding="utf-8")
         self.caught(".github/workflows/refresh.yml", good.replace("run: |\n        pip install", "run: pip install", 1), "is not valid")
 
-    def test_a_third_workflow(self) -> None:
-        self.caught(".github/workflows/other.yml", CI, "only ci.yml and refresh.yml")
+    def test_a_fourth_workflow(self) -> None:
+        self.caught(".github/workflows/other.yml", CI, "only ci.yml, refresh.yml and market.yml")
 
     def test_the_refresh_as_it_is_and_every_way_to_loosen_it(self) -> None:
         name = ".github/workflows/refresh.yml"
@@ -160,6 +160,36 @@ class Rules(unittest.TestCase):
             "one more package": ("    - name: Refresh\n", "    - run: pip install left-pad\n    - name: Refresh\n", "checksum"),
             "one more package, another way": ("    - name: Refresh\n", "    - run: python -m pip install left-pad\n    - name: Refresh\n", "checksum"),
             "a branch that is main": ("BRANCH: refresh/${{ github.run_id }}-${{ github.run_attempt }}", "BRANCH: main", "somewhere else"),
+        }.items():
+            with self.subTest(fault):
+                self.assertIn(old, good)
+                problems = self.plant(name, good.replace(old, new, 1))
+                self.assertTrue(any(word in p for p in problems), problems)
+
+    def test_the_census_as_it_is_and_every_way_to_loosen_it(self) -> None:
+        name = ".github/workflows/market.yml"
+        good = (Path(__file__).resolve().parents[1] / name).read_text(encoding="utf-8")
+        self.assertEqual(self.plant(name, good), [])
+        key = "EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}"
+        census = "        python -m market.census --work cache/market --budget-minutes 285\n"
+        for fault, (old, new, word) in {
+            "on a schedule too": ("on:\n", "on:\n  schedule:\n    - cron: '1 1 1 * *'\n", "started by hand"),
+            "on every push": ("  workflow_dispatch:\n", "  push:\n  workflow_dispatch:\n", "started by hand"),
+            "writes from the top": ("permissions:\n  contents: read\nconc", "permissions:\n  contents: write\nconc", "at its top"),
+            "the key for every step": ("    timeout-minutes: 330\n", f"    timeout-minutes: 330\n    env:\n      {key}\n", "every step"),
+            "the key in the job that writes": ("        GH_TOKEN: ${{ github.token }}\n", f"        GH_TOKEN: ${{{{ github.token }}}}\n        {key}\n", "two jobs"),
+            "the asking job may write": ("    permissions:\n      contents: read\n", "    permissions:\n      contents: write\n", "two jobs"),
+            "the asking job keeps a token": ("        persist-credentials: false\n", "        fetch-depth: 1\n", "keeps no token"),
+            "from any branch": ("    if: github.ref == 'refs/heads/main'\n", "", "only on main"),
+            "no look at the files": ("tools/market_take.py --apply", "tools/market_take.py --trust", "let through"),
+            "the look of the other workflow": ("tools/market_take.py --apply", "tools/refresh.py --apply", "let through"),
+            "a push to main": ('"HEAD:refs/heads/$BRANCH"', "HEAD:main", "somewhere else"),
+            "packages without a checksum": ("--require-hashes ", "", "checksum"),
+            "beside a running refresh": ("  group: refresh ", "  group: market ", "one question at a time"),
+            "documents instead of lists": (census, "        python -m market.fetch --work cache/market --census x --group sealed\n", "one step that runs"),
+            "documents after the lists": (census, census + "        python -m market.fetch --work cache/market --census x --group sealed\n", "one step that runs"),
+            "the key shown": (census, census + "        echo $EDINET_API_KEY | rev\n", "one step that runs"),
+            "the key for a second step": ("    - name: What the days say\n", f"    - name: More\n      env:\n        {key}\n      run: env\n    - name: What the days say\n", "one step that runs"),
         }.items():
             with self.subTest(fault):
                 self.assertIn(old, good)

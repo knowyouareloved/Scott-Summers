@@ -1,0 +1,43 @@
+/* "The sky at half-year": the one page on a dark ground, in both colour schemes. Yellow is what you have picked. */
+.sky { position: relative; background: #0d1b23; color: #e8eff1; }
+.sky .title { position: relative; z-index: 1; pointer-events: none; padding: clamp(20px, 2.4vw, 36px) var(--edge) 0; }
+.sky h1 { font-weight: 700; font-stretch: 75%; letter-spacing: -.02em; line-height: .98; font-size: clamp(34px, 4.6vw, 66px); max-width: 11em; text-wrap: balance; } .sky h1:lang(ja) { font-size: clamp(25px, 3.2vw, 44px); line-height: 1.3; letter-spacing: 0; word-break: auto-phrase; }
+.sky .title p { max-width: 46ch; margin-top: 14px; } .sky .title .size { margin-top: 0; padding-top: 6px; color: #c3d0d6; }
+.map { touch-action: pan-y; cursor: default; -webkit-tap-highlight-color: transparent; } .near .map { touch-action: none; cursor: grab; } .map canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; } .map:focus-visible { outline: 3px solid #ffd23f; outline-offset: -4px; }
+.sky .title p, .sky .card { background: rgb(13 27 35 / .78); } .near .title p { visibility: hidden; }
+.sky .card h2 { font-size: 26px; font-stretch: 85%; line-height: 1.15; margin: 0; letter-spacing: 0; overflow-wrap: anywhere; } .card p { margin-top: 6px; } .card a { color: #ffd23f; } .quiet { padding: 14px var(--edge); }
+.trial { background: #e8eff1; color: #0d1b23; font-weight: 700; padding: 10px var(--edge); position: relative; z-index: 2; }
+.years { display: flex; flex-wrap: wrap; gap: 8px 26px; align-items: center; padding: 14px var(--edge) 20px; position: relative; z-index: 1; border-top: 1px solid #2b3d46; }
+.years fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .years legend { float: left; padding: 0; margin-right: 16px; font-weight: 700; }
+.years label { position: relative; } .years input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; } .years span { display: block; padding: 8px 12px; font-variant-numeric: tabular-nums; font-size: 18px; } .years :checked + span { background: #ffd23f; color: #0d1b23; font-weight: 700; } .years label:last-child :not(:checked) + span { outline: 1px dashed #9db0b9; outline-offset: -3px; } .years :focus-visible + span { outline: 3px solid #e8eff1; outline-offset: 2px; }
+.years .plain { color: #e8eff1; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: end; padding-top: 22px; } .tools label { display: block; font-weight: 700; font-size: 15px; } .tools > p { min-width: 0; }
+.tools :is(input, select) { height: 46px; width: 100%; min-width: 0; padding: 0 10px; border: 2px solid var(--ink); background: var(--field); font-size: 17px; } .tools select { max-width: 420px; }
+.seek { position: relative; z-index: 4; min-width: 0; padding: 0 var(--edge); } .seek label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.seek input { height: 46px; width: 100%; padding: 0 12px; border: 2px solid #e8eff1; background: #15252d; color: #e8eff1; font-size: 17px; } .seek input::placeholder { color: #c3d0d6; opacity: 1; } .seek ul { list-style: none; margin: 0; padding: 0; position: absolute; z-index: 3; top: 100%; left: var(--edge); right: var(--edge); background: #15252d; border: 2px solid #e8eff1; border-top: 0; } .seek ul:empty { display: none; }
+.seek li button { display: block; width: 100%; text-align: left; padding: 10px; border: 0; background: none; cursor: pointer; overflow-wrap: anywhere; } .seek li button:is(:hover, :focus-visible) { background: #ffd23f; color: #0d1b23; outline-offset: -3px; } .seek small { opacity: .75; }
+#found { font-size: 15px; } #found:empty { display: none; }
+.zoom { display: flex; align-items: center; margin-left: auto; } .zoom .step { width: 44px; height: 44px; border: 2px solid #e8eff1; background: none; color: #e8eff1; } .zoom .step + .step { border-left: 0; } .zoom .plain { margin-left: 16px; }
+
+.reading, .ledger { padding-top: clamp(52px, 7vw, 92px); } .skies .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 48px; } .skies h3 { font-size: 20px; font-stretch: 88%; } .three p { max-width: 52ch; }
+.ledger table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .ledger caption { text-align: left; font-weight: 700; padding-bottom: 8px; } .ledger :is(th, td) { text-align: right; padding: 9px 0 9px 22px; border-bottom: 1px solid var(--rule); vertical-align: baseline; } .ledger :is(th:first-child) { text-align: left; padding-left: 0; } .ledger thead th { font-size: 15px; vertical-align: bottom; max-width: 15em; } .ledger tbody th { font-weight: 700; } .ledger .one th { font-weight: 400; padding-left: 22px !important; }
+.ledger .plain { text-align: left; } .ledger [aria-expanded]::before { content: "+ "; } .ledger [aria-expanded="true"]::before { content: "− "; } .source { max-width: 82ch; margin-top: 18px; }
+
+@media (min-width: 761px) {
+  .sky[data-ready] { min-height: clamp(660px, calc(100vh - 70px), 860px); display: grid; grid-template: "title title" 1fr "card card" auto "seek years" auto / calc(290px + var(--edge)) minmax(0, 1fr); } .sky > .trial { grid-column: 1 / -1; } .sky[data-ready] .map { position: absolute; inset: 0 0 76px; }
+  .sky .title { grid-area: title; max-width: 660px; min-height: 330px; }
+  .sky[data-ready] .card { grid-area: card; position: relative; z-index: 1; pointer-events: none; justify-self: end; width: min(400px, 40vw); margin: 0 110px 74px 0; } .card a { pointer-events: auto; }
+  .seek { grid-area: seek; align-self: stretch; padding: 15px 0 15px var(--edge); border-top: 1px solid #2b3d46; } .seek ul { top: auto; bottom: calc(100% - 15px); right: 0; border-top: 2px solid #e8eff1; border-bottom: 0; } #found { position: absolute; right: 38px; top: 27px; pointer-events: none; }
+  .years { grid-area: years; padding-left: 26px; }
+}
+.sky[data-ready] > .trial { grid-row: auto; }
+.sky:not([data-ready]) .card { padding: 14px var(--edge) 28px; }
+@media (max-width: 760px) {
+  .seek { padding-top: 14px; } .seek ul { right: var(--edge); } #found { padding-top: 6px; } .map { position: relative; height: 380px; margin-top: 8px; } .card { padding: 12px var(--edge) 14px; min-height: 13.5em; } .sky .title p, .sky .card { background: rgb(13 27 35 / .78); } .near .title p { visibility: hidden; }
+.sky .card h2 { font-size: 22px; }
+  .years span { padding: 9px 8px; font-size: 16px; } .zoom { margin-left: 0; } .years legend { float: none; } .years fieldset { gap: 0; } .tools > p { flex: 1 1 auto; } .tools select { max-width: 100%; }
+  .skies .three { grid-template-columns: minmax(0, 1fr); } .ledger thead { display: none; } .ledger tr { display: flex; flex-wrap: wrap; gap: 0 18px; padding: 8px 0; border-bottom: 1px solid var(--rule); } .ledger :is(th, td) { border: 0; padding: 1px 0; text-align: left; } .ledger tbody th { flex-basis: 100%; } .ledger td::before { content: attr(data-head); color: var(--muted); } .ledger .no { display: none; } .ledger .one { padding-left: 18px; } .ledger .one th { padding-left: 0 !important; } .ledger tbody .plain { padding: 4px 0; min-height: 0; }
+}
+
+@media print { .sky { print-color-adjust: exact; -webkit-print-color-adjust: exact; } } /* light words need the dark ground; everything inside inherits it */

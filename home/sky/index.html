@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- Written by home/build.mjs from home/text.mjs: change those, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Everything comes from this site: no fonts, scripts, pictures or trackers from anyone else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>The sky at half-year: where companies' years went after a good or a bad start</title>
+<meta name="description" content="8 fiscal years of 136 listed Japanese companies as a map: how the first half changed, how the whole year then changed, and the gap nobody could know.">
+<meta name="theme-color" content="#ffd23f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scott Summers">
+<meta property="og:title" content="The sky at half-year: where companies' years went after a good or a bad start">
+<meta property="og:description" content="8 fiscal years of 136 listed Japanese companies as a map: how the first half changed, how the whole year then changed, and the gap nobody could know.">
+<meta property="og:url" content="https://hiroyukisen.com/Scott-Summers/home/sky/">
+<meta property="og:image" content="https://hiroyukisen.com/Scott-Summers/home/share-sky.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Companies with the same first half, and how differently their years ended. That gap is what a forecast is up against.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://hiroyukisen.com/Scott-Summers/home/sky/">
+<link rel="alternate" hreflang="en" href="https://hiroyukisen.com/Scott-Summers/home/sky/">
+<link rel="alternate" hreflang="ja" href="https://hiroyukisen.com/Scott-Summers/home/sky/ja.html">
+<link rel="icon" href="../../home/icon.svg" type="image/svg+xml">
+<script src="../../home/js.js"></script>
+<link rel="preload" href="../../tokyo-comps/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../home/home.css">
+<link rel="stylesheet" href="../../home/sky/sky.css">
+<script type="module" src="../../home/sky/page.js"></script>
+</head>
+<body class="skies">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <p class="brand"><a href="../../">Scott Summers</a></p>
+  <p class="tagline">The sky at half-year</p>
+  <nav aria-label="Pages">
+    <a href="../../spendscape/">Spendscape</a>
+    <a href="../../tokyo-comps/">Tokyo Comps</a>
+    <a href="#pages">More pages</a>
+  </nav>
+  <p class="lang"><a href="../../home/sky/ja.html" lang="ja" hreflang="ja">日本語</a></p>
+</header>
+<main id="main" tabindex="-1">
+<section class="sky" id="sky" data-year="2025">
+  <div class="title"><h1>They began alike. They did not end alike.</h1><p>Every star is one company's year. Further right, its first half grew more. Higher up, its whole year did. The half-year report says how far right. How high is still open that day.</p><p class="size">136 companies so far. The map is built to hold the whole market and is meant to grow.</p></div>
+  <form class="seek" id="seek" role="search" hidden><label for="q">Find a company</label><input type="search" id="q" placeholder="Find a company" autocomplete="off" aria-describedby="found"><ul id="hits"></ul><p id="found" role="status"></p></form>
+  <div class="map" id="map" hidden><canvas id="canvas"></canvas></div>
+  <noscript><p class="quiet">The map needs JavaScript. The table below does not.</p></noscript>
+  <div class="card" id="card" role="status">
+    <h2 id="name">Fiscal 2025</h2>
+    <p id="says">127 companies. In the middle, the first half changed by +4.7% and the whole year by +5.1%.</p><p id="more">8 in 10 ended their year between 3% below and 4% above where the first half pointed.</p>
+    <p class="more" id="links" hidden></p>
+  </div>
+  <form class="years" id="years" hidden>
+    <fieldset><legend class="vh">Fiscal year</legend><label><input type="radio" name="year" value="2019"><span>2019</span></label><label><input type="radio" name="year" value="2020"><span>2020</span></label><label><input type="radio" name="year" value="2021"><span>2021</span></label><label><input type="radio" name="year" value="2022"><span>2022</span></label><label><input type="radio" name="year" value="2023"><span>2023</span></label><label><input type="radio" name="year" value="2024"><span>2024</span></label><label><input type="radio" name="year" value="2025" checked><span>2025</span></label><label><input type="radio" name="year" value="2026"><span>2026</span></label></fieldset>
+    <button type="button" class="plain" id="play">Play the years</button>
+    <p class="zoom"><button type="button" class="step" id="in" aria-label="Zoom in">+</button><button type="button" class="step" id="out" aria-label="Zoom out">−</button> <button type="button" class="plain" id="whole">Whole sky</button></p>
+  </form>
+</section>
+<form class="wrap tools" id="tools" hidden>
+  <p><label for="industry">Industry</label><select id="industry"><option value="">All industries</option><option value="15">Airlines and parcel delivery</option><option value="0">Automakers</option><option value="1">Chip-making equipment</option><option value="12">Clothing, electronics and home stores</option><option value="2">Convenience stores, supermarkets and drugstores</option><option value="16">Electricity and gas</option><option value="3">Electronics &amp; industrials</option><option value="4">Food, drink and tobacco</option><option value="5">Household and personal goods</option><option value="7">Leisure and games</option><option value="6">Online shopping and internet services</option><option value="8">Pharmaceuticals</option><option value="9">Railways</option><option value="10">Restaurants and cafes</option><option value="11">Retail</option><option value="13">Telecom</option><option value="14">Trading houses (sogo shosha)</option></select></p>
+</form>
+<section class="wrap reading" aria-labelledby="reading">
+  <h2 id="reading">How to read it</h2>
+  <div class="three"><div><h3>The band</h3><p>Along the dashed line a year goes on as it began. The stars gather around it, and how widely they scatter is what a forecast made at the half year is up against.</p></div><div><h3>The drift</h3><p>Go from 2020 to 2021. The whole sky moves at once, because companies share one economy. That is why a thousand companies in one year are far from a thousand independent tests.</p></div><div><h3>The size</h3><p>A bigger star had more sales the year before. The radius follows the logarithm: ten times the sales adds the same amount each time.</p></div></div>
+</section>
+<section class="wrap ledger" aria-labelledby="ledger">
+  <h2 id="ledger">The same sky as a table</h2>
+  <table data-to="to" id="table"><caption id="caption">Fiscal 2025, by industry</caption>
+    <thead><tr><th scope="col">Industry</th><th scope="col">Companies</th><th scope="col">First half, middle</th><th scope="col">Whole year, middle</th><th scope="col">8 in 10 ended, measured from where the first half pointed</th></tr></thead>
+    <tbody data-k="9"><tr><th scope="row">Railways</th><td data-head="Companies: ">13</td><td data-head="First half: ">+4.2%</td><td data-head="Whole year: ">+4.1%</td><td data-head="8 in 10: ">−2.8% to +3.7%</td></tr></tbody>
+    <tbody data-k="10"><tr><th scope="row">Restaurants and cafes</th><td data-head="Companies: ">13</td><td data-head="First half: ">+9.9%</td><td data-head="Whole year: ">+10.1%</td><td data-head="8 in 10: ">−2.2% to +2.5%</td></tr></tbody>
+    <tbody data-k="4"><tr><th scope="row">Food, drink and tobacco</th><td data-head="Companies: ">11</td><td data-head="First half: ">+0.9%</td><td data-head="Whole year: ">+3.5%</td><td data-head="8 in 10: ">−0.1% to +4.2%</td></tr></tbody>
+    <tbody data-k="11"><tr><th scope="row">Retail</th><td data-head="Companies: ">9</td><td data-head="First half: ">+3.8%</td><td data-head="Whole year: ">+0.7%</td><td data-head="8 in 10: ">−4.6% to +2.1%</td></tr></tbody>
+    <tbody data-k="0"><tr><th scope="row">Automakers</th><td data-head="Companies: ">8</td><td data-head="First half: ">−2.5%</td><td data-head="Whole year: ">+1.3%</td><td data-head="8 in 10: ">−1.0% to +7.7%</td></tr></tbody>
+    <tbody data-k="6"><tr><th scope="row">Online shopping and internet services</th><td data-head="Companies: ">8</td><td data-head="First half: ">+8.9%</td><td data-head="Whole year: ">+8.1%</td><td data-head="8 in 10: ">−9.7% to +2.3%</td></tr></tbody>
+    <tbody data-k="1"><tr><th scope="row">Chip-making equipment</th><td data-head="Companies: ">7</td><td data-head="First half: ">+7.9%</td><td data-head="Whole year: ">+10.8%</td><td data-head="8 in 10: ">−11.0% to +2.4%</td></tr></tbody>
+    <tbody data-k="12"><tr><th scope="row">Clothing, electronics and home stores</th><td data-head="Companies: ">7</td><td data-head="First half: ">+4.0%</td><td data-head="Whole year: ">+5.2%</td><td data-head="8 in 10: ">−0.1% to +3.4%</td></tr></tbody>
+    <tbody data-k="16"><tr><th scope="row">Electricity and gas</th><td data-head="Companies: ">7</td><td data-head="First half: ">−2.1%</td><td data-head="Whole year: ">−4.7%</td><td data-head="8 in 10: ">−2.7% to −0.1%</td></tr></tbody>
+    <tbody data-k="8"><tr><th scope="row">Pharmaceuticals</th><td data-head="Companies: ">7</td><td data-head="First half: ">+4.6%</td><td data-head="Whole year: ">+7.5%</td><td data-head="8 in 10: ">+0.2% to +9.1%</td></tr></tbody>
+    <tbody data-k="14"><tr><th scope="row">Trading houses (sogo shosha)</th><td data-head="Companies: ">7</td><td data-head="First half: ">+0.4%</td><td data-head="Whole year: ">+1.6%</td><td data-head="8 in 10: ">−0.7% to +9.7%</td></tr></tbody>
+    <tbody data-k="2"><tr><th scope="row">Convenience stores, supermarkets and drugstores</th><td data-head="Companies: ">6</td><td data-head="First half: ">+6.0%</td><td data-head="Whole year: ">+5.2%</td><td data-head="8 in 10: ">−3.1% to +0.1%</td></tr></tbody>
+    <tbody data-k="3"><tr><th scope="row">Electronics &amp; industrials</th><td data-head="Companies: ">6</td><td data-head="First half: ">+4.3%</td><td data-head="Whole year: ">+5.7%</td><td data-head="8 in 10: ">−0.4% to +4.6%</td></tr></tbody>
+    <tbody data-k="5"><tr><th scope="row">Household and personal goods</th><td data-head="Companies: ">5</td><td data-head="First half: ">+0.4%</td><td data-head="Whole year: ">+2.2%</td><td data-head="8 in 10: ">+0.3% to +4.3%</td></tr></tbody>
+    <tbody data-k="7"><tr><th scope="row">Leisure and games</th><td data-head="Companies: ">5</td><td data-head="First half: ">+12.6%</td><td data-head="Whole year: ">+8.7%</td><td data-head="8 in 10: ">−4.7% to −0.6%</td></tr></tbody>
+    <tbody data-k="15"><tr><th scope="row">Airlines and parcel delivery</th><td data-head="Companies: ">4</td><td data-head="First half: ">+8.7%</td><td data-head="Whole year: ">+10.1%</td><td data-head="8 in 10: ">−1.3% to +2.8%</td></tr></tbody>
+    <tbody data-k="13"><tr><th scope="row">Telecom</th><td data-head="Companies: ">4</td><td data-head="First half: ">+5.3%</td><td data-head="Whole year: ">+6.3%</td><td data-head="8 in 10: ">−0.8% to +1.7%</td></tr></tbody>
+  </table>
+  <p class="source">Finished years are the 801 cases of our second study, sales only, each with both years on one accounting basis. Fiscal 2021 has the fewest: that spring many companies changed how they count sales, and a year counted in two ways has no star.</p>
+  <p class="more"><a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/home/README.md">How the cases were chosen</a></p>
+</section>
+</main>
+<nav class="onward wrap" id="pages" aria-labelledby="onward">
+  <div class="next"><p>Next</p><p class="name"><a href="../../home/machine/">Inside the forecaster</a></p><p>The locked model running in your browser: three numbers in, twenty possible years out.</p></div>
+  <div><h2 id="onward">Seven pages, in the order we would read them</h2>
+    <ol><li><a href="../../home/play.html">Beat the sum</a></li><li><a href="../../home/shape.html">The shape of a year</a></li><li><a href="../../home/sky/" aria-current="page">The sky at half-year</a></li><li><a href="../../home/machine/">Inside the forecaster</a></li><li><a href="../../home/company/">Who is closer?</a></li><li><a href="../../home/tide/">When is the total known?</a></li><li><a href="../../home/trace/">Follow one number</a></li></ol></div>
+</nav>
+<footer>
+  <p>Nothing here is investment advice, and nothing is said about share prices. The forecasts have not been compared with the ones companies publish themselves, which are not in this data. Nobody outside the project has reviewed the studies.</p>
+  <p>Company figures: EDINET, Financial Services Agency of Japan, under the Public Data License 1.0, processed by this project. 出典：<a href="https://disclosure2.edinet-fsa.go.jp/">EDINET</a>（金融庁）.</p>
+  <p>The name is a nod to a comic-book character known for his vision. This project is not affiliated with or endorsed by Marvel. MIT licence.</p>
+</footer>
+</body>
+</html>

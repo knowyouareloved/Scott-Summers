@@ -1,0 +1,1026 @@
+{
+ "chosen": {
+  "O published": {
+   "steps": [
+    {
+     "against": "apart",
+     "better_years": 5,
+     "by_year": {
+      "2019": 0.7037010389,
+      "2020": 0.8133949617,
+      "2021": 0.7049529627,
+      "2022": 0.984883138,
+      "2023": 1.253644677,
+      "2024": 1.692463576,
+      "2025": 0.9073890988
+     },
+     "crps": 0.9345449502,
+     "interval": 1.008632779,
+     "of_means": {
+      "crps": 0.9146342531,
+      "interval": 0.8598368855
+     },
+     "taken": false,
+     "way": "together"
+    },
+    {
+     "against": "apart",
+     "better_years": 4,
+     "by_year": {
+      "2019": 0.6390324294,
+      "2020": 0.2627514618,
+      "2021": 0.2334044887,
+      "2022": 0.6694179338,
+      "2023": 1.006069703,
+      "2024": 1.329575378,
+      "2025": 1.249589572
+     },
+     "crps": 0.7744428848,
+     "interval": 0.7699772809,
+     "of_means": {
+      "crps": 0.6696648731,
+      "interval": 0.5735689583
+     },
+     "taken": true,
+     "way": "hearing"
+    },
+    {
+     "against": "hearing",
+     "better_years": 0,
+     "by_year": {
+      "2019": 1.004344723,
+      "2020": 1.814058059,
+      "2021": 2.598045993,
+      "2022": 2.677485479,
+      "2023": 2.520300204,
+      "2024": 2.377853605,
+      "2025": 1.232050325
+     },
+     "crps": 1.54766079,
+     "interval": 2.03201977,
+     "of_means": {
+      "crps": 1.485820992,
+      "interval": 1.857477447
+     },
+     "taken": false,
+     "way": "stretched"
+    }
+   ],
+   "way": "hearing"
+  },
+  "O sampled": {
+   "steps": [
+    {
+     "against": "apart",
+     "better_years": 5,
+     "by_year": {
+      "2019": 0.6750131038,
+      "2020": 0.8155399803,
+      "2021": 0.7026500177,
+      "2022": 0.9541176602,
+      "2023": 1.327329138,
+      "2024": 1.689791042,
+      "2025": 0.919418987
+     },
+     "crps": 0.9376538702,
+     "interval": 1.01197999,
+     "of_means": {
+      "crps": 0.9175023968,
+      "interval": 0.8561692426
+     },
+     "taken": false,
+     "way": "together"
+    },
+    {
+     "against": "apart",
+     "better_years": 4,
+     "by_year": {
+      "2019": 0.6169415697,
+      "2020": 0.2711528132,
+      "2021": 0.2370155616,
+      "2022": 0.6929100243,
+      "2023": 1.063615604,
+      "2024": 1.33132635,
+      "2025": 1.276359056
+     },
+     "crps": 0.7605133464,
+     "interval": 0.7841887113,
+     "of_means": {
+      "crps": 0.6519363125,
+      "interval": 0.5778628047
+     },
+     "taken": true,
+     "way": "hearing"
+    },
+    {
+     "against": "hearing",
+     "better_years": 0,
+     "by_year": {
+      "2019": 1.010258264,
+      "2020": 1.814683486,
+      "2021": 2.476041884,
+      "2022": 2.604336399,
+      "2023": 2.409884586,
+      "2024": 2.280950043,
+      "2025": 1.227747632
+     },
+     "crps": 1.544112413,
+     "interval": 1.974843185,
+     "of_means": {
+      "crps": 1.491660886,
+      "interval": 1.82637338
+     },
+     "taken": false,
+     "way": "stretched"
+    }
+   ],
+   "way": "hearing"
+  },
+  "R published": {
+   "steps": [
+    {
+     "against": "apart",
+     "better_years": 4,
+     "by_year": {
+      "2019": 0.8650554035,
+      "2020": 0.7783401157,
+      "2021": 0.7870016106,
+      "2022": 0.6544801326,
+      "2023": 2.14195559,
+      "2024": 2.192528282,
+      "2025": 2.27333555
+     },
+     "crps": 1.271691449,
+     "interval": 1.384670955,
+     "of_means": {
+      "crps": 0.9423112405,
+      "interval": 0.8594820247
+     },
+     "taken": false,
+     "way": "together"
+    },
+    {
+     "against": "apart",
+     "better_years": 4,
+     "by_year": {
+      "2019": 0.9537424244,
+      "2020": 0.4837195193,
+      "2021": 0.6445629451,
+      "2022": 0.4473610562,
+      "2023": 1.5718658,
+      "2024": 2.858481191,
+      "2025": 1.927694895
+     },
+     "crps": 1.628364204,
+     "interval": 1.269632547,
+     "of_means": {
+      "crps": 0.8444807088,
+      "interval": 0.7374752747
+     },
+     "taken": false,
+     "way": "hearing"
+    },
+    {
+     "against": "apart",
+     "better_years": 4,
+     "by_year": {
+      "2019": 0.9393101924,
+      "2020": 0.4337377666,
+      "2021": 0.3175980201,
+      "2022": 0.3595086951,
+      "2023": 2.684916428,
+      "2024": 3.051725233,
+      "2025": 2.262119259
+     },
+     "crps": 2.035959097,
+     "interval": 1.435559371,
+     "of_means": {
+      "crps": 0.8267262927,
+      "interval": 0.6471546036
+     },
+     "taken": false,
+     "way": "stretched"
+    }
+   ],
+   "way": "apart"
+  },
+  "R sampled": {
+   "steps": [
+    {
+     "against": "apart",
+     "better_years": 4,
+     "by_year": {
+      "2019": 0.8574033322,
+      "2020": 0.7493631116,
+      "2021": 0.772409087,
+      "2022": 0.6590242345,
+      "2023": 2.172672541,
+      "2024": 2.203775937,
+      "2025": 2.280678356
+     },
+     "crps": 1.280579242,
+     "interval": 1.385046657,
+     "of_means": {
+      "crps": 0.9424770937,
+      "interval": 0.8533332813
+     },
+     "taken": false,
+     "way": "together"
+    },
+    {
+     "against": "apart",
+     "better_years": 4,
+     "by_year": {
+      "2019": 0.9188345188,
+      "2020": 0.4585170128,
+      "2021": 0.6426024739,
+      "2022": 0.4638603539,
+      "2023": 1.598508437,
+      "2024": 2.773042726,
+      "2025": 1.903634819
+     },
+     "crps": 1.610964345,
+     "interval": 1.251285763,
+     "of_means": {
+      "crps": 0.840944471,
+      "interval": 0.72955494
+     },
+     "taken": false,
+     "way": "hearing"
+    },
+    {
+     "against": "apart",
+     "better_years": 4,
+     "by_year": {
+      "2019": 0.9080742144,
+      "2020": 0.4122701263,
+      "2021": 0.3233263684,
+      "2022": 0.3859824306,
+      "2023": 2.678417676,
+      "2024": 2.971121746,
+      "2025": 2.185732818
+     },
+     "crps": 2.006177581,
+     "interval": 1.409275054,
+     "of_means": {
+      "crps": 0.828061273,
+      "interval": 0.6451572068
+     },
+     "taken": false,
+     "way": "stretched"
+    }
+   ],
+   "way": "apart"
+  }
+ },
+ "draws": 4000,
+ "held": {
+  "O published": {
+   "apart": [
+    29,
+    3
+   ],
+   "hearing": [
+    46,
+    5
+   ],
+   "stretched": [
+    51,
+    6
+   ],
+   "together": [
+    39,
+    5
+   ]
+  },
+  "O sampled": {
+   "apart": [
+    30,
+    3
+   ],
+   "hearing": [
+    47,
+    5
+   ],
+   "stretched": [
+    53,
+    6
+   ],
+   "together": [
+    41,
+    5
+   ]
+  },
+  "R published": {
+   "apart": [
+    28,
+    3
+   ],
+   "hearing": [
+    32,
+    4
+   ],
+   "stretched": [
+    42,
+    4
+   ],
+   "together": [
+    33,
+    4
+   ]
+  },
+  "R sampled": {
+   "apart": [
+    31,
+    4
+   ],
+   "hearing": [
+    34,
+    4
+   ],
+   "stretched": [
+    41,
+    4
+   ],
+   "together": [
+    33,
+    4
+   ]
+  }
+ },
+ "rows": [
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.005829767961,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.9902209855,
+   "year": 2019
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.08370843856,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9918088853,
+   "year": 2019
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.01419463183,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.9109945778,
+   "year": 2019
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.1255741432,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9130445268,
+   "year": 2019
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.01727786471,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.9075648338,
+   "year": 2019
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.02798169466,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9204727963,
+   "year": 2019
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.01066469731,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.963038875,
+   "year": 2020
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.004590241473,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9534562822,
+   "year": 2020
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.02401148931,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.879507687,
+   "year": 2020
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.0199285921,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9414010574,
+   "year": 2020
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.0241633888,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.8882253756,
+   "year": 2020
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.06816865454,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.909418279,
+   "year": 2020
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.001616593045,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.9973636821,
+   "year": 2021
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.003270944108,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9826313597,
+   "year": 2021
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.01021280556,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.9160716228,
+   "year": 2021
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.01329843938,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9228833089,
+   "year": 2021
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.003741438486,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.9155571854,
+   "year": 2021
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.02021845936,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9001080466,
+   "year": 2021
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.009302032495,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.9652190232,
+   "year": 2022
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.007816118849,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9297866639,
+   "year": 2022
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.01872303817,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.8640744734,
+   "year": 2022
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.006695635372,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.8473745246,
+   "year": 2022
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.01895034934,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.8611817485,
+   "year": 2022
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.07999298083,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.7567952247,
+   "year": 2022
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.01440391294,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.954302231,
+   "year": 2023
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.003529551472,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9316548853,
+   "year": 2023
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.01977276463,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.884614991,
+   "year": 2023
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.02810173406,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.8886082818,
+   "year": 2023
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.01905896106,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.8865242918,
+   "year": 2023
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.002824723437,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.8900480638,
+   "year": 2023
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.008017570741,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.9836988313,
+   "year": 2024
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.002519959679,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9600115814,
+   "year": 2024
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.0275838143,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.8561543933,
+   "year": 2024
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.03026199517,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.8425058585,
+   "year": 2024
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.02185456115,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.8593588272,
+   "year": 2024
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.01408176362,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.8721704882,
+   "year": 2024
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.008942129894,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.9965454821,
+   "year": 2025
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.01172051645,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9833555457,
+   "year": 2025
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.02078666544,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.8650424724,
+   "year": 2025
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.01568161734,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9097065419,
+   "year": 2025
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.02087230401,
+   "target": "R",
+   "way": "apart",
+   "width_ratio": 0.8802657204,
+   "year": 2025
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.01451650847,
+   "target": "R",
+   "way": "hearing",
+   "width_ratio": 0.9092408818,
+   "year": 2025
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.000987099478,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9722594135,
+   "year": 2019
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.005668461484,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.950476225,
+   "year": 2019
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.0006030293048,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.8435062302,
+   "year": 2019
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.0003233431609,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.8735698027,
+   "year": 2019
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.0001599463066,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.8442364951,
+   "year": 2019
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.00637608566,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.8815742091,
+   "year": 2019
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.007283190257,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9185874296,
+   "year": 2020
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.1826850388,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 1.097350805,
+   "year": 2020
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.002123686941,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.8626956158,
+   "year": 2020
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.1614386838,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.8904189603,
+   "year": 2020
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.001020528301,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.8670030669,
+   "year": 2020
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.08179676186,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9165078332,
+   "year": 2020
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.0006273951798,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9923593269,
+   "year": 2021
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.003976030576,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9796703474,
+   "year": 2021
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.00230521465,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9230736096,
+   "year": 2021
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.01446701529,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9250432985,
+   "year": 2021
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.001604139146,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9344897097,
+   "year": 2021
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.0556878071,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9416408426,
+   "year": 2021
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.002956635348,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9577613107,
+   "year": 2022
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.006292758289,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9513543897,
+   "year": 2022
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.001164849796,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9425555033,
+   "year": 2022
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.001594572829,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.931606855,
+   "year": 2022
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.001462913401,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9439189872,
+   "year": 2022
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.008862187424,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.8995327934,
+   "year": 2022
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.001109301572,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9595738896,
+   "year": 2023
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.005114810955,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.95887641,
+   "year": 2023
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.003683304057,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9415574648,
+   "year": 2023
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.004887917655,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9315625844,
+   "year": 2023
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.004026927305,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9563324679,
+   "year": 2023
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.006997863642,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9420151706,
+   "year": 2023
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.0002353195648,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9932356365,
+   "year": 2024
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.0006187628644,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9830298672,
+   "year": 2024
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.0003516382638,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9488672266,
+   "year": 2024
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.0005107796041,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9396485722,
+   "year": 2024
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.0009040462769,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9493907656,
+   "year": 2024
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.0115913531,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9373747913,
+   "year": 2024
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.0004457135639,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.999530928,
+   "year": 2025
+  },
+  {
+   "day": "10 Nov",
+   "middle_apart": 0.0002123006083,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9975927827,
+   "year": 2025
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.001491996631,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9586857099,
+   "year": 2025
+  },
+  {
+   "day": "30 Nov",
+   "middle_apart": 0.001137222931,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9475131288,
+   "year": 2025
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.001513110089,
+   "target": "O",
+   "way": "apart",
+   "width_ratio": 0.9636698759,
+   "year": 2025
+  },
+  {
+   "day": "31 May",
+   "middle_apart": 0.00840104392,
+   "target": "O",
+   "way": "hearing",
+   "width_ratio": 0.9660742975,
+   "year": 2025
+  }
+ ],
+ "schema": "tokyo-comps/tide-standin@1"
+}

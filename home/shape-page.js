@@ -3,7 +3,7 @@ const list = document.getElementById("shapes"), cards = [...list.children], form
 const [q, sector, order] = ["q", "sector", "order"].map((id) => document.getElementById(id));
 const all = document.getElementById("all"), FEW = 24;
 let few = true; // a phone need not scroll past 136 cards to reach the end of the page
-const flat = (s) => s.normalize("NFKC").toLowerCase().trim();
+const flat = (s) => s.normalize("NFKC").toLowerCase().replace(/[‘’]/g, "'").trim(); // a phone types a curved apostrophe
 function show() {
   const words = flat(q.value).split(/\s+/).filter(Boolean);
   const by = { steady: (a, b) => a.dataset.spread - b.dataset.spread, wild: (a, b) => b.dataset.spread - a.dataset.spread }[order.value];
