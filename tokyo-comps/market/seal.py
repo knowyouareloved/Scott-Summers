@@ -109,7 +109,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.open:
         print("stays sealed: opened without the test, the companies would be spent. The one command is python -m guidance.opening (docs/UNSEEN.md)", file=sys.stderr)
         return 1
-    args.manifest.write_text(json.dumps(manifest(args.work / "parts" / "sealed"), indent=1) + "\n", encoding="utf-8")
+    if not (said := manifest(args.work / "parts" / "sealed"))["parts"]:
+        print(f"nothing to name: no sealed part in {args.work / 'parts' / 'sealed'}", file=sys.stderr)
+        return 1
+    args.manifest.write_text(json.dumps(said, indent=1) + "\n", encoding="utf-8")
     print(f"sealed: {sha(args.manifest)}  (the protocol must name this)")
     return 0
 

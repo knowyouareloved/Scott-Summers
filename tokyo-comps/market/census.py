@@ -157,10 +157,11 @@ def taken_back(days: Days) -> set[str]:
     return {doc for held in days.all() for doc in held.get("taken_back", ())}
 
 
-def reports(days: Days) -> list[dict[str, str]]:
+def reports(days: Days, listed_before: Iterable[str] = ()) -> list[dict[str, str]]:
     """Every report of a company once, by the first day it was listed; withdrawn ones and funds are out. A company
     is a filer that had a securities code on ANY of its reports in the window: some of its reports are
-    listed without one (docs/DATA-ROUTE.md), and a company that has left the market keeps its past."""
+    listed without one (docs/DATA-ROUTE.md), and a company that has left the market keeps its past.
+    `listed_before`: filers whose code stood on a report from before the window."""
     seen: dict[str, dict[str, str]] = {}
     gone = taken_back(days)        # on any list, also on a later one than the report's
     for held in days.all():
@@ -171,7 +172,7 @@ def reports(days: Days) -> list[dict[str, str]]:
                 old["sec_code"] = old["sec_code"] or row["sec_code"]
     for doc in gone & seen.keys():
         del seen[doc]
-    listed = {r["edinet_code"] for r in seen.values() if r["sec_code"]}
+    listed = {r["edinet_code"] for r in seen.values() if r["sec_code"]} | set(listed_before)
     return sorted((r for r in seen.values() if r["edinet_code"] in listed), key=lambda r: (r["listed_on"], r["doc_id"]))
 
 
@@ -261,11 +262,11 @@ def no_longer_shown(former: Path, first_day: str) -> list[dict[str, str]]:
 def build(days: Days, out: Path, today: dt.date, former: Path | None = None) -> dict[str, Any]:
     """`former`: the folder of the census before this one. The ten years move on by a day every day: without it a census
     of a month later would lose the oldest month."""
-    rows = reports(days)
     first = next((held["day"] for held in days.all()), None)
-    if former and first:
-        have = {r["doc_id"] for r in rows} | taken_back(days)
-        rows = [r for r in no_longer_shown(former, first) if r["doc_id"] not in have] + rows
+    older = no_longer_shown(former, first) if former and first else []
+    rows = reports(days, {r["edinet_code"] for r in older})
+    have = {r["doc_id"] for r in rows} | taken_back(days)
+    rows = [r for r in older if r["doc_id"] not in have] + rows
     who = filers(rows)
     said = {**summary(days, rows, who), "days_missing": missing([h["day"] for h in days.all()], today)}
     write_atomic(out / "reports.csv.gz", gzip.compress(to_csv(rows, COLUMNS).encode(), 9, mtime=0))
