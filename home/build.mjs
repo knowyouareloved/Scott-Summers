@@ -94,6 +94,7 @@ function shell({ lang, base, path, other, title, about, main, script, cls, css =
 <body class="${cls}">
 <a class="skip" href="#main">${esc(t.skip)}</a>
 <header class="top">
+  <p class="maker"><a href="https://hiroyukisen.com/projects/" hreflang="en"><span aria-hidden="true">←</span> <svg width="12" height="12" viewBox="0 0 13 13" aria-hidden="true"><path fill="currentColor" d="M0 0h3v13H0zM10 0h3v13h-3z"/><path fill="#a35300" d="M4.5 4h4v4h-4z"/></svg> hiroyuki sen</a></p>
   <p class="brand"><a href="${lang === "ja" ? `${base}home/ja.html` : base || "./"}"${path === "" || path === "home/ja.html" ? ' aria-current="page"' : ""}>Scott Summers</a></p>
   <p class="tagline">${here ? t.tour(FACTS).names[here] : t.tagline}</p>
   <nav aria-label="${esc(t.nav)}">
