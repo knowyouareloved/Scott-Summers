@@ -76,7 +76,8 @@ export const day = (iso, lang) => {
 export const yearName = (iso, lang) => (lang === "ja" ? `${+iso.slice(0, 4)}年${+iso.slice(5, 7)}月` : day(iso, lang));
 /** Yen to three figures. */
 export function yen(v, lang) {
-  const [unit, en, ja] = v >= 999.5e9 ? [1e12, "tn", "兆円"] : lang === "ja" ? [1e8, "", "億円"] : [1e9, "bn", ""], n = v / unit;
-  const text = n >= 100 ? Math.round(n).toLocaleString("en-US") : n.toFixed(n >= 10 ? 1 : 2);
-  return lang === "ja" ? `${text}${ja}` : `¥${text}${en}`;
+  const units = lang === "ja" ? [[1e12, "兆円"], [1e8, "億円"], [1e4, "万円"], [1, "円"]] : [[1e12, "tn"], [1e9, "bn"], [1e6, "m"], [1, ""]];
+  const [unit, name] = units.find(([u]) => Math.abs(v) >= 0.9995 * u) ?? units[3], n = v / unit, size = Math.abs(n);
+  const text = unit === 1 || size >= 100 ? Math.round(n).toLocaleString("en-US") : n.toFixed(size >= 10 ? 1 : 2);
+  return lang === "ja" ? `${text}${name}` : `¥${text}${name}`;
 }

@@ -101,6 +101,11 @@ test("the figures are the frozen panels, all of them, each with the report and t
   }
 });
 
+test("money is shown to three figures in both languages, also that of a small company", () => {
+  const unit = { tn: 1e12, bn: 1e9, m: 1e6, "": 1, 兆円: 1e12, 億円: 1e8, 万円: 1e4, 円: 1 }, amounts = parts("years").flatMap((p) => ["sales", "operating_income", "net_income", "total_assets"].flatMap((c) => p[c])).filter((v) => v !== null);
+  for (const lang of ["en", "ja"]) for (const v of [...amounts, 3_140_000, -3_140_000, 99_960_000, 999_600_000, 812_345, 9_876, 50]) { const said = WORDS[lang].figure("sales", v), [, minus, n, u] = said.match(/^(−?)¥?([\d,.]+)(\D*)$/); assert.ok(Math.abs((minus ? -1 : 1) * Number(n.replaceAll(",", "")) * unit[u] - v) <= 0.0051 * Math.abs(v), `${v}: ${said}`); }
+});
+
 test("a sealed company has its numbers of reports in one file and nothing anywhere else", () => {
   const filers = lines("tokyo-comps/data/market/census/filers.csv"), sealed = new Set(filers.filter((f) => f.group === "sealed").map((f) => f.edinet_code)); assert.equal(sealed.size, here.sealed[0]);
   const [c] = parts("companies"); c.edinet.forEach((e, i) => { assert.equal(c.state[i] === "sealed", sealed.has(e), e); if (sealed.has(e)) assert.equal(c.held[i], 0); });
