@@ -349,3 +349,43 @@ def test_the_sealed_group_goes_through_the_gates_unread(market, tmp_path, monkey
     assert said["holds"], said
     release.pack(parts.root, parts.reports(), "sealed", "t", tmp_path / "out")
     assert (tmp_path / "out" / "sealed-parts.tar").read_bytes().count(seal.HEAD) == len(parts.ledgers())
+
+
+def fetched_sealed(market, tmp_path):
+    base, rows, world = market
+    clock, parts = rh.Clock(), fe.Parts(tmp_path, "sealed")
+    fe.run(rh.client(rh.Server(world, clock), world["today"]), fe.wanted(rows, "sealed"), parts, NEVER, 50, clock, quiet)
+    return parts, rows
+
+
+@pytest.mark.parametrize("fault", ["the reader dies on whole companies", "the lines of some reports are not there"])
+def test_a_sealed_group_of_which_little_was_compared_does_not_pass(market, tmp_path, monkeypatch, fault):
+    """The pairs that were left agreed, and the gate said yes with nearly every report unread."""
+    parts, rows = fetched_sealed(market, tmp_path)
+    monkeypatch.setattr(pairs, "LEAST", 1)
+    real, asked = pairs.pn.build_facts, []
+
+    def dies(filings, *more):
+        asked.append(1)
+        return real(filings, *more) if len(asked) == 1 else 1 / 0
+    if fault.startswith("the reader"):
+        monkeypatch.setattr(pairs.pn, "build_facts", dies)
+    else:
+        gone = set(sorted(parts.reports())[:20])
+        rewrite(parts, lambda c: None if c[0] in gone else c)
+    said = pairs.count(parts, rows)
+    assert said["compared"] > 0 and said["different"] <= 0.03 * said["compared"] and said["reports_not_read"] >= 20 and not said["holds"]
+    asked.clear()
+    assert not qu.verdict("sealed", qu.counts(parts, rows))["holds"]
+
+
+def test_what_a_killed_count_left_beside_the_parts_does_not_block_the_release(loaded, tmp_path):
+    _, said, data, tar = released(loaded, tmp_path)
+    get = lambda: release.get("reader", tmp_path / "new", data, lambda url, timeout: tar.open("rb"))  # noqa: E731
+    get()
+    root = tmp_path / "new" / "parts" / "reader"
+    (root / "tmpabc").mkdir()                       # the folder of market/pairs.py, killed with SIGKILL
+    (root / ".00002.lines.gz.x1").write_bytes(b"")  # and half a write
+    assert "nothing downloaded" in get()
+    (root / "00001.lines.gz").unlink()
+    assert f"{len(said['files'])} files" in get() and not (root / "tmpabc").exists()

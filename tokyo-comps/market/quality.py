@@ -73,7 +73,7 @@ def holds(check: Check, bad: int, of: int) -> bool:
 def judged(parts: Parts, census: dict[str, dict[str, str]]) -> tuple[dict[str, dict[str, Any]], int]:
     """(the last word on each report, reports without lines plus lines without a report). What the reader makes of a report is
     worked out from its lines now, so that a mended reader is judged and not the one that ran beside the download. The sealed
-    group's lines are not read: there the ledger's word stands."""
+    group's lines are not read: there the ledger's word stands, and market/pairs.py counts a report without lines as not read."""
     got = parts.reports()
     if parts.group == "sealed":
         return got, 0
@@ -129,6 +129,7 @@ def counts(parts: Parts, census: list[dict[str, str]], invented: bool = False) -
     if not invented or len({r["edinet_code"] for r in held.values()}) >= pairs.LEAST:
         two = pairs.count(parts, census)
         out["next year"] = (two["different"], two["compared"])
+        out["fetched"] = (max(found["not_got_or_read"], two["reports_not_read"]), len(asked))     # pairs.py reads again, and leaves out what it cannot read
     return out
 
 

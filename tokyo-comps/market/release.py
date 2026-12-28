@@ -33,6 +33,7 @@ from typing import Any
 REPOSITORY = "knowyouareloved/scott-summer"
 DATA = Path(__file__).resolve().parents[1] / "data" / "market"
 SCHEMA = "tokyo-comps/market-release@1"
+PART = (".ledger.json", ".lines.gz", ".sealed")     # what a part consists of; anything else in its folder is a run's own
 LEDGER = ("doc_id", "status", "part", "zip_bytes", "zip_sha256", "lines", "read", "failed_checks", "why")
 
 
@@ -52,7 +53,7 @@ def ledger_csv(reports: dict[str, dict[str, Any]]) -> bytes:
 def pack(folder: Path, reports: dict[str, dict[str, Any]], group: str, tag: str, out: Path, repository: str = REPOSITORY) -> dict[str, Any]:
     """The parts in `folder` -> out/<group>-parts.tar, manifest.json and ledger.csv.gz."""
     out.mkdir(parents=True, exist_ok=True)
-    names = sorted(p.name for p in folder.iterdir() if p.name.endswith((".ledger.json", ".lines.gz", ".sealed")))
+    names = sorted(p.name for p in folder.iterdir() if p.name.endswith(PART))
     tar, files = out / f"{group}-parts.tar", {}
     with tarfile.open(tar, "w", format=tarfile.USTAR_FORMAT) as t:
         for name in names:
@@ -96,7 +97,7 @@ def get(group: str, work: Path, data: Path = DATA, opener: Any = urllib.request.
     if not (data / group / "manifest.json").is_file():
         return f"{group}: nothing has been released yet"
     said = json.loads((data / group / "manifest.json").read_text(encoding="utf-8"))
-    here = {p.name: sha(p.read_bytes()) for p in into.iterdir() if p.name != "summary.json"} if into.is_dir() else {}
+    here = {p.name: sha(p.read_bytes()) for p in into.iterdir() if p.name.endswith(PART)} if into.is_dir() else {}
     if other := [n for n, s in here.items() if said["files"].get(n, s) != s]:
         raise ValueError(f"{into} holds {len(other)} parts that are not those of the release, {min(other)} for one: put that folder away first (on GitHub: Actions, Caches, delete those named reports-{group}-)")
     if not said["files"].keys() - here.keys():

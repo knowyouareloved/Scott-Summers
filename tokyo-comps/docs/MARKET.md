@@ -154,7 +154,7 @@ also the only thing that would see a company whose amounts are all a thousandth 
 statements of the year, so in most cases nothing has to be fetched again. After a mend the gates are asked again and 200 other figures are drawn.
 
 `python -m market.pairs` counts the pairs of any group, also of the sealed one while it is sealed. It gives five numbers about the whole group
-(companies, reports not read, pairs compared, pairs that differ, and whether the gate holds), none for a group of fewer than 50 companies or against a
+(companies, reports not read or without a line, pairs compared, pairs that differ, and whether the gate holds, for which fewer than 0.5% of the reports may be unread), none for a group of fewer than 50 companies or against a
 census that leaves out what is held, and never a figure, a company or the size of a difference.
 
 **What stays unknown is published as unknown.** Operating income is stated in all annual reports under Japanese GAAP here, in 422 of
