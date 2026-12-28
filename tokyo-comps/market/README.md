@@ -17,7 +17,7 @@ has been fetched yet. Why, in which order and by which day: [`docs/MARKET.md`](.
 | `pairs.py` | the one check that needs two reports, as a count of the whole group, also while it is sealed |
 | `panel.py` | from the kept lines to the table the models read |
 | `industries.py` | the exchange's 33 industries beside our 17 sectors |
-| `../warehouse/` | the lines and the panels as tables, and what was known on a day (needs `requirements.txt`; nothing here does) |
+| `../warehouse/` | the lines and the panels as tables, and what was known on a day ([WAREHOUSE.md](../docs/WAREHOUSE.md); needs `requirements.txt`, nothing here does) |
 | `rehearse.py` | all of it on invented companies with planted faults |
 
 ```

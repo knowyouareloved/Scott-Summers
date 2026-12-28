@@ -11,6 +11,7 @@ import argparse
 import csv
 import gzip
 import io
+import itertools
 import json
 import os
 import platform
@@ -47,8 +48,10 @@ def invent(work: Path, reports: int, seed: int = 20261228) -> int:
     codes = (c for n in range(90000, 100000) if split.group(c := f"E{n}") in raw.OPEN)
     todo: dict[str, list[tuple[dict[str, str], str, float]]] = {g: [] for g in raw.OPEN}
     total = 0
-    while total < reports:
-        code, model, factor = next(codes), models[total % len(models)], 10 ** rng.uniform(-1.5, 0.5)
+    for model in itertools.cycle(models):
+        if total >= reports:
+            break
+        code, factor = next(codes), 10 ** rng.uniform(-1.5, 0.5)
         for e in by[model]:
             doc = f"Z{total:07d}"
             total += 1
