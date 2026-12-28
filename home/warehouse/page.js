@@ -53,8 +53,8 @@ function company(c) {
     const text = w.figure(k, v), was = f[`${k}_first`]; // a figure that a later report states otherwise says what the first one said
     return source(text, `${H[k]}, ${title(y)}: ${text}`, () => { const doc = y.reports.concat(...c.years.map((x) => x.reports)).find((r) => r.doc === f[`doc ${k}`]); return [p(w.stated(H[k], w.exact(k, v), f[`element ${k}`])), p(doc ? w.report(doc) : w.only(f[`doc ${k}`])), ...(was !== null && was !== undefined && was !== v ? [p(w.before(w.exact(k, was), f[`doc ${k}_first`]))] : [])]; });
   };
-  show({ name, ids, says: w.company(c), caption: w.caption(figures), head: [H.end, ...REPORTS.map((k) => H[k])].map((x) => col(x)).concat(figures ? FIGURES.map((k) => col(H[k], true)) : []), after: [p(w.key), ...others],
-    body: c.years.map((y) => h("tr", {}, h("th", { scope: "row" }, title(y)), ...REPORTS.map((k) => { const list = y.reports.filter((r) => r.kind === k); return h("td", {}, list.length ? h("ul", {}, ...list.map((r) => report(r, y))) : quiet(w.none)); }), ...(figures ? FIGURES.map((k) => h("td", { class: "n" }, figure(k, y))) : []))) });
+  show({ name, ids, says: w.company(c), caption: w.caption(figures), head: [col(H.end), ...(figures ? FIGURES.map((k) => col(H[k], true)) : []), ...REPORTS.map((k) => col(H[k]))], after: [p(w.key), ...others],
+    body: c.years.map((y) => h("tr", {}, h("th", { scope: "row" }, title(y)), ...(figures ? FIGURES.map((k) => h("td", { class: "n" }, figure(k, y))) : []), ...REPORTS.map((k) => { const list = y.reports.filter((r) => r.kind === k); return h("td", {}, list.length ? h("ul", {}, ...list.map((r) => report(r, y))) : quiet(w.none)); }))) });
 }
 
 /** The reports behind a row: each by itself where there are few companies, else the numbers after the name of the company. */
@@ -65,7 +65,8 @@ const rowOf = (columns, sourced) => ({ values, reports }, i) => h("tr", {}, ...v
 let make = null; // how a row of the answer that is shown is written; null while something else is shown
 function answered(a) {
   const sourced = a.tables.some((t) => t !== "companies"); make = rowOf(a.columns, sourced); total = a.n; shown = a.rows.length; document.title = w.answer;
-  show({ name: w.answer, says: w.rows(total, shown), caption: a.tables.join(", "), head: [...a.columns.map((c) => col(c.name, c.type === "number")), ...(sourced ? [col(w.reportsHead)] : [])], body: a.rows.map(make), after: a.tables.includes("companies") ? [p(w.census)] : [], csv: total > 0, more: total > shown });
+  const asked = [...document.querySelectorAll("[data-sql]")].find((b) => b.dataset.sql === sql.value);
+  show({ name: w.answer, ids: asked ? [asked.textContent] : [], says: w.rows(total, shown), caption: w.from(a.tables, a.tables.some((t) => ["years", "periods"].includes(t))), head: [...a.columns.map((c) => col(c.name, c.type === "number")), ...(sourced ? [col(w.reportsHead)] : [])], body: a.rows.map(make), after: a.tables.includes("companies") ? [p(w.census)] : [], csv: total > 0, more: total > shown });
 }
 
 // ---------- what the visitor does ----------
@@ -110,6 +111,7 @@ $("look").addEventListener("keydown", (e) => { const all = [q, ...$("hits").quer
 $("ask").addEventListener("submit", (e) => { e.preventDefault(); if (sql.value.trim()) go(`sql=${sql.value}`); else wrong({ code: "empty", args: {}, at: 0 }, true); });
 sql.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("run").click(); } });
 for (const b of document.querySelectorAll("[data-sql]")) b.addEventListener("click", () => go(`sql=${b.dataset.sql}`));
+for (const a of document.querySelectorAll('.who a[href^="#"]')) a.addEventListener("click", (e) => { e.preventDefault(); go(decodeURIComponent(a.hash.slice(1))); });
 $("stop").addEventListener("click", () => end("stopped"));
 $("more").addEventListener("click", async () => { const mine = turn, from = shown; try { const rows = await ask("more", { from }); if (mine !== turn || from !== shown) return; const made = rows.map((r, k) => make(r, from + k)); table.tBodies[0].append(...made); shown += rows.length; $("says").textContent = w.rows(total, shown); $("more").hidden = shown >= total; } catch { wrong({ code: "lost", args: {} }); } });
 $("csv").addEventListener("click", async () => { try { const url = URL.createObjectURL(new Blob([await ask("csv")], { type: "text/csv" })); h("a", { href: url, download: w.file }).click(); setTimeout(() => URL.revokeObjectURL(url), 60_000); } catch { wrong({ code: "lost", args: {} }); } });

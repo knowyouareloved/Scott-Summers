@@ -145,7 +145,7 @@ test("a CSV holds the answer and the numbers of its reports, and nothing a sprea
 });
 
 test("the page: both languages alike, nothing made from text as HTML, and what a visit weighs", () => {
-  const shape = (v) => (typeof v === "function" ? "f" : Array.isArray(v) ? v.map(shape) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, shape(v[k])])) : typeof v), f = { companies: 1, held: 1, sealed: 1, from: "", to: "", functions: "" };
+  const shape = (v) => (typeof v === "function" ? "f" : Array.isArray(v) ? v.map(shape) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, shape(v[k])])) : typeof v), f = { companies: 1, held: 1, sealed: 1, listed: 2, doc: "", from: "", to: "", functions: "" };
   assert.deepEqual(shape(WORDS.en), shape(WORDS.ja)); assert.deepEqual(shape(TEXT.en(f)), shape(TEXT.ja(f))); assert.deepEqual(shape(QUESTIONS("en")), shape(QUESTIONS("ja")));
   const js = ["page.js", "words.js", "worker.js", "tables.js", "sql.js"]; for (const x of js) assert.doesNotMatch(text(`home/warehouse/${x}`), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|importScripts|https?:\/\/(?!disclosure2\.edinet-fsa\.go\.jp\/")/, x);
   const gz = (p) => gzipSync(readFileSync(at(p)), { level: 9 }).length, sum = (list) => list.reduce((n, p) => n + gz(p), 0);
