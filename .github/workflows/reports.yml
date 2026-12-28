@@ -1,0 +1,195 @@
+# The reports of one group of companies (tokyo-comps/docs/MARKET.md, "Fetching a group"). Started by hand: Actions, "Reports of a
+# group", Run workflow, choose the group. One press is enough unless EDINET says stop: a group is more than GitHub's six hours for one
+# job, so the asking is cut into legs that follow one another inside the same run. Reader group about 6 hours, workshop about 24.
+#
+#   may      no key. Refuses the sealed group until the reader group has passed its gates (market/quality.py).
+#   fetch    has the EDINET key, can only read this repository. Ten legs, one at a time, each goes on where the last one stopped.
+#            A second "too many requests" or a refused key ends the leg and all that follow: press again on another day.
+#   load     no key, can only read. The gates; a load that is not whole ends here.
+#   propose  no key, runs no installed package. Looks at every file (tools/reports_take.py), puts the lines into a release and
+#            opens a pull request with their checksums. A person reads and merges it.
+# Nothing here writes to main. tools/land_check.py keeps this file to it.
+name: Reports of a group
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: 'Which companies'
+        type: choice
+        options: [reader, workshop, sealed]
+        default: reader
+permissions:
+  contents: read
+concurrency:
+  group: refresh      # the same as refresh.yml and market.yml, so that no two of them ask EDINET at the same time
+  cancel-in-progress: false
+jobs:
+  may:
+    name: 'may this group be fetched?'
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - run: |
+        pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt
+    - name: The gate before the group
+      shell: bash
+      working-directory: tokyo-comps
+      env:
+        GROUP: ${{ inputs.group }}
+      run: |
+        python -m market.quality --may "$GROUP" | tee -a "$GITHUB_STEP_SUMMARY"
+  fetch:
+    name: 'fetch: with the key, read only'
+    needs: may
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: read
+    strategy:
+      max-parallel: 1
+      fail-fast: true
+      matrix:
+        leg: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: The packages, each at one version and known by its checksum
+      run: |
+        pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt
+    # What an earlier run holds, for the first leg; what the leg before holds, for the others. Nothing in it is secret; of the
+    # sealed group it is sealed. A cache can be written by every job on main, so the first leg asks EDINET for 20 of those reports again.
+    - uses: actions/cache/restore@v4
+      if: matrix.leg == 1
+      with:
+        path: tokyo-comps/cache/market
+        key: reports-${{ inputs.group }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.leg }}
+        restore-keys: reports-${{ inputs.group }}-
+    - uses: actions/download-artifact@v4
+      if: matrix.leg > 1
+      with:
+        name: parts
+        path: tokyo-comps/cache/market
+    - name: What an earlier run released, if the cache is gone
+      if: matrix.leg == 1
+      working-directory: tokyo-comps
+      env:
+        GROUP: ${{ inputs.group }}
+      run: |
+        python -m market.release --get "$GROUP" --work cache/market
+    - name: Fetch the reports not held
+      id: ask
+      working-directory: tokyo-comps
+      env:
+        EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+        GROUP: ${{ inputs.group }}
+        AGAIN: ${{ matrix.leg == 1 && '20' || '0' }}
+      run: |
+        python -m market.fetch --work cache/market --census data/market/census --group "$GROUP" --budget-minutes 285 --ask-again "$AGAIN"
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.ask.outcome != 'skipped'
+      with:
+        name: parts
+        path: tokyo-comps/cache/market
+        retention-days: 30
+        overwrite: true
+    - uses: actions/cache/save@v4
+      if: always() && steps.ask.outcome != 'skipped'
+      with:
+        path: tokyo-comps/cache/market
+        key: reports-${{ inputs.group }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.leg }}
+  load:
+    name: 'load: the gates'
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - run: |
+        pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt
+    - uses: actions/download-artifact@v4
+      with:
+        name: parts
+        path: tokyo-comps/cache/market
+    - name: Is it whole, and may it be used?
+      shell: bash
+      working-directory: tokyo-comps
+      env:
+        GROUP: ${{ inputs.group }}
+      run: |
+        python -m market.quality --work cache/market --census data/market/census --group "$GROUP" --hand-over --out "$RUNNER_TEMP/quality.json" | tee -a "$GITHUB_STEP_SUMMARY"
+    - name: One file of all lines, and its checksums
+      working-directory: tokyo-comps
+      env:
+        GROUP: ${{ inputs.group }}
+        TAG: reports-${{ inputs.group }}-${{ github.run_id }}
+      run: |
+        python -m market.release --pack --work cache/market --census data/market/census --group "$GROUP" --quality "$RUNNER_TEMP/quality.json" --tag "$TAG" --out "$RUNNER_TEMP/reports"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: reports
+        path: ${{ runner.temp }}/reports
+        retention-days: 30
+        overwrite: true
+  propose:
+    name: 'propose: without the key, a release and a pull request'
+    needs: load
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: reports
+        path: ${{ runner.temp }}/reports
+    - name: Every file by name, looked at, and no other
+      env:
+        GROUP: ${{ inputs.group }}
+        TAG: reports-${{ inputs.group }}-${{ github.run_id }}
+      run: |
+        python3 tools/reports_take.py --apply "$RUNNER_TEMP/reports" --group "$GROUP" --tag "$TAG"
+        python3 tools/checksums.py --write
+    - name: The lines into a release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GROUP: ${{ inputs.group }}
+        TAG: reports-${{ inputs.group }}-${{ github.run_id }}
+      run: |
+        gh release view "$TAG" > /dev/null 2>&1 ||
+          gh release create "$TAG" "$RUNNER_TEMP/reports/$GROUP-parts.tar" --target "$GITHUB_SHA" --latest=false --title "Reports of the group $GROUP" --notes-file "$RUNNER_TEMP/reports/body.md"
+    - name: A branch and a pull request
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GROUP: ${{ inputs.group }}
+        BRANCH: refresh/reports-${{ inputs.group }}-${{ github.run_id }}-${{ github.run_attempt }}
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git switch -c "$BRANCH"
+        git add "tokyo-comps/data/market/$GROUP" SHA256SUMS
+        git commit -q -m "Data: reports of the group $GROUP"
+        git push origin "HEAD:refs/heads/$BRANCH"
+        cat "$RUNNER_TEMP/reports/body.md" >> "$GITHUB_STEP_SUMMARY"
+        gh pr create --base main --head "$BRANCH" --title "Data: reports of the group $GROUP" --body-file "$RUNNER_TEMP/reports/body.md" ||
+          echo "The checksums are on the branch $BRANCH; this repository does not let workflows open pull requests, so open it yourself." >> "$GITHUB_STEP_SUMMARY"

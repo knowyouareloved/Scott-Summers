@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from arena import locking as arena
-from market import fetch, pairs, panel as market_panel, seal, split
+from market import fetch, gates as rule, pairs, panel as market_panel, seal, split
 from market.industries import read as read_industries
 from nowcast import panel as inyear
 from pipeline.facts import write_atomic
@@ -45,9 +45,8 @@ PROTOCOL = ROOT / "docs" / "UNSEEN.md"
 OUT = ROOT / "guidance" / "record" / "unseen"
 NAMED = ("guidance/frozen/index.json", "guidance/newcomer.py", "guidance/strangers.py", "guidance/unseen.py", "guidance/opening.py",
          "data/market/sectors.csv", "data/market/industries.csv", "nowcast/out/real/folds.csv.gz",
-         "market/seal.py", "market/split.py", "market/panel.py", "market/pairs.py", "nowcast/panel.py", "nowcast/backtest.py", "nowcast/engine.py", "lab/ranges.py")
+         "market/seal.py", "market/split.py", "market/gates.py", "market/panel.py", "market/pairs.py", "nowcast/panel.py", "nowcast/backtest.py", "nowcast/engine.py", "lab/ranges.py")
 GROUP = "sealed"
-FAILED, WRONG = 0.005, 0.005                    # docs/MARKET.md, "Before a group is used": reports not got, reports that fail a check
 
 
 class Refused(RuntimeError):
@@ -95,25 +94,23 @@ def linked_across(filers: list[dict[str, str]]) -> set[str]:
 
 
 def gates(parts: fetch.Parts, wanted: list[dict[str, str]]) -> tuple[dict[str, Any], set[str]]:
-    """(counts, the reports that fail a check), or Refused. From the ledgers: they hold no figure."""
-    got = parts.reports()
+    """(counts, the reports that fail a check), or Refused. From the ledgers: they hold no figure. The rule is the one the group was loaded by."""
     if damaged := parts.damaged():
         raise Refused(f"{len(damaged)} parts are not what was written")
-    if lost := [r["doc_id"] for r in wanted if r["doc_id"] not in got]:
-        raise Refused(f"{len(lost)} reports the census names were never asked for")
-    mine = [got[r["doc_id"]] for r in wanted]
-    held = [r for r in mine if r["status"] == "held"]
-    not_got = [r for r in mine if r["status"] == "failed" or r.get("read") == "no"]
-    wrong = {r["doc_id"] for r in held if "fail" in r.get("checks", {}).values()}
-    if not held:
+    found = rule.faults(parts.reports(), (r["doc_id"] for r in wanted))
+    n = {name: len(docs) for name, docs in found.items()}
+    if n["missing"]:
+        raise Refused(f"{n['missing']} reports the census names were never asked for")
+    if not n["held"]:
         raise Refused("no report is held")
-    if any(r.get("checks", {}).get("identity") == "fail" for r in held):
+    if n["other_filer"]:
         raise Refused("a report stands under another filer's name")
-    if len(not_got) >= FAILED * len(mine):
-        raise Refused(f"{len(not_got)} of {len(mine)} reports could not be got or read: 0.5% or more")
-    if len(wrong) >= WRONG * len(held):
-        raise Refused(f"{len(wrong)} of {len(held)} reports fail a check: 0.5% or more")
-    return {"reports": len(mine), "held": len(held), "empty": sum(r["status"] == "empty" for r in mine), "not_got_or_read": len(not_got), "left_out_for_a_failed_check": len(wrong)}, wrong
+    if not rule.within(n["not_got_or_read"], len(wanted)):
+        raise Refused(f"{n['not_got_or_read']} of {len(wanted)} reports could not be got or read: 0.5% or more")
+    if not rule.within(n["wrong"], n["held"]):
+        raise Refused(f"{n['wrong']} of {n['held']} reports fail a check: 0.5% or more")
+    return {"reports": len(wanted), "held": n["held"], "empty": n["empty"], "gone": n["gone"], "not_got_or_read": n["not_got_or_read"],
+            "left_out_for_a_failed_check": n["wrong"]}, found["wrong"]
 
 
 def next_year(parts: fetch.Parts, census: list[dict[str, str]], invented: bool) -> dict[str, Any] | None:
@@ -235,7 +232,7 @@ def heading(result: Mapping[str, Any]) -> str:
     lines += ["The rule: `docs/UNSEEN.md`. The years are the ones the models were built on; nothing here speaks about other years.", "",
               f"- {c['in_the_panel']} companies in the panel; {c['partner_in_another_group']} with a partner in another group, in no claim and printed apart; {c['banks_insurers_brokers']} banks, insurers and brokers, not scored; "
               f"{c['industry_not_known']} whose industry EDINET's list does not know, taken as one industry.",
-              f"- {r['held']} reports held of {r['reports']}; {r['left_out_for_a_failed_check']} left out because they fail a check inside the report; {r['not_got_or_read']} not got or read.",
+              f"- {r['held']} reports held of {r['reports']}; {r['left_out_for_a_failed_check']} left out because they fail a check inside the report; {r['not_got_or_read']} not got or read; {r['gone']} had left EDINET's ten years before they were asked for.",
               f"- The next year's report states last year's figure again in {y['compared']} cases, more than 1% away in {y['different']}"
               + ("." if y["asked_before_the_opening"] else "; too few companies here for the gate of `market/pairs.py`, which a real opening has to pass."),
               "- Company-years without a forecast or an outcome: " + ("; ".join(f"{k} {n}" for k, n in result["company_years_missing"].items()) or "none") + ".", "", ""]

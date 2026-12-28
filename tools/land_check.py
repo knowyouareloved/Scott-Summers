@@ -10,10 +10,12 @@ second or two. `tools/test_land_check.py` plants a fault for every rule and expe
    where their pinned versions are installed: such a file under tokyo-comps/tests must be named
    test_lab_*.py, test_nowcast_*.py, test_arena_*.py or test_guidance_*.py (the plain test job skips the four patterns). Any
    import form, anywhere in the file, in any subfolder, conftest.py included.
-2. Three workflows run here and no fourth. ci.yml only reads: no secret, no write permission, and it says so
-   itself. refresh.yml and market.yml are started by hand only, and none of their jobs has both the EDINET key and
-   the right to write; the job with the key takes no write token along, and the one that writes names no push to
-   main. With the key, market.yml runs the census (lists, no document) and nothing else.
+2. Four workflows run here and no fifth. ci.yml only reads: no secret, no write permission, and it says so
+   itself. refresh.yml, market.yml and reports.yml are started by hand only, and none of their jobs has both the EDINET key
+   and the right to write; the job with the key takes no write token along, and the one that writes names no push to
+   main. With the key, market.yml runs the census (lists, no document) and nothing else, and reports.yml runs the fetch of
+   one group and nothing else, behind a job without the key that asks whether the group may be fetched, in at most
+   ten legs, one at a time. Its writing job may also put one file into a new release, under one exact line.
 3. Spendscape ships nothing that loads a test file or a prototype.
 4. The two copies of the company file are one file.
 5. Synthetic data cannot pass for data: a folder of tokyo-comps/data that holds a panel has a manifest,
@@ -104,8 +106,15 @@ def names_secret(whole: str) -> bool:
 
 KEY_USE = "EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}"
 INSTALLS = "pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt"
-TAKES = {"refresh.yml": "tools/refresh.py --apply", "market.yml": "tools/market_take.py --apply"}     # what looks at a hand-over
+TAKES = {"refresh.yml": "tools/refresh.py --apply", "market.yml": "tools/market_take.py --apply",
+         "reports.yml": "tools/reports_take.py --apply"}     # what looks at a hand-over
 CENSUS = "python -m market.census --work cache/market --budget-minutes 285"
+REPORTS = 'python -m market.fetch --work cache/market --census data/market/census --group "$GROUP" --budget-minutes 285 --ask-again "$AGAIN"'
+ONE_STEP = {"market.yml": CENSUS, "reports.yml": REPORTS}       # all that runs beside the key
+MAY = 'python -m market.quality --may "$GROUP" | tee -a "$GITHUB_STEP_SUMMARY"'
+LEGS = 10
+RELEASE = ('gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" "$RUNNER_TEMP/reports/$GROUP-parts.tar" --target "$GITHUB_SHA" --latest=false '
+           '--title "Reports of the group $GROUP" --notes-file "$RUNNER_TEMP/reports/body.md"')
 MAY_WRITE = "    permissions:\n      contents: write\n      pull-requests: write\n"
 
 
@@ -145,7 +154,8 @@ def refresh_rules(name: str, whole: str) -> list[str]:
         joined = re.sub(r"\\\n\s*", "", job)
         if key and set(re.findall(r"\b(?:pip3?|uv|pipx|conda|npm|npx|apt|apt-get)\b +(?!--version)[^\n]*", joined)) - {INSTALLS}:
             out.append(f"{which} has the key and may install only what has a checksum: {INSTALLS}")
-        if writes and (re.search(r"\bgh\s+(?!pr create\b)", joined) or re.search(r"\b(curl|wget)\b", joined)):
+        others = re.sub(r"\s+", " ", joined).replace(RELEASE, "", 1) if name.endswith("/reports.yml") else joined
+        if writes and (re.search(r"\bgh\s+(?!pr create\b)", others) or re.search(r"\b(curl|wget)\b", joined)):
             out.append(f"{which} may do nothing but open a pull request with gh")
         for push in re.findall(r"git\b[^\n]*\bpush\b[^\n]*", joined):
             if push.strip() != 'git push origin "HEAD:refs/heads/$BRANCH"' or not re.search(r"^ +BRANCH: refresh/", job, re.M):
@@ -153,14 +163,42 @@ def refresh_rules(name: str, whole: str) -> list[str]:
     return out
 
 
-def market_rules(name: str, whole: str) -> list[str]:
-    """The step of market.yml that is given the key runs one command: the census, which asks for lists only."""
-    alone = without_yaml_comments(whole)
+def steps_of(job: str) -> list[str]:
+    return re.split(r"^    - ", job, flags=re.M)[1:]
+
+
+def command(step: str) -> str:
+    return re.sub(r"\s+", " ", step.partition("run:")[2]).strip(" |")
+
+
+def one_step_rules(name: str, whole: str) -> list[str]:
+    """The step that is given the key runs one command and no other."""
+    alone, only = without_yaml_comments(whole), ONE_STEP[Path(name).name]
     if not re.search(r"^concurrency:\n  group: refresh\s*$", alone, re.M):
         return [f"{name} must share the concurrency group 'refresh': one key asks one question at a time"]
-    steps = [s for s in re.split(r"^    - ", alone, flags=re.M) if KEY_USE in s]
-    runs = [re.sub(r"\s+", " ", s.partition("run:")[2]).strip(" |") for s in steps]
-    return [] if runs == [CENSUS] else [f"{name}: the key is for one step that runs '{CENSUS}', and it says {runs}"]
+    runs = [command(s) for s in steps_of(alone) if KEY_USE in s]
+    return [] if runs == [only] else [f"{name}: the key is for one step that runs '{only}', and it says {runs}"]
+
+
+def reports_rules(name: str, whole: str) -> list[str]:
+    """One press fetches one group: asked about first, without the key, and then in legs that follow one another."""
+    out, jobs = [], {j.split(":", 1)[0]: j for j in re.split(r"^  (?=[\w-]+:\s*$)", without_yaml_comments(whole).partition("\njobs:\n")[2], flags=re.M)[1:]}
+    if list(jobs) != ["may", "fetch", "load", "propose"]:
+        return [f"{name} has the jobs {list(jobs)}, and they are may, fetch, load and propose"]
+    asks = [s for s in steps_of(jobs["may"]) if command(s) == MAY]
+    if len(asks) != 1 or "\n      shell: bash\n" not in asks[0] or re.search(r"^      if:", asks[0], re.M):
+        out.append(f"{name}, job may must run '{MAY}' in bash (with pipefail, or a no would pass)")
+    if re.search(r"\bcontinue-on-error\b", without_yaml_comments(whole)):
+        out.append(f"{name} goes on after an error")
+    for job, before in (("fetch", "may"), ("load", "fetch"), ("propose", "load")):
+        if not re.search(rf"^    needs: {before}$", jobs[job], re.M) or re.search(r"^    if: (?!github\.ref == 'refs/heads/main'$)", jobs[job], re.M):
+            out.append(f"{name}, job {job} may start only when {before} has ended well")
+    legs = re.search(r"^    strategy:\n      max-parallel: 1\n      fail-fast: true\n      matrix:\n        leg: \[([\d, ]+)\]\n    steps:", jobs["fetch"], re.M)
+    if not legs or len(legs[1].split(",")) > LEGS:
+        out.append(f"{name}, job fetch: at most {LEGS} legs, one at a time, and the first that fails is the last")
+    if set(re.findall(r"^ +GROUP: (.*)$", whole, re.M)) != {"${{ inputs.group }}"} or any("${{" in command(s) for j in jobs.values() for s in steps_of(j) if "run:" in s):
+        out.append(f"{name}: the group comes from the press of the button, as a variable, and no expression stands inside a command")
+    return out
 
 
 def rule_workflow(root: Path) -> list[str]:
@@ -168,7 +206,7 @@ def rule_workflow(root: Path) -> list[str]:
     files = sorted(p.name for p in folder.iterdir()) if folder.is_dir() else []
     out = []
     if "ci.yml" not in files or set(files) - {"ci.yml", *TAKES}:
-        out.append(f".github/workflows holds {files}: only ci.yml, refresh.yml and market.yml may run here")
+        out.append(f".github/workflows holds {files}: only ci.yml, refresh.yml, market.yml and reports.yml may run here")
     for name in files:
         whole = (folder / name).read_text(encoding="utf-8")
         where = f".github/workflows/{name}"
@@ -176,7 +214,8 @@ def rule_workflow(root: Path) -> list[str]:
             if re.search(r":( |$)", value.split(" #")[0]):     # YAML takes it for a second key, and GitHub refuses the whole file
                 out.append(f"{where} is not valid: a value with a colon and a space in it needs quotes or 'run: |': {value}")
         out += refresh_rules(where, whole) if name in TAKES else only_reads(where, whole)
-        out += market_rules(where, whole) if name == "market.yml" else []
+        out += one_step_rules(where, whole) if name in ONE_STEP else []
+        out += reports_rules(where, whole) if name == "reports.yml" else []
         if re.search(r"\bpull_request_target\b", without_yaml_comments(whole)):
             out.append(f"{where} runs on pull_request_target (it would run a stranger's code with this repository's rights)")
     return out

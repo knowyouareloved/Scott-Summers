@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""The workflow "Reports of a group", every step of it, without GitHub, without EDINET and without the key.
+
+    python tools/rehearse_reports.py SCRATCH_DIR        (an empty folder; about two minutes; needs requirements-refresh.txt)
+
+Reads .github/workflows/reports.yml of the last commit and does what it says: each job in a fresh clone of depth 1, each `run:` as it
+stands, by bash as GitHub calls it. Made up are the companies (pipeline/synthetic.py), the server that answers for EDINET
+(market/rehearse.py), the clock (a request takes seven minutes, so that a leg of 285 minutes ends after some forty reports), `gh`,
+and the folders that stand in for GitHub's cache, artifacts and releases. In turn:
+
+    1  sealed is pressed             refused before any job with the key
+    2  reader is pressed             EDINET says "too many requests" twice in the second leg: red, the later legs do not run
+    3  reader is pressed again       goes on behind what was held; release and pull request; a planted wrong profit is marked
+    4  merged, the cache is lost, pressed again    everything comes back from the release, nothing is asked twice
+    5  without the planted fault, merged, the sheet read, the protocol final: sealed is pressed and goes through, unread
+
+Only a real run can show how fast and how patient EDINET is, that GitHub's cache and artifacts behave like folders, and that the
+repository's settings let a workflow open a pull request."""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import pickle
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tokyo-comps"))
+from market import census as ce  # noqa: E402
+from market import rehearse as rh  # noqa: E402
+from market import split  # noqa: E402
+from pipeline import synthetic as sy  # noqa: E402
+
+# Python runs a file of this name at every start.
+STAND_IN = '''
+import io, json, os, pickle, sys, urllib.request
+from pathlib import Path
+here = Path(os.environ["REHEARSAL"])
+real = urllib.request.urlopen
+def released(url, timeout=0):
+    if not url.startswith("https://github.com/"):
+        raise OSError("the rehearsal has no network")
+    path = here / "releases" / url.split("/releases/download/")[1]
+    return path.open("rb")
+urllib.request.urlopen = released
+if os.environ.get("EDINET_API_KEY"):
+    sys.path.insert(0, "")
+    import time, requests
+    from market import rehearse as rh
+    clock = rh.Clock()
+    time.sleep, time.monotonic = clock.sleep, clock
+    kinds = {"429": rh.too_many, "cut": rh.cut}
+    faults = {int(n): kinds[k] for n, k in json.loads((here / "faults.json").read_text()).get(os.environ["LEG"], {}).items()}
+    server = rh.Server(pickle.loads((here / "world").read_bytes()), clock, faults)
+    get = server.get
+    def slow(url, params, timeout):
+        clock.now += 420
+        with (here / "asked").open("a") as f:
+            f.write(url.rsplit("/", 1)[1] + "\\n")
+        return get(url, params, timeout)
+    server.get = slow
+    requests.Session = lambda: server
+if os.environ.get("GROUP") == "sealed":     # an invented market has fewer companies than market/pairs.py speaks about
+    sys.path.insert(0, "")
+    try:
+        from market import pairs
+        pairs.LEAST = 1
+    except ImportError:
+        pass                                # the writing job: no installed package, and it needs none
+'''
+GH = '''#!/bin/sh
+# gh release view TAG | gh release create TAG FILE ... | gh pr create ...
+case "$1 $2" in
+  "release view") [ -d "$REHEARSAL/releases/$3" ];;
+  "release create") mkdir -p "$REHEARSAL/releases/$3" && cp "$4" "$REHEARSAL/releases/$3/";;
+  "pr create") while [ $# -gt 0 ]; do case "$1" in --head) echo "$2" > "$REHEARSAL/pr";; --body-file) cp "$2" "$REHEARSAL/pr.md";; esac; shift; done;;
+  *) exit 1;;
+esac
+'''
+
+
+def sh(*args: str, cwd: Path) -> str:
+    return subprocess.run(args, cwd=cwd, check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+
+
+class Github:
+    """As much of it as this one workflow uses. An expression it does not know is an error."""
+
+    def __init__(self, base: Path):
+        self.base, self.run, self.log = base, 0, ""
+        for name in ("cache", "artifacts", "releases", "bin", "python"):
+            (base / name).mkdir(parents=True)
+        for name, text in (("gh", GH), ("pip", "#!/bin/sh\n"), ("python", f'#!/bin/sh\nexec "{sys.executable}" "$@"\n'), ("python3", f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')):
+            (base / "bin" / name).write_text(text)
+            (base / "bin" / name).chmod(0o755)
+        (base / "python" / "sitecustomize.py").write_text(STAND_IN)
+        self.origin = base / "origin.git"
+        sh("git", "clone", "-q", "--bare", "--no-hardlinks", str(ROOT), str(self.origin), cwd=base)
+        sh("git", "update-ref", "refs/heads/main", sh("git", "rev-parse", "HEAD", cwd=ROOT), cwd=self.origin)
+
+    def clone(self, name: str) -> Path:
+        shutil.rmtree(self.base / name, ignore_errors=True)
+        sh("git", "clone", "-q", "--depth", "1", "--branch", "main", f"file://{self.origin}", str(self.base / name), cwd=self.base)
+        return self.base / name
+
+    def commit(self, change: Any, message: str) -> None:
+        """What the owner does: a change on main."""
+        there = self.clone("owner")
+        change(there)
+        sh("git", "add", "-A", cwd=there)
+        sh("git", "-c", "user.name=owner", "-c", "user.email=owner@example.invalid", "commit", "-qm", message, cwd=there)
+        sh("git", "push", "-q", "origin", "HEAD:main", cwd=there)
+
+    def merge(self) -> None:
+        sh("git", "update-ref", "refs/heads/main", "refs/heads/" + (self.base / "pr").read_text().strip(), cwd=self.origin)
+
+    def value(self, expression: str, known: dict[str, Any]) -> Any:
+        text = re.sub(r"\b(?:github|inputs|matrix|runner|secrets|steps)(?:\.\w+)+", lambda m: f"known[{m[0]!r}]", expression)
+        return eval(text.replace("&&", " and ").replace("||", " or "), {"known": known, "always": lambda: True})     # our own file, read above
+
+    def fill(self, value: Any, known: dict[str, Any]) -> str:
+        return re.sub(r"\$\{\{\s*(.*?)\s*\}\}", lambda m: str(self.value(m[1], known)), str(value))
+
+    def step(self, step: dict[str, Any], known: dict[str, Any], there: Path, group: str) -> bool:
+        given = {k: self.fill(v, known) for k, v in step.get("with", {}).items()}
+        action = step.get("uses", "").split("@")[0]
+        path = there / given.get("path", "")
+        if action in ("actions/checkout", "actions/setup-python"):
+            return True
+        if action == "actions/cache/restore":
+            held = sorted((p for p in (self.base / "cache").iterdir() if p.name.startswith(given["restore-keys"])), key=lambda p: p.stat().st_mtime_ns)
+            if held:
+                shutil.copytree(held[-1], path)
+            return True
+        if action in ("actions/cache/save", "actions/upload-artifact"):
+            into = self.base / ("cache/" + given["key"] if action.endswith("save") else f"artifacts/{self.run}-{given['name']}")
+            shutil.rmtree(into, ignore_errors=True)
+            shutil.copytree(path, into)
+            os.utime(into)
+            return True
+        if action == "actions/download-artifact":
+            shutil.copytree(self.base / f"artifacts/{self.run}-{given['name']}", path, dirs_exist_ok=True)
+            return True
+        if action:
+            raise ValueError(f"the rehearsal does not know {action}")
+        env = {k: self.fill(v, known) for k, v in step.get("env", {}).items()}
+        shell = ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c"] if step.get("shell") == "bash" else ["bash", "-e", "-c"]
+        done = subprocess.run([*shell, step["run"]], cwd=there / step.get("working-directory", "."), text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env={
+            "PATH": f"{self.base / 'bin'}:/usr/bin:/bin", "HOME": str(self.base), "PYTHONPATH": str(self.base / "python"), "REHEARSAL": str(self.base), "LEG": str(known.get("matrix.leg", "")),
+            "RUNNER_TEMP": known["runner.temp"], "GITHUB_STEP_SUMMARY": str(self.base / "summary.md"), "GITHUB_RUN_ID": str(self.run),
+            "GITHUB_SHA": sh("git", "rev-parse", "HEAD", cwd=there), **env})
+        self.log += done.stdout
+        print("\n".join("      " + x[:170] for x in done.stdout.splitlines()[-3:]))
+        return done.returncode == 0
+
+    def press(self, group: str, faults: dict[str, Any] | None = None) -> str:
+        """The button. Returns the job that failed, or ''."""
+        self.run, self.log = self.run + 1, ""
+        (self.base / "faults.json").write_text(json.dumps(faults or {}))
+        (self.base / "asked").write_text("")
+        jobs = yaml.safe_load(sh("git", "show", "main:.github/workflows/reports.yml", cwd=self.origin))["jobs"]
+        for name, job in jobs.items():
+            for leg in job.get("strategy", {}).get("matrix", {}).get("leg", [None]):
+                there, temp = self.clone("job"), self.base / "temp"
+                shutil.rmtree(temp, ignore_errors=True)
+                temp.mkdir()
+                known: dict[str, Any] = {"github.ref": "refs/heads/main", "inputs.group": group, "github.run_id": self.run, "github.run_attempt": 1, "matrix.leg": leg,
+                                         "github.token": "no-token", "runner.temp": str(temp), "secrets.EDINET_API_KEY": rh.KEY}
+                print(f"    {name}{f' {leg}' if leg else ''}")
+                assert "if" not in job or self.value(job["if"], known)
+                good = True
+                for step in job["steps"]:
+                    condition = str(step.get("if", "True"))
+                    if (good or "always()" in condition) and self.value(condition, known):
+                        ok = self.step(step, known, there, group)
+                        good = good and ok
+                        if "id" in step:
+                            known[f"steps.{step['id']}.outcome"] = "success" if ok else "failure"
+                    elif "id" in step:
+                        known[f"steps.{step['id']}.outcome"] = "skipped"
+                if rh.KEY in self.log:
+                    raise AssertionError("the key stands in the log")
+                if not good:
+                    return f"{name} {leg}" if leg else name
+        return ""
+
+    def asked(self) -> list[str]:
+        return (self.base / "asked").read_text().split()
+
+
+def expect(ok: object, what: str) -> None:
+    print(("  as it must:  " if ok else "  NOT AS IT MUST: ") + what)
+    if not ok:
+        raise SystemExit(1)
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 1 or (Path(argv[0]).exists() and any(Path(argv[0]).iterdir())):
+        print(__doc__)
+        return 2
+    base = Path(argv[0]).resolve()
+    hub = Github(base)
+    world = sy.generate()
+    clean = {**world["zips"], **world["in_year"]["zips"]}
+    lists = {"lists": world["lists"], "in_year": {"lists": world["in_year"]["lists"]}}
+    (base / "world").write_bytes(pickle.dumps({**lists, "with_ordinary_income": rh.with_ordinary_income(world)}))
+    clock, days = rh.Clock(), ce.Days(base / "census")
+    ce.ask(rh.client(rh.Server(world, clock), world["today"]), days, float("inf"), clock, lambda *a: None)
+    hub.commit(lambda there: ce.build(days, there / "tokyo-comps/data/market/census", world["today"]), "an invented census")
+    data = "tokyo-comps/data/market/reader/"
+
+    print("1  sealed is pressed")
+    expect(hub.press("sealed") == "may" and not hub.asked(), "refused by the job without the key, nothing asked")
+
+    print("2  reader is pressed, EDINET loses patience in the second leg")
+    expect(hub.press("reader", {"2": {"5": "429", "9": "429"}}) == "fetch 2", "red in leg 2, and no leg after it")
+    first = hub.asked()
+
+    print("3  reader is pressed again")
+    expect(hub.press("reader", {"2": {"7": "cut"}}) == "", "green to the end")
+    second = hub.asked()
+    print(f"      {len(first)} requests in the first run, {len(second)} in the second")
+    expect("0 have other lines" in hub.log, "the reports held were compared with EDINET's before going on")
+    again = set(first) & set(second)
+    expect(len(again) <= 21, f"only the 20 drawn and the one refused were asked for twice ({len(again)})")
+    body = (base / "pr.md").read_text()
+    expect("Not to be used yet" in body and "| adds up | 1 |" in body, "the planted wrong profit is counted and the group is marked")
+    hub.merge()
+
+    print("4  merged, the cache is lost, and pressed again")
+    shutil.rmtree(base / "cache")
+    (base / "cache").mkdir()
+    expect(hub.press("reader") == "" and len(hub.asked()) == 20, "everything came back from the release: 20 comparisons, no other request")
+
+    print("5  a world without the fault, up to the sealed group")
+    (base / "world").write_bytes(pickle.dumps({**lists, "with_ordinary_income": clean}))
+    shutil.rmtree(base / "cache")
+    (base / "cache").mkdir()
+    hub.commit(lambda there: shutil.rmtree(there / data), "start again")
+    expect(hub.press("reader") == "" and "Not to be used" not in (base / "pr.md").read_text(), "every gate holds")
+    hub.merge()
+    expect(hub.press("sealed") == "may" and "have no verdict yet" in hub.log, "sealed stays shut: nobody has read the figures")
+
+    def read_them(there: Path) -> None:
+        rows = list(csv.DictReader(io.StringIO((there / data / "read_by_hand.csv").read_text())))
+        with (there / data / "read_by_hand.csv").open("w", newline="") as f:
+            w = csv.DictWriter(f, rows[0])
+            w.writeheader()
+            w.writerows({**r, "verdict": "right"} for r in rows)
+    hub.commit(read_them, "the figures read")
+    expect(hub.press("sealed") == "may" and "still a draft" in hub.log, "sealed stays shut: the protocol is a draft")
+    unseen = "tokyo-comps/docs/UNSEEN.md"
+    hub.commit(lambda there: (there / unseen).write_text((there / unseen).read_text().replace("**Status: draft", "**Status: final")), "the protocol")
+    expect(hub.press("sealed") == "", "sealed goes through")
+    tar = next((base / "releases").glob("reports-sealed-*/*.tar"))
+    names = sh("tar", "-tf", str(tar), cwd=base).split()
+    expect(names and all(n.endswith((".sealed", ".ledger.json")) for n in names) and "read_by_hand" not in (base / "pr.md").read_text(), "and what comes out is sealed")
+    held = sum(split.group(e["edinetCode"]) == "sealed" for entries in rh.Server(world, clock).lists.values() for e in entries if e.get("edinetCode"))
+    print(f"ALL AS IT MUST BE ({held} entries of sealed companies in the invented lists)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
