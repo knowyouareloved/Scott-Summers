@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { parse, run, like, round, near, SqlError, LIMITS } from "../warehouse/sql.js";
 import { open, csv, COLUMNS } from "../warehouse/tables.js";
@@ -104,6 +104,11 @@ test("a sealed company has its numbers of reports in one file and nothing anywhe
   const [c] = parts("companies"); c.edinet.forEach((e, i) => { assert.equal(c.state[i] === "sealed", sealed.has(e), e); if (sealed.has(e)) assert.equal(c.held[i], 0); });
   assert.deepEqual(Object.keys(c).sort(), [...COLUMNS.companies].sort(), "a new column of companies has to be looked at: may a sealed company have it?");
   for (const f of readdirSync(data(""))) if (!/^(companies|index)/.test(f)) for (const [e] of readFileSync(data(f), "utf8").matchAll(/E\d{5}(?=")/g)) assert.ok(!sealed.has(e), `${e} is sealed and stands in ${f}`);
+});
+
+test("no figure of a group whose gates are not in the repository or do not hold, whichever way the page was made", () => {
+  const group = new Map(lines("tokyo-comps/data/market/census/filers.csv").map((f) => [f.edinet_code, f.group])), holds = (g) => { const p = at(`tokyo-comps/data/market/${g}/quality.json`); return g === "known" || (g !== "sealed" && existsSync(p) && JSON.parse(readFileSync(p, "utf8")).holds === true); };
+  for (const name of ["years", "periods"]) for (const p of parts(name)) for (const e of new Set(p.edinet)) assert.ok(holds(group.get(e)), `${name} shows ${e} of the group ${group.get(e)}`);
 });
 
 test("the counts are the census's own, the files are the ones the index names, and every figure's report is listed and held", async () => {

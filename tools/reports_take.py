@@ -163,6 +163,7 @@ def page(folder: Path, root: Path) -> dict[str, bytes]:
     need(index["census"] == {k: census[k] for k in index["census"]}, "page: another census")
     listed = [(name, part) for name, t in index["tables"].items() for part in t["parts"]]
     need(set(got) == {"index.json", *(p["file"] for _, p in listed)} and len(got) == len(listed) + 1, "page: other files than the index names")
+    need(all(set(t) == {"rows", "parts"} and t["rows"] == sum(p["rows"] for p in t["parts"]) for t in index["tables"].values()), "page: a table that is not its own rows")
     whose = {r["doc_id"]: r["edinet_code"] for r in csv.DictReader(io.StringIO(unzipped((comps / "data/market/census/reports.csv.gz").read_bytes())))}
     closed = {"sealed", *unchecked(comps)}
     for name, part in listed:
@@ -174,14 +175,20 @@ def page(folder: Path, root: Path) -> dict[str, bytes]:
         for i, code in enumerate(table["edinet"]):
             group = group_of(code)
             if name == "companies":
-                need((table["state"][i] == "sealed") == (group == "sealed") and (group != "sealed" or not table["held"][i]), f"page: {code} stands in the wrong group")
+                need((table["state"][i] == "sealed") == (group == "sealed") and (group != "sealed" or not table["held"][i]) and not (table["state"][i] == "held" and group in closed), f"page: {code} stands in the wrong group")
             else:
                 need(group not in ({"sealed"} if name == "reports" else closed), f"page: {name} shows {code}, a company of the group {group}, which may not stand there")
                 need(all(whose.get(table[c][i], code) == code for c in table if c.startswith("doc") and table[c][i]), f"page: a figure of {code} leads to another company's report")
     return got
 
 
-def body(group: str, said: dict[str, Any], gates: dict[str, Any], rows: dict[str, dict[str, str]], shown: bool) -> str:
+def outdated(root: Path) -> set[str]:
+    """Groups whose figures the page still shows although their gates do not hold now: it was made before, and is not made again."""
+    files = [p for t in ("years", "periods") for p in (root / "home" / "warehouse" / "data").glob(f"{t}-*.json")]
+    return {group_of(code) for p in files for code in column(json.loads(p.read_text(encoding="utf-8"))["edinet"])} & set(unchecked(root / "tokyo-comps"))
+
+
+def body(group: str, said: dict[str, Any], gates: dict[str, Any], rows: dict[str, dict[str, str]], shown: bool, old: set[str]) -> str:
     held = sum(r["status"] == "held" for r in rows.values())
     lines = [f"Reports of the group {group}: {held:,} held, {len(rows) - held:,} listed with a reason, {said['bytes'] / 1e6:.1f} MB of lines in the release "
              f"[{said['tag']}]({said['url'].rsplit('/', 1)[0].replace('/download/', '/tag/')}). This pull request holds their checksums.", ""]
@@ -193,6 +200,8 @@ def body(group: str, said: dict[str, Any], gates: dict[str, Any], rows: dict[str
     if group != "sealed":
         lines += ["", "The page \"Look up a company\" is renewed with these companies" + ("." if gates["holds"] else ", their reports only and no figure, because a gate does not hold.") if shown else
                   "The page \"Look up a company\" is not renewed: the tables could not be built with this group. The page of the run, job load, says why."]
+    if old:
+        lines += ["", f"**Do not merge this as it is.** The page still shows figures of the group {' and '.join(sorted(old))}, whose gates do not hold now."]
     lines += ["", "What each gate counts: `tokyo-comps/market/quality.py`. Close and reopen this pull request to start the checks."]
     if group == "reader":
         lines += ["", "Before the sealed group can be fetched, somebody has to read the 200 figures in `tokyo-comps/data/market/reader/read_by_hand.csv` "
@@ -228,7 +237,7 @@ def main(argv: list[str]) -> int:
             path.unlink()
         for name, data in tables.items():
             (there / name).write_bytes(data)
-    (args.apply / "body.md").write_text(body(args.group, said, gates, rows, shown), encoding="utf-8")
+    (args.apply / "body.md").write_text(body(args.group, said, gates, rows, shown, outdated(args.root)), encoding="utf-8")
     print(f"taken: {len(rows)} reports, {len(said['files'])} files in the tar")
     return 0
 

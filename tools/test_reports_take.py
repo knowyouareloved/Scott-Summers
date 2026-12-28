@@ -10,6 +10,7 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 import tarfile
 import tempfile
@@ -91,6 +92,14 @@ def column(table: str, **more: object):
         body = json.dumps({**json.loads(path.read_text()), **{k.replace("_", " "): v for k, v in more.items()}}).encode()
         path.write_bytes(body)
         index["tables"][table]["parts"][0] |= {"bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+        (folder / "index.json").write_text(json.dumps(index))
+    return change
+
+
+def index_says(table: str, **more: object):
+    def change(folder: Path) -> None:
+        index = json.loads((folder / "index.json").read_text())
+        index["tables"][table] |= more
         (folder / "index.json").write_text(json.dumps(index))
     return change
 
@@ -191,6 +200,17 @@ class Take(unittest.TestCase):
                 self.assertEqual("no figure" in body, not holds)
         self.assertIn("is not renewed", self.without_a_page())
 
+    def test_an_old_page_with_figures_of_a_group_whose_gates_fail_now_is_named(self) -> None:
+        for holds in (True, False):
+            root = self.root / str(holds)
+            out = made(root)
+            folder, there = with_page(root, out), root / "home/warehouse/data"
+            shutil.rmtree(there)
+            folder.rename(there)                            # merged earlier, with every gate holding; now the group again, and no tables
+            (out / "quality.json").write_text(json.dumps({**json.loads((out / "quality.json").read_text()), "holds": holds}))
+            self.assertEqual(self.run_it(root, out)[0], 0)
+            self.assertEqual("Do not merge" in (out / "body.md").read_text(), not holds)
+
     def without_a_page(self) -> str:
         out = made(self.root / "none")
         self.assertEqual(self.run_it(self.root / "none", out)[0], 0)
@@ -208,6 +228,8 @@ class Take(unittest.TestCase):
             "a figure with the report of another company": (True, column("years", doc_sales=["S100ABCE"]), "another company's report"),
             "a page in the page": (True, column("years", element_sales=["<img src=x>"]), "more than text"),
             "a key in the page": (True, column("years", element_sales=[fake]), "shaped like a key"),
+            "text for the page in a number of rows": (True, index_says("reports", rows="<script>"), "its own rows"),
+            "figures promised for a group that shows none": (False, column("companies", state=["held", "held", "sealed"]), "wrong group"),
             "a column more": (True, column("years", note=["x"]), "other columns"),
             "a column too short": (True, column("years", sales=[]), "other columns"),
             "a place that is not there": (True, column("years", element_sales={"of": ["a"], "at": [4]}), "odd column"),
