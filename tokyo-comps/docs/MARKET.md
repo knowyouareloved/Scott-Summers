@@ -147,7 +147,8 @@ The limits stood here before the first report was fetched. For the last three th
 (FamilyMart after it left the market, Tokyo Metro before it was listed), which were never asked for because their entries have no securities code. `guidance/opening.py` uses the same rule (`market/gates.py`).
 
 The reader group also needs a person. `read_by_hand.csv` holds 200 figures drawn by lot, 50 of them operating profits under IFRS, to be compared with EDINET's page; at most one may be wrong, and "cannot tell" counts as wrong. That is a
-weak test: one wrong in 200 excludes error rates above 2.4%, and a reader that is wrong in 1% of all figures passes in four draws of ten.
+weak test: one wrong in 200 excludes error rates above 2.4%, and a reader that is wrong in 1% of all figures passes in four draws of ten. It is
+also the only thing that would see a company whose amounts are all a thousandth of the truth: nothing in its reports would disagree.
 
 **If the reader has to be mended**, the frozen files in `pipeline/` stay as they are, since the studies stand on them. The mended reader is a new module beside them with a version of its own. The kept lines hold the whole five-year table and all
 statements of the year, so in most cases nothing has to be fetched again. After a mend the gates are asked again and 200 other figures are drawn.

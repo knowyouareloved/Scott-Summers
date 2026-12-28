@@ -105,6 +105,7 @@ class Take(unittest.TestCase):
             "one byte of the tar": (lambda out: (out / "reader-parts.tar").write_bytes((out / "reader-parts.tar").read_bytes()[:-1] + b"x"), "not the manifest's"),
             "a way out of the folder": (lambda out: repack(out, lambda m: m.update({"../../x": b"x"})), "not a part"),
             "a program among the parts": (lambda out: repack(out, lambda m: m.update({"00002.py": b"x"})), "not a part"),
+            "a sealed company in a ledger": (lambda out: repack(out, lambda m: m.update({"00001.ledger.json": m["00001.ledger.json"].replace(E["reader"].encode(), E["sealed"].encode())})), "another group"),
             "a sealed part among open ones": (lambda out: repack(out, lambda m: m.update({"00002.sealed": rt.SEAL})), "not a part"),
             "another address": (edit("manifest.json", lambda s: s.update(url="https://example.org/reader-parts.tar")), "odd address"),
             "another tag": (edit("manifest.json", lambda s: s.update(tag="v1")), "other things"),

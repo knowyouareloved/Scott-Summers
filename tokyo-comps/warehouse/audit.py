@@ -67,16 +67,17 @@ SINCE = (
 )
 
 
-def ask(con: duckdb.DuckDBPyConnection, old: duckdb.DuckDBPyConnection | None = None) -> list[tuple[Audit, int, int]]:
-    """(audit, bad, of) for every line of the list. A table without a row has nothing to say about most of them."""
+def ask(con: duckdb.DuckDBPyConnection, old: bool = False) -> list[tuple[Audit, int, int]]:
+    """(audit, bad, of) for every line of the list. `old`: is there a snapshot before this one? A table without a row has
+    nothing to say about most of them."""
     out = []
-    for a in (*AUDITS, *(SINCE if old is not None else ())):
+    for a in (*AUDITS, *(SINCE if old else ())):
         bad, of = con.execute(a.query).fetchall()[0]
         out.append((a, bad, of))
     return out
 
 
-def audit(con: duckdb.DuckDBPyConnection, old: duckdb.DuckDBPyConnection | None = None) -> list[str]:
+def audit(con: duckdb.DuckDBPyConnection, old: bool = False) -> list[str]:
     """What stops the new snapshot; [] if nothing does. warehouse/build.py calls it."""
     return [f"{a.name}: {bad:,} of {of:,} {a.bad} ({a.most:.1%} is the limit)" for a, bad, of in ask(con, old) if of and not within(bad, of, a.most)]
 

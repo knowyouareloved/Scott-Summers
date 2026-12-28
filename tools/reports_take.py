@@ -68,7 +68,8 @@ def parts(tar: Path, said: dict[str, Any], group: str) -> set[str]:
             text = data.decode("utf-8") if m.name.endswith(".json") else unzipped(data)
             need(not keys_in(text), f"{m.name} holds something shaped like a key")
             if m.name.endswith(".json"):
-                need(json.loads(text)["group"] == group, f"{m.name} is of another group")
+                led = json.loads(text)
+                need(led["group"] == group and all(group_of(r["edinet_code"]) == group for r in led["reports"]), f"{m.name} is of another group")
                 continue
             need(text.startswith(HEAD + "\n"), f"{m.name} has other columns")
             for line in text.split("\n")[1:-1]:

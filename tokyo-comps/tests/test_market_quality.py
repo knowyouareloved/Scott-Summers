@@ -91,6 +91,14 @@ def faults(parts, rows):
     }
 
 
+def test_a_ledger_that_names_a_sealed_company_is_not_talked_over_by_the_census(loaded):
+    parts, rows = loaded
+    doc, code = sorted(parts.reports())[0], next(r["edinet_code"] for r in rows if split.group(r["edinet_code"]) == "sealed")
+    rewrite(parts, report=lambda r: {**r, "edinet_code": code} if r["doc_id"] == doc else r)
+    seen, said = failing(parts, rows)
+    assert "right group" in seen and not said["hand_over"]
+
+
 @pytest.mark.parametrize("name", [c.name for c in qu.CHECKS if c.name != "undamaged"])
 def test_each_gate_sees_its_fault(loaded, name, monkeypatch):
     monkeypatch.setattr(qu, "FULL_YEAR", 5)     # the invented group is small
@@ -297,6 +305,18 @@ def test_a_release_gives_the_same_parts_back_and_the_same_file_each_time(loaded,
     back = fe.Parts(tmp_path / "new", "reader")
     assert back.reports() == parts.reports() and {p.name: p.read_bytes() for p in back.root.iterdir()} == {n: (parts.root / n).read_bytes() for n in said["files"]}
     assert "nothing downloaded" in release.get("reader", tmp_path / "new", data, lambda *a, **k: 1 / 0)
+    again = lambda: release.get("reader", tmp_path / "new", data, lambda url, timeout: tar.open("rb"))  # noqa: E731
+    (back.root / "summary.json").write_text("{}")
+    (back.root / "00099.ledger.json").write_text("{}")              # a later run is not finished: what it holds stays
+    assert "nothing downloaded" in again() and (back.root / "00099.ledger.json").exists()
+    (back.root / "00001.lines.gz").unlink()
+    with pytest.raises(ValueError, match="lacks parts of the release and has others"):
+        again()
+    (back.root / "00099.ledger.json").unlink()                      # an earlier release: the new one takes its place
+    assert f"{len(said['files'])} files" in again() and back.reports() == parts.reports()
+    (back.root / "00001.lines.gz").write_bytes(b"x")
+    with pytest.raises(ValueError, match="1 parts that are not those of the release"):
+        again()
     assert "nothing has been released" in release.get("workshop", tmp_path / "new", data, lambda *a, **k: 1 / 0)
 
 

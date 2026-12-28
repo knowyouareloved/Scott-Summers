@@ -101,6 +101,7 @@ def counts(parts: Parts, census: list[dict[str, str]], invented: bool = False) -
     if damaged or not parts.ledgers():      # nothing else can be said about parts that changed, or about none
         return {"undamaged": (len(damaged), len(parts.ledgers()))}
     named = {r["doc_id"]: r for r in census}
+    whose = {(d, code) for d, r in parts.reports().items() if r["status"] == "held" for code in (r["edinet_code"], named.get(d, r)["edinet_code"])}   # by the ledger and by the census
     asked, (got, loose) = {r["doc_id"]: r for r in wanted(census, parts.group)}, judged(parts, named)
     held = {d: r for d, r in got.items() if r["status"] == "held"}
     found = {name: len(docs) for name, docs in gates.faults(got, asked).items()}
@@ -117,7 +118,7 @@ def counts(parts: Parts, census: list[dict[str, str]], invented: bool = False) -
         "not empty": (found["empty"], len(asked)),
         "not gone": (found["gone"], len(asked)),
         "known": (len(held.keys() - named.keys()), n),
-        "right group": (sum(split.group(r["edinet_code"]) != parts.group for r in held.values()), n),
+        "right group": (len({d for d, code in whose if split.group(code) != parts.group}), n),
         "right filer": (found["other_filer"], n),
         "lines": (loose, n),
         "adds up": (found["wrong"], n),

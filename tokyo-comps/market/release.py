@@ -84,18 +84,25 @@ def unpack(tar: Path, said: dict[str, Any], into: Path) -> int:
                 raise ValueError(f"{m.name} is not what the manifest names")
             (whole / m.name).write_bytes(data)
         if into.exists():
-            into.rmdir()        # only an empty folder gives way
+            into.rename(Path(tmp) / "former")
         whole.rename(into)
     return len(members)
 
 
 def get(group: str, work: Path, data: Path = DATA, opener: Any = urllib.request.urlopen) -> str:
+    """What is on the disk is compared too. Later parts may lie there beside those of the release (a run that is not finished); parts
+    of an earlier release give way to the new one; parts that say something else are nobody's to throw away but the reader's."""
     into = work / "parts" / group
-    if into.is_dir() and any(into.iterdir()):
-        return f"{group}: parts are held here already, nothing downloaded"
     if not (data / group / "manifest.json").is_file():
         return f"{group}: nothing has been released yet"
     said = json.loads((data / group / "manifest.json").read_text(encoding="utf-8"))
+    here = {p.name: sha(p.read_bytes()) for p in into.iterdir() if p.name != "summary.json"} if into.is_dir() else {}
+    if other := [n for n, s in here.items() if said["files"].get(n, s) != s]:
+        raise ValueError(f"{into} holds {len(other)} parts that are not those of the release, {min(other)} for one: put that folder away first (on GitHub: Actions, Caches, delete those named reports-{group}-)")
+    if not said["files"].keys() - here.keys():
+        return f"{group}: the parts of {said['tag']} are here already, each as the manifest names it, nothing downloaded"
+    if here.keys() - said["files"].keys():
+        raise ValueError(f"{into} lacks parts of the release and has others: put that folder away first")
     if not said["url"].startswith("https://github.com/"):
         raise ValueError("the manifest names an address that is not on github.com")
     with tempfile.TemporaryDirectory() as tmp:

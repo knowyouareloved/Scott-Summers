@@ -77,7 +77,7 @@ def test_each_fault_is_seen(name):
 
 
 def test_against_the_snapshot_before():
-    old, asked = small(), lambda now: wa.audit(con := connect(now, old), con)  # noqa: E731
+    old, asked = small(), lambda now: wa.audit(connect(now, old), True)  # noqa: E731
     assert asked(small()) == []
     fewer = small()
     del fewer["annual"][5]

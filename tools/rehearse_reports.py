@@ -261,7 +261,13 @@ def main(argv: list[str]) -> int:
     (base / "world").write_bytes(pickle.dumps({**lists, "with_ordinary_income": rh.with_ordinary_income(world)}))
     clock, days = rh.Clock(), ce.Days(base / "census")
     ce.ask(rh.client(rh.Server(world, clock), world["today"]), days, float("inf"), clock, lambda *a: None)
-    hub.commit(lambda there: ce.build(days, there / "tokyo-comps/data/market/census", world["today"]), "an invented census")
+
+    def begin(there: Path) -> None:
+        for name in ("spendscape", "home", *(f"tokyo-comps/{x}" for x in ("arena", "lab", "nowcast", "guidance", "tide", "research", "tests", "data/history/filings", "data/inyear/filings", "data/facts",
+                                                                          "data/provenance", "data/live", "data/history_synthetic", "data/inyear_synthetic"))):
+            shutil.rmtree(there / name, ignore_errors=True)         # nothing in the two workflows reads them, and sixty clones take their time
+        ce.build(days, there / "tokyo-comps/data/market/census", world["today"])
+    hub.commit(begin, "an invented census")
     data = "tokyo-comps/data/market/reader/"
 
     print("1  sealed is pressed")
