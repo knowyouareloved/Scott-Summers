@@ -38,8 +38,9 @@ class Audit(NamedTuple):
 
 AUDITS = (
     Audit("lines", "figures read off a line that is not in the report", f"""
-        select count(*) filter (where l.doc_id is null), count(*) from (select * from {BOTH} where regexp_matches(element, '^[A-Za-z0-9_-]+:[A-Za-z0-9_]+$')) f
-        left join (select distinct doc_id, element, context from line) l using (doc_id, element, context)""", 0),
+        with f as (select doc_id, element, context, count(*) n from {BOTH} where regexp_matches(element, '^[A-Za-z0-9_-]+:[A-Za-z0-9_]+$') group by all),
+             found as (select f.doc_id, f.element, f.context, any_value(n) n from line join f using (doc_id, element, context) group by all)
+        select coalesce((select sum(n) from f), 0)::bigint - coalesce((select sum(n) from found), 0)::bigint, coalesce((select sum(n) from f), 0)::bigint""", 0),
     Audit("first day", "figures that count as known from another day than that of their report", f"""
         select count(*) filter (where known_from is distinct from filed_on), count(*) from {BOTH}""", 0),
     Audit("after the year", "figures filed before the period they speak of had ended", f"""
