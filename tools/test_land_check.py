@@ -154,6 +154,7 @@ class Rules(unittest.TestCase):
         key = "EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}"
         fetch = '        python -m market.fetch --work cache/market --census data/market/census --group "$GROUP" --budget-minutes 285 --ask-again "$AGAIN"\n'
         may = '        python -m market.quality --may "$GROUP" | tee -a "$GITHUB_STEP_SUMMARY"\n'
+        up = "    - uses: actions/checkout@v4\n"
         create = '          gh release create "$TAG"'
         self.loosened(".github/workflows/reports.yml", {
             "on a schedule too": ("on:\n", "on:\n  schedule:\n    - cron: '1 1 1 * *'\n", "started by hand"),
@@ -172,6 +173,12 @@ class Rules(unittest.TestCase):
             "an expression inside a command": (may, may.replace('"$GROUP"', "${{ inputs.group }}"), "job may must run"),
             "nobody asks first": ("    needs: may\n", "", "only when may has ended well"),
             "the fetch whatever the answer": ("    needs: may\n    if: github.ref == 'refs/heads/main'\n", "    needs: may\n    if: always() && github.ref == 'refs/heads/main'\n", "only on main"),
+            "an action under a name in quotes": (up, '    - "uses": evil/x@v1\n' + up, "a form this check does not read"),
+            "an action on the next line": (up, "    - uses:\n        evil/x@v1\n" + up, "a form this check does not read"),
+            "an action before a space": (up, "    - uses : evil/x@v1\n" + up, "a form this check does not read"),
+            "a stranger's image around the key": ("    timeout-minutes: 330\n", "    timeout-minutes: 330\n    container: evil/image\n", "GitHub's own machine"),
+            "a stranger's machine": ("    runs-on: ubuntu-latest\n    timeout-minutes: 330\n", "    runs-on: self-hosted\n    timeout-minutes: 330\n", "GitHub's own machine"),
+            "another shell for the step with the key": ("      id: ask\n", "      id: ask\n      shell: bash -x {0}\n", "a form this check does not read"),
             "the question gone": (may, "        echo yes\n", "job may must run"),
             "a no that is lost in the pipe": ("    - name: The gate before the group\n      shell: bash\n", "    - name: The gate before the group\n", "job may must run"),
             "a no that does not count": ("    - name: The gate before the group\n", "    - name: The gate before the group\n      continue-on-error: true\n", "goes on after an error"),

@@ -123,6 +123,9 @@ RELEASE = {"reports.yml": VIEW + '"$RUNNER_TEMP/reports/$GROUP-parts.tar" --targ
                                  '--notes-file "$RUNNER_TEMP/reports/body.md"',
            "emissions.yml": VIEW + '"$RUNNER_TEMP"/emissions/files/*.xlsx --target "$GITHUB_SHA" --latest=false --title "The environment ministry\'s files" '
                                    '--notes-file "$RUNNER_TEMP/emissions/body.md"'}
+# A key in quotes, before a space, in braces, or with its value on the next line is YAML and means the same, and the patterns below would pass over it.
+# A container, a service or another shell brings in a program that nobody here has looked at.
+ODD = (r"""^ *(?:- +\{|[^\n]*["'](?:uses|permissions|secrets|container)["'] *:|(?:- +)?(?:(["'])[^"'\n]*\1 *:(?= |$)|[\w-]+ +:(?= |$)|\? |<<|(?:container|services|image)\b *:|uses: *$|runs-on:(?! ubuntu-latest *$)|shell:(?! bash *$)))[^\n]*""")
 MAY_WRITE = "    permissions:\n      contents: write\n      pull-requests: write\n"
 
 
@@ -141,6 +144,8 @@ def refresh_rules(name: str, whole: str) -> list[str]:
     jobs = re.split(r"^  (?=[\w-]+:\s*$)", jobs_text, flags=re.M)[1:]
     if not jobs:
         out.append(f"{name}: no jobs found, so nothing could be checked")
+    for odd in re.finditer(ODD, text, re.M):
+        out.append(f"{name} says in a form this check does not read, or runs somewhere else than on GitHub's own machine: {odd[0].strip()}")
     for job in jobs:
         which = f"{name}, job {job.split(':', 1)[0]}"
         writes, key = bool(re.search(WRITE, job)), names_secret(job)
