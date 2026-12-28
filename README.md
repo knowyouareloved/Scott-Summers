@@ -4,8 +4,6 @@
 
 **[Open the site](https://hiroyukisen.com/Scott-Summers/)** · [Spendscape](https://hiroyukisen.com/Scott-Summers/spendscape/?demo=tokyo), a private spending analyser · [Tokyo Comps](https://hiroyukisen.com/Scott-Summers/tokyo-comps/), Japanese companies from their own filings · [seven pages to try](https://hiroyukisen.com/Scott-Summers/#pages), from a two-minute game to the model itself
 
-Made by [Hiroyuki Sen](https://hiroyukisen.com), a business and data student.
-
 ![A company's year at its half: what is reported, and where it may end](home/share.png)
 
 ## The finding

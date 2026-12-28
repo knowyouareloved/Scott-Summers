@@ -240,7 +240,7 @@ function front(lang) {
 <section class="built wrap" aria-labelledby="built">
   <h2 id="built">${t.built}</h2>
   <dl>${t.how.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
-  ${more([[CODE, t.code], [doc("README.md"), t.readme], ["https://hiroyukisen.com", t.author]])}
+  ${more([[CODE, t.code], [doc("README.md"), t.readme]])}
 </section>`;
   return shell({ lang, base, path: lang === "ja" ? "home/ja.html" : "", other: lang === "ja" ? "" : "home/ja.html", title: t.title, about: t.about, main, script: "front-page.js", cls: "front" });
 }
