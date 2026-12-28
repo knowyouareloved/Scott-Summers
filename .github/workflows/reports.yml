@@ -5,9 +5,10 @@
 #   may      no key. Refuses the sealed group until the reader group has passed its gates (market/quality.py).
 #   fetch    has the EDINET key, can only read this repository. Ten legs, one at a time, each goes on where the last one stopped.
 #            A second "too many requests" or a refused key ends the leg and all that follow: press again on another day.
-#   load     no key, can only read. The gates; a load that is not whole ends here.
+#   load     no key, can only read. The gates; a load that is not whole ends here. Then the tables of the page "Look up a company",
+#            from the 136 and every group that is held (never the sealed one).
 #   propose  no key, runs no installed package. Looks at every file (tools/reports_take.py), puts the lines into a release and
-#            opens a pull request with their checksums. A person reads and merges it.
+#            opens a pull request with their checksums and the renewed page. A person reads and merges it.
 # Nothing here writes to main. tools/land_check.py keeps this file to it.
 name: Reports of a group
 on:
@@ -113,7 +114,7 @@ jobs:
     name: 'load: the gates'
     needs: fetch
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:
@@ -124,7 +125,7 @@ jobs:
       with:
         python-version: '3.12'
     - run: |
-        pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt
+        pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt -r tokyo-comps/requirements-tools.txt
     - uses: actions/download-artifact@v4
       with:
         name: parts
@@ -143,6 +144,24 @@ jobs:
         TAG: reports-${{ inputs.group }}-${{ github.run_id }}
       run: |
         python -m market.release --pack --work cache/market --census data/market/census --group "$GROUP" --quality "$RUNNER_TEMP/quality.json" --tag "$TAG" --out "$RUNNER_TEMP/reports"
+    # The lines are handed over whether this works or not: tables that are refused leave the old page, and the pull request says so.
+    - name: The page of the companies
+      if: inputs.group != 'sealed'
+      shell: bash
+      env:
+        GROUP: ${{ inputs.group }}
+        TAG: reports-${{ inputs.group }}-${{ github.run_id }}
+      run: |
+        python tools/reports_take.py --apply "$RUNNER_TEMP/reports" --group "$GROUP" --tag "$TAG"
+        rm "$RUNNER_TEMP/reports/body.md"
+        cd tokyo-comps
+        if { python -m market.release --get reader --work cache/market && python -m market.release --get workshop --work cache/market &&
+             python -m warehouse.build --out cache/warehouse --parts cache/market && python ../home/tools/warehouse_page.py; } 2>&1 | tee "$RUNNER_TEMP/built"; then
+          mkdir "$RUNNER_TEMP/reports/page"
+          cp ../home/warehouse/data/*.json "$RUNNER_TEMP/reports/page/"
+        else
+          { echo "The page is not renewed:"; tail -n 1 "$RUNNER_TEMP/built"; } >> "$GITHUB_STEP_SUMMARY"
+        fi
     - uses: actions/upload-artifact@v4
       with:
         name: reports
@@ -169,6 +188,7 @@ jobs:
         TAG: reports-${{ inputs.group }}-${{ github.run_id }}
       run: |
         python3 tools/reports_take.py --apply "$RUNNER_TEMP/reports" --group "$GROUP" --tag "$TAG"
+        node home/build.mjs
         python3 tools/checksums.py --write
     - name: The lines into a release
       env:
@@ -187,7 +207,7 @@ jobs:
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git switch -c "$BRANCH"
-        git add "tokyo-comps/data/market/$GROUP" SHA256SUMS
+        git add "tokyo-comps/data/market/$GROUP" home/warehouse/data home/warehouse/index.html home/warehouse/ja.html SHA256SUMS
         git commit -q -m "Data: reports of the group $GROUP"
         git push origin "HEAD:refs/heads/$BRANCH"
         cat "$RUNNER_TEMP/reports/body.md" >> "$GITHUB_STEP_SUMMARY"

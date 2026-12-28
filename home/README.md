@@ -165,15 +165,19 @@ The five years of Toyota under the search are written into the page by `build.mj
 | `sql.js` | the query engine |
 | `worker.js`, `page.js` | the work runs beside the page, which ends it after 10 seconds or when the visitor says so |
 
-**After new reports are merged** nothing on the page changes until somebody runs these three, and commits what they write:
+**New reports** of a group come with their page: the workflow "Reports of a group" makes these files and puts them into the same pull request ([MARKET.md](../tokyo-comps/docs/MARKET.md#fetching-a-group)). A group with a
+gate that does not hold is `unchecked`: its reports are listed as read, and none of its figures is written. After a newer census, or a refresh that brought new reports of the 136, somebody runs these by hand and commits what they write:
 
 ```sh
-(cd tokyo-comps && python3 -m warehouse.build --out cache/warehouse)   # about two minutes for the 136
+cd tokyo-comps
+python3 -m market.release --get reader --work cache/market && python3 -m market.release --get workshop --work cache/market   # what is released; nothing yet
+python3 -m warehouse.build --out cache/warehouse --parts cache/market   # about two minutes for the 136
+cd ..
 python3 home/tools/warehouse_page.py
 node home/build.mjs
 ```
 
-`--check` demands the same bytes as long as the committed inputs are the ones `index.json` names. When a newer census is in the repository it says that the page
+`--check` demands the same bytes as long as the committed inputs are the ones `index.json` names. When a newer census or newer reports of the 136 are in the repository it says that the page
 is older and passes, so that a census can be merged by itself.
 
 **Why an engine of its own.** Measured on 28 December 2026 on all four tables with the page's six questions, in Chromium with the processor slowed six times and a line of 1.6 Mbit/s

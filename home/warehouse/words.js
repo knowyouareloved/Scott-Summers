@@ -14,8 +14,8 @@ export const WORDS = {
   en: {
     count, figure: (c, v) => figure(c, v, "en"), exact: (c, v) => exact(c, v, "en"), value, day: (d) => day(d, "en"), year: (d) => yearName(d, "en"),
     found: (n, shown) => (n === 0 ? "No company matches. Try part of the name, or the number." : n > shown ? `${shown} of ${count(n)} shown` : `${n} found`),
-    state: { held: "with figures", "not held": "list of reports only", sealed: "number of reports only" },
-    company: (c) => `${count(c.annual + c.half_year + c.quarter + c.amendment)} reports filed on EDINET, the first on ${day(c.first_filed, "en")}, the last on ${day(c.last_filed, "en")}. ${c.state === "held" ? `${count(c.held)} have been read here.` : c.state === "sealed" ? "" : "None has been read here yet, so there are no figures."}`,
+    state: { held: "with figures", unchecked: "figures being checked", "not held": "list of reports only", sealed: "number of reports only" },
+    company: (c) => `${count(c.annual + c.half_year + c.quarter + c.amendment)} reports filed on EDINET, the first on ${day(c.first_filed, "en")}, the last on ${day(c.last_filed, "en")}. ${c.state === "held" ? `${count(c.held)} have been read here.` : c.state === "unchecked" ? `${count(c.held)} have been read here. Their figures are not shown yet, because our reading of them is still being checked.` : c.state === "sealed" ? "" : "None has been read here yet, so there are no figures."}`,
     others: (s) => `Also listed as ${s}.`,
     sealed: "We leave this company's reports unread on purpose, for a test of our forecasts. Until the rules of that test are public, only their number is shown.",
     heads: { end: "Year to", annual: "Annual", "half-year": "Half-year", quarter: "Quarterly", amendment: "Corrections", sales: "Sales", operating_income: "Operating income", net_income: "Net income", total_assets: "Total assets", equity_ratio: "Equity ratio", employees: "Employees" },
@@ -45,8 +45,8 @@ export const WORDS = {
   ja: {
     count, figure: (c, v) => figure(c, v, "ja"), exact: (c, v) => exact(c, v, "ja"), value, day: (d) => day(d, "ja"), year: (d) => yearName(d, "ja"),
     found: (n, shown) => (n === 0 ? "該当する会社がありません。名前の一部か番号で探してください。" : n > shown ? `${count(n)}社のうち${shown}社を表示` : `${n}社`),
-    state: { held: "数字あり", "not held": "報告書の一覧のみ", sealed: "報告書の件数のみ" },
-    company: (c) => `EDINETに出した報告書は${count(c.annual + c.half_year + c.quarter + c.amendment)}件。最初は${day(c.first_filed, "ja")}、最後は${day(c.last_filed, "ja")}。${c.state === "held" ? `このうち${count(c.held)}件を読み込みました。` : c.state === "sealed" ? "" : "まだ1件も読み込んでいないため、数字はありません。"}`,
+    state: { held: "数字あり", unchecked: "数字は確認中", "not held": "報告書の一覧のみ", sealed: "報告書の件数のみ" },
+    company: (c) => `EDINETに出した報告書は${count(c.annual + c.half_year + c.quarter + c.amendment)}件。最初は${day(c.first_filed, "ja")}、最後は${day(c.last_filed, "ja")}。${c.state === "held" ? `このうち${count(c.held)}件を読み込みました。` : c.state === "unchecked" ? `このうち${count(c.held)}件を読み込みましたが、読み取りを確認中のため、数字はまだ示していません。` : c.state === "sealed" ? "" : "まだ1件も読み込んでいないため、数字はありません。"}`,
     others: (s) => `ほかの表記：${s}。`,
     sealed: "この会社の報告書は、予測を試すために、わざと読まずに残してあります。試す方法を公開するまでは、件数だけを示します。",
     heads: { end: "決算期", annual: "有価証券報告書", "half-year": "半期", quarter: "四半期", amendment: "訂正", sales: "売上高", operating_income: "営業利益", net_income: "純利益", total_assets: "総資産", equity_ratio: "自己資本比率", employees: "従業員数" },

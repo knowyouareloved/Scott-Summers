@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reports_take as rt  # noqa: E402
+import warehouse_page as wp  # noqa: E402
 from market import release  # noqa: E402
 
 TAG = "reports-reader-7"
@@ -44,6 +45,54 @@ def made(root: Path, group: str = "reader", lines: str = LINE, **row: object) ->
         (out / "read_by_hand.csv").write_text("no,doc_id,company\n1,S100ABCD,株式会社例\n", encoding="utf-8")
     (out / "quality.json").write_text(json.dumps(gates))
     return out
+
+
+def with_page(root: Path, out: Path, holds: bool = True) -> Path:
+    """The tables of the page before (nothing held) and, in out/page, after: the one report and, if every gate holds, its figure."""
+    gates = json.loads((out / "quality.json").read_text())
+    (out / "quality.json").write_text(json.dumps({**gates, "holds": holds}))
+    data, group = root / "tokyo-comps/data", gates["group"]
+    for name in wp.INPUTS:
+        if not (data / name).exists():
+            (data / name).parent.mkdir(parents=True, exist_ok=True)
+            (data / name).write_text("x")
+    (data / "market/census/census.json").write_text('{"reports": 2, "note": ""}')
+
+    def write(folder: Path, after: bool) -> None:
+        folder.mkdir(parents=True)
+        states = {"known": "held", group: ("held" if holds else "unchecked") if after else "not held", "sealed": "sealed"}
+        codes = {"known": sorted(wp_known())[0], group: E[group], "sealed": E["sealed"]}
+        tables = {"companies": {"edinet": list(codes.values()), "state": [states[g] for g in codes], "held": [1, int(after), 0]}, "reports": {"edinet": [E[group]], "doc": ["S100ABCD"], "held": [after]},
+                  **{t: {"edinet": [E[group]] if after and holds else [codes["known"]], "sales": [5], "doc sales": ["S100ABCD" if after and holds else None], "element sales": {"of": ["x:Sales"], "at": [0]}} for t in ("years", "periods")}}
+        index = {"schema": "s", "source": "x", "census": {"reports": 2}, "inputs": {}, "tables": {}}
+        for t, columns in tables.items():
+            body = json.dumps(columns).encode()
+            (folder / f"{t}-00.json").write_bytes(body)
+            index["tables"][t] = {"rows": len(columns["edinet"]), "parts": [{"file": f"{t}-00.json", "rows": len(columns["edinet"]), "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}]}
+        if after:
+            for name in ("manifest.json", "quality.json"):          # as the writing job has them in place by then
+                index["inputs"][f"market/{group}/{name}"] = hashlib.sha256((out / name).read_bytes()).hexdigest()
+            index["inputs"] |= {name: hashlib.sha256((data / name).read_bytes()).hexdigest() for name in wp.INPUTS}
+        (folder / "index.json").write_text(json.dumps(index))
+    write(root / "home/warehouse/data", False)
+    write(out / "page", True)
+    return out / "page"
+
+
+def wp_known() -> frozenset[str]:
+    from market.split import known_filers
+    return known_filers()
+
+
+def column(table: str, **more: object):
+    """The page with a column changed, and an index that agrees with it."""
+    def change(folder: Path) -> None:
+        path, index = folder / f"{table}-00.json", json.loads((folder / "index.json").read_text())
+        body = json.dumps({**json.loads(path.read_text()), **{k.replace("_", " "): v for k, v in more.items()}}).encode()
+        path.write_bytes(body)
+        index["tables"][table]["parts"][0] |= {"bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+        (folder / "index.json").write_text(json.dumps(index))
+    return change
 
 
 class Take(unittest.TestCase):
@@ -127,6 +176,63 @@ class Take(unittest.TestCase):
                 self.assertIn(word, said)
                 self.assertNotIn(fake, said)
                 self.assertFalse((root / "tokyo-comps/data/market/reader").exists())
+
+    def test_the_page_comes_with_the_group_and_without_its_figures_if_a_gate_fails(self) -> None:
+        for holds in (True, False):
+            with self.subTest(holds=holds):
+                root = self.root / str(holds)
+                out = made(root)
+                with_page(root, out, holds)
+                self.assertEqual(self.run_it(root, out), (0, "taken: 1 reports, 2 files in the tar\n"))
+                there = root / "home/warehouse/data"
+                self.assertEqual({p.name: p.read_bytes() for p in there.iterdir()}, {p.name: p.read_bytes() for p in (out / "page").iterdir()})
+                body = (out / "body.md").read_text()
+                self.assertIn("is renewed with these companies", body)
+                self.assertEqual("no figure" in body, not holds)
+        self.assertIn("is not renewed", self.without_a_page())
+
+    def without_a_page(self) -> str:
+        out = made(self.root / "none")
+        self.assertEqual(self.run_it(self.root / "none", out)[0], 0)
+        return (out / "body.md").read_text()
+
+    def test_every_other_page_is_left(self) -> None:
+        fake = "0123456789abcdef" * 2
+        for name, (holds, change, word) in {
+            "a figure of a group that may not show any": (False, column("years", edinet=[E["reader"]]), "may not stand there"),
+            "a figure of a group that was never checked": (True, column("periods", edinet=[E["workshop"]], doc_sales=[None]), "may not stand there"),
+            "a figure of a sealed company": (True, column("years", edinet=[E["sealed"]], doc_sales=[None]), "may not stand there"),
+            "a report of a sealed company": (True, column("reports", edinet=[E["sealed"]], doc=[None]), "may not stand there"),
+            "a sealed company that is called held": (True, column("companies", state=["held", "held", "held"]), "wrong group"),
+            "a sealed company with reports here": (True, column("companies", held=[1, 1, 1]), "wrong group"),
+            "a figure with the report of another company": (True, column("years", doc_sales=["S100ABCE"]), "another company's report"),
+            "a page in the page": (True, column("years", element_sales=["<img src=x>"]), "more than text"),
+            "a key in the page": (True, column("years", element_sales=[fake]), "shaped like a key"),
+            "a column more": (True, column("years", note=["x"]), "other columns"),
+            "a column too short": (True, column("years", sales=[]), "other columns"),
+            "a place that is not there": (True, column("years", element_sales={"of": ["a"], "at": [4]}), "odd column"),
+            "one file more": (True, lambda d: (d / "x.js").write_text("x"), "other files"),
+            "one file less": (True, lambda d: (d / "years-00.json").unlink(), "other files"),
+            "one byte": (True, lambda d: (d / "years-00.json").write_bytes((d / "years-00.json").read_bytes() + b" "), "not what the index names"),
+            "made from other files": (True, lambda d: (d / "index.json").write_text((d / "index.json").read_text().replace("market/reader/manifest.json", "market/reader/other.json")), "made from other files"),
+            "a link": (True, lambda d: ((d / "years-00.json").unlink(), os.symlink("/etc/hostname", d / "years-00.json")), "not plain files"),
+        }.items():
+            with self.subTest(name):
+                root = self.root / re.sub(r"\W", "_", name)
+                out = made(root)
+                folder = with_page(root, out, holds)
+                before = {p.name: p.read_bytes() for p in (root / "home/warehouse/data").iterdir()}
+                change(folder)
+                code, said = self.run_it(root, out)
+                self.assertEqual(code, 1)
+                self.assertIn(word, said)
+                self.assertNotIn(fake, said)
+                self.assertEqual(before, {p.name: p.read_bytes() for p in (root / "home/warehouse/data").iterdir()})
+
+    def test_the_sealed_group_brings_no_page(self) -> None:
+        out = made(self.root, "sealed")
+        (out / "page").mkdir()
+        self.assertIn("was handed", self.run_it(self.root, out, "sealed")[1])
 
     def test_a_report_of_another_group_or_of_nobody(self) -> None:
         out = made(self.root / "a", doc_id="S100ABCE", lines=LINE.replace("ABCD", "ABCE"))

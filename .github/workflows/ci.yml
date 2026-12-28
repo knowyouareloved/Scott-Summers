@@ -210,8 +210,12 @@ jobs:
       run: mypy --config-file market/mypy.ini warehouse emissions
     - name: The tables and the day on which each figure was known; a snapshot with a fault is refused
       run: python -m pytest -q tests/test_warehouse_*.py tests/test_emissions_*.py
-    - name: The page of the warehouse is what a fresh build of the 136 gives
-      run: python -m warehouse.build --out cache/warehouse && python ../home/tools/warehouse_page.py --check
+    - name: The page of the warehouse is what a fresh build gives, of the 136 and of every group that is released
+      run: |
+        python -m market.release --get reader --work cache/market
+        python -m market.release --get workshop --work cache/market
+        python -m warehouse.build --out cache/warehouse --parts cache/market
+        python ../home/tools/warehouse_page.py --check
     - name: The gates of a load on the reports of the 136
       run: python -m market.quality --ours "$RUNNER_TEMP/known" | tee -a "$GITHUB_STEP_SUMMARY"
       shell: bash

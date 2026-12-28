@@ -89,7 +89,7 @@ const parts = (name) => index.tables[name].parts.map(({ file }) => { const raw =
 test("the figures are the frozen panels, all of them, each with the report and the label it stands under", () => {
   const own = { revenue: "sales", op_cash_flow: "operating_cash_flow" }, short = Object.fromEntries(lines("tokyo-comps/data/history/companies.csv").map((c) => [c.code, c.edinet_code]));
   for (const [name, file, value, first] of [["years", "history", "value", "first_value"], ["periods", "inyear", "ytd", "first_ytd"]]) {
-    const [t] = parts(name), place = new Map(t.edinet.map((e, i) => [`${e} ${t.year_end[i]} ${t.period?.[i] ?? ""}`, i])), panel = lines(`tokyo-comps/data/${file}/panel.csv`); let stated = 0;
+    const ours = new Set(Object.values(short)), all = parts(name), t = Object.fromEntries(Object.keys(all[0]).map((c) => [c, all.flatMap((p) => p[c].filter((_, i) => ours.has(p.edinet[i])))])), place = new Map(t.edinet.map((e, i) => [`${e} ${t.year_end[i]} ${t.period?.[i] ?? ""}`, i])), panel = lines(`tokyo-comps/data/${file}/panel.csv`); let stated = 0;
     for (const p of panel) {
       const c = own[p.metric] ?? p.metric, i = place.get(`${short[p.code]} ${p.fiscal_year_end} ${p.period ?? ""}`), where = `${p.code} ${p.fiscal_year_end} ${c}`; assert.ok(i !== undefined, where);
       assert.equal(t[c][i], Number(p[value]), where); assert.equal(t[`doc ${c}`][i], p.doc_id, where); assert.equal(t[`element ${c}`][i], p.element, where); if (t[`${c}_first`]) assert.equal(t[`${c}_first`][i], Number(p[first]), where);

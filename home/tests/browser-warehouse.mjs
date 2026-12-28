@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { serve, browsers } from "./serve.mjs";
 import { layout, rulesWith } from "./look.mjs";
 import { QUESTIONS } from "../warehouse/text.mjs";
+import { here } from "../warehouse/page.mjs";
 
 const pw = await browsers(), AXE = process.env.AXE || fileURLToPath(new URL("../../spendscape/node_modules/axe-core/axe.min.js", import.meta.url)), axe = existsSync(AXE), rules = rulesWith(axe && await readFile(AXE, "utf8"));
 if (process.env.AXE_REQUIRED && !axe) { console.error("the accessibility rules are missing"); process.exit(1); }
@@ -93,7 +94,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   });
   await check(`${engine}: without the files the page says so, without JavaScript what is here and the tables stand`, async () => {
     const p = await open("home/warehouse/#7203", { on: lost }); await p.waitForFunction(() => /did not load/.test(document.getElementById("found").textContent)); lost.rules["home/warehouse/data/companies-00.json"] = undefined; await p.fill("#q", "7203"); await p.waitForSelector("#hits button"); lost.rules["home/warehouse/data/companies-00.json"] = 404; await p.context().close();
-    const q = await open("home/warehouse/", { javaScriptEnabled: false, wait: null }); assert.match(await q.locator("main").innerText(), /need JavaScript[\s\S]*Reports and figures\s+136[\s\S]*companies/); assert.equal(await q.locator("form:visible").count(), 0); await q.context().close();
+    const q = await open("home/warehouse/", { javaScriptEnabled: false, wait: null }); assert.match(await q.locator("main").innerText(), new RegExp(`need JavaScript[\\s\\S]*Reports and figures\\s+${here.held[0].toLocaleString("en-US")}[\\s\\S]*companies`)); assert.equal(await q.locator("form:visible").count(), 0); await q.context().close();
   });
   await b.close();
 }

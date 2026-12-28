@@ -214,6 +214,8 @@ def reports_rules(name: str, whole: str) -> list[str]:
     legs = re.search(r"^    strategy:\n      max-parallel: 1\n      fail-fast: true\n      matrix:\n        leg: \[([\d, ]+)\]\n    steps:", jobs["fetch"], re.M)
     if not legs or len(legs[1].split(",")) > LEGS:
         out.append(f"{name}, job fetch: at most {LEGS} legs, one at a time, and the first that fails is the last")
+    if [s for j in jobs.values() for s in steps_of(j) if "warehouse_page.py" in s and "\n      if: inputs.group != 'sealed'\n" not in s] or "warehouse_page.py" in jobs["propose"]:
+        out.append(f"{name}: the page's tables are made in the job that only reads, and never when the sealed group is fetched")
     if set(re.findall(r"^ +GROUP: (.*)$", whole, re.M)) != {"${{ inputs.group }}"} or any("${{" in command(s) for j in jobs.values() for s in steps_of(j) if "run:" in s):
         out.append(f"{name}: the group comes from the press of the button, as a variable, and no expression stands inside a command")
     return out

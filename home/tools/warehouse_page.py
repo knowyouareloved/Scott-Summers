@@ -12,6 +12,8 @@ reports    one row per report of the companies that are not sealed
 years      one row per company and fiscal year, as the newest report states it, with that report beside every figure
 periods    the same for the first quarter, the half, three quarters and the year, each counted from the start of the year
 
+A group whose gates do not all hold (data/market/<group>/quality.json) is `unchecked`: its reports are listed as held, and no figure of theirs is written.
+
 A column is a list. One that repeats itself is {"of": the different values, "at": which}. A table is cut into parts by company
 (number of the EDINET code modulo the number of parts), so that one company needs one part and a question about all needs all of them.
 """
@@ -29,7 +31,7 @@ HOME = Path(__file__).resolve().parents[1]
 COMPS = HOME.parent / "tokyo-comps"
 OUT = HOME / "warehouse" / "data"
 PART = 6000          # rows of a table per file, about
-INPUTS = ["market/census/filers.csv", "market/census/reports.csv.gz", "market/industries.csv", "history/facts.csv", "inyear/facts.csv"]
+INPUTS = ["market/census/filers.csv", "market/census/reports.csv.gz", "market/industries.csv", "history/facts.csv", "inyear/facts.csv", "live/history/filings.json", "live/inyear/filings.json"]
 MONEY = {"revenue": "sales", "operating_income": "operating_income", "ordinary_income": "ordinary_income", "pretax_income": "pretax_income", "net_income": "net_income"}
 YEARS = {**MONEY, "total_assets": "total_assets", "net_assets": "net_assets", "equity": "equity", "op_cash_flow": "operating_cash_flow", "operating_margin": "operating_margin",
          "equity_ratio": "equity_ratio", "roe": "roe", "eps": "eps", "bps": "bps", "employees": "employees"}
@@ -77,7 +79,15 @@ def query(con: Any, text: str) -> list[Row]:
     return [dict(zip(names, r, strict=True)) for r in got.fetchall()]
 
 
-def companies(con: Any) -> list[Row]:
+def unchecked(comps: Path = COMPS) -> list[str]:
+    """The groups whose figures stay out: every one but the 136, unless its gates are in the repository and all of them hold."""
+    def good(group: str) -> bool:
+        path = comps / "data" / "market" / group / "quality.json"
+        return path.is_file() and json.loads(path.read_text(encoding="utf-8"))["holds"] is True
+    return [g for g in ("reader", "workshop", "sealed") if not good(g) or g == "sealed"]
+
+
+def companies(con: Any, closed: list[str]) -> list[Row]:
     former: dict[str, list[str]] = {}
     for r in query(con, "select edinet_code, name_ja from company_name group by all order by edinet_code, max(valid_from) desc, name_ja"):
         former.setdefault(r["edinet_code"], []).append(r["name_ja"])
@@ -91,7 +101,7 @@ def companies(con: Any) -> list[Row]:
         plain = {unicodedata.normalize("NFKC", r["name_ja"]).replace(" ", "")}
         was = [n for n in former.get(r["edinet_code"], []) if (p := unicodedata.normalize("NFKC", n).replace(" ", "")) not in plain and not plain.add(p)]  # type: ignore[func-returns-value]
         out.append({"edinet": r["edinet_code"], "code": None if r["code"] == "0000" else r["code"], "name": r["name_ja"], "name_en": r["name_en"] or None, "other_names": " / ".join(was) or None,
-                    "industry": INDUSTRIES.get(r["industry"]), "industry_ja": r["industry"], "state": "sealed" if r["grp"] == "sealed" else "held" if r["n_held"] else "not held",
+                    "industry": INDUSTRIES.get(r["industry"]), "industry_ja": r["industry"], "state": "sealed" if r["grp"] == "sealed" else "not held" if not r["n_held"] else "unchecked" if r["grp"] in closed else "held",
                     "annual": r["n_annual"], "half_year": r["n_half"], "quarter": r["n_quarter"], "amendment": r["n_amendments"], "held": r["n_held"],
                     "first_filed": r["first_filed"], "last_filed": r["last_filed"]})
     return out
@@ -130,12 +140,14 @@ def reports(con: Any) -> list[Row]:
     return rows
 
 
-def figures(con: Any, table: str, metrics: dict[str, str]) -> list[Row]:
+def figures(con: Any, table: str, metrics: dict[str, str], closed: list[str] | None = None) -> list[Row]:
     """One row per company and year (and period): the figure the newest report states, that report, and the element it stands under. Group figures; the
     company's own only where it has never reported group figures of that kind, as in data/history/panel.csv."""
     key = ("edinet_code", "fiscal_year_end") + (("period",) if table == "in_year" else ())
     where = '"primary" = 1' + (" and basis = 'ytd'" if table == "in_year" else "")
     names = ", ".join(f"'{m}'" for m in metrics)
+    if closed:
+        where += f""" and edinet_code not in (select edinet_code from company where grp in ({', '.join(f"'{g}'" for g in closed)}))"""
     rows = query(con, f"""
         with own as (select * from "{table}" where {where} and metric in ({names})),
              grouped as (select distinct edinet_code, metric from own where scope = 'consolidated'),
@@ -188,8 +200,9 @@ def build(warehouse: Path) -> dict[str, bytes]:
     from warehouse import tables
     con = tables.connect(warehouse)
     files: dict[str, bytes] = {}
-    who = companies(con)
-    data = {"companies": who, "reports": reports(con), "years": figures(con, "annual", YEARS), "periods": figures(con, "in_year", PERIODS)}
+    closed = unchecked()
+    who = companies(con, closed)
+    data = {"companies": who, "reports": reports(con), "years": figures(con, "annual", YEARS, closed), "periods": figures(con, "in_year", PERIODS, closed)}
     sealed = {c["edinet"] for c in who if c["state"] == "sealed"}
     for name, rows in data.items():
         if name != "companies" and (seen := sealed & {r["edinet"] for r in rows}):
@@ -201,9 +214,9 @@ def build(warehouse: Path) -> dict[str, bytes]:
     return files
 
 
-def inputs() -> dict[str, str]:
-    more = sorted(str(p.relative_to(COMPS / "data")) for p in (COMPS / "data" / "market").glob("*/manifest.json"))
-    return {name: sha((COMPS / "data" / name).read_bytes()) for name in [*INPUTS, *more]}
+def inputs(comps: Path = COMPS) -> dict[str, str]:
+    more = sorted(str(p.relative_to(comps / "data")) for name in ("manifest", "quality") for p in (comps / "data" / "market").glob(f"*/{name}.json"))
+    return {name: sha((comps / "data" / name).read_bytes()) for name in [*INPUTS, *more]}
 
 
 def main(argv: list[str] | None = None) -> int:

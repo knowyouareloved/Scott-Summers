@@ -40,6 +40,7 @@ sys.path.insert(0, str(ROOT / "tokyo-comps"))
 from market import census as ce  # noqa: E402
 from market import rehearse as rh  # noqa: E402
 from market import split  # noqa: E402
+from market.fetch import read_reports  # noqa: E402
 from pipeline import synthetic as sy  # noqa: E402
 
 # Python runs a file of this name at every start.
@@ -116,6 +117,7 @@ class Github:
         self.base, self.run, self.log = base, 0, ""
         for name in ("cache", "artifacts", "releases", "bin", "python"):
             (base / name).mkdir(parents=True)
+        (base / "bin" / "node").symlink_to(shutil.which("node") or "node")
         for name, text in (("gh", GH), ("pip", "#!/bin/sh\n"), ("python", f'#!/bin/sh\nexec "{sys.executable}" "$@"\n'), ("python3", f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')):
             (base / "bin" / name).write_text(text)
             (base / "bin" / name).chmod(0o755)
@@ -136,6 +138,18 @@ class Github:
         sh("git", "add", "-A", cwd=there)
         sh("git", "-c", "user.name=owner", "-c", "user.email=owner@example.invalid", "commit", "-qm", message, cwd=there)
         sh("git", "push", "-q", "origin", "HEAD:main", cwd=there)
+
+    def page(self) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+        """On the branch of the pull request: {state: companies} and {table: companies with a row}. And the committed pages are what home/build.mjs writes."""
+        there, out = self.base / "job", {}
+        sh("node", "home/build.mjs", "--check", cwd=there)
+        for file in sorted((there / "home/warehouse/data").glob("*-*.json")):
+            table = {c: v if isinstance(v, list) else [None if i is None else v["of"][i] for i in v["at"]] for c, v in json.loads(file.read_text(encoding="utf-8")).items()}
+            out.setdefault(file.name.split("-")[0], []).append(table)
+        states: dict[str, set[str]] = {}
+        for code, state in zip(out["companies"][0]["edinet"], out["companies"][0]["state"], strict=True):
+            states.setdefault(state, set()).add(code)
+        return states, {name: {e for t in tables for e in t["edinet"]} for name, tables in out.items()}
 
     def merge(self) -> None:
         sh("git", "update-ref", "refs/heads/main", "refs/heads/" + (self.base / "pr").read_text().strip(), cwd=self.origin)
@@ -263,10 +277,25 @@ def main(argv: list[str]) -> int:
     ce.ask(rh.client(rh.Server(world, clock), world["today"]), days, float("inf"), clock, lambda *a: None)
 
     def begin(there: Path) -> None:
-        for name in ("spendscape", "home", *(f"tokyo-comps/{x}" for x in ("arena", "lab", "nowcast", "guidance", "tide", "research", "tests", "data/history/filings", "data/inyear/filings", "data/facts",
-                                                                          "data/provenance", "data/live", "data/history_synthetic", "data/inyear_synthetic"))):
-            shutil.rmtree(there / name, ignore_errors=True)         # nothing in the two workflows reads them, and sixty clones take their time
-        ce.build(days, there / "tokyo-comps/data/market/census", world["today"])
+        """The invented companies beside three of ours, whose reports the page shows. What nothing in the two workflows reads goes: sixty clones take their time."""
+        for name in ("spendscape", *(f"tokyo-comps/{x}" for x in ("lab", "tests", "data/facts", "data/provenance", "data/history_synthetic", "data/inyear_synthetic"))):
+            shutil.rmtree(there / name, ignore_errors=True)
+        for part in ("history", "inyear"):
+            folder = there / "tokyo-comps/data" / part
+            index = json.loads((folder / "filings.json").read_text(encoding="utf-8"))
+            index["filings"] = {d: r for d, r in index["filings"].items() if r["code"] in ("7203", "6501", "2651")}
+            (folder / "filings.json").write_text(json.dumps(index), encoding="utf-8")
+            for path in (folder / "filings").iterdir():
+                if path.name.split(".")[0] not in index["filings"]:
+                    path.unlink()
+        census = there / "tokyo-comps/data/market/census"
+        ours = [r for r in read_reports(census / "reports.csv.gz") if r["edinet_code"] in split.known_filers()]
+        said = ce.build(days, census, world["today"])
+        rows = sorted([*ours, *read_reports(census / "reports.csv.gz")], key=lambda r: (r["listed_on"], r["doc_id"]))
+        who = ce.filers(rows)
+        (census / "reports.csv.gz").write_bytes(gzip.compress(ce.to_csv(rows, ce.COLUMNS).encode(), mtime=0))
+        (census / "filers.csv").write_text(ce.to_csv(who, ce.FILER_COLUMNS), encoding="utf-8")
+        (census / "census.json").write_text(json.dumps({**said, "reports": len(rows), "companies": len(who)}), encoding="utf-8")
     hub.commit(begin, "an invented census")
     data = "tokyo-comps/data/market/reader/"
 
@@ -286,6 +315,9 @@ def main(argv: list[str]) -> int:
     expect(len(again) <= 21, f"only the 20 drawn and the one refused were asked for twice ({len(again)})")
     body = (base / "pr.md").read_text()
     expect("Not to be used yet" in body and "| adds up | 1 |" in body, "the planted wrong profit is counted and the group is marked")
+    states, tables = hub.page()
+    expect(len(states["held"]) == 3 and states["unchecked"] <= tables["reports"] and not states["unchecked"] & (tables["years"] | tables["periods"]),
+           f"the page names {len(states['unchecked'])} companies whose figures are being checked and shows none of them")
     hub.merge()
 
     print("4  merged, the cache is lost, and pressed again")
@@ -299,6 +331,9 @@ def main(argv: list[str]) -> int:
     (base / "cache").mkdir()
     hub.commit(lambda there: shutil.rmtree(there / data), "start again")
     expect(hub.press("reader") == "" and "Not to be used" not in (base / "pr.md").read_text(), "every gate holds")
+    states, tables = hub.page()
+    expect("unchecked" not in states and len(states["held"]) > 5 and states["held"] <= tables["years"] and not states["sealed"] & set().union(*(v for k, v in tables.items() if k != "companies")),
+           f"the page shows {len(states['held'])} companies with their figures, and of the sealed ones their number of reports")
     hub.merge()
     expect(hub.press("sealed") == "may" and "have no verdict yet" in hub.log, "sealed stays shut: nobody has read the figures")
 
@@ -313,7 +348,8 @@ def main(argv: list[str]) -> int:
     unseen = "tokyo-comps/docs/UNSEEN.md"
     hub.commit(lambda there: (there / unseen).write_text((there / unseen).read_text().replace("**Status: draft", "**Status: final")), "the protocol")
     expect(hub.press("sealed") == "load" and "| complete |" in hub.log, "ten legs are too few here: the gate 'complete' stops it, nothing is released")
-    expect(hub.press("sealed") == "", "one more press goes through")
+    page = sh("git", "rev-parse", "main:home/warehouse", cwd=hub.origin)
+    expect(hub.press("sealed") == "" and sh("git", "rev-parse", "HEAD:home/warehouse", cwd=base / "job") == page, "one more press goes through, and the page stays as it is")
     tar = next((base / "releases").glob("reports-sealed-*/*.tar"))
     names = sh("tar", "-tf", str(tar), cwd=base).split()
     expect(names and all(n.endswith((".sealed", ".ledger.json")) for n in names) and "read_by_hand" not in (base / "pr.md").read_text(), "and what comes out is sealed")
@@ -326,7 +362,7 @@ def main(argv: list[str]) -> int:
     expect(codes and not [c for c in codes if split.group(c) == "sealed"], f"{len(codes)} companies in the table, none of the sealed group")
     expect(len(list(next((base / "releases").glob("emissions-*")).iterdir())) == 13, "thirteen files in the release")
     hub.merge()
-    expect(hub.press("", workflow="emissions.yml") == "" and "nothing to commit" not in hub.log and "[new branch]" not in hub.log, "a second time: nothing new, no pull request")
+    expect(hub.press("", workflow="emissions.yml") == "" and "nothing to commit" not in hub.log and "[new branch]" not in hub.log and len(list((base / "releases").glob("emissions-*"))) == 1, "a second time: nothing new, no pull request, no release")
     print("ALL AS IT MUST BE")
     return 0
 

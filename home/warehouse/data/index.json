@@ -11,7 +11,9 @@
   "market/census/reports.csv.gz": "df054a552677146ea1cee60300cfb024c7bc5a7dd13c455ccb70175e92b2502e",
   "market/industries.csv": "b03aed5add39e8ab70519b30c8dd7f08bd0eb01c94a91124bc86cb5838e25a30",
   "history/facts.csv": "738af94a7c4934f4386f94fc65ee91378f55132bbe3c0a63e2100d4c8d261237",
-  "inyear/facts.csv": "946b719cf8244b820e34c33f62ce73d5a4854295d9b84a2b2f61076e564ed5d1"
+  "inyear/facts.csv": "946b719cf8244b820e34c33f62ce73d5a4854295d9b84a2b2f61076e564ed5d1",
+  "live/history/filings.json": "fb8c7811f44eae01c7f854868152a47582a067a3745ee77b6c6f5fab3d49a375",
+  "live/inyear/filings.json": "65e7cf6fd2a80b596941102e2f9ca17210fa67484de50fdb48c7631caf4e1c1c"
  },
  "tables": {
   "companies": {

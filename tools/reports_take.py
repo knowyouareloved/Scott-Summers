@@ -6,8 +6,9 @@
 The writing job believes nothing about what it was handed. It takes the files by name and no other, compares the tar file with its
 manifest and every part with its checksum, holds the ledger against the census this checkout has, and looks for keys in every line.
 Then it puts the small files into tokyo-comps/data/market/<group>/ and writes body.md, the text of the pull request, from numbers
-it has looked at. The tar file stays in DIR for the release. Anything odd, and nothing is taken.
-Standard library only: no installed package runs in a job with the right to write."""
+it has looked at. The tar file stays in DIR for the release. DIR/page, if it is there, holds the tables of the page "Look up a company"
+made with this group: they go into home/warehouse/data after the same look, and home/build.mjs writes the pages from them. Anything
+odd, and the job ends here. Standard library only: no installed package runs in a job with the right to write."""
 from __future__ import annotations
 
 import argparse
@@ -23,10 +24,11 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "tokyo-comps"), str(ROOT / "tools")]
+sys.path[:0] = [str(ROOT / "tokyo-comps"), str(ROOT / "tools"), str(ROOT / "home" / "tools")]
 from find_keys import keys_in  # noqa: E402
 from market.release import LEDGER, SCHEMA  # noqa: E402  (standard library only, like this file)
 from market.split import group as group_of  # noqa: E402
+from warehouse_page import inputs, unchecked  # noqa: E402
 
 GROUPS = ("reader", "workshop", "sealed")
 SMALL = {"manifest.json": 200_000, "ledger.csv.gz": 20_000_000, "quality.json": 20_000}
@@ -109,7 +111,7 @@ def look(folder: Path, group: str, tag: str, census: Path) -> tuple[dict[str, by
     """The small files, the manifest, the gates and the ledger; or ValueError."""
     small = {**SMALL, **(SHEET if group == "reader" else {})}
     tar = folder / f"{group}-parts.tar"
-    there = {p.name for p in folder.iterdir()}
+    there = {p.name for p in folder.iterdir()} - ({"page"} if group != "sealed" else set())
     need(group in GROUPS and there == {*small, tar.name}, f"expected {sorted([*small, tar.name])}, was handed {sorted(there)}")
     for name, most in {**small, tar.name: TAR}.items():
         path = folder / name
@@ -138,7 +140,48 @@ def look(folder: Path, group: str, tag: str, census: Path) -> tuple[dict[str, by
     return got, said, gates, rows
 
 
-def body(group: str, said: dict[str, Any], gates: dict[str, Any], rows: dict[str, dict[str, str]]) -> str:
+PAGE, PAGE_FILE = {"companies", "reports", "years", "periods"}, 8_000_000
+
+
+def column(value: Any) -> list[Any]:
+    """A column of the page's tables as a list; it may come as its different values and which of them stands where."""
+    if isinstance(value, dict):
+        need(set(value) == {"of", "at"} and all(i is None or (type(i) is int and 0 <= i < len(value["of"])) for i in value["at"]), "page: an odd column")
+        value = [None if i is None else value["of"][i] for i in value["at"]]
+    need(all(v is None or isinstance(v, (int, float)) or (isinstance(v, str) and not re.search(r"[\x00-\x1f\x7f<>]", v)) for v in value), "page: more than text and numbers")
+    return value
+
+
+def page(folder: Path, root: Path) -> dict[str, bytes]:
+    """The tables a visitor sees, or ValueError. The group's manifest and gates are already in `root`: who may show figures is asked there, not believed."""
+    comps, now = root / "tokyo-comps", root / "home" / "warehouse" / "data"
+    need(all(p.is_file() and not p.is_symlink() and p.stat().st_size <= PAGE_FILE for p in folder.iterdir()), "page: not plain files of the expected size")
+    got = {p.name: p.read_bytes() for p in folder.iterdir()}
+    index, before = json.loads(got["index.json"]), json.loads((now / "index.json").read_text(encoding="utf-8"))
+    need(set(index) == set(before) and set(index["tables"]) == PAGE and index["inputs"] == inputs(comps) and all(index[k] == before[k] for k in ("schema", "source")), "page: index.json says other things, or was made from other files")
+    census = json.loads((comps / "data/market/census/census.json").read_text(encoding="utf-8"))
+    need(index["census"] == {k: census[k] for k in index["census"]}, "page: another census")
+    listed = [(name, part) for name, t in index["tables"].items() for part in t["parts"]]
+    need(set(got) == {"index.json", *(p["file"] for _, p in listed)} and len(got) == len(listed) + 1, "page: other files than the index names")
+    whose = {r["doc_id"]: r["edinet_code"] for r in csv.DictReader(io.StringIO(unzipped((comps / "data/market/census/reports.csv.gz").read_bytes())))}
+    closed = {"sealed", *unchecked(comps)}
+    for name, part in listed:
+        need(re.fullmatch(rf"{name}-\d\d+\.json", part["file"]) and (len(got[part["file"]]), hashlib.sha256(got[part["file"]]).hexdigest()) == (part["bytes"], part["sha256"]), f"page: {part['file']} is not what the index names")
+        text = got[part["file"]].decode("utf-8")
+        need(not keys_in(text), f"page: {part['file']} holds something shaped like a key")
+        table = {c: column(v) for c, v in json.loads(text).items()}
+        need(list(table) == list(json.loads((now / before["tables"][name]["parts"][0]["file"]).read_text(encoding="utf-8"))) and {len(v) for v in table.values()} == {part["rows"]}, f"page: {part['file']} has other columns")
+        for i, code in enumerate(table["edinet"]):
+            group = group_of(code)
+            if name == "companies":
+                need((table["state"][i] == "sealed") == (group == "sealed") and (group != "sealed" or not table["held"][i]), f"page: {code} stands in the wrong group")
+            else:
+                need(group not in ({"sealed"} if name == "reports" else closed), f"page: {name} shows {code}, a company of the group {group}, which may not stand there")
+                need(all(whose.get(table[c][i], code) == code for c in table if c.startswith("doc") and table[c][i]), f"page: a figure of {code} leads to another company's report")
+    return got
+
+
+def body(group: str, said: dict[str, Any], gates: dict[str, Any], rows: dict[str, dict[str, str]], shown: bool) -> str:
     held = sum(r["status"] == "held" for r in rows.values())
     lines = [f"Reports of the group {group}: {held:,} held, {len(rows) - held:,} listed with a reason, {said['bytes'] / 1e6:.1f} MB of lines in the release "
              f"[{said['tag']}]({said['url'].rsplit('/', 1)[0].replace('/download/', '/tag/')}). This pull request holds their checksums.", ""]
@@ -147,6 +190,9 @@ def body(group: str, said: dict[str, Any], gates: dict[str, Any], rows: dict[str
                   "can only be mended with these lines at hand.", ""]
     lines += ["| Gate | Found | Among | Less than | |", "|---|---:|---:|---:|---|"]
     lines += [f"| {x['name']} | {x['bad']:,} | {x['of']:,} | {x['most']:.1%} | {'holds' if x['holds'] else '**fails**'} |" for x in gates["checks"]]
+    if group != "sealed":
+        lines += ["", "The page \"Look up a company\" is renewed with these companies" + ("." if gates["holds"] else ", their reports only and no figure, because a gate does not hold.") if shown else
+                  "The page \"Look up a company\" is not renewed: the tables could not be built with this group. The page of the run, job load, says why."]
     lines += ["", "What each gate counts: `tokyo-comps/market/quality.py`. Close and reopen this pull request to start the checks."]
     if group == "reader":
         lines += ["", "Before the sealed group can be fetched, somebody has to read the 200 figures in `tokyo-comps/data/market/reader/read_by_hand.csv` "
@@ -171,7 +217,18 @@ def main(argv: list[str]) -> int:
     into.mkdir(parents=True, exist_ok=True)
     for name, data in got.items():
         (into / name).write_bytes(data)
-    (args.apply / "body.md").write_text(body(args.group, said, gates, rows), encoding="utf-8")
+    if shown := (args.apply / "page").exists():
+        try:
+            tables = page(args.apply / "page", args.root)
+        except (ValueError, KeyError, TypeError, OSError, EOFError, AttributeError) as e:
+            print(f"the page is not taken: {type(e).__name__}: {e}", file=sys.stderr)
+            return 1
+        there = args.root / "home" / "warehouse" / "data"
+        for path in there.glob("*.json"):
+            path.unlink()
+        for name, data in tables.items():
+            (there / name).write_bytes(data)
+    (args.apply / "body.md").write_text(body(args.group, said, gates, rows, shown), encoding="utf-8")
     print(f"taken: {len(rows)} reports, {len(said['files'])} files in the tar")
     return 0
 

@@ -55,6 +55,7 @@ jobs:
         name: ministry
         path: tokyo-comps/cache/emissions/*.xlsx
         retention-days: 30
+        overwrite: true
     - name: The checks and the table
       shell: bash
       working-directory: tokyo-comps
@@ -67,6 +68,7 @@ jobs:
           tokyo-comps/data/emissions/emission.csv.gz
           tokyo-comps/data/emissions/summary.json
         retention-days: 30
+        overwrite: true
   propose:
     name: 'propose: a release and a pull request'
     needs: take
@@ -96,6 +98,7 @@ jobs:
         GH_TOKEN: ${{ github.token }}
         TAG: emissions-${{ github.run_id }}
       run: |
+        if [ -z "$(git status --porcelain tokyo-comps/data/emissions)" ]; then echo "Nothing new, so no release."; exit 0; fi
         gh release view "$TAG" > /dev/null 2>&1 ||
           gh release create "$TAG" "$RUNNER_TEMP"/emissions/files/*.xlsx --target "$GITHUB_SHA" --latest=false --title "The environment ministry's files" --notes-file "$RUNNER_TEMP/emissions/body.md"
     - name: A branch and a pull request

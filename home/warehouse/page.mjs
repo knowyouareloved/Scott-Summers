@@ -13,10 +13,11 @@ const reader = (raw) => (c) => (Array.isArray(raw[c]) ? raw[c] : raw[c].at.map((
 const column = reader(JSON.parse(at("companies-00.json")));
 const state = column("state"), KINDS = ["annual", "half_year", "quarter", "amendment", "held"], counts = Object.fromEntries(KINDS.map((k) => [k, column(k)]));
 /** Of each state: companies, then the reports of each kind on the census's lists, then the ones held. */
-export const here = Object.fromEntries(["held", "not held", "sealed"].map((s) => [s, [state.filter((x) => x === s).length, ...KINDS.map((k) => counts[k].reduce((n, v, i) => n + (state[i] === s ? v : 0), 0))]]));
+export const here = Object.fromEntries(["held", "unchecked", "not held", "sealed"].filter((s) => s !== "unchecked" || state.includes(s)).map((s) => [s, [state.filter((x) => x === s).length, ...KINDS.map((k) => counts[k].reduce((n, v, i) => n + (state[i] === s ? v : 0), 0))]]));
 /** Something to read before anybody asks: the last five years of one company, as the table years has them. */
 const SHOWN = "E02144", five = (() => {
-  const [edinet, end, sales, income, doc] = ["edinet", "year_end", "sales", "operating_income", "doc sales"].map(reader(JSON.parse(at("years-00.json"))));
+  const all = index.tables.years.parts, mine = all[Number(SHOWN.slice(1)) % all.length].file;    // the part a company is in: home/tools/warehouse_page.py
+  const [edinet, end, sales, income, doc] = ["edinet", "year_end", "sales", "operating_income", "doc sales"].map(reader(JSON.parse(at(mine))));
   return edinet.flatMap((e, i) => (e === SHOWN && sales[i] !== null && income[i] !== null ? [{ end: end[i], sales: sales[i], income: income[i], doc: doc[i] }] : [])).sort((a, b) => (a.end < b.end ? 1 : -1)).slice(0, 5);
 })();
 const packed = (table) => (index.tables[table].parts.reduce((n, p) => n + gzipSync(at(p.file)).length, 0) / 1e6).toFixed(1);
@@ -42,7 +43,7 @@ function page(lang, { shell, esc, more, CODE }) {
   <div class="scrolls" id="scrolls" tabindex="0" role="region" aria-labelledby="caption"><table id="table"><caption id="caption"><span>${t.hereCaption}</span></caption>
     <thead><tr>${t.heads.map((x) => (x ? `<th scope="col" class="n">${x}</th>` : "<td></td>")).join("")}</tr></thead>
     <tbody>${Object.entries(here).map(([s, v]) => `<tr><th scope="row">${t.states[s]}</th>${v.map((n) => `<td class="n">${n.toLocaleString("en-US")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-  <div id="after"><p>${t.sealed}</p><p>${t.notYet}</p></div>
+  <div id="after"><p>${t.sealed}</p><p>${t.notYet}</p>${here.unchecked ? `<p>${t.unchecked}</p>` : ""}</div>
   <p class="do"><button type="button" class="go" id="more" hidden>${w.more}</button> <button type="button" class="plain" id="csv" hidden>${w.csv}</button></p>
 </section>
 <section class="wrap hold" aria-labelledby="tables">

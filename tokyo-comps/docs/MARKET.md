@@ -196,8 +196,10 @@ are one or two, and a share made of one company says little: 211 companies in ma
 
 1. **may**, without the key: the sealed group is refused as long as something is missing (below).
 2. **fetch**, with the key and without the right to write: up to ten legs of 285 minutes, one after another in the same run, because GitHub ends a job after six hours. A leg goes on where the last one stopped. The reader group should need two, the workshop six.
-3. **load**, without the key: the gates.
-4. **propose**, without the key and without a package of others: looks at every file (`tools/reports_take.py`), makes the release and opens a pull request with the checksums.
+3. **load**, without the key: the gates, and then the tables of the page ["Look up a company"](../../home/README.md), built from the 136, this group and every group released before.
+4. **propose**, without the key and without a package of others: looks at every file (`tools/reports_take.py`), makes the release and opens a pull request with the checksums and the renewed page. One merge brings both.
+
+A group with a gate that does not hold comes without figures: the page says that its reports have been read and its figures are being checked. If the tables cannot be built at all, the old page stays, the lines are handed over all the same, and the pull request says so. The sealed group never changes the page.
 
 One press is enough unless something says stop. A second press is needed when EDINET answered "too many requests" twice or refused five questions in a row: going on by itself would overrule EDINET, so wait a day. It is also needed when ten legs were too few, or when a machine died on the way. Nothing held is fetched twice, except twenty reports drawn by lot, which are compared with what the last run left. What a run holds lasts seven days without a press, a release for good.
 
@@ -208,14 +210,12 @@ The release is public as soon as the run is green, before the pull request is me
 **The sealed group** starts only when all of this is merged: the reader group's `quality.json` with every gate, made with the reader as it is now; `read_by_hand.csv` with 200 verdicts, at most one not `right`; and `UNSEEN.md` no longer a draft. The workflow asks
 before the key is used and `market/fetch.py` asks again, so it is the same on a private computer. Like the seal, this keeps an order of work. It is no lock against somebody who changes the program.
 
-| After the merge | Command, in `tokyo-comps/` | Who |
+| To work with the reports after the merge | Command, in `tokyo-comps/` | Who |
 |---|---|---|
 | Get the lines | `python -m market.release --get reader --work cache/market` | anybody |
 | Build the warehouse | `python -m warehouse.build --out cache/warehouse --parts cache/market` | anybody |
 | Read the 200 figures | the sheet `data/market/reader/read_by_hand.csv` | a person, about four hours at a minute or so each |
-| Renew the pages and the studies | [`WAREHOUSE.md`](WAREHOUSE.md), `home/README.md` | whoever works on them |
-
-No page changes by itself after a merge.
+| Run the studies on more companies | [`WAREHOUSE.md`](WAREHOUSE.md) says how to get the tables they read | whoever works on them |
 
 `.github/workflows/market.yml` is the census, started the same way. The job with the key runs one command there, which asks for lists and can open no document. `tools/land_check.py` holds all of this in place: which workflows there are, what may stand beside the key, and what the
 writing jobs may do.
