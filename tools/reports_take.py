@@ -36,6 +36,10 @@ SEAL = b"SEALED: not to be read"
 SAID = {"schema", "group", "tag", "url", "bytes", "sha256", "files"}
 ROW = {"doc_id": r"S[0-9A-Z]{7}", "status": "held|empty|failed|gone", "part": r"\d{1,5}", "zip_bytes": r"\d{0,9}", "zip_sha256": r"([0-9a-f]{64})?",
        "lines": r"\d{0,6}", "read": "(yes|no)?", "failed_checks": "[a-z_ ]{0,60}", "why": r"[A-Za-z ]{0,40}"}
+# The same in the ledger of a part, which goes into the release as it is: of a sealed report, too, only what fetch.py may say about it.
+ENTRY = {**{k: ROW[k] for k in ("doc_id", "status", "zip_bytes", "zip_sha256", "lines", "read", "why")}, "edinet_code": r"E\d{5}", "doc_type": r"\d{3}",
+         "listed_on": r"20\d\d-\d\d-\d\d", "asked_on": r"20\d\d-\d\d-\d\d", "standard": "IFRS|USGAAP|JGAAP"}
+LEDGER_OF_PART = {"part", "group", "file", "bytes", "sha256", "labels", "reports"}
 HEAD = "doc_id\telement\tcontext\tunit\tvalue"
 
 
@@ -49,6 +53,13 @@ def unzipped(data: bytes, most: int = UNPACKED) -> str:
         raw = f.read(most + 1)
     need(len(raw) <= most, "a file is too large unpacked")
     return raw.decode("utf-8")
+
+
+def plain(r: dict[str, Any]) -> bool:
+    """One report in the ledger of a part: names, days, checksums, the names of checks and of what it gives. No figure."""
+    checks, gives = r.get("checks", {}), r.get("gives", [])
+    return (all(re.fullmatch(ENTRY[k], str(v)) if k in ENTRY else k in ("checks", "gives") for k, v in r.items())
+            and all(re.fullmatch("[a-z_]{3,12}", k) and v in ("pass", "fail") for k, v in checks.items()) and set(gives) <= {"revenue", "operating_income"})
 
 
 def parts(tar: Path, said: dict[str, Any], group: str) -> set[str]:
@@ -69,6 +80,7 @@ def parts(tar: Path, said: dict[str, Any], group: str) -> set[str]:
             need(not keys_in(text), f"{m.name} holds something shaped like a key")
             if m.name.endswith(".json"):
                 led = json.loads(text)
+                need(set(led) == LEDGER_OF_PART and all(plain(r) for r in led["reports"]), f"{m.name} says more than a ledger does")
                 need(led["group"] == group and all(group_of(r["edinet_code"]) == group for r in led["reports"]), f"{m.name} is of another group")
                 continue
             need(text.startswith(HEAD + "\n"), f"{m.name} has other columns")

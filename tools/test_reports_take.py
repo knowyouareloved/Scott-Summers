@@ -31,12 +31,12 @@ def made(root: Path, group: str = "reader", lines: str = LINE, **row: object) ->
     census.mkdir(parents=True)
     parts.mkdir()
     (census / "reports.csv.gz").write_bytes(gzip.compress(f"doc_id,edinet_code\nS100ABCD,{E[group]}\nS100ABCE,{E['reader' if group != 'reader' else 'workshop']}\n".encode()))
-    report = {"doc_id": "S100ABCD", "edinet_code": E[group], "status": "held", "part": 1, "zip_bytes": 9, "zip_sha256": "0" * 64, "lines": 1, "read": "yes", "checks": {"sales": "pass"}, **row}
+    report = {"doc_id": "S100ABCD", "edinet_code": E[group], "doc_type": "120", "listed_on": "2024-06-20", "standard": "IFRS", "status": "held", "zip_bytes": 9, "zip_sha256": "0" * 64, "lines": 1, "read": "yes", "checks": {"sales": "pass"}, "gives": ["revenue"], **row}
     packed = gzip.compress((rt.HEAD + "\n" + lines).encode())
     (parts / ("00001.sealed" if group == "sealed" else "00001.lines.gz")).write_bytes(rt.SEAL + packed if group == "sealed" else packed)
-    (parts / "00001.ledger.json").write_text(json.dumps({"part": 1, "group": group, "reports": [report]}))
+    (parts / "00001.ledger.json").write_text(json.dumps({"part": 1, "group": group, "file": "x", "bytes": 1, "sha256": "0" * 64, "labels": {}, "reports": [report]}))
     tag = f"reports-{group}-7"
-    release.pack(parts, {str(report["doc_id"]): report}, group, tag, out)
+    release.pack(parts, {str(report["doc_id"]): {**report, "part": 1}}, group, tag, out)
     gates = {"schema": "x", "group": group, "reader_sha256": "0" * 64, "hand_over": True, "holds": False,
              "checks": [{"name": "adds up", "bad": 1, "of": 9, "most": 0.005, "holds": False}]}
     if group == "reader":
@@ -133,6 +133,14 @@ class Take(unittest.TestCase):
         self.assertIn("another group", self.run_it(self.root / "a", out)[1])
         out = made(self.root / "b", doc_id="S100ZZZZ", lines=LINE.replace("ABCD", "ZZZZ"))
         self.assertIn("the census here does not", self.run_it(self.root / "b", out)[1])
+
+    def test_a_figure_of_a_sealed_report_does_not_leave_with_the_ledger(self) -> None:
+        for n, more in enumerate(({"sales": 123456789}, {"why": "sales of 123456789 yen"}, {"checks": {"sales": "123456789"}}, {"gives": ["123456789"]})):
+            with self.subTest(more):
+                root = self.root / str(n)
+                code, said = self.run_it(root, made(root, "sealed", **more), "sealed")
+                self.assertEqual(code, 1)
+                self.assertNotIn("123456789", said)
 
     def test_a_part_of_the_sealed_group_that_is_not_sealed(self) -> None:
         out = made(self.root, "sealed")
