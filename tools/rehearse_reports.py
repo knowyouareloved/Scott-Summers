@@ -53,10 +53,11 @@ def released(url, timeout=0):
 urllib.request.urlopen = released
 if os.environ.get("EDINET_API_KEY"):
     sys.path.insert(0, "")
-    import time, requests
+    import time, types
+    clock = types.SimpleNamespace(now=0.0)      # set before anything is imported that keeps time.sleep as a default
+    time.sleep, time.monotonic = lambda seconds: setattr(clock, "now", clock.now + seconds), lambda: clock.now
+    import requests
     from market import rehearse as rh
-    clock = rh.Clock()
-    time.sleep, time.monotonic = clock.sleep, clock
     kinds = {"429": rh.too_many, "cut": rh.cut}
     faults = {int(n): kinds[k] for n, k in json.loads((here / "faults.json").read_text()).get(os.environ["LEG"], {}).items()}
     server = rh.Server(pickle.loads((here / "world").read_bytes()), clock, faults)

@@ -113,6 +113,10 @@ REPORTS = 'python -m market.fetch --work cache/market --census data/market/censu
 ONE_STEP = {"market.yml": CENSUS, "reports.yml": REPORTS}       # all that runs beside the key
 MAY = 'python -m market.quality --may "$GROUP" | tee -a "$GITHUB_STEP_SUMMARY"'
 LEGS = 10
+# How ci.yml may install: from lists with checksums, and the browsers that a pinned Playwright names.
+CI_INSTALLS = re.compile(r"pip install --require-hashes --only-binary :all:( -r (tokyo-comps/)?requirements-(refresh|tools)\.txt)+"
+                         r"|npm ci( --ignore-scripts --prefix (\.\./)?tools/browsers)?|npm (test|run [^\n]*)|npx playwright install --with-deps chromium firefox webkit")
+INSTALLERS = r"\b(?:pip3?|uv|pipx|conda|npm|npx|yarn|pnpm|apt|apt-get)\b +(?!--version)[^\n&|;]*"
 RELEASE = ('gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" "$RUNNER_TEMP/reports/$GROUP-parts.tar" --target "$GITHUB_SHA" --latest=false '
            '--title "Reports of the group $GROUP" --notes-file "$RUNNER_TEMP/reports/body.md"')
 MAY_WRITE = "    permissions:\n      contents: write\n      pull-requests: write\n"
@@ -214,6 +218,9 @@ def rule_workflow(root: Path) -> list[str]:
             if re.search(r":( |$)", value.split(" #")[0]):     # YAML takes it for a second key, and GitHub refuses the whole file
                 out.append(f"{where} is not valid: a value with a colon and a space in it needs quotes or 'run: |': {value}")
         out += refresh_rules(where, whole) if name in TAKES else only_reads(where, whole)
+        if name == "ci.yml":
+            out += [f"{where} installs what has no checksum: {x.strip()}" for x in re.findall(INSTALLERS, re.sub(r"\\\n\s*", "", re.sub(r"^ *(?:- )?(?:name|cache): .*$", "", without_yaml_comments(whole), flags=re.M)))
+                    if not CI_INSTALLS.fullmatch(x.strip())]
         out += one_step_rules(where, whole) if name in ONE_STEP else []
         out += reports_rules(where, whole) if name == "reports.yml" else []
         if re.search(r"\bpull_request_target\b", without_yaml_comments(whole)):
