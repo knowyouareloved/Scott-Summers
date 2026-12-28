@@ -7,8 +7,9 @@ or check it.
 
 **In short.** The figures of December 2026 were fetched once, in the older repository that has the key, and copied here as files; everything
 after the download can be repeated without a key. New figures come through one workflow, started by hand, that opens a pull request and
-cannot write to `main`; it ran for the first time on 26 December 2026 (run 52016749182, pull request #43). A second one, the census of the
-whole market, asks for lists only and is described in [MARKET.md](../tokyo-comps/docs/MARKET.md). It has not run yet.
+cannot write to `main`; it ran for the first time on 26 December 2026 (run 52016749182, pull request #43). Three more are started
+the same way: the census of the whole market (lists only; it ran on 27 December 2026, run 52130084718, pull request #45), the reports of a group of its companies and the environment
+ministry's emissions, both not run yet ([MARKET.md](../tokyo-comps/docs/MARKET.md), [EMISSIONS.md](../tokyo-comps/docs/EMISSIONS.md)). What each may do and what stops it: [SECURITY.md](SECURITY.md).
 
 ## Where the key is, and where it is not
 
