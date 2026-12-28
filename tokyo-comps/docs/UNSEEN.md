@@ -137,6 +137,49 @@ The claims, the test and the groups above are unchanged. What follows says how t
   stands on this page, in public, before the next start, and the mend under "Deviations". Every start is kept in `OPENING.json` beside the seal.
 - **One count more may be printed before the opening** than section 2 lists: in how many cases, over all sealed companies together, next year's report states last year's figure again within 1%. It needs two documents of a company. It is a number of cases, never a figure or a company.
 
+## Proposed on 28 December 2026: new models in the same opening
+
+***A proposal. Sections 1 to 7 hold as they stand until the owner has merged this and moved it into them.***
+
+Models of the whole market ([`SCALE.md`](SCALE.md)) learn from the workshop companies. In the order of [`MARKET.md`](MARKET.md) those are fetched after the opening, and there is no second opening. So as things stand such
+a model could never be tried on the sealed companies. The census now says how long everything takes: about 6 hours for the reader group, 24 for the workshop, 30 for the sealed companies. The order can therefore be another:
+
+1. reader group fetched, its gates passed;
+2. workshop companies fetched; new models built and chosen on them;
+3. new models frozen: code, settings and what they learned are files named by hash on this page, public;
+4. sealed companies fetched (this may run beside 2 and 3: fetching opens nothing), their counts public;
+5. one opening, for the old models and the new ones.
+
+**The claims.** U1 and U2 stay as they are, each at 2.5%. At most one new model per figure is named, with one claim each, against `hier` and not against a simple rule:
+
+| | Claim | Tested | At |
+|---|---|---|---:|
+| **N1** | Operating profit: the named new model scores better than `hier` | only if U1 came out as *also holds* | 2.5%, U1's own share passed on |
+| **N2** | Revenue: the named new model scores better than `hier` | only if U2 came out as *also holds* | 2.5%, U2's own share passed on |
+
+A share of the chance of error is passed on only when the claim that held it has been made, so the chance of any false claim among the four stays at 1 in 20 (a graph of tests that hand on their share; Bretz and others, 2009, Statistics in Medicine, not opened).
+The test, the industries as clusters, the seven years and the words are those of section 3. "In the same years" holds for the new claims too.
+
+**What it costs.** Nothing for U1 and U2. The other way, a quarter of the chance for each of four claims, would cost them: at half of the edge seen on the 136, U1 would be found in 50% of simulated markets instead of 60%, and with 0.04 in 27% instead of 35%
+(`found` in `guidance/unseen_power.py`, 20,000 markets, 1.25% against 2.5%). For the new claims expect little. A new model differs from `hier` by less than `hier` does from the plain sum: with a true mean z of 0.02 to 0.03 and the scatter
+borrowed from the old pairs, N1 would be found in 11% to 21% and N2 in 36% to 68%, and only where the gate before it opened. "These years cannot tell them apart" is a likely answer.
+
+**One more cost.** The workshop companies have lived through the same seven years as the sealed ones. A model chosen on them knows how those years went in every industry. It learns only from what was filed by the day of a forecast, but whoever chose it had
+seen the rest. A new model that comes out ahead in the opening has therefore been shown on other companies, in years its makers knew. The old models have the same weakness.
+
+**The latest days.** The lock of the market is aimed at 15 March 2027 and is worthless for most companies after 30 March.
+
+| By | Must have happened | If not |
+|---|---|---|
+| 24 January | reader group fetched, gates passed | nothing else is fetched |
+| 7 February | workshop companies fetched and through the same gates | new models are not in this opening |
+| 21 February | sealed companies fetched, counts public | the opening moves, at most to 7 March |
+| 28 February | new models frozen, this page binding and public | **the opening goes ahead with the old models only** |
+| 7 March | the opening | no opening for this year's lock; the lock covers reader and workshop companies |
+
+It fits, with one week to spare between the opening and the lock. If a date for the new models is missed, nobody waits for them: they are never tried on the sealed companies, and their test is a forecast on record for a year that has not ended, which is the
+stronger one anyway.
+
 ## Deviations
 
 None so far.
