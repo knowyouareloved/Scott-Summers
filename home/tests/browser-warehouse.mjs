@@ -38,7 +38,8 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
         await p.evaluate((x) => { location.hash = x; }, code); await p.waitForFunction((x) => new RegExp(x).test(document.getElementById("name").textContent), name.source);
         if (code !== "3116") await p.locator("#table .src").first().click(); await looks(p, width); await shot(code);
       }
-      for (const [, , q] of QUESTIONS(lang)) { await p.evaluate((x) => { location.hash = x; }, encodeURIComponent(`sql=${q}`)); await p.waitForFunction((x) => document.getElementById("sql").value === x && document.getElementById("stop").hidden && /^(Answer|答え)$/.test(document.getElementById("name").textContent), q); // the first one stands in the box from the start assert.ok(await p.locator("#table tbody tr").count() > 5, q); await looks(p, 768); }
+      // the first question stands in the box from the start, so the heading has to have changed too
+      for (const [, , q] of QUESTIONS(lang)) { await p.evaluate((x) => { location.hash = x; }, encodeURIComponent(`sql=${q}`)); await p.waitForFunction((x) => document.getElementById("sql").value === x && document.getElementById("stop").hidden && /^(Answer|答え)$/.test(document.getElementById("name").textContent), q); assert.ok(await p.locator("#table tbody tr").count() > 5, q); await looks(p, 768); }
       const own = p.locator("#table .src").first(); await own.click(); await p.waitForSelector("tr.from a"); await looks(p, width); await shot("answer");
       await p.evaluate(() => { location.hash = encodeURIComponent("sql=SELECT nme FROM years"); }); await p.waitForFunction(() => document.getElementById("wrong").textContent); await looks(p, width); await shot("mistake"); await done(p);
     });
