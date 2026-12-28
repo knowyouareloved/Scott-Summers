@@ -14,7 +14,7 @@ the 5,071 reports already held, and has asked EDINET for nothing yet. Why, in wh
 | `pairs.py` | the one check that needs two reports, as a count of the whole group, also while it is sealed |
 | `panel.py` | from the kept lines to the table the models read |
 | `industries.py` | the exchange's 33 industries beside our 17 sectors |
-| `store.py` | the lines as Parquet, with checksums (needs `requirements.txt`; nothing else here does) |
+| `../warehouse/` | the lines and the panels as tables, and what was known on a day (needs `requirements.txt`; nothing here does) |
 | `rehearse.py` | all of it on invented companies with planted faults |
 
 ```

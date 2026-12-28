@@ -50,12 +50,15 @@ def files(paths: Iterable[Path | str]) -> str:
     return "read_parquet([" + ", ".join("'" + str(p).replace("'", "''") + "'" for p in paths) + "])"
 
 
-def connect(folder: Path | str, snap: dict[str, Any] | None = None, memory: str = "2GB") -> duckdb.DuckDBPyConnection:
+def connect(folder: Path | str, snap: dict[str, Any] | None = None, before: dict[str, Any] | None = None, memory: str = "2GB") -> duckdb.DuckDBPyConnection:
+    """`snap`: another snapshot than the current one. `before`: a second one beside it, its tables under `old.`, to compare the two."""
     import duckdb
     folder = Path(folder)
     con = duckdb.connect(config={"memory_limit": memory, "temp_directory": str(folder / "tmp")})
-    for table, listed in (snap or snapshot(folder))["tables"].items():
-        con.execute(f'create view "{table}" as select * from {files(folder / f["path"] for f in listed)}')
+    con.execute("create schema old")
+    for schema, of in (("main", snap or snapshot(folder)), ("old", before or {"tables": {}})):
+        for table, listed in of["tables"].items():
+            con.execute(f'create view {schema}."{table}" as select * from {files(folder / f["path"] for f in listed)}')
     return con
 
 

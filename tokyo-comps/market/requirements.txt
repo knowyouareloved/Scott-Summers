@@ -1,3 +1,2 @@
-# Only for market/store.py; the census, the fetch and the seal need nothing beyond ../requirements.txt
-pyarrow==27.0.0
+# Only for warehouse/; the census, the fetch and the seal need nothing beyond ../requirements.txt
 duckdb==2.0.1

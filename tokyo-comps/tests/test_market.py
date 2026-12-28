@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from market import census as ce, fetch as fe, gates, industries as ind, pairs, panel as mp, rehearse as rh, seal, split, store
+from market import census as ce, fetch as fe, gates, industries as ind, pairs, panel as mp, rehearse as rh, seal, split
 from market.polite import COOL_DOWN, REST, Stop
 from pipeline import archive as ar, edinet as ed, inyear as iy, panel as pn, parse as ps, synthetic as sy
 
@@ -478,8 +478,6 @@ def test_nothing_reads_the_sealed_group(tmp_path):
     parts = fe.Parts(tmp_path, "sealed")
     with pytest.raises(seal.Sealed):
         mp.build(parts, [], tmp_path / "out")
-    with pytest.raises(seal.Sealed):
-        store.years(parts)
 
 
 # -- industries --------------------------------------------------------------------------------------

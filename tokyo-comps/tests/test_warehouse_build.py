@@ -16,8 +16,8 @@ if os.environ.get("MARKET_REQUIRED"):
 else:
     pytest.importorskip("duckdb")
 
-from market import census as ce, fetch as fe, seal, split
-from pipeline import archive as ar, inyear as iy, panel as pn
+from market import census as ce, fetch as fe, rehearse, seal, split
+from pipeline import archive as ar, inyear as iy, panel as pn, synthetic
 from warehouse import build as wb, panel, raw, replay, tables
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -258,7 +258,7 @@ def test_a_refused_snapshot_leaves_the_old_one(four, built, copy, tmp_path):
     seen = []
 
     def no(con, old):
-        seen.append((con.execute("select count(*) from annual").fetchone()[0], old.execute("select count(*) from annual").fetchone()[0]))
+        seen.append((con.execute("select count(*) from annual").fetchone()[0], con.execute("select count(*) from old.annual").fetchone()[0]))
         return ["not today"]
     with pytest.raises(wb.Refused, match="not today"):
         make(four, copy, census=census, work=tmp_path / "work", audits=[no])
@@ -444,3 +444,16 @@ def test_a_folder_for_the_models_has_the_files_they_read(built, tmp_path):
     assert read("last", "inyear", "facts.csv") == tables.to_csv(con, "in_year"), "on the last day the replay is the table"
     panel.write(con, "known", tmp_path / "early", "2019-01-31")
     assert max(r["filed_on"] for r in csv.DictReader(io.StringIO(read("early", "inyear", "facts.csv")))) <= "2019-01-31"
+
+
+def test_a_whole_invented_fetch_ends_in_tables(tmp_path):
+    """What market/fetch.py leaves behind is what the build takes: ten invented years, one wrong profit planted in each group (market/rehearse.py)."""
+    assert rehearse.expect(tmp_path / "work", synthetic.generate(), quiet) == []
+    snap = wb.build(tmp_path / "w", census=tmp_path / "work" / "census", work=tmp_path / "work", folders=(), jobs=1, say=quiet)
+    con = tables.connect(tmp_path / "w")
+    said = con.execute("select grp, status, left_out, count(*) from report group by all order by all").fetchall()
+    held = {g: len(fe.Parts(tmp_path / "work", g).reports()) for g in ("reader", "workshop", "sealed")}
+    assert {(g, s, w): n for g, s, w, n in said if s != "not_fetched"} == {
+        ("reader", "held", "check: profit"): 1, ("workshop", "held", "check: profit"): 1, ("sealed", "sealed", None): held["sealed"],
+        ("reader", "held", None): held["reader"] - 1, ("workshop", "held", None): held["workshop"] - 1}
+    assert snap["rows"]["annual"] > 1000 and not con.execute("select 1 from annual join report using (doc_id) where grp = 'sealed' or left_out is not null").fetchall()

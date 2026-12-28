@@ -55,7 +55,7 @@ KEEP = 3            # snapshots whose files are not cleared away
 READER = [ROOT / p for p in ("pipeline/panel.py", "pipeline/inyear.py", "pipeline/parse.py", "pipeline/history.py", "pipeline/facts.py", "pipeline/elements.yaml",
                              "market/panel.py", "market/gates.py", "warehouse/build.py", "warehouse/tables.py")]
 VERSION = {"annual": f"pipeline.panel@{pn.PARSER}", "in_year": f"pipeline.inyear@{iy.PARSER}"}     # which reader made a row: the column `reader`
-Audit = Callable[["duckdb.DuckDBPyConnection", "duckdb.DuckDBPyConnection | None"], list[str]]
+Audit = Callable[["duckdb.DuckDBPyConnection", bool], list[str]]        # (the new snapshot, is there an old one under `old.`?) -> why not
 
 
 class Refused(RuntimeError):
@@ -114,8 +114,12 @@ def save(con: duckdb.DuckDBPyConnection, out: Path, path: Path, query: str) -> N
 def clean(con: duckdb.DuckDBPyConnection, out: Path, parts: Parts, held: dict[str, Row], known: dict[str, Path]) -> None:
     """The lines of each part with their number inside the report: the reader takes the first element that fits, so their order
     is part of what a report says. A report that names another filer on its own first page is not taken over. `known`: part -> its file."""
+    of_part: dict[int, list[tuple[str, str]]] = defaultdict(list)
+    for d, r in held.items():
+        if r["parts"] is parts:
+            of_part[r["part"]].append((d, r["edinet_code"]))
     for led in parts.ledgers():
-        mine = [(d, r["edinet_code"]) for d, r in held.items() if r["parts"] is parts and r["part"] == led["part"]]
+        mine = of_part[led["part"]]
         path = out / "cleaned" / "line" / f"{parts.group}-{led['part']:05d}-{digest(1, led['sha256'], sorted(mine))[:16]}.parquet"
         known[f"{parts.group}/{led['part']}"] = path
         if path.exists():
@@ -379,9 +383,8 @@ def build(out: Path, census: Path = ce.HELD_HERE, work: Path | None = None, mani
         if snap["id"] == old["id"]:
             say(f"nothing new: snapshot {snap['id']} stands")
             return old
-        looked = tables.connect(out, snap)
-        stands = tables.connect(out, old) if old["id"] else None
-        wrong = audit(looked, bool(manifest)) + [w for f in audits for w in f(looked, stands)]
+        looked = tables.connect(out, snap, old if old["id"] else None)
+        wrong = audit(looked, bool(manifest)) + [w for f in audits for w in f(looked, bool(old["id"]))]
         looked.close()
         if wrong:
             raise Refused("the new snapshot is refused, the old one stands: " + "; ".join(wrong))
