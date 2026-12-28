@@ -163,7 +163,7 @@ The five years of Toyota under the search are written into the page by `build.mj
 | `data/` | columns as JSON, cut into parts by company; `index.json` has the rows and the SHA-256 of each file and of the committed files behind them |
 | `tables.js` | loads what is asked for, searches the names, puts a company's years together, finds the reports behind an answer, writes the CSV |
 | `sql.js` | the query engine |
-| `worker.js`, `page.js` | the work runs beside the page, which ends it after 10 seconds or when the visitor says so |
+| `worker.js`, `page.js` | the work runs beside the page, which ends it after 10 seconds, when the visitor says so or when something else is asked. A file whose SHA-256 is not the one in `index.json` is not shown |
 
 **New reports** of a group come with their page: the workflow "Reports of a group" makes these files and puts them into the same pull request ([MARKET.md](../tokyo-comps/docs/MARKET.md#fetching-a-group)). A group with a
 gate that does not hold is `unchecked`: its reports are listed as read, and none of its figures is written. After a newer census, or a refresh that brought new reports of the 136, somebody runs these by hand and commits what they write:

@@ -3,7 +3,7 @@ import { WORDS } from "./words.js";
 
 const lang = document.documentElement.lang === "ja" ? "ja" : "en", w = WORDS[lang], $ = (id) => document.getElementById(id), LONGEST = 10_000;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (k === "click") el.addEventListener("click", v); else if (v !== null) el.setAttribute(k, v); el.append(...kids); return el; };
-const q = $("q"), sql = $("sql"), table = $("table"), first = { name: $("name").textContent, table: [...table.children], after: [...$("after").children] };
+const q = $("q"), sql = $("sql"), table = $("table"), first = { title: document.title, name: $("name").textContent, table: [...table.children], after: [...$("after").children] };
 
 // ---------- the worker ----------
 let worker = null, last = 0; const waiting = new Map();
@@ -18,7 +18,7 @@ const ask = (what, data = {}, loading = null) => new Promise((yes, no) => { if (
 
 // ---------- the one table ----------
 /** The page as it came: what is here. Also where an answer goes whose worker was ended, for its sources went with it. */
-function nothing() { make = null; $("name").textContent = first.name; $("name").lang = lang; $("ids").textContent = $("says").textContent = ""; table.replaceChildren(...first.table); $("after").replaceChildren(...first.after); $("csv").hidden = $("more").hidden = true; }
+function nothing() { make = null; document.title = first.title; $("name").textContent = first.name; $("name").lang = lang; $("ids").textContent = $("says").textContent = ""; table.replaceChildren(...first.table); $("after").replaceChildren(...first.after); $("csv").hidden = $("more").hidden = true; }
 let turn = 0, shown = 0, total = 0; // turn: what was asked last wins, however late an earlier answer comes
 function show({ name, ids = [], says = "", caption, head, body, after = [], csv = false, more = false }) {
   $("name").textContent = name; $("name").lang = tongue(name); $("ids").replaceChildren(...ids.flatMap((x, i) => [i ? " · " : "", h("span", { lang: tongue(x) }, x)])); $("says").textContent = says; $("after").replaceChildren(...after);
@@ -46,10 +46,10 @@ function company(c) {
   const H = w.heads, [name, second] = lang === "ja" || !c.name_en ? [c.name, c.name_en] : [c.name_en, c.name], ids = [second, c.code, c.edinet, lang === "ja" ? c.industry_ja : c.industry].filter(Boolean), others = c.other_names ? [p(w.others(c.other_names))] : [];
   document.title = `${name} (${c.code ?? c.edinet})`;
   if (c.state === "sealed") return show({ name, ids, says: w.company(c), caption: w.captionCounts, head: REPORTS.map((k) => col(H[k], true)), body: [h("tr", {}, ...["annual", "half_year", "quarter", "amendment"].map((k) => h("td", { class: "n" }, w.count(c[k]))))], after: [p(w.sealed), ...others] });
-  const figures = c.state === "held", title = (y) => (y.end ? w.year(y.end) : w.noYear);
+  const figures = c.state === "held", since = new Date(Date.parse(c.until) - 92 * 86_400_000).toISOString().slice(0, 10), title = (y) => (y.end ? w.year(y.end) : w.noYear);
   const report = (r, y) => h("li", {}, source(w.day(r.filed), `${w.kinds[r.kind]}, ${w.day(r.filed)}`, () => [p(w.report(r))], r.held ? "src here" : "src"));
   const figure = (k, y) => {
-    const f = y.figures, v = f?.[k]; if (v === null || v === undefined) return quiet(y.end > c.until ? w.notYet : w.missing);
+    const f = y.figures, v = f?.[k]; if (v === null || v === undefined) return quiet(y.end > since && !y.reports.some((r) => r.kind === "annual") ? w.notYet : w.missing); // an annual report has three months
     const text = w.figure(k, v), was = f[`${k}_first`]; // a figure that a later report states otherwise says what the first one said
     return source(text, `${H[k]}, ${title(y)}: ${text}`, () => { const doc = y.reports.concat(...c.years.map((x) => x.reports)).find((r) => r.doc === f[`doc ${k}`]); return [p(w.stated(H[k], w.exact(k, v), f[`element ${k}`])), p(doc ? w.report(doc) : w.only(f[`doc ${k}`])), ...(was !== null && was !== undefined && was !== v ? [p(w.before(w.exact(k, was), f[`doc ${k}_first`]))] : [])]; });
   };
@@ -75,15 +75,18 @@ function wrong(e, focus) {
   const say = (w.errors[e.code] ?? w.errors.lost)(e.args); $("wrong").textContent = e.at === null || e.at === undefined ? say : w.line(sql.value.slice(0, e.at).split("\n").length, say);
   if (focus && e.at !== null && e.at !== undefined) { sql.focus(); const to = sql.value.slice(e.at).match(/^(\w+|.)?/)[0].length; sql.setSelectionRange(e.at, e.at + to); }
 }
+let before = null; // while a question is at work: what stood there, and what was said of it
+const back = () => { $("says").textContent = table.firstElementChild === before.stood ? before.said : ""; $("stop").hidden = true; before = null; };
+/** What is asked next ends a question still at work: the worker would answer nothing before it, and its answer would take the place of the one shown. */
+const next = () => { if (before) { end("stopped"); back(); } if (!q.value) $("found").textContent = ""; return turn += 1; };
 async function question(text, focus) {
-  const mine = turn += 1; if (waiting.size) end("stopped"); // one question at a time: the one before is dropped
-  const said = $("says").textContent; sql.value = text; $("wrong").textContent = ""; let clock = 0;
+  const mine = next(); before = { stood: table.firstElementChild, said: $("says").textContent }; sql.value = text; $("wrong").textContent = ""; let clock = 0;
   const tick = (on) => { clearTimeout(clock); if (on) clock = setTimeout(() => end("slow"), LONGEST); };
   $("stop").hidden = false; $("says").textContent = w.working; tick(true);
-  try { const a = await ask("ask", { text }, (loading) => { tick(!loading); if (mine === turn) $("says").textContent = loading ? w.loading : w.working; }); if (mine === turn) { answered(a); land(focus); } } catch (e) { if (mine === turn) { $("says").textContent = make ? said : ""; wrong(e, focus); } } finally { clearTimeout(clock); if (mine === turn) $("stop").hidden = true; }
+  try { const a = await ask("ask", { text }, (loading) => { tick(!loading); if (mine === turn) $("says").textContent = loading ? w.loading : w.working; }); if (mine === turn) { back(); answered(a); land(focus); } } catch (e) { if (mine === turn) { back(); wrong(e, focus); } } finally { clearTimeout(clock); }
 }
 async function choose(id, focus) {
-  const mine = turn += 1;
+  const mine = next();
   try { const c = await ask("company", { code: id }); if (mine !== turn) return; if (c) { company(c); land(focus); } else $("found").textContent = w.notFound(id); } catch { if (mine === turn) $("found").textContent = w.errors.lost(); }
 }
 const name = (c) => { const s = lang === "ja" ? c.name : c.name_en ?? c.name; return h("b", { lang: tongue(s) }, s); };
@@ -93,12 +96,12 @@ async function hits() {
   try {
     const { hits: list, found } = await ask("find", { text }); if (mine !== typed) return; $("found").textContent = w.found(found, list.length);
     $("hits").replaceChildren(...list.map((c) => h("li", {}, h("button", { type: "button", click: () => { typed += 1; q.value = ""; $("hits").replaceChildren(); $("found").textContent = ""; go(c.edinet); } }, name(c), " ", h("span", {}, c.code ?? c.edinet), " ", h("small", {}, w.state[c.state])))));
-  } catch { if (mine === typed) $("found").textContent = w.errors.lost(); }
+  } catch (e) { if (mine === typed) { if (["stopped", "slow"].includes(e.code)) hits(); else $("found").textContent = w.errors.lost(); } } // ended with a question: once more
 }
 /** The address holds what is shown: #E02144 or #7203 is a company, #sql=… a question. */
 function follow(focus) {
   let hash = ""; try { hash = decodeURIComponent(location.hash.slice(1)); } catch { /* a damaged address is as good as none */ }
-  if (hash.startsWith("sql=")) question(hash.slice(4), focus); else if (/^(E\d{5}|[0-9A-Z]{4})$/i.test(hash)) choose(hash, focus); else if (!hash) { turn += 1; nothing(); }
+  if (hash.startsWith("sql=")) question(hash.slice(4), focus); else if (/^(E\d{5}|[0-9A-Z]{4})$/i.test(hash)) choose(hash, focus); else if (!hash) { next(); nothing(); }
 }
 let moved = false;
 function go(to) { moved = true; const hash = `#${encodeURIComponent(to)}`; if (location.hash === hash) { moved = false; follow(true); } else location.hash = hash; }
@@ -113,8 +116,8 @@ sql.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || 
 for (const b of document.querySelectorAll("[data-sql]")) b.addEventListener("click", () => go(`sql=${b.dataset.sql}`));
 for (const a of document.querySelectorAll('.who a[href^="#"]')) a.addEventListener("click", (e) => { e.preventDefault(); go(decodeURIComponent(a.hash.slice(1))); });
 $("stop").addEventListener("click", () => end("stopped"));
-$("more").addEventListener("click", async () => { const mine = turn, from = shown; try { const rows = await ask("more", { from }); if (mine !== turn || from !== shown) return; const made = rows.map((r, k) => make(r, from + k)); table.tBodies[0].append(...made); shown += rows.length; $("says").textContent = w.rows(total, shown); $("more").hidden = shown >= total; } catch { wrong({ code: "lost", args: {} }); } });
-$("csv").addEventListener("click", async () => { try { const url = URL.createObjectURL(new Blob([await ask("csv")], { type: "text/csv" })); h("a", { href: url, download: w.file }).click(); setTimeout(() => URL.revokeObjectURL(url), 60_000); } catch { wrong({ code: "lost", args: {} }); } });
+$("more").addEventListener("click", async () => { const mine = turn, from = shown; try { const rows = await ask("more", { from }); if (mine !== turn || from !== shown) return; const made = rows.map((r, k) => make(r, from + k)); table.tBodies[0].append(...made); shown += rows.length; $("says").textContent = w.rows(total, shown); $("more").hidden = shown >= total; } catch (e) { if (mine === turn) wrong(e); } });
+$("csv").addEventListener("click", async () => { const mine = turn; try { const url = URL.createObjectURL(new Blob([await ask("csv")], { type: "text/csv" })); h("a", { href: url, download: w.file }).click(); setTimeout(() => URL.revokeObjectURL(url), 60_000); } catch (e) { if (mine === turn) wrong(e); } });
 addEventListener("hashchange", () => { follow(moved); moved = false; });
 $("out").dataset.ready = "";
 if (location.hash.length > 1) follow(false);

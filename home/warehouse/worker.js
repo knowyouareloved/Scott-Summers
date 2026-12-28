@@ -2,8 +2,14 @@
 import { SqlError } from "./sql.js";
 import { open, csv } from "./tables.js";
 
-const read = async (file) => { const r = await fetch(new URL(`data/${file}`, import.meta.url)); if (!r.ok) throw new Error(`${file}: ${r.status}`); return r.json(); };
-let store = null, answer = null;
+let store = null, answer = null, cache = "default";
+/** A file that is not the one the index names (damaged on the way, or the site has changed since) is never shown: the next request reads the index anew, and past the browser's own copy. */
+const read = async (file) => {
+  const want = file.split("?")[1], r = await fetch(new URL(`data/${file}`, import.meta.url), { cache: want ? cache : "no-cache" }); if (!r.ok) throw new Error(`${file}: ${r.status}`);
+  const body = await r.arrayBuffer(); // a page that is not served over https has no crypto.subtle
+  if (want && globalThis.crypto?.subtle && !Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", body)), (x) => x.toString(16).padStart(2, "0")).join("").startsWith(want)) { store = null; cache = "reload"; throw new Error(`${file}: not what the index names`); }
+  return JSON.parse(new TextDecoder().decode(body));
+};
 const opened = () => { store ??= open(read).catch((e) => { store = null; throw e; }); return store; };
 /** Rows for the page, each with the number of reports behind it. */
 const rows = (s, from, to) => answer.rows.slice(from, to).map((values, k) => ({ values, reports: s.sources(answer, from + k).length }));
