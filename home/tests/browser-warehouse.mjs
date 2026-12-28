@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { serve, browsers } from "./serve.mjs";
+import { serve, browsers, SILENT } from "./serve.mjs";
 import { layout, rulesWith } from "./look.mjs";
 import { QUESTIONS } from "../warehouse/text.mjs";
 import { here } from "../warehouse/page.mjs";
@@ -101,6 +101,10 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   await check(`${engine}: an answer nobody waits for does not lend its reports to the one that is shown`, async () => {
     const p = await open(`home/warehouse/${sql("SELECT name, sales FROM years WHERE code = '7203' LIMIT 1")}`); await heading(p, "Answer"); await p.evaluate(async () => { location.hash = encodeURIComponent("sql=SELECT doc FROM reports WHERE code = '6758' AND kind = 'quarter' LIMIT 1"); await new Promise((r) => addEventListener("hashchange", r, { once: true })); location.hash = "9ZZZ"; }); await p.waitForFunction(() => /9ZZZ/.test(document.getElementById("found").textContent)); await p.waitForTimeout(700);
     if (await p.locator("#table .src").count()) { await p.locator("#table .src").first().click(); await p.waitForSelector("tr.from a"); assert.match(await p.textContent("tr.from"), /Annual report/); } else assert.equal(await p.textContent("#name"), "How much is here"); await done(p);
+  });
+  await check(`${engine}: a request nobody answers is made once more`, async () => {
+    const mute = await serve({ "home/warehouse/data/companies-00.json": SILENT }), p = await open("home/warehouse/#7203", { on: mute });
+    await p.waitForFunction(() => document.getElementById("name").textContent === "TOYOTA MOTOR CORPORATION", null, { timeout: 25_000 }); assert.equal(mute.log.filter((x) => x.endsWith("companies-00.json")).length, 2); await p.context().close(); mute.close();
   });
   await check(`${engine}: a file that is not the one the index names is not shown, and asking again helps once it is`, async () => {
     const file = "home/warehouse/data/years-00.json", good = await readFile(new URL("../warehouse/data/years-00.json", import.meta.url), "utf8"), bad = await serve({ [file]: good.replace("45095325000000", "15095325000000") }), p = await open("home/warehouse/#7203", { on: bad });

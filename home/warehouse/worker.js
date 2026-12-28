@@ -3,9 +3,15 @@ import { SqlError } from "./sql.js";
 import { open, csv } from "./tables.js";
 
 let store = null, answer = null, cache = "default";
+/** A request that nobody answers would keep the page loading for ever, and in Firefox the one after an ended worker can wait on the browser's own copy. So it is asked once more, past that copy. How long a file takes to arrive is not limited. */
+const fetched = async (url, cache, wait, again) => {
+  const c = new AbortController(), clock = setTimeout(() => c.abort(), wait);
+  try { return await fetch(url, { cache, signal: c.signal }); } catch (e) { if (!again || !c.signal.aborted) throw e; } finally { clearTimeout(clock); }
+  return fetched(url, "reload", 20_000, false);
+};
 /** A file that is not the one the index names (damaged on the way, or the site has changed since) is never shown: the next request reads the index anew, and past the browser's own copy. */
 const read = async (file) => {
-  const want = file.split("?")[1], r = await fetch(new URL(`data/${file}`, import.meta.url), { cache: want ? cache : "no-cache" }); if (!r.ok) throw new Error(`${file}: ${r.status}`);
+  const want = file.split("?")[1], r = await fetched(new URL(`data/${file}`, import.meta.url), want ? cache : "no-cache", 8_000, true); if (!r.ok) throw new Error(`${file}: ${r.status}`);
   const body = await r.arrayBuffer(); // a page that is not served over https has no crypto.subtle
   if (want && globalThis.crypto?.subtle && !Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", body)), (x) => x.toString(16).padStart(2, "0")).join("").startsWith(want)) { store = null; cache = "reload"; throw new Error(`${file}: not what the index names`); }
   return JSON.parse(new TextDecoder().decode(body));
