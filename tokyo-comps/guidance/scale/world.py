@@ -1,7 +1,7 @@
 """Invented companies drawn from the model of tree.py itself, so that the right answer is known: for the sampler's checks and for sizes nobody has data for yet."""
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 import numpy as np
 from scipy import special
@@ -78,6 +78,10 @@ def make(rng: np.random.Generator, companies: int, industries: int, years: int, 
     return World(data, shared, a, np.column_stack([m, c, v]), u, truth)
 
 
-def teach(world: World, who: np.ndarray) -> Panel:
-    """The same companies with other teachers."""
-    return replace(world.panel, teaches=who)
+def part(world: World, keep: np.ndarray, teaches: np.ndarray, asked: np.ndarray) -> Panel:
+    """Only the companies `keep`, with other teachers, and the open years of `asked` alone."""
+    p = world.panel
+    rows = np.concatenate([np.arange(p.first[i], p.first[i + 1]) for i in keep])
+    at = np.searchsorted(keep, asked)
+    return Panel(tuple(p.companies[i] for i in keep), p.industries, p.years, p.industry_of[keep], teaches[keep], np.concatenate([[0], np.cumsum(np.diff(p.first)[keep])]), p.year[rows], p.half[rows],
+                 p.w[rows], p.before[rows], p.y[rows], at, p.ask_year[asked], p.ask_half[asked], p.ask_before[asked], p.ask_y[asked])

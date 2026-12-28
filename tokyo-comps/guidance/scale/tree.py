@@ -73,7 +73,11 @@ class Panel:
 
 
 def state_of(y: np.ndarray) -> np.ndarray:
-    return np.log((1 + np.abs(y)) / 2)
+    """ln((1 + |y|) / 2)"""
+    flat = np.ascontiguousarray(y, dtype=float).ravel()
+    out = np.empty(len(flat))
+    library().tree_state(ctypes.c_int32(len(flat)), ctypes.c_void_p(flat.ctypes.data), ctypes.c_void_p(out.ctypes.data))
+    return out.reshape(np.shape(y))
 
 
 def panel(rows: Sequence[Finished], ask: Sequence[Case], unit: float, teachers: set[str] | None = None) -> Panel:
@@ -95,10 +99,10 @@ def panel(rows: Sequence[Finished], ask: Sequence[Case], unit: float, teachers: 
 
 class Problem(ctypes.Structure):
     """The struct of the same name in tree.c."""
-    _fields_ = [(name, ctypes.c_void_p) for name in ("prior", "sector_of", "teaches", "first", "year", "half", "w", "before", "y", "state", "case_company",
-                                                     "case_year", "case_half", "case_before", "case_y", "case_state", "shared", "effects", "centre", "scale", "levels")]
-    _fields_ += [(name, ctypes.c_int32) for name in ("companies", "sectors", "years", "rows", "cases", "warmup", "draws", "thin", "with_state", "with_industry_year")]
-    _fields_ += [("seed", ctypes.c_uint64)]
+    _fields_ = [*((name, ctypes.c_void_p) for name in ("prior", "sector_of", "teaches", "first", "year", "half", "w", "before", "y", "state", "case_company", "case_year", "case_half",
+                                                      "case_before", "case_y", "case_state", "shared", "effects", "centre", "scale", "levels")),
+                *((name, ctypes.c_int32) for name in ("companies", "sectors", "years", "rows", "cases", "warmup", "draws", "thin", "with_state", "with_industry_year")),
+                ("seed", ctypes.c_uint64)]
 
 
 @lru_cache(maxsize=1)
@@ -191,12 +195,6 @@ def fit(data: Panel, unit: float, seed: Sequence[int], parts: Parts = Parts(), c
     rhat = max(nuts.rhat(cube[:, :, k]) for k in watched) if chains > 1 else math.nan
     return Fit(data, unit, get("shared"), effects[:, 2: 2 + T], effects[:, 2 + T: 2 + 2 * T], effects[:, 2 + 2 * T:].reshape(-1, S, 2 + T), get("centre") * unit,
                get("scale") * unit, get("levels") if levels else None, float(rhat), float(min(nuts.ess(cube[:, :, k]) for k in watched)))
-
-
-def settled(data: Panel, unit: float, seed: Sequence[int], parts: Parts = Parts()) -> Fit:
-    """A fit, made once more and twice as long where the first had not mixed (docs/SCALE.md, section 3). Looks at the sampler's own numbers only."""
-    first = fit(data, unit, seed, parts)
-    return first if first.mixed else fit(data, unit, [*seed, 1], parts, warmup=2 * WARMUP, draws=2 * DRAWS)
 
 
 def marginal(data: Panel, shared: np.ndarray, precision: np.ndarray, parts: Parts = Parts()) -> float:

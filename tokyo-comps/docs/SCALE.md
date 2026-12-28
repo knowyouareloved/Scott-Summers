@@ -115,4 +115,5 @@ Not yet.
 
 ## Deviations
 
-None so far.
+- **28 December 2026, while run B was being computed and before any of its scores was seen.** With 14 companies in the autumn of 2019 fewer than 30 company-years are finished, the least that study 2 draws a line through (`CARRY_MIN_ROWS`). `boost` starts from that line, so it says nothing there, and `both`
+  neither. Part I had not thought of it. The program stopped at that point; it now leaves the two out where this happens, and a year in which one size is missing for a model is left out of that model's slope.

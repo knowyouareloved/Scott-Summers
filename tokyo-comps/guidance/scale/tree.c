@@ -476,6 +476,9 @@ int tree_sample(const Problem *p) {
     return 0;
 }
 
+/* ln((1 + |y|) / 2), here and not in numpy, so that every machine starts its chains from the same digits. */
+void tree_state(int32_t n, const double *y, double *out) { for (int32_t k = 0; k < n; k++) out[k] = ln((1 + fabs(y[k])) / 2); }
+
 /* The log density of the data given rho, the spreads and the rows' precisions, effects integrated out. For the test against a dense matrix. */
 double tree_marginal(const Problem *p, const double *q, const double *prec) {
     Chain c;
