@@ -215,7 +215,7 @@ before the key is used and `market/fetch.py` asks again, so it is the same on a 
 | Get the lines | `python -m market.release --get reader --work cache/market` | anybody |
 | Build the warehouse | `python -m warehouse.build --out cache/warehouse --parts cache/market` | anybody |
 | Read the 200 figures | the sheet `data/market/reader/read_by_hand.csv` | a person, about four hours at a minute or so each |
-| Renew the pages and the studies | `docs/WAREHOUSE.md`, `home/README.md` | whoever works on them |
+| Renew the pages and the studies | [`WAREHOUSE.md`](WAREHOUSE.md), `home/README.md` | whoever works on them |
 
 No page changes by itself after a merge.
 
