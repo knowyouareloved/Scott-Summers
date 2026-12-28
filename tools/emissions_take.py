@@ -34,7 +34,7 @@ ROW = {"edinet_code": r"E\d{5}", "emitter_code": r"\d{9}", "corporate_number": r
 
 
 WORDS = ("file", "url", "known_from", "sha256", "taken_on", "sheet")
-COUNTS = ("emitters", "left_out_sum", "not_checkable_sum", "withheld", "companies_with_two_emitters")
+COUNTS = ("emitters", "left_out_sum", "not_checkable_sum", "withheld", "companies_with_two_emitters", "listed_twice")
 TALLIES = {"match": "[a-z_: ]{3,40}", "groups": "known|reader|workshop|sealed"}
 
 

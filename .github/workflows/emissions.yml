@@ -4,7 +4,7 @@
 #   take     can only read. Asks for the files, adds those saved by hand in data/emissions/by-hand, checks them, makes the table.
 #   propose  may write, runs no installed package. Looks at every file (tools/emissions_take.py), puts the ministry's files into a
 #            release and opens a pull request with the table. A person reads and merges it.
-# Nobody here has seen the inside of the ministry's Excel files. If the first run stops at a heading it does not know, the files
+# The files of FY2009 to FY2020 are known; those of later years are not. If a run stops at a heading it does not know, the files
 # themselves are kept with the run (at the bottom of its page) and its log names the headings. tools/land_check.py keeps this file to it.
 # If the ministry's server refuses GitHub's machines, the first step ends red and nothing is asked twice. Then the same commands go on any
 # computer (docs/EMISSIONS.md, "Run it").

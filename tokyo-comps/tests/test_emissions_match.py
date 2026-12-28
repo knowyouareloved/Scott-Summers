@@ -20,7 +20,7 @@ def test_what_is_the_same_name():
 def test_a_name_counts_at_its_time(real):
     m = object.__new__(match.Matcher)
     m.names = {"E1": {match.key("甲株式会社"): "2020-02-14", match.key("甲ホールディングス株式会社"): "2026-11-13"}}
-    m.by_number, m.numbered, m._by_name, m.settled = {"9" * 13: "E1"}, frozenset({"E1"}), {}, {}
+    m.by_number, m.numbered, m._by_name, m.settled, m.shared = {"9" * 13: "E1"}, frozenset({"E1"}), {}, {}, set()
     assert m.find("甲株式会社", 2015) == m.find("甲株式会社", 2018) == ("E1", "name")
     assert m.find("甲株式会社", 2019) == ("", "none")           # by July 2020 the name is a subsidiary's
     assert m.find("甲ホールディングス株式会社", 2019) == ("E1", "name")
