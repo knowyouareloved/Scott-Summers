@@ -55,7 +55,7 @@
   min(operating_margin) AS lowest, max(operating_margin) AS highest
 FROM years
 WHERE year BETWEEN 2023 AND 2025
-GROUP BY company
+GROUP BY edinet, company
 HAVING count(operating_margin) = 3 AND lowest &gt; 0.2
 ORDER BY lowest DESC">営業利益率が3年続けて20%を超えた会社</button></li><li><button type="button" class="plain" data-sql="SELECT now.name AS company,
   before.sales AS sales_2024, now.sales AS sales_2025,
@@ -87,7 +87,7 @@ ORDER BY month">有価証券報告書が出る月</button></li></ul>
   min(operating_margin) AS lowest, max(operating_margin) AS highest
 FROM years
 WHERE year BETWEEN 2023 AND 2025
-GROUP BY company
+GROUP BY edinet, company
 HAVING count(operating_margin) = 3 AND lowest &gt; 0.2
 ORDER BY lowest DESC</textarea>
       <p class="do"><button class="go" id="run">実行する</button> <button type="button" class="plain" id="stop" hidden>止める</button></p><p id="wrong" role="alert"></p></form></div>

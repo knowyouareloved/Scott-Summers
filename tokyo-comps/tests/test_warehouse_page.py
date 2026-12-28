@@ -74,7 +74,7 @@ def test_random_questions_have_the_answer_of_duckdb() -> None:
             con.execute(f"create or replace temp table {name} ({', '.join(f'{c} ' + ('double' if v['type'] == 'number' else 'varchar') for c, v in columns.items())})")
             if table["n"]:
                 con.executemany(f"insert into {name} values ({', '.join('?' * len(columns))})", [list(r) for r in zip(*(v["data"] for v in columns.values()), strict=True)])
-        text = re.sub(r", (\d)\.0, (\d)\.0\)(?!\s*IN)", r", \1, \2)", said["text"].replace(" LIKE ", " ILIKE "))      # substr takes whole numbers
+        text = re.sub(r", (-?\d)\.0, (\d)\.0\)(?!\s*IN)", r", \1, \2)", said["text"].replace(" LIKE ", " ILIKE "))      # substr takes whole numbers
         text = re.sub(r"(?<![\w.])(\d+\.\d+)", r"\1::double", text)
         try:
             theirs = con.execute(text).fetchall()

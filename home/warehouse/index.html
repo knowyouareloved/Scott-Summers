@@ -55,7 +55,7 @@
   min(operating_margin) AS lowest, max(operating_margin) AS highest
 FROM years
 WHERE year BETWEEN 2023 AND 2025
-GROUP BY company
+GROUP BY edinet, company
 HAVING count(operating_margin) = 3 AND lowest &gt; 0.2
 ORDER BY lowest DESC">Companies that kept more than 20% of sales as operating income, three years running</button></li><li><button type="button" class="plain" data-sql="SELECT coalesce(now.name_en, now.name) AS company,
   before.sales AS sales_2024, now.sales AS sales_2025,
@@ -87,7 +87,7 @@ ORDER BY month">The months in which annual reports arrive</button></li></ul>
   min(operating_margin) AS lowest, max(operating_margin) AS highest
 FROM years
 WHERE year BETWEEN 2023 AND 2025
-GROUP BY company
+GROUP BY edinet, company
 HAVING count(operating_margin) = 3 AND lowest &gt; 0.2
 ORDER BY lowest DESC</textarea>
       <p class="do"><button class="go" id="run">Run the query</button> <button type="button" class="plain" id="stop" hidden>Stop</button></p><p id="wrong" role="alert"></p></form></div>

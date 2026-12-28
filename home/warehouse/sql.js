@@ -140,7 +140,7 @@ const N = "number", T = "text", B = "boolean";
 /** name: [types of the arguments ("..." repeats the last), type of the result, the function]. A NULL argument gives NULL, but for the two that ask for it. */
 const FUNCTIONS = {
   abs: [[N], N, Math.abs], round: [[N, N], N, round, 1], power: [[N, N], N, (a, b) => finite(a ** b)], lower: [[T], T, (s) => s.toLowerCase()], upper: [[T], T, (s) => s.toUpperCase()], length: [[T], N, (s) => [...s].length],
-  substr: [[T, N, N], T, (s, from, n = Infinity) => [...s].slice(Math.max(0, from - 1), Math.max(0, from - 1 + n)).join(""), 2],
+  substr: [[T, N, N], T, (s, from, n = Infinity) => { const c = [...s], a = from < 0 ? c.length + from : from - 1; return c.slice(Math.max(0, Math.min(a, a + n)), Math.max(0, a, a + n)).join(""); }, 2],
 };
 const COMPARE = { "=": (a, b) => a === b, "<>": (a, b) => a !== b, "<": (a, b) => a < b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, ">=": (a, b) => a >= b };
 const ARITHMETIC = { "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b, "/": (a, b) => (b === 0 ? null : a / b) };
@@ -279,7 +279,7 @@ export function run(q, tables) {
 
   // rows: `width` numbers each, one per table
   let rows = new Int32Array(from[0].n * width), n = 0;
-  const push = () => { if ((n + 1) * width > rows.length) { if (n >= LIMITS.rows) fail("too_many", { n: LIMITS.rows }); const more = new Int32Array(Math.max(1024 * width, rows.length * 2)); more.set(rows); rows = more; } for (let i = 0; i < width; i += 1) rows[n * width + i] = at[i]; n += 1; };
+  const push = () => { if (width > 1 && n >= LIMITS.rows) fail("too_many", { n: LIMITS.rows }); if ((n + 1) * width > rows.length) { const more = new Int32Array(Math.max(1024 * width, rows.length * 2)); more.set(rows); rows = more; } for (let i = 0; i < width; i += 1) rows[n * width + i] = at[i]; n += 1; };
   const load = (from_, i) => { for (let j = 0; j < width; j += 1) at[j] = from_[i * width + j]; };
   const keep = joins.length || !where ? null : compile(where, from, at);
   for (at[0] = 0; at[0] < from[0].n; at[0] += 1) if (!keep || keep() === true) push();

@@ -56,6 +56,7 @@ test("where engines differ, this one does what the README says", () => {
   assert.deepEqual(rows("SELECT a * 2 AS twice FROM t WHERE twice > 2 AND a IS NOT NULL ORDER BY twice DESC, 1 LIMIT 1 OFFSET 0"), [[4]]);
   assert.equal(run(parse("SELECT a+ a,  a FROM t"), toy).columns.map((c) => c.name).join("|"), "a+ a|a");
   for (const [s, p, yes] of [["", "%", true], ["", "_", false], ["abc", "a%c", true], ["abc", "%b", false], ["aab", "%ab", true], ["a%", "a%", true]]) assert.equal(like(s, p), yes, `${s} ${p}`);
+  assert.deepEqual(rows("SELECT substr('abcdef', -2), substr('abcdef', -2, 1), substr('abcdef', 0, 2), substr('abcdef', -9, 5), substr('abcdef', 2, -1), substr('abcdef', 7, -3) FROM u LIMIT 1"), [["ef", "e", "a", "ab", "a", "def"]], "as DuckDB and SQLite count from the end");
   assert.equal(round(1234.5, -2), 1200); assert.equal(near("slaes", ["sales", "roe"]), "sales"); assert.equal(near("x", ["sales"]), null); assert.equal(near("revenue", ["sales", "year"]), "sales"); assert.equal(near("revenue", ["code"]), null); assert.equal(code("SELECT stddev(nothing) FROM t"), "no_function");
 });
 
@@ -78,6 +79,7 @@ test("every mistake is named, in both languages, and none gets through", () => {
 
 test("questions made to hang or to fill the memory end by themselves", () => {
   const n = 74_000, big = { r: { n, columns: { k: { type: "number", data: Array(n).fill(1) }, s: { type: "text", data: Array(n).fill("a".repeat(40)) } } } };
+  assert.equal(code("SELECT 1 FROM r a JOIN r b ON a.k = b.k", { r: { n: 750, columns: { k: { type: "number", data: Array(750).fill(1) } } } }), "too_many", "562,500 rows are more than 500,000");
   const heavy = [["SELECT 1 FROM r a JOIN r b ON a.k = b.k", "too_many"], [`SELECT count(*) FROM r WHERE s LIKE '${"%a".repeat(35)}%b'`, null], [`SELECT ${"k+".repeat(1900)}k FROM r LIMIT 1`, "deep"], [`SELECT ${"k+".repeat(400)}k FROM r LIMIT 1`, null], [`SELECT k FROM r WHERE ${"k BETWEEN 1 AND 1 OR ".repeat(150)}k = 1 LIMIT 1`, null], [`SELECT ${"NOT ".repeat(900)}k = 1 FROM r`, "deep"], [`SELECT ${"- ".repeat(900)}k FROM r`, "deep"], [`SELECT true ${"between true and true ".repeat(150)} FROM r LIMIT 1`, null]];
   for (const [q, want] of heavy) { const t = performance.now(); assert.equal(code(q, big), want, q.slice(0, 60)); assert.ok(performance.now() - t < 8000, `${q.slice(0, 60)}: ${performance.now() - t} ms`); }
 });
@@ -123,7 +125,7 @@ test("the counts are the census's own, the files are the ones the index names, a
 
 test("the search finds a company by any of its names and codes", () => {
   const first = (s) => store.find(s).hits[0]?.code;
-  for (const s of ["トヨタ自動車", "とよた", "７２０３", "7203", "e02144", "toyota motor", "ﾄﾖﾀ", "株式会社 トヨタ"]) assert.equal(first(s), "7203", s);
+  for (const s of ["トヨタ自動車", "とよた", "７２０３", "7203", "e02144", "toyota motor", "ﾄﾖﾀ", "株式会社 トヨタ", "㈱トヨタ", "(株)トヨタ自動車", "トヨタ自動車（株）"]) assert.equal(first(s), "7203", s);
   assert.equal(first("国際石油開発"), "1605", "a name it had before"); assert.deepEqual(store.find("zzzz"), { found: 0, hits: [] }); assert.deepEqual(store.find("  "), { found: 0, hits: [] }); assert.ok(store.find("a").found > 100);
   assert.equal(store.named("7203"), "E02144"); assert.equal(store.named("e02144"), "E02144"); assert.equal(store.named("9ZZZ"), null); assert.equal(store.named("0000"), null, "EDINET's way to say that there is no stock number yet");
 });
@@ -141,6 +143,11 @@ test("the questions to start from run in both languages, give rows, and mean wha
   assert.ok(!seen.growth.rows.some(([name]) => /tsuruha|ツルハ/i.test(name)), "a company that moved its closing day in between is not compared"); for (const [, low, high] of seen.margin.rows) assert.ok(low > 0.2 && low <= high);
   for (const [, , a, b] of seen.again.rows) assert.ok(Math.abs(b / a - 1) > 0.05); assert.ok(seen.again.rows.every((_, i) => store.sources(seen.again, i).length === 2), "what was said first and what is said now stand in two reports");
   for (const r of seen.half.rows) assert.ok(r[3] > 0 && r[3] < 1); assert.equal(seen.month.rows.length, 12); assert.equal(seen.industry.rows.reduce((n, r) => n + r[1], 0), index.tables.companies.rows);
+});
+
+test("two companies of one name are two companies", () => {
+  const n = 6, col = (type, data) => ({ type, data }), years = { n, columns: { edinet: col("text", ["E1", "E1", "E1", "E2", "E2", "E2"]), name: col("text", Array(n).fill("同名")), name_en: col("text", Array(n).fill("SAME")), year: col("number", [2023, 2024, 2025, 2023, 2024, 2025]), operating_margin: col("number", [0.3, 0.3, 0.3, 0.5, 0.5, 0.1]) } };
+  for (const lang of ["en", "ja"]) assert.equal(run(parse(QUESTIONS(lang)[0][2]), { years }).rows.length, 1);
 });
 
 test("a CSV holds the answer and the numbers of its reports, and nothing a spreadsheet would run", async () => {

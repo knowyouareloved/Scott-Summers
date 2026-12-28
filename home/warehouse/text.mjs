@@ -6,7 +6,7 @@ export const QUESTIONS = (lang) => {
   const name = (t = "") => (lang === "ja" ? `${t}name` : `coalesce(${t}name_en, ${t}name)`), industry = lang === "ja" ? "industry_ja" : "industry", ja = lang === "ja";
   return [
     ["margin", ja ? "営業利益率が3年続けて20%を超えた会社" : "Companies that kept more than 20% of sales as operating income, three years running",
-      `SELECT ${name()} AS company,\n  min(operating_margin) AS lowest, max(operating_margin) AS highest\nFROM years\nWHERE year BETWEEN 2023 AND 2025\nGROUP BY company\nHAVING count(operating_margin) = 3 AND lowest > 0.2\nORDER BY lowest DESC`],
+      `SELECT ${name()} AS company,\n  min(operating_margin) AS lowest, max(operating_margin) AS highest\nFROM years\nWHERE year BETWEEN 2023 AND 2025\nGROUP BY edinet, company\nHAVING count(operating_margin) = 3 AND lowest > 0.2\nORDER BY lowest DESC`],
     ["growth", ja ? "2025年度に売上が最も伸びた会社" : "Which companies' sales grew most in fiscal 2025",
       `SELECT ${name("now.")} AS company,\n  before.sales AS sales_2024, now.sales AS sales_2025,\n  now.sales / before.sales - 1 AS growth\nFROM years now\nJOIN years before ON before.edinet = now.edinet AND before.year = now.year - 1\n  AND substr(before.year_end, 6, 2) = substr(now.year_end, 6, 2)\nWHERE now.year = 2025 AND now.months = 12 AND before.months = 12\n  AND now.standard = before.standard\nORDER BY growth DESC`],
     ["again", ja ? "営業利益が、後の報告書で5%を超えて変わった年度" : "Years whose operating income a later report changed by more than 5%",

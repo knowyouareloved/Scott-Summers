@@ -61,13 +61,13 @@ export async function open(read) {
     named: (id) => companies.edinet.map((edinet, i) => ({ edinet, i })).filter(({ edinet, i }) => id.toUpperCase() === edinet || id.toUpperCase() === companies.code[i]).sort((a, b) => (companies.last_filed[a.i] < companies.last_filed[b.i] ? 1 : -1))[0]?.edinet ?? null };
 }
 
-/** Capitals, full width, hiragana or katakana, spaces inside a name and the word for "company limited" make no difference to the search. */
+/** Capitals, full width, hiragana or katakana, spaces inside a name and the word for "company limited", also as ㈱, make no difference to the search. */
 export const flat = (s) => s.normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 96)).replace(/[‘’]/g, "'");
-const tight = (s) => flat(s).replace(/株式会社|\s/g, "");
+const tight = (s) => flat(s).replace(/株式会社|\(株\)|\s/g, "");
 function finder(c) {
   let all = null;
   return (text, most = 8) => {
-    const words = flat(text).replaceAll("株式会社", " ").split(/\s+/).filter(Boolean); if (!words.length) return { found: 0, first: [] };
+    const words = flat(text).replace(/株式会社|\(株\)/g, " ").split(/\s+/).filter(Boolean); if (!words.length) return { found: 0, first: [] };
     all ??= c.edinet.map((e, i) => ({ i, ids: [c.code[i], e].filter(Boolean).map((x) => x.toLowerCase()), names: [tight(c.name[i]), flat(c.name_en[i] ?? ""), ...(c.other_names[i] ?? "").split(" / ").map(tight)] }));
     const hits = all.filter((x) => words.every((w) => x.ids.some((id) => id.startsWith(w)) || x.names.some((n) => n.includes(w)))), joined = words.join("");
     const rank = (x) => (x.ids.includes(joined) ? 0 : x.names[0] === joined ? 1 : x.names[0].startsWith(words[0]) || x.names[1].startsWith(words[0]) ? 2 : 3);
