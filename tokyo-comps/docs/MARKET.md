@@ -34,21 +34,18 @@ As they are typed, in `tokyo-comps/`, with the key in the variable `EDINET_API_K
 Hours are for one request at a time with two seconds of rest after each answer. The census took 2.6 seconds for a list (3,652 of them in 2 hours 38 minutes); a report is a
 larger file, and how long EDINET takes for one from GitHub's machines is not known. The numbers of reports are counted from the census. One company of the reader group and six others have no report with figures in it. Each stage is useful if the next never happens.
 
-The order is 0, 1, 3, 2. The sealed half comes before the workshop, for two reasons. The forecast of the whole market for
-fiscal 2026 has to be locked in public before most of those years end, on 31 March 2027, and it needs the sealed companies' reports of
-autumn 2026, which may be used only after the opening. And on the 136 a model trained on 27, 55 or 109 companies gave nearly the same forecasts, so
-more companies to train on are the least urgent thing here.
+The order is 0, 1, 2, 3, with the one opening after both groups, decided on 28 December 2026. Models that learn from the workshop companies can then be tried in the same opening as the old ones. The first plan had the sealed half
+before the workshop, because the time was thought too short; the census puts all three groups at about 60 hours. On the 136 more companies in training brought little ([`SCALE.md`](SCALE.md)), so if time runs short it is the new models
+that wait. The market's forecast for fiscal 2026 has to be locked in public before most of those years end, on 31 March 2027. Claims and costs: [`UNSEEN.md`](UNSEEN.md), "Decided on 28 December 2026".
 
 | By | Must have happened | If not |
 |---|---|---|
 | 24 January | reader group fetched and its gates met, or the reader mended | the sealed group is not fetched with a reader that fails |
-| 14 February | sealed group fetched, its counts and the seal's checksum public | |
-| 28 February | protocol public, then the one opening | **no opening for the lock of this year** |
+| 7 February | workshop group fetched, through the same gates | new models are not in this opening |
+| 21 February | sealed group fetched, its counts and the seal's checksum public | the opening moves, at most to 7 March |
+| 28 February | new models frozen, protocol public | the opening goes ahead with the old models only |
+| 7 March | the one opening | **no opening for the lock of this year** |
 | 15 March | whole-market lock of fiscal 2026 public | the first market lock covers the reader and workshop companies only, and says so |
-
-Proposed on 28 December 2026 and not in force until the owner has merged it: the order 0, 1, 2, 3 with the opening after both groups, so that models which learn from the workshop companies can be tried in the same, only opening. The census
-puts all three groups at about 60 hours of fetching, which removes the first reason for the order above. The second stands: on the 136 more companies brought little ([`SCALE.md`](SCALE.md)), so if time runs short it is the workshop and
-its new models that wait. Days, claims and costs: [`UNSEEN.md`](UNSEEN.md), "Proposed on 28 December 2026".
 
 These days are ours, not EDINET's, and they start with a step only the owner can take. A day that cannot be kept is not
 kept by skipping a gate.
