@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The workflow "Reports of a group", every step of it, without GitHub, without EDINET and without the key.
+"""The workflows "Reports of a group" and "Emissions of the companies", every step, without GitHub, EDINET, the ministry or a key.
 
-    python tools/rehearse_reports.py SCRATCH_DIR        (an empty folder; about two minutes; needs requirements-refresh.txt)
+    python tools/rehearse_reports.py SCRATCH_DIR        (an empty folder; some minutes; needs requirements-refresh.txt and -tools.txt)
 
-Reads .github/workflows/reports.yml of the last commit and does what it says: each job in a fresh clone of depth 1, each `run:` as it
+Reads the two files in .github/workflows as they are in the last commit and does what they say: each job in a fresh clone of depth 1, each `run:` as it
 stands, by bash as GitHub calls it. Made up are the companies (pipeline/synthetic.py), the server that answers for EDINET
 (market/rehearse.py), the clock (a request takes seven minutes, so that a leg of 285 minutes ends after some forty reports), `gh`,
 and the folders that stand in for GitHub's cache, artifacts and releases. In turn:
@@ -13,12 +13,15 @@ and the folders that stand in for GitHub's cache, artifacts and releases. In tur
     3  reader is pressed again       goes on behind what was held; release and pull request; a planted wrong profit is marked
     4  merged, the cache is lost, pressed again    everything comes back from the release, nothing is asked twice
     5  without the planted fault, merged, the sheet read, the protocol final: sealed is pressed twice (ten legs are too few for it here) and goes through, unread
+    6  emissions is pressed twice    twelve invented files, one more saved by hand; the second time there is nothing new
 
-Only a real run can show how fast and how patient EDINET is, that GitHub's cache and artifacts behave like folders, and that the
+Only a real run can show how fast and how patient EDINET is, that GitHub's cache and artifacts behave like folders, what the ministry's
+files look like inside, and that the
 repository's settings let a workflow open a pull request."""
 from __future__ import annotations
 
 import csv
+import gzip
 import io
 import json
 import os
@@ -51,6 +54,20 @@ def released(url, timeout=0):
     path = here / "releases" / url.split("/releases/download/")[1]
     return path.open("rb")
 urllib.request.urlopen = released
+if (here / "ministry").exists():
+    import time
+    time.sleep = lambda seconds: None
+    try:
+        import requests
+    except ImportError:
+        pass
+    else:
+        class Ministry:
+            def get(self, url, timeout, allow_redirects):
+                answer = requests.Response()
+                answer.status_code, answer._content = 200, (here / "ministry" / url.rsplit("/", 1)[1]).read_bytes()
+                return answer
+        requests.Session = Ministry
 if os.environ.get("EDINET_API_KEY"):
     sys.path.insert(0, "")
     import time, types
@@ -81,7 +98,7 @@ GH = '''#!/bin/sh
 # gh release view TAG | gh release create TAG FILE ... | gh pr create ...
 case "$1 $2" in
   "release view") [ -d "$REHEARSAL/releases/$3" ];;
-  "release create") mkdir -p "$REHEARSAL/releases/$3" && cp "$4" "$REHEARSAL/releases/$3/";;
+  "release create") to="$REHEARSAL/releases/$3"; mkdir -p "$to"; shift 3; while [ -f "$1" ]; do cp "$1" "$to/" || exit 1; shift; done;;
   "pr create") while [ $# -gt 0 ]; do case "$1" in --head) echo "$2" > "$REHEARSAL/pr";; --body-file) cp "$2" "$REHEARSAL/pr.md";; esac; shift; done;;
   *) exit 1;;
 esac
@@ -130,7 +147,7 @@ class Github:
     def fill(self, value: Any, known: dict[str, Any]) -> str:
         return re.sub(r"\$\{\{\s*(.*?)\s*\}\}", lambda m: str(self.value(m[1], known)), str(value))
 
-    def step(self, step: dict[str, Any], known: dict[str, Any], there: Path, group: str) -> bool:
+    def step(self, step: dict[str, Any], known: dict[str, Any], there: Path) -> bool:
         given = {k: self.fill(v, known) for k, v in step.get("with", {}).items()}
         action = step.get("uses", "").split("@")[0]
         path = there / given.get("path", "")
@@ -144,7 +161,13 @@ class Github:
         if action in ("actions/cache/save", "actions/upload-artifact"):
             into = self.base / ("cache/" + given["key"] if action.endswith("save") else f"artifacts/{self.run}-{given['name']}")
             shutil.rmtree(into, ignore_errors=True)
-            shutil.copytree(path, into)
+            if "*" in given["path"] or "\n" in given["path"]:       # single files: they come to lie beside each other
+                into.mkdir()
+                for pattern in given["path"].split():
+                    for file in there.glob(pattern):
+                        shutil.copy(file, into)
+            else:
+                shutil.copytree(path, into)
             os.utime(into)
             return True
         if action == "actions/download-artifact":
@@ -162,12 +185,12 @@ class Github:
         print("\n".join("      " + x[:170] for x in done.stdout.splitlines()[-3:]))
         return done.returncode == 0
 
-    def press(self, group: str, faults: dict[str, Any] | None = None) -> str:
+    def press(self, group: str, faults: dict[str, Any] | None = None, workflow: str = "reports.yml") -> str:
         """The button. Returns the job that failed, or ''."""
         self.run, self.log = self.run + 1, ""
         (self.base / "faults.json").write_text(json.dumps(faults or {}))
         (self.base / "asked").write_text("")
-        jobs = yaml.safe_load(sh("git", "show", "main:.github/workflows/reports.yml", cwd=self.origin))["jobs"]
+        jobs = yaml.safe_load(sh("git", "show", f"main:.github/workflows/{workflow}", cwd=self.origin))["jobs"]
         for name, job in jobs.items():
             for leg in job.get("strategy", {}).get("matrix", {}).get("leg", [None]):
                 there, temp = self.clone("job"), self.base / "temp"
@@ -181,7 +204,7 @@ class Github:
                 for step in job["steps"]:
                     condition = str(step.get("if", "True"))
                     if (good or "always()" in condition) and self.value(condition, known):
-                        ok = self.step(step, known, there, group)
+                        ok = self.step(step, known, there)
                         good = good and ok
                         if "id" in step:
                             known[f"steps.{step['id']}.outcome"] = "success" if ok else "failure"
@@ -201,6 +224,29 @@ def expect(ok: object, what: str) -> None:
     print(("  as it must:  " if ok else "  NOT AS IT MUST: ") + what)
     if not ok:
         raise SystemExit(1)
+
+
+def ministry(there: Path, into: Path) -> None:
+    """Invented files in the layout emissions/load.py expects: 5,200 emitters, some under the names of real companies, no figure of theirs."""
+    import openpyxl
+    shutil.copytree(ROOT / "tokyo-comps/data/market/census", there / "tokyo-comps/data/market/census", dirs_exist_ok=True)
+    top = ["排出年度", "特定排出者コード", "特定排出者名", "合計", "エネルギー起源CO2", "非エネルギー起源CO2", "非エネルギー起源CO2（廃棄物の原燃料使用）", "CH4", "N2O", "HFC", "PFC", "SF6", "NF3", "調整後温室効果ガス排出量"]
+    with (ROOT / "tokyo-comps/data/market/census/filers.csv").open(encoding="utf-8", newline="") as f:
+        names = [r["filer_name"] for r in csv.DictReader(f)][:400]
+    names += [f"株式会社架空{n}" for n in range(5200 - len(names))]
+    with (ROOT / "tokyo-comps/emissions/sources.csv").open(encoding="utf-8", newline="") as f:
+        years = {int(r["fiscal_year"]): r["url"].rsplit("/", 1)[-1] for r in csv.DictReader(f)}
+    into.mkdir()
+    for year, name in years.items():
+        if name or year == 2021:
+            book = openpyxl.Workbook(write_only=True)
+            page = book.create_sheet("排出者")
+            page.append(top)
+            for n, who in enumerate(names):
+                page.append([year, f"{n:09d}", who, 5000 + n, 4000 + n, None, None, 1000, None, None, None, None, None, 5000 + n])
+            by_hand = there / "tokyo-comps/data/emissions/by-hand"
+            by_hand.mkdir(parents=True, exist_ok=True)
+            book.save(into / name if name else by_hand / f"FY{year}.xlsx")
 
 
 def main(argv: list[str]) -> int:
@@ -265,8 +311,17 @@ def main(argv: list[str]) -> int:
     tar = next((base / "releases").glob("reports-sealed-*/*.tar"))
     names = sh("tar", "-tf", str(tar), cwd=base).split()
     expect(names and all(n.endswith((".sealed", ".ledger.json")) for n in names) and "read_by_hand" not in (base / "pr.md").read_text(), "and what comes out is sealed")
-    held = sum(split.group(e["edinetCode"]) == "sealed" for entries in rh.Server(world, clock).lists.values() for e in entries if e.get("edinetCode"))
-    print(f"ALL AS IT MUST BE ({held} entries of sealed companies in the invented lists)")
+
+    print("6  emissions is pressed")
+    hub.commit(lambda there: ministry(there, base / "ministry"), "the real census again, and a file saved by hand")
+    expect(hub.press("", workflow="emissions.yml") == "", "green to the end")
+    table = gzip.decompress(subprocess.run(["git", "show", "HEAD:tokyo-comps/data/emissions/emission.csv.gz"], cwd=hub.base / "job", check=True, stdout=subprocess.PIPE).stdout).decode()
+    codes = {r["edinet_code"] for r in csv.DictReader(io.StringIO(table))}
+    expect(codes and not [c for c in codes if split.group(c) == "sealed"], f"{len(codes)} companies in the table, none of the sealed group")
+    expect(len(list(next((base / "releases").glob("emissions-*")).iterdir())) == 13, "thirteen files in the release")
+    hub.merge()
+    expect(hub.press("", workflow="emissions.yml") == "" and "nothing to commit" not in hub.log and "[new branch]" not in hub.log, "a second time: nothing new, no pull request")
+    print("ALL AS IT MUST BE")
     return 0
 
 

@@ -191,7 +191,7 @@ jobs:
   tokyo-market-store:
     name: 'tokyo-comps: market store'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       MARKET_REQUIRED: '1'
     defaults:
@@ -213,7 +213,7 @@ jobs:
     - name: The gates of a load on the reports of the 136
       run: python -m market.quality --ours "$RUNNER_TEMP/known" | tee -a "$GITHUB_STEP_SUMMARY"
       shell: bash
-    - name: The workflow "Reports of a group", every step, on invented companies
+    - name: The workflows that bring reports and emissions, every step, on invented companies
       run: python ../tools/rehearse_reports.py "$RUNNER_TEMP/reports"
   tokyo-lab:
     name: 'tokyo-comps: lab'
