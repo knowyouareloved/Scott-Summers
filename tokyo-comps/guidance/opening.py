@@ -22,7 +22,6 @@ import argparse
 import csv
 import datetime as dt
 import gzip
-import hashlib
 import json
 import re
 import shutil
@@ -121,6 +120,8 @@ def next_year(parts: fetch.Parts, census: list[dict[str, str]], invented: bool) 
         said = pairs.count(parts, census)
     except seal.Sealed as error:
         raise Refused(str(error)) from error
+    if not rule.within(said["reports_not_read"], sum(r["status"] == "held" for r in parts.reports().values())):
+        raise Refused(f"{said['reports_not_read']} reports held could not be read again, company by company: 0.5% or more")
     if not said["holds"]:
         raise Refused(f"next year's report states another figure in {said['different']} of {said['compared']} cases: more than 3%")
     return {k: said[k] for k in ("compared", "different")}
@@ -155,6 +156,8 @@ def run(work: Path, census: Path, manifest: Path, out: Path = OUT, protocol: Pat
     if before["finished"]:
         raise Refused(f"the one opening is over: finished {before['finished']['at']}, results in {before['finished']['results']}")
     if out.exists():
+        if before["starts"] and (out / "results.json").is_file() and json.loads((out / "results.json").read_text(encoding="utf-8"))["read"].get(manifest.name) == seal.sha(manifest):
+            return finish(before, log, out, say)        # it died after the results stood and before the log said so
         raise Refused(f"{out} exists")
     if opened.exists() and not before["starts"]:
         raise Refused("the seal was taken off by another command than this one")
@@ -179,14 +182,12 @@ def run(work: Path, census: Path, manifest: Path, out: Path = OUT, protocol: Pat
         raise Refused("this is another seal or another census than at the first start")
     write_atomic(log, _dump(before))
     lines = work / "parts" / "opened"
-    if not opened.exists():
-        try:
-            seal.open_all(parts.root, manifest, protocol, lines, opened, repository, trunk)
-        except seal.Sealed as error:
-            raise Refused(str(error)) from error
-    elif len(list(lines.glob("*.ledger.json"))) != len(parts.ledgers()):    # it died while the seal came off: the same parts once more, from the same sealed files
-        opened.unlink()
+    opened.unlink(missing_ok=True)                  # a start that died may have left half a file: the same parts once more, from the same sealed files
+    shutil.rmtree(lines, ignore_errors=True)
+    try:
         seal.open_all(parts.root, manifest, protocol, lines, opened, repository, trunk)
+    except seal.Sealed as error:
+        raise Refused(str(error)) from error
 
     with tempfile.TemporaryDirectory(dir=work) as scratch:
         built = Path(scratch)
@@ -214,10 +215,16 @@ def run(work: Path, census: Path, manifest: Path, out: Path = OUT, protocol: Pat
     write_atomic(unfinished / "results.md", page)
     write_atomic(unfinished / "results.json", _dump(result))
     unfinished.rename(out)
-    before["finished"] = {"at": _now(), "results": out.name, "results_sha256": seal.sha(out / "results.json"), "forecasts_sha256": hashlib.sha256(packed_forecasts).hexdigest()}
-    write_atomic(log, _dump(before))
-    say(page)
+    finish(before, log, out, say)
     return result
+
+
+def finish(before: dict[str, Any], log: Path, out: Path, say: Callable[..., None]) -> dict[str, Any]:
+    """The results stand: say so in the log, for ever, and print them."""
+    before["finished"] = {"at": _now(), "results": out.name, "results_sha256": seal.sha(out / "results.json"), "forecasts_sha256": seal.sha(out / "forecasts.csv.gz")}
+    write_atomic(log, _dump(before))
+    say((out / "results.md").read_text(encoding="utf-8"))
+    return json.loads((out / "results.json").read_text(encoding="utf-8"))
 
 
 def newcomer_file(target: str) -> Path:

@@ -234,3 +234,46 @@ def test_after_a_run_that_died_a_changed_file_still_has_to_be_named_in_public(fr
     with pytest.raises(opening.Refused, match="not the file the protocol names: guidance/strangers.py"):
         opening.run(**fresh)
     assert not fresh["out"].exists()
+
+
+def test_killed_while_the_last_part_was_written_it_takes_the_seal_off_again(fresh, opened, monkeypatch):
+    with monkeypatch.context() as m:
+        m.setattr(strangers, "table", lambda *a, **k: 1 / 0)
+        with pytest.raises(ZeroDivisionError):
+            opening.run(**fresh, say=lambda *a: None)
+    last = sorted((fresh["work"] / "parts" / "opened").glob("*.ledger.json"))[-1]
+    last.write_bytes(last.read_bytes()[:100])                                   # as many files as there should be, and one of them half
+    assert opening.run(**fresh, say=lambda *a: None)["claims"] == opened[0]["claims"]
+
+
+def test_killed_after_the_results_and_before_the_log_it_ends_what_was_begun(fresh, opened, monkeypatch):
+    real = opening.write_atomic
+
+    def killed(path, content):
+        if path.name == "OPENING.json" and json.loads(content)["finished"]:
+            raise KeyboardInterrupt
+        real(path, content)
+    said = []
+    with monkeypatch.context() as m:
+        m.setattr(opening, "write_atomic", killed)
+        with pytest.raises(KeyboardInterrupt):
+            opening.run(**fresh, say=said.append)
+    assert fresh["out"].exists() and len(said) == 1
+    before = {p.name: p.read_bytes() for p in fresh["out"].iterdir()}
+    assert opening.run(**fresh, say=said.append)["claims"] == opened[0]["claims"] and said[-1] == before["results.md"].decode()
+    assert before == {p.name: p.read_bytes() for p in fresh["out"].iterdir()}
+    with pytest.raises(opening.Refused, match="the one opening is over"):
+        opening.run(**fresh)
+
+
+def test_reports_that_cannot_be_read_again_keep_it_shut(fresh, monkeypatch):
+    """Otherwise the panel would fail in the same way with the seal already off."""
+    fresh["invented"] = False
+    monkeypatch.setattr(pairs, "LEAST", 1)
+    real, asked = pairs.pn.build_facts, []
+
+    def dies(filings, *more):
+        asked.append(1)
+        return real(filings, *more) if len(asked) == 1 else 1 / 0
+    monkeypatch.setattr(pairs.pn, "build_facts", dies)
+    stays_shut(fresh, "could not be read again")
