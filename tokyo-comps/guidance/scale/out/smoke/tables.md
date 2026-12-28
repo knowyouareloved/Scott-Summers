@@ -17,6 +17,8 @@ Made by `guidance/scale/study.py`; how to read them, and the bars, in `docs/SCAL
 
 ## Revenue: more training companies, forecasts of hidden ones
 
+Fiscal 2023, 2024: the years in which all three models forecast every hidden company at every size.
+
 | Model | Training companies | CRPS × 100 | over that with all | 50% held | 80% held |
 |---|---:|---:|---:|---:|---:|
 | `tree` | 12 | 0.64 | 1.103 (0.212 to 1.994) | 64% | 100% |
@@ -26,11 +28,13 @@ Made by `guidance/scale/study.py`; how to read them, and the bars, in `docs/SCAL
 | `both` | 12 | 0.56 | 1.105 (0.135 to 2.075) | 55% | 82% |
 | `both` | 34 | 0.51 | 1.000 (1.000 to 1.000) | 55% | 91% |
 
-| Model | change of CRPS per doubling | largest size over the one before | more companies | ranges | over `rest` | over `share` |
-|---|---:|---:|---|---|---:|---:|
-| `tree` | -6.1% (-44.2% to +58.0%) | 0.910 (0.175 to 1.645) | cannot tell | not more honest | 0.400 (-0.066 to 0.866) | 1.007 (-0.755 to 2.768) |
-| `boost` | -8.7% (-44.3% to +49.8%) | 0.872 (0.194 to 1.549) | cannot tell | not more honest | 0.347 (0.045 to 0.649) | 0.872 (-0.399 to 2.143) |
-| `both` | -6.1% (-46.7% to +65.3%) | 0.909 (0.111 to 1.707) | cannot tell | not more honest | 0.354 (-0.103 to 0.812) | 0.892 (-0.779 to 2.564) |
+Each model on all of its own complete years:
+
+| Model | years | change of CRPS per doubling | largest size over the one before | more companies | ranges | over `rest` | over `share` |
+|---|---:|---:|---:|---|---|---:|---:|
+| `tree` | 2 | -6.1% (-44.2% to +58.0%) | 0.910 (0.175 to 1.645) | cannot tell | not more honest | 0.400 (-0.066 to 0.866) | 1.007 (-0.755 to 2.768) |
+| `boost` | 2 | -8.7% (-44.3% to +49.8%) | 0.872 (0.194 to 1.549) | cannot tell | not more honest | 0.347 (0.045 to 0.649) | 0.872 (-0.399 to 2.143) |
+| `both` | 2 | -6.1% (-46.7% to +65.3%) | 0.909 (0.111 to 1.707) | cannot tell | not more honest | 0.354 (-0.103 to 0.812) | 0.892 (-0.779 to 2.564) |
 
 ## Revenue: no company of the industry in training
 
@@ -64,6 +68,8 @@ Shared shocks of `tree`: not better than apart. Ratios to the same company forec
 
 ## Operating profit: more training companies, forecasts of hidden ones
 
+Fiscal 2023, 2024: the years in which all three models forecast every hidden company at every size.
+
 | Model | Training companies | CRPS × 100 | over that with all | 50% held | 80% held |
 |---|---:|---:|---:|---:|---:|
 | `tree` | 12 | 0.18 | 0.994 (0.442 to 1.546) | 73% | 100% |
@@ -73,11 +79,13 @@ Shared shocks of `tree`: not better than apart. Ratios to the same company forec
 | `both` | 12 | 0.17 | 0.962 (0.501 to 1.423) | 73% | 100% |
 | `both` | 32 | 0.18 | 1.000 (1.000 to 1.000) | 73% | 91% |
 
-| Model | change of CRPS per doubling | largest size over the one before | more companies | ranges | over `rest` | over `share` |
-|---|---:|---:|---|---|---:|---:|
-| `tree` | +0.5% (-31.7% to +47.8%) | 1.008 (0.448 to 1.568) | cannot tell | not more honest | 0.240 (-0.043 to 0.523) | 0.488 (0.164 to 0.813) |
-| `boost` | +10.5% (-12.0% to +38.7%) | 1.155 (0.745 to 1.566) | cannot tell | not more honest | 0.254 (-0.811 to 1.319) | 0.511 (-1.393 to 2.416) |
-| `both` | +2.8% (-26.0% to +42.7%) | 1.041 (0.542 to 1.540) | cannot tell | not more honest | 0.235 (-0.383 to 0.853) | 0.475 (-0.538 to 1.488) |
+Each model on all of its own complete years:
+
+| Model | years | change of CRPS per doubling | largest size over the one before | more companies | ranges | over `rest` | over `share` |
+|---|---:|---:|---:|---|---|---:|---:|
+| `tree` | 2 | +0.5% (-31.7% to +47.8%) | 1.008 (0.448 to 1.568) | cannot tell | not more honest | 0.240 (-0.043 to 0.523) | 0.488 (0.164 to 0.813) |
+| `boost` | 2 | +10.5% (-12.0% to +38.7%) | 1.155 (0.745 to 1.566) | cannot tell | not more honest | 0.254 (-0.811 to 1.319) | 0.511 (-1.393 to 2.416) |
+| `both` | 2 | +2.8% (-26.0% to +42.7%) | 1.041 (0.542 to 1.540) | cannot tell | not more honest | 0.235 (-0.383 to 0.853) | 0.475 (-0.538 to 1.488) |
 
 ## Operating profit: no company of the industry in training
 
@@ -100,4 +108,4 @@ Shared shocks of `tree`: not better than apart. Ratios to the same company forec
 
 ## The sampler
 
-33 fits of `tree`. Worst R-hat 1.313, smallest effective size 5; 33 still outside the bars after a second, longer try.
+33 fits of `tree`. Worst R-hat 1.313, smallest effective size 5; 33 still outside the bars after a second, longer try: revenue, walk, fiscal 2019; revenue, walk, fiscal 2020; revenue, walk, fiscal 2021; revenue, walk, fiscal 2022; revenue, walk, fiscal 2023; revenue, walk, fiscal 2023; revenue, walk, fiscal 2024; revenue, walk, fiscal 2025; revenue, walk, fiscal 2025; revenue, sizes, fiscal 2023, all; revenue, sizes, fiscal 2023, 12; revenue, sizes, fiscal 2024, all and others.

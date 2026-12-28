@@ -3,7 +3,7 @@
 *Protocol, and later the results, of the models for the whole market (`guidance/scale/`): sales and operating profit of the full year from the half-year report, for thousands of companies at once.*
 
 **Status: Part I written on 28 December 2026, before any forecast of these models was scored on a real company.** No report of a new company is held yet, so
-Part I is carried out twice: tonight on the 136, whose years have been looked at many times (workshop, no evidence), and by one command on the workshop
+Part I is carried out twice: on the 136, whose years have been looked at many times (workshop, no evidence; done, Part II), and by one command on the workshop
 companies of the market once they are fetched. The sealed companies are not touched, and the claims of [`UNSEEN.md`](UNSEEN.md) are not changed here.
 
 For education only. Nothing here is investment advice or concerns a share price. Nobody outside the project has reviewed this. No company's own forecast is used.
@@ -109,11 +109,131 @@ The environment ministry publishes a company's emissions of a year long after it
 
 ---
 
-# Part II. Results
+# Part II. Results on the 136
 
-Not yet.
+***Workshop: exploratory, all of it.** Computed on 28 December 2026 after Part I was public in the project's history. Tables: [`tables.md`](../guidance/scale/out/real/tables.md). Nothing here was tried on a new company.*
+
+**In short.** More training companies like ours bring little: 1% to 5% in CRPS from 55 to about 105 companies, most of it for the learner without a formula. In an invented market where the model is exactly right, going from 109 to 1,387 companies brings 1.5% for sales and 0.9% for profit. Whether real small
+companies bring more is the question for the workshop group. A missing industry cost nothing that could be seen, and the bar for "no loss" was not reached either. The shared shocks describe sales of an industry's companies better than independence does; for profit they do not.
+
+## 1. Does the new sampler give the old model?
+
+Yes. `tree-old` has 1.002 (revenue) and 1.000 (operating profit) of the locked `hier`'s CRPS, in every year within 2%; the bar was 1%. On one autumn's data all twelve shared numbers agreed within 0.08 of their own spread.
+A second program that shares no code with this one gives the same CRPS for run A.
+
+Known answers ([`known.md`](../guidance/scale/out/known/known.md)): over 300 invented panels none of 20 quantities is rejected after Holm's correction. The smallest p is 0.008, for the tails (log nu); 0.15 after correction. A colleague's separate 250 panels had the same quantity second lowest, 0.039 before
+correction. It may be chance, or the tails lean slightly; the open years' forecasts are calibrated in both.
+
+## 2. All methods, everybody in training
+
+CRPS over that of the locked `hier`, mean of the seven years, with 95% intervals over years.
+
+| | Revenue (825) | years below | 80% held | Operating profit (843) | years below | 80% held |
+|---|---:|---:|---:|---:|---:|---:|
+| plain sum | 1.545 (1.414 to 1.676) | 0 of 7 | 75% | 1.201 (1.085 to 1.317) | 0 of 7 | 73% |
+| own share | 1.136 (0.950 to 1.323) | 2 | 77% | 1.174 (0.958 to 1.391) | 1 | 75% |
+| `hier`, locked | 1 | | 76% | 1 | | 70% |
+| `tree` | 0.982 (0.951 to 1.013) | 5 | 80% | 0.980 (0.922 to 1.037) | 4 | 76% |
+| `boost` | 1.109 (1.022 to 1.196) | 1 | 67% | 0.955 (0.855 to 1.054) | 3 | 69% |
+| `both` | 1.012 (0.979 to 1.046) | 3 | 75% | 0.940 (0.885 to 0.995) | 6 | 74% |
+
+- **`tree`'s gain is fiscal 2020.** Without that year it stands at 0.994 and 1.001. Its ranges hold more often (lowest year 67% and 66%, against 59% and 56%).
+- **`boost` loses for revenue,** as `trees` and `forest` did before it, and its ranges are too narrow for both figures.
+- **`both` is the best row for profit.** It is one of three new rows, the years are used up, and against the locked `pool` it has 0.959 (0.854 to 1.064), which settles nothing. That last comparison was not in Part I.
+
+## 3. Q1 and Q2: more training companies
+
+Forecasts of hidden companies, CRPS over that with all (about 105) in training. Fiscal 2021 to 2025, the years in which every model could forecast at every size.
+
+| Companies | Revenue: `tree` | `boost` | `both` | Profit: `tree` | `boost` | `both` |
+|---:|---:|---:|---:|---:|---:|---:|
+| 14 | 1.071 | 1.058 | 1.042 | 1.081 | 1.161 | 1.105 |
+| 27 | 1.042 | 1.068 | 1.038 | 1.037 | 1.087 | 1.052 |
+| 55 | 1.018 | 1.047 | 1.024 | 1.011 | 1.039 | 1.016 |
+
+The words, each model on all of its own complete years (7 for `tree`, 5 for the others):
+
+| | CRPS per doubling | last step, 55 to all | Q1 | Q2 |
+|---|---:|---:|---|---|
+| Revenue `tree` | −6.8% (−16.2% to +3.6%) | 0.970 (0.946 to 0.994) | *cannot tell* | *not more honest* |
+| `boost` | −1.9% (−3.5% to −0.2%) | 0.955 (0.943 to 0.968) | *gain* | *not more honest* |
+| `both` | −1.3% (−3.2% to +0.5%) | 0.977 (0.965 to 0.988) | *cannot tell* | *not more honest* |
+| Profit `tree` | −6.4% (−14.4% to +2.4%) | 0.992 (0.969 to 1.014) | *cannot tell* | *not more honest* |
+| `boost` | −5.0% (−7.4% to −2.5%) | 0.964 (0.916 to 1.012) | *gain* | *not more honest* |
+| `both` | −3.4% (−4.6% to −2.2%) | 0.985 (0.965 to 1.005) | *gain* | *more honest* |
+
+- **The words are fragile.** They turned for three of six when a fault in the comparison was mended (Deviations). Five years are few, and the learner's two missing years are the pandemic's first and the one before.
+- **`tree`'s steep slope is one year.** In the autumn of 2019, 14 companies have fewer than 30 finished company-years, and its CRPS was 2.9 times that with all for revenue. From 2021 on the slope is small.
+- **What I expected and what came.** For `tree` I had said under 1% per doubling from 55 on: 3.0% came for revenue, 0.8% for profit. For `boost` 2 to 5%: 4.5% and 3.6% came. It stays behind `tree` for revenue, as expected, and is ahead for profit with 27 companies or more, which I had not expected.
+- **If the model were exactly right** ([`known.md`](../guidance/scale/out/known/known.md)): 14 companies cost 10% (sales) and 5% (profit), 109 cost 1.5% and 0.9%, from 400 on nothing is left to gain. In single worlds the 80% range held 65% to 93% even with 1,387 companies: that is the one shock of the year, and no number of companies teaches it.
+
+## 4. Q3: an industry without a company
+
+| | Revenue, 16 industries | Operating profit, 15 industries |
+|---|---:|---:|
+| `tree` | 1.005 (0.980 to 1.029) | 1.009 (0.974 to 1.043) |
+| `boost` | 1.002 (0.947 to 1.057) | 1.020 (0.983 to 1.058) |
+| `both` | 0.995 (0.957 to 1.033) | 1.018 (0.982 to 1.054) |
+
+*Cannot tell*, six times: the middle is near 1, the intervals reach beyond 1.02. Our industries are consumer trades, makers and railways. Whether construction or steel behave like them is not in these numbers.
+
+## 5. Totals
+
+Ratios to the same company forecasts drawn independently; in brackets the years below 1, of seven.
+
+| | Variogram within industries (decides) | CRPS of the industries' totals | their 80% range held | the whole basket's 80% range held |
+|---|---:|---:|---:|---:|
+| Revenue: independent | 1 | 1 | 76 of 115 | 3 of 7 |
+| `tree` | 0.913 (7) | 0.997 (4) | 88 of 115 | 4 of 7 |
+| factors | 0.912 (6) | 0.996 (4) | 94 of 115 | 6 of 7 |
+| plain sums | 2.000 (0) | 1.664 (0) | 69 of 115 | 3 of 7 |
+| Profit: independent | 1 | 1 | 79 of 111 | 4 of 7 |
+| `tree` | 0.995 (3) | 0.993 (5) | 89 of 111 | 4 of 7 |
+| factors | 1.002 (3) | 0.993 (4) | 95 of 111 | 4 of 7 |
+| plain sums | 1.571 (1) | 1.194 (2) | 70 of 111 | 3 of 7 |
+
+- By the rule of Part I the shared shocks of `tree` are *better than apart* for revenue and *not better* for profit. The older factors do as well, so a model of its own was not needed for this.
+- Company, industry and basket add up in every draw. The ranges of the industries' totals are nearer to 80% with shared shocks (77% and 80% of them held, against 66% and 71%), and the middle of a total is no better.
+- The whole basket gives seven outcomes. Four of seven inside an 80% range does not show that a range is right.
+
+## 6. Emissions
+
+No emissions file is held yet. The three rules and the join are written and tested by hand-worked cases and on made-up companies ([`carbon.py`](../guidance/scale/carbon.py)); on the empty table the command says that it is empty. When emissions are made to follow sales in the invented data the rule
+with sales is ahead on all four days, and when they do not it is not.
+
+**What others have done.** Searched on 28 December 2026 with a general search engine; no paper could be opened, so these are titles and nothing is said about what they found. The one request to Google Scholar was not completed. The titles that came up are about *estimating* what a company did not
+report: "Greenhouse gases emissions: estimating corporate non-reported emissions using interpretable machine learning" ([arXiv 2212.10844](https://arxiv.org/pdf/2212.10844), not opened), "Estimating corporate carbon emissions using artificial intelligence"
+([Banque de France](https://www.banque-france.fr/index.php/en/publications-and-statistics/publications/estimating-corporate-carbon-emissions-using-artificial-intelligence), not opened). On *forecasting* a company's next years, only FactSet's "Emissions trajectories versus targets"
+([page](https://insight.factset.com/emissions-trajectories-versus-targets-a-forward-looking-signal-for-investors), not opened) came up. Five searches are no review.
+
+For models learned from many series at once, the paper to read is Montero-Manso and Hyndman, "Principles and algorithms for forecasting groups of time series: locality and globality" ([arXiv 2008.00444](https://arxiv.org/abs/2008.00444v3), not opened today).
+
+## 7. The program
+
+- **One fit** of 1,734 invented companies with ten years, two chains on two idle cores: 11 seconds; with `boost` 22 seconds a figure; 250 MB. Beside other work 23 to 63 seconds. `guidance/market.py` took 14 minutes for 3,000 companies, four chains one after another.
+- **The run on the 136:** 1,782 fits of `tree`, about 100 minutes on two shared cores. Six fits, four with 14 companies and two of run C, stayed outside the sampler's bars (worst R-hat 1.056, smallest effective size 58); they are named in the tables.
+- **The run on the 1,734** is one command and not a matter of minutes: worked out from the times above, about 13 hours, most of it run C. It keeps every finished year and goes on where it was stopped. That estimate has not been tried.
+- **The command was rehearsed** on the 136 out of the warehouse, with fewer sizes and years: 1,771 open years, none read differently because of a later report. For the 1,734 that number will not be zero.
+
+## 8. Limits
+
+- Everything above rests on seven fiscal years that were used to build the models before these.
+- The hidden companies resemble those in training: large, long listed.
+- `hier` in the table of section 2 is the arena's forecast. In the tables of run B it had the hidden company in its fit and newer reports, so "over `hier`" there is a comparison against a forecaster who knew more.
+- Nobody outside the project has checked this.
 
 ## Deviations
 
 - **28 December 2026, while run B was being computed and before any of its scores was seen.** With 14 companies in the autumn of 2019 fewer than 30 company-years are finished, the least that study 2 draws a line through (`CARRY_MIN_ROWS`). `boost` starts from that line, so it says nothing there, and `both`
   neither. Part I had not thought of it. The program stopped at that point; it now leaves the two out where this happens, and a year in which one size is missing for a model is left out of that model's slope.
+- **After the look: sizes were compared on different companies.** Where only some of the hidden fifths or random choices lacked the 30 company-years, the program kept the year and compared half of its companies at one size with all of them at another (for revenue in 2020, 199 of 415 forecasts with 14 companies). Found by a
+  second reader of the numbers; a test with a known answer shows it (`test_a_year_in_which_a_size_lacks_companies_is_left_out`). Now such a year is left out for that model, as the deviation above already said. No forecast was made again. Both results:
+
+  | | Q1 before the mend | after | Q2 |
+  |---|---|---|---|
+  | Revenue `boost` | *cannot tell*: −1.2% (−3.3% to +1.0%), last step 0.963 | *gain* | unchanged |
+  | Revenue `both` | *gain*: −1.5% (−2.9% to −0.1%), last step 0.978 | *cannot tell* | unchanged |
+  | Profit `boost` | *gain*: −3.9% (−7.2% to −0.5%), last step 0.973 | *gain* | unchanged |
+  | Profit `both` | *cannot tell*: −3.1% (−4.4% to −1.7%), last step 0.991 | *gain* | unchanged |
+
+  `tree` is not touched. This counts as a second look.

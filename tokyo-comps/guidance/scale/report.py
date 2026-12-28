@@ -40,13 +40,23 @@ def _walk(table: pd.DataFrame) -> dict[str, Any]:
     return out
 
 
-def _sizes(table: pd.DataFrame, rules: pd.DataFrame, model: str) -> dict[str, Any]:
+def complete_years(table: pd.DataFrame, model: str) -> list[int]:
+    """The fiscal years in which every size, in every random choice, forecast every hidden company. In the others the sizes would be compared on different companies."""
     own = table[(table.run == "sizes") & (table.model == model)]
+    rows = own.groupby(["year", "arm"]).size().unstack("arm")
+    each = rows.div(own.groupby("arm").choice.nunique(), axis=1)
+    return [int(year) for year, n in each.iterrows() if n.eq(each.loc[year, "all"]).all()]
+
+
+def _sizes(table: pd.DataFrame, rules: pd.DataFrame, model: str, years: list[int]) -> dict[str, Any]:
+    own = table[(table.run == "sizes") & (table.model == model) & table.year.isin(years)]
     arms = sorted(set(own.arm), key=lambda a: (a == "all", int(a) if a != "all" else 0))
+    if not years:
+        return {"years": [], "arms": {}}
     crps = own.groupby(["arm", "year"]).crps.mean().unstack("arm")[arms].dropna()
     held = own.groupby(["arm", "year"]).held80.mean().unstack("arm")[arms].dropna()
     size = np.log2(own.groupby(["arm", "year"])["size"].mean().unstack("arm")[arms].loc[crps.index])
-    out: dict[str, Any] = {"arms": {a: {"companies": float(2 ** size[a].mean()), "crps": float(crps[a].mean()), "of_all": interval((crps[a] / crps["all"]).tolist()),
+    out: dict[str, Any] = {"years": years, "arms": {a: {"companies": float(2 ** size[a].mean()), "crps": float(crps[a].mean()), "of_all": interval((crps[a] / crps["all"]).tolist()),
                                         "held50": float(own[own.arm == a].held50.mean()), "held80": float(own[own.arm == a].held80.mean())} for a in arms}}
     here = own[own.arm == "all"][["year", "code", "fy_end"]].drop_duplicates()
     for rule in ("rest", "share", "hier"):
@@ -112,12 +122,16 @@ def results(table: pd.DataFrame, sums: list[dict[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     fits = table[(table.model == "tree") & table.rhat.notna()].drop_duplicates(["run", "target", "year", "arm", "choice", "rhat"])
     for target in FIGURES:
+        whole = {m: complete_years(table[table.target == target], m) for m in MODELS}
+        shared = sorted(set.intersection(*(set(y) for y in whole.values())))
         own, rules = table[table.target == target], table[(table.target == target) & (table.run == "rule")]
         out[target] = {"walk": _walk(own) if (own.run == "walk").any() else None,
-                       "sizes": {m: _sizes(own, rules, m) for m in MODELS} if (own.run == "sizes").any() else None,
+                       "sizes": {m: _sizes(own, rules, m, whole[m]) for m in MODELS} if (own.run == "sizes").any() else None,
+                       "sizes_same_years": {m: _sizes(own, rules, m, shared)["arms"] for m in MODELS}, "same_years": shared,
                        "industries": {m: _industries(own, m) for m in MODELS} if (own.run == "industries").any() else None,
                        "totals": _totals([y for y in sums if y["target"] == target])}
-    out["fits"] = {"tree": len(fits), "worst_rhat": float(fits.rhat.max()), "smallest_ess": float(fits.ess.min()), "not_mixed": int(((fits.rhat > 1.05) | (fits.ess < 100)).sum())}
+    failed = fits[(fits.rhat > 1.05) | (fits.ess < 100)]
+    out["fits"] = {"tree": len(fits), "worst_rhat": float(fits.rhat.max()), "smallest_ess": float(fits.ess.min()), "not_mixed": [f"{FIGURES[r['target']].lower()}, {r['run']}, fiscal {r['year']}" + (f", {r['arm']}" if r["arm"] == r["arm"] and r["arm"] else "") for r in failed.to_dict("records")]}
     return out
 
 
@@ -143,15 +157,17 @@ def tables(r: dict[str, Any], label: str) -> str:
                            + f"{_percent(v['held50'])} | {_percent(v['held80'])} | {_percent(v['held80_years'][0])} to {_percent(v['held80_years'][1])} |")
             out.append("")
         if cell["sizes"]:
-            out += [f"## {name}: more training companies, forecasts of hidden ones", "", "| Model | Training companies | CRPS × 100 | over that with all | 50% held | 80% held |", "|---|---:|---:|---:|---:|---:|"]
-            for m, v in cell["sizes"].items():
-                out += [f"| `{m}` | {a['companies']:.0f} | {unit * a['crps']:.2f} | {_of(a['of_all'])} | {_percent(a['held50'])} | {_percent(a['held80'])} |" for a in v["arms"].values()]
-            out += ["", "| Model | change of CRPS per doubling | largest size over the one before | more companies | ranges | " + " | ".join(f"over `{n}`" for n in ("rest", "share", "hier") if f"of_{n}" in cell["sizes"]["tree"]) + " |",
-                    "|---|---:|---:|---|---|" + "---:|" * sum(f"of_{n}" in cell["sizes"]["tree"] for n in ("rest", "share", "hier"))]
+            years = cell["same_years"]
+            out += [f"## {name}: more training companies, forecasts of hidden ones", "", "Fiscal " + ", ".join(map(str, years)) + ": the years in which all three models forecast every hidden company at every size.", "",
+                    "| Model | Training companies | CRPS × 100 | over that with all | 50% held | 80% held |", "|---|---:|---:|---:|---:|---:|"]
+            for m, arms in cell["sizes_same_years"].items():
+                out += [f"| `{m}` | {a['companies']:.0f} | {unit * a['crps']:.2f} | {_of(a['of_all'])} | {_percent(a['held50'])} | {_percent(a['held80'])} |" for a in arms.values()]
+            out += ["", "Each model on all of its own complete years:", "", "| Model | years | change of CRPS per doubling | largest size over the one before | more companies | ranges | " + " | ".join(f"over `{n}`" for n in ("rest", "share", "hier") if f"of_{n}" in cell["sizes"]["tree"]) + " |",
+                    "|---|---:|---:|---:|---|---|" + "---:|" * sum(f"of_{n}" in cell["sizes"]["tree"] for n in ("rest", "share", "hier"))]
             for m, v in cell["sizes"].items():
                 if "slope" in v:
                     s = v["slope"]
-                    out.append(f"| `{m}` | {100 * np.expm1(s['mean']):+.1f}% ({100 * np.expm1(s['low']):+.1f}% to {100 * np.expm1(s['high']):+.1f}%) | {_of(v['last_step'])} | {v['more_companies']} | {v['ranges']} | "
+                    out.append(f"| `{m}` | {len(v['years'])} | {100 * np.expm1(s['mean']):+.1f}% ({100 * np.expm1(s['low']):+.1f}% to {100 * np.expm1(s['high']):+.1f}%) | {_of(v['last_step'])} | {v['more_companies']} | {v['ranges']} | "
                                + " | ".join(_of(v[f"of_{n}"]) for n in ("rest", "share", "hier") if f"of_{n}" in v) + " |")
             out.append("")
         if cell["industries"] and cell["industries"]["tree"]:
@@ -167,5 +183,6 @@ def tables(r: dict[str, Any], label: str) -> str:
                            f"{v['market_crps']['mean']:.3f} ({v['market_crps']['below']}) | {v['market_crps_sum']:.3f} | {v['market_held80'][0]} of {v['market_held80'][1]} | {100 * v['market_width80']:.1f} |")
             out.append("")
     f = r["fits"]
-    out += ["## The sampler", "", f"{f['tree']} fits of `tree`. Worst R-hat {f['worst_rhat']:.3f}, smallest effective size {f['smallest_ess']:.0f}; {f['not_mixed']} still outside the bars after a second, longer try.", ""]
+    out += ["## The sampler", "", f"{f['tree']} fits of `tree`. Worst R-hat {f['worst_rhat']:.3f}, smallest effective size {f['smallest_ess']:.0f}; {len(f['not_mixed'])} still outside the bars after a second, longer try"
+            + (": " + "; ".join(f["not_mixed"][:12]) + (" and others" if len(f["not_mixed"]) > 12 else "") if f["not_mixed"] else "") + ".", ""]
     return "\n".join(out)

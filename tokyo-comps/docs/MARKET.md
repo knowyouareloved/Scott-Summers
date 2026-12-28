@@ -47,7 +47,7 @@ more companies to train on are the least urgent thing here.
 | 15 March | whole-market lock of fiscal 2026 public | the first market lock covers the reader and workshop companies only, and says so |
 
 Proposed on 28 December 2026 and not in force until the owner has merged it: the order 0, 1, 2, 3 with the opening after both groups, so that models which learn from the workshop companies can be tried in the same, only opening. The census
-puts all three groups at about 60 hours of fetching, which removes the first reason for the order above. The second stands: on the 136 more companies brought no gain that could be seen, so if time runs short it is the workshop and
+puts all three groups at about 60 hours of fetching, which removes the first reason for the order above. The second stands: on the 136 more companies brought little ([`SCALE.md`](SCALE.md)), so if time runs short it is the workshop and
 its new models that wait. Days, claims and costs: [`UNSEEN.md`](UNSEEN.md), "Proposed on 28 December 2026".
 
 These days are ours, not EDINET's, and they start with a step only the owner can take. A day that cannot be kept is not

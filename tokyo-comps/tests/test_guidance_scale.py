@@ -182,9 +182,19 @@ def scores(ratio, sizes=(50, 100, 200)):
 @pytest.mark.parametrize("ratio, word", [(0.97, "gain"), (1.0, "no gain worth having"), (0.995, "no gain worth having"), (1.05, "cannot tell")])
 def test_the_word_for_more_companies(ratio, word):
     table = scores(ratio)
-    got = report._sizes(table, table[table.run == "rule"], "tree")
+    got = report._sizes(table, table[table.run == "rule"], "tree", report.complete_years(table, "tree"))
     assert got["more_companies"] == word and got["ranges"] == "more honest"
     assert np.expm1(got["slope"]["mean"]) == pytest.approx(ratio - 1, abs=0.002)
+
+
+def test_a_year_in_which_a_size_lacks_companies_is_left_out():
+    table = scores(0.97)
+    hard = table.assign(crps=np.where((table.year == 2020) & (table.code < 20), 5 * table.crps, table.crps))
+    missing = hard[~((hard.year == 2020) & (hard.arm == "50") & (hard.code < 20))]                   # half of one size, and the hard half
+    assert report.complete_years(hard, "tree") == list(range(2019, 2026))
+    assert report.complete_years(missing, "tree") == [2019, *range(2021, 2026)]
+    got = report._sizes(missing, missing[:0], "tree", report.complete_years(missing, "tree"))
+    assert np.expm1(got["slope"]["mean"]) == pytest.approx(-0.03, abs=0.002) and got["slope"]["units"] == 6
 
 
 def test_the_tables_follow_from_the_committed_scores():

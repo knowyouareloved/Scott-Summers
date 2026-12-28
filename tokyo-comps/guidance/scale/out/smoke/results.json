@@ -65,6 +65,10 @@
     "word": "cannot tell"
    }
   },
+  "same_years": [
+   2023,
+   2024
+  ],
   "sizes": {
    "boost": {
     "arms": {
@@ -153,6 +157,10 @@
       0.1177704146
      ]
     },
+    "years": [
+     2023,
+     2024
+    ],
     "years_closer": 1
    },
    "both": {
@@ -242,6 +250,10 @@
       0.05297623773
      ]
     },
+    "years": [
+     2023,
+     2024
+    ],
     "years_closer": 1
    },
    "tree": {
@@ -331,7 +343,121 @@
       0.0348910581
      ]
     },
+    "years": [
+     2023,
+     2024
+    ],
     "years_closer": 0
+   }
+  },
+  "sizes_same_years": {
+   "boost": {
+    "12": {
+     "companies": 12.0,
+     "crps": 0.001611723417,
+     "held50": 0.7272727273,
+     "held80": 1.0,
+     "of_all": {
+      "below": 2,
+      "high": 1.173944738,
+      "low": 0.5586444694,
+      "mean": 0.8662946037,
+      "units": 2,
+      "values": [
+       0.8905071943,
+       0.842082013
+      ]
+     }
+    },
+    "all": {
+     "companies": 32.49615362,
+     "crps": 0.001870643083,
+     "held50": 0.6363636364,
+     "held80": 0.9090909091,
+     "of_all": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "both": {
+    "12": {
+     "companies": 12.0,
+     "crps": 0.001690219633,
+     "held50": 0.7272727273,
+     "held80": 1.0,
+     "of_all": {
+      "below": 2,
+      "high": 1.422926017,
+      "low": 0.5008398623,
+      "mean": 0.9618829396,
+      "units": 2,
+      "values": [
+       0.9981678167,
+       0.9255980625
+      ]
+     }
+    },
+    "all": {
+     "companies": 32.49615362,
+     "crps": 0.001761467633,
+     "held50": 0.7272727273,
+     "held80": 0.9090909091,
+     "of_all": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "tree": {
+    "12": {
+     "companies": 12.0,
+     "crps": 0.001825752667,
+     "held50": 0.7272727273,
+     "held80": 1.0,
+     "of_all": {
+      "below": 1,
+      "high": 1.546088933,
+      "low": 0.4415476283,
+      "mean": 0.9938182807,
+      "units": 2,
+      "values": [
+       1.037282924,
+       0.9503536377
+      ]
+     }
+    },
+    "all": {
+     "companies": 32.49615362,
+     "crps": 0.0018328825,
+     "held50": 0.7272727273,
+     "held80": 1.0,
+     "of_all": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    }
    }
   },
   "totals": {
@@ -656,6 +782,10 @@
     "word": "cannot tell"
    }
   },
+  "same_years": [
+   2023,
+   2024
+  ],
   "sizes": {
    "boost": {
     "arms": {
@@ -744,6 +874,10 @@
       -0.1298796305
      ]
     },
+    "years": [
+     2023,
+     2024
+    ],
     "years_closer": 0
    },
    "both": {
@@ -833,6 +967,10 @@
       -0.1078864642
      ]
     },
+    "years": [
+     2023,
+     2024
+    ],
     "years_closer": 0
    },
    "tree": {
@@ -922,7 +1060,121 @@
       -0.1034991812
      ]
     },
+    "years": [
+     2023,
+     2024
+    ],
     "years_closer": 1
+   }
+  },
+  "sizes_same_years": {
+   "boost": {
+    "12": {
+     "companies": 12.0,
+     "crps": 0.0057654695,
+     "held50": 0.2727272727,
+     "held80": 0.7272727273,
+     "of_all": {
+      "below": 0,
+      "high": 2.046962436,
+      "low": 0.2563236713,
+      "mean": 1.151643054,
+      "units": 2,
+      "values": [
+       1.08117989,
+       1.222106217
+      ]
+     }
+    },
+    "all": {
+     "companies": 34.49637662,
+     "crps": 0.005014109667,
+     "held50": 0.3636363636,
+     "held80": 0.7272727273,
+     "of_all": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "both": {
+    "12": {
+     "companies": 12.0,
+     "crps": 0.005647183667,
+     "held50": 0.5454545455,
+     "held80": 0.8181818182,
+     "of_all": {
+      "below": 0,
+      "high": 2.074589379,
+      "low": 0.1353816272,
+      "mean": 1.104985503,
+      "units": 2,
+      "values": [
+       1.028676023,
+       1.181294983
+      ]
+     }
+    },
+    "all": {
+     "companies": 34.49637662,
+     "crps": 0.005107903833,
+     "held50": 0.5454545455,
+     "held80": 0.9090909091,
+     "of_all": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "tree": {
+    "12": {
+     "companies": 12.0,
+     "crps": 0.0063646375,
+     "held50": 0.6363636364,
+     "held80": 1.0,
+     "of_all": {
+      "below": 0,
+      "high": 1.994409824,
+      "low": 0.2119436981,
+      "mean": 1.103176761,
+      "units": 2,
+      "values": [
+       1.033035198,
+       1.173318324
+      ]
+     }
+    },
+    "all": {
+     "companies": 34.49637662,
+     "crps": 0.005770149833,
+     "held50": 0.4545454545,
+     "held80": 0.9090909091,
+     "of_all": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    }
    }
   },
   "totals": {
@@ -1182,7 +1434,41 @@
   }
  },
  "fits": {
-  "not_mixed": 33,
+  "not_mixed": [
+   "revenue, walk, fiscal 2019",
+   "revenue, walk, fiscal 2020",
+   "revenue, walk, fiscal 2021",
+   "revenue, walk, fiscal 2022",
+   "revenue, walk, fiscal 2023",
+   "revenue, walk, fiscal 2023",
+   "revenue, walk, fiscal 2024",
+   "revenue, walk, fiscal 2025",
+   "revenue, walk, fiscal 2025",
+   "revenue, sizes, fiscal 2023, all",
+   "revenue, sizes, fiscal 2023, 12",
+   "revenue, sizes, fiscal 2024, all",
+   "revenue, sizes, fiscal 2024, 12",
+   "revenue, industries, fiscal 2023, without",
+   "revenue, industries, fiscal 2023, with",
+   "revenue, industries, fiscal 2024, without",
+   "revenue, industries, fiscal 2024, with",
+   "operating profit, walk, fiscal 2019",
+   "operating profit, walk, fiscal 2020",
+   "operating profit, walk, fiscal 2021",
+   "operating profit, walk, fiscal 2022",
+   "operating profit, walk, fiscal 2023",
+   "operating profit, walk, fiscal 2023",
+   "operating profit, walk, fiscal 2024",
+   "operating profit, walk, fiscal 2025",
+   "operating profit, sizes, fiscal 2023, all",
+   "operating profit, sizes, fiscal 2023, 12",
+   "operating profit, sizes, fiscal 2024, all",
+   "operating profit, sizes, fiscal 2024, 12",
+   "operating profit, industries, fiscal 2023, without",
+   "operating profit, industries, fiscal 2023, with",
+   "operating profit, industries, fiscal 2024, without",
+   "operating profit, industries, fiscal 2024, with"
+  ],
   "smallest_ess": 5.33952,
   "tree": 33,
   "worst_rhat": 1.31282

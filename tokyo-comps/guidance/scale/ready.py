@@ -55,7 +55,13 @@ def source(warehouse: Path, group: str, into: Path) -> tuple[Source, pd.DataFram
     if group not in split.GROUPS or group == "sealed":
         raise ValueError(f"{group}: only known, reader and workshop are read here")
     today = load(warehouse, group, into, None)
-    old, _ = strangers.table(today, today.sector)
+    kept = into / f"old-{json.loads((warehouse / 'current.json').read_text(encoding='utf-8'))['snapshot']}-{group}.csv.gz"
+    if not kept.exists():                       # the locked model on every company-year takes longest of all, and a stopped run should not ask again
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        part = kept.with_suffix(".part")
+        strangers.table(today, today.sector)[0].to_csv(part, index=False, compression="gzip")
+        part.replace(kept)
+    old = pd.read_csv(kept, dtype={"code": str, "fy_end": str}, keep_default_na=False, na_values=[""], float_precision="round_trip")
     by_key = {(r["target"], r["code"], r["fy_end"], r["entrant"]): r for r in old.to_dict("records")}
     cases, count = [], Counter[str]()
     for year in config.WORKSHOP:
