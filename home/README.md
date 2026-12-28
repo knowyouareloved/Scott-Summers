@@ -1,7 +1,7 @@
-# The front page and seven pages to try
+# The front page and eight pages to try
 
 Everything of the site that is neither Spendscape nor Tokyo Comps: the front page (`index.html` at the root), seven pages that each show one thing about
-forecasting a company's year, and the 404 page, in English and Japanese. No dependency, no request to another site. This file says how they are
+forecasting a company's year, one page to look up any company and ask the tables, and the 404 page, in English and Japanese. No dependency, no request to another site. This file says how they are
 made, where their numbers come from and what they must not say.
 
 **The order.** The front page goes from the question (a year to guess) to the two tools, then to what two studies found, then to the pages, then to the

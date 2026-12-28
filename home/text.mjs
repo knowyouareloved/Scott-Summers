@@ -6,16 +6,16 @@ import { day } from "./words.js";
 export const LOCKED = "2026-12-25";
 const N = (v) => v.toLocaleString("en-US");
 /** The pages beside the two tools, in the order a newcomer should read them: what a visitor is offered next, on every page. */
-export const TOUR = [["play", "home/play.html", "home/play.ja.html"], ["shape", "home/shape.html", "home/shape.ja.html"], ["sky", "home/sky/", "home/sky/ja.html"], ["machine", "home/machine/", "home/machine/ja.html"], ["company", "home/company/", "home/company/ja.html"], ["tide", "home/tide/", "home/tide/ja.html"], ["trace", "home/trace/", "home/trace/ja.html"]];
+export const TOUR = [["play", "home/play.html", "home/play.ja.html"], ["shape", "home/shape.html", "home/shape.ja.html"], ["sky", "home/sky/", "home/sky/ja.html"], ["machine", "home/machine/", "home/machine/ja.html"], ["company", "home/company/", "home/company/ja.html"], ["tide", "home/tide/", "home/tide/ja.html"], ["trace", "home/trace/", "home/trace/ja.html"], ["warehouse", "home/warehouse/", "home/warehouse/ja.html"]];
 const EDINET = '出典：<a href="https://disclosure2.edinet-fsa.go.jp/">EDINET</a>（金融庁）';
 
 export const TEXT = {
   en: {
     skip: "Skip to the content", nav: "Pages", play: "Beat the sum", all: "More pages",
     tour: (f) => ({
-      title: "Seven pages, in the order we would read them", next: "Next",
-      names: { play: "Beat the sum", shape: "The shape of a year", sky: "The sky at half-year", machine: "Inside the forecaster", company: "Who is closer?", tide: "When is the total known?", trace: "Follow one number" },
-      says: { play: "Ten real half-year reports, the names hidden. Guess where each year ended.", shape: `How the sales of ${f.companies} companies spread over their year. Half the year is rarely half the sales.`, sky: "Companies with the same first half, and how differently their years ended. That gap is what a forecast is up against.", machine: "The locked model running in your browser: three numbers in, twenty possible years out.", company: `The locked forecasts for ${f.locked} companies. Pull the end of a year and see whose would be nearest.`, tide: "Companies report one by one. Pull the day and watch what can be said about all of them together.", trace: "One figure on its way from a company's report to the forecast that stands on it." },
+      title: "Eight pages, in the order we would read them", next: "Next",
+      names: { play: "Beat the sum", shape: "The shape of a year", sky: "The sky at half-year", machine: "Inside the forecaster", company: "Who is closer?", tide: "When is the total known?", trace: "Follow one number", warehouse: "Look up a company" },
+      says: { play: "Ten real half-year reports, the names hidden. Guess where each year ended.", shape: `How the sales of ${f.companies} companies spread over their year. Half the year is rarely half the sales.`, sky: "Companies with the same first half, and how differently their years ended. That gap is what a forecast is up against.", machine: "The locked model running in your browser: three numbers in, twenty possible years out.", company: `The locked forecasts for ${f.locked} companies. Pull the end of a year and see whose would be nearest.`, tide: "Companies report one by one. Pull the day and watch what can be said about all of them together.", trace: "One figure on its way from a company's report to the forecast that stands on it.", warehouse: `Which reports ${N(f.market)} companies have filed, and the figures of ${f.companies} of them. The tables can be asked in SQL.` },
       last: ["The locked forecasts", "All thirteen, company by company, under “On the record” in Tokyo Comps."],
     }),
     tagline: "Your spending, the companies behind it, and honest forecasts of both.",
@@ -101,9 +101,9 @@ export const TEXT = {
   ja: {
     skip: "本文へ", nav: "ページ", play: "足し算に勝てるか", all: "ほかのページ",
     tour: (f) => ({
-      title: "七つのページ、おすすめの順に", next: "次は",
-      names: { play: "足し算に勝てるか", shape: "1年のかたち", sky: "半年の空", machine: "予測の中身", company: "いちばん近いのは誰か", tide: "合計は、いつわかるのか", trace: "一つの数字を追う" },
-      says: { play: "実際の半期の報告書を10件。会社名を隠したまま、1年の終わりを予想します。", shape: `${f.companies}社の売上が1年の中でどう分かれるか。半年で、ちょうど半分とは限りません。`, sky: "上半期の伸びが同じでも、1年の終わりは違いました。その差が、予測の難しさです。", machine: "固定したモデルがブラウザの中で動きます。三つの数字から、あり得る20通りの1年へ。", company: `${f.locked}社の固定した予測。1年の終わりを動かすと、誰の予測がいちばん近くなるかがわかります。`, tide: "会社は一社ずつ報告します。日付を動かして、全体について何が言えるかを見てください。", trace: "一つの数字が、会社の報告書から、それをもとにした予測まで進む道のりです。" },
+      title: "八つのページ、おすすめの順に", next: "次は",
+      names: { play: "足し算に勝てるか", shape: "1年のかたち", sky: "半年の空", machine: "予測の中身", company: "いちばん近いのは誰か", tide: "合計は、いつわかるのか", trace: "一つの数字を追う", warehouse: "会社を調べる" },
+      says: { play: "実際の半期の報告書を10件。会社名を隠したまま、1年の終わりを予想します。", shape: `${f.companies}社の売上が1年の中でどう分かれるか。半年で、ちょうど半分とは限りません。`, sky: "上半期の伸びが同じでも、1年の終わりは違いました。その差が、予測の難しさです。", machine: "固定したモデルがブラウザの中で動きます。三つの数字から、あり得る20通りの1年へ。", company: `${f.locked}社の固定した予測。1年の終わりを動かすと、誰の予測がいちばん近くなるかがわかります。`, tide: "会社は一社ずつ報告します。日付を動かして、全体について何が言えるかを見てください。", trace: "一つの数字が、会社の報告書から、それをもとにした予測まで進む道のりです。", warehouse: `${N(f.market)}社がどの報告書を出したか。${f.companies}社は数字も見られます。表にはSQLで質問できます。` },
       last: ["固定した予測", "13通りすべてを、会社ごとに。Tokyo Compsの「予測の記録」で見られます。"],
     }),
     tagline: "あなたの支出、その先にある会社、そして両方の正直な予測。",

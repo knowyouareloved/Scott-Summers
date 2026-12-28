@@ -1,0 +1,128 @@
+{
+ "schema": "scott-summers/warehouse-page@1",
+ "source": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan (PDL 1.0). Processed by this project.",
+ "census": {
+  "first_day": "2016-12-28",
+  "last_day": "2026-12-27",
+  "reports": 143510
+ },
+ "inputs": {
+  "market/census/filers.csv": "cd0132f2aa5dc691b57b02b75412728b034ebba250cf3d53ce568cd20343b368",
+  "market/census/reports.csv.gz": "df054a552677146ea1cee60300cfb024c7bc5a7dd13c455ccb70175e92b2502e",
+  "market/industries.csv": "b03aed5add39e8ab70519b30c8dd7f08bd0eb01c94a91124bc86cb5838e25a30",
+  "history/facts.csv": "738af94a7c4934f4386f94fc65ee91378f55132bbe3c0a63e2100d4c8d261237",
+  "inyear/facts.csv": "946b719cf8244b820e34c33f62ce73d5a4854295d9b84a2b2f61076e564ed5d1"
+ },
+ "tables": {
+  "companies": {
+   "rows": 4478,
+   "parts": [
+    {
+     "file": "companies-00.json",
+     "rows": 4478,
+     "bytes": 508433,
+     "sha256": "5bd44ae4c5fa414439bc4b1c3b720a7bd9e5e994b57f66041fd7b25b9f359fcf"
+    }
+   ]
+  },
+  "reports": {
+   "rows": 74026,
+   "parts": [
+    {
+     "file": "reports-00.json",
+     "rows": 5851,
+     "bytes": 212275,
+     "sha256": "f910efcf60f7b19882d4b5313e121d5273b5eede93c50f5e9a9c09fd738ab5d7"
+    },
+    {
+     "file": "reports-01.json",
+     "rows": 6210,
+     "bytes": 223571,
+     "sha256": "3fde315d17333aebffc3a415bd9c497ae4c6f62fbabc98c8fdc0bdec496552f2"
+    },
+    {
+     "file": "reports-02.json",
+     "rows": 6586,
+     "bytes": 241857,
+     "sha256": "caeb01dfc401a3c4765665ad313b5bad74081f55efcaf02249f2e061d59fdfec"
+    },
+    {
+     "file": "reports-03.json",
+     "rows": 5978,
+     "bytes": 216209,
+     "sha256": "d8f1cef0ab05e3c3e81084aaa50e85e618f65d1955fed147bd29aa26f0204de1"
+    },
+    {
+     "file": "reports-04.json",
+     "rows": 5985,
+     "bytes": 218674,
+     "sha256": "14d7f329834d34ba3adeb6441670962076a7edf98b133952ff06c781dbf3d349"
+    },
+    {
+     "file": "reports-05.json",
+     "rows": 5430,
+     "bytes": 200507,
+     "sha256": "aaf75df703d652de7042521049b1cdc851124cd9aa97b2e56ee1119a2cb4ac88"
+    },
+    {
+     "file": "reports-06.json",
+     "rows": 6146,
+     "bytes": 217972,
+     "sha256": "265134582dac7ef225cf983e77aaede259aa866362bd7d58493ada4a0cf612bf"
+    },
+    {
+     "file": "reports-07.json",
+     "rows": 6680,
+     "bytes": 246482,
+     "sha256": "4e86270ee8e8e7679f93c5a595a4fb691d890fc263ec627190b31e8cd2d924c7"
+    },
+    {
+     "file": "reports-08.json",
+     "rows": 6452,
+     "bytes": 237258,
+     "sha256": "d152d1d1d22997c1201f51c6d3a46aef867bbf06f8b6d2922d734addc77fc3f4"
+    },
+    {
+     "file": "reports-09.json",
+     "rows": 6887,
+     "bytes": 250629,
+     "sha256": "e8bfbc938acf7ebc391185a9a81763170f6bab5b59da404d1d6dd1aa9321b9b7"
+    },
+    {
+     "file": "reports-10.json",
+     "rows": 5579,
+     "bytes": 201314,
+     "sha256": "d29bc9a6d25f47a6e85a5ca2926c1e2aeeb59471cf32b9a11c82247fc28b3f23"
+    },
+    {
+     "file": "reports-11.json",
+     "rows": 6242,
+     "bytes": 226599,
+     "sha256": "5153e6b6299cee4f44957c9c22a38f583399c8e30006f79111838b974400a88d"
+    }
+   ]
+  },
+  "years": {
+   "rows": 1866,
+   "parts": [
+    {
+     "file": "years-00.json",
+     "rows": 1866,
+     "bytes": 763243,
+     "sha256": "e5a53dc2c03d5989a1905f3b33f3cc0f43d832d708e01cc17b1b5f0c0f09ab6f"
+    }
+   ]
+  },
+  "periods": {
+   "rows": 5629,
+   "parts": [
+    {
+     "file": "periods-00.json",
+     "rows": 5629,
+     "bytes": 1214650,
+     "sha256": "552189ac4367da1c464efd12907f045c448ed7d70918db65c21cc58b3d70260e"
+    }
+   ]
+  }
+ }
+}
