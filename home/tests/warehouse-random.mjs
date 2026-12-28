@@ -25,3 +25,9 @@ export function question(r, { median = false } = {}) {
   const distinct = chance(0.3);
   return { text: `SELECT ${distinct ? "DISTINCT " : ""}${shown.map((e, i) => `${e} AS c${i + 1}`).join(", ")} FROM ${from}${where}`, order: shown.map((_, i) => `c${i + 1}${sorted()} NULLS LAST`), from, where, names, same: distinct ? shown : null };
 }
+
+/** `node home/tests/warehouse-random.mjs 1 500` prints one question a line with its tables and this engine's answer, for tokyo-comps/tests/test_warehouse_page.py. */
+if (process.argv[1]?.endsWith("warehouse-random.mjs")) {
+  const { parse, run } = await import("../warehouse/sql.js"), [from, to] = process.argv.slice(2).map(Number);
+  for (let seed = from; seed < to; seed += 1) { const r = random(seed), t = tables(r), q = question(r, { median: true }), text = `${q.text}${q.order.length ? ` ORDER BY ${q.order.join(", ")}` : ""}`; process.stdout.write(`${JSON.stringify({ seed, tables: t, text, rows: run(parse(text.replaceAll(" NULLS LAST", "")), t).rows })}\n`); }
+}
