@@ -72,10 +72,14 @@ The probe and the cache step read no figure from any statement. That mattered: t
 | the same, job `propose` | yes, after `fetch` | | `contents: write`, `pull-requests: write`, **no key** | a branch `refresh/…` and a pull request |
 | `.github/workflows/market.yml`, job `ask` | yes | by hand only | `contents: read`, the EDINET key | nothing; it hands over three files. With the key it can only run the census (lists, no document) |
 | the same, job `propose` | yes, after `ask` | | `contents: write`, `pull-requests: write`, **no key** | the three files of `tokyo-comps/data/market/census/` on a branch `refresh/market-…`, and a pull request |
+| `.github/workflows/reports.yml`, jobs `may`, `fetch`, `load` | not run yet | by hand only | `contents: read`; the EDINET key in `fetch` alone | nothing; they hand over the lines of one group of companies and the result of the checks |
+| the same, job `propose` | after `load` | | `contents: write`, `pull-requests: write`, no key | one release with the lines, a branch with their checksums, and a pull request |
+| `.github/workflows/emissions.yml`, job `take` | not run yet | by hand only | `contents: read`, no secret | nothing; it hands over the ministry's files and the table |
+| the same, job `propose` | after `take` | | `contents: write`, `pull-requests: write`, no key | one release with the ministry's files, a branch with the table, and a pull request |
 | `tokyo-comps/.github/workflows/*.yml`, `spendscape/.github/workflows/*.yml` | **no**: GitHub only runs workflows in the root `.github/workflows` | none | none here | nothing; they are the reference copies of what runs in the two older repositories |
 
-`tools/land_check.py` fails if a fourth workflow appears, if `ci.yml` gains a secret or a write permission, or if
-`refresh.yml` or `market.yml` is loosened in any of the ways a test tries (a schedule, the key in the job that writes, a push to
+`tools/land_check.py` fails if a workflow appears that it does not know, if `ci.yml` gains a secret or a write permission, or if
+one of the four others is loosened in any of the ways a test tries (a schedule, the key in the job that writes, a push to
 `main`, and so on). So this table cannot go stale unnoticed.
 
 ## The refresh

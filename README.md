@@ -1,18 +1,27 @@
 # Scott Summers
 
-**Your spending, the companies behind it, and honest forecasts of both.**
+Two web pages about money, and the forecasts behind them. Spendscape reads your own bank statements. Tokyo Comps reads the annual reports of Japanese companies.
 
-**[Open the site](https://hiroyukisen.com/Scott-Summers/)** · [Spendscape](https://hiroyukisen.com/Scott-Summers/spendscape/?demo=tokyo), a private spending analyser · [Tokyo Comps](https://hiroyukisen.com/Scott-Summers/tokyo-comps/), Japanese companies from their own filings · [seven pages to try](https://hiroyukisen.com/Scott-Summers/#pages), from a two-minute game to the model itself
+**[Open the site](https://hiroyukisen.com/Scott-Summers/)** · [Spendscape](https://hiroyukisen.com/Scott-Summers/spendscape/?demo=tokyo), a private spending analyser · [Tokyo Comps](https://hiroyukisen.com/Scott-Summers/tokyo-comps/), Japanese companies from their own filings · [eight pages to try](https://hiroyukisen.com/Scott-Summers/#pages), from a two-minute game to a search over every listed company
 
 ![A company's year at its half: what is reported, and where it may end](home/share.png)
 
 ## The finding
 
-Can a model forecast a Japanese company's sales or profit better than simple arithmetic? We wrote the test down first, twice, and then ran it on ten years of filings by 136 companies. **Neither time could we show that it can.** So the companies' pages use simple rules, and beside every range they print how often such ranges held before: about 7 times in 10, where 8 was the aim.
+Can a model forecast a Japanese company's sales or profit better than simple arithmetic? We wrote the test down first, twice, and then ran it on ten years of filings by 136 companies. Neither time could we show that it can. So the companies' pages use simple rules, and beside every range they print how often such ranges held before: about 7 times in 10, where 8 was the aim.
 
-**The next test is on the record.** Every past year has now been looked at, so a model that does well on them proves nothing. Thirteen forecasters, from plain addition to a hierarchical Bayesian model with its own sampler, have put forecasts for 123 company-years [on the record](tokyo-comps/arena/record/2026/) before their annual reports exist, with [the rule that will score them](tokyo-comps/docs/ARENA.md). One year cannot settle it. The first outcomes that count are due by the end of March 2027.
+The next test is under way. Every past year has now been looked at, so a model that does well on them proves nothing. Thirteen forecasters, from plain addition to a hierarchical Bayesian model with its own sampler, have put forecasts for 123 company-years [on the record](tokyo-comps/arena/record/2026/) before their annual reports exist, with [the rule that will score them](tokyo-comps/docs/ARENA.md). One year cannot settle it. The first outcomes that count are due by the end of March 2027.
 
-**The plan, not yet a fact: every listed company.** 136 companies were chosen by hand; about 3,800 are listed. The way from one to the other is [written down, built and rehearsed on invented companies](tokyo-comps/docs/MARKET.md), and half of the new companies are to stay unread until [their test](tokyo-comps/docs/UNSEEN.md) is public. No report of a new company has been fetched.
+## New in late December 2026: from 136 companies towards all of them
+
+The 136 companies were chosen by hand. We now have EDINET's list of every company that was listed at some time in the last ten years: 4,478 companies and 143,510 reports. The figures are still those of the 136. No report of the other 4,342 has been fetched yet; that starts with a button the owner presses.
+
+- [Look up a company](https://hiroyukisen.com/Scott-Summers/home/warehouse/): search all 4,478, see the figures of the 136, or query the tables in SQL. It runs in the browser.
+- [The warehouse](tokyo-comps/docs/WAREHOUSE.md) turns reports into tables. It can say what was known on a given day, and it leads each figure back to the line of the report it came from. It was timed with 105,084 reports, nearly all of them invented.
+- [Fetching the rest](tokyo-comps/docs/MARKET.md) takes about 60 hours, one request at a time. Checks stop a load with bad data. Half of the new companies stay unread until the rules of [a test on them](tokyo-comps/docs/UNSEEN.md) are public.
+- [Emissions](tokyo-comps/docs/EMISSIONS.md): a loader for the environment ministry's figures by company. No file has been loaded yet.
+- [Models for thousands of companies](tokyo-comps/docs/SCALE.md): the test was written down before the first score.
+- [What could go wrong](docs/SECURITY.md) with the key, the packages and the data, and what stops it.
 
 ## What is in here
 
@@ -23,8 +32,8 @@ Can a model forecast a Japanese company's sales or profit better than simple ari
 | [`lab/`](tokyo-comps/lab/), [`nowcast/`](tokyo-comps/nowcast/) in there | Two studies registered before the data were read. | Back-tests that cannot see the future, and prove it with planted leaks; a negative result reported as one: [first paper](tokyo-comps/docs/RESEARCH.md), [second paper](tokyo-comps/docs/NOWCAST.md) |
 | [`arena/`](tokyo-comps/arena/) in there | Forecasts made before the outcome exists: thirteen forecasters, one lock, one scoring program. | A hand-written No-U-Turn sampler checked against known answers, forecast combination, an anytime-valid test |
 | [`tide/`](tokyo-comps/tide/), [`guidance/`](tokyo-comps/guidance/) in there | Exploratory: the total of all companies while they report one by one; the locked model asked about companies it never met. | Joint forecasts with their losses first: [method and results](tokyo-comps/docs/TIDE.md), [the models](tokyo-comps/guidance/README.md), [three candidates for a better one, none passed](tokyo-comps/docs/NEXT.md) |
-| [`market/`](tokyo-comps/market/) in there | The way to the whole market, ready and not started. | A resumable, polite fetch; a sealed test group; checks that say how many faults they miss |
-| [`home/`](home/) | The front page and eight pages to try, in English and Japanese. | The locked model's arithmetic running in the browser; no framework, and every page can be read without JavaScript |
+| [`market/`](tokyo-comps/market/), [`warehouse/`](tokyo-comps/warehouse/), [`emissions/`](tokyo-comps/emissions/) in there | The whole market: the list is in, the reports are not. | A fetch that can be interrupted; tables with the day each figure became known; checks that say how many faults they miss |
+| [`home/`](home/) | The front page and eight pages to try, in English and Japanese. | A small SQL engine and the locked model's arithmetic, both in the browser; no framework |
 
 ```mermaid
 flowchart LR
@@ -38,7 +47,9 @@ flowchart LR
   B[Your bank exports<br/>never leave the browser] --> U
   N[New filings<br/>refresh, by hand] --> A
   N --> T
-  M[The other listed companies<br/>planned] -.-> P
+  L[List of all 4,478<br/>listed companies] --> W[Warehouse<br/>tables] --> H
+  P --> W
+  M[Reports of the other 4,342<br/>not fetched yet] -.-> W
 ```
 
 ## The numbers behind the finding
@@ -53,7 +64,7 @@ flowchart LR
 - One simple rule stood out: this year's first half divided by its usual share of the year. For sales its error was 23% smaller than the plain sum's. We noticed it after looking, so it still has to prove itself; it is the main claim of the locked test.
 - On the years they were built on, the best new model's error for sales was 34% smaller than the plain sum's and 14% smaller than the best simple rule's (11% worse to 36% better). Models do that on such years.
 - "Plan ahead" in Spendscape draws the coming months as a fan of simulated futures. It passed a bar written before its last run for up to six months and failed for eleven, so the page offers six. All of that is on simulated households: no real bank statement was available.
-- **Nothing was compared with the forecasts companies publish themselves.** They are the benchmark that matters. The protocol for it is [a draft](tokyo-comps/docs/GUIDANCE.md), and whether their releases may be read for this is not settled.
+- Nothing was compared with the forecasts companies publish themselves. They are the benchmark that matters. The protocol for it is [a draft](tokyo-comps/docs/GUIDANCE.md), and whether their releases may be read for this is not settled.
 
 ## Run it
 
@@ -62,16 +73,16 @@ python3 -m http.server 8000                      # the site; then open http://lo
 (cd spendscape && npm test)                      # nothing to install
 cd tokyo-comps
 pip install -r requirements-dev.txt -r arena/requirements.txt
-python -m pytest -q                              # pipeline, studies, arena, market
+python -m pytest -q                              # pipeline, studies, arena, market, emissions
 python -m nowcast.study --smoke --check          # a whole study on made-up companies, reproduced byte for byte
 ```
 
-No key and no network are needed. How the filings got here, and how new ones come in as a pull request: [docs/DATA-ROUTE.md](docs/DATA-ROUTE.md). What changed: [CHANGELOG](tokyo-comps/CHANGELOG.md).
+No key and no network are needed. The warehouse has [its own page](tokyo-comps/docs/WAREHOUSE.md) and needs one more package. How the filings got here, and how new ones come in as a pull request: [docs/DATA-ROUTE.md](docs/DATA-ROUTE.md). What changed: [CHANGELOG](tokyo-comps/CHANGELOG.md).
 
 ## Limits worth knowing
 
 - Nobody outside the project has reviewed the studies, and no native reader has read the Japanese.
-- The 136 companies are large and were chosen in 2026, so those that failed before then are missing.
+- The 136 companies are large and were chosen in 2026, so those that failed before then are missing. Everything said about forecasts rests on them.
 - The filings are what EDINET serves today, not what it served on the filing day; one edited in place cannot be told from the original.
 - Twelve annual reports of two companies are listed without a securities code and are missing from the first study's data. Three companies have a nine-month year standing as a full year. Both are listed in the papers with what they touch.
 - Spendscape contacts no other site; statements stay in your browser, and browser tests check that on every change. Shops were matched to companies on lists written by the author, not on a real Japanese statement.

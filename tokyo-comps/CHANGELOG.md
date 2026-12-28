@@ -1,5 +1,18 @@
 # What changed
 
+## The warehouse, 28 December 2026
+
+The way from the 136 companies to all of them. The figures are still those of the 136; no report of another company has been fetched.
+
+- The census ran: 4,478 companies, 143,510 reports, no day missing ([docs/MARKET.md](docs/MARKET.md)).
+- `warehouse/` turns reports into tables that keep what was known on which day. For the 136 it gives the frozen panels again, 109,627 and 89,737 rows, none different ([docs/WAREHOUSE.md](docs/WAREHOUSE.md)).
+- A workflow fetches the reports of a group of companies, and a list of checks decides whether they may be used. It is tested on invented companies and starts by hand.
+- `emissions/` reads the environment ministry's figures by company. No file has been loaded yet ([docs/EMISSIONS.md](docs/EMISSIONS.md)).
+- `guidance/scale/` has models for thousands of companies and a test written before the first score ([docs/SCALE.md](docs/SCALE.md)).
+- A page to [look up a company](https://hiroyukisen.com/Scott-Summers/home/warehouse/) and query the tables.
+
+Not touched: the locked record, both registered studies, the frozen data.
+
 ## Beat the company, end of December 2026
 
 Started to answer one question: at the half year, who is closer to what the year becomes, the company or a rule? It cannot be answered yet, and this
