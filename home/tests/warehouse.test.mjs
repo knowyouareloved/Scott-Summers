@@ -56,11 +56,11 @@ test("where engines differ, this one does what the README says", () => {
   assert.deepEqual(rows("SELECT a * 2 AS twice FROM t WHERE twice > 2 AND a IS NOT NULL ORDER BY twice DESC, 1 LIMIT 1 OFFSET 0"), [[4]]);
   assert.equal(run(parse("SELECT a+ a,  a FROM t"), toy).columns.map((c) => c.name).join("|"), "a+ a|a");
   for (const [s, p, yes] of [["", "%", true], ["", "_", false], ["abc", "a%c", true], ["abc", "%b", false], ["aab", "%ab", true], ["a%", "a%", true]]) assert.equal(like(s, p), yes, `${s} ${p}`);
-  assert.equal(round(1234.5, -2), 1200); assert.equal(near("slaes", ["sales", "roe"]), "sales"); assert.equal(near("x", ["sales"]), null);
+  assert.equal(round(1234.5, -2), 1200); assert.equal(near("slaes", ["sales", "roe"]), "sales"); assert.equal(near("x", ["sales"]), null); assert.equal(near("revenue", ["sales", "year"]), "sales"); assert.equal(near("revenue", ["code"]), null); assert.equal(code("SELECT stddev(nothing) FROM t"), "no_function");
 });
 
 const BROKEN = {
-  empty: "", only_select: "DROP TABLE t", one_select: "SELECT a FROM (SELECT a FROM t)", one_question: "SELECT a FROM t; SELECT a FROM u", long: `SELECT a FROM t -- ${"x".repeat(LIMITS.text)}`, deep: `SELECT ${"(".repeat(200)}1${")".repeat(200)} FROM t`, open_quote: "SELECT 'a FROM t", character: "SELECT a FROM t WHERE a ＝ 1",
+  empty: "", only_select: "DROP TABLE t", one_select: "SELECT a FROM (SELECT a FROM t)", one_question: "SELECT a FROM t; SELECT a FROM u", long: `SELECT a FROM t -- ${"x".repeat(LIMITS.text)}`, deep: `SELECT ${"(".repeat(200)}1${")".repeat(200)} FROM t`, open_quote: "SELECT 'a FROM t", character: "SELECT a FROM t WHERE a ＝ 1", big: "SELECT 9007199254740993 FROM t",
   expected: "SELECT a WHERE a = 1", expected_name: "SELECT FROM t", left_over: "SELECT a FROM t 5", whole: "SELECT a FROM t LIMIT 1.5", comma_join: "SELECT 1 FROM t, u", join_equal: "SELECT 1 FROM t JOIN u ON t.a > u.a", no_window: "SELECT sum(a) OVER (ORDER BY a) FROM t", no_table: "SELECT a FROM constructor", same_table: "SELECT 1 FROM t JOIN t ON a = a",
   no_column: "SELECT __proto__ FROM t", ambiguous: "SELECT a FROM t JOIN u ON t.a = u.a", no_function: "SELECT toString(a) FROM t", type: "SELECT a + s FROM t", mixed: "SELECT a FROM t WHERE a = 'x'", arguments: "SELECT abs(a, a) FROM t", aggregate_here: "SELECT a FROM t WHERE sum(a) > 1", aggregate_twice: "SELECT sum(count(a)) FROM t",
   not_grouped: "SELECT s, count(*) FROM t", no_place: "SELECT a FROM t ORDER BY 4", distinct_order: "SELECT DISTINCT a FROM t ORDER BY s",
@@ -133,7 +133,7 @@ test("one company: every report once, in its year; nothing but numbers of report
 test("the questions to start from run in both languages, give rows, and mean what their words say", async () => {
   const seen = {};
   for (const lang of ["en", "ja"]) for (const [id, , q] of QUESTIONS(lang)) { const a = await store.ask(q); assert.ok(a.rows.length > 5, id); assert.ok(a.rows.every((r) => r.every((v) => v !== null)) || id === "industry", `${id}: something is empty`); if (id !== "industry") assert.ok(store.sources(a, 0).length > 0, id); if (lang === "en") seen[id] = a; else assert.deepEqual(a.rows.length, seen[id].rows.length); }
-  for (const [, low, high] of seen.margin.rows) assert.ok(low > 0.2 && low <= high);
+  assert.ok(!seen.growth.rows.some(([name]) => /tsuruha|ツルハ/i.test(name)), "a company that moved its closing day in between is not compared"); for (const [, low, high] of seen.margin.rows) assert.ok(low > 0.2 && low <= high);
   for (const [, , a, b] of seen.again.rows) assert.ok(Math.abs(b / a - 1) > 0.05); assert.ok(seen.again.rows.every((_, i) => store.sources(seen.again, i).length === 2), "what was said first and what is said now stand in two reports");
   for (const r of seen.half.rows) assert.ok(r[3] > 0 && r[3] < 1); assert.equal(seen.month.rows.length, 12); assert.equal(seen.industry.rows.reduce((n, r) => n + r[1], 0), index.tables.companies.rows);
 });

@@ -26,7 +26,7 @@ function tokens(text) {
     const m = TOKEN.exec(text);
     if (!m) fail(/["'“‘’]/.test(text[at]) ? "open_quote" : "character", { found: String.fromCodePoint(text.codePointAt(at)) }, at);
     const [whole, number, word] = m, quoted = m[3] ?? m[5], string = m[4] ?? m[6], sign = m[7], low = word?.toLowerCase(); // a phone types curved quotation marks
-    if (number && !Number.isFinite(Number(number))) fail("character", { found: whole }, at);
+    if (number && !(Math.abs(Number(number)) <= Number.MAX_SAFE_INTEGER)) fail("big", { found: whole }, at);
     if (number) out.push({ kind: "number", value: Number(number), text: whole, at });
     else if (word) out.push(KEYWORDS.has(low) ? { kind: "key", value: low, text: whole, at } : { kind: "name", value: low, text: word, at });
     else if (quoted !== undefined) out.push({ kind: "name", value: quoted.replaceAll('""', '"').toLowerCase(), text: quoted.replaceAll('""', '"'), at });
@@ -152,9 +152,12 @@ const AGGREGATES = {
 };
 export const NAMES = [...Object.keys(FUNCTIONS), "coalesce", "nullif", ...Object.keys(AGGREGATES)].sort();
 
+/** Other words for a column: those of the reports and of the warehouse. */
+const MEANT = { revenue: "sales", turnover: "sales", profit: "net_income", operating_profit: "operating_income", fiscal_year: "year", fiscal_year_end: "year_end", edinet_code: "edinet", sec_code: "code", ticker: "code", name_ja: "name", op_cash_flow: "operating_cash_flow", filed_on: "filed", listed_on: "filed", doc_id: "doc", company: "name" };
 /** The nearest name that exists, if one is near: at most two letters off, by the usual edit distance. */
 export function near(name, names) {
   const off = (a, b) => { let row = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i += 1) { const next = [i]; for (let j = 1; j <= b.length; j += 1) next.push(Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1]))); row = next; } return row[b.length]; };
+  if (names.includes(MEANT[name])) return MEANT[name];
   const best = names.map((n) => [n.startsWith(name) || (n.length > 3 && name.startsWith(n)) ? 1 : off(name.slice(0, 40), n), n]).sort((a, b) => a[0] - b[0])[0];
   return best && best[0] <= Math.min(2, name.length - 1) ? best[1] : null;
 }
@@ -201,11 +204,11 @@ function binder(q, tables) {
       if (takes) want(args[0], takes, e.call);
       return { ...e, args, type: gives ?? args[0].type };
     }
+    if (e.call && !["coalesce", "nullif"].includes(e.call) && !Object.hasOwn(FUNCTIONS, e.call)) fail("no_function", { name: e.call, near: near(e.call, NAMES), have: NAMES }, e.at);
     const args = (e.args ?? []).map((a) => bind(a, o)), out = { ...e, args };
     if (e.call) {
       if (e.star || e.distinct) fail("arguments", { name: e.call }, e.at);
       if (e.call === "coalesce" || e.call === "nullif") { if (e.call === "nullif" ? args.length !== 2 : !args.length) fail("arguments", { name: e.call }, e.at); return { ...out, type: alike(args, e.call) }; }
-      if (!Object.hasOwn(FUNCTIONS, e.call)) fail("no_function", { name: e.call, near: near(e.call, NAMES), have: NAMES }, e.at);
       const [takes, gives, , least = takes.length] = FUNCTIONS[e.call];
       if (args.length < least || args.length > takes.length) fail("arguments", { name: e.call }, e.at);
       args.forEach((a, i) => want(a, takes[i], e.call));

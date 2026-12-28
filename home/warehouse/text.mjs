@@ -7,8 +7,8 @@ export const QUESTIONS = (lang) => {
   return [
     ["margin", ja ? "営業利益率が3年続けて20%を超えた会社" : "Operating margin above 20% three years running",
       `SELECT ${name()} AS company, min(operating_margin) AS lowest, max(operating_margin) AS highest\nFROM years\nWHERE year BETWEEN 2023 AND 2025\nGROUP BY company\nHAVING count(operating_margin) = 3 AND lowest > 0.2\nORDER BY lowest DESC`],
-    ["growth", ja ? "5年前と比べた売上高" : "Sales against five years before",
-      `SELECT ${name("now.")} AS company, before.sales AS sales_2020, now.sales AS sales_2025, now.sales / before.sales AS times\nFROM years now\nJOIN years before ON before.edinet = now.edinet AND before.year = now.year - 5\nWHERE now.year = 2025 AND now.months = 12 AND before.months = 12\nORDER BY times DESC`],
+    ["growth", ja ? "前の年度からの売上の伸び" : "Growth of sales on the year before",
+      `SELECT ${name("now.")} AS company, before.sales AS sales_2024, now.sales AS sales_2025, now.sales / before.sales - 1 AS growth\nFROM years now\nJOIN years before ON before.edinet = now.edinet AND before.year = now.year - 1\n  AND substr(before.year_end, 6, 2) = substr(now.year_end, 6, 2)\nWHERE now.year = 2025 AND now.months = 12 AND before.months = 12\n  AND now.standard = before.standard\nORDER BY growth DESC`],
     ["again", ja ? "営業利益が、後の報告書で5%を超えて変わった年度" : "Operating income that a later report states more than 5% differently",
       `SELECT ${name()} AS company, year, operating_income_first, operating_income\nFROM years\nWHERE abs(operating_income / operating_income_first - 1) > 0.05\nORDER BY year DESC, company`],
     ["half", ja ? "上半期の売上が1年に占めた割合" : "How much of a year's sales the first half brought",
@@ -35,7 +35,7 @@ export const TEXT = {
     say: {
       companies: ["one row per company", "state is 'held', 'not held' or 'sealed'. annual, half_year, quarter and amendment count the reports on EDINET's lists, held the ones here."],
       reports: ["one row per report, without the sealed companies", "kind is 'annual', 'half-year', 'quarter' or 'amendment'. filed is the day it was listed, year_end the end of the fiscal year it belongs to."],
-      years: ["one row per company and fiscal year", "year 2025 ends between April 2025 and March 2026. months is 12 unless the year was cut or stretched. sales_first and operating_income_first are what the first report on file said."],
+      years: ["one row per company and fiscal year", "year 2025 ends between April 2025 and March 2026. months is 12 unless the closing day was moved; then two years can end in one fiscal year. Compare years of 12 months under one standard; a merger still looks like growth. sales_first and operating_income_first are what the first report on file said."],
       periods: ["one row per company, fiscal year and period", "Each counted from the start of the year: Q1 is three months, H1 six, Q3 nine, FY the year. Do not add them up."],
     },
     size: (rows, mb) => `${N(rows)} rows, ${mb} MB to load`,
@@ -60,7 +60,7 @@ export const TEXT = {
     say: {
       companies: ["1社につき1行", "stateは 'held'（数字あり）、'not held'（一覧のみ）、'sealed'（件数のみ）。annual、half_year、quarter、amendmentはEDINETの一覧にある件数、heldは保有している件数です。"],
       reports: ["報告書1件につき1行。件数のみの会社は含まない", "kindは 'annual'（有価証券報告書）、'half-year'（半期）、'quarter'（四半期）、'amendment'（訂正）。filedは一覧に載った日、year_endは属する年度の末日です。"],
-      years: ["会社と年度ごとに1行", "year 2025は、2025年4月から2026年3月までに終わる年度です。決算期の変更がなければmonthsは12です。sales_firstとoperating_income_firstは、保有する最初の報告書の値です。"],
+      years: ["会社と年度ごとに1行", "year 2025は、2025年4月から2026年3月までに終わる年度です。決算期の変更がなければmonthsは12です。変更があると、一つの年度に2行あることがあります。比べるのは12か月どうし、同じ会計基準どうしにしてください。それでも合併は伸びに見えます。sales_firstとoperating_income_firstは、保有する最初の報告書の値です。"],
       periods: ["会社、年度、期間ごとに1行", "どれも期首からの累計です。Q1は3か月、H1は6か月、Q3は9か月、FYは1年。足し合わせないでください。"],
     },
     size: (rows, mb) => `${N(rows)}行、読み込み${mb} MB`,
