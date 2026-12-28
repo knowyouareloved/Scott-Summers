@@ -206,8 +206,10 @@ jobs:
         cache-dependency-path: tokyo-comps/requirements-*.txt
     - run: |
         pip install --require-hashes --only-binary :all: -r requirements-refresh.txt -r requirements-tools.txt
-    - name: Kept lines become a table, and a changed file is seen
-      run: python -m pytest -q tests/test_market_store.py
+    - name: Types of the warehouse and of the emissions
+      run: mypy --config-file market/mypy.ini warehouse emissions
+    - name: Kept lines become a table, a changed file is seen, and a snapshot with a fault is refused
+      run: python -m pytest -q tests/test_market_store.py tests/test_warehouse_*.py tests/test_emissions_*.py
     - name: The gates of a load on the reports of the 136
       run: python -m market.quality --ours "$RUNNER_TEMP/known" | tee -a "$GITHUB_STEP_SUMMARY"
       shell: bash

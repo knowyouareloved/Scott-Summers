@@ -12,7 +12,7 @@ and the folders that stand in for GitHub's cache, artifacts and releases. In tur
     2  reader is pressed             EDINET says "too many requests" twice in the second leg: red, the later legs do not run
     3  reader is pressed again       goes on behind what was held; release and pull request; a planted wrong profit is marked
     4  merged, the cache is lost, pressed again    everything comes back from the release, nothing is asked twice
-    5  without the planted fault, merged, the sheet read, the protocol final: sealed is pressed and goes through, unread
+    5  without the planted fault, merged, the sheet read, the protocol final: sealed is pressed twice (ten legs are too few for it here) and goes through, unread
 
 Only a real run can show how fast and how patient EDINET is, that GitHub's cache and artifacts behave like folders, and that the
 repository's settings let a workflow open a pull request."""
@@ -260,7 +260,8 @@ def main(argv: list[str]) -> int:
     expect(hub.press("sealed") == "may" and "still a draft" in hub.log, "sealed stays shut: the protocol is a draft")
     unseen = "tokyo-comps/docs/UNSEEN.md"
     hub.commit(lambda there: (there / unseen).write_text((there / unseen).read_text().replace("**Status: draft", "**Status: final")), "the protocol")
-    expect(hub.press("sealed") == "", "sealed goes through")
+    expect(hub.press("sealed") == "load" and "| complete |" in hub.log, "ten legs are too few here: the gate 'complete' stops it, nothing is released")
+    expect(hub.press("sealed") == "", "one more press goes through")
     tar = next((base / "releases").glob("reports-sealed-*/*.tar"))
     names = sh("tar", "-tf", str(tar), cwd=base).split()
     expect(names and all(n.endswith((".sealed", ".ledger.json")) for n in names) and "read_by_hand" not in (base / "pr.md").read_text(), "and what comes out is sealed")

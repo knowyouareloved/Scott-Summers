@@ -10,12 +10,13 @@ second or two. `tools/test_land_check.py` plants a fault for every rule and expe
    where their pinned versions are installed: such a file under tokyo-comps/tests must be named
    test_lab_*.py, test_nowcast_*.py, test_arena_*.py or test_guidance_*.py (the plain test job skips the four patterns). Any
    import form, anywhere in the file, in any subfolder, conftest.py included.
-2. Four workflows run here and no fifth. ci.yml only reads: no secret, no write permission, and it says so
-   itself. refresh.yml, market.yml and reports.yml are started by hand only, and none of their jobs has both the EDINET key
+2. Five workflows run here and no sixth. ci.yml only reads: no secret, no write permission, and it says so
+   itself. The others are started by hand only, and none of their jobs has both the EDINET key
    and the right to write; the job with the key takes no write token along, and the one that writes names no push to
    main. With the key, market.yml runs the census (lists, no document) and nothing else, and reports.yml runs the fetch of
    one group and nothing else, behind a job without the key that asks whether the group may be fetched, in at most
-   ten legs, one at a time. Its writing job may also put one file into a new release, under one exact line.
+   ten legs, one at a time. emissions.yml asks the environment ministry and names no secret at all. The writing jobs of
+   these last two may also make one new release, each by one exact line. ci.yml installs packages by checksum only.
 3. Spendscape ships nothing that loads a test file or a prototype.
 4. The two copies of the company file are one file.
 5. Synthetic data cannot pass for data: a folder of tokyo-comps/data that holds a panel has a manifest,
@@ -107,7 +108,7 @@ def names_secret(whole: str) -> bool:
 KEY_USE = "EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}"
 INSTALLS = "pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt"
 TAKES = {"refresh.yml": "tools/refresh.py --apply", "market.yml": "tools/market_take.py --apply",
-         "reports.yml": "tools/reports_take.py --apply"}     # what looks at a hand-over
+         "reports.yml": "tools/reports_take.py --apply", "emissions.yml": "tools/emissions_take.py --apply"}     # what looks at a hand-over
 CENSUS = "python -m market.census --work cache/market --budget-minutes 285"
 REPORTS = 'python -m market.fetch --work cache/market --census data/market/census --group "$GROUP" --budget-minutes 285 --ask-again "$AGAIN"'
 ONE_STEP = {"market.yml": CENSUS, "reports.yml": REPORTS}       # all that runs beside the key
@@ -117,8 +118,11 @@ LEGS = 10
 CI_INSTALLS = re.compile(r"pip install --require-hashes --only-binary :all:( -r (tokyo-comps/)?requirements-(refresh|tools)\.txt)+"
                          r"|npm ci( --ignore-scripts --prefix (\.\./)?tools/browsers)?|npm (test|run [^\n]*)|npx playwright install --with-deps chromium firefox webkit")
 INSTALLERS = r"\b(?:pip3?|uv|pipx|conda|npm|npx|yarn|pnpm|apt|apt-get)\b +(?!--version)[^\n&|;]*"
-RELEASE = ('gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" "$RUNNER_TEMP/reports/$GROUP-parts.tar" --target "$GITHUB_SHA" --latest=false '
-           '--title "Reports of the group $GROUP" --notes-file "$RUNNER_TEMP/reports/body.md"')
+VIEW = 'gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" '
+RELEASE = {"reports.yml": VIEW + '"$RUNNER_TEMP/reports/$GROUP-parts.tar" --target "$GITHUB_SHA" --latest=false --title "Reports of the group $GROUP" '
+                                 '--notes-file "$RUNNER_TEMP/reports/body.md"',
+           "emissions.yml": VIEW + '"$RUNNER_TEMP"/emissions/files/*.xlsx --target "$GITHUB_SHA" --latest=false --title "The environment ministry\'s files" '
+                                   '--notes-file "$RUNNER_TEMP/emissions/body.md"'}
 MAY_WRITE = "    permissions:\n      contents: write\n      pull-requests: write\n"
 
 
@@ -158,7 +162,12 @@ def refresh_rules(name: str, whole: str) -> list[str]:
         joined = re.sub(r"\\\n\s*", "", job)
         if key and set(re.findall(r"\b(?:pip3?|uv|pipx|conda|npm|npx|apt|apt-get)\b +(?!--version)[^\n]*", joined)) - {INSTALLS}:
             out.append(f"{which} has the key and may install only what has a checksum: {INSTALLS}")
-        others = re.sub(r"\s+", " ", joined).replace(RELEASE, "", 1) if name.endswith("/reports.yml") else joined
+        installs = [x.strip() for x in re.findall(INSTALLERS, joined)]
+        if writes and installs:
+            out.append(f"{which} may write and must run no installed package: {installs[0]}")
+        elif not key and [x for x in installs if not CI_INSTALLS.fullmatch(x)]:
+            out.append(f"{which} may install only what has a checksum: {installs}")
+        others = re.sub(r"\s+", " ", joined).replace(RELEASE.get(Path(name).name, "\0"), "", 1)
         if writes and (re.search(r"\bgh\s+(?!pr create\b)", others) or re.search(r"\b(curl|wget)\b", joined)):
             out.append(f"{which} may do nothing but open a pull request with gh")
         for push in re.findall(r"git\b[^\n]*\bpush\b[^\n]*", joined):
@@ -210,7 +219,7 @@ def rule_workflow(root: Path) -> list[str]:
     files = sorted(p.name for p in folder.iterdir()) if folder.is_dir() else []
     out = []
     if "ci.yml" not in files or set(files) - {"ci.yml", *TAKES}:
-        out.append(f".github/workflows holds {files}: only ci.yml, refresh.yml, market.yml and reports.yml may run here")
+        out.append(f".github/workflows holds {files}: only ci.yml, {', '.join(list(TAKES)[:-1])} and {list(TAKES)[-1]} may run here")
     for name in files:
         whole = (folder / name).read_text(encoding="utf-8")
         where = f".github/workflows/{name}"
@@ -223,6 +232,8 @@ def rule_workflow(root: Path) -> list[str]:
                     if not CI_INSTALLS.fullmatch(x.strip())]
         out += one_step_rules(where, whole) if name in ONE_STEP else []
         out += reports_rules(where, whole) if name == "reports.yml" else []
+        if name == "emissions.yml" and uses_secret(whole):
+            out.append(f"{where} uses a secret: the ministry's files need none")
         if re.search(r"\bpull_request_target\b", without_yaml_comments(whole)):
             out.append(f"{where} runs on pull_request_target (it would run a stranger's code with this repository's rights)")
     return out

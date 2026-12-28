@@ -34,9 +34,10 @@ from .fetch import ANNUAL, LINES, PART, Parts, as_lines, judge, lines_of, read_r
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-READER = ("pipeline/parse.py", "pipeline/panel.py", "pipeline/inyear.py", "pipeline/archive.py", "pipeline/facts.py", "pipeline/elements.yaml",
-          "market/gates.py", "market/panel.py")     # what decides how a figure is read
+READER = ("pipeline/parse.py", "pipeline/panel.py", "pipeline/inyear.py", "pipeline/history.py", "pipeline/archive.py", "pipeline/facts.py",
+          "pipeline/elements.yaml", "market/gates.py", "market/panel.py")     # what decides how a figure is read
 SCHEMA = "tokyo-comps/market-quality@1"
+FULL_YEAR = 20      # annual reports in a year of filing; fewer say nothing about the year
 
 
 class Check(NamedTuple):
@@ -97,7 +98,7 @@ def judged(parts: Parts, census: dict[str, dict[str, str]]) -> tuple[dict[str, d
 def counts(parts: Parts, census: list[dict[str, str]], invented: bool = False) -> dict[str, tuple[int, int]]:
     """{name of a check: (bad, of)}. `invented`: a market too small for pairs.py."""
     damaged = parts.damaged()
-    if damaged:         # nothing else can be said about parts that changed
+    if damaged or not parts.ledgers():      # nothing else can be said about parts that changed, or about none
         return {"undamaged": (len(damaged), len(parts.ledgers()))}
     named = {r["doc_id"]: r for r in census}
     asked, (got, loose) = {r["doc_id"]: r for r in wanted(census, parts.group)}, judged(parts, named)
@@ -106,7 +107,7 @@ def counts(parts: Parts, census: list[dict[str, str]], invented: bool = False) -
     finance = {e for e, r in industries.read().items() if r["industry"] in industries.FINANCE}
     annual = [r for r in held.values() if r["doc_type"] in ANNUAL and r["edinet_code"] not in finance and r.get("read") != "no"]
     years, without = Counter(r["listed_on"][:4] for r in annual), Counter(r["listed_on"][:4] for r in annual if "revenue" not in r["gives"])
-    worst = max((y for y in years if years[y] >= 20), key=lambda y: without[y] / years[y], default="")
+    worst = max((y for y in years if years[y] >= FULL_YEAR), key=lambda y: without[y] / years[y], default="")
     who = {r["edinet_code"] for d, r in asked.items() if got.get(d, {}).get("status") != "gone"}
     n = len(held)
     out = {
