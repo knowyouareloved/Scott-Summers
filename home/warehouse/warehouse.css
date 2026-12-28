@@ -22,6 +22,7 @@
 /* what stands under the search before anybody asks */
 .who a { color: inherit; } .shown { margin-top: 4px; } .shown tbody th { white-space: nowrap; } #look:has(#hits li) ~ .shown { display: none; }
 .shown table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .shown caption { text-align: left; font-weight: 700; padding-bottom: 4px; } .shown :is(th, td) { text-align: left; font-weight: 400; padding: 6px 0; border-bottom: 1px solid var(--on-sun); } .shown thead th { vertical-align: bottom; border-bottom-width: 2px; } .shown .n { text-align: right; padding-left: 12px; } .shown p { margin-top: 10px; }
+@media (max-width: 1000px) { #sql { min-height: 15em; } }
 @media (max-width: 760px) {
   .ask { grid-template-columns: minmax(0, 1fr); background: none; } .ask h1 span, .who, .what { padding-inline: var(--edge) !important; } .ask h1 span:first-child { order: 1; background: var(--sun); padding-top: 18px; } .who { order: 2; background: var(--sun); padding-bottom: 14px; } .ask h1 span:last-child { order: 3; padding-top: 26px; } .what { order: 4; padding-bottom: 26px; }
   #sql { min-height: 17.5em; } .out :is(th, td) { padding-right: 16px; }

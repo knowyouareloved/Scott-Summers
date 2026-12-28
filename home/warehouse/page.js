@@ -45,7 +45,7 @@ function company(c) {
   make = null;
   const H = w.heads, [name, second] = lang === "ja" || !c.name_en ? [c.name, c.name_en] : [c.name_en, c.name], ids = [second, c.code, c.edinet, lang === "ja" ? c.industry_ja : c.industry].filter(Boolean), others = c.other_names ? [p(w.others(c.other_names))] : [];
   document.title = `${name} (${c.code ?? c.edinet})`;
-  if (c.state === "sealed") return show({ name, ids, says: w.company(c), caption: w.captionCounts, head: [...REPORTS.map((k) => col(H[k], true)), col(H.first), col(H.last)], body: [h("tr", {}, ...["annual", "half_year", "quarter", "amendment"].map((k) => h("td", { class: "n" }, w.count(c[k]))), h("td", {}, w.day(c.first_filed)), h("td", {}, w.day(c.last_filed)))], after: [p(w.sealed), ...others] });
+  if (c.state === "sealed") return show({ name, ids, says: w.company(c), caption: w.captionCounts, head: REPORTS.map((k) => col(H[k], true)), body: [h("tr", {}, ...["annual", "half_year", "quarter", "amendment"].map((k) => h("td", { class: "n" }, w.count(c[k]))))], after: [p(w.sealed), ...others] });
   const figures = c.state === "held", title = (y) => (y.end ? w.year(y.end) : w.noYear);
   const report = (r, y) => h("li", {}, source(w.day(r.filed), `${w.kinds[r.kind]}, ${w.day(r.filed)}`, () => [p(w.report(r))], r.held ? "src here" : "src"));
   const figure = (k, y) => {
