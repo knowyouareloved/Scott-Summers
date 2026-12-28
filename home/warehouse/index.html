@@ -66,6 +66,7 @@ JOIN years before ON before.edinet = now.edinet AND before.year = now.year - 1
   AND substr(before.year_end, 6, 2) = substr(now.year_end, 6, 2)
 WHERE now.year = 2025 AND now.months = 12 AND before.months = 12
   AND now.standard = before.standard
+  AND before.sales &gt; 0 AND now.sales IS NOT NULL
 ORDER BY growth DESC">Which companies' sales grew most in fiscal 2025</button></li><li><button type="button" class="plain" data-sql="SELECT coalesce(name_en, name) AS company, year,
   operating_income_first, operating_income
 FROM years
@@ -75,6 +76,7 @@ ORDER BY year DESC, company">Years whose operating income a later report changed
 FROM periods y
 JOIN periods h ON h.edinet = y.edinet AND h.year_end = y.year_end
 WHERE y.period = 'FY' AND h.period = 'H1' AND y.year = 2025
+  AND y.sales &gt; 0 AND h.sales IS NOT NULL
 ORDER BY share">How much of the year's sales came in the first half</button></li><li><button type="button" class="plain" data-sql="SELECT industry, count(*) AS companies,
   sum(CASE WHEN state = 'held' THEN 1 ELSE 0 END) AS with_figures
 FROM companies
