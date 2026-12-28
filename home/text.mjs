@@ -63,7 +63,7 @@ export const TEXT = {
         ["The checks", "The headline numbers were worked out again by a second program that shares no code with the first. Every change to the code runs the tests, in three browsers for the pages."],
         ["The pages", "Plain HTML, CSS and JavaScript. No framework, no tracker, and no request to any other site."],
       ],
-      code: "The code on GitHub", readme: "Read more about the project", author: "Made by Hiroyuki Sen, a business and data student",
+      code: "The code on GitHub", readme: "Read more about the project",
     }),
     game: (f) => ({
       title: "Beat the sum: guess where a company's year ended",
@@ -151,7 +151,7 @@ export const TEXT = {
         ["確認", "主な数字は、別に書いたプログラムで計算し直しました。コードを変えるたびにテストが走り、ページは三つのブラウザで確かめます。"],
         ["ページ", "HTML、CSS、JavaScriptだけで作っています。フレームワークも追跡もなく、ほかのサイトには何も送りません。"],
       ],
-      code: "GitHubのコード", readme: "プロジェクトの説明（英語）", author: "制作：Hiroyuki Sen（ビジネスとデータを学ぶ学生）",
+      code: "GitHubのコード", readme: "プロジェクトの説明（英語）",
     }),
     game: (f) => ({
       title: "足し算に勝てるか：会社の1年の終わりを予想する",
