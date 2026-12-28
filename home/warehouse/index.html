@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- Written by home/build.mjs from home/text.mjs: change those, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Everything comes from this site: no fonts, scripts, pictures or trackers from anyone else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Look up a company, or ask the tables</title>
+<meta name="description" content="Which reports 4,478 companies in Japan have filed, which of them are held here, and the figures of 136, each with its report. Ask the tables in SQL, in your browser.">
+<meta name="theme-color" content="#ffd23f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scott Summers">
+<meta property="og:title" content="Look up a company, or ask the tables">
+<meta property="og:description" content="Which reports 4,478 companies in Japan have filed, which of them are held here, and the figures of 136, each with its report. Ask the tables in SQL, in your browser.">
+<meta property="og:url" content="https://hiroyukisen.com/Scott-Summers/home/warehouse/">
+<meta property="og:image" content="https://hiroyukisen.com/Scott-Summers/home/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Half the year is on file. Where will it end? One line of a company's sales is drawn to the half year, and then goes on as dashes.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://hiroyukisen.com/Scott-Summers/home/warehouse/">
+<link rel="alternate" hreflang="en" href="https://hiroyukisen.com/Scott-Summers/home/warehouse/">
+<link rel="alternate" hreflang="ja" href="https://hiroyukisen.com/Scott-Summers/home/warehouse/ja.html">
+<link rel="icon" href="../../home/icon.svg" type="image/svg+xml">
+<script src="../../home/js.js"></script>
+<link rel="preload" href="../../tokyo-comps/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../home/home.css">
+<link rel="stylesheet" href="../../home/warehouse/warehouse.css">
+<script type="module" src="../../home/warehouse/page.js"></script>
+</head>
+<body class="lookup">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <p class="brand"><a href="../../">Scott Summers</a></p>
+  <p class="tagline">Look up a company</p>
+  <nav aria-label="Pages">
+    <a href="../../spendscape/">Spendscape</a>
+    <a href="../../tokyo-comps/">Tokyo Comps</a>
+    <a href="#pages">More pages</a>
+  </nav>
+  <p class="lang"><a href="../../home/warehouse/ja.html" lang="ja" hreflang="ja">日本語</a></p>
+</header>
+<main id="main" tabindex="-1">
+<section class="ask">
+  <h1><span>Look up a company.</span> <span>Or ask all of them.</span></h1>
+  <div class="who"><p>4,478 companies filed reports as listed companies between 28 Dec 2016 and 27 Dec 2026. For 136 of them the figures are here as well.</p>
+    <form id="look" role="search" hidden><label for="q">Name, stock number or EDINET code</label><input type="search" id="q" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" aria-describedby="found"><ul id="hits"></ul><p id="found" role="status"></p></form>
+    <noscript><p>The search and the questions need JavaScript. What follows does not.</p></noscript></div>
+  <div class="what"><p>It is worked out in your browser. Each row of the answer names the reports its figures stand in.</p>
+    <form id="ask" hidden><label for="sql">Your question, in SQL</label><textarea id="sql" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="wrong">SELECT coalesce(name_en, name) AS company, min(operating_margin) AS lowest, max(operating_margin) AS highest
+FROM years
+WHERE year BETWEEN 2023 AND 2025
+GROUP BY company
+HAVING count(operating_margin) = 3 AND lowest &gt; 0.2
+ORDER BY lowest DESC</textarea>
+      <p id="wrong" role="alert"></p><p class="do"><button class="go" id="run">Ask</button> <button type="button" class="plain" id="stop" hidden>Stop</button></p>
+      <p class="label" id="start">Questions to start from</p><ul class="starts" aria-labelledby="start"><li><button type="button" class="plain" data-sql="SELECT coalesce(name_en, name) AS company, min(operating_margin) AS lowest, max(operating_margin) AS highest
+FROM years
+WHERE year BETWEEN 2023 AND 2025
+GROUP BY company
+HAVING count(operating_margin) = 3 AND lowest &gt; 0.2
+ORDER BY lowest DESC">Operating margin above 20% three years running</button></li><li><button type="button" class="plain" data-sql="SELECT coalesce(now.name_en, now.name) AS company, before.sales AS sales_2020, now.sales AS sales_2025, now.sales / before.sales AS times
+FROM years now
+JOIN years before ON before.edinet = now.edinet AND before.year = now.year - 5
+WHERE now.year = 2025 AND now.months = 12 AND before.months = 12
+ORDER BY times DESC">Sales against five years before</button></li><li><button type="button" class="plain" data-sql="SELECT coalesce(name_en, name) AS company, year, operating_income_first, operating_income
+FROM years
+WHERE abs(operating_income / operating_income_first - 1) &gt; 0.05
+ORDER BY year DESC, company">Operating income that a later report states more than 5% differently</button></li><li><button type="button" class="plain" data-sql="SELECT coalesce(y.name_en, y.name) AS company, h.sales AS first_half, y.sales AS whole_year, h.sales / y.sales AS share
+FROM periods y
+JOIN periods h ON h.edinet = y.edinet AND h.year_end = y.year_end
+WHERE y.period = 'FY' AND h.period = 'H1' AND y.year = 2025
+ORDER BY share">How much of a year's sales the first half brought</button></li><li><button type="button" class="plain" data-sql="SELECT industry, count(*) AS companies, sum(CASE WHEN state = 'held' THEN 1 ELSE 0 END) AS with_figures
+FROM companies
+GROUP BY industry
+ORDER BY companies DESC">Companies by industry, and how many have figures here</button></li><li><button type="button" class="plain" data-sql="SELECT substr(filed, 6, 2) AS month, count(*) AS annual_reports
+FROM reports
+WHERE kind = 'annual'
+GROUP BY month
+ORDER BY month">The months in which annual reports arrive</button></li></ul></form></div>
+</section>
+<section class="wrap out" id="out" aria-labelledby="name">
+  <h2 id="name" tabindex="-1">What is here</h2>
+  <p id="ids"></p><p id="says" role="status"></p>
+  <div class="scrolls" id="scrolls" tabindex="0" role="region" aria-labelledby="caption"><table id="table"><caption id="caption"><span>Reports on EDINET's lists, by kind</span></caption>
+    <thead><tr><td></td><th scope="col" class="n">Companies</th><th scope="col" class="n">Annual</th><th scope="col" class="n">Half-year</th><th scope="col" class="n">Quarterly</th><th scope="col" class="n">Corrections</th><th scope="col" class="n">Held here</th></tr></thead>
+    <tbody><tr><th scope="row">Reports and figures</th><td class="n">136</td><td class="n">1,344</td><td class="n">1,325</td><td class="n">2,042</td><td class="n">373</td><td class="n">5,071</td></tr><tr><th scope="row">List of reports only</th><td class="n">2,171</td><td class="n">18,501</td><td class="n">18,235</td><td class="n">27,501</td><td class="n">4,705</td><td class="n">0</td></tr><tr><th scope="row">Number of reports only</th><td class="n">2,171</td><td class="n">18,530</td><td class="n">18,258</td><td class="n">27,685</td><td class="n">5,013</td><td class="n">0</td></tr></tbody></table></div>
+  <div id="after"><p>The reports of 2,171 companies are kept unread for a test of our forecasts whose rules will be public first. That is why only their number is shown. A rule applied to the code of each company chose them.</p><p>“Not held” means that nobody here has fetched the report. EDINET shows reports for ten years, so the lists begin on 28 Dec 2016.</p></div>
+  <p class="do"><button type="button" class="go" id="more" hidden>Show more rows</button> <button type="button" class="plain" id="csv" hidden>Download as CSV</button></p>
+</section>
+<section class="wrap hold" aria-labelledby="tables">
+  <h2 id="tables">The tables</h2>
+  <p class="wide">Money is in yen as filed, a share is a fraction (0.2 is 20%), a day is a text such as '2025-03-31'. What a report does not state is empty, never 0. Every figure is the one in the newest report.</p>
+  <dl><div><dt><code>companies</code> <span>4,478 rows, 0.1 MB to load</span></dt><dd><p>One row per company. state is 'held', 'not held' or 'sealed'. annual, half_year, quarter and amendment count the reports on EDINET's lists, held the ones here.</p><p class="columns"><code>edinet</code> <code>code</code> <code>name</code> <code>name_en</code> <code>other_names</code> <code>industry</code> <code>industry_ja</code> <code>state</code> <code>annual</code> <code>half_year</code> <code>quarter</code> <code>amendment</code> <code>held</code> <code>first_filed</code> <code>last_filed</code></p></dd></div><div><dt><code>reports</code> <span>74,026 rows, 0.5 MB to load</span></dt><dd><p>One row per report, without the sealed companies. kind is 'annual', 'half-year', 'quarter' or 'amendment'. filed is the day it was listed, year_end the end of the fiscal year it belongs to.</p><p class="columns"><code>edinet</code> <code>code</code> <code>name</code> <code>name_en</code> <code>industry</code> <code>industry_ja</code> <code>kind</code> <code>filed</code> <code>period_end</code> <code>year_end</code> <code>held</code> <code>doc</code></p></dd></div><div><dt><code>years</code> <span>1,866 rows, 0.1 MB to load</span></dt><dd><p>One row per company and fiscal year. year 2025 ends between April 2025 and March 2026. months is 12 unless the year was cut or stretched. sales_first and operating_income_first are what the first report on file said.</p><p class="columns"><code>edinet</code> <code>code</code> <code>name</code> <code>name_en</code> <code>industry</code> <code>industry_ja</code> <code>year</code> <code>year_end</code> <code>months</code> <code>standard</code> <code>group_figures</code> <code>sales</code> <code>operating_income</code> <code>ordinary_income</code> <code>pretax_income</code> <code>net_income</code> <code>total_assets</code> <code>net_assets</code> <code>equity</code> <code>operating_cash_flow</code> <code>operating_margin</code> <code>equity_ratio</code> <code>roe</code> <code>eps</code> <code>bps</code> <code>employees</code> <code>sales_first</code> <code>operating_income_first</code></p></dd></div><div><dt><code>periods</code> <span>5,629 rows, 0.3 MB to load</span></dt><dd><p>One row per company, fiscal year and period. Each counted from the start of the year: Q1 is three months, H1 six, Q3 nine, FY the year. Do not add them up.</p><p class="columns"><code>edinet</code> <code>code</code> <code>name</code> <code>name_en</code> <code>industry</code> <code>industry_ja</code> <code>year</code> <code>year_end</code> <code>period</code> <code>months</code> <code>standard</code> <code>group_figures</code> <code>sales</code> <code>operating_income</code> <code>ordinary_income</code> <code>pretax_income</code> <code>net_income</code> <code>operating_margin</code> <code>sales_first</code> <code>operating_income_first</code></p></dd></div></dl>
+  <h3>The part of SQL it knows</h3>
+  <p class="wide">One SELECT with DISTINCT, JOIN and LEFT JOIN on equal columns, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT, CASE, IN, BETWEEN, LIKE and IS NULL.</p><p class="wide">The functions are abs, avg, coalesce, count, length, lower, max, median, min, nullif, power, round, substr, sum, upper. No question inside a question and no OVER.</p><p class="wide">5/2 is 2.5, and a division by 0 is empty. Empty values are sorted last. LIKE does not tell capitals from small letters. Rows that tie come in no promised order.</p>
+  <p class="wide">The program was compared with SQLite and DuckDB on random questions over small invented tables. The comparison is in the code.</p>
+  <p class="more"><a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/home/README.md">How it is made and checked</a></p>
+</section>
+</main>
+<nav class="onward wrap" id="pages" aria-labelledby="onward">
+  <div class="next"><p>Next</p><p class="name"><a href="../../tokyo-comps/#at=record">The locked forecasts</a></p><p>All thirteen, company by company, under “On the record” in Tokyo Comps.</p></div>
+  <div><h2 id="onward">Eight pages, in the order we would read them</h2>
+    <ol><li><a href="../../home/play.html">Beat the sum</a></li><li><a href="../../home/shape.html">The shape of a year</a></li><li><a href="../../home/sky/">The sky at half-year</a></li><li><a href="../../home/machine/">Inside the forecaster</a></li><li><a href="../../home/company/">Who is closer?</a></li><li><a href="../../home/tide/">When is the total known?</a></li><li><a href="../../home/trace/">Follow one number</a></li><li><a href="../../home/warehouse/" aria-current="page">Look up a company</a></li></ol></div>
+</nav>
+<footer>
+  <p>Nothing here is investment advice, and nothing is said about share prices. The forecasts have not been compared with the ones companies publish themselves, which are not in this data. Nobody outside the project has reviewed the studies.</p>
+  <p>Company figures: EDINET, Financial Services Agency of Japan, under the Public Data License 1.0, processed by this project. 出典：<a href="https://disclosure2.edinet-fsa.go.jp/">EDINET</a>（金融庁）.</p>
+  <p>The name is a nod to a comic-book character known for his vision. This project is not affiliated with or endorsed by Marvel. MIT licence.</p>
+</footer>
+</body>
+</html>

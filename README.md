@@ -24,7 +24,7 @@ Can a model forecast a Japanese company's sales or profit better than simple ari
 | [`arena/`](tokyo-comps/arena/) in there | Forecasts made before the outcome exists: thirteen forecasters, one lock, one scoring program. | A hand-written No-U-Turn sampler checked against known answers, forecast combination, an anytime-valid test |
 | [`tide/`](tokyo-comps/tide/), [`guidance/`](tokyo-comps/guidance/) in there | Exploratory: the total of all companies while they report one by one; the locked model asked about companies it never met. | Joint forecasts with their losses first: [method and results](tokyo-comps/docs/TIDE.md), [the models](tokyo-comps/guidance/README.md), [three candidates for a better one, none passed](tokyo-comps/docs/NEXT.md) |
 | [`market/`](tokyo-comps/market/) in there | The way to the whole market, ready and not started. | A resumable, polite fetch; a sealed test group; checks that say how many faults they miss |
-| [`home/`](home/) | The front page and seven pages to try, in English and Japanese. | The locked model's arithmetic running in the browser; no framework, and every page can be read without JavaScript |
+| [`home/`](home/) | The front page and eight pages to try, in English and Japanese. | The locked model's arithmetic running in the browser; no framework, and every page can be read without JavaScript |
 
 ```mermaid
 flowchart LR
@@ -33,7 +33,7 @@ flowchart LR
   F --> A[Arena<br/>locked forecasts]
   S --> T[Tokyo Comps]
   A --> T
-  A --> H[Seven pages to try]
+  A --> H[Eight pages to try]
   S --> C[Company file] --> U[Spendscape]
   B[Your bank exports<br/>never leave the browser] --> U
   N[New filings<br/>refresh, by hand] --> A

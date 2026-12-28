@@ -5,7 +5,7 @@ export const layout = () => {
   if (document.documentElement.scrollWidth > W) bad.push(`page is ${document.documentElement.scrollWidth} wide in ${W}`);
   const seen = (el) => el.checkVisibility?.({ visibilityProperty: true }) !== false && el.getClientRects().length > 0 && !getComputedStyle(el).clipPath.startsWith("inset(50%"); // that is the way words are kept for screen readers alone
   for (const el of document.querySelectorAll("a, button, input, select, h3, textarea, p, h1 span, h2, th, td, li, dt, dd, .handle-v, svg text")) {
-    if (!seen(el) || el.closest(".vh, .skip, noscript")) continue;
+    if (!seen(el) || el.closest(".vh, .skip, noscript, .scrolls table")) continue; // a table in a box of its own moves sideways inside it
     const r = el.getBoundingClientRect();
     if (r.width && (r.left < -0.5 || r.right > W + 0.5)) bad.push(`off the page: ${el.tagName} ${el.textContent.slice(0, 30)} ${r.left.toFixed(0)}–${r.right.toFixed(0)}`);
     if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth && !["TEXTAREA", "INPUT"].includes(el.tagName) && getComputedStyle(el).display !== "inline") bad.push(`runs over its box: ${el.tagName} ${el.textContent.slice(0, 30)}`);

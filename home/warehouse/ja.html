@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- Written by home/build.mjs from home/text.mjs: change those, not this file. -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Everything comes from this site: no fonts, scripts, pictures or trackers from anyone else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>会社を調べる、表に質問する</title>
+<meta name="description" content="日本の4,478社がどの報告書を出し、どれを保有しているか。136社は数字と、そのもとの報告書も。表にはSQLで質問でき、計算はブラウザの中で行います。">
+<meta name="theme-color" content="#ffd23f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scott Summers">
+<meta property="og:title" content="会社を調べる、表に質問する">
+<meta property="og:description" content="日本の4,478社がどの報告書を出し、どれを保有しているか。136社は数字と、そのもとの報告書も。表にはSQLで質問でき、計算はブラウザの中で行います。">
+<meta property="og:url" content="https://hiroyukisen.com/Scott-Summers/home/warehouse/ja.html">
+<meta property="og:image" content="https://hiroyukisen.com/Scott-Summers/home/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="半年分は、もう出ている。1年の終わりはどこ？ 会社の売上の線が中間まで引かれ、その先は破線になっている。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://hiroyukisen.com/Scott-Summers/home/warehouse/ja.html">
+<link rel="alternate" hreflang="ja" href="https://hiroyukisen.com/Scott-Summers/home/warehouse/ja.html">
+<link rel="alternate" hreflang="en" href="https://hiroyukisen.com/Scott-Summers/home/warehouse/">
+<link rel="icon" href="../../home/icon.svg" type="image/svg+xml">
+<script src="../../home/js.js"></script>
+<link rel="preload" href="../../tokyo-comps/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../home/home.css">
+<link rel="stylesheet" href="../../home/warehouse/warehouse.css">
+<script type="module" src="../../home/warehouse/page.js"></script>
+</head>
+<body class="lookup">
+<a class="skip" href="#main">本文へ</a>
+<header class="top">
+  <p class="brand"><a href="../../home/ja.html">Scott Summers</a></p>
+  <p class="tagline">会社を調べる</p>
+  <nav aria-label="ページ">
+    <a href="../../spendscape/">Spendscape</a>
+    <a href="../../tokyo-comps/#lang=ja">Tokyo Comps</a>
+    <a href="#pages">ほかのページ</a>
+  </nav>
+  <p class="lang"><a href="../../home/warehouse/" lang="en" hreflang="en">English</a></p>
+</header>
+<main id="main" tabindex="-1">
+<section class="ask">
+  <h1><span>会社を調べる。</span> <span>全社に質問する。</span></h1>
+  <div class="who"><p>2016年12月28日から2026年12月27日までに上場会社として報告書を出した4,478社です。このうち136社は数字もあります。</p>
+    <form id="look" role="search" hidden><label for="q">会社名、証券コード、EDINETコード</label><input type="search" id="q" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" aria-describedby="found"><ul id="hits"></ul><p id="found" role="status"></p></form>
+    <noscript><p>検索と質問にはJavaScriptが必要です。下の内容は、なくても読めます。</p></noscript></div>
+  <div class="what"><p>計算はブラウザの中で行います。答えの各行から、数字の載っている報告書がわかります。</p>
+    <form id="ask" hidden><label for="sql">質問（SQL）</label><textarea id="sql" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="wrong">SELECT name AS company, min(operating_margin) AS lowest, max(operating_margin) AS highest
+FROM years
+WHERE year BETWEEN 2023 AND 2025
+GROUP BY company
+HAVING count(operating_margin) = 3 AND lowest &gt; 0.2
+ORDER BY lowest DESC</textarea>
+      <p id="wrong" role="alert"></p><p class="do"><button class="go" id="run">質問する</button> <button type="button" class="plain" id="stop" hidden>止める</button></p>
+      <p class="label" id="start">質問の例</p><ul class="starts" aria-labelledby="start"><li><button type="button" class="plain" data-sql="SELECT name AS company, min(operating_margin) AS lowest, max(operating_margin) AS highest
+FROM years
+WHERE year BETWEEN 2023 AND 2025
+GROUP BY company
+HAVING count(operating_margin) = 3 AND lowest &gt; 0.2
+ORDER BY lowest DESC">営業利益率が3年続けて20%を超えた会社</button></li><li><button type="button" class="plain" data-sql="SELECT now.name AS company, before.sales AS sales_2020, now.sales AS sales_2025, now.sales / before.sales AS times
+FROM years now
+JOIN years before ON before.edinet = now.edinet AND before.year = now.year - 5
+WHERE now.year = 2025 AND now.months = 12 AND before.months = 12
+ORDER BY times DESC">5年前と比べた売上高</button></li><li><button type="button" class="plain" data-sql="SELECT name AS company, year, operating_income_first, operating_income
+FROM years
+WHERE abs(operating_income / operating_income_first - 1) &gt; 0.05
+ORDER BY year DESC, company">営業利益が、後の報告書で5%を超えて変わった年度</button></li><li><button type="button" class="plain" data-sql="SELECT y.name AS company, h.sales AS first_half, y.sales AS whole_year, h.sales / y.sales AS share
+FROM periods y
+JOIN periods h ON h.edinet = y.edinet AND h.year_end = y.year_end
+WHERE y.period = 'FY' AND h.period = 'H1' AND y.year = 2025
+ORDER BY share">上半期の売上が1年に占めた割合</button></li><li><button type="button" class="plain" data-sql="SELECT industry_ja, count(*) AS companies, sum(CASE WHEN state = 'held' THEN 1 ELSE 0 END) AS with_figures
+FROM companies
+GROUP BY industry_ja
+ORDER BY companies DESC">業種ごとの会社数と、数字のある会社数</button></li><li><button type="button" class="plain" data-sql="SELECT substr(filed, 6, 2) AS month, count(*) AS annual_reports
+FROM reports
+WHERE kind = 'annual'
+GROUP BY month
+ORDER BY month">有価証券報告書が出る月</button></li></ul></form></div>
+</section>
+<section class="wrap out" id="out" aria-labelledby="name">
+  <h2 id="name" tabindex="-1">ここにあるもの</h2>
+  <p id="ids"></p><p id="says" role="status"></p>
+  <div class="scrolls" id="scrolls" tabindex="0" role="region" aria-labelledby="caption"><table id="table"><caption id="caption"><span>EDINETの一覧にある報告書、種類別</span></caption>
+    <thead><tr><td></td><th scope="col" class="n">会社数</th><th scope="col" class="n">有価証券報告書</th><th scope="col" class="n">半期</th><th scope="col" class="n">四半期</th><th scope="col" class="n">訂正</th><th scope="col" class="n">保有</th></tr></thead>
+    <tbody><tr><th scope="row">報告書と数字</th><td class="n">136</td><td class="n">1,344</td><td class="n">1,325</td><td class="n">2,042</td><td class="n">373</td><td class="n">5,071</td></tr><tr><th scope="row">報告書の一覧のみ</th><td class="n">2,171</td><td class="n">18,501</td><td class="n">18,235</td><td class="n">27,501</td><td class="n">4,705</td><td class="n">0</td></tr><tr><th scope="row">報告書の件数のみ</th><td class="n">2,171</td><td class="n">18,530</td><td class="n">18,258</td><td class="n">27,685</td><td class="n">5,013</td><td class="n">0</td></tr></tbody></table></div>
+  <div id="after"><p>2,171社の報告書は、先に規則を公開して行う予測の試験のために、読まずに残してあります。件数だけを示すのはそのためです。どの会社にするかは、会社のコードに当てはめた規則で決めました。</p><p>「保有していない」は、まだ取り寄せていないという意味です。EDINETで見られるのは10年分なので、一覧は2016年12月28日から始まります。</p></div>
+  <p class="do"><button type="button" class="go" id="more" hidden>続きを表示</button> <button type="button" class="plain" id="csv" hidden>CSVで保存</button></p>
+</section>
+<section class="wrap hold" aria-labelledby="tables">
+  <h2 id="tables">表</h2>
+  <p class="wide">金額は提出されたとおりの円、割合は小数（0.2は20%）、日付は '2025-03-31' のような文字列です。報告書にない値は0ではなく空欄です。数字はどれも、最も新しい報告書の値です。</p>
+  <dl><div><dt><code>companies</code> <span>4,478行、読み込み0.1 MB</span></dt><dd><p>1社につき1行。 stateは 'held'（数字あり）、'not held'（一覧のみ）、'sealed'（件数のみ）。annual、half_year、quarter、amendmentはEDINETの一覧にある件数、heldは保有している件数です。</p><p class="columns"><code>edinet</code> <code>code</code> <code>name</code> <code>name_en</code> <code>other_names</code> <code>industry</code> <code>industry_ja</code> <code>state</code> <code>annual</code> <code>half_year</code> <code>quarter</code> <code>amendment</code> <code>held</code> <code>first_filed</code> <code>last_filed</code></p></dd></div><div><dt><code>reports</code> <span>74,026行、読み込み0.5 MB</span></dt><dd><p>報告書1件につき1行。件数のみの会社は含まない。 kindは 'annual'（有価証券報告書）、'half-year'（半期）、'quarter'（四半期）、'amendment'（訂正）。filedは一覧に載った日、year_endは属する年度の末日です。</p><p class="columns"><code>edinet</code> <code>code</code> <code>name</code> <code>name_en</code> <code>industry</code> <code>industry_ja</code> <code>kind</code> <code>filed</code> <code>period_end</code> <code>year_end</code> <code>held</code> <code>doc</code></p></dd></div><div><dt><code>years</code> <span>1,866行、読み込み0.1 MB</span></dt><dd><p>会社と年度ごとに1行。 year 2025は、2025年4月から2026年3月までに終わる年度です。決算期の変更がなければmonthsは12です。sales_firstとoperating_income_firstは、保有する最初の報告書の値です。</p><p class="columns"><code>edinet</code> <code>code</code> <code>name</code> <code>name_en</code> <code>industry</code> <code>industry_ja</code> <code>year</code> <code>year_end</code> <code>months</code> <code>standard</code> <code>group_figures</code> <code>sales</code> <code>operating_income</code> <code>ordinary_income</code> <code>pretax_income</code> <code>net_income</code> <code>total_assets</code> <code>net_assets</code> <code>equity</code> <code>operating_cash_flow</code> <code>operating_margin</code> <code>equity_ratio</code> <code>roe</code> <code>eps</code> <code>bps</code> <code>employees</code> <code>sales_first</code> <code>operating_income_first</code></p></dd></div><div><dt><code>periods</code> <span>5,629行、読み込み0.3 MB</span></dt><dd><p>会社、年度、期間ごとに1行。 どれも期首からの累計です。Q1は3か月、H1は6か月、Q3は9か月、FYは1年。足し合わせないでください。</p><p class="columns"><code>edinet</code> <code>code</code> <code>name</code> <code>name_en</code> <code>industry</code> <code>industry_ja</code> <code>year</code> <code>year_end</code> <code>period</code> <code>months</code> <code>standard</code> <code>group_figures</code> <code>sales</code> <code>operating_income</code> <code>ordinary_income</code> <code>pretax_income</code> <code>net_income</code> <code>operating_margin</code> <code>sales_first</code> <code>operating_income_first</code></p></dd></div></dl>
+  <h3>使えるSQL</h3>
+  <p class="wide">SELECTは一つ。DISTINCT、等しい列でのJOINとLEFT JOIN、WHERE、GROUP BY、HAVING、ORDER BY、LIMIT、CASE、IN、BETWEEN、LIKE、IS NULLが使えます。</p><p class="wide">関数はabs、avg、coalesce、count、length、lower、max、median、min、nullif、power、round、substr、sum、upperです。質問の中の質問とOVERは使えません。</p><p class="wide">5/2は2.5、0で割ると空欄です。空欄は並べ替えると最後に来ます。LIKEは大文字と小文字、全角と半角を区別しません。同じ値の行の順は決まっていません。</p>
+  <p class="wide">このプログラムは、小さな架空の表への無作為な質問で、SQLiteおよびDuckDBと比べました。比べ方はコードにあります。</p>
+  <p class="more"><a href="https://github.com/knowyouareloved/Scott-Summers/blob/main/home/README.md">作り方と確かめ方（英語）</a></p>
+</section>
+</main>
+<nav class="onward wrap" id="pages" aria-labelledby="onward">
+  <div class="next"><p>次は</p><p class="name"><a href="../../tokyo-comps/#at=record&lang=ja">固定した予測</a></p><p>13通りすべてを、会社ごとに。Tokyo Compsの「予測の記録」で見られます。</p></div>
+  <div><h2 id="onward">八つのページ、おすすめの順に</h2>
+    <ol><li><a href="../../home/play.ja.html">足し算に勝てるか</a></li><li><a href="../../home/shape.ja.html">1年のかたち</a></li><li><a href="../../home/sky/ja.html">半年の空</a></li><li><a href="../../home/machine/ja.html">予測の中身</a></li><li><a href="../../home/company/ja.html">いちばん近いのは誰か</a></li><li><a href="../../home/tide/ja.html">合計は、いつわかるのか</a></li><li><a href="../../home/trace/ja.html">一つの数字を追う</a></li><li><a href="../../home/warehouse/ja.html" aria-current="page">会社を調べる</a></li></ol></div>
+</nav>
+<footer>
+  <p>投資の助言ではありません。株価については何も述べていません。会社が自ら公表する業績予想はこのデータに含まれておらず、比較もしていません。研究は、プロジェクトの外の人による査読を受けていません。</p>
+  <p>出典：<a href="https://disclosure2.edinet-fsa.go.jp/">EDINET</a>（金融庁）。公共データ利用規約（第1.0版）に基づき、本プロジェクトが加工しています。</p>
+  <p>名前は、視力で知られるコミックの登場人物にちなんだものです。Marvelとは提携も承認もありません。MITライセンス。日本語は母語話者の確認を受けていません。</p>
+</footer>
+</body>
+</html>
