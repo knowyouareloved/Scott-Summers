@@ -25,7 +25,7 @@ def code_of(group):
 class Names(match.Matcher):
     """Three real codes under invented names."""
     def __init__(self):
-        self.names = {code: [("2017-01-01", match.key(name))] for code, name in
+        self.names = {code: {match.key(name): "2026-11-13"} for code, name in
                       ((code_of("known"), "株式会社あか"), (code_of("reader"), "株式会社あお"), (code_of("sealed"), "株式会社ひみつ"))}
         self.by_number = {"1234567890123": code_of("reader")}
         self.numbered = frozenset(self.by_number.values())

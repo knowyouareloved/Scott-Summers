@@ -61,24 +61,28 @@ Companies of the [sealed group](MARKET.md#who-may-be-looked-at) are counted in `
 
 ## Which emitter is which company
 
-The corporate number decides, where the file has one; 4,393 of the 4,478 companies have theirs in EDINET's code list. Otherwise the name decides, spelled as the company's filings had it in July after the fiscal year.
+The corporate number decides, where the file has one; 4,393 of the 4,478 companies have theirs in EDINET's code list. Otherwise the name decides, as the company was called in July after the fiscal year. EDINET's lists print a later name beside many older
+reports (Inpex, renamed in 2021, from 2017 on), so of all names seen on that day or later the one that went out of use first counts.
 Two companies with one name are no match. Nor is a name behind which the ministry prints a prefecture, since that marks a name several emitters share, unless a year with corporate numbers has settled that emitter. The stock code in EEGS is typed in
 voluntarily and is not used.
 
-Names were tried on 300 emitters of FY2020, 60 in a row from each of five places in the ministry's list, drawn before looking. Each was read by hand (`data/emissions/match_sample.csv`: names, no emissions).
+Names were tried on 419 emitters of FY2020, about 60 in a row from each of seven places in the ministry's list, drawn before looking. Each was read by hand (`data/emissions/match_sample.csv`: names, no emissions). The first
+five places were read while the rule was still changing, the last two after it was fixed.
 
-| | | 95% interval |
-|---|---|---|
-| Companies of the census among the 300 | 43 | |
-| Matched | 38 | |
-| Matched to the wrong company | 0 of 38 | 0 to 9.2% |
-| Companies missed | 5 of 43 | 5.1 to 24.5% |
+| | First five places | Last two | All | 95% interval |
+|---|---|---|---|---|
+| Emitters read | 300 | 119 | 419 | |
+| Companies of the census among them | 43 | 7 | 50 | |
+| Matched | 39 | 7 | 46 | |
+| Matched to the wrong company | 0 | 0 | 0 of 46 | 0 to 7.7% |
+| Companies missed | 4 | 0 | 4 of 50 | 3.2 to 18.8% |
 
-Three of the five were missed because the ministry marks the name as shared (Makita, Tokai, Halows), two because the name had changed. Limits of this check: the names came through a page reader that copies text and may slip; whole runs of 60
-are less than 300 independent draws, and four of the five places are among names that begin with 株式会社; one match (Tomoku) is likely, not certain; one of the missed (Viva Home) is known from memory; no Japanese reader has gone over it. The rule was changed twice
-after the names had been seen: names marked as shared are refused now (deciding by prefecture was the first idea, but EDINET's list mostly leaves the prefecture out), and 株式会社 in front or behind counts, which changed no match.
+Three of the four were missed because the ministry marks the name as shared (Makita, Tokai, Halows), one because its name had changed (Viva Home, known from memory). The intervals treat every emitter as an independent draw; whole runs are less than that, and most
+places lie among names that begin with 株式会社. The names came through a page reader that copies text and may slip. One match (Tomoku) is likely, not certain. No Japanese reader has gone over it.
+The rule changed three times after the first names had been seen: names marked as shared are refused (deciding by prefecture was the first idea, but EDINET's list mostly leaves it out); 株式会社 in front or behind counts, which changed no match;
+and names are dated as above, which found one company more.
 
-43 of 300 would be about 1,700 of 11,900 emitters. The five places differ (5 to 13 of 60), so anything from 900 to 2,500 is possible. About half of them are sealed, which leaves some 850 companies in the table. The first load will count them.
+50 of 419 would be about 1,400 of 11,900 emitters. The seven places differ (none to 13 of 60), so anything from 650 to 2,200 is possible. About half of them are sealed, which leaves some 700 companies in the table. The first load will count them.
 
 ## What a ratio to sales means
 
@@ -111,7 +115,7 @@ These checks do not see a figure that the company itself reported wrongly, nor o
     python -m emissions.fetch --work DIR --take FILE --year 2023   # a file saved by hand
     python -m emissions.load --work DIR --look                     # sheets and headings, no figures
     python -m emissions.load --work DIR                            # checks, then data/emissions/
-    python -m emissions.match --sample                             # the table of the 300 names
+    python -m emissions.match --sample                             # the table of the 419 names
     python -m pytest tests/test_emissions_load.py tests/test_emissions_match.py
 
 For FY2021 to FY2024: open [the results page of EEGS](https://eegs.env.go.jp/ghg-santeikohyo-result/aggregation), choose the year, press 集計結果データをダウンロードする, and give the file to `--take`. What that button delivers has not been seen; if it

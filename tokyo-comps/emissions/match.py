@@ -66,22 +66,23 @@ class Matcher:
             rows = list(csv.DictReader(f))
         self.by_number = {r["corporate_number"]: r["edinet_code"] for r in rows if r["corporate_number"]}
         self.numbered = frozenset(self.by_number.values())
-        self.names: dict[str, list[tuple[str, str]]] = defaultdict(list)       # code -> (day, name key), oldest first
+        self.names: dict[str, dict[str, str]] = defaultdict(dict)       # code -> name key -> the last day it is seen
         with gzip.open(reports, "rt", encoding="utf-8", newline="") as f:
             for r in csv.DictReader(f):
-                mine = self.names[r["edinet_code"]]
-                if (k := key(r["filer_name"])) and (not mine or mine[-1][1] != k):
-                    mine.append((r["listed_on"], k))
+                if k := key(r["filer_name"]):
+                    self.names[r["edinet_code"]][k] = max(r["listed_on"], self.names[r["edinet_code"]].get(k, ""))
         self._by_name: dict[int, dict[str, set[str]]] = {}
         self.settled: dict[tuple[str, str], str] = {}       # (emitter code, name as printed) -> EDINET code, by corporate number
 
     def by_name(self, year: int) -> dict[str, set[str]]:
-        """Names on 31 July after the fiscal year, when its emissions are due. The census begins in December 2016: before
-        that a filer has the first name it is seen with."""
+        """Names on 31 July after the fiscal year, when its emissions are due. EDINET's lists print a later name beside many
+        older reports, so the first day of a name says nothing. The last one does: of the names still seen on that day or
+        later, the filer had the one that went out of use first. Before the census begins (December 2016) that is its oldest."""
         if year not in self._by_name:
             day, out = dt.date(year + 1, 7, 31).isoformat(), defaultdict(set)
             for code, mine in self.names.items():
-                out[next((k for since, k in reversed(mine) if since <= day), mine[0][1])].add(code)
+                _, k = min((d, k) for k, d in mine.items() if d >= day) if max(mine.values()) >= day else max((d, k) for k, d in mine.items())
+                out[k].add(code)
             self._by_name[year] = out
         return self._by_name[year]
 
