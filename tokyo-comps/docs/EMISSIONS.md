@@ -3,7 +3,7 @@
 Written on 28 December 2026. Japan's environment ministry publishes what large emitters of greenhouse gases report under the Act on Promotion of Global Warming Countermeasures.
 `emissions/` takes those files, checks them, finds the companies of the [census](MARKET.md) in them and writes one table.
 
-**No emissions file is held yet.** The tool that reads web pages here gives no Excel files, and nothing else on this machine may reach the ministry. The loader is tested on invented workbooks that
+No emissions file has been loaded yet. The machine this was written on could not download from the ministry; a workflow started by hand will. The loader is tested on invented workbooks that
 have the columns of the company table in the ministry's FY2020 report (a PDF). Nobody here has opened one of the Excel files, so the first run may stop at a heading it does not know. It then names the heading.
 
 ## May it be used?
@@ -78,7 +78,7 @@ five places were read while the rule was still changing, the last two after it w
 | Companies missed | 4 | 0 | 4 of 50 | 3.2 to 18.8% |
 
 Three of the four were missed because the ministry marks the name as shared (Makita, Tokai, Halows), one because its name had changed (Viva Home, known from memory). The intervals treat every emitter as an independent draw; whole runs are less than that, and most
-places lie among names that begin with 株式会社. The names came through a page reader that copies text and may slip. One match (Tomoku) is likely, not certain. No Japanese reader has gone over it.
+places lie among names that begin with 株式会社. The names were copied from the web page as text and may contain slips. One match (Tomoku) is likely, not certain. No Japanese reader has gone over it.
 The rule changed three times after the first names had been seen: names marked as shared are refused (deciding by prefecture was the first idea, but EDINET's list mostly leaves it out); 株式会社 in front or behind counts, which changed no match;
 and names are dated as above, which found one company more.
 
@@ -92,7 +92,7 @@ An emitter is one legal entity. Sales in an annual report are those of the group
 - Everywhere else the two may stand side by side, each as a change on its own past. If the parent hands a plant to a subsidiary, its emissions fall and the group's do not.
 - Adding up the subsidiaries' emissions would need a list of who belongs to whom in each year. There is none here.
 - Never compare two companies by such a ratio when one of them reports for a holding without plants.
-- A company below the reporting threshold is missing. It has not stopped emitting.
+- A company below the reporting threshold is missing from the files, although it still emits.
 
 ## The break in FY2023
 

@@ -1,9 +1,10 @@
 # The warehouse
 
-*How the reports become tables, what was known on which day, and the way from a figure back to its report. The program is `warehouse/`.*
+How the reports become tables, what was known on which day, and the way from a figure back to its report. The program is `warehouse/`.
 
-**Status, 28 December 2026.** It holds the 5,071 reports of our 136 companies and EDINET's list of all 143,510 reports of 4,478 companies. No report of a new
+On 28 December 2026 it holds the 5,071 reports of our 136 companies and EDINET's list of all 143,510 reports of 4,478 companies. No report of a new
 company has been fetched. Speed and size at 100,000 reports were measured on invented companies.
+To search the tables without installing anything: [Look up a company](https://hiroyukisen.com/Scott-Summers/home/warehouse/).
 
     pip install -r market/requirements.txt
     python -m warehouse.build                                   # cache/warehouse, from what is in this repository; no key, no network
@@ -68,8 +69,8 @@ The third time, when *we* learned something, is the snapshot: each build has a n
 ## Back to the report
 
 `tables.trace(con, "annual", row)` gives the printed lines behind a figure, the part they are in and the checksum of the download. A margin leads to two lines, a
-sum to all its terms. For the 136 all 199,364 figures were worked out again from the lines alone, and none differs. That shows the way back is whole. It does not
-show that the reader chose the right line; what is known about that is in [MARKET.md](MARKET.md). Our own 5,071 downloads were not kept, so for them the
+sum to all its terms. For the 136 all 199,364 figures were worked out again from the lines alone, and none differs. So the way back is complete. Whether the reader chose the
+right line is another question; what is known about that is in [MARKET.md](MARKET.md). Our own 5,071 downloads were not kept, so for them the
 checksum of the download is missing and the document number has to do.
 
 ## A build
@@ -94,7 +95,7 @@ Until the one opening ([UNSEEN.md](UNSEEN.md)) no figure of a sealed company get
 - the audit asks the finished files once more, without help from the program that wrote them.
 
 Tests plant sealed reports with a true ledger, a false ledger, a false list and a false first page, and look for each planted number in every file. Somebody who changes the
-program can get round all of this. It guards against accidents.
+program can get round all of this. It is there against accidents.
 
 After the opening, `--opened` takes the opened parts if the opening's own log says it finished and the lines are, byte for byte, the sealed ones.
 

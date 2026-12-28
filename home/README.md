@@ -28,7 +28,7 @@ were known when a method was made; what a method does there proves nothing. *8 i
 | `company/` | "Who is closer?": pull the end of a year and see which locked forecast is nearest (below) |
 | `sky/` | "The sky at half-year": every company-year as a star (below) |
 | `tide/` | "When is the total known?": pull the day through a year of reports and see the range of the total (below) |
-| `warehouse/` | "Look up a company": any filer of the census, and questions to the tables in SQL (below) |
+| `warehouse/` | "Look up a company": search every company of the census, and query the tables in SQL (below) |
 | `share.png`, `share-*.png` | the picture a shared link shows: one for the site, one each for three pages; written by `tools/share.mjs` |
 
 The pages are committed as written, so they can be read without JavaScript. The game, the ruler, the map and the day need it. Change `text.mjs` or
@@ -154,7 +154,8 @@ method, the losing variants and the limits are in `tokyo-comps/docs/TIDE.md`; no
 ## Look up a company (`warehouse/`)
 
 The 4,478 filers of the census by name or code: which reports exist, which are held here and, for the 136 whose reports are held, the figures of each fiscal year
-with the report and the label each stands under. Beside it a box for questions in SQL over the same tables. No server: files of this site and a program in the page.
+with the report and the label each stands under. Beside it six ready questions and a box for SQL over the same tables. There is no server; the page loads files of this site and works on them itself.
+The five years of Toyota under the search are written into the page by `build.mjs` from `data/years-00.json`, so they need no download.
 
 | File | What it does |
 |---|---|
@@ -187,7 +188,7 @@ with 150 ms delay, on the main thread, on a machine that was busy with other wor
 | The page's security policy | stays as it is | has to allow `'wasm-unsafe-eval'` | the same |
 | Says which reports a row was made of | yes | no | no |
 
-The last line is the reason, the others only do not speak against it. The price is a part of SQL: one SELECT with joins on equal columns, no question inside a question, no OVER.
+The last line is the reason. The price is a part of SQL: one SELECT with joins on equal columns, no subqueries, no OVER.
 
 **Where engines differ**, this one does the following. The random questions are written for each judge so that this table is all that separates them.
 

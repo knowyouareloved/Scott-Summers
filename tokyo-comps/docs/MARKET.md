@@ -1,26 +1,25 @@
 # The whole market
 
-*The plan for going from 136 companies to every listed company that files with EDINET, ten years deep, and the program that carries it out (`market/`).*
+The way from 136 companies to every listed company that files with EDINET, ten years deep, and the program for it (`market/`).
 
-**Status on 28 December 2026: the census is in, no report of a new company has been fetched or read.** Written on 27 December 2026, before the first request was sent. The program
-runs and is tested on invented companies and on the 5,071 real reports already held. The next step, the reader group, is a button only the owner can press ([below](#fetching-a-group)). The test the sealed half is kept for is a draft of its own: [`UNSEEN.md`](UNSEEN.md).
+On 28 December 2026 the census, which is the list of who filed what and when, is in the repository. No report of a new company has been fetched or read. The program
+is tested on invented companies and on the 5,071 real reports already held. The next step, the reader group, starts with a button only the owner can press ([below](#fetching-a-group)). The test for which half of the companies are kept unread is a draft of its own: [`UNSEEN.md`](UNSEEN.md).
 
-## The size, as far as it is known
+## The size
 
 | | | How known |
 |---|---|---|
-| Filers EDINET marks as listed | 3,818 | [EDINET's code list](https://disclosure2dl.edinet-fsa.go.jp/searchdocument/codelist/Edinetcode.zip), 27 December 2026 |
+| Companies with a securities code at some time in the ten years | 4,478 | census of 27 December 2026, all 3,652 days |
+| Their reports | 143,510 | the same |
+| Filers EDINET marks as listed today | 3,818 | [EDINET's code list](https://disclosure2dl.edinet-fsa.go.jp/searchdocument/codelist/Edinetcode.zip), 27 December 2026 |
 | Banks, insurers, brokers | 134 | the same list, by industry |
 | Reports of one company in ten years | 11.9 annual, 25.4 in-year | average of our 136, amendments included |
-| Companies that left the market in those years | not known | the census will say; for planning 4,500 companies in all, a guess |
-
-**Counted since** (census of 27 December 2026): 4,478 companies that had a securities code at some time in the ten years, 143,510 reports of theirs, no day missing.
 
 ## The stages
 
 | Stage | Command | Asks EDINET for | About |
 |---|---|---|---|
-| 0 Census | `census` | 3,652 daily lists, no document | 2.6 hours |
+| 0 Census, done | `census` | 3,652 daily lists, no document | 2.6 hours |
 | 1 Reader group, 10% | `fetch --group reader` | 8,474 reports of 436 companies | 6 hours |
 | 2 Workshop, 40% | `fetch --group workshop` | 32,941 of 1,731 | 24 hours |
 | 3 Sealed, 50% | `fetch --group sealed` | 41,868 of 2,168 | 30 hours |
@@ -35,20 +34,19 @@ As they are typed, in `tokyo-comps/`, with the key in the variable `EDINET_API_K
 Hours are for one request at a time with two seconds of rest after each answer. The census took 2.6 seconds for a list (3,652 of them in 2 hours 38 minutes); a report is a
 larger file, and how long EDINET takes for one from GitHub's machines is not known. The numbers of reports are counted from the census. One company of the reader group and six others have no report with figures in it. Each stage is useful if the next never happens.
 
-**The order is 0, 1, 3, 2.** The sealed half comes before the workshop, for two reasons. The forecast of the whole market for
+The order is 0, 1, 3, 2. The sealed half comes before the workshop, for two reasons. The forecast of the whole market for
 fiscal 2026 has to be locked in public before most of those years end, on 31 March 2027, and it needs the sealed companies' reports of
 autumn 2026, which may be used only after the opening. And on the 136 a model trained on 27, 55 or 109 companies gave nearly the same forecasts, so
 more companies to train on are the least urgent thing here.
 
 | By | Must have happened | If not |
 |---|---|---|
-| 10 January 2027 | census in the repository | everything below moves, and the last line decides |
 | 24 January | reader group fetched and its gates met, or the reader mended | the sealed group is not fetched with a reader that fails |
 | 14 February | sealed group fetched, its counts and the seal's checksum public | |
 | 28 February | protocol public, then the one opening | **no opening for the lock of this year** |
 | 15 March | whole-market lock of fiscal 2026 public | the first market lock covers the reader and workshop companies only, and says so |
 
-***Proposed on 28 December 2026, not in force until the owner has merged it:*** the order 0, 1, 2, 3 with the opening after both groups, so that models which learn from the workshop companies can be tried in the same, only opening. The census
+Proposed on 28 December 2026 and not in force until the owner has merged it: the order 0, 1, 2, 3 with the opening after both groups, so that models which learn from the workshop companies can be tried in the same, only opening. The census
 puts all three groups at about 60 hours of fetching, which removes the first reason for the order above. The second stands: on the 136 more companies brought no gain that could be seen, so if time runs short it is the workshop and
 its new models that wait. Days, claims and costs: [`UNSEEN.md`](UNSEEN.md), "Proposed on 28 December 2026".
 
