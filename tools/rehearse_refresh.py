@@ -102,7 +102,8 @@ CHECKS = (
     (".", "python home/tools/company.py --check"), (".", "python home/tools/sky.py --check"), (".", "python home/tools/tide.py --check"),
     ("tokyo-comps", "python ../home/tools/machine.py --check"), (".", "node home/build.mjs --check"), (".", "node --test home/tests/*.test.mjs"),
     (".", "tools/land-check.sh"), (".", "python3 tools/checksums.py"),
-    ("tokyo-comps", "python -m warehouse.build --out cache/warehouse && python ../home/tools/warehouse_page.py --check"),     # needs duckdb (".", "test ! -e tokyo-comps/arena/score.py || (cd tokyo-comps && python -m arena.score --check)"),
+    ("tokyo-comps", "python -m warehouse.build --out cache/warehouse && python ../home/tools/warehouse_page.py --check"),     # needs duckdb
+    (".", "test ! -e tokyo-comps/arena/score.py || (cd tokyo-comps && python -m arena.score --check)"),
 )
 
 
