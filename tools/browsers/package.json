@@ -1,0 +1,9 @@
+{
+  "name": "browsers-for-the-page-tests",
+  "private": true,
+  "description": "What the page tests of all folders need, at one version each. package-lock.json has the checksums.",
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.63.0"
+  }
+}

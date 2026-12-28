@@ -7,7 +7,7 @@ figure from one of them, or the company restated the year. docs/MARKET.md asks f
 is used, the sealed one too, and there nobody may see a figure yet. So this program reads the sealed parts itself and
 lets out five numbers about the whole group:
 
-    companies, reports it could not read, pairs compared, pairs that differ, and whether the gate holds.
+    companies, reports it could not read or found no line of, pairs compared, pairs that differ, and whether the gate holds.
 
 No company, year, amount or size of a difference is in the answer, in the log or in an error, and a group of fewer than LEAST
 companies gets none, so that nobody can ask about a few. Everything that is held has to be in the census: a shorter list
@@ -25,7 +25,7 @@ from pipeline import panel as pn
 from pipeline import parse as ps
 from pipeline.facts import write_atomic
 
-from . import split
+from . import gates, split
 from .fetch import ANNUAL, Parts, read_reports
 from .panel import by_company, next_year
 from .seal import Sealed
@@ -37,27 +37,28 @@ GONE = 0.01         # of the reports held, at most, may be missing from the cens
 
 def count(parts: Parts, census: list[dict[str, str]]) -> dict[str, Any]:
     held = {d: r["edinet_code"] for d, r in parts.reports().items() if r["status"] == "held"}
+    named = {r["doc_id"] for r in census}
     if parts.group == "sealed":
-        named = {r["doc_id"] for r in census}
         if len(set(held.values())) < LEAST:
             raise Sealed(f"fewer than {LEAST} companies: a count of so few would speak of single ones")
         if sum(d not in named for d in held) > GONE * len(held):
             raise Sealed("the census given does not name what is held: a count of a part is not given")
     cfg = ps.load_elements()
-    companies = not_read = compared = different = 0
+    companies = read = not_read = compared = different = 0
     with tempfile.TemporaryDirectory(dir=parts.root) as tmp:
         for _, filings in by_company(parts, census, Path(tmp), counting=True):
-            companies += 1
+            companies, read = companies + 1, read + len(filings)
             problems: list[dict[str, str]] = []
             try:
                 got = next_year(pn.build_facts((f for f in filings if f[2]["doc_type"] in ANNUAL), cfg, problems))
             except Exception:       # its words could quote a report
                 not_read += len(filings)
                 continue
-            not_read += len(problems)
+            not_read += sum(p["problem"] != "no panel rows in the filing" for p in problems)       # such a one was read and is silent
             compared, different = compared + got[0], different + got[1]
+    not_read += sum(d in named for d in held) - read       # held by the ledger, and no line of it in the parts
     return {"schema": "tokyo-comps/market-pairs@1", "group": parts.group, "companies": companies, "reports_not_read": not_read,
-            "compared": compared, "different": different, "holds": compared > 0 and compared - different >= AGREE * compared}
+            "compared": compared, "different": different, "holds": gates.within(not_read, len(held)) and compared > 0 and compared - different >= AGREE * compared}
 
 
 def main(argv: list[str] | None = None) -> int:

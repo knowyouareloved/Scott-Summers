@@ -1,5 +1,5 @@
 // Writes the pages that need no JavaScript: index.html (English), home/ja.html, home/play.html, home/play.ja.html and
-// 404.html, home/shape.html and home/shape.ja.html, and the pages of trace/, machine/, company/, sky/ and tide/. One template, two languages, and every figure that can be counted is counted from a committed file.
+// 404.html, home/shape.html and home/shape.ja.html, and the pages of trace/, machine/, company/, sky/, tide/ and warehouse/. One template, two languages, and every figure that can be counted is counted from a committed file.
 //
 //   node home/build.mjs            write them
 //   node home/build.mjs --check    fail if a committed page is not what this script writes
@@ -18,6 +18,7 @@ import { view, place, radius } from "./sky/sky.js";
 import { pages as tide, tide as seasons, FIRST as SEASON, FIGURE, STILL } from "./tide/page.mjs";
 import { picture } from "./tide/draw.js";
 import { WORDS as WORDS_OF_TIDE } from "./tide/words.js";
+import { pages as warehouse, here } from "./warehouse/page.mjs";
 
 const at = (p) => new URL(`../${p}`, import.meta.url), json = (p) => JSON.parse(readFileSync(at(p), "utf8"));
 /** Where GitHub Pages serves the repository. Only the 404 page and the absolute links a share needs know it. */
@@ -29,7 +30,7 @@ const game = readCases(json("home/cases.json")), annual = json("tokyo-comps/data
 export const FACTS = {
   companies: annual.companies, annual: annual.filings, inyear: inyear.documents.quarterly + inyear.documents.half_year,
   cases: game.rounds.length, scored: game.scored, standard: game.leftOut.filter((x) => x[2] === "standard").length, restated: game.leftOut.filter((x) => x[2] === "restated").length, rebased: game.leftOut.filter((x) => x[2] === "rebased").length,
-  need: Math.round(game.need / 10) * 10, locked: contest.companies.length, stars: SKY.cases,
+  need: Math.round(game.need / 10) * 10, locked: contest.companies.length, stars: SKY.cases, figures: here.held[0], market: Object.values(here).reduce((n, [companies]) => n + companies, 0),
 };
 /** The still picture: the case in the middle of the list when it is ordered by how far the plain sum was off. */
 export const TYPICAL = [...game.rounds].sort((a, b) => Math.abs(minus(a.sum, a.full)) - Math.abs(minus(b.sum, b.full)) || (a.id < b.id ? -1 : 1))[Math.floor(game.rounds.length / 2)];
@@ -227,7 +228,7 @@ function front(lang) {
     ${seen("company", "closer", rulerGlimpse)}
     ${seen("tide", "tide", tideGlimpse)}
   </div>
-  <ul class="wrap rest">${["play", "shape", "machine", "trace"].map((id) => `<li><h3><a href="${way(id)}">${tour.names[id]}</a></h3><p>${tour.says[id]}</p></li>`).join("")}</ul>
+  <ul class="wrap rest">${["warehouse", "play", "shape", "machine", "trace"].map((id) => `<li><h3><a href="${way(id)}">${tour.names[id]}</a></h3><p>${tour.says[id]}</p></li>`).join("")}</ul>
 </section>
 
 <section class="record wrap" aria-labelledby="record">
@@ -329,7 +330,7 @@ export function tideGlimpse() {
 
 /** What a page in a folder of its own is given (home/trace/page.mjs): it imports nothing from here, so there is no circle. */
 export const KIT = { shell, esc, more, json, CODE, FACTS };
-export const PAGES = { "index.html": () => front("en"), "home/ja.html": () => front("ja"), "home/play.html": () => play("en"), "home/play.ja.html": () => play("ja"), "home/shape.html": () => shape("en"), "home/shape.ja.html": () => shape("ja"), "404.html": lost, ...trace(KIT), ...machine(KIT), ...company(KIT), ...sky(KIT), ...tide(KIT) };
+export const PAGES = { "index.html": () => front("en"), "home/ja.html": () => front("ja"), "home/play.html": () => play("en"), "home/play.ja.html": () => play("ja"), "home/shape.html": () => shape("en"), "home/shape.ja.html": () => shape("ja"), "404.html": lost, ...trace(KIT), ...machine(KIT), ...company(KIT), ...sky(KIT), ...tide(KIT), ...warehouse(KIT) };
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").at(-1))) {
   const check = process.argv.includes("--check"), stale = [];

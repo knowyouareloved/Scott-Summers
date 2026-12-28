@@ -1,0 +1,8512 @@
+[
+ {
+  "companies": 121,
+  "company": {
+   "apart": 0.0232823,
+   "factors": 0.0232156,
+   "rest": 0.0316578,
+   "tree": 0.0232823
+  },
+  "ess": 232.584,
+  "factor_shares": [
+   0.115655,
+   0.115655
+  ],
+  "industries": {
+   "autos": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.0510581,
+     "rest": 0.0487172,
+     "share": 0.0579746
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.044682,
+      "held80": false,
+      "rank": 0.001375,
+      "width80": 0.0291187
+     },
+     "factors": {
+      "crps": 0.0425775,
+      "held80": false,
+      "rank": 0.0045,
+      "width80": 0.0385975
+     },
+     "rest": {
+      "crps": 0.0646814,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0519411
+     },
+     "tree": {
+      "crps": 0.0438773,
+      "held80": false,
+      "rank": 0.00225,
+      "width80": 0.0328959
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0524536,
+     "rest": 0.00618277,
+     "share": 0.0297292
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0324791,
+      "held80": true,
+      "rank": 0.8715,
+      "width80": 0.114683
+     },
+     "factors": {
+      "crps": 0.0320914,
+      "held80": true,
+      "rank": 0.853125,
+      "width80": 0.126378
+     },
+     "rest": {
+      "crps": 0.00887934,
+      "held80": true,
+      "rank": 0.216875,
+      "width80": 0.055879
+     },
+     "tree": {
+      "crps": 0.0324203,
+      "held80": true,
+      "rank": 0.8675,
+      "width80": 0.115911
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.00071598,
+     "rest": 0.018636,
+     "share": 0.00725578
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00206189,
+      "held80": true,
+      "rank": 0.449875,
+      "width80": 0.0238468
+     },
+     "factors": {
+      "crps": 0.00286306,
+      "held80": true,
+      "rank": 0.477375,
+      "width80": 0.0332867
+     },
+     "rest": {
+      "crps": 0.0051499,
+      "held80": true,
+      "rank": 0.2845,
+      "width80": 0.0371263
+     },
+     "tree": {
+      "crps": 0.00251152,
+      "held80": true,
+      "rank": 0.4575,
+      "width80": 0.028313
+     }
+    }
+   },
+   "electronics": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.0280448,
+     "rest": 0.0323159,
+     "share": 0.0439188
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0212404,
+      "held80": false,
+      "rank": 0.029875,
+      "width80": 0.0377255
+     },
+     "factors": {
+      "crps": 0.019337,
+      "held80": false,
+      "rank": 0.064625,
+      "width80": 0.0488061
+     },
+     "rest": {
+      "crps": 0.0505271,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0402789
+     },
+     "tree": {
+      "crps": 0.0206494,
+      "held80": false,
+      "rank": 0.037375,
+      "width80": 0.0418744
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.000289981,
+     "rest": 0.00312241,
+     "share": 0.00421035
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00248941,
+      "held80": true,
+      "rank": 0.520375,
+      "width80": 0.0288329
+     },
+     "factors": {
+      "crps": 0.00344205,
+      "held80": true,
+      "rank": 0.508375,
+      "width80": 0.0399662
+     },
+     "rest": {
+      "crps": 0.0226334,
+      "held80": false,
+      "rank": 0.001625,
+      "width80": 0.0341188
+     },
+     "tree": {
+      "crps": 0.00284023,
+      "held80": true,
+      "rank": 0.509375,
+      "width80": 0.0329345
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.00649472,
+     "rest": 0.00410157,
+     "share": 0.0148416
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0044121,
+      "held80": true,
+      "rank": 0.28575,
+      "width80": 0.03494
+     },
+     "factors": {
+      "crps": 0.00470988,
+      "held80": true,
+      "rank": 0.3115,
+      "width80": 0.041449
+     },
+     "rest": {
+      "crps": 0.0126963,
+      "held80": true,
+      "rank": 0.14275,
+      "width80": 0.0562746
+     },
+     "tree": {
+      "crps": 0.00462171,
+      "held80": true,
+      "rank": 0.303625,
+      "width80": 0.0379755
+     }
+    }
+   },
+   "internet": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.0236625,
+     "rest": 0.0746363,
+     "share": 0.0185575
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0162726,
+      "held80": false,
+      "rank": 0.928875,
+      "width80": 0.0377693
+     },
+     "factors": {
+      "crps": 0.0154751,
+      "held80": false,
+      "rank": 0.9035,
+      "width80": 0.0460794
+     },
+     "rest": {
+      "crps": 0.0339543,
+      "held80": false,
+      "rank": 0.963,
+      "width80": 0.0606814
+     },
+     "tree": {
+      "crps": 0.0158503,
+      "held80": false,
+      "rank": 0.919,
+      "width80": 0.0418889
+     }
+    }
+   },
+   "leisure": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0292912,
+     "rest": 0.0149562,
+     "share": 0.0516801
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.021618,
+      "held80": true,
+      "rank": 0.649875,
+      "width80": 0.222133
+     },
+     "factors": {
+      "crps": 0.0234484,
+      "held80": true,
+      "rank": 0.658375,
+      "width80": 0.234422
+     },
+     "rest": {
+      "crps": 0.00774385,
+      "held80": true,
+      "rank": 0.290625,
+      "width80": 0.0575199
+     },
+     "tree": {
+      "crps": 0.0219113,
+      "held80": true,
+      "rank": 0.6565,
+      "width80": 0.220843
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0206084,
+     "rest": 0.0815619,
+     "share": 0.0216018
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0150888,
+      "held80": true,
+      "rank": 0.3295,
+      "width80": 0.132332
+     },
+     "factors": {
+      "crps": 0.016041,
+      "held80": true,
+      "rank": 0.336875,
+      "width80": 0.149607
+     },
+     "rest": {
+      "crps": 0.04036,
+      "held80": false,
+      "rank": 0.989375,
+      "width80": 0.0506065
+     },
+     "tree": {
+      "crps": 0.0156283,
+      "held80": true,
+      "rank": 0.3345,
+      "width80": 0.141146
+     }
+    }
+   },
+   "railways": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.0440939,
+     "rest": 0.0302842,
+     "share": 0.045194
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0396393,
+      "held80": false,
+      "rank": 0.000125,
+      "width80": 0.0220601
+     },
+     "factors": {
+      "crps": 0.0366339,
+      "held80": false,
+      "rank": 0.00375,
+      "width80": 0.033448
+     },
+     "rest": {
+      "crps": 0.0499912,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0358805
+     },
+     "tree": {
+      "crps": 0.0382616,
+      "held80": false,
+      "rank": 0.000375,
+      "width80": 0.0279206
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.0103945,
+     "rest": 0.0140258,
+     "share": 0.0155314
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00647143,
+      "held80": true,
+      "rank": 0.147625,
+      "width80": 0.027278
+     },
+     "factors": {
+      "crps": 0.00642692,
+      "held80": true,
+      "rank": 0.21125,
+      "width80": 0.0373396
+     },
+     "rest": {
+      "crps": 0.00758818,
+      "held80": true,
+      "rank": 0.196875,
+      "width80": 0.0414431
+     },
+     "tree": {
+      "crps": 0.00631488,
+      "held80": true,
+      "rank": 0.181125,
+      "width80": 0.0317934
+     }
+    }
+   },
+   "retail": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00864172,
+     "rest": 0.00530528,
+     "share": 0.00996649
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00524955,
+      "held80": true,
+      "rank": 0.17725,
+      "width80": 0.0258955
+     },
+     "factors": {
+      "crps": 0.0053027,
+      "held80": true,
+      "rank": 0.216125,
+      "width80": 0.031073
+     },
+     "rest": {
+      "crps": 0.0202104,
+      "held80": false,
+      "rank": 0.022625,
+      "width80": 0.0575727
+     },
+     "tree": {
+      "crps": 0.00524393,
+      "held80": true,
+      "rank": 0.21275,
+      "width80": 0.0303162
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.0413027,
+     "rest": 0.0141252,
+     "share": 0.0439971
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.03412,
+      "held80": false,
+      "rank": 0.009,
+      "width80": 0.0355732
+     },
+     "factors": {
+      "crps": 0.031941,
+      "held80": false,
+      "rank": 0.021,
+      "width80": 0.0434407
+     },
+     "rest": {
+      "crps": 0.0297695,
+      "held80": false,
+      "rank": 0.0005,
+      "width80": 0.0578599
+     },
+     "tree": {
+      "crps": 0.0336798,
+      "held80": false,
+      "rank": 0.01125,
+      "width80": 0.0377562
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.016337,
+     "rest": 0.0459037,
+     "share": 0.0260159
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0107775,
+      "held80": false,
+      "rank": 0.901125,
+      "width80": 0.0313062
+     },
+     "factors": {
+      "crps": 0.010322,
+      "held80": true,
+      "rank": 0.87725,
+      "width80": 0.0363788
+     },
+     "rest": {
+      "crps": 0.013037,
+      "held80": true,
+      "rank": 0.787875,
+      "width80": 0.0646072
+     },
+     "tree": {
+      "crps": 0.0104138,
+      "held80": true,
+      "rank": 0.88525,
+      "width80": 0.0352922
+     }
+    }
+   },
+   "trading": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0517694,
+     "rest": 0.0440809,
+     "share": 0.0612618
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0435757,
+      "held80": false,
+      "rank": 0.004625,
+      "width80": 0.0406149
+     },
+     "factors": {
+      "crps": 0.0410282,
+      "held80": false,
+      "rank": 0.011875,
+      "width80": 0.051824
+     },
+     "rest": {
+      "crps": 0.0617819,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0431461
+     },
+     "tree": {
+      "crps": 0.0429883,
+      "held80": false,
+      "rank": 0.006,
+      "width80": 0.0430328
+     }
+    }
+   },
+   "transport": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0420865,
+     "rest": 0.0291991,
+     "share": 0.0478223
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0353743,
+      "held80": false,
+      "rank": 0.00525,
+      "width80": 0.0300514
+     },
+     "factors": {
+      "crps": 0.0341538,
+      "held80": false,
+      "rank": 0.006625,
+      "width80": 0.0352628
+     },
+     "rest": {
+      "crps": 0.0454781,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0510032
+     },
+     "tree": {
+      "crps": 0.0345332,
+      "held80": false,
+      "rank": 0.007125,
+      "width80": 0.033834
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0482416,
+     "rest": 0.0324285,
+     "share": 0.0437619
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0412351,
+      "held80": false,
+      "rank": 0.001375,
+      "width80": 0.0349727
+     },
+     "factors": {
+      "crps": 0.0382249,
+      "held80": false,
+      "rank": 0.01025,
+      "width80": 0.0476492
+     },
+     "rest": {
+      "crps": 0.0505932,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0429451
+     },
+     "tree": {
+      "crps": 0.0403659,
+      "held80": false,
+      "rank": 0.00475,
+      "width80": 0.038991
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 121,
+   "miss": {
+    "hier": 0.033329,
+    "rest": 0.0234374,
+    "share": 0.0391179
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.0304911,
+     "held80": false,
+     "rank": 0.000125,
+     "width80": 0.0152866
+    },
+    "factors": {
+     "crps": 0.027002,
+     "held80": false,
+     "rank": 0.00825,
+     "width80": 0.0289016
+    },
+    "rest": {
+     "crps": 0.0467992,
+     "held80": false,
+     "rank": 0.0,
+     "width80": 0.0176732
+    },
+    "tree": {
+     "crps": 0.0293999,
+     "held80": false,
+     "rank": 0.00025,
+     "width80": 0.0202758
+    }
+   }
+  },
+  "rhat": 1.00473,
+  "target": "R",
+  "variogram": {
+   "apart": 0.0965646,
+   "factors": 0.0981237,
+   "rest": 0.146444,
+   "tree": 0.0964779
+  },
+  "year": 2019
+ },
+ {
+  "companies": 120,
+  "company": {
+   "apart": 0.0437857,
+   "factors": 0.0436309,
+   "rest": 0.0610135,
+   "tree": 0.0437857
+  },
+  "ess": 172.719,
+  "factor_shares": [
+   0.137261,
+   0.21741
+  ],
+  "industries": {
+   "autos": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.104218,
+     "rest": 0.00132691,
+     "share": 0.120451
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0794501,
+      "held80": false,
+      "rank": 0.9695,
+      "width80": 0.0870062
+     },
+     "factors": {
+      "crps": 0.0744356,
+      "held80": false,
+      "rank": 0.94825,
+      "width80": 0.122935
+     },
+     "rest": {
+      "crps": 0.00956014,
+      "held80": true,
+      "rank": 0.16175,
+      "width80": 0.0437294
+     },
+     "tree": {
+      "crps": 0.0775602,
+      "held80": false,
+      "rank": 0.96375,
+      "width80": 0.0960088
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0374664,
+     "rest": 0.0908609,
+     "share": 0.0154931
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.033243,
+      "held80": true,
+      "rank": 0.61625,
+      "width80": 0.367704
+     },
+     "factors": {
+      "crps": 0.0363692,
+      "held80": true,
+      "rank": 0.63025,
+      "width80": 0.39436
+     },
+     "rest": {
+      "crps": 0.0542594,
+      "held80": false,
+      "rank": 0.98525,
+      "width80": 0.0798619
+     },
+     "tree": {
+      "crps": 0.0338428,
+      "held80": true,
+      "rank": 0.61725,
+      "width80": 0.370005
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00291552,
+     "rest": 0.0152194,
+     "share": 0.00654665
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00550777,
+      "held80": true,
+      "rank": 0.41875,
+      "width80": 0.0583062
+     },
+     "factors": {
+      "crps": 0.00811109,
+      "held80": true,
+      "rank": 0.46125,
+      "width80": 0.0942191
+     },
+     "rest": {
+      "crps": 0.0042161,
+      "held80": true,
+      "rank": 0.4165,
+      "width80": 0.0422559
+     },
+     "tree": {
+      "crps": 0.00696424,
+      "held80": true,
+      "rank": 0.4185,
+      "width80": 0.073118
+     }
+    }
+   },
+   "electronics": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.0667119,
+     "rest": 0.031988,
+     "share": 0.0494994
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0460131,
+      "held80": false,
+      "rank": 0.9475,
+      "width80": 0.0776239
+     },
+     "factors": {
+      "crps": 0.0427353,
+      "held80": true,
+      "rank": 0.89475,
+      "width80": 0.119866
+     },
+     "rest": {
+      "crps": 0.00913715,
+      "held80": true,
+      "rank": 0.808,
+      "width80": 0.0422269
+     },
+     "tree": {
+      "crps": 0.0442557,
+      "held80": false,
+      "rank": 0.9365,
+      "width80": 0.0911132
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.0203578,
+     "rest": 0.0130959,
+     "share": 0.013765
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0109189,
+      "held80": true,
+      "rank": 0.81,
+      "width80": 0.0536768
+     },
+     "factors": {
+      "crps": 0.01258,
+      "held80": true,
+      "rank": 0.739,
+      "width80": 0.0896504
+     },
+     "rest": {
+      "crps": 0.0222547,
+      "held80": false,
+      "rank": 0.01075,
+      "width80": 0.0371488
+     },
+     "tree": {
+      "crps": 0.0113625,
+      "held80": true,
+      "rank": 0.74625,
+      "width80": 0.0710626
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0142636,
+     "rest": 0.0337118,
+     "share": 0.00895126
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00908212,
+      "held80": true,
+      "rank": 0.68825,
+      "width80": 0.0754764
+     },
+     "factors": {
+      "crps": 0.0105926,
+      "held80": true,
+      "rank": 0.666,
+      "width80": 0.0973586
+     },
+     "rest": {
+      "crps": 0.0379478,
+      "held80": false,
+      "rank": 0.00325,
+      "width80": 0.0574156
+     },
+     "tree": {
+      "crps": 0.0096807,
+      "held80": true,
+      "rank": 0.67175,
+      "width80": 0.0846177
+     }
+    }
+   },
+   "internet": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0070917,
+     "rest": 0.0696959,
+     "share": 0.00868346
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00978688,
+      "held80": true,
+      "rank": 0.567,
+      "width80": 0.110259
+     },
+     "factors": {
+      "crps": 0.0125743,
+      "held80": true,
+      "rank": 0.55725,
+      "width80": 0.146529
+     },
+     "rest": {
+      "crps": 0.035963,
+      "held80": false,
+      "rank": 0.9715,
+      "width80": 0.0634543
+     },
+     "tree": {
+      "crps": 0.0107917,
+      "held80": true,
+      "rank": 0.559,
+      "width80": 0.122102
+     }
+    }
+   },
+   "leisure": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.110727,
+     "rest": 0.114999,
+     "share": 0.271359
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.10067,
+      "held80": true,
+      "rank": 0.31,
+      "width80": 1.06172
+     },
+     "factors": {
+      "crps": 0.10274,
+      "held80": true,
+      "rank": 0.3175,
+      "width80": 1.08292
+     },
+     "rest": {
+      "crps": 0.118499,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0696649
+     },
+     "tree": {
+      "crps": 0.0992962,
+      "held80": true,
+      "rank": 0.31525,
+      "width80": 1.06073
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00564342,
+     "rest": 0.0107605,
+     "share": 0.0209357
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0104555,
+      "held80": true,
+      "rank": 0.41325,
+      "width80": 0.115425
+     },
+     "factors": {
+      "crps": 0.0132336,
+      "held80": true,
+      "rank": 0.45475,
+      "width80": 0.15199
+     },
+     "rest": {
+      "crps": 0.0189057,
+      "held80": false,
+      "rank": 0.05825,
+      "width80": 0.0499804
+     },
+     "tree": {
+      "crps": 0.0111271,
+      "held80": true,
+      "rank": 0.43175,
+      "width80": 0.124718
+     }
+    }
+   },
+   "railways": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.0186244,
+     "rest": 0.132514,
+     "share": 0.0698322
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00957787,
+      "held80": true,
+      "rank": 0.76625,
+      "width80": 0.0572666
+     },
+     "factors": {
+      "crps": 0.0126939,
+      "held80": true,
+      "rank": 0.67325,
+      "width80": 0.105735
+     },
+     "rest": {
+      "crps": 0.140452,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0289751
+     },
+     "tree": {
+      "crps": 0.0122594,
+      "held80": true,
+      "rank": 0.67,
+      "width80": 0.101747
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.0187416,
+     "rest": 0.0364129,
+     "share": 0.0153893
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0101497,
+      "held80": true,
+      "rank": 0.788,
+      "width80": 0.0570565
+     },
+     "factors": {
+      "crps": 0.0118444,
+      "held80": true,
+      "rank": 0.70275,
+      "width80": 0.0913512
+     },
+     "rest": {
+      "crps": 0.0464534,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0381254
+     },
+     "tree": {
+      "crps": 0.010318,
+      "held80": true,
+      "rank": 0.72375,
+      "width80": 0.0712547
+     }
+    }
+   },
+   "retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.0245689,
+     "rest": 0.0286285,
+     "share": 0.0197102
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0142969,
+      "held80": true,
+      "rank": 0.81575,
+      "width80": 0.067466
+     },
+     "factors": {
+      "crps": 0.0149468,
+      "held80": true,
+      "rank": 0.77425,
+      "width80": 0.0890606
+     },
+     "rest": {
+      "crps": 0.0332563,
+      "held80": false,
+      "rank": 0.0155,
+      "width80": 0.0632222
+     },
+     "tree": {
+      "crps": 0.0141083,
+      "held80": true,
+      "rank": 0.78825,
+      "width80": 0.0761888
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.0541909,
+     "rest": 0.0630099,
+     "share": 0.0263817
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.033792,
+      "held80": true,
+      "rank": 0.898,
+      "width80": 0.093278
+     },
+     "factors": {
+      "crps": 0.0338851,
+      "held80": true,
+      "rank": 0.87025,
+      "width80": 0.116825
+     },
+     "rest": {
+      "crps": 0.0312794,
+      "held80": false,
+      "rank": 0.947,
+      "width80": 0.0616619
+     },
+     "tree": {
+      "crps": 0.0337207,
+      "held80": true,
+      "rank": 0.88775,
+      "width80": 0.0990441
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.036668,
+     "rest": 0.0280624,
+     "share": 0.0459602
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0212504,
+      "held80": true,
+      "rank": 0.76,
+      "width80": 0.141475
+     },
+     "factors": {
+      "crps": 0.0229221,
+      "held80": true,
+      "rank": 0.7495,
+      "width80": 0.155922
+     },
+     "rest": {
+      "crps": 0.00856443,
+      "held80": true,
+      "rank": 0.68475,
+      "width80": 0.0692964
+     },
+     "tree": {
+      "crps": 0.0215511,
+      "held80": true,
+      "rank": 0.756,
+      "width80": 0.147359
+     }
+    }
+   },
+   "trading": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0804296,
+     "rest": 0.0325511,
+     "share": 0.0795921
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0560124,
+      "held80": false,
+      "rank": 0.949,
+      "width80": 0.0920505
+     },
+     "factors": {
+      "crps": 0.0527179,
+      "held80": false,
+      "rank": 0.90525,
+      "width80": 0.135809
+     },
+     "rest": {
+      "crps": 0.00988271,
+      "held80": true,
+      "rank": 0.827,
+      "width80": 0.042829
+     },
+     "tree": {
+      "crps": 0.0547714,
+      "held80": false,
+      "rank": 0.93725,
+      "width80": 0.10206
+     }
+    }
+   },
+   "transport": {
+    "companies": 3,
+    "miss": {
+     "hier": 0.0413406,
+     "rest": 0.0691011,
+     "share": 0.0435912
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0260814,
+      "held80": true,
+      "rank": 0.885,
+      "width80": 0.0779258
+     },
+     "factors": {
+      "crps": 0.0249829,
+      "held80": true,
+      "rank": 0.85275,
+      "width80": 0.0939851
+     },
+     "rest": {
+      "crps": 0.0730568,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0534107
+     },
+     "tree": {
+      "crps": 0.0255247,
+      "held80": true,
+      "rank": 0.87975,
+      "width80": 0.0804109
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.037023,
+     "rest": 0.00642982,
+     "share": 0.012293
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0222501,
+      "held80": true,
+      "rank": 0.8915,
+      "width80": 0.0654388
+     },
+     "factors": {
+      "crps": 0.0219845,
+      "held80": true,
+      "rank": 0.82525,
+      "width80": 0.102336
+     },
+     "rest": {
+      "crps": 0.00654377,
+      "held80": true,
+      "rank": 0.2695,
+      "width80": 0.0443264
+     },
+     "tree": {
+      "crps": 0.0215433,
+      "held80": true,
+      "rank": 0.8595,
+      "width80": 0.0787728
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 120,
+   "miss": {
+    "hier": 0.0491605,
+    "rest": 0.00416795,
+    "share": 0.0519024
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.0332526,
+     "held80": false,
+     "rank": 0.93475,
+     "width80": 0.0503314
+    },
+    "factors": {
+     "crps": 0.0307785,
+     "held80": true,
+     "rank": 0.883,
+     "width80": 0.0915444
+    },
+    "rest": {
+     "crps": 0.00949313,
+     "held80": false,
+     "rank": 0.01475,
+     "width80": 0.0155698
+    },
+    "tree": {
+     "crps": 0.0312122,
+     "held80": false,
+     "rank": 0.91625,
+     "width80": 0.0673014
+    }
+   }
+  },
+  "rhat": 1.02294,
+  "target": "R",
+  "variogram": {
+   "apart": 0.092886,
+   "factors": 0.0750309,
+   "rest": 0.123499,
+   "tree": 0.0771439
+  },
+  "year": 2020
+ },
+ {
+  "companies": 71,
+  "company": {
+   "apart": 0.0252489,
+   "factors": 0.025241,
+   "rest": 0.0439608,
+   "tree": 0.0252489
+  },
+  "ess": 183.7,
+  "factor_shares": [
+   0.197022,
+   0.215521
+  ],
+  "industries": {
+   "autos": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0067727,
+     "rest": 0.00281115,
+     "share": 0.028944
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00676745,
+      "held80": true,
+      "rank": 0.3855,
+      "width80": 0.0666842
+     },
+     "factors": {
+      "crps": 0.00784505,
+      "held80": true,
+      "rank": 0.41725,
+      "width80": 0.081353
+     },
+     "rest": {
+      "crps": 0.010136,
+      "held80": true,
+      "rank": 0.3855,
+      "width80": 0.10579
+     },
+     "tree": {
+      "crps": 0.00798707,
+      "held80": true,
+      "rank": 0.413,
+      "width80": 0.0818848
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00804113,
+     "rest": 0.0276012,
+     "share": 0.0032111
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00490884,
+      "held80": true,
+      "rank": 0.75375,
+      "width80": 0.0310802
+     },
+     "factors": {
+      "crps": 0.005439,
+      "held80": true,
+      "rank": 0.6805,
+      "width80": 0.0452734
+     },
+     "rest": {
+      "crps": 0.0095925,
+      "held80": true,
+      "rank": 0.74475,
+      "width80": 0.0611804
+     },
+     "tree": {
+      "crps": 0.0055488,
+      "held80": true,
+      "rank": 0.68575,
+      "width80": 0.0439591
+     }
+    }
+   },
+   "electronics": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00261368,
+     "rest": 0.0246389,
+     "share": 0.00461717
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00465077,
+      "held80": true,
+      "rank": 0.43,
+      "width80": 0.050846
+     },
+     "factors": {
+      "crps": 0.00653573,
+      "held80": true,
+      "rank": 0.4555,
+      "width80": 0.0750159
+     },
+     "rest": {
+      "crps": 0.00829845,
+      "held80": true,
+      "rank": 0.661,
+      "width80": 0.0699365
+     },
+     "tree": {
+      "crps": 0.00650764,
+      "held80": true,
+      "rank": 0.44575,
+      "width80": 0.0718476
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.0145572,
+     "rest": 0.0324933,
+     "share": 0.00182208
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00869676,
+      "held80": true,
+      "rank": 0.8455,
+      "width80": 0.036778
+     },
+     "factors": {
+      "crps": 0.00892348,
+      "held80": true,
+      "rank": 0.76075,
+      "width80": 0.0589832
+     },
+     "rest": {
+      "crps": 0.0126547,
+      "held80": true,
+      "rank": 0.8445,
+      "width80": 0.052324
+     },
+     "tree": {
+      "crps": 0.00883147,
+      "held80": true,
+      "rank": 0.751,
+      "width80": 0.0563214
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00583889,
+     "rest": 0.0257142,
+     "share": 0.00386407
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00441795,
+      "held80": true,
+      "rank": 0.6365,
+      "width80": 0.0426599
+     },
+     "factors": {
+      "crps": 0.00561229,
+      "held80": true,
+      "rank": 0.607,
+      "width80": 0.0570326
+     },
+     "rest": {
+      "crps": 0.00945049,
+      "held80": true,
+      "rank": 0.707,
+      "width80": 0.0725524
+     },
+     "tree": {
+      "crps": 0.00574623,
+      "held80": true,
+      "rank": 0.6055,
+      "width80": 0.0574802
+     }
+    }
+   },
+   "internet": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.0167167,
+     "rest": 0.12232,
+     "share": 0.0102521
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0100429,
+      "held80": true,
+      "rank": 0.77775,
+      "width80": 0.0575253
+     },
+     "factors": {
+      "crps": 0.0105932,
+      "held80": true,
+      "rank": 0.731,
+      "width80": 0.0755878
+     },
+     "rest": {
+      "crps": 0.0920398,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0817546
+     },
+     "tree": {
+      "crps": 0.0102399,
+      "held80": true,
+      "rank": 0.74375,
+      "width80": 0.0701091
+     }
+    }
+   },
+   "leisure": {
+    "companies": 2,
+    "miss": {
+     "hier": 0.0560777,
+     "rest": 0.0685578,
+     "share": 0.019249
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0388574,
+      "held80": true,
+      "rank": 0.116,
+      "width80": 0.160937
+     },
+     "factors": {
+      "crps": 0.0360464,
+      "held80": true,
+      "rank": 0.15725,
+      "width80": 0.179678
+     },
+     "rest": {
+      "crps": 0.0638,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0584684
+     },
+     "tree": {
+      "crps": 0.0394568,
+      "held80": false,
+      "rank": 0.09875,
+      "width80": 0.146032
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.027835,
+     "rest": 0.0653609,
+     "share": 0.0015705
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0175928,
+      "held80": false,
+      "rank": 0.90275,
+      "width80": 0.0508615
+     },
+     "factors": {
+      "crps": 0.0166736,
+      "held80": true,
+      "rank": 0.82325,
+      "width80": 0.0762334
+     },
+     "rest": {
+      "crps": 0.0401709,
+      "held80": false,
+      "rank": 0.98525,
+      "width80": 0.0646176
+     },
+     "tree": {
+      "crps": 0.0165428,
+      "held80": true,
+      "rank": 0.844,
+      "width80": 0.0678341
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 9,
+    "miss": {
+     "hier": 0.00397103,
+     "rest": 0.0251615,
+     "share": 0.00622348
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00314876,
+      "held80": true,
+      "rank": 0.606,
+      "width80": 0.0314221
+     },
+     "factors": {
+      "crps": 0.00514789,
+      "held80": true,
+      "rank": 0.578,
+      "width80": 0.0543823
+     },
+     "rest": {
+      "crps": 0.00744623,
+      "held80": true,
+      "rank": 0.7365,
+      "width80": 0.0494835
+     },
+     "tree": {
+      "crps": 0.0050334,
+      "held80": true,
+      "rank": 0.56775,
+      "width80": 0.0526025
+     }
+    }
+   },
+   "retail": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.102549,
+     "rest": 0.139126,
+     "share": 0.0843666
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0914618,
+      "held80": false,
+      "rank": 0.99925,
+      "width80": 0.0436651
+     },
+     "factors": {
+      "crps": 0.088869,
+      "held80": false,
+      "rank": 0.99975,
+      "width80": 0.0551355
+     },
+     "rest": {
+      "crps": 0.108287,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0911546
+     },
+     "tree": {
+      "crps": 0.0891257,
+      "held80": false,
+      "rank": 0.999,
+      "width80": 0.0553473
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 2,
+    "miss": {
+     "hier": 0.00626829,
+     "rest": 0.0199258,
+     "share": 0.0144634
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00654847,
+      "held80": true,
+      "rank": 0.59,
+      "width80": 0.0695412
+     },
+     "factors": {
+      "crps": 0.00730845,
+      "held80": true,
+      "rank": 0.5905,
+      "width80": 0.0789026
+     },
+     "rest": {
+      "crps": 0.00993421,
+      "held80": true,
+      "rank": 0.58475,
+      "width80": 0.107954
+     },
+     "tree": {
+      "crps": 0.00704915,
+      "held80": true,
+      "rank": 0.58125,
+      "width80": 0.07605
+     }
+    }
+   },
+   "telecom": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.000457607,
+     "rest": 0.0122401,
+     "share": 0.0201469
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00520289,
+      "held80": true,
+      "rank": 0.502,
+      "width80": 0.0603205
+     },
+     "factors": {
+      "crps": 0.0066211,
+      "held80": true,
+      "rank": 0.506,
+      "width80": 0.0766928
+     },
+     "rest": {
+      "crps": 0.0073929,
+      "held80": true,
+      "rank": 0.51025,
+      "width80": 0.0861755
+     },
+     "tree": {
+      "crps": 0.0062421,
+      "held80": true,
+      "rank": 0.51125,
+      "width80": 0.0717296
+     }
+    }
+   },
+   "trading": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0721544,
+     "rest": 0.158367,
+     "share": 0.0386567
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0545465,
+      "held80": false,
+      "rank": 0.9765,
+      "width80": 0.066562
+     },
+     "factors": {
+      "crps": 0.0495981,
+      "held80": false,
+      "rank": 0.9425,
+      "width80": 0.102747
+     },
+     "rest": {
+      "crps": 0.131219,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0633191
+     },
+     "tree": {
+      "crps": 0.0508338,
+      "held80": false,
+      "rank": 0.959,
+      "width80": 0.091589
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 71,
+   "miss": {
+    "hier": 0.0279043,
+    "rest": 0.0670503,
+    "share": 0.0130076
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.0202181,
+     "held80": false,
+     "rank": 0.97425,
+     "width80": 0.0280268
+    },
+    "factors": {
+     "crps": 0.0175003,
+     "held80": true,
+     "rank": 0.8845,
+     "width80": 0.0579877
+    },
+    "rest": {
+     "crps": 0.0474632,
+     "held80": false,
+     "rank": 1.0,
+     "width80": 0.0338262
+    },
+    "tree": {
+     "crps": 0.0179065,
+     "held80": false,
+     "rank": 0.92575,
+     "width80": 0.0452777
+    }
+   }
+  },
+  "rhat": 1.0319,
+  "target": "R",
+  "variogram": {
+   "apart": 0.13149,
+   "factors": 0.130391,
+   "rest": 0.225989,
+   "tree": 0.130518
+  },
+  "year": 2021
+ },
+ {
+  "companies": 100,
+  "company": {
+   "apart": 0.0330985,
+   "factors": 0.0330423,
+   "rest": 0.0563689,
+   "tree": 0.0330985
+  },
+  "ess": 241.195,
+  "factor_shares": [
+   0.186135,
+   0.199578
+  ],
+  "industries": {
+   "autos": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.0723402,
+     "rest": 0.123728,
+     "share": 0.0134217
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0578097,
+      "held80": false,
+      "rank": 0.9835,
+      "width80": 0.0581872
+     },
+     "factors": {
+      "crps": 0.0528786,
+      "held80": false,
+      "rank": 0.96575,
+      "width80": 0.0857406
+     },
+     "rest": {
+      "crps": 0.0899659,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0774928
+     },
+     "tree": {
+      "crps": 0.0542935,
+      "held80": false,
+      "rank": 0.97475,
+      "width80": 0.0790414
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0853523,
+     "rest": 0.0123876,
+     "share": 0.104947
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0608825,
+      "held80": false,
+      "rank": 0.0585,
+      "width80": 0.146951
+     },
+     "factors": {
+      "crps": 0.0578658,
+      "held80": false,
+      "rank": 0.0875,
+      "width80": 0.173695
+     },
+     "rest": {
+      "crps": 0.00867649,
+      "held80": true,
+      "rank": 0.4645,
+      "width80": 0.104918
+     },
+     "tree": {
+      "crps": 0.0595739,
+      "held80": false,
+      "rank": 0.0655,
+      "width80": 0.159304
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 3,
+    "miss": {
+     "hier": 0.0204371,
+     "rest": 0.110609,
+     "share": 0.00860824
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0121674,
+      "held80": true,
+      "rank": 0.73175,
+      "width80": 0.0880573
+     },
+     "factors": {
+      "crps": 0.0138314,
+      "held80": true,
+      "rank": 0.69725,
+      "width80": 0.114828
+     },
+     "rest": {
+      "crps": 0.0724004,
+      "held80": false,
+      "rank": 0.99475,
+      "width80": 0.0919647
+     },
+     "tree": {
+      "crps": 0.01328,
+      "held80": true,
+      "rank": 0.687,
+      "width80": 0.108302
+     }
+    }
+   },
+   "electronics": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.0178054,
+     "rest": 0.0564123,
+     "share": 0.00196471
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.010912,
+      "held80": true,
+      "rank": 0.84675,
+      "width80": 0.0448765
+     },
+     "factors": {
+      "crps": 0.0110105,
+      "held80": true,
+      "rank": 0.75425,
+      "width80": 0.0717161
+     },
+     "rest": {
+      "crps": 0.0281703,
+      "held80": false,
+      "rank": 0.95875,
+      "width80": 0.0594997
+     },
+     "tree": {
+      "crps": 0.0110005,
+      "held80": true,
+      "rank": 0.75125,
+      "width80": 0.0670974
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 10,
+    "miss": {
+     "hier": 0.0332779,
+     "rest": 0.0764851,
+     "share": 0.0159547
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0245714,
+      "held80": false,
+      "rank": 0.967,
+      "width80": 0.03841
+     },
+     "factors": {
+      "crps": 0.0214791,
+      "held80": false,
+      "rank": 0.908,
+      "width80": 0.0624964
+     },
+     "rest": {
+      "crps": 0.0484177,
+      "held80": false,
+      "rank": 0.9985,
+      "width80": 0.0536801
+     },
+     "tree": {
+      "crps": 0.0216035,
+      "held80": false,
+      "rank": 0.91125,
+      "width80": 0.0614616
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 3,
+    "miss": {
+     "hier": 0.0291448,
+     "rest": 0.0607061,
+     "share": 0.0169989
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.018444,
+      "held80": false,
+      "rank": 0.90975,
+      "width80": 0.0541977
+     },
+     "factors": {
+      "crps": 0.0178405,
+      "held80": true,
+      "rank": 0.86575,
+      "width80": 0.0653264
+     },
+     "rest": {
+      "crps": 0.0286971,
+      "held80": true,
+      "rank": 0.89125,
+      "width80": 0.0907446
+     },
+     "tree": {
+      "crps": 0.0176377,
+      "held80": true,
+      "rank": 0.8555,
+      "width80": 0.0670322
+     }
+    }
+   },
+   "internet": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0178953,
+     "rest": 0.0646253,
+     "share": 0.00777805
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0102613,
+      "held80": true,
+      "rank": 0.80825,
+      "width80": 0.0508427
+     },
+     "factors": {
+      "crps": 0.0107944,
+      "held80": true,
+      "rank": 0.76525,
+      "width80": 0.0656987
+     },
+     "rest": {
+      "crps": 0.0321539,
+      "held80": false,
+      "rank": 0.9275,
+      "width80": 0.0881062
+     },
+     "tree": {
+      "crps": 0.01047,
+      "held80": true,
+      "rank": 0.765,
+      "width80": 0.0636922
+     }
+    }
+   },
+   "leisure": {
+    "companies": 3,
+    "miss": {
+     "hier": 0.0438784,
+     "rest": 0.00288319,
+     "share": 0.121716
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0320251,
+      "held80": true,
+      "rank": 0.64625,
+      "width80": 0.324771
+     },
+     "factors": {
+      "crps": 0.0345502,
+      "held80": true,
+      "rank": 0.65325,
+      "width80": 0.344443
+     },
+     "rest": {
+      "crps": 0.0121375,
+      "held80": true,
+      "rank": 0.31475,
+      "width80": 0.124907
+     },
+     "tree": {
+      "crps": 0.0324668,
+      "held80": true,
+      "rank": 0.63775,
+      "width80": 0.326104
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0369823,
+     "rest": 0.0865359,
+     "share": 0.0120195
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0224157,
+      "held80": true,
+      "rank": 0.89025,
+      "width80": 0.0678418
+     },
+     "factors": {
+      "crps": 0.0222402,
+      "held80": true,
+      "rank": 0.837,
+      "width80": 0.0957534
+     },
+     "rest": {
+      "crps": 0.0559332,
+      "held80": false,
+      "rank": 0.99675,
+      "width80": 0.0675151
+     },
+     "tree": {
+      "crps": 0.0216514,
+      "held80": true,
+      "rank": 0.8465,
+      "width80": 0.0862313
+     }
+    }
+   },
+   "railways": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.0943416,
+     "rest": 0.169133,
+     "share": 0.062812
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0761299,
+      "held80": false,
+      "rank": 0.97925,
+      "width80": 0.0669765
+     },
+     "factors": {
+      "crps": 0.0684283,
+      "held80": false,
+      "rank": 0.95925,
+      "width80": 0.111848
+     },
+     "rest": {
+      "crps": 0.140268,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0538865
+     },
+     "tree": {
+      "crps": 0.0716018,
+      "held80": false,
+      "rank": 0.9775,
+      "width80": 0.0901225
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0350286,
+     "rest": 0.0897636,
+     "share": 0.023668
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0226939,
+      "held80": false,
+      "rank": 0.913,
+      "width80": 0.0585316
+     },
+     "factors": {
+      "crps": 0.0215909,
+      "held80": true,
+      "rank": 0.8635,
+      "width80": 0.0795112
+     },
+     "rest": {
+      "crps": 0.0571618,
+      "held80": false,
+      "rank": 0.993,
+      "width80": 0.075857
+     },
+     "tree": {
+      "crps": 0.0211444,
+      "held80": true,
+      "rank": 0.87575,
+      "width80": 0.074485
+     }
+    }
+   },
+   "retail": {
+    "companies": 2,
+    "miss": {
+     "hier": 0.0352748,
+     "rest": 0.0673839,
+     "share": 0.0184762
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0214908,
+      "held80": true,
+      "rank": 0.79725,
+      "width80": 0.118114
+     },
+     "factors": {
+      "crps": 0.0213347,
+      "held80": true,
+      "rank": 0.77675,
+      "width80": 0.131425
+     },
+     "rest": {
+      "crps": 0.0327765,
+      "held80": true,
+      "rank": 0.899,
+      "width80": 0.104572
+     },
+     "tree": {
+      "crps": 0.0211637,
+      "held80": true,
+      "rank": 0.78825,
+      "width80": 0.11865
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.00769783,
+     "rest": 0.00486022,
+     "share": 0.0196073
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00559512,
+      "held80": true,
+      "rank": 0.66375,
+      "width80": 0.0508733
+     },
+     "factors": {
+      "crps": 0.00628974,
+      "held80": true,
+      "rank": 0.64025,
+      "width80": 0.0600077
+     },
+     "rest": {
+      "crps": 0.00850774,
+      "held80": true,
+      "rank": 0.389,
+      "width80": 0.0884677
+     },
+     "tree": {
+      "crps": 0.00652144,
+      "held80": true,
+      "rank": 0.635,
+      "width80": 0.061166
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0129289,
+     "rest": 0.0357212,
+     "share": 0.0232233
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0081468,
+      "held80": true,
+      "rank": 0.7315,
+      "width80": 0.0578165
+     },
+     "factors": {
+      "crps": 0.00870798,
+      "held80": true,
+      "rank": 0.70225,
+      "width80": 0.0699745
+     },
+     "rest": {
+      "crps": 0.0134258,
+      "held80": true,
+      "rank": 0.7525,
+      "width80": 0.0859699
+     },
+     "tree": {
+      "crps": 0.00863159,
+      "held80": true,
+      "rank": 0.6835,
+      "width80": 0.0710446
+     }
+    }
+   },
+   "trading": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0740534,
+     "rest": 0.043182,
+     "share": 0.098106
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0582447,
+      "held80": false,
+      "rank": 0.0165,
+      "width80": 0.0888032
+     },
+     "factors": {
+      "crps": 0.0507631,
+      "held80": false,
+      "rank": 0.061,
+      "width80": 0.125913
+     },
+     "rest": {
+      "crps": 0.0152607,
+      "held80": true,
+      "rank": 0.83925,
+      "width80": 0.0651271
+     },
+     "tree": {
+      "crps": 0.0551082,
+      "held80": false,
+      "rank": 0.03125,
+      "width80": 0.106527
+     }
+    }
+   },
+   "transport": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.00893847,
+     "rest": 0.0987823,
+     "share": 0.00424882
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0105986,
+      "held80": true,
+      "rank": 0.57925,
+      "width80": 0.12067
+     },
+     "factors": {
+      "crps": 0.0130144,
+      "held80": true,
+      "rank": 0.579,
+      "width80": 0.151421
+     },
+     "rest": {
+      "crps": 0.0644436,
+      "held80": false,
+      "rank": 0.9945,
+      "width80": 0.0777402
+     },
+     "tree": {
+      "crps": 0.0121373,
+      "held80": true,
+      "rank": 0.55525,
+      "width80": 0.132702
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0903637,
+     "rest": 0.22297,
+     "share": 0.0921444
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0617956,
+      "held80": false,
+      "rank": 0.9405,
+      "width80": 0.117247
+     },
+     "factors": {
+      "crps": 0.0561336,
+      "held80": true,
+      "rank": 0.87275,
+      "width80": 0.18658
+     },
+     "rest": {
+      "crps": 0.189989,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0690785
+     },
+     "tree": {
+      "crps": 0.057042,
+      "held80": false,
+      "rank": 0.9075,
+      "width80": 0.155754
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 100,
+   "miss": {
+    "hier": 0.0152038,
+    "rest": 0.0852525,
+    "share": 0.0108037
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.00845052,
+     "held80": true,
+     "rank": 0.84425,
+     "width80": 0.0343313
+    },
+    "factors": {
+     "crps": 0.00979429,
+     "held80": true,
+     "rank": 0.7125,
+     "width80": 0.0735614
+    },
+    "rest": {
+     "crps": 0.0621684,
+     "held80": false,
+     "rank": 1.0,
+     "width80": 0.0290578
+    },
+    "tree": {
+     "crps": 0.00832815,
+     "held80": true,
+     "rank": 0.742,
+     "width80": 0.0547629
+    }
+   }
+  },
+  "rhat": 1.01539,
+  "target": "R",
+  "variogram": {
+   "apart": 0.0813319,
+   "factors": 0.0758344,
+   "rest": 0.118747,
+   "tree": 0.073521
+  },
+  "year": 2022
+ },
+ {
+  "companies": 122,
+  "company": {
+   "apart": 0.0221055,
+   "factors": 0.0220547,
+   "rest": 0.0331838,
+   "tree": 0.0221055
+  },
+  "ess": 218.338,
+  "factor_shares": [
+   0.190641,
+   0.24008
+  ],
+  "industries": {
+   "autos": {
+    "companies": 9,
+    "miss": {
+     "hier": 0.0230503,
+     "rest": 0.0913357,
+     "share": 0.0182698
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0133371,
+      "held80": true,
+      "rank": 0.8225,
+      "width80": 0.0615628
+     },
+     "factors": {
+      "crps": 0.0141346,
+      "held80": true,
+      "rank": 0.75525,
+      "width80": 0.0905907
+     },
+     "rest": {
+      "crps": 0.0455588,
+      "held80": false,
+      "rank": 0.94975,
+      "width80": 0.0896159
+     },
+     "tree": {
+      "crps": 0.0134441,
+      "held80": true,
+      "rank": 0.76125,
+      "width80": 0.0801235
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0471373,
+     "rest": 0.0107954,
+     "share": 0.0616953
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0290332,
+      "held80": true,
+      "rank": 0.85375,
+      "width80": 0.111571
+     },
+     "factors": {
+      "crps": 0.0287636,
+      "held80": true,
+      "rank": 0.832,
+      "width80": 0.126798
+     },
+     "rest": {
+      "crps": 0.00809715,
+      "held80": true,
+      "rank": 0.38425,
+      "width80": 0.0853417
+     },
+     "tree": {
+      "crps": 0.0284578,
+      "held80": true,
+      "rank": 0.84525,
+      "width80": 0.118675
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00519671,
+     "rest": 0.0374217,
+     "share": 0.00457532
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00369848,
+      "held80": true,
+      "rank": 0.32075,
+      "width80": 0.0319079
+     },
+     "factors": {
+      "crps": 0.00501793,
+      "held80": true,
+      "rank": 0.38325,
+      "width80": 0.0513604
+     },
+     "rest": {
+      "crps": 0.00828103,
+      "held80": true,
+      "rank": 0.68875,
+      "width80": 0.063927
+     },
+     "tree": {
+      "crps": 0.00432101,
+      "held80": true,
+      "rank": 0.358,
+      "width80": 0.0409693
+     }
+    }
+   },
+   "electronics": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.0144722,
+     "rest": 0.000114028,
+     "share": 0.0118425
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00931932,
+      "held80": true,
+      "rank": 0.17375,
+      "width80": 0.0445744
+     },
+     "factors": {
+      "crps": 0.00926134,
+      "held80": true,
+      "rank": 0.29175,
+      "width80": 0.068854
+     },
+     "rest": {
+      "crps": 0.015553,
+      "held80": true,
+      "rank": 0.14675,
+      "width80": 0.0657844
+     },
+     "tree": {
+      "crps": 0.00918905,
+      "held80": true,
+      "rank": 0.263,
+      "width80": 0.0641253
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.0172209,
+     "rest": 0.0403192,
+     "share": 0.0115422
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.010852,
+      "held80": false,
+      "rank": 0.91525,
+      "width80": 0.0285829
+     },
+     "factors": {
+      "crps": 0.0100327,
+      "held80": true,
+      "rank": 0.7975,
+      "width80": 0.0513336
+     },
+     "rest": {
+      "crps": 0.00929657,
+      "held80": true,
+      "rank": 0.756,
+      "width80": 0.0548661
+     },
+     "tree": {
+      "crps": 0.0101752,
+      "held80": true,
+      "rank": 0.8165,
+      "width80": 0.0471539
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0329431,
+     "rest": 0.0261754,
+     "share": 0.0205573
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0250078,
+      "held80": false,
+      "rank": 0.018,
+      "width80": 0.0378078
+     },
+     "factors": {
+      "crps": 0.0221915,
+      "held80": false,
+      "rank": 0.06575,
+      "width80": 0.055573
+     },
+     "rest": {
+      "crps": 0.03502,
+      "held80": false,
+      "rank": 0.042,
+      "width80": 0.084022
+     },
+     "tree": {
+      "crps": 0.0220496,
+      "held80": false,
+      "rank": 0.0605,
+      "width80": 0.0556439
+     }
+    }
+   },
+   "internet": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00881734,
+     "rest": 0.0294148,
+     "share": 0.0154618
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0060294,
+      "held80": true,
+      "rank": 0.254,
+      "width80": 0.0400026
+     },
+     "factors": {
+      "crps": 0.00648258,
+      "held80": true,
+      "rank": 0.33675,
+      "width80": 0.0569649
+     },
+     "rest": {
+      "crps": 0.00839755,
+      "held80": true,
+      "rank": 0.58125,
+      "width80": 0.0883274
+     },
+     "tree": {
+      "crps": 0.00664729,
+      "held80": true,
+      "rank": 0.32575,
+      "width80": 0.0548033
+     }
+    }
+   },
+   "leisure": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.011074,
+     "rest": 0.0337456,
+     "share": 0.19574
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0234267,
+      "held80": true,
+      "rank": 0.4295,
+      "width80": 0.282911
+     },
+     "factors": {
+      "crps": 0.0265572,
+      "held80": true,
+      "rank": 0.4495,
+      "width80": 0.323861
+     },
+     "rest": {
+      "crps": 0.0107676,
+      "held80": true,
+      "rank": 0.6015,
+      "width80": 0.110255
+     },
+     "tree": {
+      "crps": 0.0235743,
+      "held80": true,
+      "rank": 0.43925,
+      "width80": 0.283459
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00570519,
+     "rest": 0.0268528,
+     "share": 0.00968703
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00538383,
+      "held80": true,
+      "rank": 0.3545,
+      "width80": 0.0505389
+     },
+     "factors": {
+      "crps": 0.00762879,
+      "held80": true,
+      "rank": 0.4325,
+      "width80": 0.0819812
+     },
+     "rest": {
+      "crps": 0.00661003,
+      "held80": true,
+      "rank": 0.53375,
+      "width80": 0.0744903
+     },
+     "tree": {
+      "crps": 0.00675332,
+      "held80": true,
+      "rank": 0.40475,
+      "width80": 0.0680021
+     }
+    }
+   },
+   "railways": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.00394197,
+     "rest": 0.0368606,
+     "share": 0.0118859
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00486761,
+      "held80": true,
+      "rank": 0.393,
+      "width80": 0.0509124
+     },
+     "factors": {
+      "crps": 0.00782432,
+      "held80": true,
+      "rank": 0.44925,
+      "width80": 0.0892819
+     },
+     "rest": {
+      "crps": 0.00721548,
+      "held80": true,
+      "rank": 0.66825,
+      "width80": 0.0583328
+     },
+     "tree": {
+      "crps": 0.006818,
+      "held80": true,
+      "rank": 0.43075,
+      "width80": 0.0734946
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.0221894,
+     "rest": 0.0878545,
+     "share": 0.0256466
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0145772,
+      "held80": false,
+      "rank": 0.9135,
+      "width80": 0.0389323
+     },
+     "factors": {
+      "crps": 0.0134447,
+      "held80": true,
+      "rank": 0.8155,
+      "width80": 0.0656256
+     },
+     "rest": {
+      "crps": 0.0481389,
+      "held80": false,
+      "rank": 0.9885,
+      "width80": 0.0648023
+     },
+     "tree": {
+      "crps": 0.0130946,
+      "held80": true,
+      "rank": 0.81575,
+      "width80": 0.0630307
+     }
+    }
+   },
+   "retail": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00888002,
+     "rest": 0.00163221,
+     "share": 0.000409361
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00581735,
+      "held80": true,
+      "rank": 0.27075,
+      "width80": 0.0437694
+     },
+     "factors": {
+      "crps": 0.00617713,
+      "held80": true,
+      "rank": 0.317,
+      "width80": 0.0513585
+     },
+     "rest": {
+      "crps": 0.0136323,
+      "held80": true,
+      "rank": 0.2935,
+      "width80": 0.108863
+     },
+     "tree": {
+      "crps": 0.00614541,
+      "held80": true,
+      "rank": 0.30025,
+      "width80": 0.04885
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.0012101,
+     "rest": 0.00282311,
+     "share": 0.00655472
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00323809,
+      "held80": true,
+      "rank": 0.42625,
+      "width80": 0.0351909
+     },
+     "factors": {
+      "crps": 0.0043274,
+      "held80": true,
+      "rank": 0.46875,
+      "width80": 0.0501651
+     },
+     "rest": {
+      "crps": 0.0127163,
+      "held80": true,
+      "rank": 0.2415,
+      "width80": 0.0829482
+     },
+     "tree": {
+      "crps": 0.00406281,
+      "held80": true,
+      "rank": 0.4625,
+      "width80": 0.0457604
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00183375,
+     "rest": 0.0107342,
+     "share": 0.0185788
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00438515,
+      "held80": true,
+      "rank": 0.5195,
+      "width80": 0.049337
+     },
+     "factors": {
+      "crps": 0.00551522,
+      "held80": true,
+      "rank": 0.539,
+      "width80": 0.0638211
+     },
+     "rest": {
+      "crps": 0.0100743,
+      "held80": true,
+      "rank": 0.377,
+      "width80": 0.0986294
+     },
+     "tree": {
+      "crps": 0.0055528,
+      "held80": true,
+      "rank": 0.51875,
+      "width80": 0.0623276
+     }
+    }
+   },
+   "trading": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00784093,
+     "rest": 0.00428506,
+     "share": 0.0191401
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00605241,
+      "held80": true,
+      "rank": 0.2995,
+      "width80": 0.0474779
+     },
+     "factors": {
+      "crps": 0.00736311,
+      "held80": true,
+      "rank": 0.371,
+      "width80": 0.0739372
+     },
+     "rest": {
+      "crps": 0.0176857,
+      "held80": true,
+      "rank": 0.1105,
+      "width80": 0.0624246
+     },
+     "tree": {
+      "crps": 0.00686824,
+      "held80": true,
+      "rank": 0.3585,
+      "width80": 0.0634071
+     }
+    }
+   },
+   "transport": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0174291,
+     "rest": 0.0278096,
+     "share": 0.0252763
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0120378,
+      "held80": true,
+      "rank": 0.26125,
+      "width80": 0.0906795
+     },
+     "factors": {
+      "crps": 0.0130835,
+      "held80": true,
+      "rank": 0.34075,
+      "width80": 0.121088
+     },
+     "rest": {
+      "crps": 0.00779581,
+      "held80": true,
+      "rank": 0.52875,
+      "width80": 0.0829804
+     },
+     "tree": {
+      "crps": 0.0124757,
+      "held80": true,
+      "rank": 0.29025,
+      "width80": 0.100619
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0853813,
+     "rest": 0.0928299,
+     "share": 0.0602946
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0770048,
+      "held80": false,
+      "rank": 0.00025,
+      "width80": 0.0467025
+     },
+     "factors": {
+      "crps": 0.0697686,
+      "held80": false,
+      "rank": 0.00475,
+      "width80": 0.0768782
+     },
+     "rest": {
+      "crps": 0.104618,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0659763
+     },
+     "tree": {
+      "crps": 0.0733132,
+      "held80": false,
+      "rank": 0.00025,
+      "width80": 0.0637137
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 122,
+   "miss": {
+    "hier": 0.00601345,
+    "rest": 0.0207515,
+    "share": 0.0151691
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.00425386,
+     "held80": true,
+     "rank": 0.205,
+     "width80": 0.0234616
+    },
+    "factors": {
+     "crps": 0.00542105,
+     "held80": true,
+     "rank": 0.371,
+     "width80": 0.0532837
+    },
+    "rest": {
+     "crps": 0.00358561,
+     "held80": true,
+     "rank": 0.3185,
+     "width80": 0.0289452
+    },
+    "tree": {
+     "crps": 0.00456803,
+     "held80": true,
+     "rank": 0.31225,
+     "width80": 0.036172
+    }
+   }
+  },
+  "rhat": 1.019,
+  "target": "R",
+  "variogram": {
+   "apart": 0.0652108,
+   "factors": 0.0572328,
+   "rest": 0.163915,
+   "tree": 0.058284
+  },
+  "year": 2023
+ },
+ {
+  "companies": 120,
+  "company": {
+   "apart": 0.0146218,
+   "factors": 0.0145863,
+   "rest": 0.0244983,
+   "tree": 0.0146218
+  },
+  "ess": 140.86,
+  "factor_shares": [
+   0.17309,
+   0.250834
+  ],
+  "industries": {
+   "autos": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0142874,
+     "rest": 0.0187011,
+     "share": 0.0225035
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00904579,
+      "held80": true,
+      "rank": 0.1865,
+      "width80": 0.0455141
+     },
+     "factors": {
+      "crps": 0.00904099,
+      "held80": true,
+      "rank": 0.26375,
+      "width80": 0.0628087
+     },
+     "rest": {
+      "crps": 0.00782645,
+      "held80": true,
+      "rank": 0.4575,
+      "width80": 0.087933
+     },
+     "tree": {
+      "crps": 0.00909323,
+      "held80": true,
+      "rank": 0.26,
+      "width80": 0.0614556
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0571039,
+     "rest": 0.184575,
+     "share": 0.0531033
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0352232,
+      "held80": true,
+      "rank": 0.84275,
+      "width80": 0.149145
+     },
+     "factors": {
+      "crps": 0.0349446,
+      "held80": true,
+      "rank": 0.79825,
+      "width80": 0.198302
+     },
+     "rest": {
+      "crps": 0.129744,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.114317
+     },
+     "tree": {
+      "crps": 0.0353805,
+      "held80": true,
+      "rank": 0.832,
+      "width80": 0.159071
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.0155715,
+     "rest": 0.0441184,
+     "share": 0.00971109
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0095621,
+      "held80": false,
+      "rank": 0.91425,
+      "width80": 0.0263407
+     },
+     "factors": {
+      "crps": 0.0095875,
+      "held80": true,
+      "rank": 0.848,
+      "width80": 0.0419325
+     },
+     "rest": {
+      "crps": 0.0109399,
+      "held80": true,
+      "rank": 0.75925,
+      "width80": 0.0654827
+     },
+     "tree": {
+      "crps": 0.00922124,
+      "held80": true,
+      "rank": 0.8625,
+      "width80": 0.0348579
+     }
+    }
+   },
+   "electronics": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.00819502,
+     "rest": 1.65877e-05,
+     "share": 0.00561841
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00533441,
+      "held80": true,
+      "rank": 0.27425,
+      "width80": 0.0369463
+     },
+     "factors": {
+      "crps": 0.00643003,
+      "held80": true,
+      "rank": 0.34925,
+      "width80": 0.0590108
+     },
+     "rest": {
+      "crps": 0.0145138,
+      "held80": true,
+      "rank": 0.15175,
+      "width80": 0.061189
+     },
+     "tree": {
+      "crps": 0.00655128,
+      "held80": true,
+      "rank": 0.355,
+      "width80": 0.0576965
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.00142099,
+     "rest": 0.0263585,
+     "share": 0.0146751
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00277622,
+      "held80": true,
+      "rank": 0.4,
+      "width80": 0.0290091
+     },
+     "factors": {
+      "crps": 0.00453689,
+      "held80": true,
+      "rank": 0.4735,
+      "width80": 0.0516879
+     },
+     "rest": {
+      "crps": 0.00516086,
+      "held80": true,
+      "rank": 0.53475,
+      "width80": 0.0559258
+     },
+     "tree": {
+      "crps": 0.0042808,
+      "held80": true,
+      "rank": 0.4635,
+      "width80": 0.0484669
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0200712,
+     "rest": 0.0187189,
+     "share": 0.0286739
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0135083,
+      "held80": false,
+      "rank": 0.0955,
+      "width80": 0.0416679
+     },
+     "factors": {
+      "crps": 0.0123052,
+      "held80": true,
+      "rank": 0.17475,
+      "width80": 0.0601336
+     },
+     "rest": {
+      "crps": 0.00775497,
+      "held80": true,
+      "rank": 0.441,
+      "width80": 0.0817724
+     },
+     "tree": {
+      "crps": 0.0124738,
+      "held80": true,
+      "rank": 0.17725,
+      "width80": 0.0620311
+     }
+    }
+   },
+   "internet": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00451087,
+     "rest": 0.053609,
+     "share": 0.00128732
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00413819,
+      "held80": true,
+      "rank": 0.60275,
+      "width80": 0.0418886
+     },
+     "factors": {
+      "crps": 0.00559308,
+      "held80": true,
+      "rank": 0.58375,
+      "width80": 0.0595157
+     },
+     "rest": {
+      "crps": 0.0177623,
+      "held80": true,
+      "rank": 0.79625,
+      "width80": 0.0857278
+     },
+     "tree": {
+      "crps": 0.00576576,
+      "held80": true,
+      "rank": 0.56475,
+      "width80": 0.0614511
+     }
+    }
+   },
+   "leisure": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.000832079,
+     "rest": 0.0463668,
+     "share": 0.071587
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0146202,
+      "held80": true,
+      "rank": 0.48375,
+      "width80": 0.178575
+     },
+     "factors": {
+      "crps": 0.0166186,
+      "held80": true,
+      "rank": 0.4955,
+      "width80": 0.208974
+     },
+     "rest": {
+      "crps": 0.0525919,
+      "held80": false,
+      "rank": 0.00475,
+      "width80": 0.0802053
+     },
+     "tree": {
+      "crps": 0.0147912,
+      "held80": true,
+      "rank": 0.49575,
+      "width80": 0.178452
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00545866,
+     "rest": 0.0506943,
+     "share": 0.0210827
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00542289,
+      "held80": true,
+      "rank": 0.3575,
+      "width80": 0.0508671
+     },
+     "factors": {
+      "crps": 0.00733854,
+      "held80": true,
+      "rank": 0.42325,
+      "width80": 0.0819214
+     },
+     "rest": {
+      "crps": 0.0155245,
+      "held80": true,
+      "rank": 0.80625,
+      "width80": 0.0744376
+     },
+     "tree": {
+      "crps": 0.00692363,
+      "held80": true,
+      "rank": 0.39925,
+      "width80": 0.0689839
+     }
+    }
+   },
+   "railways": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.00389979,
+     "rest": 0.0271906,
+     "share": 0.0219473
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00378856,
+      "held80": true,
+      "rank": 0.37825,
+      "width80": 0.0359869
+     },
+     "factors": {
+      "crps": 0.00611307,
+      "held80": true,
+      "rank": 0.43675,
+      "width80": 0.0687538
+     },
+     "rest": {
+      "crps": 0.00508351,
+      "held80": true,
+      "rank": 0.542,
+      "width80": 0.0543144
+     },
+     "tree": {
+      "crps": 0.00592505,
+      "held80": true,
+      "rank": 0.4225,
+      "width80": 0.0621412
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.0132104,
+     "rest": 0.0565835,
+     "share": 0.00461189
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00833154,
+      "held80": true,
+      "rank": 0.19025,
+      "width80": 0.0423154
+     },
+     "factors": {
+      "crps": 0.00858244,
+      "held80": true,
+      "rank": 0.28375,
+      "width80": 0.0657973
+     },
+     "rest": {
+      "crps": 0.0183155,
+      "held80": true,
+      "rank": 0.876,
+      "width80": 0.0625033
+     },
+     "tree": {
+      "crps": 0.00898399,
+      "held80": true,
+      "rank": 0.2725,
+      "width80": 0.0621081
+     }
+    }
+   },
+   "retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.0251559,
+     "rest": 0.0145953,
+     "share": 0.0224912
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0172725,
+      "held80": false,
+      "rank": 0.05975,
+      "width80": 0.0387918
+     },
+     "factors": {
+      "crps": 0.0162813,
+      "held80": true,
+      "rank": 0.10875,
+      "width80": 0.0506697
+     },
+     "rest": {
+      "crps": 0.00974708,
+      "held80": true,
+      "rank": 0.39975,
+      "width80": 0.0975913
+     },
+     "tree": {
+      "crps": 0.0169315,
+      "held80": false,
+      "rank": 0.07925,
+      "width80": 0.043656
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.019117,
+     "rest": 0.0168055,
+     "share": 0.00261008
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0125643,
+      "held80": false,
+      "rank": 0.08275,
+      "width80": 0.0340399
+     },
+     "factors": {
+      "crps": 0.0115594,
+      "held80": true,
+      "rank": 0.154,
+      "width80": 0.0487257
+     },
+     "rest": {
+      "crps": 0.0074837,
+      "held80": true,
+      "rank": 0.41575,
+      "width80": 0.0783948
+     },
+     "tree": {
+      "crps": 0.0121725,
+      "held80": true,
+      "rank": 0.1495,
+      "width80": 0.0473401
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0016378,
+     "rest": 0.0179311,
+     "share": 0.0113271
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00430028,
+      "held80": true,
+      "rank": 0.43975,
+      "width80": 0.0475557
+     },
+     "factors": {
+      "crps": 0.00528577,
+      "held80": true,
+      "rank": 0.47325,
+      "width80": 0.0589593
+     },
+     "rest": {
+      "crps": 0.00851121,
+      "held80": true,
+      "rank": 0.45475,
+      "width80": 0.0939615
+     },
+     "tree": {
+      "crps": 0.00558632,
+      "held80": true,
+      "rank": 0.458,
+      "width80": 0.0628592
+     }
+    }
+   },
+   "trading": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0305081,
+     "rest": 0.00895529,
+     "share": 0.0320187
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0229545,
+      "held80": false,
+      "rank": 0.0275,
+      "width80": 0.0420327
+     },
+     "factors": {
+      "crps": 0.0198909,
+      "held80": true,
+      "rank": 0.1015,
+      "width80": 0.0646878
+     },
+     "rest": {
+      "crps": 0.00962476,
+      "held80": true,
+      "rank": 0.2625,
+      "width80": 0.0633619
+     },
+     "tree": {
+      "crps": 0.0201989,
+      "held80": false,
+      "rank": 0.0925,
+      "width80": 0.0632025
+     }
+    }
+   },
+   "transport": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0117776,
+     "rest": 0.0513436,
+     "share": 0.00368803
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00739623,
+      "held80": true,
+      "rank": 0.675,
+      "width80": 0.0647766
+     },
+     "factors": {
+      "crps": 0.00905105,
+      "held80": true,
+      "rank": 0.65075,
+      "width80": 0.0849957
+     },
+     "rest": {
+      "crps": 0.0156577,
+      "held80": true,
+      "rank": 0.7965,
+      "width80": 0.0780864
+     },
+     "tree": {
+      "crps": 0.00845694,
+      "held80": true,
+      "rank": 0.64125,
+      "width80": 0.0797285
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00561401,
+     "rest": 0.0209473,
+     "share": 0.022799
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00411039,
+      "held80": true,
+      "rank": 0.63925,
+      "width80": 0.0380096
+     },
+     "factors": {
+      "crps": 0.00600348,
+      "held80": true,
+      "rank": 0.59175,
+      "width80": 0.0619805
+     },
+     "rest": {
+      "crps": 0.00574405,
+      "held80": true,
+      "rank": 0.4535,
+      "width80": 0.060815
+     },
+     "tree": {
+      "crps": 0.00578491,
+      "held80": true,
+      "rank": 0.58825,
+      "width80": 0.0602258
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 120,
+   "miss": {
+    "hier": 0.0129464,
+    "rest": 0.0183515,
+    "share": 0.0178105
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.0101097,
+     "held80": false,
+     "rank": 0.027,
+     "width80": 0.0189117
+    },
+    "factors": {
+     "crps": 0.00783222,
+     "held80": true,
+     "rank": 0.2025,
+     "width80": 0.0427896
+    },
+    "rest": {
+     "crps": 0.00407141,
+     "held80": true,
+     "rank": 0.2875,
+     "width80": 0.0293248
+    },
+    "tree": {
+     "crps": 0.00854036,
+     "held80": true,
+     "rank": 0.11925,
+     "width80": 0.0316927
+    }
+   }
+  },
+  "rhat": 1.02417,
+  "target": "R",
+  "variogram": {
+   "apart": 0.092376,
+   "factors": 0.0717358,
+   "rest": 0.240949,
+   "tree": 0.0724652
+  },
+  "year": 2024
+ },
+ {
+  "companies": 123,
+  "company": {
+   "apart": 0.0165623,
+   "factors": 0.0164527,
+   "rest": 0.0248404,
+   "tree": 0.0165623
+  },
+  "ess": 205.833,
+  "factor_shares": [
+   0.168432,
+   0.246903
+  ],
+  "industries": {
+   "autos": {
+    "companies": 9,
+    "miss": {
+     "hier": 0.0045022,
+     "rest": 0.0205531,
+     "share": 0.00729046
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0035111,
+      "held80": true,
+      "rank": 0.615,
+      "width80": 0.0350319
+     },
+     "factors": {
+      "crps": 0.00484593,
+      "held80": true,
+      "rank": 0.58975,
+      "width80": 0.0506141
+     },
+     "rest": {
+      "crps": 0.00666791,
+      "held80": true,
+      "rank": 0.46825,
+      "width80": 0.0739299
+     },
+     "tree": {
+      "crps": 0.00493079,
+      "held80": true,
+      "rank": 0.5765,
+      "width80": 0.0510155
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.00218672,
+     "rest": 0.026221,
+     "share": 0.00544715
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00656489,
+      "held80": true,
+      "rank": 0.444,
+      "width80": 0.0753945
+     },
+     "factors": {
+      "crps": 0.00847004,
+      "held80": true,
+      "rank": 0.474,
+      "width80": 0.098078
+     },
+     "rest": {
+      "crps": 0.00764032,
+      "held80": true,
+      "rank": 0.536,
+      "width80": 0.0859489
+     },
+     "tree": {
+      "crps": 0.00790698,
+      "held80": true,
+      "rank": 0.46075,
+      "width80": 0.0877417
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0142127,
+     "rest": 0.031339,
+     "share": 0.00483228
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00943559,
+      "held80": false,
+      "rank": 0.90625,
+      "width80": 0.0268261
+     },
+     "factors": {
+      "crps": 0.00850123,
+      "held80": true,
+      "rank": 0.8225,
+      "width80": 0.0395533
+     },
+     "rest": {
+      "crps": 0.00666152,
+      "held80": true,
+      "rank": 0.57825,
+      "width80": 0.0665629
+     },
+     "tree": {
+      "crps": 0.00903811,
+      "held80": true,
+      "rank": 0.84925,
+      "width80": 0.0367136
+     }
+    }
+   },
+   "electronics": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.014448,
+     "rest": 0.00317027,
+     "share": 0.0191873
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00923178,
+      "held80": true,
+      "rank": 0.86575,
+      "width80": 0.0348094
+     },
+     "factors": {
+      "crps": 0.00882424,
+      "held80": true,
+      "rank": 0.75775,
+      "width80": 0.0548537
+     },
+     "rest": {
+      "crps": 0.0127457,
+      "held80": true,
+      "rank": 0.174,
+      "width80": 0.0589327
+     },
+     "tree": {
+      "crps": 0.0090862,
+      "held80": true,
+      "rank": 0.77175,
+      "width80": 0.0534541
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.0116399,
+     "rest": 0.0230938,
+     "share": 0.00176084
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00786116,
+      "held80": false,
+      "rank": 0.93175,
+      "width80": 0.0187383
+     },
+     "factors": {
+      "crps": 0.00705844,
+      "held80": true,
+      "rank": 0.817,
+      "width80": 0.034468
+     },
+     "rest": {
+      "crps": 0.00466554,
+      "held80": true,
+      "rank": 0.47025,
+      "width80": 0.0500028
+     },
+     "tree": {
+      "crps": 0.00707391,
+      "held80": true,
+      "rank": 0.8225,
+      "width80": 0.0337893
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00869529,
+     "rest": 0.011638,
+     "share": 0.00270022
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00529504,
+      "held80": true,
+      "rank": 0.74375,
+      "width80": 0.0349652
+     },
+     "factors": {
+      "crps": 0.00589849,
+      "held80": true,
+      "rank": 0.683,
+      "width80": 0.0480783
+     },
+     "rest": {
+      "crps": 0.00856161,
+      "held80": true,
+      "rank": 0.34025,
+      "width80": 0.0727951
+     },
+     "tree": {
+      "crps": 0.0060853,
+      "held80": true,
+      "rank": 0.673,
+      "width80": 0.0498375
+     }
+    }
+   },
+   "internet": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00274235,
+     "rest": 0.0398274,
+     "share": 0.00756452
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00304288,
+      "held80": true,
+      "rank": 0.6125,
+      "width80": 0.0297554
+     },
+     "factors": {
+      "crps": 0.00403902,
+      "held80": true,
+      "rank": 0.57025,
+      "width80": 0.0429449
+     },
+     "rest": {
+      "crps": 0.0101405,
+      "held80": true,
+      "rank": 0.684,
+      "width80": 0.0788307
+     },
+     "tree": {
+      "crps": 0.0039289,
+      "held80": true,
+      "rank": 0.5735,
+      "width80": 0.0411915
+     }
+    }
+   },
+   "leisure": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0570149,
+     "rest": 0.229112,
+     "share": 0.217229
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0389425,
+      "held80": true,
+      "rank": 0.7055,
+      "width80": 0.332006
+     },
+     "factors": {
+      "crps": 0.0401588,
+      "held80": true,
+      "rank": 0.6975,
+      "width80": 0.353732
+     },
+     "rest": {
+      "crps": 0.17571,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.103065
+     },
+     "tree": {
+      "crps": 0.0392819,
+      "held80": true,
+      "rank": 0.698,
+      "width80": 0.332606
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0299644,
+     "rest": 0.044066,
+     "share": 0.0162856
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0218085,
+      "held80": false,
+      "rank": 0.95875,
+      "width80": 0.0375884
+     },
+     "factors": {
+      "crps": 0.019003,
+      "held80": true,
+      "rank": 0.896,
+      "width80": 0.0592793
+     },
+     "rest": {
+      "crps": 0.0118583,
+      "held80": true,
+      "rank": 0.78025,
+      "width80": 0.0646462
+     },
+     "tree": {
+      "crps": 0.0197276,
+      "held80": false,
+      "rank": 0.911,
+      "width80": 0.0541449
+     }
+    }
+   },
+   "railways": {
+    "companies": 13,
+    "miss": {
+     "hier": 0.0115713,
+     "rest": 0.031194,
+     "share": 0.0157444
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00695668,
+      "held80": true,
+      "rank": 0.8595,
+      "width80": 0.0272066
+     },
+     "factors": {
+      "crps": 0.00721591,
+      "held80": true,
+      "rank": 0.71825,
+      "width80": 0.0528659
+     },
+     "rest": {
+      "crps": 0.0051253,
+      "held80": true,
+      "rank": 0.62375,
+      "width80": 0.0488662
+     },
+     "tree": {
+      "crps": 0.00722499,
+      "held80": true,
+      "rank": 0.72,
+      "width80": 0.0503653
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.0101383,
+     "rest": 0.0539226,
+     "share": 0.00294604
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00648053,
+      "held80": true,
+      "rank": 0.83325,
+      "width80": 0.0291361
+     },
+     "factors": {
+      "crps": 0.00646883,
+      "held80": true,
+      "rank": 0.71975,
+      "width80": 0.0482783
+     },
+     "rest": {
+      "crps": 0.0180629,
+      "held80": true,
+      "rank": 0.88,
+      "width80": 0.05951
+     },
+     "tree": {
+      "crps": 0.00644636,
+      "held80": true,
+      "rank": 0.73025,
+      "width80": 0.0446139
+     }
+    }
+   },
+   "retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.0290232,
+     "rest": 0.0304615,
+     "share": 0.0381774
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0216819,
+      "held80": false,
+      "rank": 0.0265,
+      "width80": 0.0327937
+     },
+     "factors": {
+      "crps": 0.020875,
+      "held80": false,
+      "rank": 0.039,
+      "width80": 0.0398052
+     },
+     "rest": {
+      "crps": 0.0382056,
+      "held80": false,
+      "rank": 0.04725,
+      "width80": 0.0875134
+     },
+     "tree": {
+      "crps": 0.020846,
+      "held80": false,
+      "rank": 0.036,
+      "width80": 0.0372642
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.025904,
+     "rest": 0.0341255,
+     "share": 0.025286
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0203259,
+      "held80": false,
+      "rank": 0.98775,
+      "width80": 0.0241246
+     },
+     "factors": {
+      "crps": 0.0180303,
+      "held80": false,
+      "rank": 0.94675,
+      "width80": 0.0364103
+     },
+     "rest": {
+      "crps": 0.00816259,
+      "held80": true,
+      "rank": 0.63225,
+      "width80": 0.0750738
+     },
+     "tree": {
+      "crps": 0.0185963,
+      "held80": false,
+      "rank": 0.96125,
+      "width80": 0.0339298
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0168027,
+     "rest": 0.0312101,
+     "share": 0.0188223
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0107147,
+      "held80": true,
+      "rank": 0.87675,
+      "width80": 0.0369381
+     },
+     "factors": {
+      "crps": 0.0100509,
+      "held80": true,
+      "rank": 0.82125,
+      "width80": 0.0475685
+     },
+     "rest": {
+      "crps": 0.00849439,
+      "held80": true,
+      "rank": 0.5915,
+      "width80": 0.0862383
+     },
+     "tree": {
+      "crps": 0.0102103,
+      "held80": true,
+      "rank": 0.802,
+      "width80": 0.0504938
+     }
+    }
+   },
+   "trading": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0179141,
+     "rest": 0.0315918,
+     "share": 0.0142522
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0119486,
+      "held80": false,
+      "rank": 0.91575,
+      "width80": 0.0330091
+     },
+     "factors": {
+      "crps": 0.0106062,
+      "held80": true,
+      "rank": 0.81,
+      "width80": 0.0530464
+     },
+     "rest": {
+      "crps": 0.00618291,
+      "held80": true,
+      "rank": 0.62525,
+      "width80": 0.0571678
+     },
+     "tree": {
+      "crps": 0.0109159,
+      "held80": true,
+      "rank": 0.81125,
+      "width80": 0.0509877
+     }
+    }
+   },
+   "transport": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0226985,
+     "rest": 0.0545009,
+     "share": 0.00544695
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0148943,
+      "held80": true,
+      "rank": 0.88625,
+      "width80": 0.048027
+     },
+     "factors": {
+      "crps": 0.0139995,
+      "held80": true,
+      "rank": 0.81475,
+      "width80": 0.0665259
+     },
+     "rest": {
+      "crps": 0.0169925,
+      "held80": true,
+      "rank": 0.829,
+      "width80": 0.074384
+     },
+     "tree": {
+      "crps": 0.0140977,
+      "held80": true,
+      "rank": 0.83175,
+      "width80": 0.0629661
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.016808,
+     "rest": 0.0295863,
+     "share": 0.0334238
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0108058,
+      "held80": false,
+      "rank": 0.08275,
+      "width80": 0.0324279
+     },
+     "factors": {
+      "crps": 0.0102069,
+      "held80": true,
+      "rank": 0.188,
+      "width80": 0.0514163
+     },
+     "rest": {
+      "crps": 0.0413183,
+      "held80": false,
+      "rank": 0.0045,
+      "width80": 0.0554092
+     },
+     "tree": {
+      "crps": 0.00999495,
+      "held80": true,
+      "rank": 0.1885,
+      "width80": 0.0505107
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 123,
+   "miss": {
+    "hier": 0.00777103,
+    "rest": 0.0190906,
+    "share": 0.00160411
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.00478694,
+     "held80": true,
+     "rank": 0.893,
+     "width80": 0.0152481
+    },
+    "factors": {
+     "crps": 0.00481509,
+     "held80": true,
+     "rank": 0.72325,
+     "width80": 0.0342857
+    },
+    "rest": {
+     "crps": 0.00375732,
+     "held80": true,
+     "rank": 0.28375,
+     "width80": 0.0268011
+    },
+    "tree": {
+     "crps": 0.0045584,
+     "held80": true,
+     "rank": 0.78025,
+     "width80": 0.0257836
+    }
+   }
+  },
+  "rhat": 1.03233,
+  "target": "R",
+  "variogram": {
+   "apart": 0.0751382,
+   "factors": 0.0740342,
+   "rest": 0.214485,
+   "tree": 0.0741875
+  },
+  "year": 2025
+ },
+ {
+  "companies": 102,
+  "company": {
+   "apart": 0.0135994,
+   "factors": 0.0135864,
+   "rest": 0.015096,
+   "tree": 0.0135994
+  },
+  "ess": 141.679,
+  "factor_shares": [
+   0.115655,
+   0.115655
+  ],
+  "industries": {
+   "autos": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00780789,
+     "rest": 0.00923767,
+     "share": 0.00552362
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00515508,
+      "held80": false,
+      "rank": 0.09675,
+      "width80": 0.0160352
+     },
+     "factors": {
+      "crps": 0.00474404,
+      "held80": true,
+      "rank": 0.1465,
+      "width80": 0.0197963
+     },
+     "rest": {
+      "crps": 0.00879832,
+      "held80": false,
+      "rank": 0.01425,
+      "width80": 0.0161397
+     },
+     "tree": {
+      "crps": 0.00506069,
+      "held80": true,
+      "rank": 0.114,
+      "width80": 0.0171167
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00670626,
+     "rest": 0.00471078,
+     "share": 0.0102413
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00584462,
+      "held80": true,
+      "rank": 0.66675,
+      "width80": 0.0542501
+     },
+     "factors": {
+      "crps": 0.00592138,
+      "held80": true,
+      "rank": 0.63,
+      "width80": 0.0599362
+     },
+     "rest": {
+      "crps": 0.00444659,
+      "held80": true,
+      "rank": 0.13725,
+      "width80": 0.0206478
+     },
+     "tree": {
+      "crps": 0.00595501,
+      "held80": true,
+      "rank": 0.65375,
+      "width80": 0.0551079
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.000688394,
+     "rest": 0.00212875,
+     "share": 0.00145554
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.000596812,
+      "held80": true,
+      "rank": 0.616,
+      "width80": 0.0059607
+     },
+     "factors": {
+      "crps": 0.000732622,
+      "held80": true,
+      "rank": 0.59975,
+      "width80": 0.00771389
+     },
+     "rest": {
+      "crps": 0.00118234,
+      "held80": true,
+      "rank": 0.43925,
+      "width80": 0.0125763
+     },
+     "tree": {
+      "crps": 0.000678386,
+      "held80": true,
+      "rank": 0.60225,
+      "width80": 0.00681172
+     }
+    }
+   },
+   "electronics": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.00541046,
+     "rest": 0.00346494,
+     "share": 0.00957258
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00352195,
+      "held80": false,
+      "rank": 0.09525,
+      "width80": 0.0107999
+     },
+     "factors": {
+      "crps": 0.00323312,
+      "held80": true,
+      "rank": 0.172,
+      "width80": 0.0146979
+     },
+     "rest": {
+      "crps": 0.00395427,
+      "held80": true,
+      "rank": 0.10075,
+      "width80": 0.0131839
+     },
+     "tree": {
+      "crps": 0.00341931,
+      "held80": true,
+      "rank": 0.12,
+      "width80": 0.0122305
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00506015,
+     "rest": 0.00707524,
+     "share": 0.00445669
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00308511,
+      "held80": true,
+      "rank": 0.878,
+      "width80": 0.011044
+     },
+     "factors": {
+      "crps": 0.00307199,
+      "held80": true,
+      "rank": 0.843,
+      "width80": 0.0132411
+     },
+     "rest": {
+      "crps": 0.0026493,
+      "held80": true,
+      "rank": 0.7915,
+      "width80": 0.0138586
+     },
+     "tree": {
+      "crps": 0.00304148,
+      "held80": true,
+      "rank": 0.86275,
+      "width80": 0.0119172
+     }
+    }
+   },
+   "internet": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0270718,
+     "rest": 0.0248995,
+     "share": 0.0349419
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0214223,
+      "held80": false,
+      "rank": 0.01775,
+      "width80": 0.0268238
+     },
+     "factors": {
+      "crps": 0.0204001,
+      "held80": false,
+      "rank": 0.0235,
+      "width80": 0.0309132
+     },
+     "rest": {
+      "crps": 0.0229282,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0230582
+     },
+     "tree": {
+      "crps": 0.0213007,
+      "held80": false,
+      "rank": 0.017,
+      "width80": 0.028192
+     }
+    }
+   },
+   "leisure": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00208293,
+     "rest": 0.0115829,
+     "share": 0.0103241
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00667396,
+      "held80": true,
+      "rank": 0.53525,
+      "width80": 0.0777006
+     },
+     "factors": {
+      "crps": 0.00734755,
+      "held80": true,
+      "rank": 0.5295,
+      "width80": 0.0864603
+     },
+     "rest": {
+      "crps": 0.00566595,
+      "held80": true,
+      "rank": 0.88725,
+      "width80": 0.0168788
+     },
+     "tree": {
+      "crps": 0.00679873,
+      "held80": true,
+      "rank": 0.5275,
+      "width80": 0.078583
+     }
+    }
+   },
+   "pharma": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00450194,
+     "rest": 0.0104235,
+     "share": 0.00984061
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00431389,
+      "held80": true,
+      "rank": 0.61,
+      "width80": 0.0457629
+     },
+     "factors": {
+      "crps": 0.0049083,
+      "held80": true,
+      "rank": 0.5985,
+      "width80": 0.052254
+     },
+     "rest": {
+      "crps": 0.00494602,
+      "held80": true,
+      "rank": 0.87,
+      "width80": 0.0160698
+     },
+     "tree": {
+      "crps": 0.00398947,
+      "held80": true,
+      "rank": 0.624,
+      "width80": 0.0404066
+     }
+    }
+   },
+   "railways": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.028902,
+     "rest": 0.0274476,
+     "share": 0.0296277
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0270978,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.00778877
+     },
+     "factors": {
+      "crps": 0.0262803,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.011519
+     },
+     "rest": {
+      "crps": 0.0278718,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0111887
+     },
+     "tree": {
+      "crps": 0.0267127,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0095362
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.00415371,
+     "rest": 0.000134885,
+     "share": 0.00250562
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00287699,
+      "held80": false,
+      "rank": 0.06725,
+      "width80": 0.00714985
+     },
+     "factors": {
+      "crps": 0.00251042,
+      "held80": true,
+      "rank": 0.1535,
+      "width80": 0.0104841
+     },
+     "rest": {
+      "crps": 0.0017,
+      "held80": true,
+      "rank": 0.27725,
+      "width80": 0.012779
+     },
+     "tree": {
+      "crps": 0.00258273,
+      "held80": true,
+      "rank": 0.106,
+      "width80": 0.00923926
+     }
+    }
+   },
+   "retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.00140071,
+     "rest": 0.000115312,
+     "share": 0.00114868
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.000904307,
+      "held80": true,
+      "rank": 0.26525,
+      "width80": 0.00628849
+     },
+     "factors": {
+      "crps": 0.000943963,
+      "held80": true,
+      "rank": 0.299,
+      "width80": 0.00759072
+     },
+     "rest": {
+      "crps": 0.00188394,
+      "held80": true,
+      "rank": 0.354,
+      "width80": 0.0197359
+     },
+     "tree": {
+      "crps": 0.000902101,
+      "held80": true,
+      "rank": 0.31875,
+      "width80": 0.00796553
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.00727491,
+     "rest": 0.0048692,
+     "share": 0.0138584
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00491216,
+      "held80": false,
+      "rank": 0.07775,
+      "width80": 0.0133961
+     },
+     "factors": {
+      "crps": 0.00460125,
+      "held80": true,
+      "rank": 0.11475,
+      "width80": 0.0155642
+     },
+     "rest": {
+      "crps": 0.00461264,
+      "held80": true,
+      "rank": 0.1115,
+      "width80": 0.0180574
+     },
+     "tree": {
+      "crps": 0.00477361,
+      "held80": false,
+      "rank": 0.0925,
+      "width80": 0.0145816
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0014158,
+     "rest": 0.00653145,
+     "share": 0.00854934
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0015742,
+      "held80": true,
+      "rank": 0.379,
+      "width80": 0.0164673
+     },
+     "factors": {
+      "crps": 0.00165681,
+      "held80": true,
+      "rank": 0.41175,
+      "width80": 0.0181864
+     },
+     "rest": {
+      "crps": 0.00275944,
+      "held80": true,
+      "rank": 0.7115,
+      "width80": 0.0209059
+     },
+     "tree": {
+      "crps": 0.0016717,
+      "held80": true,
+      "rank": 0.3995,
+      "width80": 0.0176816
+     }
+    }
+   },
+   "transport": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0221474,
+     "rest": 0.0212674,
+     "share": 0.0171362
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0193821,
+      "held80": false,
+      "rank": 0.0015,
+      "width80": 0.0118269
+     },
+     "factors": {
+      "crps": 0.0185454,
+      "held80": false,
+      "rank": 0.00275,
+      "width80": 0.0150295
+     },
+     "rest": {
+      "crps": 0.0205188,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0162622
+     },
+     "tree": {
+      "crps": 0.0190154,
+      "held80": false,
+      "rank": 0.00275,
+      "width80": 0.0132373
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0032092,
+     "rest": 0.00646943,
+     "share": 0.00445901
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00203506,
+      "held80": true,
+      "rank": 0.29575,
+      "width80": 0.0158917
+     },
+     "factors": {
+      "crps": 0.00230266,
+      "held80": true,
+      "rank": 0.342,
+      "width80": 0.0205597
+     },
+     "rest": {
+      "crps": 0.00641717,
+      "held80": false,
+      "rank": 0.03225,
+      "width80": 0.013333
+     },
+     "tree": {
+      "crps": 0.00213333,
+      "held80": true,
+      "rank": 0.31625,
+      "width80": 0.0177135
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 102,
+   "miss": {
+    "hier": 0.00600474,
+    "rest": 0.00473912,
+    "share": 0.00528737
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.00480685,
+     "held80": false,
+     "rank": 0.00975,
+     "width80": 0.0057068
+    },
+    "factors": {
+     "crps": 0.00393853,
+     "held80": false,
+     "rank": 0.08675,
+     "width80": 0.0108517
+    },
+    "rest": {
+     "crps": 0.00643198,
+     "held80": false,
+     "rank": 0.00025,
+     "width80": 0.00571892
+    },
+    "tree": {
+     "crps": 0.00457174,
+     "held80": false,
+     "rank": 0.0155,
+     "width80": 0.00684548
+    }
+   }
+  },
+  "rhat": 1.01639,
+  "target": "O",
+  "variogram": {
+   "apart": 0.138386,
+   "factors": 0.146747,
+   "rest": 0.171761,
+   "tree": 0.140907
+  },
+  "year": 2019
+ },
+ {
+  "companies": 113,
+  "company": {
+   "apart": 0.0190019,
+   "factors": 0.0188617,
+   "rest": 0.0239339,
+   "tree": 0.0190019
+  },
+  "ess": 155.057,
+  "factor_shares": [
+   0.101947,
+   0.181085
+  ],
+  "industries": {
+   "autos": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.0215244,
+     "rest": 0.0108095,
+     "share": 0.0192393
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.015062,
+      "held80": false,
+      "rank": 0.951,
+      "width80": 0.0295266
+     },
+     "factors": {
+      "crps": 0.0140359,
+      "held80": false,
+      "rank": 0.906,
+      "width80": 0.0416929
+     },
+     "rest": {
+      "crps": 0.00674551,
+      "held80": false,
+      "rank": 0.9225,
+      "width80": 0.0181659
+     },
+     "tree": {
+      "crps": 0.0147849,
+      "held80": false,
+      "rank": 0.9425,
+      "width80": 0.0314253
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0284968,
+     "rest": 0.0380354,
+     "share": 0.0151704
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0170098,
+      "held80": true,
+      "rank": 0.8155,
+      "width80": 0.0899137
+     },
+     "factors": {
+      "crps": 0.017393,
+      "held80": true,
+      "rank": 0.80425,
+      "width80": 0.0979824
+     },
+     "rest": {
+      "crps": 0.0323589,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0228471
+     },
+     "tree": {
+      "crps": 0.0171866,
+      "held80": true,
+      "rank": 0.81225,
+      "width80": 0.0895507
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00118179,
+     "rest": 0.000511099,
+     "share": 0.00417372
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00161583,
+      "held80": true,
+      "rank": 0.4285,
+      "width80": 0.0182279
+     },
+     "factors": {
+      "crps": 0.00202903,
+      "held80": true,
+      "rank": 0.4425,
+      "width80": 0.0234879
+     },
+     "rest": {
+      "crps": 0.00145256,
+      "held80": true,
+      "rank": 0.40725,
+      "width80": 0.0149411
+     },
+     "tree": {
+      "crps": 0.00165047,
+      "held80": true,
+      "rank": 0.446,
+      "width80": 0.0189184
+     }
+    }
+   },
+   "electronics": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.00905846,
+     "rest": 0.0061385,
+     "share": 0.00824221
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00577399,
+      "held80": false,
+      "rank": 0.92025,
+      "width80": 0.0156242
+     },
+     "factors": {
+      "crps": 0.00555375,
+      "held80": true,
+      "rank": 0.84875,
+      "width80": 0.0234904
+     },
+     "rest": {
+      "crps": 0.00330364,
+      "held80": true,
+      "rank": 0.82475,
+      "width80": 0.015052
+     },
+     "tree": {
+      "crps": 0.00547095,
+      "held80": true,
+      "rank": 0.8815,
+      "width80": 0.0186058
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.00284984,
+     "rest": 0.000916149,
+     "share": 0.00198102
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00291624,
+      "held80": true,
+      "rank": 0.6015,
+      "width80": 0.0315509
+     },
+     "factors": {
+      "crps": 0.0040504,
+      "held80": true,
+      "rank": 0.583,
+      "width80": 0.0467019
+     },
+     "rest": {
+      "crps": 0.00139174,
+      "held80": true,
+      "rank": 0.37775,
+      "width80": 0.0132068
+     },
+     "tree": {
+      "crps": 0.00286037,
+      "held80": true,
+      "rank": 0.611,
+      "width80": 0.0305319
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 3,
+    "miss": {
+     "hier": 0.0095296,
+     "rest": 0.0166192,
+     "share": 0.000718008
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00691898,
+      "held80": true,
+      "rank": 0.3415,
+      "width80": 0.0659199
+     },
+     "factors": {
+      "crps": 0.00767151,
+      "held80": true,
+      "rank": 0.35,
+      "width80": 0.0750446
+     },
+     "rest": {
+      "crps": 0.0118887,
+      "held80": false,
+      "rank": 0.047,
+      "width80": 0.0252267
+     },
+     "tree": {
+      "crps": 0.00681857,
+      "held80": true,
+      "rank": 0.33425,
+      "width80": 0.0650125
+     }
+    }
+   },
+   "internet": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.000498608,
+     "rest": 0.00367185,
+     "share": 0.00254422
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00962065,
+      "held80": true,
+      "rank": 0.5035,
+      "width80": 0.11947
+     },
+     "factors": {
+      "crps": 0.0112611,
+      "held80": true,
+      "rank": 0.49725,
+      "width80": 0.142927
+     },
+     "rest": {
+      "crps": 0.0021122,
+      "held80": true,
+      "rank": 0.66925,
+      "width80": 0.0204028
+     },
+     "tree": {
+      "crps": 0.00916934,
+      "held80": true,
+      "rank": 0.50575,
+      "width80": 0.117219
+     }
+    }
+   },
+   "leisure": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0135601,
+     "rest": 0.00573207,
+     "share": 0.0288446
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0465378,
+      "held80": true,
+      "rank": 0.44425,
+      "width80": 0.563382
+     },
+     "factors": {
+      "crps": 0.0487681,
+      "held80": true,
+      "rank": 0.47025,
+      "width80": 0.605472
+     },
+     "rest": {
+      "crps": 0.00389574,
+      "held80": true,
+      "rank": 0.19625,
+      "width80": 0.0212117
+     },
+     "tree": {
+      "crps": 0.0448512,
+      "held80": true,
+      "rank": 0.43925,
+      "width80": 0.545806
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0180131,
+     "rest": 0.0215139,
+     "share": 0.00953311
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0120055,
+      "held80": true,
+      "rank": 0.78725,
+      "width80": 0.0742856
+     },
+     "factors": {
+      "crps": 0.0119729,
+      "held80": true,
+      "rank": 0.72675,
+      "width80": 0.0914394
+     },
+     "rest": {
+      "crps": 0.0168441,
+      "held80": false,
+      "rank": 0.9995,
+      "width80": 0.0185594
+     },
+     "tree": {
+      "crps": 0.012125,
+      "held80": true,
+      "rank": 0.79,
+      "width80": 0.0725154
+     }
+    }
+   },
+   "railways": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.0987338,
+     "rest": 0.076045,
+     "share": 0.004879
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0658915,
+      "held80": false,
+      "rank": 0.09675,
+      "width80": 0.195199
+     },
+     "factors": {
+      "crps": 0.0604364,
+      "held80": true,
+      "rank": 0.142,
+      "width80": 0.249133
+     },
+     "rest": {
+      "crps": 0.073803,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0140541
+     },
+     "tree": {
+      "crps": 0.0655646,
+      "held80": false,
+      "rank": 0.09575,
+      "width80": 0.198949
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.00590487,
+     "rest": 0.00968218,
+     "share": 0.014886
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00375936,
+      "held80": true,
+      "rank": 0.6835,
+      "width80": 0.0313534
+     },
+     "factors": {
+      "crps": 0.00491597,
+      "held80": true,
+      "rank": 0.63825,
+      "width80": 0.0492658
+     },
+     "rest": {
+      "crps": 0.00767734,
+      "held80": false,
+      "rank": 0.029,
+      "width80": 0.0136079
+     },
+     "tree": {
+      "crps": 0.00394462,
+      "held80": true,
+      "rank": 0.668,
+      "width80": 0.0354596
+     }
+    }
+   },
+   "retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.000509137,
+     "rest": 0.0042918,
+     "share": 0.0049479
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0015174,
+      "held80": true,
+      "rank": 0.529,
+      "width80": 0.0175768
+     },
+     "factors": {
+      "crps": 0.0021323,
+      "held80": true,
+      "rank": 0.5265,
+      "width80": 0.0248289
+     },
+     "rest": {
+      "crps": 0.00305563,
+      "held80": true,
+      "rank": 0.2635,
+      "width80": 0.0242135
+     },
+     "tree": {
+      "crps": 0.00175207,
+      "held80": true,
+      "rank": 0.537,
+      "width80": 0.0200668
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.0149292,
+     "rest": 0.015586,
+     "share": 0.00164834
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00985832,
+      "held80": false,
+      "rank": 0.92475,
+      "width80": 0.025989
+     },
+     "factors": {
+      "crps": 0.00935877,
+      "held80": true,
+      "rank": 0.873,
+      "width80": 0.0349757
+     },
+     "rest": {
+      "crps": 0.0105864,
+      "held80": false,
+      "rank": 0.9545,
+      "width80": 0.0207915
+     },
+     "tree": {
+      "crps": 0.00993839,
+      "held80": false,
+      "rank": 0.91575,
+      "width80": 0.0261982
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.000248345,
+     "rest": 0.00385904,
+     "share": 0.00519902
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00289235,
+      "held80": true,
+      "rank": 0.478,
+      "width80": 0.0345258
+     },
+     "factors": {
+      "crps": 0.00335381,
+      "held80": true,
+      "rank": 0.50725,
+      "width80": 0.0408484
+     },
+     "rest": {
+      "crps": 0.00254399,
+      "held80": true,
+      "rank": 0.66025,
+      "width80": 0.0246972
+     },
+     "tree": {
+      "crps": 0.00298447,
+      "held80": true,
+      "rank": 0.4935,
+      "width80": 0.0356273
+     }
+    }
+   },
+   "transport": {
+    "companies": 3,
+    "miss": {
+     "hier": 0.0222925,
+     "rest": 0.0268009,
+     "share": 0.030756
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.016671,
+      "held80": true,
+      "rank": 0.33,
+      "width80": 0.16392
+     },
+     "factors": {
+      "crps": 0.0174651,
+      "held80": true,
+      "rank": 0.333,
+      "width80": 0.170269
+     },
+     "rest": {
+      "crps": 0.0226842,
+      "held80": false,
+      "rank": 0.00175,
+      "width80": 0.0227693
+     },
+     "tree": {
+      "crps": 0.0166177,
+      "held80": true,
+      "rank": 0.32825,
+      "width80": 0.163474
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00937203,
+     "rest": 0.0110613,
+     "share": 0.0146768
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00574012,
+      "held80": true,
+      "rank": 0.146,
+      "width80": 0.022979
+     },
+     "factors": {
+      "crps": 0.00565247,
+      "held80": true,
+      "rank": 0.20025,
+      "width80": 0.0311793
+     },
+     "rest": {
+      "crps": 0.0083081,
+      "held80": false,
+      "rank": 0.03425,
+      "width80": 0.0162381
+     },
+     "tree": {
+      "crps": 0.00558764,
+      "held80": true,
+      "rank": 0.15125,
+      "width80": 0.0245892
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 113,
+   "miss": {
+    "hier": 0.000350625,
+    "rest": 0.00162831,
+    "share": 0.00595397
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.00179013,
+     "held80": true,
+     "rank": 0.49525,
+     "width80": 0.0205195
+    },
+    "factors": {
+     "crps": 0.00315968,
+     "held80": true,
+     "rank": 0.51125,
+     "width80": 0.0362842
+    },
+    "rest": {
+     "crps": 0.00136926,
+     "held80": true,
+     "rank": 0.176,
+     "width80": 0.00611419
+    },
+    "tree": {
+     "crps": 0.0018035,
+     "held80": true,
+     "rank": 0.49425,
+     "width80": 0.0210082
+    }
+   }
+  },
+  "rhat": 1.01455,
+  "target": "O",
+  "variogram": {
+   "apart": 0.0823976,
+   "factors": 0.0707096,
+   "rest": 0.0724076,
+   "tree": 0.0763607
+  },
+  "year": 2020
+ },
+ {
+  "companies": 115,
+  "company": {
+   "apart": 0.0202002,
+   "factors": 0.0202104,
+   "rest": 0.0240426,
+   "tree": 0.0202002
+  },
+  "ess": 109.866,
+  "factor_shares": [
+   0.101767,
+   0.241388
+  ],
+  "industries": {
+   "autos": {
+    "companies": 9,
+    "miss": {
+     "hier": 0.0111978,
+     "rest": 0.00573168,
+     "share": 0.0684768
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00690181,
+      "held80": true,
+      "rank": 0.18025,
+      "width80": 0.0333529
+     },
+     "factors": {
+      "crps": 0.00693109,
+      "held80": true,
+      "rank": 0.22825,
+      "width80": 0.0452236
+     },
+     "rest": {
+      "crps": 0.0034385,
+      "held80": true,
+      "rank": 0.263,
+      "width80": 0.0249654
+     },
+     "tree": {
+      "crps": 0.00689369,
+      "held80": true,
+      "rank": 0.205,
+      "width80": 0.0391393
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0549257,
+     "rest": 0.09782,
+     "share": 0.0117888
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0403524,
+      "held80": false,
+      "rank": 0.9605,
+      "width80": 0.0718999
+     },
+     "factors": {
+      "crps": 0.0378342,
+      "held80": false,
+      "rank": 0.9415,
+      "width80": 0.0855923
+     },
+     "rest": {
+      "crps": 0.091173,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0317804
+     },
+     "tree": {
+      "crps": 0.0399453,
+      "held80": false,
+      "rank": 0.95325,
+      "width80": 0.0744565
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00351815,
+     "rest": 0.00142392,
+     "share": 0.00196125
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00217464,
+      "held80": true,
+      "rank": 0.8865,
+      "width80": 0.00712477
+     },
+     "factors": {
+      "crps": 0.0021012,
+      "held80": true,
+      "rank": 0.799,
+      "width80": 0.0110861
+     },
+     "rest": {
+      "crps": 0.00184256,
+      "held80": true,
+      "rank": 0.58975,
+      "width80": 0.0187067
+     },
+     "tree": {
+      "crps": 0.00211854,
+      "held80": true,
+      "rank": 0.83275,
+      "width80": 0.00924128
+     }
+    }
+   },
+   "electronics": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00358803,
+     "rest": 0.00101108,
+     "share": 0.00711081
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00212718,
+      "held80": true,
+      "rank": 0.2525,
+      "width80": 0.01399
+     },
+     "factors": {
+      "crps": 0.00257846,
+      "held80": true,
+      "rank": 0.31525,
+      "width80": 0.0220607
+     },
+     "rest": {
+      "crps": 0.00187824,
+      "held80": true,
+      "rank": 0.472,
+      "width80": 0.0209692
+     },
+     "tree": {
+      "crps": 0.00240261,
+      "held80": true,
+      "rank": 0.324,
+      "width80": 0.0200688
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.0145622,
+     "rest": 0.00554835,
+     "share": 0.0202994
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0105515,
+      "held80": false,
+      "rank": 0.0425,
+      "width80": 0.0200565
+     },
+     "factors": {
+      "crps": 0.00958246,
+      "held80": false,
+      "rank": 0.09975,
+      "width80": 0.0292815
+     },
+     "rest": {
+      "crps": 0.00305686,
+      "held80": true,
+      "rank": 0.22,
+      "width80": 0.0167114
+     },
+     "tree": {
+      "crps": 0.0100068,
+      "held80": false,
+      "rank": 0.06475,
+      "width80": 0.024025
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0107858,
+     "rest": 0.0110955,
+     "share": 0.00955923
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00657522,
+      "held80": true,
+      "rank": 0.13425,
+      "width80": 0.0249273
+     },
+     "factors": {
+      "crps": 0.00657917,
+      "held80": true,
+      "rank": 0.16975,
+      "width80": 0.0311491
+     },
+     "rest": {
+      "crps": 0.0066343,
+      "held80": true,
+      "rank": 0.1665,
+      "width80": 0.0289778
+     },
+     "tree": {
+      "crps": 0.0063304,
+      "held80": true,
+      "rank": 0.157,
+      "width80": 0.0276635
+     }
+    }
+   },
+   "internet": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00946698,
+     "rest": 0.0129252,
+     "share": 0.00227626
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00725122,
+      "held80": true,
+      "rank": 0.6655,
+      "width80": 0.0693862
+     },
+     "factors": {
+      "crps": 0.00815394,
+      "held80": true,
+      "rank": 0.6415,
+      "width80": 0.0818845
+     },
+     "rest": {
+      "crps": 0.00851191,
+      "held80": true,
+      "rank": 0.89975,
+      "width80": 0.0270582
+     },
+     "tree": {
+      "crps": 0.00741214,
+      "held80": true,
+      "rank": 0.66275,
+      "width80": 0.0692641
+     }
+    }
+   },
+   "leisure": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0370094,
+     "rest": 0.0307189,
+     "share": 0.0294623
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0227872,
+      "held80": true,
+      "rank": 0.8385,
+      "width80": 0.103977
+     },
+     "factors": {
+      "crps": 0.0222596,
+      "held80": true,
+      "rank": 0.8205,
+      "width80": 0.112623
+     },
+     "rest": {
+      "crps": 0.0236652,
+      "held80": false,
+      "rank": 0.99,
+      "width80": 0.0352633
+     },
+     "tree": {
+      "crps": 0.0227602,
+      "held80": true,
+      "rank": 0.83875,
+      "width80": 0.102884
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0246389,
+     "rest": 0.0154765,
+     "share": 0.0216902
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0158124,
+      "held80": true,
+      "rank": 0.10575,
+      "width80": 0.0527686
+     },
+     "factors": {
+      "crps": 0.0151297,
+      "held80": true,
+      "rank": 0.168,
+      "width80": 0.0703249
+     },
+     "rest": {
+      "crps": 0.0106876,
+      "held80": false,
+      "rank": 0.0405,
+      "width80": 0.0213248
+     },
+     "tree": {
+      "crps": 0.0156447,
+      "held80": true,
+      "rank": 0.11,
+      "width80": 0.0543496
+     }
+    }
+   },
+   "railways": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.053586,
+     "rest": 0.0603195,
+     "share": 0.0603195
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0447852,
+      "held80": false,
+      "rank": 0.9935,
+      "width80": 0.0351093
+     },
+     "factors": {
+      "crps": 0.0414697,
+      "held80": false,
+      "rank": 0.9845,
+      "width80": 0.0548655
+     },
+     "rest": {
+      "crps": 0.0570115,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0158498
+     },
+     "tree": {
+      "crps": 0.0435371,
+      "held80": false,
+      "rank": 0.99525,
+      "width80": 0.0427467
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.00531814,
+     "rest": 0.0135172,
+     "share": 0.00989247
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00311183,
+      "held80": true,
+      "rank": 0.826,
+      "width80": 0.0146954
+     },
+     "factors": {
+      "crps": 0.00338043,
+      "held80": true,
+      "rank": 0.713,
+      "width80": 0.0249588
+     },
+     "rest": {
+      "crps": 0.0102487,
+      "held80": false,
+      "rank": 0.97375,
+      "width80": 0.0172546
+     },
+     "tree": {
+      "crps": 0.00319617,
+      "held80": true,
+      "rank": 0.75825,
+      "width80": 0.0202861
+     }
+    }
+   },
+   "retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.0023753,
+     "rest": 0.00231195,
+     "share": 0.000567933
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00146683,
+      "held80": true,
+      "rank": 0.7275,
+      "width80": 0.0100637
+     },
+     "factors": {
+      "crps": 0.00163406,
+      "held80": true,
+      "rank": 0.68625,
+      "width80": 0.0138213
+     },
+     "rest": {
+      "crps": 0.00267119,
+      "held80": true,
+      "rank": 0.60025,
+      "width80": 0.0292603
+     },
+     "tree": {
+      "crps": 0.00161473,
+      "held80": true,
+      "rank": 0.69175,
+      "width80": 0.0129772
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.00479702,
+     "rest": 0.00314878,
+     "share": 0.00267759
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00290104,
+      "held80": true,
+      "rank": 0.19825,
+      "width80": 0.0149177
+     },
+     "factors": {
+      "crps": 0.00301631,
+      "held80": true,
+      "rank": 0.2505,
+      "width80": 0.0202033
+     },
+     "rest": {
+      "crps": 0.00253964,
+      "held80": true,
+      "rank": 0.3665,
+      "width80": 0.0267518
+     },
+     "tree": {
+      "crps": 0.00292334,
+      "held80": true,
+      "rank": 0.2155,
+      "width80": 0.0164444
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00231572,
+     "rest": 0.00762683,
+     "share": 0.0118215
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00225769,
+      "held80": true,
+      "rank": 0.61275,
+      "width80": 0.0225768
+     },
+     "factors": {
+      "crps": 0.00256455,
+      "held80": true,
+      "rank": 0.59725,
+      "width80": 0.0269387
+     },
+     "rest": {
+      "crps": 0.00474652,
+      "held80": true,
+      "rank": 0.77975,
+      "width80": 0.0284303
+     },
+     "tree": {
+      "crps": 0.00247486,
+      "held80": true,
+      "rank": 0.601,
+      "width80": 0.0257854
+     }
+    }
+   },
+   "transport": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0537987,
+     "rest": 0.0551588,
+     "share": 0.0523768
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0423796,
+      "held80": false,
+      "rank": 0.988,
+      "width80": 0.0482579
+     },
+     "factors": {
+      "crps": 0.0401034,
+      "held80": false,
+      "rank": 0.9765,
+      "width80": 0.0626623
+     },
+     "rest": {
+      "crps": 0.0496323,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0265341
+     },
+     "tree": {
+      "crps": 0.0412838,
+      "held80": false,
+      "rank": 0.98325,
+      "width80": 0.0537776
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0119487,
+     "rest": 0.0113355,
+     "share": 0.0120784
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00824514,
+      "held80": false,
+      "rank": 0.06575,
+      "width80": 0.020442
+     },
+     "factors": {
+      "crps": 0.00741705,
+      "held80": true,
+      "rank": 0.1485,
+      "width80": 0.0310854
+     },
+     "rest": {
+      "crps": 0.00753896,
+      "held80": false,
+      "rank": 0.074,
+      "width80": 0.019816
+     },
+     "tree": {
+      "crps": 0.00772833,
+      "held80": true,
+      "rank": 0.10475,
+      "width80": 0.0255823
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 115,
+   "miss": {
+    "hier": 0.00219085,
+    "rest": 0.00220475,
+    "share": 0.0194625
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.00151392,
+     "held80": true,
+     "rank": 0.30675,
+     "width80": 0.0120669
+    },
+    "factors": {
+     "crps": 0.00215812,
+     "held80": true,
+     "rank": 0.38475,
+     "width80": 0.0218864
+    },
+    "rest": {
+     "crps": 0.00149968,
+     "held80": true,
+     "rank": 0.76125,
+     "width80": 0.00922403
+    },
+    "tree": {
+     "crps": 0.00163303,
+     "held80": true,
+     "rank": 0.33025,
+     "width80": 0.014402
+    }
+   }
+  },
+  "rhat": 1.02107,
+  "target": "O",
+  "variogram": {
+   "apart": 0.11331,
+   "factors": 0.119107,
+   "rest": 0.129937,
+   "tree": 0.116085
+  },
+  "year": 2021
+ },
+ {
+  "companies": 113,
+  "company": {
+   "apart": 0.0176368,
+   "factors": 0.0175852,
+   "rest": 0.0239066,
+   "tree": 0.0176368
+  },
+  "ess": 189.241,
+  "factor_shares": [
+   0.07577,
+   0.238544
+  ],
+  "industries": {
+   "autos": {
+    "companies": 9,
+    "miss": {
+     "hier": 0.0103225,
+     "rest": 0.0103703,
+     "share": 0.00210432
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00654986,
+      "held80": true,
+      "rank": 0.87175,
+      "width80": 0.0250801
+     },
+     "factors": {
+      "crps": 0.00624499,
+      "held80": true,
+      "rank": 0.82275,
+      "width80": 0.0313808
+     },
+     "rest": {
+      "crps": 0.00501558,
+      "held80": true,
+      "rank": 0.78375,
+      "width80": 0.0292428
+     },
+     "tree": {
+      "crps": 0.0063973,
+      "held80": true,
+      "rank": 0.8375,
+      "width80": 0.0285025
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0382472,
+     "rest": 0.0112808,
+     "share": 0.0589624
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.026982,
+      "held80": false,
+      "rank": 0.0485,
+      "width80": 0.0544069
+     },
+     "factors": {
+      "crps": 0.0257462,
+      "held80": false,
+      "rank": 0.0775,
+      "width80": 0.0669123
+     },
+     "rest": {
+      "crps": 0.00846629,
+      "held80": true,
+      "rank": 0.1335,
+      "width80": 0.0379583
+     },
+     "tree": {
+      "crps": 0.0266747,
+      "held80": false,
+      "rank": 0.0555,
+      "width80": 0.0561436
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.00132334,
+     "rest": 0.00366492,
+     "share": 0.000308355
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00100979,
+      "held80": true,
+      "rank": 0.6465,
+      "width80": 0.00901714
+     },
+     "factors": {
+      "crps": 0.00134794,
+      "held80": true,
+      "rank": 0.5945,
+      "width80": 0.0135974
+     },
+     "rest": {
+      "crps": 0.00240697,
+      "held80": true,
+      "rank": 0.576,
+      "width80": 0.0254528
+     },
+     "tree": {
+      "crps": 0.00156275,
+      "held80": true,
+      "rank": 0.57575,
+      "width80": 0.0162288
+     }
+    }
+   },
+   "electronics": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.000687004,
+     "rest": 0.0017309,
+     "share": 0.00110863
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00117867,
+      "held80": true,
+      "rank": 0.571,
+      "width80": 0.0124044
+     },
+     "factors": {
+      "crps": 0.00177322,
+      "held80": true,
+      "rank": 0.5375,
+      "width80": 0.0199178
+     },
+     "rest": {
+      "crps": 0.00216621,
+      "held80": true,
+      "rank": 0.47625,
+      "width80": 0.0250483
+     },
+     "tree": {
+      "crps": 0.00167185,
+      "held80": true,
+      "rank": 0.5395,
+      "width80": 0.018721
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.00771944,
+     "rest": 0.0143521,
+     "share": 0.00412702
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00473669,
+      "held80": true,
+      "rank": 0.849,
+      "width80": 0.0195208
+     },
+     "factors": {
+      "crps": 0.00468276,
+      "held80": true,
+      "rank": 0.77525,
+      "width80": 0.0279119
+     },
+     "rest": {
+      "crps": 0.00760159,
+      "held80": false,
+      "rank": 0.9155,
+      "width80": 0.0202968
+     },
+     "tree": {
+      "crps": 0.00464953,
+      "held80": true,
+      "rank": 0.80575,
+      "width80": 0.0241426
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 3,
+    "miss": {
+     "hier": 0.00733173,
+     "rest": 0.0093899,
+     "share": 0.00576399
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00473753,
+      "held80": true,
+      "rank": 0.253,
+      "width80": 0.0328307
+     },
+     "factors": {
+      "crps": 0.00461842,
+      "held80": true,
+      "rank": 0.27275,
+      "width80": 0.034074
+     },
+     "rest": {
+      "crps": 0.00672324,
+      "held80": true,
+      "rank": 0.18925,
+      "width80": 0.0407565
+     },
+     "tree": {
+      "crps": 0.00482194,
+      "held80": true,
+      "rank": 0.26675,
+      "width80": 0.0343386
+     }
+    }
+   },
+   "internet": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0150267,
+     "rest": 0.00570141,
+     "share": 0.00707175
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00922678,
+      "held80": true,
+      "rank": 0.80575,
+      "width80": 0.0504591
+     },
+     "factors": {
+      "crps": 0.00946079,
+      "held80": true,
+      "rank": 0.753,
+      "width80": 0.0644217
+     },
+     "rest": {
+      "crps": 0.00332217,
+      "held80": true,
+      "rank": 0.66125,
+      "width80": 0.0327024
+     },
+     "tree": {
+      "crps": 0.00921361,
+      "held80": true,
+      "rank": 0.79525,
+      "width80": 0.0519041
+     }
+    }
+   },
+   "leisure": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0273943,
+     "rest": 0.00939355,
+     "share": 0.0110677
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0159554,
+      "held80": true,
+      "rank": 0.205,
+      "width80": 0.0894086
+     },
+     "factors": {
+      "crps": 0.0168196,
+      "held80": true,
+      "rank": 0.2365,
+      "width80": 0.107817
+     },
+     "rest": {
+      "crps": 0.00677442,
+      "held80": true,
+      "rank": 0.1775,
+      "width80": 0.0415847
+     },
+     "tree": {
+      "crps": 0.0159434,
+      "held80": true,
+      "rank": 0.2095,
+      "width80": 0.0896232
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0134752,
+     "rest": 0.0236759,
+     "share": 0.00981649
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00923366,
+      "held80": true,
+      "rank": 0.7365,
+      "width80": 0.0652011
+     },
+     "factors": {
+      "crps": 0.00987229,
+      "held80": true,
+      "rank": 0.6755,
+      "width80": 0.0894805
+     },
+     "rest": {
+      "crps": 0.0152105,
+      "held80": false,
+      "rank": 0.95225,
+      "width80": 0.0270994
+     },
+     "tree": {
+      "crps": 0.00931836,
+      "held80": true,
+      "rank": 0.7415,
+      "width80": 0.0642551
+     }
+    }
+   },
+   "railways": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.0236564,
+     "rest": 0.0570512,
+     "share": 0.0570512
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0151666,
+      "held80": true,
+      "rank": 0.84875,
+      "width80": 0.0650963
+     },
+     "factors": {
+      "crps": 0.0144776,
+      "held80": true,
+      "rank": 0.779,
+      "width80": 0.0873929
+     },
+     "rest": {
+      "crps": 0.0495105,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0204155
+     },
+     "tree": {
+      "crps": 0.014978,
+      "held80": true,
+      "rank": 0.8425,
+      "width80": 0.0656933
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.00665218,
+     "rest": 0.00773924,
+     "share": 0.00720756
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00458651,
+      "held80": false,
+      "rank": 0.07,
+      "width80": 0.0117711
+     },
+     "factors": {
+      "crps": 0.00400813,
+      "held80": true,
+      "rank": 0.19325,
+      "width80": 0.0200555
+     },
+     "rest": {
+      "crps": 0.00630768,
+      "held80": false,
+      "rank": 0.09525,
+      "width80": 0.0219957
+     },
+     "tree": {
+      "crps": 0.00406156,
+      "held80": true,
+      "rank": 0.16275,
+      "width80": 0.0178969
+     }
+    }
+   },
+   "retail": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00123814,
+     "rest": 0.00544011,
+     "share": 3.60167e-05
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00131211,
+      "held80": true,
+      "rank": 0.611,
+      "width80": 0.0129554
+     },
+     "factors": {
+      "crps": 0.00156037,
+      "held80": true,
+      "rank": 0.584,
+      "width80": 0.0165573
+     },
+     "rest": {
+      "crps": 0.00364895,
+      "held80": true,
+      "rank": 0.625,
+      "width80": 0.0419427
+     },
+     "tree": {
+      "crps": 0.00163918,
+      "held80": true,
+      "rank": 0.58725,
+      "width80": 0.0169661
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.00107115,
+     "rest": 0.00221798,
+     "share": 0.000535504
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00142667,
+      "held80": true,
+      "rank": 0.42025,
+      "width80": 0.0150546
+     },
+     "factors": {
+      "crps": 0.00182884,
+      "held80": true,
+      "rank": 0.43675,
+      "width80": 0.0201168
+     },
+     "rest": {
+      "crps": 0.00313717,
+      "held80": true,
+      "rank": 0.34,
+      "width80": 0.0312548
+     },
+     "tree": {
+      "crps": 0.00182121,
+      "held80": true,
+      "rank": 0.4335,
+      "width80": 0.0192018
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0114372,
+     "rest": 0.0107104,
+     "share": 0.022011
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00736201,
+      "held80": false,
+      "rank": 0.911,
+      "width80": 0.0209994
+     },
+     "factors": {
+      "crps": 0.00710872,
+      "held80": true,
+      "rank": 0.87725,
+      "width80": 0.0250607
+     },
+     "rest": {
+      "crps": 0.00557215,
+      "held80": true,
+      "rank": 0.7495,
+      "width80": 0.0371533
+     },
+     "tree": {
+      "crps": 0.00716651,
+      "held80": true,
+      "rank": 0.8875,
+      "width80": 0.0242432
+     }
+    }
+   },
+   "transport": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0364612,
+     "rest": 0.0547855,
+     "share": 0.0591962
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0222859,
+      "held80": true,
+      "rank": 0.86675,
+      "width80": 0.086154
+     },
+     "factors": {
+      "crps": 0.0219785,
+      "held80": true,
+      "rank": 0.8355,
+      "width80": 0.0990965
+     },
+     "rest": {
+      "crps": 0.0451604,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0304827
+     },
+     "tree": {
+      "crps": 0.0221403,
+      "held80": true,
+      "rank": 0.859,
+      "width80": 0.0857364
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0416105,
+     "rest": 0.0326011,
+     "share": 0.0369934
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0331874,
+      "held80": false,
+      "rank": 0.9885,
+      "width80": 0.0373813
+     },
+     "factors": {
+      "crps": 0.0296653,
+      "held80": false,
+      "rank": 0.95725,
+      "width80": 0.0571036
+     },
+     "rest": {
+      "crps": 0.0243658,
+      "held80": false,
+      "rank": 0.997,
+      "width80": 0.0242213
+     },
+     "tree": {
+      "crps": 0.0315581,
+      "held80": false,
+      "rank": 0.9805,
+      "width80": 0.0473691
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 113,
+   "miss": {
+    "hier": 0.00946931,
+    "rest": 0.0121407,
+    "share": 0.00779272
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.00731987,
+     "held80": false,
+     "rank": 0.971,
+     "width80": 0.0106938
+    },
+    "factors": {
+     "crps": 0.0060978,
+     "held80": false,
+     "rank": 0.9025,
+     "width80": 0.0190424
+    },
+    "rest": {
+     "crps": 0.00664402,
+     "held80": false,
+     "rank": 0.96225,
+     "width80": 0.011266
+    },
+    "tree": {
+     "crps": 0.00685529,
+     "held80": false,
+     "rank": 0.9575,
+     "width80": 0.0135383
+    }
+   }
+  },
+  "rhat": 1.00941,
+  "target": "O",
+  "variogram": {
+   "apart": 0.105139,
+   "factors": 0.110998,
+   "rest": 0.132166,
+   "tree": 0.107594
+  },
+  "year": 2022
+ },
+ {
+  "companies": 114,
+  "company": {
+   "apart": 0.0141657,
+   "factors": 0.0142086,
+   "rest": 0.0177287,
+   "tree": 0.0141657
+  },
+  "ess": 193.733,
+  "factor_shares": [
+   0.0784234,
+   0.205507
+  ],
+  "industries": {
+   "autos": {
+    "companies": 9,
+    "miss": {
+     "hier": 0.0135708,
+     "rest": 0.0207998,
+     "share": 0.0081872
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00851252,
+      "held80": true,
+      "rank": 0.86875,
+      "width80": 0.0328556
+     },
+     "factors": {
+      "crps": 0.00822743,
+      "held80": true,
+      "rank": 0.8185,
+      "width80": 0.0416597
+     },
+     "rest": {
+      "crps": 0.0105949,
+      "held80": true,
+      "rank": 0.87125,
+      "width80": 0.0332726
+     },
+     "tree": {
+      "crps": 0.00837485,
+      "held80": true,
+      "rank": 0.84475,
+      "width80": 0.0357457
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0267413,
+     "rest": 0.00275773,
+     "share": 0.0312177
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0166755,
+      "held80": true,
+      "rank": 0.8675,
+      "width80": 0.0669202
+     },
+     "factors": {
+      "crps": 0.0161322,
+      "held80": true,
+      "rank": 0.8285,
+      "width80": 0.0749117
+     },
+     "rest": {
+      "crps": 0.00324991,
+      "held80": true,
+      "rank": 0.4685,
+      "width80": 0.0421672
+     },
+     "tree": {
+      "crps": 0.0166334,
+      "held80": true,
+      "rank": 0.85775,
+      "width80": 0.0686396
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.000501685,
+     "rest": 0.00229038,
+     "share": 0.00147022
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.000610125,
+      "held80": true,
+      "rank": 0.57075,
+      "width80": 0.00663676
+     },
+     "factors": {
+      "crps": 0.000801567,
+      "held80": true,
+      "rank": 0.5605,
+      "width80": 0.00892893
+     },
+     "rest": {
+      "crps": 0.00270792,
+      "held80": true,
+      "rank": 0.42025,
+      "width80": 0.0275379
+     },
+     "tree": {
+      "crps": 0.000758358,
+      "held80": true,
+      "rank": 0.55325,
+      "width80": 0.00845594
+     }
+    }
+   },
+   "electronics": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.00334569,
+     "rest": 0.00369167,
+     "share": 0.00241106
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00220727,
+      "held80": true,
+      "rank": 0.709,
+      "width80": 0.0164012
+     },
+     "factors": {
+      "crps": 0.00263646,
+      "held80": true,
+      "rank": 0.6485,
+      "width80": 0.0243094
+     },
+     "rest": {
+      "crps": 0.00253638,
+      "held80": true,
+      "rank": 0.47425,
+      "width80": 0.028517
+     },
+     "tree": {
+      "crps": 0.00241604,
+      "held80": true,
+      "rank": 0.66575,
+      "width80": 0.0204043
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.00403667,
+     "rest": 0.00818259,
+     "share": 0.00507663
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0025512,
+      "held80": true,
+      "rank": 0.7245,
+      "width80": 0.0188946
+     },
+     "factors": {
+      "crps": 0.00297685,
+      "held80": true,
+      "rank": 0.659,
+      "width80": 0.0270133
+     },
+     "rest": {
+      "crps": 0.0026186,
+      "held80": true,
+      "rank": 0.652,
+      "width80": 0.0228542
+     },
+     "tree": {
+      "crps": 0.00261528,
+      "held80": true,
+      "rank": 0.704,
+      "width80": 0.0206025
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.00998898,
+     "rest": 0.0130652,
+     "share": 0.0022992
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00585209,
+      "held80": true,
+      "rank": 0.17925,
+      "width80": 0.0282713
+     },
+     "factors": {
+      "crps": 0.00602682,
+      "held80": true,
+      "rank": 0.19575,
+      "width80": 0.0318808
+     },
+     "rest": {
+      "crps": 0.0109536,
+      "held80": false,
+      "rank": 0.1,
+      "width80": 0.0414916
+     },
+     "tree": {
+      "crps": 0.00589181,
+      "held80": true,
+      "rank": 0.19275,
+      "width80": 0.0304623
+     }
+    }
+   },
+   "internet": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0196703,
+     "rest": 0.0175117,
+     "share": 0.00380659
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0121517,
+      "held80": true,
+      "rank": 0.16725,
+      "width80": 0.0557925
+     },
+     "factors": {
+      "crps": 0.0120787,
+      "held80": true,
+      "rank": 0.21375,
+      "width80": 0.0701718
+     },
+     "rest": {
+      "crps": 0.0157381,
+      "held80": false,
+      "rank": 0.02625,
+      "width80": 0.0365834
+     },
+     "tree": {
+      "crps": 0.0120073,
+      "held80": true,
+      "rank": 0.174,
+      "width80": 0.0549291
+     }
+    }
+   },
+   "leisure": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0279688,
+     "rest": 0.00692097,
+     "share": 0.00420137
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0177828,
+      "held80": true,
+      "rank": 0.28225,
+      "width80": 0.136253
+     },
+     "factors": {
+      "crps": 0.0187976,
+      "held80": true,
+      "rank": 0.298,
+      "width80": 0.156852
+     },
+     "rest": {
+      "crps": 0.00363982,
+      "held80": true,
+      "rank": 0.62625,
+      "width80": 0.0396353
+     },
+     "tree": {
+      "crps": 0.0179164,
+      "held80": true,
+      "rank": 0.27825,
+      "width80": 0.137127
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.024803,
+     "rest": 0.0235184,
+     "share": 0.0144778
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.014632,
+      "held80": true,
+      "rank": 0.16275,
+      "width80": 0.065781
+     },
+     "factors": {
+      "crps": 0.0150253,
+      "held80": true,
+      "rank": 0.2375,
+      "width80": 0.0950599
+     },
+     "rest": {
+      "crps": 0.0222323,
+      "held80": false,
+      "rank": 0.00125,
+      "width80": 0.030607
+     },
+     "tree": {
+      "crps": 0.0148441,
+      "held80": true,
+      "rank": 0.162,
+      "width80": 0.0669773
+     }
+    }
+   },
+   "railways": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.00317857,
+     "rest": 0.0216772,
+     "share": 0.0216772
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00370806,
+      "held80": true,
+      "rank": 0.40075,
+      "width80": 0.0382705
+     },
+     "factors": {
+      "crps": 0.00495587,
+      "held80": true,
+      "rank": 0.429,
+      "width80": 0.0543126
+     },
+     "rest": {
+      "crps": 0.0115188,
+      "held80": false,
+      "rank": 0.94875,
+      "width80": 0.0231426
+     },
+     "tree": {
+      "crps": 0.00397941,
+      "held80": true,
+      "rank": 0.404,
+      "width80": 0.0407518
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.0119403,
+     "rest": 0.0208418,
+     "share": 0.0192141
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00832487,
+      "held80": false,
+      "rank": 0.94325,
+      "width80": 0.0188125
+     },
+     "factors": {
+      "crps": 0.00738737,
+      "held80": true,
+      "rank": 0.85975,
+      "width80": 0.029142
+     },
+     "rest": {
+      "crps": 0.0112561,
+      "held80": false,
+      "rank": 0.9225,
+      "width80": 0.0253858
+     },
+     "tree": {
+      "crps": 0.00788192,
+      "held80": false,
+      "rank": 0.91675,
+      "width80": 0.0224293
+     }
+    }
+   },
+   "retail": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00120005,
+     "rest": 0.00347244,
+     "share": 0.00113084
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00111272,
+      "held80": true,
+      "rank": 0.63275,
+      "width80": 0.010563
+     },
+     "factors": {
+      "crps": 0.00122273,
+      "held80": true,
+      "rank": 0.60575,
+      "width80": 0.0127602
+     },
+     "rest": {
+      "crps": 0.00350717,
+      "held80": true,
+      "rank": 0.5085,
+      "width80": 0.0467079
+     },
+     "tree": {
+      "crps": 0.00131029,
+      "held80": true,
+      "rank": 0.61075,
+      "width80": 0.0129942
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.00209501,
+     "rest": 0.00106813,
+     "share": 0.00151954
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00157553,
+      "held80": true,
+      "rank": 0.326,
+      "width80": 0.0136496
+     },
+     "factors": {
+      "crps": 0.0018694,
+      "held80": true,
+      "rank": 0.37075,
+      "width80": 0.0181273
+     },
+     "rest": {
+      "crps": 0.00370401,
+      "held80": true,
+      "rank": 0.3355,
+      "width80": 0.0359969
+     },
+     "tree": {
+      "crps": 0.00168685,
+      "held80": true,
+      "rank": 0.3515,
+      "width80": 0.0154622
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00524625,
+     "rest": 0.00741873,
+     "share": 0.0108848
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00333009,
+      "held80": true,
+      "rank": 0.271,
+      "width80": 0.0240397
+     },
+     "factors": {
+      "crps": 0.00345002,
+      "held80": true,
+      "rank": 0.30425,
+      "width80": 0.0274555
+     },
+     "rest": {
+      "crps": 0.00706666,
+      "held80": true,
+      "rank": 0.1825,
+      "width80": 0.0406336
+     },
+     "tree": {
+      "crps": 0.00344144,
+      "held80": true,
+      "rank": 0.289,
+      "width80": 0.0255559
+     }
+    }
+   },
+   "transport": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0208807,
+     "rest": 0.00980826,
+     "share": 0.0055871
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0127408,
+      "held80": true,
+      "rank": 0.20675,
+      "width80": 0.069311
+     },
+     "factors": {
+      "crps": 0.0129575,
+      "held80": true,
+      "rank": 0.25225,
+      "width80": 0.0869836
+     },
+     "rest": {
+      "crps": 0.00923094,
+      "held80": true,
+      "rank": 0.1035,
+      "width80": 0.0333689
+     },
+     "tree": {
+      "crps": 0.0127419,
+      "held80": true,
+      "rank": 0.2075,
+      "width80": 0.0710647
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0222876,
+     "rest": 0.00424263,
+     "share": 0.00996282
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0137881,
+      "held80": false,
+      "rank": 0.91725,
+      "width80": 0.0385583
+     },
+     "factors": {
+      "crps": 0.0132624,
+      "held80": true,
+      "rank": 0.83675,
+      "width80": 0.0591618
+     },
+     "rest": {
+      "crps": 0.00250697,
+      "held80": true,
+      "rank": 0.491,
+      "width80": 0.0281938
+     },
+     "tree": {
+      "crps": 0.0130661,
+      "held80": true,
+      "rank": 0.854,
+      "width80": 0.0515751
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 114,
+   "miss": {
+    "hier": 0.00475976,
+    "rest": 0.00696331,
+    "share": 0.000815249
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.00284652,
+     "held80": true,
+     "rank": 0.83475,
+     "width80": 0.0126486
+    },
+    "factors": {
+     "crps": 0.00299605,
+     "held80": true,
+     "rank": 0.719,
+     "width80": 0.0226322
+    },
+    "rest": {
+     "crps": 0.00139353,
+     "held80": true,
+     "rank": 0.63725,
+     "width80": 0.0129064
+    },
+    "tree": {
+     "crps": 0.00283838,
+     "held80": true,
+     "rank": 0.80525,
+     "width80": 0.0146056
+    }
+   }
+  },
+  "rhat": 1.02516,
+  "target": "O",
+  "variogram": {
+   "apart": 0.0676531,
+   "factors": 0.0640446,
+   "rest": 0.147995,
+   "tree": 0.0643539
+  },
+  "year": 2023
+ },
+ {
+  "companies": 113,
+  "company": {
+   "apart": 0.012999,
+   "factors": 0.0130277,
+   "rest": 0.016173,
+   "tree": 0.012999
+  },
+  "ess": 120.916,
+  "factor_shares": [
+   0.0715067,
+   0.189265
+  ],
+  "industries": {
+   "autos": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0113436,
+     "rest": 0.0116812,
+     "share": 0.0161438
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00776827,
+      "held80": false,
+      "rank": 0.0765,
+      "width80": 0.0199228
+     },
+     "factors": {
+      "crps": 0.00726168,
+      "held80": true,
+      "rank": 0.10925,
+      "width80": 0.0243042
+     },
+     "rest": {
+      "crps": 0.0105566,
+      "held80": false,
+      "rank": 0.08525,
+      "width80": 0.0351492
+     },
+     "tree": {
+      "crps": 0.00748839,
+      "held80": false,
+      "rank": 0.09925,
+      "width80": 0.0223121
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0232437,
+     "rest": 0.0734538,
+     "share": 0.0162293
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0142169,
+      "held80": true,
+      "rank": 0.82975,
+      "width80": 0.0674034
+     },
+     "factors": {
+      "crps": 0.0141585,
+      "held80": true,
+      "rank": 0.7915,
+      "width80": 0.0818209
+     },
+     "rest": {
+      "crps": 0.0584823,
+      "held80": false,
+      "rank": 1.0,
+      "width80": 0.0417515
+     },
+     "tree": {
+      "crps": 0.0142577,
+      "held80": true,
+      "rank": 0.82025,
+      "width80": 0.0704517
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.00203867,
+     "rest": 0.00249931,
+     "share": 0.000942787
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00123099,
+      "held80": true,
+      "rank": 0.85875,
+      "width80": 0.00482162
+     },
+     "factors": {
+      "crps": 0.00123963,
+      "held80": true,
+      "rank": 0.806,
+      "width80": 0.00667598
+     },
+     "rest": {
+      "crps": 0.00270965,
+      "held80": true,
+      "rank": 0.4055,
+      "width80": 0.0277973
+     },
+     "tree": {
+      "crps": 0.00122481,
+      "held80": true,
+      "rank": 0.82175,
+      "width80": 0.00590538
+     }
+    }
+   },
+   "electronics": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.00452736,
+     "rest": 0.00791382,
+     "share": 0.000237091
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00276675,
+      "held80": true,
+      "rank": 0.8325,
+      "width80": 0.0124549
+     },
+     "factors": {
+      "crps": 0.00275208,
+      "held80": true,
+      "rank": 0.75425,
+      "width80": 0.0181032
+     },
+     "rest": {
+      "crps": 0.00280606,
+      "held80": true,
+      "rank": 0.606,
+      "width80": 0.0275622
+     },
+     "tree": {
+      "crps": 0.00279098,
+      "held80": true,
+      "rank": 0.76225,
+      "width80": 0.0168795
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.0317053,
+     "rest": 0.0300839,
+     "share": 0.033345
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0283559,
+      "held80": false,
+      "rank": 0.00075,
+      "width80": 0.0148124
+     },
+     "factors": {
+      "crps": 0.0267796,
+      "held80": false,
+      "rank": 0.0015,
+      "width80": 0.0215858
+     },
+     "rest": {
+      "crps": 0.0309018,
+      "held80": false,
+      "rank": 0.0,
+      "width80": 0.0228531
+     },
+     "tree": {
+      "crps": 0.0279701,
+      "held80": false,
+      "rank": 0.00125,
+      "width80": 0.0165018
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0151074,
+     "rest": 0.0177309,
+     "share": 0.00425702
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0106332,
+      "held80": false,
+      "rank": 0.94525,
+      "width80": 0.0223336
+     },
+     "factors": {
+      "crps": 0.0102634,
+      "held80": false,
+      "rank": 0.9255,
+      "width80": 0.0257224
+     },
+     "rest": {
+      "crps": 0.00828231,
+      "held80": true,
+      "rank": 0.80975,
+      "width80": 0.0405228
+     },
+     "tree": {
+      "crps": 0.0104402,
+      "held80": false,
+      "rank": 0.93475,
+      "width80": 0.024147
+     }
+    }
+   },
+   "internet": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0404639,
+     "rest": 0.0596731,
+     "share": 0.0423863
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.03017,
+      "held80": false,
+      "rank": 0.9675,
+      "width80": 0.0485203
+     },
+     "factors": {
+      "crps": 0.0283095,
+      "held80": false,
+      "rank": 0.942,
+      "width80": 0.0600472
+     },
+     "rest": {
+      "crps": 0.0466772,
+      "held80": false,
+      "rank": 0.99975,
+      "width80": 0.0371106
+     },
+     "tree": {
+      "crps": 0.0304169,
+      "held80": false,
+      "rank": 0.96975,
+      "width80": 0.0484249
+     }
+    }
+   },
+   "leisure": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.000105747,
+     "rest": 0.0242302,
+     "share": 0.0264077
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00786794,
+      "held80": true,
+      "rank": 0.50675,
+      "width80": 0.0956131
+     },
+     "factors": {
+      "crps": 0.00888185,
+      "held80": true,
+      "rank": 0.4985,
+      "width80": 0.108736
+     },
+     "rest": {
+      "crps": 0.0211797,
+      "held80": false,
+      "rank": 0.0135,
+      "width80": 0.0401643
+     },
+     "tree": {
+      "crps": 0.00753162,
+      "held80": true,
+      "rank": 0.504,
+      "width80": 0.0947172
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00512607,
+     "rest": 0.015031,
+     "share": 0.0119283
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00514762,
+      "held80": true,
+      "rank": 0.628,
+      "width80": 0.0525844
+     },
+     "factors": {
+      "crps": 0.00644324,
+      "held80": true,
+      "rank": 0.58675,
+      "width80": 0.0698325
+     },
+     "rest": {
+      "crps": 0.00622822,
+      "held80": true,
+      "rank": 0.8095,
+      "width80": 0.0306645
+     },
+     "tree": {
+      "crps": 0.00526593,
+      "held80": true,
+      "rank": 0.628,
+      "width80": 0.0525298
+     }
+    }
+   },
+   "railways": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.00835808,
+     "rest": 0.00305641,
+     "share": 0.00305641
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00473617,
+      "held80": true,
+      "rank": 0.15525,
+      "width80": 0.0203767
+     },
+     "factors": {
+      "crps": 0.00500509,
+      "held80": true,
+      "rank": 0.22625,
+      "width80": 0.0297975
+     },
+     "rest": {
+      "crps": 0.00216124,
+      "held80": true,
+      "rank": 0.41025,
+      "width80": 0.0220433
+     },
+     "tree": {
+      "crps": 0.00464616,
+      "held80": true,
+      "rank": 0.18775,
+      "width80": 0.0235132
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.00477789,
+     "rest": 0.00368679,
+     "share": 0.00263606
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00283873,
+      "held80": true,
+      "rank": 0.19175,
+      "width80": 0.0146538
+     },
+     "factors": {
+      "crps": 0.00301067,
+      "held80": true,
+      "rank": 0.28,
+      "width80": 0.0220509
+     },
+     "rest": {
+      "crps": 0.00224931,
+      "held80": true,
+      "rank": 0.44425,
+      "width80": 0.0253073
+     },
+     "tree": {
+      "crps": 0.00291131,
+      "held80": true,
+      "rank": 0.2405,
+      "width80": 0.0181414
+     }
+    }
+   },
+   "retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.00508407,
+     "rest": 0.00255946,
+     "share": 0.00172672
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00329025,
+      "held80": false,
+      "rank": 0.07175,
+      "width80": 0.00840465
+     },
+     "factors": {
+      "crps": 0.00317782,
+      "held80": true,
+      "rank": 0.11375,
+      "width80": 0.0105983
+     },
+     "rest": {
+      "crps": 0.00458978,
+      "held80": true,
+      "rank": 0.29775,
+      "width80": 0.0437102
+     },
+     "tree": {
+      "crps": 0.00310158,
+      "held80": true,
+      "rank": 0.12325,
+      "width80": 0.0105101
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.00513977,
+     "rest": 0.00189438,
+     "share": 0.00239012
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00346035,
+      "held80": false,
+      "rank": 0.0925,
+      "width80": 0.0100952
+     },
+     "factors": {
+      "crps": 0.00317868,
+      "held80": true,
+      "rank": 0.15425,
+      "width80": 0.0134893
+     },
+     "rest": {
+      "crps": 0.00304541,
+      "held80": true,
+      "rank": 0.4165,
+      "width80": 0.0343265
+     },
+     "tree": {
+      "crps": 0.00339761,
+      "held80": true,
+      "rank": 0.1275,
+      "width80": 0.011831
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00632044,
+     "rest": 0.00212847,
+     "share": 0.0056887
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00368072,
+      "held80": true,
+      "rank": 0.2565,
+      "width80": 0.0247396
+     },
+     "factors": {
+      "crps": 0.00395522,
+      "held80": true,
+      "rank": 0.271,
+      "width80": 0.0287599
+     },
+     "rest": {
+      "crps": 0.00447307,
+      "held80": true,
+      "rank": 0.305,
+      "width80": 0.0395612
+     },
+     "tree": {
+      "crps": 0.00370431,
+      "held80": true,
+      "rank": 0.27275,
+      "width80": 0.0267641
+     }
+    }
+   },
+   "transport": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.00582467,
+     "rest": 0.00591696,
+     "share": 0.00656258
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00411068,
+      "held80": true,
+      "rank": 0.654,
+      "width80": 0.0382889
+     },
+     "factors": {
+      "crps": 0.00473871,
+      "held80": true,
+      "rank": 0.6445,
+      "width80": 0.0467284
+     },
+     "rest": {
+      "crps": 0.00292606,
+      "held80": true,
+      "rank": 0.53975,
+      "width80": 0.032555
+     },
+     "tree": {
+      "crps": 0.00388226,
+      "held80": true,
+      "rank": 0.664,
+      "width80": 0.0363321
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00155478,
+     "rest": 0.00570366,
+     "share": 0.00743736
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00213876,
+      "held80": true,
+      "rank": 0.58925,
+      "width80": 0.0233048
+     },
+     "factors": {
+      "crps": 0.00297567,
+      "held80": true,
+      "rank": 0.55525,
+      "width80": 0.033497
+     },
+     "rest": {
+      "crps": 0.00241049,
+      "held80": true,
+      "rank": 0.523,
+      "width80": 0.0275702
+     },
+     "tree": {
+      "crps": 0.002506,
+      "held80": true,
+      "rank": 0.57075,
+      "width80": 0.0263851
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 113,
+   "miss": {
+    "hier": 0.0043002,
+    "rest": 0.00108204,
+    "share": 0.00508114
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.00269552,
+     "held80": true,
+     "rank": 0.10225,
+     "width80": 0.00852302
+    },
+    "factors": {
+     "crps": 0.00258558,
+     "held80": true,
+     "rank": 0.21125,
+     "width80": 0.0143991
+    },
+    "rest": {
+     "crps": 0.00424007,
+     "held80": false,
+     "rank": 0.08425,
+     "width80": 0.0135365
+    },
+    "tree": {
+     "crps": 0.0025811,
+     "held80": true,
+     "rank": 0.12775,
+     "width80": 0.00965912
+    }
+   }
+  },
+  "rhat": 1.02595,
+  "target": "O",
+  "variogram": {
+   "apart": 0.100947,
+   "factors": 0.0996877,
+   "rest": 0.248778,
+   "tree": 0.0974981
+  },
+  "year": 2024
+ },
+ {
+  "companies": 116,
+  "company": {
+   "apart": 0.011737,
+   "factors": 0.0117614,
+   "rest": 0.0142428,
+   "tree": 0.011737
+  },
+  "ess": 142.479,
+  "factor_shares": [
+   0.0595412,
+   0.201236
+  ],
+  "industries": {
+   "autos": {
+    "companies": 9,
+    "miss": {
+     "hier": 0.0164532,
+     "rest": 0.0188112,
+     "share": 0.0190362
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0128101,
+      "held80": false,
+      "rank": 0.02025,
+      "width80": 0.0159988
+     },
+     "factors": {
+      "crps": 0.0120036,
+      "held80": false,
+      "rank": 0.032,
+      "width80": 0.0203896
+     },
+     "rest": {
+      "crps": 0.0178804,
+      "held80": false,
+      "rank": 0.01225,
+      "width80": 0.0316013
+     },
+     "tree": {
+      "crps": 0.0122848,
+      "held80": false,
+      "rank": 0.0275,
+      "width80": 0.0195236
+     }
+    }
+   },
+   "chip_equipment": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.000305683,
+     "rest": 0.0180918,
+     "share": 0.000926503
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00308783,
+      "held80": true,
+      "rank": 0.523,
+      "width80": 0.0350622
+     },
+     "factors": {
+      "crps": 0.00393136,
+      "held80": true,
+      "rank": 0.508,
+      "width80": 0.0450925
+     },
+     "rest": {
+      "crps": 0.00842743,
+      "held80": true,
+      "rank": 0.856,
+      "width80": 0.0326602
+     },
+     "tree": {
+      "crps": 0.00318608,
+      "held80": true,
+      "rank": 0.53125,
+      "width80": 0.035903
+     }
+    }
+   },
+   "daily_retail": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00133516,
+     "rest": 0.00170324,
+     "share": 9.94497e-05
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.000767056,
+      "held80": true,
+      "rank": 0.22925,
+      "width80": 0.0044632
+     },
+     "factors": {
+      "crps": 0.000829783,
+      "held80": true,
+      "rank": 0.2885,
+      "width80": 0.00607777
+     },
+     "rest": {
+      "crps": 0.00306034,
+      "held80": true,
+      "rank": 0.37775,
+      "width80": 0.0283365
+     },
+     "tree": {
+      "crps": 0.000921691,
+      "held80": true,
+      "rank": 0.30125,
+      "width80": 0.00693041
+     }
+    }
+   },
+   "electronics": {
+    "companies": 8,
+    "miss": {
+     "hier": 0.00402555,
+     "rest": 0.00109614,
+     "share": 0.00672741
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0025526,
+      "held80": true,
+      "rank": 0.1555,
+      "width80": 0.0112089
+     },
+     "factors": {
+      "crps": 0.00247915,
+      "held80": true,
+      "rank": 0.253,
+      "width80": 0.0164629
+     },
+     "rest": {
+      "crps": 0.00397615,
+      "held80": true,
+      "rank": 0.2455,
+      "width80": 0.027
+     },
+     "tree": {
+      "crps": 0.00255642,
+      "held80": true,
+      "rank": 0.249,
+      "width80": 0.0159095
+     }
+    }
+   },
+   "food_drink": {
+    "companies": 11,
+    "miss": {
+     "hier": 0.0285849,
+     "rest": 0.038124,
+     "share": 0.0364496
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0242752,
+      "held80": false,
+      "rank": 0.99475,
+      "width80": 0.0181846
+     },
+     "factors": {
+      "crps": 0.023215,
+      "held80": false,
+      "rank": 0.992,
+      "width80": 0.022962
+     },
+     "rest": {
+      "crps": 0.0273047,
+      "held80": false,
+      "rank": 0.9995,
+      "width80": 0.0216483
+     },
+     "tree": {
+      "crps": 0.023999,
+      "held80": false,
+      "rank": 0.99475,
+      "width80": 0.0190863
+     }
+    }
+   },
+   "household_goods": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.0136731,
+     "rest": 0.0137634,
+     "share": 0.0141116
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00962426,
+      "held80": false,
+      "rank": 0.046,
+      "width80": 0.0189037
+     },
+     "factors": {
+      "crps": 0.00933669,
+      "held80": false,
+      "rank": 0.06225,
+      "width80": 0.0218847
+     },
+     "rest": {
+      "crps": 0.0120774,
+      "held80": false,
+      "rank": 0.082,
+      "width80": 0.0397528
+     },
+     "tree": {
+      "crps": 0.00928998,
+      "held80": false,
+      "rank": 0.06075,
+      "width80": 0.0211906
+     }
+    }
+   },
+   "internet": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.0240357,
+     "rest": 0.016145,
+     "share": 0.0277518
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.015627,
+      "held80": false,
+      "rank": 0.09075,
+      "width80": 0.0440987
+     },
+     "factors": {
+      "crps": 0.0151135,
+      "held80": true,
+      "rank": 0.122,
+      "width80": 0.0545394
+     },
+     "rest": {
+      "crps": 0.0151412,
+      "held80": false,
+      "rank": 0.028,
+      "width80": 0.0340893
+     },
+     "tree": {
+      "crps": 0.0157075,
+      "held80": false,
+      "rank": 0.08925,
+      "width80": 0.044462
+     }
+    }
+   },
+   "leisure": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.0125452,
+     "rest": 0.0183774,
+     "share": 0.0146496
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0077546,
+      "held80": true,
+      "rank": 0.76675,
+      "width80": 0.0494829
+     },
+     "factors": {
+      "crps": 0.00788869,
+      "held80": true,
+      "rank": 0.723,
+      "width80": 0.0566976
+     },
+     "rest": {
+      "crps": 0.00804667,
+      "held80": true,
+      "rank": 0.82875,
+      "width80": 0.0341834
+     },
+     "tree": {
+      "crps": 0.00790745,
+      "held80": true,
+      "rank": 0.76675,
+      "width80": 0.0495152
+     }
+    }
+   },
+   "pharma": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00901951,
+     "rest": 0.000950087,
+     "share": 0.000433561
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00542016,
+      "held80": true,
+      "rank": 0.2625,
+      "width80": 0.0373957
+     },
+     "factors": {
+      "crps": 0.00622654,
+      "held80": true,
+      "rank": 0.312,
+      "width80": 0.0515316
+     },
+     "rest": {
+      "crps": 0.00301607,
+      "held80": true,
+      "rank": 0.345,
+      "width80": 0.0283961
+     },
+     "tree": {
+      "crps": 0.00550159,
+      "held80": true,
+      "rank": 0.26425,
+      "width80": 0.0384321
+     }
+    }
+   },
+   "railways": {
+    "companies": 13,
+    "miss": {
+     "hier": 0.00323875,
+     "rest": 0.00692742,
+     "share": 0.00692935
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00214613,
+      "held80": true,
+      "rank": 0.271,
+      "width80": 0.0150629
+     },
+     "factors": {
+      "crps": 0.00248917,
+      "held80": true,
+      "rank": 0.3485,
+      "width80": 0.0225645
+     },
+     "rest": {
+      "crps": 0.00202517,
+      "held80": true,
+      "rank": 0.58375,
+      "width80": 0.0212647
+     },
+     "tree": {
+      "crps": 0.00237837,
+      "held80": true,
+      "rank": 0.3075,
+      "width80": 0.0190046
+     }
+    }
+   },
+   "restaurants": {
+    "companies": 12,
+    "miss": {
+     "hier": 0.000939264,
+     "rest": 0.00564512,
+     "share": 0.0047196
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.000960826,
+      "held80": true,
+      "rank": 0.58425,
+      "width80": 0.0098438
+     },
+     "factors": {
+      "crps": 0.00146456,
+      "held80": true,
+      "rank": 0.56525,
+      "width80": 0.0158872
+     },
+     "rest": {
+      "crps": 0.00215206,
+      "held80": true,
+      "rank": 0.54825,
+      "width80": 0.024769
+     },
+     "tree": {
+      "crps": 0.00124111,
+      "held80": true,
+      "rank": 0.56675,
+      "width80": 0.0137742
+     }
+    }
+   },
+   "retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.000739805,
+     "rest": 0.000592442,
+     "share": 0.00058189
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.000627558,
+      "held80": true,
+      "rank": 0.62425,
+      "width80": 0.00610327
+     },
+     "factors": {
+      "crps": 0.000754009,
+      "held80": true,
+      "rank": 0.601,
+      "width80": 0.00753103
+     },
+     "rest": {
+      "crps": 0.00364758,
+      "held80": true,
+      "rank": 0.39075,
+      "width80": 0.0425511
+     },
+     "tree": {
+      "crps": 0.000778802,
+      "held80": true,
+      "rank": 0.59725,
+      "width80": 0.00787316
+     }
+    }
+   },
+   "specialty_retail": {
+    "companies": 6,
+    "miss": {
+     "hier": 0.00348437,
+     "rest": 0.00310542,
+     "share": 0.00583436
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.0021603,
+      "held80": true,
+      "rank": 0.119,
+      "width80": 0.00730508
+     },
+     "factors": {
+      "crps": 0.00211313,
+      "held80": true,
+      "rank": 0.1695,
+      "width80": 0.00962957
+     },
+     "rest": {
+      "crps": 0.00471633,
+      "held80": true,
+      "rank": 0.2395,
+      "width80": 0.0324227
+     },
+     "tree": {
+      "crps": 0.00206324,
+      "held80": true,
+      "rank": 0.163,
+      "width80": 0.00924842
+     }
+    }
+   },
+   "telecom": {
+    "companies": 5,
+    "miss": {
+     "hier": 0.00361771,
+     "rest": 0.000768551,
+     "share": 0.00337067
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00261308,
+      "held80": true,
+      "rank": 0.30475,
+      "width80": 0.0208496
+     },
+     "factors": {
+      "crps": 0.00275888,
+      "held80": true,
+      "rank": 0.33175,
+      "width80": 0.0242096
+     },
+     "rest": {
+      "crps": 0.00370544,
+      "held80": true,
+      "rank": 0.37575,
+      "width80": 0.0394797
+     },
+     "tree": {
+      "crps": 0.00272582,
+      "held80": true,
+      "rank": 0.32475,
+      "width80": 0.0229202
+     }
+    }
+   },
+   "transport": {
+    "companies": 4,
+    "miss": {
+     "hier": 0.00576666,
+     "rest": 0.00757238,
+     "share": 0.00798986
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00378039,
+      "held80": true,
+      "rank": 0.7005,
+      "width80": 0.029975
+     },
+     "factors": {
+      "crps": 0.00406803,
+      "held80": true,
+      "rank": 0.672,
+      "width80": 0.0346652
+     },
+     "rest": {
+      "crps": 0.00311819,
+      "held80": true,
+      "rank": 0.592,
+      "width80": 0.0318232
+     },
+     "tree": {
+      "crps": 0.00391736,
+      "held80": true,
+      "rank": 0.6945,
+      "width80": 0.0311796
+     }
+    }
+   },
+   "utilities": {
+    "companies": 7,
+    "miss": {
+     "hier": 0.00405011,
+     "rest": 0.00327283,
+     "share": 0.00473229
+    },
+    "ways": {
+     "apart": {
+      "crps": 0.00248999,
+      "held80": true,
+      "rank": 0.23975,
+      "width80": 0.0151506
+     },
+     "factors": {
+      "crps": 0.0027596,
+      "held80": true,
+      "rank": 0.31475,
+      "width80": 0.0227359
+     },
+     "rest": {
+      "crps": 0.00525325,
+      "held80": true,
+      "rank": 0.1675,
+      "width80": 0.0253433
+     },
+     "tree": {
+      "crps": 0.00259511,
+      "held80": true,
+      "rank": 0.28625,
+      "width80": 0.0194397
+     }
+    }
+   }
+  },
+  "market": {
+   "companies": 116,
+   "miss": {
+    "hier": 0.00608388,
+    "rest": 0.00398976,
+    "share": 0.00564393
+   },
+   "ways": {
+    "apart": {
+     "crps": 0.00455688,
+     "held80": false,
+     "rank": 0.0205,
+     "width80": 0.00692627
+    },
+    "factors": {
+     "crps": 0.00395496,
+     "held80": false,
+     "rank": 0.089,
+     "width80": 0.0111228
+    },
+    "rest": {
+     "crps": 0.00722556,
+     "held80": false,
+     "rank": 0.014,
+     "width80": 0.0129079
+    },
+    "tree": {
+     "crps": 0.00430591,
+     "held80": false,
+     "rank": 0.041,
+     "width80": 0.00854724
+    }
+   }
+  },
+  "rhat": 1.01564,
+  "target": "O",
+  "variogram": {
+   "apart": 0.130492,
+   "factors": 0.137518,
+   "rest": 0.237638,
+   "tree": 0.137428
+  },
+  "year": 2025
+ }
+]

@@ -1,12 +1,12 @@
-# The front page and seven pages to try
+# The front page and eight pages to try
 
 Everything of the site that is neither Spendscape nor Tokyo Comps: the front page (`index.html` at the root), seven pages that each show one thing about
-forecasting a company's year, and the 404 page, in English and Japanese. No dependency, no request to another site. This file says how they are
+forecasting a company's year, one page to look up any company and ask the tables, and the 404 page, in English and Japanese. No dependency, no request to another site. This file says how they are
 made, where their numbers come from and what they must not say.
 
 **The order.** The front page goes from the question (a year to guess) to the two tools, then to what two studies found, then to the pages, then to the
 test that is still open. Every page has its name at the top and at its end the next one: Beat the sum, The shape of a year, The sky at half-year,
-Inside the forecaster, Who is closer?, When is the total known?, Follow one number. The order, the names and the sentence about each stand once,
+Inside the forecaster, Who is closer?, When is the total known?, Follow one number, Look up a company. The order, the names and the sentence about each stand once,
 in `text.mjs` (`TOUR`, `tour`), and are used on every page, on the front page and in the shared pictures.
 
 **The words.** *Plain sum*: this first half plus last year's second half. *Usual share*: this first half divided by the share of a year it usually has.
@@ -28,6 +28,7 @@ were known when a method was made; what a method does there proves nothing. *8 i
 | `company/` | "Who is closer?": pull the end of a year and see which locked forecast is nearest (below) |
 | `sky/` | "The sky at half-year": every company-year as a star (below) |
 | `tide/` | "When is the total known?": pull the day through a year of reports and see the range of the total (below) |
+| `warehouse/` | "Look up a company": search every company of the census, and query the tables in SQL (below) |
 | `share.png`, `share-*.png` | the picture a shared link shows: one for the site, one each for three pages; written by `tools/share.mjs` |
 
 The pages are committed as written, so they can be read without JavaScript. The game, the ruler, the map and the day need it. Change `text.mjs` or
@@ -46,6 +47,8 @@ python3 home/tools/sky.py --check      # the stars stand where the cases and the
 node home/tests/browser-company.mjs    # those two pages in three browsers
 python3 home/tools/tide.py --check     # the seasons of "When is the total known?" are the committed ones (standard library)
 node home/tests/browser-tide.mjs       # that page in three browsers
+python3 home/tools/warehouse_page.py --check   # the tables of "Look up a company" are what the warehouse gives (needs the warehouse, below)
+node home/tests/browser-warehouse.mjs  # that page in three browsers
 node home/tests/browser.mjs            # three browsers, if Playwright is there (see the top of the file)
 ```
 
@@ -147,6 +150,73 @@ method, the losing variants and the limits are in `tokyo-comps/docs/TIDE.md`; no
 - The page opens with the newest finished year on 31 December, whatever that year looks like. `#2020` opens another.
 - Every figure in the sentences is counted in `page.mjs` (`facts`), and `tests/tide.test.mjs` fails if a sentence such as "winter tells almost nothing" stops being true.
 - Keyboard: arrow keys go from one day with a report to the next, Page Up and Page Down by thirty days, Home and End to the season's ends.
+
+## Look up a company (`warehouse/`)
+
+The 4,478 filers of the census by name or code: which reports exist, which are held here and, for the 136 whose reports are held, the figures of each fiscal year
+with the report and the label each stands under. Beside it six ready questions and a box for SQL over the same tables. There is no server; the page loads files of this site and works on them itself.
+The five years of Toyota under the search are written into the page by `build.mjs` from `data/years-00.json`, so they need no download.
+
+| File | What it does |
+|---|---|
+| `../tools/warehouse_page.py` | takes the tables from the warehouse ([docs/WAREHOUSE.md](../tokyo-comps/docs/WAREHOUSE.md)) and from nowhere else, and writes `data/` |
+| `data/` | columns as JSON, cut into parts by company; `index.json` has the rows and the SHA-256 of each file and of the committed files behind them |
+| `tables.js` | loads what is asked for, searches the names, puts a company's years together, finds the reports behind an answer, writes the CSV |
+| `sql.js` | the query engine |
+| `worker.js`, `page.js` | the work runs beside the page, which ends it after 10 seconds, when the visitor says so or when something else is asked. A file whose SHA-256 is not the one in `index.json` is not shown |
+
+**New reports** of a group come with their page: the workflow "Reports of a group" makes these files and puts them into the same pull request ([MARKET.md](../tokyo-comps/docs/MARKET.md#fetching-a-group)). A group with a
+gate that does not hold is `unchecked`: its reports are listed as read, and none of its figures is written. After a newer census, or a refresh that brought new reports of the 136, somebody runs these by hand and commits what they write:
+
+```sh
+cd tokyo-comps
+python3 -m market.release --get reader --work cache/market && python3 -m market.release --get workshop --work cache/market   # what is released; nothing yet
+python3 -m warehouse.build --out cache/warehouse --parts cache/market   # about two minutes for the 136
+cd ..
+python3 home/tools/warehouse_page.py
+node home/build.mjs
+```
+
+`--check` demands the same bytes as long as the committed inputs are the ones `index.json` names. When a newer census or newer reports of the 136 are in the repository it says that the page
+is older and passes, so that a census can be merged by itself.
+
+**Why an engine of its own.** Measured on 28 December 2026 on all four tables with the page's six questions, in Chromium with the processor slowed six times and a line of 1.6 Mbit/s
+with 150 ms delay, on the main thread, on a machine that was busy with other work: read them as sizes, not as a race. The middle column is sql.js 1.17.0, a build of SQLite. DuckDB was not run in the browser; its size decided.
+
+| | This engine | SQLite | DuckDB (1.33.1-dev57.0) |
+|---|---|---|---|
+| Program, packed | 13 KB with `tables.js` | 336 KB | 8.1 MB, 40 seconds on that line |
+| Ready for a first question | 1.6 s, names loaded | 2.6 s, then 11 s to fill the tables | not run |
+| A question, tables loaded | 35 to 200 ms | 25 to 200 ms | not run |
+| Memory of the scripts | 35 MB | 103 MB | not run |
+| The page's security policy | stays as it is | has to allow `'wasm-unsafe-eval'` | the same |
+| Says which reports a row was made of | yes | no | no |
+
+The last line is the reason. The price is a part of SQL: one SELECT with joins on equal columns, no subqueries, no OVER.
+
+**Where engines differ**, this one does the following. The random questions are written for each judge so that this table is all that separates them.
+
+| | Here | SQLite | DuckDB |
+|---|---|---|---|
+| `5/2` | 2.5 | 2 | 2.5 |
+| `x/0` | NULL | NULL | an error or infinity, by its setting |
+| NULL when sorted | last, both ways | first, last with DESC | last |
+| `LIKE` | capitals and full width make no difference | capitals of a to z make none | exact; `ILIKE` is not |
+| a number and a text compared | an error | allowed | converted |
+| rows that tie | no promised order, also under LIMIT | the same | the same |
+
+**How it is checked.** `tests/warehouse.test.mjs` asks 2,000 random questions over small invented tables full of NULLs and ties; Node's own SQLite must give the same rows in the same order. SQLite is
+then asked which rows of the tables belong to each row of the answer, and the engine has to name exactly those. On 28 December 40,000 further questions were compared with DuckDB 2.0.1:
+156,004 rows, no difference; it refused some that divide by zero. `tokyo-comps/tests/test_warehouse_page.py` does the same with 300 (`QUESTIONS=40000` for all). Fourteen faults planted in the engine one by one were all caught. The page's figures are compared with the frozen panels, all of them, value, report and label.
+
+**Sealed companies.** Their names, codes, first and last day and numbers of reports are in `companies`, which is the public census. The script stops if one is in any other table, and a test looks for their codes in the committed files.
+
+**What a hostile question can do.** At most 4,000 characters, 500 operators, 60 brackets deep and 500,000 joined rows; `LIKE` has no regular expressions behind it; nothing is evaluated as code or written as HTML; in a CSV a text
+that a spreadsheet would run as a formula gets an apostrophe. A link may carry a question and it is run on arrival, under the same limits.
+
+**Limits.** `years` and `periods` show the newest report's figure; what was known on an earlier day is a question for the warehouse, except for the first figure of sales and operating income. EDINET's direct address of a
+report has not been checked from here, so the page gives the document number. With 17 times as many companies (invented figures, which pack badly) the first question to `years` took 28 seconds on the slow line and the second 0.2;
+before the reports of the workshop group are shown here, the report numbers and labels should go into files of their own, which only an opened row needs.
 
 ## The score
 

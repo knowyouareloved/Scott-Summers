@@ -99,7 +99,10 @@ jobs:
         name: refresh
         path: ${{ runner.temp }}/refresh
     - name: Only what a refresh may change
-      run: python3 tools/refresh.py --apply "$RUNNER_TEMP/refresh"
+      run: |
+        python3 tools/refresh.py --apply "$RUNNER_TEMP/refresh"
+        python3 tools/checksums.py --write
+        git add SHA256SUMS
     - name: A branch and a pull request
       env:
         GH_TOKEN: ${{ github.token }}

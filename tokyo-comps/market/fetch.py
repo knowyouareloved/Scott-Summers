@@ -15,10 +15,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import gzip
 import hashlib
 import io
 import json
+import random
 import sys
 import time
 from collections import Counter
@@ -35,13 +37,14 @@ from pipeline.facts import write_atomic
 
 from . import census as ce
 from . import gates, seal, split
-from .polite import Polite, Stop
+from .polite import Gone, Polite, Stop
 
 PART = 200
 LINES = ("doc_id", "element", "context", "unit", "value")
 ANNUAL = (ed.ANNUAL_REPORT, ed.ANNUAL_REPORT_AMENDED)
 METRICS = ("revenue", "operating_income")
 GIVE_UP = 3        # parts in which a report may fail before it is left alone
+MARGIN = 14        # days behind EDINET's ten years in which a missing report is no surprise
 
 
 def wanted(rows: Iterable[dict[str, str]], group: str, quarters: bool = False) -> list[dict[str, str]]:
@@ -86,14 +89,18 @@ class Parts:
 
 def read(row: dict[str, str], data: bytes, cfg: dict[str, Any]) -> tuple[list[ps.Fact], dict[str, Any]]:
     """The kept lines of one download, and what may be said about it: counts, names of checks, yes and no."""
-    annual = row["doc_type"] in ANNUAL
-    keep, reader = (ar.keep, pn) if annual else (iy.keep, iy)
+    keep = ar.keep if row["doc_type"] in ANNUAL else iy.keep
     facts = [f for f in ps.read_zip(data) if keep(f)]
+    return facts, judge(row, facts, cfg, {"zip_bytes": len(data), "zip_sha256": hashlib.sha256(data).hexdigest()})
+
+
+def judge(row: dict[str, str], facts: list[ps.Fact], cfg: dict[str, Any], download: dict[str, Any]) -> dict[str, Any]:
+    """The ledger's entry for one report, from its kept lines."""
     said: dict[str, Any] = {"doc_id": row["doc_id"], "edinet_code": row["edinet_code"], "doc_type": row["doc_type"],
-                            "listed_on": row["listed_on"], "zip_bytes": len(data), "zip_sha256": hashlib.sha256(data).hexdigest(),
-                            "lines": len(facts), "status": "held"}
+                            "listed_on": row["listed_on"], **download, "lines": len(facts), "status": "held"}
     if not facts:
-        return facts, {**said, "status": "empty"}
+        return {**said, "status": "empty"}
+    reader = pn if row["doc_type"] in ANNUAL else iy
     meta = {"doc_id": row["doc_id"], "doc_type": row["doc_type"], "edinet_code": row["edinet_code"],
             "filing_date": (row["submitted"] or row["listed_on"])[:10], "period_start": row["period_start"] or None,
             "period_end": row["period_end"] or None}
@@ -101,11 +108,11 @@ def read(row: dict[str, str], data: bytes, cfg: dict[str, Any]) -> tuple[list[ps
     try:
         rows = reader.filing_rows(row["sec_code"][:4], facts, meta, cfg)
     except (ValueError, KeyError) as e:
-        return facts, {**said, "read": "no", "why": type(e).__name__}   # its text could quote the report
+        return {**said, "read": "no", "why": type(e).__name__}   # its text could quote the report
     said["read"] = "yes"
     said["checks"] = {k: v for k, v in gates.check(rows, facts, meta).items() if v != "none"}
     said["gives"] = [m for m in METRICS if gates.has(rows, m)]
-    return facts, said
+    return said
 
 
 def as_lines(doc_id: str, facts: list[ps.Fact]) -> Iterator[str]:
@@ -118,31 +125,45 @@ def as_lines(doc_id: str, facts: list[ps.Fact]) -> Iterator[str]:
             yield line
 
 
+def row_of(r: dict[str, str], status: str, why: str, day: object) -> dict[str, Any]:
+    return {**{k: r[k] for k in ("doc_id", "edinet_code", "doc_type", "listed_on")}, "status": status, "why": why, "asked_on": str(day)}
+
+
 def run(client: Any, rows: list[dict[str, str]], parts: Parts, deadline: float, size: int = PART,
-        clock: Callable[[], float] = time.monotonic, log: Callable[..., None] = print) -> tuple[int, str]:
-    """Fetch what is not held. Returns (reports left, why it ended)."""
+        clock: Callable[[], float] = time.monotonic, log: Callable[..., None] = print, oldest: str = "") -> tuple[int, str]:
+    """Fetch what is not held. Returns (reports left, why it ended). `oldest`: the first day EDINET still shows. What was
+    listed before it gets the status `gone` without a question, and so does a clear no in the MARGIN days behind it:
+    vanished reports stand together, and five noes in a row would end the run."""
     cfg = ps.load_elements()
     before = parts.reports()
     todo = [r for r in rows if r["doc_id"] not in before
             or (before[r["doc_id"]]["status"] == "failed" and before[r["doc_id"]]["tried"] < GIVE_UP)]
     todo.sort(key=lambda r: (r["listed_on"], r["doc_id"]))
     n = max((led["part"] for led in parts.ledgers()), default=0)
-    log(f"{parts.group}: {len(todo)} of {len(rows)} reports to fetch, oldest first")
+    header = "\t".join(LINES)
+    edge = (dt.date.fromisoformat(oldest) + dt.timedelta(days=MARGIN)).isoformat() if oldest else ""
+    if gone := [r for r in todo if r["listed_on"] < oldest]:
+        n += 1
+        parts.write(n, header + "\n", {}, [row_of(r, "gone", "older than ten years", client.today) for r in gone])
+        todo = todo[len(gone):]
+    log(f"{parts.group}: {len(todo)} of {len(rows)} reports to fetch, oldest first; {len(gone)} have left EDINET's ten years")
     for start in range(0, len(todo), size):
-        lines, labels, ledger = ["\t".join(LINES)], {}, []
+        lines, labels, ledger = [header], {}, []
         why = ""
         for row in todo[start:start + size]:
             if clock() >= deadline:
                 why = "time budget reached"
                 break
             try:
-                facts, said = read(row, client.zip(row["doc_id"]), cfg)
+                facts, said = read(row, client.zip(row["doc_id"], old=row["listed_on"] < edge), cfg)
             except Stop as e:
                 why = str(e)
                 break
+            except Gone:
+                ledger.append(row_of(row, "gone", "NotFound", client.today))
+                continue
             except Exception as e:  # one bad report must not lose the others; its text is not repeated, only the kind
-                ledger.append({"doc_id": row["doc_id"], "edinet_code": row["edinet_code"], "doc_type": row["doc_type"],
-                               "listed_on": row["listed_on"], "status": "failed", "why": type(e).__name__})
+                ledger.append(row_of(row, "failed", type(e).__name__, client.today))
                 continue
             lines += as_lines(row["doc_id"], facts)
             labels.update({f.element: f.label for f in facts if f.label})
@@ -156,6 +177,30 @@ def run(client: Any, rows: list[dict[str, str]], parts: Parts, deadline: float, 
             return len(todo) - start - len(ledger), why
     failed = sum(r["status"] == "failed" for r in parts.reports().values())
     return 0, f"{failed} reports failed" if failed else ""
+
+
+def lines_of(parts: Parts, led: dict[str, Any]) -> list[str]:
+    data = (parts.root / led["file"]).read_bytes()
+    return gzip.decompress(seal._unwrap(data) if parts.group == "sealed" else data).decode("utf-8").split("\n")[1:-1]
+
+
+def ask_again(client: Any, parts: Parts, n: int, edge: str = "") -> tuple[int, int, int]:
+    """(compared, other lines, other download): n held reports drawn by lot are fetched once more. What an earlier run left in a
+    cache is compared with its own ledger only, and somebody who can write the cache can write both; EDINET they cannot."""
+    held = {d: r for d, r in parts.reports().items() if r["status"] == "held" and r["listed_on"] >= edge}
+    where, compared, other, download = {led["part"]: led for led in parts.ledgers()}, 0, 0, 0
+    drawn = random.SystemRandom().sample(sorted(held), min(n, len(held)))
+    for doc in drawn:
+        try:
+            data = client.zip(doc)
+        except ed.EdinetError:      # withdrawn since, perhaps
+            continue
+        compared += 1
+        keep = ar.keep if held[doc]["doc_type"] in ANNUAL else iy.keep
+        now = set(as_lines(doc, [f for f in ps.read_zip(data) if keep(f)]))
+        other += now != {x for x in lines_of(parts, where[held[doc]["part"]]) if x.startswith(doc + "\t")}
+        download += hashlib.sha256(data).hexdigest() != held[doc]["zip_sha256"]
+    return compared, other, download
 
 
 def summary(parts: Parts) -> dict[str, Any]:
@@ -191,8 +236,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--group", choices=split.GROUPS, required=True)
     ap.add_argument("--also-quarters", action="store_true", help="first- and third-quarter reports too")
     ap.add_argument("--budget-minutes", type=float, default=285.0)
+    ap.add_argument("--ask-again", type=int, default=0, metavar="N", help="first fetch N held reports once more and compare their lines")
     args = ap.parse_args(argv)
     rows = wanted(read_reports(args.census / "reports.csv.gz"), args.group, args.also_quarters)
+    from .quality import why_not_sealed     # here, because quality.py reads what this file writes
+    if args.group == "sealed" and (closed := why_not_sealed()):
+        print("the sealed group is not fetched yet: " + "; ".join(closed), file=sys.stderr)
+        return 1
     parts = Parts(args.work, args.group)
     if bad := parts.damaged():
         print(f"error: these parts are not what was written: {', '.join(bad)}", file=sys.stderr)
@@ -202,7 +252,19 @@ def main(argv: list[str] | None = None) -> int:
     except ed.EdinetError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
-    left, why = run(client, rows, parts, time.monotonic() + args.budget_minutes * 60)
+    oldest = ce.window(client.today)[0]
+    if args.ask_again and parts.ledgers():
+        try:
+            compared, other, download = ask_again(client, parts, args.ask_again, (oldest + dt.timedelta(days=MARGIN)).isoformat())
+        except Stop as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        print(f"{compared} held reports fetched again: {other} have other lines, {download} come as another download")
+        if other:
+            print("error: what is held is not what EDINET shows; delete the caches named reports-... (Actions, Caches) and start again", file=sys.stderr)
+            return 1
+    left, why = run(client, rows, parts, time.monotonic() + args.budget_minutes * 60,
+                    oldest=oldest.isoformat())
     write_atomic(parts.root / "summary.json", json.dumps(summary(parts), ensure_ascii=False, indent=1) + "\n")
     print(f"{args.group}: {client.asked} requests, {client.bytes / 1e6:.0f} MB, {client.warned} answers 429, {left} reports left"
           + (f" ({why})" if why else ""))

@@ -265,3 +265,22 @@ def test_no_company_can_change_its_group_without_this_test():
     from market import split
     groups = " ".join(split.group(f"E{n:05d}") for n in range(1, 50000))
     assert hashlib.sha256(groups.encode()).hexdigest() == "fc933b018ce0f72ede39597263ce3267b7525081b4047c4e6d612b124c2f0297"
+
+
+def test_a_company_that_left_the_market_keeps_its_later_reports_when_its_last_code_leaves_the_window(one_year, tmp_path):
+    """Its reports after that day carry no securities code; with the coded one behind the edge they looked like a stranger's."""
+    lists = {"2025-12-29": [entry("S1000001")], "2026-06-26": [entry("S1000002", secCode=None)], "2026-07-01": [entry("S1000003", "E00003", secCode=None)]}
+    server = Fake(lambda day, times, key: listing(day, lists.get(day, [])))
+    former = census(server, tmp_path / "a")[2]
+    for n in (31, 62):          # the second time the coded report is known from the former census only
+        later, days = TODAY + dt.timedelta(days=n), ce.Days(tmp_path / str(n) / "work")
+        ce.ask(server.client(today=later), days, NEVER, server.clock, quiet)
+        ce.build(days, tmp_path / str(n) / "out", later, former)
+        former = tmp_path / str(n) / "out"
+        assert [r["doc_id"] for r in table(former)] == ["S1000001", "S1000002"]
+
+
+def test_a_seal_of_nothing_gets_no_name(tmp_path, capsys):
+    from market import seal
+    assert seal.main(["--work", str(tmp_path), "--manifest", str(tmp_path / "seal.json")]) == 1
+    assert not (tmp_path / "seal.json").exists() and "no sealed part" in capsys.readouterr().err

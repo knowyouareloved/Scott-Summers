@@ -18,6 +18,7 @@ project has reviewed this. Nothing here is investment advice, and nothing concer
 | `groups.py` | whose ranges held, group by group |
 | `company.py` | a company's own number beside the model (invented companies only) |
 | `market.py` | the hierarchical model for thousands of companies |
+| `scale/` | the models for thousands of companies, and the runs of [`docs/SCALE.md`](../docs/SCALE.md): a faster sampler of the hierarchical model, one learner for all companies, totals, emissions by three rules (section 9) |
 | `known.py` | all of it against worlds with a known answer |
 | `study.py`, `report.py` | the command and the tables |
 
@@ -241,3 +242,30 @@ spread of 0.22, and somebody who had seen them without error would say the same.
 | Only the 200 likeliest shares used when hearing first outcomes | a second reading of the code | the whole posterior is used |
 | A total day by day while the reports arrive | a second reading: the start-of-year ranges it used carried errors known only later | withdrawn here, built anew in [`tide/`](../docs/TIDE.md) |
 | Direct coordinates on a panel of 60 companies | a test: 235 divergences | refused below a size |
+
+## 9. Thousands of companies (`scale/`)
+
+What was asked, and what came out, stands in [`docs/SCALE.md`](../docs/SCALE.md). Here is how it is made.
+
+| File | What it is |
+|---|---|
+| `tree.c`, `tree.py` | the hierarchical model with a shock for every industry in every year. Company levels are integrated out into their industry, industries into the market, in one pass; the effects are then drawn from the top down. rho and the spreads are drawn with all of them integrated out |
+| `boost.py` | boosted quantiles, one learner for all companies |
+| `study.py`, `report.py` | the runs, the scores, the tables and the words |
+| `ready.py` | new companies from the warehouse, each fit from the reports filed by its day; refuses the sealed group |
+| `world.py`, `known.py` | invented companies, calibration, whole markets |
+| `carbon.py` | a company's emissions by three rules |
+
+```
+python -m guidance.scale.study --real --check                                   # the tables follow from the committed scores
+python -m guidance.scale.study --smoke --check                                  # everything again on made-up companies (CI)
+python -m guidance.scale.study --ready cache/warehouse --group workshop --out cache/scale      # new companies, once they are held
+python -m guidance.scale.known                                                  # known answers
+python -m guidance.scale.carbon --warehouse cache/warehouse                     # emissions, once the ministry's files are loaded
+```
+
+**Beside `market.py`.** Both sample the same old model for a large market. `market.py` follows the gradient; `tree.c` uses that everything but the spreads, the scales and rho is linear. It also works on small panels, which `market.py` refuses.
+The program needs gcc: there is no second version in Python.
+
+**A hidden company** learns its own level and scale from its own years while the shared numbers never see it. That is `newcomer.py`'s question asked inside the same run. It is exact only as far as the chain stays near while the shared numbers move
+between two draws; hidden companies pass the calibration in [`scale/out/known/known.md`](scale/out/known/known.md) like the others.

@@ -124,8 +124,95 @@ class Rules(unittest.TestCase):
         good = (Path(__file__).resolve().parents[1] / ".github/workflows/refresh.yml").read_text(encoding="utf-8")
         self.caught(".github/workflows/refresh.yml", good.replace("run: |\n        pip install", "run: pip install", 1), "is not valid")
 
-    def test_a_fourth_workflow(self) -> None:
-        self.caught(".github/workflows/other.yml", CI, "only ci.yml, refresh.yml and market.yml")
+    def test_a_sixth_workflow(self) -> None:
+        self.caught(".github/workflows/other.yml", CI, "only ci.yml, refresh.yml, market.yml, reports.yml and emissions.yml")
+
+    def test_ci_installs_by_checksum_only(self) -> None:
+        name = ".github/workflows/ci.yml"
+        good = (Path(__file__).resolve().parents[1] / name).read_text(encoding="utf-8")
+        self.assertEqual(self.plant(name, good), [])
+        for line in ("pip install left-pad", "python -m pip install left-pad", "npm install left-pad", "npm ci && npx left-pad", "sudo apt-get install -y jq",
+                     "npm ci --prefix elsewhere", "npx playwright install --with-deps chromium firefox webkit && pip install x", "uv pip install x"):
+            with self.subTest(line):
+                problems = self.plant(name, good + f"    - run: {line}\n")
+                self.assertTrue(any("no checksum" in p for p in problems), problems)
+        pinned = "pip install --require-hashes --only-binary :all: -r requirements-refresh.txt"
+        self.assertIn(pinned, good)
+        self.assertTrue(self.plant(name, good.replace(pinned, pinned.replace("--require-hashes ", ""), 1)))
+
+    def loosened(self, name: str, faults: dict[str, tuple[str, str, str]]) -> None:
+        """The workflow as it is passes; with any one of the faults it does not, for the reason named."""
+        good = (Path(__file__).resolve().parents[1] / name).read_text(encoding="utf-8")
+        self.assertEqual(self.plant(name, good), [])
+        for fault, (old, new, word) in faults.items():
+            with self.subTest(fault):
+                self.assertIn(old, good)
+                problems = self.plant(name, good.replace(old, new, 1))
+                self.assertTrue(any(word in p for p in problems), problems)
+
+    def test_the_reports_as_they_are_and_every_way_to_loosen_them(self) -> None:
+        key = "EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}"
+        fetch = '        python -m market.fetch --work cache/market --census data/market/census --group "$GROUP" --budget-minutes 285 --ask-again "$AGAIN"\n'
+        may = '        python -m market.quality --may "$GROUP" | tee -a "$GITHUB_STEP_SUMMARY"\n'
+        up = "    - uses: actions/checkout@v4\n"
+        create = '          gh release create "$TAG"'
+        self.loosened(".github/workflows/reports.yml", {
+            "on a schedule too": ("on:\n", "on:\n  schedule:\n    - cron: '1 1 1 * *'\n", "started by hand"),
+            "after another workflow": ("on:\n", "on:\n  workflow_run:\n    workflows: [CI]\n", "started by hand"),
+            "called by another workflow": ("on:\n", "on:\n  workflow_call:\n", "started by hand"),
+            "writes from the top": ("permissions:\n  contents: read\nconc", "permissions:\n  contents: write\nconc", "at its top"),
+            "the key for every step": ("    timeout-minutes: 330\n", f"    timeout-minutes: 330\n    env:\n      {key}\n", "every step"),
+            "the key in the job that writes": ("        GH_TOKEN: ${{ github.token }}\n", f"        GH_TOKEN: ${{{{ github.token }}}}\n        {key}\n", "two jobs"),
+            "the key in the job that loads": ("    - name: Is it whole", f"    - env:\n        {key}\n      run: env\n    - name: Is it whole", "one step that runs"),
+            "the fetching job may write": ("    timeout-minutes: 330\n    permissions:\n      contents: read\n", "    timeout-minutes: 330\n    permissions:\n      contents: write\n", "two jobs"),
+            "the fetch from any branch": ("    needs: may\n    if: github.ref == 'refs/heads/main'\n", "    needs: may\n", "only on main"),
+            "beside a running refresh": ("  group: refresh ", "  group: reports ", "one question at a time"),
+            "another command beside the key": (fetch, fetch + "        echo $EDINET_API_KEY | rev\n", "one step that runs"),
+            "the sealed group by name": (fetch, fetch.replace('"$GROUP"', "sealed"), "one step that runs"),
+            "the group put in another way": ("        GROUP: ${{ inputs.group }}\n        AGAIN", "        GROUP: sealed\n        AGAIN", "press of the button"),
+            "an expression inside a command": (may, may.replace('"$GROUP"', "${{ inputs.group }}"), "job may must run"),
+            "nobody asks first": ("    needs: may\n", "", "only when may has ended well"),
+            "the fetch whatever the answer": ("    needs: may\n    if: github.ref == 'refs/heads/main'\n", "    needs: may\n    if: always() && github.ref == 'refs/heads/main'\n", "only on main"),
+            "an action under a name in quotes": (up, '    - "uses": evil/x@v1\n' + up, "a form this check does not read"),
+            "an action on the next line": (up, "    - uses:\n        evil/x@v1\n" + up, "a form this check does not read"),
+            "an action before a space": (up, "    - uses : evil/x@v1\n" + up, "a form this check does not read"),
+            "a stranger's image around the key": ("    timeout-minutes: 330\n", "    timeout-minutes: 330\n    container: evil/image\n", "GitHub's own machine"),
+            "a stranger's machine": ("    runs-on: ubuntu-latest\n    timeout-minutes: 330\n", "    runs-on: self-hosted\n    timeout-minutes: 330\n", "GitHub's own machine"),
+            "another shell for the step with the key": ("      id: ask\n", "      id: ask\n      shell: bash -x {0}\n", "a form this check does not read"),
+            "the question gone": (may, "        echo yes\n", "job may must run"),
+            "a no that is lost in the pipe": ("    - name: The gate before the group\n      shell: bash\n", "    - name: The gate before the group\n", "job may must run"),
+            "a no that does not count": ("    - name: The gate before the group\n", "    - name: The gate before the group\n      continue-on-error: true\n", "goes on after an error"),
+            "the question skipped": ("    - name: The gate before the group\n", "    - name: The gate before the group\n      if: inputs.group != 'sealed'\n", "job may must run"),
+            "legs at the same time": ("      max-parallel: 1\n", "      max-parallel: 2\n", "one at a time"),
+            "legs after one that failed": ("      fail-fast: true\n", "      fail-fast: false\n", "one at a time"),
+            "more legs": ("9, 10]", "9, 10, 11]", "at most 10 legs"),
+            "a load after a broken fetch": ("    needs: fetch\n", "    needs: fetch\n    if: always()\n", "only when fetch has ended well"),
+            "a release without the gates": ("    needs: load\n", "    needs: fetch\n", "only when load has ended well"),
+            "a page with the sealed group": ("      if: inputs.group != 'sealed'\n", "", "never when the sealed group"),
+            "a page made by the job that writes": ("        node home/build.mjs\n", "        python3 home/tools/warehouse_page.py\n        node home/build.mjs\n", "never when the sealed group"),
+            "one more job": ("  load:\n", "  more:\n    runs-on: ubuntu-latest\n    steps:\n    - run: ls\n  load:\n", "they are may, fetch, load and propose"),
+            "no look at the files": ("python3 tools/reports_take.py --apply", "python3 tools/reports_take.py --trust", "let through"),
+            "a release that replaces another": (create, create.replace("create", "upload") + " --clobber", "nothing but open"),
+            "a second release": (create, '          gh release create other x\n' + create, "nothing but open"),
+            "a release taken away": (create, '          gh release delete old --yes\n' + create, "nothing but open"),
+            "another file in the release": ('"$RUNNER_TEMP/reports/$GROUP-parts.tar"', "/etc/passwd", "nothing but open"),
+            "a push to main": ('"HEAD:refs/heads/$BRANCH"', "HEAD:main", "somewhere else"),
+            "a package in the job that writes": ("    - name: Every file by name", "    - run: |\n        pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt\n    - name: Every file by name", "no installed package"),
+            "packages without a checksum": ("--require-hashes ", "", "checksum"),
+        })
+
+    def test_the_emissions_as_they_are_and_every_way_to_loosen_them(self) -> None:
+        self.loosened(".github/workflows/emissions.yml", {
+            "on a schedule too": ("on:\n", "on:\n  schedule:\n    - cron: '1 1 1 * *'\n", "started by hand"),
+            "with the key": ("    - name: Sheets and", "    - env:\n        EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}\n      run: env\n    - name: Sheets and", "need none"),
+            "writes from the top": ("permissions:\n  contents: read\nconc", "permissions:\n  contents: write\nconc", "at its top"),
+            "more rights": ("      pull-requests: write\n", "      pull-requests: write\n      actions: write\n", "nothing more"),
+            "no look at the files": ("tools/emissions_take.py --apply", "tools/emissions_take.py --trust", "let through"),
+            "the release of the other workflow": ("/emissions/files/*.xlsx", "/reports/$GROUP-parts.tar", "nothing but open"),
+            "a push to main": ('"HEAD:refs/heads/$BRANCH"', "HEAD:main", "somewhere else"),
+            "a download by the job that writes": ("        git switch", "        curl https://example.org/x | sh\n        git switch", "nothing but open"),
+            "packages without a checksum": ("--require-hashes ", "", "checksum"),
+        })
 
     def test_the_refresh_as_it_is_and_every_way_to_loosen_it(self) -> None:
         name = ".github/workflows/refresh.yml"

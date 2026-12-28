@@ -1,0 +1,117 @@
+# The environment ministry's files of company emissions (tokyo-comps/docs/EMISSIONS.md). Started by hand: Actions, "Emissions of the
+# companies", Run workflow. Twelve files, one every five seconds, about ten minutes in all. It needs no key.
+#
+#   take     can only read. Asks for the files, adds those saved by hand in data/emissions/by-hand, checks them, makes the table.
+#   propose  may write, runs no installed package. Looks at every file (tools/emissions_take.py), puts the ministry's files into a
+#            release and opens a pull request with the table. A person reads and merges it.
+# Nobody here has seen the inside of the ministry's Excel files. If the first run stops at a heading it does not know, the files
+# themselves are kept with the run (at the bottom of its page) and its log names the headings. tools/land_check.py keeps this file to it.
+# If the ministry's server refuses GitHub's machines, the first step ends red and nothing is asked twice. Then the same commands go on any
+# computer (docs/EMISSIONS.md, "Run it").
+name: Emissions of the companies
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: emissions
+  cancel-in-progress: false
+jobs:
+  take:
+    name: 'take: read only'
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - run: |
+        pip install --require-hashes --only-binary :all: -r tokyo-comps/requirements-refresh.txt -r tokyo-comps/requirements-tools.txt
+    - name: The ministry's files, one every five seconds
+      working-directory: tokyo-comps
+      run: |
+        python -m emissions.fetch --work cache/emissions
+    - name: Files saved by hand, FY2023.xlsx and the like
+      working-directory: tokyo-comps
+      run: |
+        for file in data/emissions/by-hand/FY20[0-9][0-9].xlsx; do
+          [ -e "$file" ] || continue
+          year=$(basename "$file" .xlsx)
+          python -m emissions.fetch --work cache/emissions --take "$file" --year "${year#FY}"
+        done
+    - name: Sheets and headings, no figures
+      working-directory: tokyo-comps
+      run: |
+        python -m emissions.load --work cache/emissions --look
+    # Before the load, so that they can be looked at if it refuses them.
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ministry
+        path: tokyo-comps/cache/emissions/*.xlsx
+        retention-days: 30
+        overwrite: true
+    - name: The checks and the table
+      shell: bash
+      working-directory: tokyo-comps
+      run: |
+        python -m emissions.load --work cache/emissions | tee -a "$GITHUB_STEP_SUMMARY"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: table
+        path: |
+          tokyo-comps/data/emissions/emission.csv.gz
+          tokyo-comps/data/emissions/summary.json
+        retention-days: 30
+        overwrite: true
+  propose:
+    name: 'propose: a release and a pull request'
+    needs: take
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: ministry
+        path: ${{ runner.temp }}/emissions/files
+    - uses: actions/download-artifact@v4
+      with:
+        name: table
+        path: ${{ runner.temp }}/emissions/table
+    - name: Every file by name, looked at, and no other
+      env:
+        TAG: emissions-${{ github.run_id }}
+      run: |
+        python3 tools/emissions_take.py --apply "$RUNNER_TEMP/emissions" --tag "$TAG"
+        python3 tools/checksums.py --write
+    - name: The ministry's files into a release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: emissions-${{ github.run_id }}
+      run: |
+        if [ -z "$(git status --porcelain tokyo-comps/data/emissions)" ]; then echo "Nothing new, so no release."; exit 0; fi
+        gh release view "$TAG" > /dev/null 2>&1 ||
+          gh release create "$TAG" "$RUNNER_TEMP"/emissions/files/*.xlsx --target "$GITHUB_SHA" --latest=false --title "The environment ministry's files" --notes-file "$RUNNER_TEMP/emissions/body.md"
+    - name: A branch and a pull request
+      env:
+        GH_TOKEN: ${{ github.token }}
+        BRANCH: refresh/emissions-${{ github.run_id }}-${{ github.run_attempt }}
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git switch -c "$BRANCH"
+        git add tokyo-comps/data/emissions SHA256SUMS
+        if git diff --cached --quiet; then echo "Nothing new since the last load." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+        git commit -q -m "Data: emissions of the companies"
+        git push origin "HEAD:refs/heads/$BRANCH"
+        gh pr create --base main --head "$BRANCH" --title "Data: emissions of the companies" --body-file "$RUNNER_TEMP/emissions/body.md" ||
+          echo "The table is on the branch $BRANCH; this repository does not let workflows open pull requests, so open it yourself." >> "$GITHUB_STEP_SUMMARY"

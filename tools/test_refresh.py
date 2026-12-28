@@ -283,6 +283,7 @@ class Rehearsal(unittest.TestCase):
         run = set(re.findall(r"home/tools/(\w+)\.py --check", "\n".join(command for _, command in rehearse_refresh.CHECKS)))
         self.assertGreaterEqual(len(asked), 7)
         self.assertEqual(asked, run)
+        self.assertIn("python -m arena.score --check", " ".join(command for _, command in rehearse_refresh.CHECKS))
 
 
 class Workflow(unittest.TestCase):

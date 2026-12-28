@@ -1,0 +1,1476 @@
+{
+ "O": {
+  "industries": {
+   "boost": {
+    "company_years": 2,
+    "held80": {
+     "with": 1.0,
+     "without": 1.0
+    },
+    "industries": {
+     "retail": 0.8958078132
+    },
+    "ratio": {
+     "below": 1,
+     "high": null,
+     "low": null,
+     "mean": 0.8958078132,
+     "units": 1,
+     "values": [
+      0.8958078132
+     ]
+    },
+    "word": "cannot tell"
+   },
+   "both": {
+    "company_years": 2,
+    "held80": {
+     "with": 1.0,
+     "without": 1.0
+    },
+    "industries": {
+     "retail": 1.029513617
+    },
+    "ratio": {
+     "below": 0,
+     "high": null,
+     "low": null,
+     "mean": 1.029513617,
+     "units": 1,
+     "values": [
+      1.029513617
+     ]
+    },
+    "word": "cannot tell"
+   },
+   "tree": {
+    "company_years": 2,
+    "held80": {
+     "with": 1.0,
+     "without": 1.0
+    },
+    "industries": {
+     "retail": 0.950569308
+    },
+    "ratio": {
+     "below": 1,
+     "high": null,
+     "low": null,
+     "mean": 0.950569308,
+     "units": 1,
+     "values": [
+      0.950569308
+     ]
+    },
+    "word": "cannot tell"
+   }
+  },
+  "same_years": [
+   2023,
+   2024
+  ],
+  "sizes": {
+   "boost": {
+    "arms": {
+     "12": {
+      "companies": 12.0,
+      "crps": 0.001611723417,
+      "held50": 0.7272727273,
+      "held80": 1.0,
+      "of_all": {
+       "below": 2,
+       "high": 1.173944738,
+       "low": 0.5586444694,
+       "mean": 0.8662946037,
+       "units": 2,
+       "values": [
+        0.8905071943,
+        0.842082013
+       ]
+      }
+     },
+     "all": {
+      "companies": 32.49615362,
+      "crps": 0.001870643083,
+      "held50": 0.6363636364,
+      "held80": 0.9090909091,
+      "of_all": {
+       "below": 0,
+       "high": 1.0,
+       "low": 1.0,
+       "mean": 1.0,
+       "units": 2,
+       "values": [
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "distance_from_80": {
+     "12": 0.2,
+     "all": 0.1
+    },
+    "last_step": {
+     "below": 0,
+     "high": 1.565509943,
+     "low": 0.7449783989,
+     "mean": 1.155244171,
+     "units": 2,
+     "values": [
+      1.122955554,
+      1.187532787
+     ]
+    },
+    "more_companies": "cannot tell",
+    "of_rest": {
+     "below": 2,
+     "high": 1.318962592,
+     "low": -0.8106988089,
+     "mean": 0.2541318913,
+     "units": 2,
+     "values": [
+      0.1703278978,
+      0.3379358849
+     ]
+    },
+    "of_share": {
+     "below": 2,
+     "high": 2.415915196,
+     "low": -1.393189914,
+     "mean": 0.5113626406,
+     "units": 2,
+     "values": [
+      0.3614711038,
+      0.6612541775
+     ]
+    },
+    "ranges": "not more honest",
+    "slope": {
+     "below": 2,
+     "high": 0.3274236296,
+     "low": -0.1277019611,
+     "mean": 0.09986083424,
+     "units": 2,
+     "values": [
+      0.08195125384,
+      0.1177704146
+     ]
+    },
+    "years": [
+     2023,
+     2024
+    ],
+    "years_closer": 1
+   },
+   "both": {
+    "arms": {
+     "12": {
+      "companies": 12.0,
+      "crps": 0.001690219633,
+      "held50": 0.7272727273,
+      "held80": 1.0,
+      "of_all": {
+       "below": 2,
+       "high": 1.422926017,
+       "low": 0.5008398623,
+       "mean": 0.9618829396,
+       "units": 2,
+       "values": [
+        0.9981678167,
+        0.9255980625
+       ]
+      }
+     },
+     "all": {
+      "companies": 32.49615362,
+      "crps": 0.001761467633,
+      "held50": 0.7272727273,
+      "held80": 0.9090909091,
+      "of_all": {
+       "below": 0,
+       "high": 1.0,
+       "low": 1.0,
+       "mean": 1.0,
+       "units": 2,
+       "values": [
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "distance_from_80": {
+     "12": 0.2,
+     "all": 0.1
+    },
+    "last_step": {
+     "below": 0,
+     "high": 1.54012624,
+     "low": 0.5420918619,
+     "mean": 1.041109051,
+     "units": 2,
+     "values": [
+      1.001835546,
+      1.080382555
+     ]
+    },
+    "more_companies": "cannot tell",
+    "of_rest": {
+     "below": 2,
+     "high": 0.8526952629,
+     "low": -0.3828585703,
+     "mean": 0.2349183463,
+     "units": 2,
+     "values": [
+      0.1862982485,
+      0.2835384441
+     ]
+    },
+    "of_share": {
+     "below": 2,
+     "high": 1.488082358,
+     "low": -0.5379065738,
+     "mean": 0.4750878919,
+     "units": 2,
+     "values": [
+      0.3953634984,
+      0.5548122854
+     ]
+    },
+    "ranges": "not more honest",
+    "slope": {
+     "below": 2,
+     "high": 0.355466062,
+     "low": -0.3011938418,
+     "mean": 0.02713611011,
+     "units": 2,
+     "values": [
+      0.001295982498,
+      0.05297623773
+     ]
+    },
+    "years": [
+     2023,
+     2024
+    ],
+    "years_closer": 1
+   },
+   "tree": {
+    "arms": {
+     "12": {
+      "companies": 12.0,
+      "crps": 0.001825752667,
+      "held50": 0.7272727273,
+      "held80": 1.0,
+      "of_all": {
+       "below": 1,
+       "high": 1.546088933,
+       "low": 0.4415476283,
+       "mean": 0.9938182807,
+       "units": 2,
+       "values": [
+        1.037282924,
+        0.9503536377
+       ]
+      }
+     },
+     "all": {
+      "companies": 32.49615362,
+      "crps": 0.0018328825,
+      "held50": 0.7272727273,
+      "held80": 1.0,
+      "of_all": {
+       "below": 0,
+       "high": 1.0,
+       "low": 1.0,
+       "mean": 1.0,
+       "units": 2,
+       "values": [
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "distance_from_80": {
+     "12": 0.2,
+     "all": 0.2
+    },
+    "last_step": {
+     "below": 1,
+     "high": 1.56838255,
+     "low": 0.4479144637,
+     "mean": 1.008148507,
+     "units": 2,
+     "values": [
+      0.9640571315,
+      1.052239882
+     ]
+    },
+    "more_companies": "cannot tell",
+    "of_rest": {
+     "below": 2,
+     "high": 0.5232131431,
+     "low": -0.04252336332,
+     "mean": 0.2403448899,
+     "units": 2,
+     "values": [
+      0.2180826756,
+      0.2626071042
+     ]
+    },
+    "of_share": {
+     "below": 2,
+     "high": 0.8125877528,
+     "low": 0.1640838895,
+     "mean": 0.4883358212,
+     "units": 2,
+     "values": [
+      0.4628166407,
+      0.5138550016
+     ]
+    },
+    "ranges": "not more honest",
+    "slope": {
+     "below": 2,
+     "high": 0.3905222414,
+     "low": -0.3814995586,
+     "mean": 0.004511341414,
+     "units": 2,
+     "values": [
+      -0.02586837527,
+      0.0348910581
+     ]
+    },
+    "years": [
+     2023,
+     2024
+    ],
+    "years_closer": 0
+   }
+  },
+  "sizes_same_years": {
+   "boost": {
+    "12": {
+     "companies": 12.0,
+     "crps": 0.001611723417,
+     "held50": 0.7272727273,
+     "held80": 1.0,
+     "of_all": {
+      "below": 2,
+      "high": 1.173944738,
+      "low": 0.5586444694,
+      "mean": 0.8662946037,
+      "units": 2,
+      "values": [
+       0.8905071943,
+       0.842082013
+      ]
+     }
+    },
+    "all": {
+     "companies": 32.49615362,
+     "crps": 0.001870643083,
+     "held50": 0.6363636364,
+     "held80": 0.9090909091,
+     "of_all": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "both": {
+    "12": {
+     "companies": 12.0,
+     "crps": 0.001690219633,
+     "held50": 0.7272727273,
+     "held80": 1.0,
+     "of_all": {
+      "below": 2,
+      "high": 1.422926017,
+      "low": 0.5008398623,
+      "mean": 0.9618829396,
+      "units": 2,
+      "values": [
+       0.9981678167,
+       0.9255980625
+      ]
+     }
+    },
+    "all": {
+     "companies": 32.49615362,
+     "crps": 0.001761467633,
+     "held50": 0.7272727273,
+     "held80": 0.9090909091,
+     "of_all": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "tree": {
+    "12": {
+     "companies": 12.0,
+     "crps": 0.001825752667,
+     "held50": 0.7272727273,
+     "held80": 1.0,
+     "of_all": {
+      "below": 1,
+      "high": 1.546088933,
+      "low": 0.4415476283,
+      "mean": 0.9938182807,
+      "units": 2,
+      "values": [
+       1.037282924,
+       0.9503536377
+      ]
+     }
+    },
+    "all": {
+     "companies": 32.49615362,
+     "crps": 0.0018328825,
+     "held50": 0.7272727273,
+     "held80": 1.0,
+     "of_all": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   }
+  },
+  "totals": {
+   "shared_shocks": "not better than apart",
+   "ways": {
+    "apart": {
+     "company_crps": 1.0,
+     "industry_crps": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     },
+     "industry_held80": [
+      16,
+      16
+     ],
+     "market_crps": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     },
+     "market_crps_sum": 1.0,
+     "market_held80": [
+      2,
+      2
+     ],
+     "market_width80": 0.006691,
+     "variogram": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "factors": {
+     "company_crps": 0.9934802005,
+     "industry_crps": {
+      "below": 1,
+      "high": 1.251354553,
+      "low": 0.7203963498,
+      "mean": 0.9858754515,
+      "units": 2,
+      "values": [
+       0.9649817931,
+       1.00676911
+      ]
+     },
+     "industry_held80": [
+      16,
+      16
+     ],
+     "market_crps": {
+      "below": 0,
+      "high": 2.033929824,
+      "low": 0.1897309541,
+      "mean": 1.111830389,
+      "units": 2,
+      "values": [
+       1.184401188,
+       1.03925959
+      ]
+     },
+     "market_crps_sum": 1.090290447,
+     "market_held80": [
+      2,
+      2
+     ],
+     "market_width80": 0.007930745,
+     "variogram": {
+      "below": 2,
+      "high": 1.053035534,
+      "low": 0.8401664555,
+      "mean": 0.9466009947,
+      "units": 2,
+      "values": [
+       0.9382244148,
+       0.9549775745
+      ]
+     }
+    },
+    "rest": {
+     "company_crps": 4.048894969,
+     "industry_crps": {
+      "below": 0,
+      "high": 6.443986646,
+      "low": 3.116731136,
+      "mean": 4.780358891,
+      "units": 2,
+      "values": [
+       4.649428547,
+       4.911289235
+      ]
+     },
+     "industry_held80": [
+      14,
+      16
+     ],
+     "market_crps": {
+      "below": 0,
+      "high": 26.47655978,
+      "low": -8.24255484,
+      "mean": 9.11700247,
+      "units": 2,
+      "values": [
+       7.75077568,
+       10.48322926
+      ]
+     },
+     "market_crps_sum": 9.522516071,
+     "market_held80": [
+      1,
+      2
+     ],
+     "market_width80": 0.02496015,
+     "variogram": {
+      "below": 0,
+      "high": 24.49735583,
+      "low": -3.448698566,
+      "mean": 10.52432863,
+      "units": 2,
+      "values": [
+       9.424627541,
+       11.62402972
+      ]
+     }
+    },
+    "tree": {
+     "company_crps": 1.0,
+     "industry_crps": {
+      "below": 1,
+      "high": 1.096567554,
+      "low": 0.9126784797,
+      "mean": 1.004623017,
+      "units": 2,
+      "values": [
+       0.997386825,
+       1.011859209
+      ]
+     },
+     "industry_held80": [
+      16,
+      16
+     ],
+     "market_crps": {
+      "below": 2,
+      "high": 1.142021537,
+      "low": 0.8335011272,
+      "mean": 0.9877613319,
+      "units": 2,
+      "values": [
+       0.9756207905,
+       0.9999018733
+      ]
+     },
+     "market_crps_sum": 0.9913648,
+     "market_held80": [
+      2,
+      2
+     ],
+     "market_width80": 0.006792115,
+     "variogram": {
+      "below": 1,
+      "high": 1.087342341,
+      "low": 0.9066600851,
+      "mean": 0.9970012129,
+      "units": 2,
+      "values": [
+       1.004111214,
+       0.9898912119
+      ]
+     }
+    }
+   },
+   "years": 2
+  },
+  "walk": {
+   "methods": {
+    "boost": {
+     "crps": 0.003482053038,
+     "held50": 0.3157894737,
+     "held80": 0.6428571429,
+     "held80_years": [
+      0.3243243243,
+      0.725
+     ],
+     "of_rest": 0.2820045719
+    },
+    "both": {
+     "crps": 0.003070291274,
+     "held50": 0.4586466165,
+     "held80": 0.7706766917,
+     "held80_years": [
+      0.6216216216,
+      0.875
+     ],
+     "of_rest": 0.2479541286
+    },
+    "rest": {
+     "crps": 0.01298114109,
+     "held50": 0.4887218045,
+     "held80": 0.7744360902,
+     "held80_years": [
+      0.5135135135,
+      0.972972973
+     ],
+     "of_rest": 1.0
+    },
+    "share": {
+     "crps": 0.007272114323,
+     "held50": 0.469924812,
+     "held80": 0.7969924812,
+     "held80_years": [
+      0.6756756757,
+      0.9
+     ],
+     "of_rest": 0.5661377905
+    },
+    "tree": {
+     "crps": 0.003037492444,
+     "held50": 0.522556391,
+     "held80": 0.8308270677,
+     "held80_years": [
+      0.7297297297,
+      0.925
+     ],
+     "of_rest": 0.2449492456
+    },
+    "tree-old": {
+     "crps": 0.003041854289,
+     "held50": 0.484962406,
+     "held80": 0.7932330827,
+     "held80_years": [
+      0.6756756757,
+      0.875
+     ],
+     "of_rest": 0.2454840623
+    }
+   },
+   "n": 266
+  }
+ },
+ "R": {
+  "industries": {
+   "boost": {
+    "company_years": 2,
+    "held80": {
+     "with": 1.0,
+     "without": 1.0
+    },
+    "industries": {
+     "retail": 0.7954996954
+    },
+    "ratio": {
+     "below": 1,
+     "high": null,
+     "low": null,
+     "mean": 0.7954996954,
+     "units": 1,
+     "values": [
+      0.7954996954
+     ]
+    },
+    "word": "cannot tell"
+   },
+   "both": {
+    "company_years": 2,
+    "held80": {
+     "with": 1.0,
+     "without": 1.0
+    },
+    "industries": {
+     "retail": 0.8648475525
+    },
+    "ratio": {
+     "below": 1,
+     "high": null,
+     "low": null,
+     "mean": 0.8648475525,
+     "units": 1,
+     "values": [
+      0.8648475525
+     ]
+    },
+    "word": "cannot tell"
+   },
+   "tree": {
+    "company_years": 2,
+    "held80": {
+     "with": 1.0,
+     "without": 1.0
+    },
+    "industries": {
+     "retail": 0.8972749779
+    },
+    "ratio": {
+     "below": 1,
+     "high": null,
+     "low": null,
+     "mean": 0.8972749779,
+     "units": 1,
+     "values": [
+      0.8972749779
+     ]
+    },
+    "word": "cannot tell"
+   }
+  },
+  "same_years": [
+   2023,
+   2024
+  ],
+  "sizes": {
+   "boost": {
+    "arms": {
+     "12": {
+      "companies": 12.0,
+      "crps": 0.0057654695,
+      "held50": 0.2727272727,
+      "held80": 0.7272727273,
+      "of_all": {
+       "below": 0,
+       "high": 2.046962436,
+       "low": 0.2563236713,
+       "mean": 1.151643054,
+       "units": 2,
+       "values": [
+        1.08117989,
+        1.222106217
+       ]
+      }
+     },
+     "all": {
+      "companies": 34.49637662,
+      "crps": 0.005014109667,
+      "held50": 0.3636363636,
+      "held80": 0.7272727273,
+      "of_all": {
+       "below": 0,
+       "high": 1.0,
+       "low": 1.0,
+       "mean": 1.0,
+       "units": 2,
+       "values": [
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "distance_from_80": {
+     "12": 0.06666666667,
+     "all": 0.25
+    },
+    "last_step": {
+     "below": 2,
+     "high": 1.549183847,
+     "low": 0.1939910983,
+     "mean": 0.8715874728,
+     "units": 2,
+     "values": [
+      0.9249154641,
+      0.8182594816
+     ]
+    },
+    "more_companies": "cannot tell",
+    "of_rest": {
+     "below": 2,
+     "high": 0.648869306,
+     "low": 0.04473791292,
+     "mean": 0.3468036095,
+     "units": 2,
+     "values": [
+      0.3230305236,
+      0.3705766953
+     ]
+    },
+    "of_share": {
+     "below": 2,
+     "high": 2.143191293,
+     "low": -0.3993558191,
+     "mean": 0.8719177369,
+     "units": 2,
+     "values": [
+      0.7718663383,
+      0.9719691356
+     ]
+    },
+    "ranges": "not more honest",
+    "slope": {
+     "below": 2,
+     "high": 0.40418903,
+     "low": -0.5860173581,
+     "mean": -0.09091416404,
+     "units": 2,
+     "values": [
+      -0.05194869761,
+      -0.1298796305
+     ]
+    },
+    "years": [
+     2023,
+     2024
+    ],
+    "years_closer": 0
+   },
+   "both": {
+    "arms": {
+     "12": {
+      "companies": 12.0,
+      "crps": 0.005647183667,
+      "held50": 0.5454545455,
+      "held80": 0.8181818182,
+      "of_all": {
+       "below": 0,
+       "high": 2.074589379,
+       "low": 0.1353816272,
+       "mean": 1.104985503,
+       "units": 2,
+       "values": [
+        1.028676023,
+        1.181294983
+       ]
+      }
+     },
+     "all": {
+      "companies": 34.49637662,
+      "crps": 0.005107903833,
+      "held50": 0.5454545455,
+      "held80": 0.9090909091,
+      "of_all": {
+       "below": 0,
+       "high": 1.0,
+       "low": 1.0,
+       "mean": 1.0,
+       "units": 2,
+       "values": [
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "distance_from_80": {
+     "12": 0.01666666667,
+     "all": 0.1166666667
+    },
+    "last_step": {
+     "below": 2,
+     "high": 1.707242342,
+     "low": 0.1114096354,
+     "mean": 0.9093259889,
+     "units": 2,
+     "values": [
+      0.9721233678,
+      0.8465286099
+     ]
+    },
+    "more_companies": "cannot tell",
+    "of_rest": {
+     "below": 2,
+     "high": 0.8115813557,
+     "low": -0.1027915892,
+     "mean": 0.3543948833,
+     "units": 2,
+     "values": [
+      0.3184135275,
+      0.390376239
+     ]
+    },
+    "of_share": {
+     "below": 1,
+     "high": 2.563654088,
+     "low": -0.7789193679,
+     "mean": 0.8923673601,
+     "units": 2,
+     "values": [
+      0.760834242,
+      1.023900478
+     ]
+    },
+    "ranges": "not more honest",
+    "slope": {
+     "below": 2,
+     "high": 0.5025156366,
+     "low": -0.6292191088,
+     "mean": -0.06335173611,
+     "units": 2,
+     "values": [
+      -0.01881700804,
+      -0.1078864642
+     ]
+    },
+    "years": [
+     2023,
+     2024
+    ],
+    "years_closer": 0
+   },
+   "tree": {
+    "arms": {
+     "12": {
+      "companies": 12.0,
+      "crps": 0.0063646375,
+      "held50": 0.6363636364,
+      "held80": 1.0,
+      "of_all": {
+       "below": 0,
+       "high": 1.994409824,
+       "low": 0.2119436981,
+       "mean": 1.103176761,
+       "units": 2,
+       "values": [
+        1.033035198,
+        1.173318324
+       ]
+      }
+     },
+     "all": {
+      "companies": 34.49637662,
+      "crps": 0.005770149833,
+      "held50": 0.4545454545,
+      "held80": 0.9090909091,
+      "of_all": {
+       "below": 0,
+       "high": 1.0,
+       "low": 1.0,
+       "mean": 1.0,
+       "units": 2,
+       "values": [
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "distance_from_80": {
+     "12": 0.2,
+     "all": 0.1166666667
+    },
+    "last_step": {
+     "below": 2,
+     "high": 1.645445235,
+     "low": 0.1748596221,
+     "mean": 0.9101524286,
+     "units": 2,
+     "values": [
+      0.9680212274,
+      0.8522836297
+     ]
+    },
+    "more_companies": "cannot tell",
+    "of_rest": {
+     "below": 2,
+     "high": 0.8662251473,
+     "low": -0.06628156322,
+     "mean": 0.399971792,
+     "units": 2,
+     "values": [
+      0.3632768572,
+      0.4366667269
+     ]
+    },
+    "of_share": {
+     "below": 1,
+     "high": 2.768265882,
+     "low": -0.7549190704,
+     "mean": 1.006673406,
+     "units": 2,
+     "values": [
+      0.8680330714,
+      1.145313741
+     ]
+    },
+    "ranges": "not more honest",
+    "slope": {
+     "below": 2,
+     "high": 0.457548753,
+     "low": -0.5826793853,
+     "mean": -0.06256531617,
+     "units": 2,
+     "values": [
+      -0.02163145118,
+      -0.1034991812
+     ]
+    },
+    "years": [
+     2023,
+     2024
+    ],
+    "years_closer": 1
+   }
+  },
+  "sizes_same_years": {
+   "boost": {
+    "12": {
+     "companies": 12.0,
+     "crps": 0.0057654695,
+     "held50": 0.2727272727,
+     "held80": 0.7272727273,
+     "of_all": {
+      "below": 0,
+      "high": 2.046962436,
+      "low": 0.2563236713,
+      "mean": 1.151643054,
+      "units": 2,
+      "values": [
+       1.08117989,
+       1.222106217
+      ]
+     }
+    },
+    "all": {
+     "companies": 34.49637662,
+     "crps": 0.005014109667,
+     "held50": 0.3636363636,
+     "held80": 0.7272727273,
+     "of_all": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "both": {
+    "12": {
+     "companies": 12.0,
+     "crps": 0.005647183667,
+     "held50": 0.5454545455,
+     "held80": 0.8181818182,
+     "of_all": {
+      "below": 0,
+      "high": 2.074589379,
+      "low": 0.1353816272,
+      "mean": 1.104985503,
+      "units": 2,
+      "values": [
+       1.028676023,
+       1.181294983
+      ]
+     }
+    },
+    "all": {
+     "companies": 34.49637662,
+     "crps": 0.005107903833,
+     "held50": 0.5454545455,
+     "held80": 0.9090909091,
+     "of_all": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "tree": {
+    "12": {
+     "companies": 12.0,
+     "crps": 0.0063646375,
+     "held50": 0.6363636364,
+     "held80": 1.0,
+     "of_all": {
+      "below": 0,
+      "high": 1.994409824,
+      "low": 0.2119436981,
+      "mean": 1.103176761,
+      "units": 2,
+      "values": [
+       1.033035198,
+       1.173318324
+      ]
+     }
+    },
+    "all": {
+     "companies": 34.49637662,
+     "crps": 0.005770149833,
+     "held50": 0.4545454545,
+     "held80": 0.9090909091,
+     "of_all": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   }
+  },
+  "totals": {
+   "shared_shocks": "not better than apart",
+   "ways": {
+    "apart": {
+     "company_crps": 1.0,
+     "industry_crps": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     },
+     "industry_held80": [
+      10,
+      16
+     ],
+     "market_crps": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     },
+     "market_crps_sum": 1.0,
+     "market_held80": [
+      1,
+      2
+     ],
+     "market_width80": 0.01557495,
+     "variogram": {
+      "below": 0,
+      "high": 1.0,
+      "low": 1.0,
+      "mean": 1.0,
+      "units": 2,
+      "values": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "factors": {
+     "company_crps": 0.9824931546,
+     "industry_crps": {
+      "below": 1,
+      "high": 1.559464278,
+      "low": 0.3983595383,
+      "mean": 0.9789119084,
+      "units": 2,
+      "values": [
+       1.024602371,
+       0.933221446
+      ]
+     },
+     "industry_held80": [
+      11,
+      16
+     ],
+     "market_crps": {
+      "below": 1,
+      "high": 1.641242222,
+      "low": 0.3130319966,
+      "mean": 0.9771371093,
+      "units": 2,
+      "values": [
+       1.029403315,
+       0.9248709034
+      ]
+     },
+     "market_crps_sum": 0.9578778965,
+     "market_held80": [
+      1,
+      2
+     ],
+     "market_width80": 0.0189741,
+     "variogram": {
+      "below": 2,
+      "high": 1.280435563,
+      "low": 0.2739537746,
+      "mean": 0.7771946688,
+      "units": 2,
+      "values": [
+       0.8168005861,
+       0.7375887515
+      ]
+     }
+    },
+    "rest": {
+     "company_crps": 2.784974813,
+     "industry_crps": {
+      "below": 0,
+      "high": 11.45448594,
+      "low": -6.156632735,
+      "mean": 2.648926604,
+      "units": 2,
+      "values": [
+       3.341939153,
+       1.955914054
+      ]
+     },
+     "industry_held80": [
+      13,
+      16
+     ],
+     "market_crps": {
+      "below": 0,
+      "high": 1.977505328,
+      "low": 1.802391482,
+      "mean": 1.889948405,
+      "units": 2,
+      "values": [
+       1.896839284,
+       1.883057526
+      ]
+     },
+     "market_crps_sum": 1.887409232,
+     "market_held80": [
+      1,
+      2
+     ],
+     "market_width80": 0.0545063,
+     "variogram": {
+      "below": 0,
+      "high": 10.59861393,
+      "low": 6.763789855,
+      "mean": 8.681201894,
+      "units": 2,
+      "values": [
+       8.832105495,
+       8.530298294
+      ]
+     }
+    },
+    "tree": {
+     "company_crps": 1.0,
+     "industry_crps": {
+      "below": 1,
+      "high": 1.490255231,
+      "low": 0.5236535032,
+      "mean": 1.006954367,
+      "units": 2,
+      "values": [
+       1.04499097,
+       0.968917764
+      ]
+     },
+     "industry_held80": [
+      11,
+      16
+     ],
+     "market_crps": {
+      "below": 2,
+      "high": 1.495008763,
+      "low": 0.4139864698,
+      "mean": 0.9544976164,
+      "units": 2,
+      "values": [
+       0.9970367662,
+       0.9119584666
+      ]
+     },
+     "market_crps_sum": 0.9388226592,
+     "market_held80": [
+      1,
+      2
+     ],
+     "market_width80": 0.0190089,
+     "variogram": {
+      "below": 2,
+      "high": 1.422503705,
+      "low": -0.1942762798,
+      "mean": 0.6141137124,
+      "units": 2,
+      "values": [
+       0.6777353846,
+       0.5504920403
+      ]
+     }
+    }
+   },
+   "years": 2
+  },
+  "walk": {
+   "methods": {
+    "boost": {
+     "crps": 0.0135218896,
+     "held50": 0.3360323887,
+     "held80": 0.6234817814,
+     "held80_years": [
+      0.2307692308,
+      0.8333333333
+     ],
+     "of_rest": 0.5545127193
+    },
+    "both": {
+     "crps": 0.01121845036,
+     "held50": 0.4939271255,
+     "held80": 0.7894736842,
+     "held80_years": [
+      0.4102564103,
+      0.9523809524
+     ],
+     "of_rest": 0.4250450727
+    },
+    "rest": {
+     "crps": 0.02687541093,
+     "held50": 0.4615384615,
+     "held80": 0.7854251012,
+     "held80_years": [
+      0.4358974359,
+      0.9
+     ],
+     "of_rest": 1.0
+    },
+    "share": {
+     "crps": 0.01095869121,
+     "held50": 0.5182186235,
+     "held80": 0.7651821862,
+     "held80_years": [
+      0.2820512821,
+      0.9487179487
+     ],
+     "of_rest": 0.3517023447
+    },
+    "tree": {
+     "crps": 0.009929777935,
+     "held50": 0.6113360324,
+     "held80": 0.8906882591,
+     "held80_years": [
+      0.5897435897,
+      1.0
+     ],
+     "of_rest": 0.3411334801
+    },
+    "tree-old": {
+     "crps": 0.01008059364,
+     "held50": 0.5587044534,
+     "held80": 0.8785425101,
+     "held80_years": [
+      0.5641025641,
+      1.0
+     ],
+     "of_rest": 0.344239382
+    }
+   },
+   "n": 247
+  }
+ },
+ "fits": {
+  "not_mixed": [
+   "revenue, walk, fiscal 2019",
+   "revenue, walk, fiscal 2020",
+   "revenue, walk, fiscal 2021",
+   "revenue, walk, fiscal 2022",
+   "revenue, walk, fiscal 2023",
+   "revenue, walk, fiscal 2023",
+   "revenue, walk, fiscal 2024",
+   "revenue, walk, fiscal 2025",
+   "revenue, walk, fiscal 2025",
+   "revenue, sizes, fiscal 2023, all",
+   "revenue, sizes, fiscal 2023, 12",
+   "revenue, sizes, fiscal 2024, all",
+   "revenue, sizes, fiscal 2024, 12",
+   "revenue, industries, fiscal 2023, without",
+   "revenue, industries, fiscal 2023, with",
+   "revenue, industries, fiscal 2024, without",
+   "revenue, industries, fiscal 2024, with",
+   "operating profit, walk, fiscal 2019",
+   "operating profit, walk, fiscal 2020",
+   "operating profit, walk, fiscal 2021",
+   "operating profit, walk, fiscal 2022",
+   "operating profit, walk, fiscal 2023",
+   "operating profit, walk, fiscal 2023",
+   "operating profit, walk, fiscal 2024",
+   "operating profit, walk, fiscal 2025",
+   "operating profit, sizes, fiscal 2023, all",
+   "operating profit, sizes, fiscal 2023, 12",
+   "operating profit, sizes, fiscal 2024, all",
+   "operating profit, sizes, fiscal 2024, 12",
+   "operating profit, industries, fiscal 2023, without",
+   "operating profit, industries, fiscal 2023, with",
+   "operating profit, industries, fiscal 2024, without",
+   "operating profit, industries, fiscal 2024, with"
+  ],
+  "smallest_ess": 5.33952,
+  "tree": 33,
+  "worst_rhat": 1.31282
+ }
+}
