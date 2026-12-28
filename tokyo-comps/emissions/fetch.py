@@ -5,7 +5,7 @@
 
 One request at a time. The first refusal ends the run and nothing is asked twice. files.json says for every file where it
 came from, its SHA-256, and the day from which its figures count as known: the day in the file's name, and for a file
-without one, or one that changed at the same address, the day it was taken."""
+without one, or one that changed at the same address, the day it was first taken."""
 from __future__ import annotations
 
 import argparse
@@ -37,11 +37,9 @@ def sources(path: Path = SOURCES) -> dict[int, dict[str, str]]:
         return {int(r["fiscal_year"]): r for r in csv.DictReader(f)}
 
 
-def known() -> dict[str, str]:
-    """address -> SHA-256 of the file that is in the repository's table."""
-    if not SUMMARY.exists():
-        return {}
-    return {f["url"]: f["sha256"] for f in json.loads(SUMMARY.read_text(encoding="utf-8"))["files"]}
+def known() -> list[dict[str, Any]]:
+    """The files that are in the repository's table."""
+    return json.loads(SUMMARY.read_text(encoding="utf-8"))["files"] if SUMMARY.exists() else []
 
 
 def put(work: Path, year: int, data: bytes, url: str, day: str, today: str) -> None:
@@ -50,7 +48,10 @@ def put(work: Path, year: int, data: bytes, url: str, day: str, today: str) -> N
     path = work / "files.json"
     held: list[dict[str, Any]] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
     sha = hashlib.sha256(data).hexdigest()
-    if not day or known().get(url, sha) != sha:
+    before = known()
+    if same := next((f for f in before if f["sha256"] == sha and f["fiscal_year"] == year), None):
+        day = same["known_from"]            # taken again: known since the first time
+    elif not day or any(f["url"] == url and f["fiscal_year"] == year for f in before):
         day = today
     name = f"FY{year}_{sha[:12]}.xlsx"
     write_atomic(work / name, data)

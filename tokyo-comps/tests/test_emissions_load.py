@@ -236,9 +236,19 @@ def test_fetch_asks_only_the_ministry():
 
 
 def test_a_file_changed_at_its_address_is_known_from_today(tmp_path, monkeypatch):
-    monkeypatch.setattr(fetch, "known", lambda: {"u": "another sum"})
+    monkeypatch.setattr(fetch, "known", lambda: [{"url": "u", "fiscal_year": 2020, "sha256": "another", "known_from": "2023-10-27"}])
     fetch.put(tmp_path, 2020, book(rows()), "u", "2023-10-27", "2026-12-28")
     assert json.loads((tmp_path / "files.json").read_text())[0]["known_from"] == "2026-12-28"
+
+
+def test_the_same_file_taken_again_keeps_its_day(tmp_path, monkeypatch):
+    data, out = book(rows()), tmp_path / "out"
+    monkeypatch.setattr(fetch, "SUMMARY", out / "summary.json")
+    said = []
+    for n, day in enumerate(("2026-12-28", "2027-02-01")):
+        fetch.put(tmp_path / str(n), 2020, data, fetch.PAGE, "", day)
+        said.append(load.build(tmp_path / str(n), out, Names(), fewest=1)["files"][0]["known_from"])
+    assert said == ["2026-12-28"] * 2
 
 
 def test_a_page_in_place_of_a_file_is_refused(tmp_path):
