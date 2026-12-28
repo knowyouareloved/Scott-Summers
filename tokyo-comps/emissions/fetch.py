@@ -50,7 +50,7 @@ def put(work: Path, year: int, data: bytes, url: str, day: str, today: str) -> N
     sha = hashlib.sha256(data).hexdigest()
     before = known()
     if same := next((f for f in before if f["sha256"] == sha and f["fiscal_year"] == year), None):
-        day = same["known_from"]            # taken again: known since the first time
+        day, today = same["known_from"], same.get("taken_on", today)       # taken again: known since the first time, and nothing new
     elif not day or any(f["url"] == url and f["fiscal_year"] == year for f in before):
         day = today
     name = f"FY{year}_{sha[:12]}.xlsx"

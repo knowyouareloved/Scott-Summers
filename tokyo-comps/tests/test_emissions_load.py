@@ -251,6 +251,17 @@ def test_the_same_file_taken_again_keeps_its_day(tmp_path, monkeypatch):
     assert said == ["2026-12-28"] * 2
 
 
+def test_a_second_run_on_another_day_changes_no_byte(tmp_path, monkeypatch):
+    """The workflow says "nothing new" and opens no pull request only if the two files are the same."""
+    data, out, seen = book(rows()), tmp_path / "out", []
+    monkeypatch.setattr(fetch, "SUMMARY", out / "summary.json")
+    for n, day in enumerate(("2026-12-28", "2027-02-01")):
+        fetch.put(tmp_path / str(n), 2020, data, "u", "2023-10-27", day)
+        load.build(tmp_path / str(n), out, Names(), fewest=1)
+        seen.append({p.name: p.read_bytes() for p in out.iterdir()})
+    assert seen[0] == seen[1]
+
+
 def test_a_page_in_place_of_a_file_is_refused(tmp_path):
     with pytest.raises(ValueError, match="not an Excel file"):
         fetch.put(tmp_path, 2020, b"<html>", "u", "2023-10-27", "2026-12-28")

@@ -33,18 +33,22 @@ ROW = {"edinet_code": r"E\d{5}", "emitter_code": r"\d{9}", "corporate_number": r
        "match": PLAIN + "{1,60}", "known_from": r"20\d\d-\d\d-\d\d", "source_file": r"FY20\d\d_[0-9a-f]{12}\.xlsx", "source_sha256": "[0-9a-f]{64}", "source_row": r"\d{1,7}"}
 
 
+WORDS = ("file", "url", "known_from", "sha256", "taken_on", "sheet")
+COUNTS = ("emitters", "left_out_sum", "not_checkable_sum", "withheld", "companies_with_two_emitters")
+TALLIES = {"match": "[a-z_: ]{3,40}", "groups": "known|reader|workshop|sealed"}
+
+
 def need(ok: object, why: str) -> None:
     if not ok:
         raise ValueError(why)
 
 
-def small(value: Any) -> bool:
-    """Numbers and short plain words, in lists and tables; a figure of a company would have to be a large number and has no place here."""
-    if isinstance(value, dict):
-        return all(small(k) and small(v) for k, v in value.items())
-    if isinstance(value, list):
-        return all(small(v) for v in value)
-    return isinstance(value, (int, float)) or (isinstance(value, str) and bool(re.fullmatch(PLAIN + "{0,300}", value)))
+def about(f: dict[str, Any]) -> bool:
+    """What the summary says about one file: the fields known here, counts of its emitters and headings. A figure of a company has no place in it."""
+    words = [f[k] for k in WORDS] + f["headings_not_used"] + f["fields"]
+    tallies = [n for name, keys in TALLIES.items() for k, n in f[name].items() if re.fullmatch(keys, k) or need(False, f"summary.json: odd {name}")]
+    return (set(f) == {*WORDS, *COUNTS, *TALLIES, "fiscal_year", "bytes", "headings_not_used", "fields"} and all(isinstance(w, str) and re.fullmatch(PLAIN + "{0,300}", w) for w in words)
+            and all(type(n) is int and 0 <= n <= f["emitters"] for n in [*tallies, *(f[k] for k in COUNTS)]) and type(f["bytes"]) is int and type(f["fiscal_year"]) is int)
 
 
 def look(folder: Path, census: Path) -> tuple[dict[str, bytes], dict[str, Any]]:
@@ -54,7 +58,7 @@ def look(folder: Path, census: Path) -> tuple[dict[str, bytes], dict[str, Any]]:
         need(p.is_file() and not p.is_symlink() and p.stat().st_size <= LIMITS.get(p.name, FILE), f"{p.name} is not a plain file of the expected size")
     got = {n: (table / n).read_bytes() for n in LIMITS}
     said = json.loads(got["summary.json"])
-    need(set(said) == {"schema", "rows", "companies", "files"} and said["schema"] == "tokyo-comps/emissions@1" and small(said), "summary.json says other things")
+    need(set(said) == {"schema", "rows", "companies", "files"} and said["schema"] == "tokyo-comps/emissions@1" and all(about(f) for f in said["files"]), "summary.json says other things")
     named = {f["file"]: f["sha256"] for f in said["files"]}
     taken = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files.iterdir()}
     need(0 < len(taken) <= FILES and all(re.fullmatch(ROW["source_file"], n) and named.get(n) == s and s.startswith(n[7:19]) for n, s in taken.items()),

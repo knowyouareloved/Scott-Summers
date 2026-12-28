@@ -67,7 +67,19 @@ def summary(**more):
     return change
 
 
+def in_a_file(**more):
+    def change(folder):
+        path = folder / "table" / "summary.json"
+        said = json.loads(path.read_text())
+        said["files"][0] |= more
+        path.write_text(json.dumps(said))
+    return change
+
+
 @pytest.mark.parametrize("change, says", [
+    (in_a_file(t_co2e={code_of("sealed"): 123456}), "other things"),         # a sealed company's figure, by the side door
+    (in_a_file(match={f"{code_of('sealed')} 123456": 1}), "odd match"),
+    (in_a_file(withheld=123456), "other things"),
     (lambda d: (d / "files" / "x.py").write_text("x"), "not those of the summary"),
     (lambda d: (d / "table" / "x.py").write_text("x"), "expected the table"),
     (lambda d: next((d / "files").iterdir()).write_bytes(b"PK other"), "not those of the summary"),
