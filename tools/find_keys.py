@@ -13,11 +13,13 @@ import hashlib
 import re
 import subprocess
 import sys
+import zlib
 from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EDGE, END = r"(?<![0-9A-Za-z])", r"(?![0-9A-Za-z])"
+# A key may stand right behind an escape that ends in a letter or a digit: "\\n" in JSON, "%3D" in an address.
+EDGE, END = r"(?:(?<![0-9A-Za-z])|(?<=\\[nrt])|(?<=\\u[0-9A-Fa-f]{4})|(?<=%[0-9A-Fa-f]{2}))", r"(?![0-9A-Za-z])"
 KEYS = {
     "EDINET (32 hexadecimal digits)": rf"{EDGE}(?:[0-9a-f]{{32}}|[0-9A-F]{{32}}){END}",
     "a key in an address or a setting": r"(?i)(?:subscription[-_]?key|api[-_]?key|secret|token|passw(?:or)?d)[\"']?\s*[=:]\s*[\"']?(?=[A-Za-z0-9+/_-]*[0-9])(?=[A-Za-z0-9+/_-]*[A-Za-z])[A-Za-z0-9+/_-]{24,}",
@@ -43,7 +45,7 @@ def look(name: str, data: bytes) -> list[str]:
     if name.endswith(".gz"):
         try:
             data = gzip.decompress(data)
-        except (OSError, EOFError):
+        except (OSError, EOFError, zlib.error):
             pass
     return [f"{name}: {kind}" for kind in keys_in(data.decode("utf-8", "replace"))]
 

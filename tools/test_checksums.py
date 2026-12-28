@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import gzip
+import json
 import subprocess
 import sys
 import tempfile
@@ -71,6 +72,19 @@ class InARepository(unittest.TestCase):
                     self.assertNotIn(fake, " ".join(found))
                     (self.root / name).unlink()
                     self.git("add", "-A")
+
+    def test_a_key_right_behind_an_escape(self) -> None:
+        fake = FAKES["EDINET (32 hexadecimal digits)"]
+        for text in (json.dumps(f"key:\n{fake}\n"), f"documents.json?date=x&k%3D{fake}", f'"\\u003d{fake}"'):
+            with self.subTest(text.replace(fake, "...")):
+                self.assertEqual(find_keys.keys_in(text), ["EDINET (32 hexadecimal digits)"])
+
+    def test_a_damaged_packed_file_does_not_end_the_search(self) -> None:
+        data = gzip.compress(b"abc" * 1000)
+        self.put("a.csv.gz", data[:20] + b"\xff\xff\xff" + data[23:])
+        self.put("b.txt", FAKES["Amazon"].encode())
+        self.git("add", "-A")
+        self.assertEqual(find_keys.tree(self.root), ["b.txt: Amazon"])
 
     def test_what_only_looks_a_little_like_one(self) -> None:
         for text in ("a" * 64, "0" * 31, "EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}", "Subscription-Key=***", "KEY = 'MADE/UP+KEY'", "api_key = read_the_key_from_the_environment"):
