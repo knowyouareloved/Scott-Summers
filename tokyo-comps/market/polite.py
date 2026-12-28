@@ -30,6 +30,10 @@ class Stop(RuntimeError):
     """The run must end now. What was fetched before stays."""
 
 
+class Gone(ed.EdinetError):
+    """A clear no (404) for a report old enough to have left EDINET's ten years."""
+
+
 class Polite(ed.Edinet):
     def __init__(self, key: str | None = None, cache_dir: str | Path = "cache", session: Any = None,
                  rest: float = REST, sleep: Callable[[float], None] = time.sleep,
@@ -42,7 +46,7 @@ class Polite(ed.Edinet):
         self.failed_in_a_row = 0
         self._answered = -1e9
 
-    def _get(self, url: str, params: dict[str, Any], read: Callable[[requests.Response], Any]) -> Any:
+    def _get(self, url: str, params: dict[str, Any], read: Callable[[requests.Response], Any], old: bool = False) -> Any:
         params = {**params, "Subscription-Key": self.key}
         problem = ""
         for attempt in range(self.retries):
@@ -63,6 +67,8 @@ class Polite(ed.Edinet):
                         raise Stop("EDINET said 'too many requests' (429) a second time")
                     self.min_interval *= 2
                     problem, pause, must = "HTTP 429", max(COOL_DOWN, named_wait(r)), True
+                elif status == 404 and old:
+                    raise Gone("no longer shown")       # expected, so it does not count towards FAILURES
                 elif status == 404:
                     problem = "HTTP 404"
                     break       # a clear no: asking again does not help
@@ -76,6 +82,8 @@ class Polite(ed.Edinet):
                         pause, must = max(pause, named), True
                 if must and pause > LONG:
                     raise Stop(f"EDINET asks for {pause:.0f} seconds of rest")
+            except Gone:
+                raise
             except (requests.RequestException, ed.EdinetError, ValueError) as e:
                 problem = f"{type(e).__name__}: {e}"
             finally:
@@ -94,10 +102,10 @@ class Polite(ed.Edinet):
         # A server may repeat the question in its answer, and what the census keeps becomes a public file.
         return [{k: ed.redact(v, self.key) if isinstance(v, str) else v for k, v in e.items()} for e in entries]
 
-    def zip(self, doc_id: str) -> bytes:
-        """The CSV download of one document, not kept."""
+    def zip(self, doc_id: str, old: bool = False) -> bytes:
+        """The CSV download of one document, not kept. `old`: EDINET may have stopped showing it (then `Gone`)."""
         def read(r: requests.Response) -> bytes:
             if not ed._good_zip(r.content):
                 raise ValueError(f"no usable zip for {doc_id} ({len(r.content)} bytes)")
             return r.content
-        return self._get(f"{ed.BASE}/documents/{doc_id}", {"type": 5}, read)
+        return self._get(f"{ed.BASE}/documents/{doc_id}", {"type": 5}, read, old)

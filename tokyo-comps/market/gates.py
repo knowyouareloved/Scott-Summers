@@ -74,3 +74,24 @@ def check(rows: list[Row], facts: list[ps.Fact], meta: dict[str, Any]) -> dict[s
 def has(rows: list[Row], metric: str) -> bool:
     """Does the report give this figure for its own period at all?"""
     return any(_stated(rows, metric, source, 0) for source in ("statement", "summary"))
+
+
+# What a whole group has to hold, for market/quality.py before a load and for guidance/opening.py before the seal comes off.
+SHARE = 0.005       # docs/MARKET.md, "Before a group is used": less than this
+
+
+def within(bad: int, of: int, most: float = SHARE) -> bool:
+    """Nothing to look at is no pass."""
+    return of > 0 and (bad == 0 or bad < most * of)
+
+
+def faults(got: dict[str, Row], wanted: Iterable[str]) -> dict[str, set[str]]:
+    """{what is wrong or missing: the reports}. `got`: the last word of the ledgers on each report; `wanted`: what the census names."""
+    asked = set(wanted)
+    mine = {d: got[d] for d in asked if d in got}
+    held = {d: r for d, r in mine.items() if r["status"] == "held"}
+    return {"missing": asked - mine.keys(), "held": set(held),
+            **{s: {d for d, r in mine.items() if r["status"] == s} for s in ("empty", "gone")},
+            "not_got_or_read": {d for d, r in mine.items() if r["status"] == "failed" or r.get("read") == "no"},
+            "wrong": {d for d, r in held.items() if "fail" in r.get("checks", {}).values()},
+            "other_filer": {d for d, r in held.items() if r.get("checks", {}).get("identity") == "fail"}}
