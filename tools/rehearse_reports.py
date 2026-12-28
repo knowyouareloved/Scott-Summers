@@ -143,6 +143,8 @@ class Github:
         """On the branch of the pull request: {state: companies} and {table: companies with a row}. And the committed pages are what home/build.mjs writes."""
         there, out = self.base / "job", {}
         sh("node", "home/build.mjs", "--check", cwd=there)
+        left = sh("git", "status", "--porcelain", "--", "index.html", "404.html", "home", cwd=there)
+        expect(not left, "every page that home/build.mjs wrote is in the pull request" + (": left out " + left.replace("\n", ",") if left else ""))
         for file in sorted((there / "home/warehouse/data").glob("*-*.json")):
             table = {c: v if isinstance(v, list) else [None if i is None else v["of"][i] for i in v["at"]] for c, v in json.loads(file.read_text(encoding="utf-8")).items()}
             out.setdefault(file.name.split("-")[0], []).append(table)

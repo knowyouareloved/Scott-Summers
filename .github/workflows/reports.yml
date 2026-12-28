@@ -207,7 +207,7 @@ jobs:
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git switch -c "$BRANCH"
-        git add "tokyo-comps/data/market/$GROUP" home/warehouse/data home/warehouse/index.html home/warehouse/ja.html SHA256SUMS
+        git add "tokyo-comps/data/market/$GROUP" index.html home SHA256SUMS
         git commit -q -m "Data: reports of the group $GROUP"
         git push origin "HEAD:refs/heads/$BRANCH"
         cat "$RUNNER_TEMP/reports/body.md" >> "$GITHUB_STEP_SUMMARY"

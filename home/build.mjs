@@ -30,7 +30,7 @@ const game = readCases(json("home/cases.json")), annual = json("tokyo-comps/data
 export const FACTS = {
   companies: annual.companies, annual: annual.filings, inyear: inyear.documents.quarterly + inyear.documents.half_year,
   cases: game.rounds.length, scored: game.scored, standard: game.leftOut.filter((x) => x[2] === "standard").length, restated: game.leftOut.filter((x) => x[2] === "restated").length, rebased: game.leftOut.filter((x) => x[2] === "rebased").length,
-  need: Math.round(game.need / 10) * 10, locked: contest.companies.length, stars: SKY.cases, market: Object.values(here).reduce((n, [companies]) => n + companies, 0),
+  need: Math.round(game.need / 10) * 10, locked: contest.companies.length, stars: SKY.cases, figures: here.held[0], market: Object.values(here).reduce((n, [companies]) => n + companies, 0),
 };
 /** The still picture: the case in the middle of the list when it is ordered by how far the plain sum was off. */
 export const TYPICAL = [...game.rounds].sort((a, b) => Math.abs(minus(a.sum, a.full)) - Math.abs(minus(b.sum, b.full)) || (a.id < b.id ? -1 : 1))[Math.floor(game.rounds.length / 2)];
