@@ -7,11 +7,13 @@ import { PREFIX } from "../build.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".svg": "image/svg+xml" };
-/** rules: { "home/cases.json": 404 | "a body" } stands in for a file. log: every path asked for. */
+export const SILENT = Symbol("silent");
+/** rules: { "home/cases.json": 404 | "a body" | SILENT, one request without an answer } stands in for a file. log: every path asked for. */
 export async function serve(rules = {}, log = []) {
   const server = http.createServer(async (req, res) => {
     const url = decodeURIComponent(new URL(req.url, "http://x").pathname), file = url.startsWith(PREFIX) ? url.slice(PREFIX.length) || "index.html" : null;
     log.push(url);
+    if (rules[file] === SILENT) { delete rules[file]; return; }
     try {
       if (file === null || file.includes("..") || rules[file] === 404) throw new Error("missing");
       const name = file.endsWith("/") ? `${file}index.html` : file, body = rules[file] ?? await readFile(path.join(ROOT, name));
@@ -19,7 +21,7 @@ export async function serve(rules = {}, log = []) {
     } catch { res.writeHead(404, { "content-type": TYPES[".html"] }).end(await readFile(path.join(ROOT, "404.html"))); }
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  return { base: `http://127.0.0.1:${server.address().port}${PREFIX}`, rules, log, close: () => server.close() };
+  return { base: `http://127.0.0.1:${server.address().port}${PREFIX}`, rules, log, close: () => { server.close(); server.closeAllConnections(); } };
 }
 /** Playwright is not a dependency of the project: PLAYWRIGHT names a copy that is somewhere else. */
 export async function browsers() {

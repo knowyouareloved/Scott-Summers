@@ -137,12 +137,12 @@ The claims, the test and the groups above are unchanged. What follows says how t
   stands on this page, in public, before the next start, and the mend under "Deviations". Every start is kept in `OPENING.json` beside the seal.
 - **One count more may be printed before the opening** than section 2 lists: in how many cases, over all sealed companies together, next year's report states last year's figure again within 1%. It needs two documents of a company. It is a number of cases, never a figure or a company.
 
-## Proposed on 28 December 2026: new models in the same opening
+## Decided on 28 December 2026: new models in the same opening
 
-***A proposal. Sections 1 to 7 hold as they stand until the owner has merged this and moved it into them.***
+Decided by the owner before any report of a new company had been read. The order of fetching and the two claims below are part of this page. Where sections 3 and 5 say otherwise, this section holds.
 
-Models of the whole market ([`SCALE.md`](SCALE.md)) learn from the workshop companies. In the order of [`MARKET.md`](MARKET.md) those are fetched after the opening, and there is no second opening. So as things stand such
-a model could never be tried on the sealed companies. The census now says how long everything takes: about 6 hours for the reader group, 24 for the workshop, 30 for the sealed companies. The order can therefore be another:
+Models of the whole market ([`SCALE.md`](SCALE.md)) learn from the workshop companies. In the first plan those were to be fetched after the opening, and there is no second opening. So such
+a model could never have been tried on the sealed companies. The census now says how long everything takes: about 6 hours for the reader group, 24 for the workshop, 30 for the sealed companies. The order is therefore:
 
 1. reader group fetched, its gates passed;
 2. workshop companies fetched; new models built and chosen on them;
