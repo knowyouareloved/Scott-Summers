@@ -1,0 +1,12 @@
+{
+ "code_sha256": {
+  "boost.py": "3c28a144a88f14b87f89622d3b1020139b77c741e846fc701cb589ab3b947b68",
+  "study.py": "7c12f926cba12cfd05ffee59d8f8f93653760ec385fe59c820106596d6725d8d",
+  "tree.c": "2b1f25e0b6b1d788a64b8cf23513c33d317cc55664b22a2afc6419463238689f",
+  "tree.py": "8b722bb14a64606862e4d623fcd5c5da447c9d5fdd0c1f30d2817474cd8fa780"
+ },
+ "label": "Made-up companies. The numbers mean nothing.",
+ "plan": "Plan(years=(2023, 2024), sizes=(12,), choices=1, hidden=1, walk=True, least=7, chains=2, warmup=60, draws=60, refit_after=100)",
+ "schema": "tokyo-comps/scale@1",
+ "source_sha256": "d180f5140fb58b1a8c4534eda79c8abd85fb9caebfab327173ee5a66fc2b6b51"
+}
