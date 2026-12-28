@@ -155,6 +155,10 @@ class Fit:
         return self.shared[:, _S[name]]
 
     @property
+    def mixed(self) -> bool:
+        return self.rhat <= 1.05 and self.ess >= 100
+
+    @property
     def nu(self) -> np.ndarray:
         return 2 + np.exp(self.of("log_nu"))
 
@@ -170,6 +174,8 @@ class Fit:
 
 def fit(data: Panel, unit: float, seed: Sequence[int], parts: Parts = Parts(), chains: int = CHAINS, warmup: int = WARMUP, draws: int = DRAWS, thin: int = THIN,
         levels: bool = False) -> Fit:
+    if not all(np.isfinite(block).all() for block in (data.w, data.before, data.y, data.half, data.ask_before, data.ask_y, data.ask_half)):
+        raise ValueError("a company-year holds a number that is not finite")
     ready = [_problem(data, parts, int(one), warmup, draws, thin, levels) for one in np.random.SeedSequence(list(seed)).generate_state(chains, np.uint64)]
     sample = library().tree_sample
     with ThreadPoolExecutor(min(chains, os.cpu_count() or 1)) as threads:                            # ctypes lets go of the interpreter: one core a chain
@@ -185,6 +191,12 @@ def fit(data: Panel, unit: float, seed: Sequence[int], parts: Parts = Parts(), c
     rhat = max(nuts.rhat(cube[:, :, k]) for k in watched) if chains > 1 else math.nan
     return Fit(data, unit, get("shared"), effects[:, 2: 2 + T], effects[:, 2 + T: 2 + 2 * T], effects[:, 2 + 2 * T:].reshape(-1, S, 2 + T), get("centre") * unit,
                get("scale") * unit, get("levels") if levels else None, float(rhat), float(min(nuts.ess(cube[:, :, k]) for k in watched)))
+
+
+def settled(data: Panel, unit: float, seed: Sequence[int], parts: Parts = Parts()) -> Fit:
+    """A fit, made once more and twice as long where the first had not mixed (docs/SCALE.md, section 3). Looks at the sampler's own numbers only."""
+    first = fit(data, unit, seed, parts)
+    return first if first.mixed else fit(data, unit, [*seed, 1], parts, warmup=2 * WARMUP, draws=2 * DRAWS)
 
 
 def marginal(data: Panel, shared: np.ndarray, precision: np.ndarray, parts: Parts = Parts()) -> float:
