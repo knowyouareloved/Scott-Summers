@@ -3,8 +3,7 @@
     python -m emissions.load --work DIR [--out data/emissions]       no network
     python -m emissions.load --work DIR --look                       sheets and headings only
 
-The layout of the Excel files had not been seen when this was written (docs/EMISSIONS.md). So the sheet is found by
-its headings, and whatever does not fit ends the load. A message names the sheet, row and column, never a figure.
+The sheet is found by its headings, which change a little from year to year, and whatever does not fit ends the load. A message names the sheet, row and column, never a figure.
 
 The table has the companies that may be looked at and nobody else: an emitter that is a company of the sealed group, or
 that no company was found for, is a number in summary.json. A figure of an older file stays when a newer file says
@@ -43,13 +42,16 @@ GASES = {"エネルギー起源CO2": "energy_co2", "非エネルギー起源CO2"
          "CH4": "ch4", "N2O": "n2o", "HFC": "hfc", "PFC": "pfc", "SF6": "sf6", "NF3": "nf3"}
 HEADINGS = {"排出年度": "year", "特定排出者コード": "code", "特定排出者名": "name", "法人番号": "number", "合計": "total", **GASES,
             "エネルギー起源CO2(発電所等配分前)": "energy_co2_before_allocation", "調整後温室効果ガス排出量": "adjusted",
-            "調整前温室効果ガス排出量": "before_adjustment"}
+            "調整前温室効果ガス排出量": "before_adjustment",
+            # FY2018 leaves the first gas without a name of its own. adds_up() would refuse the file if it were another gas.
+            "温室効果ガス算定排出量(単位:tCO2)": "energy_co2"}
 NEEDED = {"code", "name", "total", "energy_co2", "ch4"}
 FIGURES = [*GASES.values(), "energy_co2_before_allocation", "total", "adjusted"]
 UNPACKED = 300_000_000
 FEWEST = 5_000          # emitters in a year; the ministry counts about 12,000
 COUNTED = 0.02          # the ministry goes on correcting after it has announced a number
 FAILED = 0.005          # share of emitters whose gases may miss the total; they are left out
+TWICE = 3               # emitters with two rows, which are both left out: nothing says which one is right. FY2013 has one
 STEADY = (0.8, 1.25)    # median change from one year to the next
 
 
@@ -59,7 +61,7 @@ class Refused(ValueError):
 
 def heading(cell: Any) -> str:
     text = re.sub(r"\s+", "", unicodedata.normalize("NFKC", str(cell or "")))
-    return re.sub(r"<参考>|\(t-?CO2e?q?\)|\[t-?CO2\]", "", text)
+    return re.sub(r"<参考>|\(t-?CO2e?q?\)|\[t-?CO2\]|\(注[0-9]*\)", "", text)
 
 
 def figure(cell: Any) -> tuple[float | None, str]:
@@ -103,6 +105,8 @@ def columns(rows: list[tuple[Any, ...]]) -> tuple[int, dict[str, int], list[str]
                 raise Refused(f"two columns are headed {known}")
             else:
                 found[HEADINGS[known]] = i
+        if "total" not in found and "before_adjustment" in found:       # since FY2010 the sum of the gases goes by this name
+            found["total"] = found.pop("before_adjustment")
         return (end, found, other) if found.keys() >= NEEDED else None
     return None
 
@@ -125,7 +129,7 @@ def read(data: bytes, year: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         raise Refused(f"{len(fit)} sheets have the columns of the table of emitters, expected 1 (--look shows the headings)")
     ((title, (rows, (first, at, other))),) = fit.items()
     out: list[dict[str, Any]] = []
-    seen: set[str] = set()
+    seen: Counter[str] = Counter()
     for n, row in enumerate(rows[first:], first + 1):
         cell = {f: row[i] if i < len(row) else None for f, i in at.items()}
         code, name = emitter(cell["code"]), plain(cell["name"])
@@ -133,9 +137,9 @@ def read(data: bytes, year: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
             if heading(cell["code"]) or (name and heading(name) not in ("合計", "総計", "計")):
                 raise Refused(f"{title}, row {n}: no emitter code of nine digits")
             continue
-        if code in seen or not name:
-            raise Refused(f"{title}, row {n}: " + ("emitter listed twice" if code in seen else "no name"))
-        seen.add(code)
+        if not name:
+            raise Refused(f"{title}, row {n}: no name")
+        seen[code] += 1
         if "year" in at and heading(cell["year"]).removesuffix("年度") not in (str(year), f"{year}.0"):
             raise Refused(f"{title}, row {n}: another year than {year}")
         got: dict[str, tuple[float | None, str]] = {}
@@ -148,7 +152,10 @@ def read(data: bytes, year: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                 raise Refused(f"{title}, row {n}, {f}: below zero")
         number = heading(cell.get("number")).removesuffix(".0")
         out.append({"code": code, "name": name, "row": n, "figures": got, "number": number if re.fullmatch(r"[0-9]{13}", number) else ""})
-    return out, {"sheet": title, "headings_not_used": sorted(set(other)), "fields": sorted(at)}
+    twice = {c for c, n in seen.items() if n > 1}
+    if len(twice) > TWICE:
+        raise Refused(f"{title}: {len(twice)} emitters are listed twice")
+    return [e for e in out if e["code"] not in twice], {"listed_twice": len(twice), "sheet": title, "headings_not_used": sorted(set(other)), "fields": sorted(at)}
 
 
 def adds_up(e: dict[str, Any]) -> bool | None:
@@ -220,6 +227,7 @@ def build(work: Path, out: Path, matcher: Matcher | None = None, fewest: int = F
             good = check(emitters, said[f["fiscal_year"]]["emitters"], fewest)
         except Refused as problem:
             raise Refused(f"FY{f['fiscal_year']}: {problem}") from None
+        matcher.twins({e["code"]: e["name"] for e in emitters})
         for e in good:
             matcher.settle(e["code"], e["name"], e["number"])
         held.append((f, good))

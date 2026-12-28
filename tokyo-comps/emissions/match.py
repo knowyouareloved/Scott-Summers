@@ -72,6 +72,7 @@ class Matcher:
                 if k := key(r["filer_name"]):
                     self.names[r["edinet_code"]][k] = max(r["listed_on"], self.names[r["edinet_code"]].get(k, ""))
         self._by_name: dict[int, dict[str, set[str]]] = {}
+        self.shared: set[str] = set()       # emitters whose name several have, by the mark of any year or by standing twice in one file
         self.settled: dict[tuple[str, str], str] = {}       # (emitter code, name as printed) -> EDINET code, by corporate number
 
     def by_name(self, year: int) -> dict[str, set[str]]:
@@ -86,6 +87,15 @@ class Matcher:
             self._by_name[year] = out
         return self._by_name[year]
 
+    def twins(self, names: dict[str, str]) -> None:
+        """Every emitter of one file, code -> name. The ministry's files of FY2015 and FY2018 lack the mark behind a shared name."""
+        same = defaultdict(list)
+        for code, name in names.items():
+            same[key(name)].append(code)
+            if SHARED.search(unicodedata.normalize("NFKC", name).strip()):
+                self.shared.add(code)
+        self.shared.update(c for codes in same.values() if len(codes) > 1 for c in codes)
+
     def settle(self, emitter: str, name: str, number: str) -> None:
         if number in self.by_number:
             self.settled[emitter, key(name)] = self.by_number[number]
@@ -97,7 +107,7 @@ class Matcher:
         if not number and (code := self.settled.get((emitter, key(name)))):
             return code, "emitter_code"
         plain = unicodedata.normalize("NFKC", name).strip()
-        if SHARED.search(plain):
+        if emitter in self.shared or SHARED.search(plain):
             return "", "shared_name"
         found = self.by_name(year).get(key(plain), set())
         if len(found) != 1:

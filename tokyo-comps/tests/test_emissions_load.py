@@ -29,7 +29,7 @@ class Names(match.Matcher):
                       ((code_of("known"), "株式会社あか"), (code_of("reader"), "株式会社あお"), (code_of("sealed"), "株式会社ひみつ"))}
         self.by_number = {"1234567890123": code_of("reader")}
         self.numbered = frozenset(self.by_number.values())
-        self._by_name, self.settled = {}, {}
+        self._by_name, self.settled, self.shared = {}, {}, set()
 
 
 def rows(year=2020, scale=1.0):
@@ -149,7 +149,7 @@ def change(what):
     if what == "wrong year":
         body[2][0] = 2019
     elif what == "twice":
-        body[2][1] = body[1][1]
+        body += [list(r) for r in body]
     elif what == "no code":
         body[2][1] = None
     elif what == "short code":
@@ -266,3 +266,47 @@ def test_a_page_in_place_of_a_file_is_refused(tmp_path):
     with pytest.raises(ValueError, match="not an Excel file"):
         fetch.put(tmp_path, 2020, b"<html>", "u", "2023-10-27", "2026-12-28")
     assert not (tmp_path / "files.json").exists()
+
+
+# The ministry's own files, seen on 28 December 2026: two rows of headings, notes behind them, the total under another name after the gases.
+ABOVE = ["排出\n年度", "特定排出\n者コード", "特定排出者名", "温室効果ガス算定排出量（単位：tCO2）", *[None] * 9, "合計(tCO2)", None, "関連\n情報\n提出の\n有無", "排出量関連情報"]
+BELOW = [None, None, None, "ｴﾈﾙｷﾞｰ\n起源CO2", "非ｴﾈﾙｷﾞｰ\n起源CO2", "非ｴﾈﾙｷﾞｰ起源CO2\n(廃棄物の原燃料使用)\n(注１)", "CH4", "N2O", "HFC", "PFC", "SF6", "NF3",
+         "＜参考＞\nｴﾈﾙｷﾞｰ\n起源CO2\n(発電所等配分前)(注２)", "調整前温室効果ガス排出量(注３)", "調整後温室効果ガス排出量(注４)", None, "１．増減の状況に関する情報"]
+
+
+def real(body, below=BELOW):
+    """Rows of rows() in the order of the ministry's files, codes as numbers."""
+    return book([below] + [[y, int(code), name, *gases, before, total, adjusted, None, None] for y, code, name, total, *gases, before, adjusted, _ in body], top=ABOVE)
+
+
+def test_the_ministrys_layout(tmp_path):
+    _, former = run(tmp_path / "a", [(2020, "2023-10-27", book(rows()))])
+    keep = [c for c in load.COLUMNS if c not in ("source_sha256", "source_file", "source_row")]
+    for name, below in (("b", BELOW), ("c", [None, None, None, None, *BELOW[4:]])):     # FY2018 does not name the first gas
+        said, got = run(tmp_path / name, [(2020, "2023-10-27", real(rows(), below))])
+        assert [[r[c] for c in keep] for r in got] == [[r[c] for c in keep] for r in former]
+        assert said["files"][0]["left_out_sum"] == said["files"][0]["listed_twice"] == 0
+
+
+def test_a_first_column_that_is_no_gas_is_found_out(tmp_path):
+    body = rows()
+    for r in body:
+        r[4] = r[3] + 500       # the unnamed column holds something else than the energy CO2
+    with pytest.raises(load.Refused, match="miss the total for 4 of 4"):
+        run(tmp_path, [(2020, "2023-10-27", real(body, [None, None, None, None, *BELOW[4:]]))])
+
+
+def test_an_emitter_listed_twice_is_left_out_and_counted(tmp_path):
+    body = rows()
+    body.append([*body[0][:3], 1, 1, *body[0][5:]])
+    said, got = run(tmp_path, [(2020, "2023-10-27", book(body))])
+    assert said["files"][0]["listed_twice"] == 1 and {r["edinet_code"] for r in got} == {code_of("reader")}
+
+
+def test_a_shared_name_without_its_mark_is_no_match(tmp_path):
+    """FY2015 and FY2018 print two emitters of one name without the mark; and one of them alone is no better known."""
+    marked, unmarked, alone = rows(2019), rows(2018), rows(2017)
+    marked[0][2] = "株式会社あか（東京都）"
+    unmarked.append([2018, "091234567", *rows()[1][2:]])        # a second あお
+    _, got = run(tmp_path, [(y, "2023-10-27", book(b)) for y, b in ((2017, alone), (2018, unmarked), (2019, marked))])
+    assert not got or {r["edinet_code"] for r in got} == set()

@@ -3,8 +3,8 @@
 Written on 28 December 2026. Japan's environment ministry publishes what large emitters of greenhouse gases report under the Act on Promotion of Global Warming Countermeasures.
 `emissions/` takes those files, checks them, finds the companies of the [census](MARKET.md) in them and writes one table.
 
-No emissions file has been loaded yet. The machine this was written on could not download from the ministry; a workflow started by hand will. The loader is tested on invented workbooks that
-have the columns of the company table in the ministry's FY2020 report (a PDF). Nobody here has opened one of the Excel files, so the first run may stop at a heading it does not know. It then names the heading.
+The workflow took the twelve files of FY2009 to FY2020 on 28 December 2026. In a trial with them the table has 28,800 rows of 841 companies. For every one of the 147,808 emitters read, the gases add up to the total. The table itself comes with the pull
+request of the workflow.
 
 ## May it be used?
 
@@ -63,7 +63,8 @@ Companies of the [sealed group](MARKET.md#who-may-be-looked-at) are counted in `
 
 The corporate number decides, where the file has one; 4,393 of the 4,478 companies have theirs in EDINET's code list. Otherwise the name decides, as the company was called in July after the fiscal year. EDINET's lists print a later name beside many older
 reports (Inpex, renamed in 2021, from 2017 on), so of all names seen on that day or later the one that went out of use first counts.
-Two companies with one name are no match. Nor is a name behind which the ministry prints a prefecture, since that marks a name several emitters share, unless a year with corporate numbers has settled that emitter. The stock code in EEGS is typed in
+Two companies with one name are no match. Nor is a name behind which the ministry prints a prefecture, since that marks a name several emitters share, unless a year with corporate numbers has settled that emitter. The files of FY2015 and FY2018 lack
+this mark. In the first trial 11 companies got a stranger's emissions that way, so an emitter marked in any year, or printed beside another of the same name, now counts as marked in every year. The stock code in EEGS is typed in
 voluntarily and is not used.
 
 Names were tried on 419 emitters of FY2020, about 60 in a row from each of seven places in the ministry's list, drawn before looking. Each was read by hand (`data/emissions/match_sample.csv`: names, no emissions). The first
@@ -82,7 +83,7 @@ places lie among names that begin with 株式会社. The names were copied from 
 The rule changed three times after the first names had been seen: names marked as shared are refused (deciding by prefecture was the first idea, but EDINET's list mostly leaves it out); 株式会社 in front or behind counts, which changed no match;
 and names are dated as above, which found one company more.
 
-50 of 419 would be about 1,400 of 11,900 emitters. The seven places differ (none to 13 of 60), so anything from 650 to 2,200 is possible. About half of them are sealed, which leaves some 700 companies in the table. The first load will count them.
+50 of 419 would be about 1,400 of 11,900 emitters. The seven places differ (none to 13 of 60), so anything from 650 to 2,200 was possible. In the files 1,299 to 1,447 emitters a year have a company, about half of them sealed; 841 companies are in the table.
 
 ## What a ratio to sales means
 
@@ -103,11 +104,16 @@ Electricity is counted with the supplier's factor of the year before. A company'
 
 ## Checks
 
-The load ends without writing anything when: no sheet or more than one has the columns; a heading appears twice; an emitter code is not nine digits or appears twice; the year is another one; a cell is neither a number nor a known sign; a gas is below zero; fewer than
+The load ends without writing anything when: no sheet or more than one has the columns; a heading appears twice; an emitter code is not nine digits ; more than three emitters are listed twice; the year is another one; a cell is neither a number nor a known sign; a gas is below zero; fewer than
 5,000 emitters are found, or a number more than 2% off the one the ministry announced; the gases miss the total for more than 0.5% of the emitters; the middle emitter changes by more than a fifth from one year to the next under one method.
-Single emitters whose gases miss the total are left out and counted. Messages name sheet, row and column, not the figure.
+Single emitters whose gases miss the total, or that are listed twice (one in FY2013, with two different sets of figures), are left out and counted. Messages name sheet, row and column, not the figure.
 
 These checks do not see a figure that the company itself reported wrongly, nor one wrong in the gas and the total alike.
+
+## What the files look like
+
+The table stands on the sheet whose name begins with 411. The headings take two rows and carry the numbers of footnotes. Since FY2010 the sum of the gases is headed 調整前温室効果ガス排出量 (before adjustment); the ministry's note says that the energy CO2 of power stations before allocation is not in it.
+FY2018 gives the first gas no name of its own. It is read as energy CO2, and since every sum comes out, that is what it is.
 
 ## Run it
 
