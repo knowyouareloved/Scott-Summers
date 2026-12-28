@@ -5,7 +5,7 @@ by the people who built it; nobody from outside has checked it.
 
 | What could go wrong | What stops it | What does not |
 |---|---|---|
-| **The key gets out** through a log, a file or a pull request | It is a GitHub secret, handed to one step of three workflows. They start by hand and on `main` only, and the job that has the key cannot write. The client strikes the key out of every error. CI looks for keys in every file, packed ones too (`tools/find_keys.py`) | Whoever may change `main` can change the workflows. A package that runs beside the key could send it away (next line) |
+| **The key gets out** through a log, a file or a pull request | It is a GitHub secret, handed in three workflows to the steps that need it and to no other. They start by hand and on `main` only, and the job that has the key cannot write. The client strikes the key out of every error. CI looks for keys in every file, packed ones too (`tools/find_keys.py`) | Whoever may change `main` can change the workflows. A package that runs beside the key could send it away (next line) |
 | **A package of others turns bad** | Every Python and npm package has one version and a checksum; ready-made packages only beside the key, so no stranger's install script runs there. CI asks PyPI and npm every time whether a weakness is known (`tools/packages.py`) | A bad version that was pinned before anybody knew. Nothing limits where a job may connect to |
 | **A workflow gets more rights**, by mistake or in a hurry | `tools/land_check.py` holds the files to their rules, and `tools/test_land_check.py` breaks each rule once to see it fail | The rules live in the repository. A pull request that changes a workflow and its rule together passes, so such a pull request has to say so |
 | **A stranger's pull request runs code** | `pull_request_target` is refused; CI has no secret and no right to write | It can use up CI minutes |
@@ -13,7 +13,7 @@ by the people who built it; nobody from outside has checked it.
 | **A cache is poisoned**: any job on `main` can write one, and the fetch goes on from a cache | Legs of one run hand on by artifact. The first leg of a new run asks EDINET for 20 of the held reports again and compares their lines | A forgery of a few reports among thousands is likely missed by 20 |
 | **EDINET is asked too much** and shuts the door | One question at a time over all workflows, two seconds of rest, the end at the second "too many requests" | EDINET names no number, so polite is our reading |
 | **The sealed companies are read too early** | They are fetched only after merged gates, stored so that no tool opens them by accident, and refused by the table builders ([UNSEEN.md](../tokyo-comps/docs/UNSEEN.md)) | The filings are public. It is a rule about the order of work |
-| **A spreadsheet or a page runs what is in the data** | Names with control characters, angle brackets or a leading `=`, `+` or `@` are refused before they are written | |
+| **A spreadsheet or a page runs what is in the data** | Text with control characters or angle brackets is refused before it is written; in the sheet for the reader and in the emissions table also text that begins with `=`, `+` or `@` | Company names in the census may begin with such a sign. None does today |
 
 ## A key that was seen
 

@@ -75,6 +75,7 @@ def summary(**more):
     (cells("edinet_code", code_of("sealed")), "may not stand here"),
     (cells("edinet_code", code_of("workshop")), "may not stand here"),       # not in this census
     (cells("emitter_name", "<script>"), "odd emitter_name"),
+    (cells("emitter_name", "=HYPERLINK(1)"), "odd emitter_name"),
     (cells("t_co2e", "=1+1"), "odd t_co2e"),
     (cells("t_co2e", ""), "stated without a figure"),
     (cells("source_sha256", "0" * 64), "does not name"),

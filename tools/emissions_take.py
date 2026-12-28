@@ -28,7 +28,7 @@ from market.split import group as group_of  # noqa: E402
 LIMITS = {"emission.csv.gz": 20_000_000, "summary.json": 500_000}
 UNPACKED, FILE, FILES = 300_000_000, 20_000_000, 40
 PLAIN = r"[^\x00-\x1f\x7f<>]"
-ROW = {"edinet_code": r"E\d{5}", "emitter_code": r"\d{9}", "corporate_number": r"(\d{13})?", "emitter_name": PLAIN + "{1,200}", "fiscal_year": r"20\d\d",
+ROW = {"edinet_code": r"E\d{5}", "emitter_code": r"\d{9}", "corporate_number": r"(\d{13})?", "emitter_name": "(?![=+@])" + PLAIN + "{1,200}", "fiscal_year": r"20\d\d",
        "scope": r"[a-z0-9_]{3,40}", "basis": "basic|adjusted", "t_co2e": r"(-?\d+(\.\d+)?(e[+-]?\d+)?)?", "state": "stated|withheld|not_covered", "method": "old|new",
        "match": PLAIN + "{1,60}", "known_from": r"20\d\d-\d\d-\d\d", "source_file": r"FY20\d\d_[0-9a-f]{12}\.xlsx", "source_sha256": "[0-9a-f]{64}", "source_row": r"\d{1,7}"}
 
