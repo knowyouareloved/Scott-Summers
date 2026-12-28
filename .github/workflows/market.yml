@@ -75,7 +75,9 @@ jobs:
         name: census
         path: ${{ runner.temp }}/census
     - name: Three files by name, looked at, and no other
-      run: python3 tools/market_take.py --apply "$RUNNER_TEMP/census"
+      run: |
+        python3 tools/market_take.py --apply "$RUNNER_TEMP/census"
+        python3 tools/checksums.py --write
     - name: A branch and a pull request
       env:
         GH_TOKEN: ${{ github.token }}
@@ -84,7 +86,7 @@ jobs:
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git switch -c "$BRANCH"
-        git add tokyo-comps/data/market/census
+        git add tokyo-comps/data/market/census SHA256SUMS
         if git diff --cached --quiet; then echo "Nothing new since the last census." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
         git commit -q -m "Data: census of the market"
         git push origin "HEAD:refs/heads/$BRANCH"
