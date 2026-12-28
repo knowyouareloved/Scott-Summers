@@ -159,4 +159,6 @@ The same commands run on any computer that has the key.
     python -m market.rehearse --work /tmp/market      # no key, no network: ten invented years with faults, under a minute
     python -m pytest tests/test_market.py
 
-Source of all data: EDINET, Financial Services Agency of Japan (PDL 1.0), processed by this project.
+The emissions of these companies have [a page of their own](EMISSIONS.md).
+
+Source of all data here: EDINET, Financial Services Agency of Japan (PDL 1.0), processed by this project.

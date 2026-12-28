@@ -118,7 +118,11 @@ These checks do not see a figure that the company itself reported wrongly, nor o
     python -m emissions.match --sample                             # the table of the 419 names
     python -m pytest tests/test_emissions_load.py tests/test_emissions_match.py
 
-For FY2021 to FY2024: open [the results page of EEGS](https://eegs.env.go.jp/ghg-santeikohyo-result/aggregation), choose the year, press 集計結果データをダウンロードする, and give the file to `--take`. What that button delivers has not been seen; if it
+On GitHub the same commands run in the workflow *Emissions of the companies* (`.github/workflows/emissions.yml`), started by hand on `main`. It has no key, keeps the ministry's files in a release and opens a pull request with the table. The release
+holds the files as the ministry publishes them, every emitter included; companies of the sealed group are left out of the table, not of those files.
+
+For FY2021 to FY2024: open [the results page of EEGS](https://eegs.env.go.jp/ghg-santeikohyo-result/aggregation), choose the year, press 集計結果データをダウンロードする, and give the file to `--take`, or save it as
+`data/emissions/by-hand/FY2023.xlsx` (and so on) on a branch, merge that, and start the workflow. What that button delivers has not been seen; if it
 is not an Excel file with a row for each emitter, the loader refuses it.
 
-On twelve invented years of 12,000 emitters the load takes 26 seconds and 257 MB of memory.
+On twelve invented years of 12,000 emitters the load takes under 30 seconds and about 260 MB of memory, and the table goes through the build of the warehouse without a change.
