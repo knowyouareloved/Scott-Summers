@@ -282,6 +282,9 @@ def main(argv: list[str]) -> int:
         """The invented companies beside three of ours, whose reports the page shows. What nothing in the two workflows reads goes: sixty clones take their time."""
         for name in ("spendscape", *(f"tokyo-comps/{x}" for x in ("lab", "tests", "data/facts", "data/provenance", "data/history_synthetic", "data/inyear_synthetic"))):
             shutil.rmtree(there / name, ignore_errors=True)
+        for name in (*(f"market/{g}" for g in ("reader", "workshop", "sealed")), "emissions/emission.csv.gz", "emissions/summary.json"):    # what real runs brought: their releases are not here
+            path = there / "tokyo-comps/data" / name
+            shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
         for part in ("history", "inyear"):
             folder = there / "tokyo-comps/data" / part
             index = json.loads((folder / "filings.json").read_text(encoding="utf-8"))
