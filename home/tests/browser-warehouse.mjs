@@ -16,7 +16,8 @@ let checks = 0, failed = 0;
 const check = async (name, run) => { if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return; try { await run(); checks += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.message).split("\n").slice(0, 8).join("\n  ")}`); } };
 const sql = (q) => `#${encodeURIComponent(`sql=${q}`)}`;
 /** A question that is allowed and takes minutes: a million pairs of reports, a hundred patterns tried on each. */
-const SLOW = `SELECT count(*) FROM reports a JOIN reports b ON a.edinet = b.edinet AND a.kind = b.kind AND (${Array.from({ length: 100 }, () => "a.name LIKE '%q%z%'").join(" OR ")})`;
+// every pair of reports of one kind, tens of millions: with pairs of one company only, a fast machine had the answer before the page's ten seconds were over
+const SLOW = `SELECT count(*) FROM reports a JOIN reports b ON a.kind = b.kind AND (${Array.from({ length: 100 }, () => "a.name LIKE '%q%z%q%'").join(" OR ")})`;
 
 for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split(",")) {
   const b = await pw[engine].launch(engine === "chromium" && process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
