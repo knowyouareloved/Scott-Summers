@@ -153,7 +153,7 @@ method, the losing variants and the limits are in `tokyo-comps/docs/TIDE.md`; no
 
 ## Look up a company (`warehouse/`)
 
-The 4,478 filers of the census by name or code: which reports exist, which are held here and, for the 136 whose reports are held, the figures of each fiscal year
+The 4,478 filers of the census by name or code: which reports exist, which are held here and, for those whose reports are held, the figures of each fiscal year
 with the report and the label each stands under. Beside it six ready questions and a box for SQL over the same tables. There is no server; the page loads files of this site and works on them itself.
 The five years of Toyota under the search are written into the page by `build.mjs` from `data/years-00.json`, so they need no download.
 
@@ -171,7 +171,7 @@ gate that does not hold is `unchecked`: its reports are listed as read, and none
 ```sh
 cd tokyo-comps
 python3 -m market.release --get reader --work cache/market && python3 -m market.release --get workshop --work cache/market   # what is released; nothing yet
-python3 -m warehouse.build --out cache/warehouse --parts cache/market   # about two minutes for the 136
+python3 -m warehouse.build --out cache/warehouse --parts cache/market   # about ten minutes, and 7 GB of memory is enough
 cd ..
 python3 home/tools/warehouse_page.py
 node home/build.mjs

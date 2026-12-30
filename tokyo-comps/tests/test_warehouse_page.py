@@ -94,3 +94,18 @@ def test_a_list_is_packed_only_when_that_is_shorter() -> None:
     assert page.packed(["a", "a", "a", None, "a", "b"]) == {"of": ["a", "b"], "at": [0, 0, 0, None, 0, 1]}
     assert page.packed([1, 2, 3]) == [1, 2, 3]
     assert page.packed([True, False, True, True, True, True, True]) == [True, False, True, True, True, True, True]
+
+
+def test_no_figure_of_the_parent_alone_beside_figures_of_the_group():
+    """A bank's holding company states its own fees as sales, and no sales for the group."""
+    duckdb = pytest.importorskip("duckdb")
+    con = duckdb.connect()
+    con.execute("""create table annual (edinet_code varchar, fiscal_year_end date, metric varchar, scope varchar, value double, standard varchar, doc_id varchar, element varchar,
+                   filed_on date, known_from date, known_to date, row_no integer, period_months integer, "primary" integer)""")
+    for code, year, metric, scope in [("E1", 2024, "revenue", "nonconsolidated"), ("E1", 2024, "total_assets", "consolidated"),       # the bank
+                                      ("E1", 2022, "revenue", "nonconsolidated"),                                                    # before it had a group
+                                      ("E2", 2024, "revenue", "nonconsolidated"), ("E2", 2024, "total_assets", "nonconsolidated")]:  # a company without one
+        con.execute("insert into annual values (?, ?, ?, ?, 5, 'JGAAP', 'S1', 'x', '2025-06-20', '2025-06-20', null, 1, 12, 1)", [code, f"{year}-03-31", metric, scope])
+    rows = {(r["edinet"], r["year_end"][:4]): r for r in page.figures(con, "annual", {"revenue": "sales", "total_assets": "total_assets"})}
+    assert rows["E1", "2024"]["sales"] is None and rows["E1", "2024"]["total_assets"] == 5
+    assert rows["E1", "2022"]["sales"] == 5 and rows["E2", "2024"]["sales"] == 5

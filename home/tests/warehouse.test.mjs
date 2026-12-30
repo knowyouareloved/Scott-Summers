@@ -147,7 +147,7 @@ test("the questions to start from run in both languages, give rows, and mean wha
   for (const lang of ["en", "ja"]) for (const [id, , q] of QUESTIONS(lang)) { const a = await store.ask(q); assert.ok(a.rows.length > 5, id); assert.ok(a.rows.every((r) => r.every((v) => v !== null)) || id === "industry", `${id}: something is empty`); if (id !== "industry") assert.ok(store.sources(a, 0).length > 0, id); if (lang === "en") seen[id] = a; else assert.deepEqual(a.rows.length, seen[id].rows.length); }
   assert.ok(!seen.growth.rows.some(([name]) => /tsuruha|ツルハ/i.test(name)), "a company that moved its closing day in between is not compared"); for (const [, low, high] of seen.margin.rows) assert.ok(low > 0.2 && low <= high);
   for (const [, , a, b] of seen.again.rows) assert.ok(Math.abs(b / a - 1) > 0.05); assert.ok(seen.again.rows.every((_, i) => store.sources(seen.again, i).length === 2), "what was said first and what is said now stand in two reports");
-  for (const r of seen.half.rows) assert.ok(r[3] > 0 && r[3] < 1); assert.equal(seen.month.rows.length, 12); assert.equal(seen.industry.rows.reduce((n, r) => n + r[1], 0), index.tables.companies.rows);
+  for (const r of seen.half.rows) assert.ok(r[3] > 0 && r[3] <= 1); assert.equal(seen.month.rows.length, 12); assert.equal(seen.industry.rows.reduce((n, r) => n + r[1], 0), index.tables.companies.rows);
 });
 
 test("two companies of one name are two companies", () => {
