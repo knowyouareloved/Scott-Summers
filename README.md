@@ -19,7 +19,7 @@ The 136 companies were chosen by hand. We now have EDINET's list of every compan
 - [Look up a company](https://hiroyukisen.com/Scott-Summers/home/warehouse/): search all 4,478, see the figures of 2,303, or query the tables in SQL. It runs in the browser.
 - [The warehouse](tokyo-comps/docs/WAREHOUSE.md) turns reports into tables. It can say what was known on a given day, and it leads each figure back to the line of the report it came from. It holds 46,484 reports.
 - [Fetching the reports](tokyo-comps/docs/MARKET.md) took 30 hours, one request at a time. Checks stop a load with bad data. Half of the new companies stay unread until the rules of [a test on them](tokyo-comps/docs/UNSEEN.md) are public.
-- [Emissions](tokyo-comps/docs/EMISSIONS.md): the environment ministry's figures for 841 of the companies, fiscal 2009 to 2020. The page does not show them yet.
+- [Emissions](tokyo-comps/docs/EMISSIONS.md): the environment ministry's figures for 841 of the companies, fiscal 2009 to 2020. They stand beside the sales on the look-up page, and have a table of their own there.
 - [Models for thousands of companies](tokyo-comps/docs/SCALE.md): three new ones, trained on 1,734 companies and tested on companies hidden from them. For sales none beat the old model. For profit one was ahead, but a single company made the difference. Fifty companies taught the model of sales as much as 1,100 did.
 - [What could go wrong](docs/SECURITY.md) with the key, the packages and the data, and what stops it.
 
@@ -32,7 +32,7 @@ The 136 companies were chosen by hand. We now have EDINET's list of every compan
 | [`lab/`](tokyo-comps/lab/), [`nowcast/`](tokyo-comps/nowcast/) in there | Two studies registered before the data were read. | Back-tests that cannot see the future, and prove it with planted leaks; a negative result reported as one: [first paper](tokyo-comps/docs/RESEARCH.md), [second paper](tokyo-comps/docs/NOWCAST.md) |
 | [`arena/`](tokyo-comps/arena/) in there | Forecasts made before the outcome exists: thirteen forecasters, one lock, one scoring program. | A hand-written No-U-Turn sampler checked against known answers, forecast combination, an anytime-valid test |
 | [`tide/`](tokyo-comps/tide/), [`guidance/`](tokyo-comps/guidance/) in there | Exploratory: the total of all companies while they report one by one; the locked model asked about companies it never met. | Joint forecasts with their losses first: [method and results](tokyo-comps/docs/TIDE.md), [the models](tokyo-comps/guidance/README.md), [three candidates for a better one, none passed](tokyo-comps/docs/NEXT.md) |
-| [`market/`](tokyo-comps/market/), [`warehouse/`](tokyo-comps/warehouse/), [`emissions/`](tokyo-comps/emissions/) in there | The whole market: the list is in, the reports are not. | A fetch that can be interrupted; tables with the day each figure became known; checks that say how many faults they miss |
+| [`market/`](tokyo-comps/market/), [`warehouse/`](tokyo-comps/warehouse/), [`emissions/`](tokyo-comps/emissions/) in there | The whole market: every filer listed, the reports of 2,303 companies read, the others kept unread for a test. | A fetch that can be interrupted; tables with the day each figure became known; checks that say how many faults they miss |
 | [`home/`](home/) | The front page and eight pages to try, in English and Japanese. | A small SQL engine and the locked model's arithmetic, both in the browser; no framework |
 
 ```mermaid
@@ -50,7 +50,8 @@ flowchart LR
   L[List of all 4,478<br/>listed companies] --> W[Warehouse<br/>tables] --> H
   P --> W
   M[Reports of 2,167<br/>more companies] --> W
-  U[2,171 companies<br/>unread until the test] -.-> W
+  Z[2,171 companies<br/>unread until the test] -.-> W
+  G[Emissions<br/>environment ministry] --> W
 ```
 
 ## The numbers behind the finding
@@ -89,4 +90,4 @@ No key and no network are needed. The warehouse has [its own page](tokyo-comps/d
 - Spendscape contacts no other site; statements stay in your browser, and browser tests check that on every change. Shops were matched to companies on lists written by the author, not on a real Japanese statement.
 - Nothing here is investment advice, and nothing is said about share prices.
 
-This repository joins [spendscape](https://github.com/knowyouareloved/spendscape) and [tokyo-comps](https://github.com/knowyouareloved/tokyo-comps) with every commit of both. The name is a nod to a comic-book character known for his vision; the project is not affiliated with or endorsed by Marvel. MIT licence. Company data: EDINET (Financial Services Agency of Japan), Public Data License 1.0.
+This repository joins [spendscape](https://github.com/knowyouareloved/spendscape) and [tokyo-comps](https://github.com/knowyouareloved/tokyo-comps) with every commit of both. The name is a nod to a comic-book character known for his vision; the project is not affiliated with or endorsed by Marvel. MIT licence. Company data: EDINET (Financial Services Agency of Japan) and, for emissions, the Ministry of the Environment, both under the Public Data License 1.0, processed by this project.

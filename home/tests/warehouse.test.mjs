@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { parse, run, like, round, near, SqlError, LIMITS } from "../warehouse/sql.js";
-import { open, csv, COLUMNS } from "../warehouse/tables.js";
+import { open, csv, unpack, COLUMNS, NO_REPORT } from "../warehouse/tables.js";
 import { WORDS } from "../warehouse/words.js";
 import { TEXT, QUESTIONS } from "../warehouse/text.mjs";
 import { here, index } from "../warehouse/page.mjs";
@@ -86,7 +86,7 @@ test("questions made to hang or to fill the memory end by themselves", () => {
 
 // ---------- the committed tables ----------
 const lines = (p) => { const [head, ...all] = text(p).trimEnd().split("\n").map((l) => (l.includes('"') ? [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map((m) => m[1].replace(/^"|"$/g, "").replaceAll('""', '"')) : l.split(","))); return all.map((v) => Object.fromEntries(head.map((c, i) => [c, v[i]]))); };
-const parts = (name) => index.tables[name].parts.map(({ file }) => { const raw = JSON.parse(readFileSync(data(file), "utf8")); return Object.fromEntries(Object.entries(raw).map(([c, v]) => [c, Array.isArray(v) ? v : v.at.map((i) => (i === null ? null : v.of[i]))])); });
+const parts = (name) => index.tables[name].parts.map(({ file }) => unpack(JSON.parse(readFileSync(data(file), "utf8"))));
 
 test("the figures are the frozen panels, all of them, each with the report and the label it stands under", () => {
   const own = { revenue: "sales", op_cash_flow: "operating_cash_flow" }, short = Object.fromEntries(lines("tokyo-comps/data/history/companies.csv").map((c) => [c.code, c.edinet_code]));
@@ -144,10 +144,22 @@ test("one company: every report once, in its year; nothing but numbers of report
 
 test("the questions to start from run in both languages, give rows, and mean what their words say", async () => {
   const seen = {};
-  for (const lang of ["en", "ja"]) for (const [id, , q] of QUESTIONS(lang)) { const a = await store.ask(q); assert.ok(a.rows.length > 5, id); assert.ok(a.rows.every((r) => r.every((v) => v !== null)) || id === "industry", `${id}: something is empty`); if (id !== "industry") assert.ok(store.sources(a, 0).length > 0, id); if (lang === "en") seen[id] = a; else assert.deepEqual(a.rows.length, seen[id].rows.length); }
+  for (const lang of ["en", "ja"]) for (const [id, , q] of QUESTIONS(lang)) { const a = await store.ask(q); assert.ok(a.rows.length > 5, id); assert.ok(a.rows.every((r) => r.every((v) => v !== null)) || id === "industry", `${id}: something is empty`); if (!a.tables.every((t) => NO_REPORT.includes(t))) assert.ok(store.sources(a, 0).length > 0, id); if (lang === "en") seen[id] = a; else assert.deepEqual(a.rows.length, seen[id].rows.length); }
   assert.ok(!seen.growth.rows.some(([name]) => /tsuruha|ツルハ/i.test(name)), "a company that moved its closing day in between is not compared"); for (const [, low, high] of seen.margin.rows) assert.ok(low > 0.2 && low <= high);
   for (const [, , a, b] of seen.again.rows) assert.ok(Math.abs(b / a - 1) > 0.05); assert.ok(seen.again.rows.every((_, i) => store.sources(seen.again, i).length === 2), "what was said first and what is said now stand in two reports");
   for (const r of seen.half.rows) assert.ok(r[3] > 0 && r[3] <= 1); assert.equal(seen.month.rows.length, 12); assert.equal(seen.industry.rows.reduce((n, r) => n + r[1], 0), index.tables.companies.rows);
+});
+
+test("emissions are the warehouse's, one a company and year, and lead to the ministry's row", async () => {
+  const all = parts("emissions").flatMap((p) => p.edinet.map((e, i) => `${e} ${p.year[i]}`)); assert.equal(new Set(all).size, all.length); assert.equal(all.length, index.tables.emissions.rows);
+  const c = await store.company("E02144"), y = c.years.find((x) => x.end === "2021-03-31"); assert.equal(y.emissions.tonnes, 1_189_749); assert.match(y.emissions.file, /^FY2020_/); assert.ok(y.emissions.row > 0);
+  const a = await store.ask("SELECT tonnes FROM emissions WHERE code = '7203' AND year = 2020"); assert.deepEqual(a.rows, [[1_189_749]]); assert.deepEqual(store.sources(a, 0), []);
+});
+
+test("the short form of a file gives back what went in", () => {
+  const raw = { doc: ["A", "B", "B"], "doc own": ["A", "X", "Y"], sales: [4, null, 5], operating_income: [1, 2, null], "doc sales": { of: "doc", where: "sales", but: [[2], ["C"]] }, "doc operating_income": { of: "doc own", where: "operating_income", but: [[], []] }, operating_margin: { of: "operating_income", by: "sales", but: [[2], [0.3]] }, standard: { of: ["IFRS"], at: [0, null, 0] } };
+  assert.deepEqual(unpack(raw), { sales: [4, null, 5], operating_income: [1, 2, null], "doc sales": ["A", null, "C"], "doc operating_income": ["A", "X", null], operating_margin: [0.25, null, 0.3], standard: ["IFRS", null, "IFRS"] });
+  assert.deepEqual(unpack({ doc: ["A"], held: [true] }), { doc: ["A"], held: [true] }, "the numbers of the reports themselves");
 });
 
 test("two companies of one name are two companies", () => {
@@ -162,7 +174,7 @@ test("a CSV holds the answer and the numbers of its reports, and nothing a sprea
 });
 
 test("the page: both languages alike, nothing made from text as HTML, and what a visit weighs", () => {
-  const shape = (v) => (typeof v === "function" ? "f" : Array.isArray(v) ? v.map(shape) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, shape(v[k])])) : typeof v), f = { companies: 1, held: 1, sealed: 1, listed: 2, doc: "", from: "", to: "", functions: "" };
+  const shape = (v) => (typeof v === "function" ? "f" : Array.isArray(v) ? v.map(shape) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, shape(v[k])])) : typeof v), f = { companies: 1, held: 1, sealed: 1, listed: 2, doc: "", from: "", to: "", functions: "", emitters: 1, gasYears: [1, 2] };
   assert.deepEqual(shape(WORDS.en), shape(WORDS.ja)); assert.deepEqual(shape(TEXT.en(f)), shape(TEXT.ja(f))); assert.deepEqual(shape(QUESTIONS("en")), shape(QUESTIONS("ja")));
   const js = ["page.js", "words.js", "worker.js", "tables.js", "sql.js"]; for (const x of js) assert.doesNotMatch(text(`home/warehouse/${x}`), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|importScripts|https?:\/\/(?!disclosure2\.edinet-fsa\.go\.jp\/")/, x);
   const gz = (p) => gzipSync(readFileSync(at(p)), { level: 9 }).length, sum = (list) => list.reduce((n, p) => n + gz(p), 0);
