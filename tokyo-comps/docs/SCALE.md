@@ -4,7 +4,7 @@
 
 **Status: Part I written on 28 December 2026, before any forecast of these models was scored on a real company.** Part I is carried out
 twice: on the 136, whose years have been looked at many times (workshop, no evidence; done, Part II), and by one command on the 1,734 workshop companies of the
-market, whose reports are here since 30 December. That run was started on 2 January 2027. Part III says how its choice is frozen; it was written while the run was going and none of its scores had been read. The sealed companies are not touched, and the claims of [`UNSEEN.md`](UNSEEN.md) are not changed here.
+market, whose reports are here since 30 December. That run was made on 2 January 2027; its results are Part IV. Part III says how its choice is frozen; it was written while the run was going and none of its scores had been read. The sealed companies are not touched, and the claims of [`UNSEEN.md`](UNSEEN.md) are not changed here.
 
 For education only. Nothing here is investment advice or concerns a share price. Nobody outside the project has reviewed this. No company's own forecast is used.
 
@@ -269,3 +269,68 @@ They go to `guidance/scale/frozen/`, and `UNSEEN.md` names them by hash.
 and the opening runs on invented companies with new models in it while U1 and U2 stay as they are without them. The same checks are made again on the files that are really frozen.
 
 If one of the three is not met by 28 February, the opening goes ahead without the new models, as `UNSEEN.md` says.
+
+---
+
+# Part IV. Results on the 1,734
+
+***Workshop: exploratory, all of it.** Computed on 2 January 2027 by the one command, seven and a half hours on two cores. Tables: [`tables.md`](../guidance/scale/out/market/tables.md). Companies without a finished year, banks, insurers and brokers fall away: 943 companies and 10,496 forecasts of hidden ones are left. The sealed companies were not touched.*
+
+## 1. What was chosen
+
+Error over that of the locked `hier`, the mean of seven yearly ratios, on hidden companies with all others teaching:
+
+| | Revenue | Operating profit |
+|---|---:|---:|
+| `tree` | 1.051 (0.869 to 1.233) | 1.009 (0.982 to 1.035) |
+| `boost` | 1.077 (0.818 to 1.335) | **0.929** (0.773 to 1.084) |
+| `both` | 1.006 (0.865 to 1.147) | 0.945 (0.860 to 1.029) |
+| Named by the rule of Part I | none | `boost` |
+
+So N1 goes into the opening with `boost`, and there is no N2.
+
+## 2. Why this is not an improvement yet
+
+**One company-year made the choice.** The yearly ratios of `boost` for profit are 1.039, 1.047, 0.998, 0.953, 0.964, 0.943 and, in fiscal 2025, 0.559. That last one comes from Cuorips (4894), a young drug maker whose sales in the first half of the year before were 8 million yen. Its loss is
+many times its sales, and the error of `hier` there is 1,044% of sales where the typical one is 0.7%. We read its figures again in the reports: they are right. Without this one company-year:
+
+| Operating profit, over `hier` | `tree` | `boost` | `both` |
+|---|---:|---:|---:|
+| as the rule counts | 1.009 | 0.929 | 0.945 |
+| without one company-year of 5,610 | 1.014 | 0.986 | 0.974 |
+
+Then `both` would have been named. The rule was written before the look and stays: `boost` is frozen. But the rule was a poor one, because a mean of errors over sales lets a company with hardly any sales outweigh a thousand others. The next one will use a score with a bound.
+
+**The claim N1 is counted in such a score** (z, between −1 and 1, `UNSEEN.md`), which one company cannot carry. There `boost` has a mean of 0.009 on these companies and is closer than `hier` in 51% of cases. What we expect from the opening is therefore *these years cannot tell them apart*.
+
+**For revenue the old model stays ahead**, mostly because of fiscal 2021, where all three new models are far worse (1.34 to 1.70). In four or five of the other years they are a little better. We have not looked into why and name no cause.
+
+## 3. What more companies are worth
+
+| | Error per doubling of the training companies | Last step, 800 to about 1,130 | By Part I |
+|---|---:|---:|---|
+| Revenue `tree` | +0.5% (−1.0% to +2.1%) | 1.001 | *no gain worth having* |
+| Revenue `boost` | −1.4% (−2.5% to −0.4%) | 0.993 | *no gain worth having* |
+| Revenue `both` | −0.7% (−1.5% to +0.2%) | 0.993 | *no gain worth having* |
+| Profit `tree` | −1.1% (−2.4% to +0.2%) | 0.991 | *cannot tell* |
+| Profit `boost` | −2.3% (−2.7% to −1.8%) | 0.978 | *gain* |
+| Profit `both` | −1.3% (−1.9% to −0.7%) | 0.999 | *no gain worth having* |
+
+- For sales, 50 companies teach the hierarchical model as much as 1,133 do. Only the learner without a formula, and only for profit, still gains at the largest size. The 2025 company weighs on that number too.
+- **Ranges** are *more honest* with more companies for `boost` on profit, *not more honest* elsewhere. 80% ranges held in 72% to 79% of cases.
+- **An industry nobody has seen** costs nothing worth speaking of, for every model and both figures (28 industries). A company is mostly told by its own past and by its first half.
+
+## 4. Totals
+
+For revenue the shared shocks of `tree` are *better than apart* by the rule, for profit *not better*. The 80% range of the whole basket held in three and four of seven years. The older factors held in six of seven, with ranges twice as wide.
+
+## 5. The program
+
+1,885 fits of `tree`. Forty stayed outside the sampler's bars after the second, longer try (worst R-hat 1.288); none of them is among the fits with all companies, on which the choice rests. No half-year report was read differently because of a later one, where Part II expected some: the day-by-day panels differ from today's in labels only.
+
+## 6. The files
+
+`guidance/scale/frozen/` holds `boost` for operating profit, seven fits learned from all workshop companies. The checks of Part III on the real files:
+
+1. The program of run B and the files give a hidden fifth of the companies the same scores in every year, to the last digit that was stored (1,123 company-years). The first try did not: the files had left out the news of companies without a finished year. That was a fault of the writing and not of the model; it is mended and has a test.
+2. and 3. are tests: nothing of another company and nothing later moves a forecast, and the opening runs to its end on invented companies with new models in it.

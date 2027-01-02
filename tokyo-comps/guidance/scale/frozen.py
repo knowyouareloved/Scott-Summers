@@ -225,7 +225,8 @@ def learn(source: study.Source, target: str, year: int, model: str, plan: study.
     """One fit on all companies of the source but `without`, from what was on file on 20 October."""
     day = dt.date(year, *study.FIT_DAY)
     both = source.known(day)
-    teachers = {row.code for row in (both.sales if target == "R" else both.profit).rows} - without
+    # as in run B: also the companies without a finished year, whose half-year reports are news all the same
+    teachers = ({row.code for row in (both.sales if target == "R" else both.profit).rows} | {c.code for c in study._open(source, target, year, day)}) - without
     parts = MODELS[model]
     fitted = keep_tree(study.ask_tree(both, target, teachers, [], plan, study.seed_of("frozen", target, year))) if "tree" in parts else None
     seen = [c for c in source.cases if c.cohort <= year]

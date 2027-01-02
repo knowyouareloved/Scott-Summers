@@ -101,6 +101,18 @@ def test_the_trees_as_numbers_are_the_librarys_own(source, hidden):
     assert np.array_equal(frozen.grow(known, x), np.stack([m.predict(x) for m in learner.models["O"]], axis=1))
 
 
+def test_a_company_without_a_finished_year_is_news_too(source):
+    """Found on the 1,734: left out, it moved the median of its industry, and with it other forecasts."""
+    day = dt.date(YEAR, *study.FIT_DAY)
+    code = study._open(source, "O", YEAR, day)[0].code
+    both = source.known(day)
+    bare = dataclasses.replace(both, sales=dataclasses.replace(both.sales, rows=tuple(r for r in both.sales.rows if r.code != code), _by_code={}),
+                               profit=dataclasses.replace(both.profit, rows=tuple(r for r in both.profit.rows if r.code != code), _by_code={}))
+    new = study.Source(source.at, source.cases, "without its past", {day: bare})
+    count = lambda known: len(known.boost.news[("O", YEAR, None)][0])                                # noqa: E731
+    assert count(frozen.learn(new, "O", YEAR, "boost", PLAN)) == count(frozen.learn(new, "O", YEAR, "boost", PLAN, {code})) + 1
+
+
 def test_a_file_cannot_bring_a_program(tmp_path):
     bad = tmp_path / "bad.npz"
     np.savez(bad, model=np.array([print], dtype=object))

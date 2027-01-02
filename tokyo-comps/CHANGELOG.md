@@ -1,5 +1,10 @@
 # What changed
 
+## New models trained on 1,734 companies, 2 January 2027
+
+- The run of [docs/SCALE.md](docs/SCALE.md) on the workshop companies: no new model beats the locked one for sales. For operating profit `boost` is named by the rule written before, and one company-year made the difference.
+- It is frozen as files in `guidance/scale/frozen/` and goes into the one test on the sealed companies.
+
 ## The warehouse, 28 December 2026
 
 The way from the 136 companies to all of them. The figures are still those of the 136; no report of another company has been fetched.

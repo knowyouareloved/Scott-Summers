@@ -20,7 +20,7 @@ The 136 companies were chosen by hand. We now have EDINET's list of every compan
 - [The warehouse](tokyo-comps/docs/WAREHOUSE.md) turns reports into tables. It can say what was known on a given day, and it leads each figure back to the line of the report it came from. It holds 46,484 reports.
 - [Fetching the reports](tokyo-comps/docs/MARKET.md) took 30 hours, one request at a time. Checks stop a load with bad data. Half of the new companies stay unread until the rules of [a test on them](tokyo-comps/docs/UNSEEN.md) are public.
 - [Emissions](tokyo-comps/docs/EMISSIONS.md): the environment ministry's figures for 841 of the companies, fiscal 2009 to 2020. The page does not show them yet.
-- [Models for thousands of companies](tokyo-comps/docs/SCALE.md): the test was written down before the first score.
+- [Models for thousands of companies](tokyo-comps/docs/SCALE.md): three new ones, trained on 1,734 companies and tested on companies hidden from them. For sales none beat the old model. For profit one was ahead, but a single company made the difference. Fifty companies taught the model of sales as much as 1,100 did.
 - [What could go wrong](docs/SECURITY.md) with the key, the packages and the data, and what stops it.
 
 ## What is in here

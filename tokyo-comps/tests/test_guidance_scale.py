@@ -207,8 +207,16 @@ def test_the_model_is_chosen_as_the_protocol_says(over, named):
         report.choose(made)
 
 
+def test_the_frozen_files_are_the_model_the_rule_names():
+    from guidance.scale import frozen
+    made = report.choose(json.loads((study.OUT / "market" / "results.json").read_text(encoding="utf-8")))
+    held = frozen.load()
+    assert {t: next(iter(years.values())).model for t, years in held.items()} == {t: c["named"] for t, c in made.items() if c["named"]}
+    assert all(set(years) == set(config.WORKSHOP) for years in held.values())
+
+
 def test_the_tables_follow_from_the_committed_scores():
-    folders = [study.OUT / name for name in ("smoke", "real") if (study.OUT / name / "about.json").exists()]
+    folders = [study.OUT / name for name in ("smoke", "real", "market") if (study.OUT / name / "about.json").exists()]
     assert folders
     for folder in folders:
         about = json.loads((folder / "about.json").read_text(encoding="utf-8"))
