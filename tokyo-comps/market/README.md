@@ -1,7 +1,7 @@
 # Every listed company: the program
 
-What fetches, checks, seals and stores the reports of all companies that file with EDINET. The census has run; no report of a new company
-has been fetched yet. Why, in which order and by which day: [`docs/MARKET.md`](../docs/MARKET.md).
+What fetches, checks, seals and stores the reports of all companies that file with EDINET. The census has run, and the reports
+of the reader and workshop groups are in, 41,413 of them; the sealed group has not been fetched. Why, in which order and by which day: [`docs/MARKET.md`](../docs/MARKET.md).
 
 | File | What it does |
 |---|---|

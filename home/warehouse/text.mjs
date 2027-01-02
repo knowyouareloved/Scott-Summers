@@ -13,6 +13,8 @@ export const QUESTIONS = (lang) => {
       `SELECT ${name()} AS company, year,\n  operating_income_first, operating_income\nFROM years\nWHERE abs(operating_income / operating_income_first - 1) > 0.05\nORDER BY year DESC, company`],
     ["half", ja ? "上半期の売上が1年に占めた割合" : "How much of the year's sales came in the first half",
       `SELECT ${name("y.")} AS company,\n  h.sales AS first_half, y.sales AS whole_year, h.sales / y.sales AS share\nFROM periods y\nJOIN periods h ON h.edinet = y.edinet AND h.year_end = y.year_end\nWHERE y.period = 'FY' AND h.period = 'H1' AND y.year = 2025\n  AND y.sales > 0 AND h.sales IS NOT NULL\nORDER BY share`],
+    ["emitters", ja ? "2020年度の排出量が多い会社と、2015年度の排出量" : "The largest emitters of fiscal 2020, and what they emitted in 2015",
+      `SELECT ${name("now.")} AS company,\n  before.tonnes AS tonnes_2015, now.tonnes AS tonnes_2020\nFROM emissions now\nJOIN emissions before ON before.edinet = now.edinet\nWHERE now.year = 2020 AND before.year = 2015\nORDER BY tonnes_2020 DESC`],
     ["industry", ja ? "業種ごとの会社数と、数字のある会社数" : "Companies in each industry, and how many have figures here",
       `SELECT ${industry}, count(*) AS companies,\n  sum(CASE WHEN state = 'held' THEN 1 ELSE 0 END) AS with_figures\nFROM companies\nGROUP BY ${industry}\nORDER BY companies DESC`],
     ["month", ja ? "有価証券報告書が出る月" : "The months in which annual reports arrive",
@@ -22,6 +24,8 @@ export const QUESTIONS = (lang) => {
 
 /** The number of companies with figures, as a link to the list of them. */
 const ALL = (n, of, names) => `<a href="#${encodeURIComponent(`sql=SELECT code, ${names}, industry${names === "name" ? "_ja" : ""}\nFROM companies\nWHERE state = 'held'\nORDER BY code`)}">${n}${of && ` ${of}`}</a>`;
+
+const MINISTRY = (name) => `<a href="https://policies.env.go.jp/earth/ghg-santeikohyo/result.html">${name}</a>`;
 
 export const TEXT = {
   en: (f) => ({
@@ -42,6 +46,7 @@ export const TEXT = {
       reports: ["one row per report, without the companies left unread", "kind is 'annual', 'half-year', 'quarter' or 'amendment'. filed is the day it was listed, year_end the end of the fiscal year it belongs to, doc its number at EDINET."],
       years: ["one row per company and fiscal year", "year 2025 ends between April 2025 and March 2026. months is 12 unless the closing day was moved; then two years can end in one fiscal year. Compare years of 12 months under one standard; a merger still looks like growth. sales_first and operating_income_first are what the first report on file said."],
       periods: ["one row per company, fiscal year and period", "Each counted from the start of the year: Q1 is three months, H1 six, Q3 nine, FY the year. Do not add them up."],
+      emissions: ["one row per company and fiscal year, where the company had to report", "tonnes of CO₂ equivalent before credits, as reported to the environment ministry by the company alone, without its subsidiaries; year 2020 is April 2020 to March 2021. A company that splits up seems to cut its emissions. file and row say where the figure stands in the ministry's files."],
     },
     size: (rows, mb) => `${N(rows)} rows, ${mb} MB to load`,
     sql: "The part of SQL it knows", sqlText: [
@@ -50,6 +55,7 @@ export const TEXT = {
       "5/2 is 2.5, and a division by 0 is empty. Empty values are sorted last. LIKE does not tell capitals from small letters. The order of rows that tie is not fixed.",
     ],
     checks: "We checked it against SQLite and DuckDB with random queries on small invented tables.", code: "How it is made and checked",
+    ministry: `Emissions: ${MINISTRY("Ministry of the Environment, Japan")}, under the Public Data License 1.0, processed by this project. ${N(f.emitters)} companies, fiscal ${f.gasYears[0]} to ${f.gasYears[1]}.`,
   }),
   ja: (f) => ({
     title: "会社を調べる、まとめて調べる", about: `日本の${N(f.companies)}社がどの報告書を出したか。${f.held}社は数字と、そのもとの報告書も見られます。表はSQLで検索でき、計算はブラウザの中で行います。`,
@@ -69,6 +75,7 @@ export const TEXT = {
       reports: ["報告書1件につき1行。件数のみの会社は含まない", "kindは 'annual'（有価証券報告書）、'half-year'（半期）、'quarter'（四半期）、'amendment'（訂正）。filedは一覧に載った日、year_endは属する年度の末日、docはEDINETの書類管理番号です。"],
       years: ["会社と年度ごとに1行", "year 2025は、2025年4月から2026年3月までに終わる年度です。決算期の変更がなければmonthsは12です。変更があると、一つの年度に2行あることがあります。比べるのは12か月どうし、同じ会計基準どうしにしてください。それでも合併は伸びに見えます。sales_firstとoperating_income_firstは、読み込んだ中で最初の報告書の値です。"],
       periods: ["会社、年度、期間ごとに1行", "どれも期首からの累計です。Q1は3か月、H1は6か月、Q3は9か月、FYは1年。足し合わせないでください。"],
+      emissions: ["報告義務のある会社と年度ごとに1行", "tonnesは、会社が子会社を含めずに環境省へ報告した排出量（CO₂換算トン、クレジットなどの調整前）です。year 2020は2020年4月から2021年3月まで。会社が分かれると、排出量が減ったように見えます。fileとrowは、環境省のファイル名と行番号です。"],
     },
     size: (rows, mb) => `${N(rows)}行、読み込み${mb} MB`,
     sql: "使えるSQL", sqlText: [
@@ -77,5 +84,6 @@ export const TEXT = {
       "5/2は2.5、0で割ると空欄です。空欄は並べ替えると最後に来ます。LIKEは大文字と小文字、全角と半角を区別しません。同じ値の行の順は決まっていません。",
     ],
     checks: "小さな架空の表に無作為に作ったSQLを実行し、SQLiteおよびDuckDBの結果と比べて確かめました。", code: "作り方と確かめ方（英語）",
+    ministry: `排出量の出典：${MINISTRY("環境省 温室効果ガス排出量 算定・報告・公表制度")}（公共データ利用規約 第1.0版）。本プロジェクトで加工しました。${f.gasYears[0]}年度から${f.gasYears[1]}年度までの${N(f.emitters)}社です。`,
   }),
 };

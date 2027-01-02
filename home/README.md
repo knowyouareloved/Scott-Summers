@@ -154,14 +154,14 @@ method, the losing variants and the limits are in `tokyo-comps/docs/TIDE.md`; no
 ## Look up a company (`warehouse/`)
 
 The 4,478 filers of the census by name or code: which reports exist, which are held here and, for those whose reports are held, the figures of each fiscal year
-with the report and the label each stands under. Beside it six ready questions and a box for SQL over the same tables. There is no server; the page loads files of this site and works on them itself.
+with the report and the label each stands under. Beside it seven ready questions and a box for SQL over the same tables. There is no server; the page loads files of this site and works on them itself.
 The five years of Toyota under the search are written into the page by `build.mjs` from `data/years-00.json`, so they need no download.
 
 | File | What it does |
 |---|---|
 | `../tools/warehouse_page.py` | takes the tables from the warehouse ([docs/WAREHOUSE.md](../tokyo-comps/docs/WAREHOUSE.md)) and from nowhere else, and writes `data/` |
 | `data/` | columns as JSON, cut into parts by company; `index.json` has the rows and the SHA-256 of each file and of the committed files behind them |
-| `tables.js` | loads what is asked for, searches the names, puts a company's years together, finds the reports behind an answer, writes the CSV |
+| `tables.js` | unpacks the files and loads what is asked for, searches the names, puts a company's years together, finds the reports behind an answer, writes the CSV |
 | `sql.js` | the query engine |
 | `worker.js`, `page.js` | the work runs beside the page, which ends it after 10 seconds, when the visitor says so or when something else is asked. A file whose SHA-256 is not the one in `index.json` is not shown |
 
@@ -170,7 +170,7 @@ gate that does not hold is `unchecked`: its reports are listed as read, and none
 
 ```sh
 cd tokyo-comps
-python3 -m market.release --get reader --work cache/market && python3 -m market.release --get workshop --work cache/market   # what is released; nothing yet
+python3 -m market.release --get reader --work cache/market && python3 -m market.release --get workshop --work cache/market   # the released reports of the two groups
 python3 -m warehouse.build --out cache/warehouse --parts cache/market   # about ten minutes, and 7 GB of memory is enough
 cd ..
 python3 home/tools/warehouse_page.py
@@ -180,7 +180,7 @@ node home/build.mjs
 `--check` demands the same bytes as long as the committed inputs are the ones `index.json` names. When a newer census or newer reports of the 136 are in the repository it says that the page
 is older and passes, so that a census can be merged by itself.
 
-**Why an engine of its own.** Measured on 28 December 2026 on all four tables with the page's six questions, in Chromium with the processor slowed six times and a line of 1.6 Mbit/s
+**Why an engine of its own.** Measured on 28 December 2026 on the four tables of that day with six questions, in Chromium with the processor slowed six times and a line of 1.6 Mbit/s
 with 150 ms delay, on the main thread, on a machine that was busy with other work: read them as sizes, not as a race. The middle column is sql.js 1.17.0, a build of SQLite. DuckDB was not run in the browser; its size decided.
 
 | | This engine | SQLite | DuckDB (1.33.1-dev57.0) |
@@ -208,6 +208,11 @@ The last line is the reason. The price is a part of SQL: one SELECT with joins o
 **How it is checked.** `tests/warehouse.test.mjs` asks 2,000 random questions over small invented tables full of NULLs and ties; Node's own SQLite must give the same rows in the same order. SQLite is
 then asked which rows of the tables belong to each row of the answer, and the engine has to name exactly those. On 28 December 40,000 further questions were compared with DuckDB 2.0.1:
 156,004 rows, no difference; it refused some that divide by zero. `tokyo-comps/tests/test_warehouse_page.py` does the same with 300 (`QUESTIONS=40000` for all). Fourteen faults planted in the engine one by one were all caught. The page's figures are compared with the frozen panels, all of them, value, report and label.
+
+**Smaller files.** Most figures of a row come from one report, so its number is stored once and only the exceptions beside it; the operating margin is stored only where it is not operating income over sales. On 2 January 2027
+that took `years` from 2.7 to 1.7 MB packed and `periods` from 2.6 to 1.9. All 3.5 million values were compared with the files before, and none differs.
+
+**Emissions** are the ministry's ([EMISSIONS.md](../tokyo-comps/docs/EMISSIONS.md)): one legal entity without its subsidiaries, April to March, before credits. They lead to a row of the ministry's file and to no report at EDINET.
 
 **Sealed companies.** Their names, codes, first and last day and numbers of reports are in `companies`, which is the public census. The script stops if one is in any other table, and a test looks for their codes in the committed files.
 
