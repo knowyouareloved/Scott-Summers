@@ -50,7 +50,7 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   await check(`${engine}: nothing heavy is loaded before somebody asks, and only what the question needs`, async () => {
     const p = await open("home/warehouse/"), files = () => p.asked.filter((u) => u.includes("/data/")).map((u) => u.split("/data/")[1].split("?")[0]).sort(); await p.waitForTimeout(300); assert.deepEqual(files(), []); assert.ok(!p.asked.some((u) => /worker|sql\.js|tables\.js/.test(u)));
     await find(p, "7203"); assert.deepEqual(files(), ["companies-00.json", "index.json"]); await p.keyboard.press("Enter"); await heading(p, "TOYOTA MOTOR CORPORATION");
-    assert.equal(files().length, 4, `${files()}`); assert.equal(files().filter((f) => f.startsWith("reports")).length, 1, "one part of the reports"); await done(p);
+    assert.equal(files().length, 5, `${files()}`); assert.equal(files().filter((f) => f.startsWith("reports")).length, 1, "one part of the reports"); await done(p);
   });
   await check(`${engine}: a company by keyboard alone, its reports, a figure and where it comes from`, async () => {
     const p = await open("home/warehouse/"); await p.focus("#q"); await p.keyboard.type("toyota"); await p.waitForSelector("#hits button"); await p.keyboard.press("ArrowDown"); assert.match(await p.evaluate(() => document.activeElement.textContent), /^TOYOTA MOTOR CORPORATION 7203/); await p.keyboard.press("Enter"); await heading(p, "TOYOTA MOTOR CORPORATION");

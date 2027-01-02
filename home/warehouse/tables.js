@@ -2,22 +2,35 @@
 import { parse, run } from "./sql.js";
 
 /** What each table offers a question, in this order. type, and unit for the reader; "own" columns are in the files, the others are put in from companies. */
-const TYPE = { edinet: "text", code: "text", name: "text", name_en: "text", other_names: "text", industry: "text", industry_ja: "text", state: "text", first_filed: "text", last_filed: "text", doc: "text", kind: "text", filed: "text", period_end: "text", year_end: "text", period: "text", standard: "text", held: "number", group_figures: "boolean" };
+const TYPE = { edinet: "text", code: "text", name: "text", name_en: "text", other_names: "text", industry: "text", industry_ja: "text", state: "text", first_filed: "text", last_filed: "text", doc: "text", kind: "text", filed: "text", period_end: "text", year_end: "text", period: "text", standard: "text", held: "number", group_figures: "boolean", file: "text" };
 const COMPANY = ["code", "name", "name_en", "industry", "industry_ja"];
 export const COLUMNS = {
   companies: ["edinet", "code", "name", "name_en", "other_names", "industry", "industry_ja", "state", "annual", "half_year", "quarter", "amendment", "held", "first_filed", "last_filed"],
   reports: ["edinet", ...COMPANY, "kind", "filed", "period_end", "year_end", "held", "doc"],
   years: ["edinet", ...COMPANY, "year", "year_end", "months", "standard", "group_figures", "sales", "operating_income", "ordinary_income", "pretax_income", "net_income", "total_assets", "net_assets", "equity", "operating_cash_flow", "operating_margin", "equity_ratio", "roe", "eps", "bps", "employees", "sales_first", "operating_income_first"],
   periods: ["edinet", ...COMPANY, "year", "year_end", "period", "months", "standard", "group_figures", "sales", "operating_income", "ordinary_income", "pretax_income", "net_income", "operating_margin", "sales_first", "operating_income_first"],
+  emissions: ["edinet", ...COMPANY, "year", "tonnes", "file", "row"],
 };
 const typeOf = (table, column) => (table === "reports" && column === "held" ? "boolean" : TYPE[column] ?? "number");
-const unpack = (v) => (Array.isArray(v) ? v : v.at.map((i) => (i === null ? null : v.of[i])));
+/** The tables whose rows come from no report at EDINET. */
+export const NO_REPORT = ["companies", "emissions"];
+/** A file of data/ with every column as a list. How they are packed: home/tools/warehouse_page.py. */
+export function unpack(raw) {
+  const out = {}, but = (list, [rows, values]) => { rows.forEach((i, k) => { list[i] = values[k]; }); return list; };
+  const list = (v) => (Array.isArray(v) ? v : v.at ? v.at.map((i) => (i === null ? null : v.of[i])) : null), column = (c) => list(raw[c]);
+  for (const [c, v] of Object.entries(raw)) {
+    if (v.by) { const below = column(v.by); out[c] = but(column(v.of).map((x, i) => (x === null || !below[i] ? null : x / below[i])), v.but); }
+    else if (!v.where) out[c] = list(v);
+  }
+  for (const [c, v] of Object.entries(raw)) if (v.where) out[c] = but(out[v.where].map((x, i) => (x === null ? null : raw[v.of][i])), v.but);
+  delete out.doc; delete out["doc own"]; return raw.doc && !raw["doc own"] ? { ...out, doc: list(raw.doc) } : out;
+}
 const number = (edinet) => Number(edinet.slice(1));
 
 /** read(file) gives a parsed file of data/. Nothing is read before it is needed, and nothing twice. */
 export async function open(read) {
   const index = await read("index.json"), parts = new Map(), tables = {};
-  const part = (name, i) => { const { file, sha256 } = index.tables[name].parts[i]; if (!parts.has(file)) parts.set(file, read(`${file}?${sha256.slice(0, 12)}`).then((raw) => Object.fromEntries(Object.entries(raw).map(([c, v]) => [c, unpack(v)]))).catch((e) => { parts.delete(file); throw e; })); return parts.get(file); };
+  const part = (name, i) => { const { file, sha256 } = index.tables[name].parts[i]; if (!parts.has(file)) parts.set(file, read(`${file}?${sha256.slice(0, 12)}`).then(unpack).catch((e) => { parts.delete(file); throw e; })); return parts.get(file); };
   const companies = await part("companies", 0), place = new Map(companies.edinet.map((e, i) => [e, i]));
   const who = (i) => Object.fromEntries(Object.keys(companies).map((c) => [c, companies[c][i]]));
 
@@ -39,7 +52,7 @@ export async function open(read) {
   function sources(answer, i) {
     const docs = new Map(), add = (doc, edinet, column) => { if (!doc) return; const d = docs.get(doc) ?? { doc, edinet, columns: new Set() }; if (column) d.columns.add(column); docs.set(doc, d); };
     for (const [name, rows, used] of answer.from(i)) {
-      if (name === "companies") continue;
+      if (NO_REPORT.includes(name)) continue;
       const { raw } = tables[name]; if (name === "reports") { for (const r of rows) add(raw.doc[r], raw.edinet[r]); continue; }
       const figures = used.filter((c) => raw[`doc ${c}`]), every = Object.keys(raw).filter((c) => c.startsWith("doc ")).map((c) => c.slice(4));
       for (const r of rows) for (const c of figures.length ? figures : [every.find((x) => raw[`doc ${x}`][r])]) if (c) add(raw[`doc ${c}`][r], raw.edinet[r], figures.length ? c : null);
@@ -50,10 +63,11 @@ export async function open(read) {
   /** One company: what the census counts and, unless it is sealed, its fiscal years with the reports and figures of each, newest first. */
   async function company(edinet) {
     const c = who(place.get(edinet)); if (c.state === "sealed") return { ...c, years: [] };
-    const [reports, figures] = await Promise.all([about("reports", edinet), c.state === "held" ? about("years", edinet) : []]), years = new Map();
+    const [reports, figures, gases] = await Promise.all([about("reports", edinet), c.state === "held" ? about("years", edinet) : [], c.state === "held" ? about("emissions", edinet) : []]), years = new Map();
     const year = (end) => { if (!years.has(end)) years.set(end, { end, reports: [], figures: null }); return years.get(end); };
     for (const r of reports) year(r.year_end).reports.push(r); for (const f of figures) year(f.year_end).figures = f;
-    return { ...c, until: index.census.last_day, years: [...years.values()].sort((a, b) => (a.end === b.end ? 0 : a.end === null ? 1 : b.end === null ? -1 : a.end < b.end ? 1 : -1)) };
+    for (const g of gases) { const last = figures.filter((f) => f.year === g.year).sort((a, b) => (a.year_end < b.year_end ? 1 : -1))[0]; if (last) year(last.year_end).emissions = g; } // one a fiscal year, also where two years end in it
+    return { ...c, until: index.census.last_day, emissions: gases.length, emissions_to: index.emissions_to, years: [...years.values()].sort((a, b) => (a.end === b.end ? 0 : a.end === null ? 1 : b.end === null ? -1 : a.end < b.end ? 1 : -1)) };
   }
   const report = async (d) => (await about("reports", d.edinet)).find((r) => r.doc === d.doc);
   const search = finder(companies);

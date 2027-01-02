@@ -11,10 +11,14 @@ companies  every filer of the census: names, codes and the census's own counts. 
 reports    one row per report of the companies that are not sealed
 years      one row per company and fiscal year, as the newest report states it, with that report beside every figure
 periods    the same for the first quarter, the half, three quarters and the year, each counted from the start of the year
+emissions  one row per company and fiscal year: the tonnes it reported to the environment ministry, with the ministry's file and the row in it
 
 A group whose gates do not all hold (data/market/<group>/quality.json) is `unchecked`: its reports are listed as held, and no figure of theirs is written.
 
-A column is a list. One that repeats itself is {"of": the different values, "at": which}. A table is cut into parts by company
+A column is a list. One that repeats itself is {"of": the different values, "at": which}. What can be worked out from other columns is not stored
+twice: most figures of a row come from one report ("doc"), operating income and the first figures from another ("doc own"), since the five-year
+table of a later report lacks it. So "doc sales" is {"of": "doc", "where": "sales", "but": [rows, reports]}: where sales has a figure, the report
+of that row, except in the rows listed; and operating_margin is {"of": "operating_income", "by": "sales", "but": [rows, values]}. A table is cut into parts by company
 (number of the EDINET code modulo the number of parts), so that one company needs one part and a question about all needs all of them.
 """
 from __future__ import annotations
@@ -31,7 +35,7 @@ HOME = Path(__file__).resolve().parents[1]
 COMPS = HOME.parent / "tokyo-comps"
 OUT = HOME / "warehouse" / "data"
 PART = 6000          # rows of a table per file, about
-INPUTS = ["market/census/filers.csv", "market/census/reports.csv.gz", "market/industries.csv", "history/facts.csv", "inyear/facts.csv", "live/history/filings.json", "live/inyear/filings.json"]
+INPUTS = ["market/census/filers.csv", "market/census/reports.csv.gz", "market/industries.csv", "history/facts.csv", "inyear/facts.csv", "live/history/filings.json", "live/inyear/filings.json", "emissions/emission.csv.gz"]
 MONEY = {"revenue": "sales", "operating_income": "operating_income", "ordinary_income": "ordinary_income", "pretax_income": "pretax_income", "net_income": "net_income"}
 YEARS = {**MONEY, "total_assets": "total_assets", "net_assets": "net_assets", "equity": "equity", "op_cash_flow": "operating_cash_flow", "operating_margin": "operating_margin",
          "equity_ratio": "equity_ratio", "roe": "roe", "eps": "eps", "bps": "bps", "employees": "employees"}
@@ -71,6 +75,35 @@ def packed(values: list[Any]) -> Any:
         return values
     place = {v: i for i, v in enumerate(different)}
     return {"of": different, "at": [None if v is None else place[v] for v in values]}
+
+
+def usual(rows: list[Row]) -> dict[str, list[str | None]]:
+    """For each row its report for operating income, and the one most of its other figures come from."""
+    out: dict[str, list[str | None]] = {"doc": [], "doc own": []}
+    for r in rows:
+        own = next((r[c] for c in ("doc operating_income", "doc sales_first", "doc operating_income_first") if r[c] is not None), None)
+        seen = [v for c, v in r.items() if c.startswith("doc ") and "operating" not in c and not c.endswith("_first") and v is not None]
+        out["doc"].append(max(sorted(set(seen)), key=seen.count) if seen else own)
+        out["doc own"].append(own)
+    return out
+
+
+def against(column: str, rows: list[Row], reports: dict[str, list[str | None]]) -> Row:
+    """A column "doc X" as its differences from one of the two reports of each row, the one with fewer."""
+    of = column.removeprefix("doc ")
+    values = [r[column] for r in rows]
+    if any((r[of] is None) != (v is None) for r, v in zip(rows, values, strict=True)):
+        raise SystemExit(f"{column}: a figure without a report, or a report without a figure")
+    other = {name: [i for i, (v, u) in enumerate(zip(values, by, strict=True)) if v is not None and v != u] for name, by in reports.items()}
+    name = min(other, key=lambda n: len(other[n]))
+    return {"of": name, "where": of, "but": [other[name], [values[i] for i in other[name]]]}
+
+
+def margin(rows: list[Row]) -> Row:
+    """operating_margin as its differences from operating income over sales."""
+    worked = [r["operating_income"] / r["sales"] if r["operating_income"] is not None and r["sales"] else None for r in rows]
+    other = [i for i, (r, w) in enumerate(zip(rows, worked, strict=True)) if number(r["operating_margin"]) != w]
+    return {"of": "operating_income", "by": "sales", "but": [other, [rows[i]["operating_margin"] for i in other]]}
 
 
 def query(con: Any, text: str) -> list[Row]:
@@ -186,6 +219,15 @@ def figures(con: Any, table: str, metrics: dict[str, str], closed: list[str] | N
     return done
 
 
+def emissions(con: Any) -> list[Row]:
+    """What a company reported to the environment ministry: one legal entity, April to March, before credits. Only figures the ministry prints."""
+    rows = query(con, """select edinet_code as edinet, fiscal_year as year, t_co2e as tonnes, source_file as file, source_row as row from emission
+                         where scope = 'total' and basis = 'basic' and state = 'stated' order by edinet_code, fiscal_year""")
+    if len({(r["edinet"], r["year"]) for r in rows}) != len(rows):
+        raise SystemExit("emissions: two figures of one company and year")
+    return [{**r, "tonnes": number(r["tonnes"])} for r in rows]
+
+
 def write(name: str, rows: list[Row], files: dict[str, bytes]) -> Row:
     parts = max(1, round(len(rows) / PART)) if name != "companies" else 1
     out: list[list[Row]] = [[] for _ in range(parts)]
@@ -193,7 +235,9 @@ def write(name: str, rows: list[Row], files: dict[str, bytes]) -> Row:
         out[int(r["edinet"][1:]) % parts].append(r)
     listed = []
     for i, part in enumerate(out):
-        body = json.dumps({c: packed([r[c] for r in part]) for c in rows[0]}, ensure_ascii=False, separators=(",", ":")).encode()
+        reports = usual(part) if name in ("years", "periods") else {}
+        columns = {c: against(c, part, reports) if reports and c.startswith("doc ") else margin(part) if c == "operating_margin" else packed([r[c] for r in part]) for c in rows[0]}
+        body = json.dumps({**reports, **columns}, ensure_ascii=False, separators=(",", ":")).encode()
         files[f"{name}-{i:02d}.json"] = body
         listed.append({"file": f"{name}-{i:02d}.json", "rows": len(part), "bytes": len(body), "sha256": sha(body)})
     return {"rows": len(rows), "parts": listed}
@@ -206,14 +250,16 @@ def build(warehouse: Path) -> dict[str, bytes]:
     files: dict[str, bytes] = {}
     closed = unchecked()
     who = companies(con, closed)
-    data = {"companies": who, "reports": reports(con), "years": figures(con, "annual", YEARS, closed), "periods": figures(con, "in_year", PERIODS, closed)}
+    data = {"companies": who, "reports": reports(con), "years": figures(con, "annual", YEARS, closed), "periods": figures(con, "in_year", PERIODS, closed),
+            "emissions": emissions(con)}
     sealed = {c["edinet"] for c in who if c["state"] == "sealed"}
     for name, rows in data.items():
         if name != "companies" and (seen := sealed & {r["edinet"] for r in rows}):
             raise SystemExit(f"{name}: {len(seen)} sealed companies")
     census = json.loads((COMPS / "data" / "market" / "census" / "census.json").read_text(encoding="utf-8"))
-    index = {"schema": "scott-summers/warehouse-page@1", "source": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan (PDL 1.0). Processed by this project.",
-             "census": {k: census[k] for k in ("first_day", "last_day", "reports")}, "inputs": inputs(), "tables": {name: write(name, rows, files) for name, rows in data.items()}}
+    index = {"schema": "scott-summers/warehouse-page@2", "source": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan (PDL 1.0). Processed by this project.",
+             "source_emissions": "出典：環境省 温室効果ガス排出量 算定・報告・公表制度 / Source: Ministry of the Environment, Japan (PDL 1.0). Processed by this project.",
+             "census": {k: census[k] for k in ("first_day", "last_day", "reports")}, "inputs": inputs(), "emissions_to": max(r["year"] for r in data["emissions"]), "tables": {name: write(name, rows, files) for name, rows in data.items()}}
     files["index.json"] = (json.dumps(index, ensure_ascii=False, indent=1) + "\n").encode()
     return files
 

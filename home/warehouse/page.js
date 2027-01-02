@@ -1,6 +1,8 @@
 // "Look up a company" in the browser: the search, the question box and the one table. The work is done in worker.js, which can be ended.
 import { WORDS } from "./words.js";
 
+const NO_REPORT = ["companies", "emissions"]; // as in tables.js, which is not loaded before somebody asks
+
 const lang = document.documentElement.lang === "ja" ? "ja" : "en", w = WORDS[lang], $ = (id) => document.getElementById(id), LONGEST = 10_000;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (k === "click") el.addEventListener("click", v); else if (v !== null) el.setAttribute(k, v); el.append(...kids); return el; };
 const q = $("q"), sql = $("sql"), table = $("table"), first = { title: document.title, name: $("name").textContent, table: [...table.children], after: [...$("after").children] };
@@ -27,14 +29,14 @@ function show({ name, ids = [], says = "", caption, head, body, after = [], csv 
 /** Names are in Japanese on the English page too, and are read out as such. */
 const tongue = (s) => (/[\u3040-\u30ff\u4e00-\u9fff]/.test(s) ? "ja" : lang);
 /** Something underlined that opens a line below its row, and closes it again. fill() gives what the line says, now or later. */
-function source(text, label, fill, cls = "src") {
+function source(text, label, fill, cls = "src", edinet = true) {
   const b = h("button", { type: "button", class: cls, "aria-expanded": "false", "aria-label": label }, text);
   b.addEventListener("click", async () => {
     const row = b.closest("tr"), open = b.getAttribute("aria-expanded") === "true";
     if (row.nextElementSibling?.className === "from") { row.nextElementSibling.remove(); row.querySelector('[aria-expanded="true"]')?.setAttribute("aria-expanded", "false"); }
     if (open) return;
     b.setAttribute("aria-expanded", "true"); const cell = h("td", { colspan: row.children.length }), line = h("div", { role: "status" }); cell.append(line); row.after(h("tr", { class: "from" }, cell));
-    try { line.append(...(await fill()), h("p", {}, h("a", { href: "https://disclosure2.edinet-fsa.go.jp/", rel: "noopener" }, w.edinet))); } catch { line.append(h("p", {}, w.errors.lost())); }
+    try { line.append(...(await fill()), ...(edinet ? [h("p", {}, h("a", { href: "https://disclosure2.edinet-fsa.go.jp/", rel: "noopener" }, w.edinet))] : [])); } catch { line.append(h("p", {}, w.errors.lost())); }
   });
   return b;
 }
@@ -53,8 +55,9 @@ function company(c) {
     const text = w.figure(k, v), was = f[`${k}_first`]; // a figure that a later report states otherwise says what the first one said
     return source(text, `${H[k]}, ${title(y)}: ${text}`, () => { const doc = y.reports.concat(...c.years.map((x) => x.reports)).find((r) => r.doc === f[`doc ${k}`]); return [p(w.stated(H[k], w.exact(k, v), f[`element ${k}`])), p(doc ? w.report(doc) : w.only(f[`doc ${k}`])), ...(was !== null && was !== undefined && was !== v ? [p(w.before(w.exact(k, was), f[`doc ${k}_first`]))] : [])]; });
   };
-  show({ name, ids, says: w.company(c), caption: w.caption(figures), head: [col(H.end), ...(figures ? FIGURES.map((k) => col(H[k], true)) : []), ...REPORTS.map((k) => col(H[k]))], after: [p(w.key), ...others],
-    body: c.years.map((y) => h("tr", {}, h("th", { scope: "row" }, title(y)), ...(figures ? FIGURES.map((k) => h("td", { class: "n" }, figure(k, y))) : []), ...REPORTS.map((k) => { const list = y.reports.filter((r) => r.kind === k); return h("td", {}, list.length ? h("ul", {}, ...list.map((r) => report(r, y))) : quiet(w.none)); }))) });
+  const gas = figures && c.emissions > 0, emitted = ({ emissions: g, end }) => (g ? source(w.tonnes(g.tonnes), `${H.emissions}, ${w.fiscal(g.year)}: ${w.tonnes(g.tonnes)}`, () => [p(w.emitted(g))], "src", false) : quiet(end && Number(end.slice(0, 4)) - (Number(end.slice(5, 7)) < 4) > c.emissions_to ? w.later : w.none));
+  show({ name, ids, says: w.company(c), caption: w.caption(figures), head: [col(H.end), ...(figures ? FIGURES.map((k) => col(H[k], true)) : []), ...(gas ? [col(H.emissions, true)] : []), ...REPORTS.map((k) => col(H[k]))], after: [p(w.key), ...(gas ? [p(w.ministry)] : []), ...others],
+    body: c.years.map((y) => h("tr", {}, h("th", { scope: "row" }, title(y)), ...(figures ? FIGURES.map((k) => h("td", { class: "n" }, figure(k, y))) : []), ...(gas ? [h("td", { class: "n" }, emitted(y))] : []), ...REPORTS.map((k) => { const list = y.reports.filter((r) => r.kind === k); return h("td", {}, list.length ? h("ul", {}, ...list.map((r) => report(r, y))) : quiet(w.none)); }))) });
 }
 
 /** The reports behind a row: each by itself where there are few companies, else the numbers after the name of the company. */
@@ -64,9 +67,9 @@ const rowOf = (columns, sourced) => ({ values, reports }, i) => h("tr", {}, ...v
   ...(sourced ? [h("td", {}, reports ? source(w.reports(reports), `${w.reports(reports)}: ${values.find((v) => typeof v === "string") ?? ""}`, async () => behind(await ask("sources", { i }))) : quiet(w.nothing))] : []));
 let make = null; // how a row of the answer that is shown is written; null while something else is shown
 function answered(a) {
-  const sourced = a.tables.some((t) => t !== "companies"); make = rowOf(a.columns, sourced); total = a.n; shown = a.rows.length; document.title = w.answer;
+  const sourced = a.tables.some((t) => !NO_REPORT.includes(t)); make = rowOf(a.columns, sourced); total = a.n; shown = a.rows.length; document.title = w.answer;
   const asked = [...document.querySelectorAll("[data-sql]")].find((b) => b.dataset.sql === sql.value);
-  show({ name: w.answer, ids: asked ? [asked.textContent] : [], says: w.rows(total, shown), caption: w.from(a.tables, a.tables.some((t) => ["years", "periods"].includes(t))), head: [...a.columns.map((c) => col(c.name, c.type === "number")), ...(sourced ? [col(w.reportsHead)] : [])], body: a.rows.map(make), after: a.tables.includes("companies") ? [p(w.census)] : [], csv: total > 0, more: total > shown });
+  show({ name: w.answer, ids: asked ? [asked.textContent] : [], says: w.rows(total, shown), caption: w.from(a.tables, a.tables.some((t) => ["years", "periods"].includes(t))), head: [...a.columns.map((c) => col(c.name, c.type === "number")), ...(sourced ? [col(w.reportsHead)] : [])], body: a.rows.map(make), after: [...(a.tables.includes("companies") ? [p(w.census)] : []), ...(a.tables.includes("emissions") ? [p(w.ministry)] : [])], csv: total > 0, more: total > shown });
 }
 
 // ---------- what the visitor does ----------
