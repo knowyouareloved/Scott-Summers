@@ -16,7 +16,8 @@ let checks = 0, failed = 0;
 const check = async (name, run) => { if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return; try { await run(); checks += 1; } catch (e) { failed += 1; console.error(`✗ ${name}\n  ${String(e.message).split("\n").slice(0, 8).join("\n  ")}`); } };
 const sql = (q) => `#${encodeURIComponent(`sql=${q}`)}`;
 /** A question that is allowed and takes minutes: a million pairs of reports, a hundred patterns tried on each. */
-const SLOW = `SELECT count(*) FROM reports a JOIN reports b ON a.edinet = b.edinet AND a.kind = b.kind AND (${Array.from({ length: 100 }, () => "a.name LIKE '%q%z%'").join(" OR ")})`;
+// every pair of reports of one kind, tens of millions: with pairs of one company only, a fast machine had the answer before the page's ten seconds were over
+const SLOW = `SELECT count(*) FROM reports a JOIN reports b ON a.kind = b.kind AND (${Array.from({ length: 100 }, () => "a.name LIKE '%q%z%q%'").join(" OR ")})`;
 
 for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split(",")) {
   const b = await pw[engine].launch(engine === "chromium" && process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
@@ -60,16 +61,16 @@ for (const engine of (process.env.BROWSERS || "chromium,firefox,webkit").split("
   });
   await check(`${engine}: the example stands before anything is loaded, gives way to the hits, and its two links lead on`, async () => {
     const p = await open("home/warehouse/"); assert.equal(await p.locator(".shown tbody tr").count(), 5); await find(p, "sony"); assert.equal(await p.isVisible(".shown"), false); await p.fill("#q", ""); await p.waitForFunction(() => !document.querySelector("#hits li")); assert.equal(await p.isVisible(".shown"), true);
-    await p.click(".shown a"); await heading(p, "TOYOTA MOTOR CORPORATION"); assert.equal(await p.evaluate(() => document.activeElement.id), "name"); await p.click(".who > p a"); await heading(p, "Answer"); assert.equal(await p.textContent("#says"), `${here.held[0]} rows, the first 100 shown.`); await done(p);
+    await p.click(".shown a"); await heading(p, "TOYOTA MOTOR CORPORATION"); assert.equal(await p.evaluate(() => document.activeElement.id), "name"); await p.click(".who > p a"); await heading(p, "Answer"); assert.equal(await p.textContent("#says"), `${here.held[0].toLocaleString("en-US")} rows, the first 100 shown.`); await done(p);
   });
   await check(`${engine}: a sealed company shows how many reports there are, why no more, and no figure`, async () => {
     const p = await open("home/warehouse/#3116"); await heading(p, "TOYOTA BOSHOKU CORPORATION"); assert.match(await p.textContent("#after"), /unread on purpose, for a test/); assert.equal(await p.locator("#table .src").count(), 0); assert.doesNotMatch(await p.textContent("#out"), /¥|%|S100/); assert.deepEqual(await p.$$eval("#table tbody td.n", (all) => all.map((x) => /^\d+$/.test(x.textContent))), [true, true, true, true]);
     assert.ok(!p.asked.some((u) => /data\/(reports|years|periods)/.test(u)), "nothing but the list of companies is asked for"); await done(p);
   });
   await check(`${engine}: a question from the list: rows, the reports of each, more rows, the CSV`, async () => {
-    const p = await open("home/warehouse/"); await p.getByRole("button", { name: "How much of the year's sales came in the first half" }).click(); await heading(p, "Answer"); assert.match(await p.textContent("#says"), /^\d+ rows, the first 100 shown\.$/); assert.equal(await p.evaluate(() => document.activeElement.id), "name");
+    const p = await open("home/warehouse/"); await p.getByRole("button", { name: "How much of the year's sales came in the first half" }).click(); await heading(p, "Answer"); assert.match(await p.textContent("#says"), /^[\d,]+ rows, the first 100 shown\.$/); assert.equal(await p.evaluate(() => document.activeElement.id), "name");
     const [head, row] = await Promise.all([p.$$eval("#table thead th", (a) => a.map((x) => x.textContent)), p.$$eval("#table tbody tr:first-child td", (a) => a.map((x) => x.textContent))]); assert.deepEqual(head, ["company", "first_half", "whole_year", "share", "Reports"]); assert.equal(row[4], "2 reports");
-    await p.locator("#table .src").first().click(); await p.waitForSelector("tr.from a"); assert.equal((await p.textContent("tr.from")).match(/S100\w{4}/g).length, 2); await p.click("#more"); await p.waitForFunction(() => document.getElementById("more").hidden); const n = await p.locator("#table tbody tr:not(.from)").count(); assert.ok(n > 100); assert.match(await p.textContent("#says"), new RegExp(`^${n} rows\\.$`));
+    await p.locator("#table .src").first().click(); await p.waitForSelector("tr.from a"); assert.equal((await p.textContent("tr.from")).match(/S100\w{4}/g).length, 2); while (await p.isVisible("#more")) { const n = await p.locator("#table tbody tr:not(.from)").count(); await p.click("#more"); await p.waitForFunction((n) => document.querySelectorAll("#table tbody tr:not(.from)").length > n, n); } const n = await p.locator("#table tbody tr:not(.from)").count(); assert.ok(n > 100); assert.match(await p.textContent("#says"), new RegExp(`^${n.toLocaleString("en-US")} rows\\.$`));
     const last = p.locator("#table .src").last(); await last.click(); await p.waitForSelector("#table tbody tr:last-child.from a"); assert.match(await p.textContent("#table tbody tr:last-child.from"), /S100\w{4}/);
     const [file] = await Promise.all([p.waitForEvent("download"), p.click("#csv")]), out = await readFile(await file.path(), "utf8"); assert.equal(file.suggestedFilename(), "answer.csv"); assert.ok(out.startsWith("\ufeffcompany,first_half,whole_year,share,reports,report_numbers\r\n")); assert.equal(out.trimEnd().split("\r\n").length, n + 1); await done(p);
   });

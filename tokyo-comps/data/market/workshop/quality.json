@@ -1,0 +1,107 @@
+{
+ "schema": "tokyo-comps/market-quality@1",
+ "group": "workshop",
+ "reader_sha256": "322073f9b3d96963f9c10c8abe0bea32405c5ecdaaa982bc0a9349265950e781",
+ "hand_over": true,
+ "holds": true,
+ "checks": [
+  {
+   "name": "undamaged",
+   "bad": 0,
+   "of": 168,
+   "most": 0,
+   "holds": true
+  },
+  {
+   "name": "complete",
+   "bad": 0,
+   "of": 32941,
+   "most": 0,
+   "holds": true
+  },
+  {
+   "name": "fetched",
+   "bad": 0,
+   "of": 32941,
+   "most": 0.005,
+   "holds": true
+  },
+  {
+   "name": "not empty",
+   "bad": 0,
+   "of": 32941,
+   "most": 0.005,
+   "holds": true
+  },
+  {
+   "name": "not gone",
+   "bad": 2,
+   "of": 32941,
+   "most": 0.02,
+   "holds": true
+  },
+  {
+   "name": "known",
+   "bad": 0,
+   "of": 32939,
+   "most": 0.01,
+   "holds": true
+  },
+  {
+   "name": "right group",
+   "bad": 0,
+   "of": 32939,
+   "most": 0,
+   "holds": true
+  },
+  {
+   "name": "right filer",
+   "bad": 0,
+   "of": 32939,
+   "most": 0,
+   "holds": true
+  },
+  {
+   "name": "lines",
+   "bad": 0,
+   "of": 32939,
+   "most": 0,
+   "holds": true
+  },
+  {
+   "name": "adds up",
+   "bad": 105,
+   "of": 32939,
+   "most": 0.005,
+   "holds": true
+  },
+  {
+   "name": "companies",
+   "bad": 0,
+   "of": 1731,
+   "most": 0.01,
+   "holds": true
+  },
+  {
+   "name": "sales",
+   "bad": 106,
+   "of": 16437,
+   "most": 0.03,
+   "holds": true
+  },
+  {
+   "name": "sales every year",
+   "bad": 15,
+   "of": 1656,
+   "most": 0.1,
+   "holds": true
+  },
+  {
+   "name": "next year",
+   "bad": 300,
+   "of": 24473,
+   "most": 0.03,
+   "holds": true
+  }
+ ]
+}

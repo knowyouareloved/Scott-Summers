@@ -2,8 +2,8 @@
 
 How the reports become tables, what was known on which day, and the way from a figure back to its report. The program is `warehouse/`.
 
-On 28 December 2026 it holds the 5,071 reports of our 136 companies and EDINET's list of all 143,510 reports of 4,478 companies. No report of a new
-company has been fetched. Speed and size at 100,000 reports were measured on invented companies.
+On 30 December 2026 it holds 46,484 reports of 2,303 companies, 20.9 million printed lines, and EDINET's list of all 143,510 reports of 4,478 companies. The reports of the 2,171 sealed companies are not in it.
+Speed and size at 100,000 reports were measured on invented companies, before.
 To search the tables without installing anything: [Look up a company](https://hiroyukisen.com/Scott-Summers/home/warehouse/).
 
     pip install -r market/requirements.txt

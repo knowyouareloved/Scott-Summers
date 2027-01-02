@@ -2,8 +2,8 @@
 
 The way from 136 companies to every listed company that files with EDINET, ten years deep, and the program for it (`market/`).
 
-On 28 December 2026 the census, which is the list of who filed what and when, is in the repository. No report of a new company has been fetched or read. The program
-is tested on invented companies and on the 5,071 real reports already held. The next step, the reader group, starts with a button only the owner can press ([below](#fetching-a-group)). The test for which half of the companies are kept unread is a draft of its own: [`UNSEEN.md`](UNSEEN.md).
+The census, which is the list of who filed what and when, is in the repository since 28 December 2026. The reader group was fetched on that day and the workshop group on the 29th: 41,413 reports, and every gate held
+(`data/market/reader/quality.json`, `data/market/workshop/quality.json`). The sealed group has not been fetched. The test for it is a draft of its own: [`UNSEEN.md`](UNSEEN.md). How a group is fetched stands [below](#fetching-a-group).
 
 ## The size
 

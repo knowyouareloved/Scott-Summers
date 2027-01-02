@@ -14,12 +14,12 @@ The next test is under way. Every past year has now been looked at, so a model t
 
 ## New in late December 2026: from 136 companies towards all of them
 
-The 136 companies were chosen by hand. We now have EDINET's list of every company that was listed at some time in the last ten years: 4,478 companies and 143,510 reports. The figures are still those of the 136. No report of the other 4,342 has been fetched yet; that starts with a button the owner presses.
+The 136 companies were chosen by hand. We now have EDINET's list of every company that was listed at some time in the last ten years: 4,478 companies and 143,510 reports. On 28 to 30 December we fetched the reports of about half of them, so 2,303 companies have figures here. The other 2,171 stay unread for one test.
 
-- [Look up a company](https://hiroyukisen.com/Scott-Summers/home/warehouse/): search all 4,478, see the figures of the 136, or query the tables in SQL. It runs in the browser.
-- [The warehouse](tokyo-comps/docs/WAREHOUSE.md) turns reports into tables. It can say what was known on a given day, and it leads each figure back to the line of the report it came from. It was timed with 105,084 reports, nearly all of them invented.
-- [Fetching the rest](tokyo-comps/docs/MARKET.md) takes about 60 hours, one request at a time. Checks stop a load with bad data. Half of the new companies stay unread until the rules of [a test on them](tokyo-comps/docs/UNSEEN.md) are public.
-- [Emissions](tokyo-comps/docs/EMISSIONS.md): a loader for the environment ministry's figures by company. No file has been loaded yet.
+- [Look up a company](https://hiroyukisen.com/Scott-Summers/home/warehouse/): search all 4,478, see the figures of 2,303, or query the tables in SQL. It runs in the browser.
+- [The warehouse](tokyo-comps/docs/WAREHOUSE.md) turns reports into tables. It can say what was known on a given day, and it leads each figure back to the line of the report it came from. It holds 46,484 reports.
+- [Fetching the reports](tokyo-comps/docs/MARKET.md) took 30 hours, one request at a time. Checks stop a load with bad data. Half of the new companies stay unread until the rules of [a test on them](tokyo-comps/docs/UNSEEN.md) are public.
+- [Emissions](tokyo-comps/docs/EMISSIONS.md): the environment ministry's figures for 841 of the companies, fiscal 2009 to 2020. The page does not show them yet.
 - [Models for thousands of companies](tokyo-comps/docs/SCALE.md): the test was written down before the first score.
 - [What could go wrong](docs/SECURITY.md) with the key, the packages and the data, and what stops it.
 
@@ -49,7 +49,8 @@ flowchart LR
   N --> T
   L[List of all 4,478<br/>listed companies] --> W[Warehouse<br/>tables] --> H
   P --> W
-  M[Reports of the other 4,342<br/>not fetched yet] -.-> W
+  M[Reports of 2,167<br/>more companies] --> W
+  U[2,171 companies<br/>unread until the test] -.-> W
 ```
 
 ## The numbers behind the finding

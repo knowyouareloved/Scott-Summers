@@ -142,7 +142,8 @@ def reports(con: Any) -> list[Row]:
 
 def figures(con: Any, table: str, metrics: dict[str, str], closed: list[str] | None = None) -> list[Row]:
     """One row per company and year (and period): the figure the newest report states, that report, and the element it stands under. Group figures; the
-    company's own only where it has never reported group figures of that kind, as in data/history/panel.csv."""
+    company's own only where it has never reported group figures of that kind, as in data/history/panel.csv, and nothing else of the group for that year:
+    a bank's holding company states the sales of its own, some fees, and for the group none."""
     key = ("edinet_code", "fiscal_year_end") + (("period",) if table == "in_year" else ())
     where = '"primary" = 1' + (" and basis = 'ytd'" if table == "in_year" else "")
     names = ", ".join(f"'{m}'" for m in metrics)
@@ -151,7 +152,10 @@ def figures(con: Any, table: str, metrics: dict[str, str], closed: list[str] | N
     rows = query(con, f"""
         with own as (select * from "{table}" where {where} and metric in ({names})),
              grouped as (select distinct edinet_code, metric from own where scope = 'consolidated'),
-             used as (select own.* from own left join grouped g on g.edinet_code = own.edinet_code and g.metric = own.metric where g.metric is null or own.scope = 'consolidated')
+             of_group as (select distinct edinet_code, fiscal_year_end from own where scope = 'consolidated'),
+             used as (select own.* from own left join grouped g on g.edinet_code = own.edinet_code and g.metric = own.metric
+                      left join of_group y on y.edinet_code = own.edinet_code and y.fiscal_year_end = own.fiscal_year_end
+                      where own.scope = 'consolidated' or (g.metric is null and y.edinet_code is null))
         select edinet_code, cast(fiscal_year_end as varchar) as fiscal_year_end, {'period, cast(period_end as varchar) as period_end, months,' if table == 'in_year' else 'period_months as months,'}
                metric, value, scope, standard, doc_id, element, cast(filed_on as varchar) as filed_on, known_to is null as newest
         from used order by edinet_code, used.fiscal_year_end, known_from, row_no""")
