@@ -40,6 +40,7 @@ MONEY = {"revenue": "sales", "operating_income": "operating_income", "ordinary_i
 YEARS = {**MONEY, "total_assets": "total_assets", "net_assets": "net_assets", "equity": "equity", "op_cash_flow": "operating_cash_flow", "operating_margin": "operating_margin",
          "equity_ratio": "equity_ratio", "roe": "roe", "eps": "eps", "bps": "bps", "employees": "employees"}
 PERIODS = {**MONEY, "operating_margin": "operating_margin"}
+EMPTY = ("edinet", "year", "tonnes", "file", "row")      # emissions, before their workflow has run
 FIRST = ("sales", "operating_income")    # beside these the figure of the first report that stated it
 KINDS = {"annual": "annual", "half": "half-year", "other_quarters": "quarter", "quarter_unknown": "quarter", "amendments": "amendment"}
 # the exchange's own English names of its 33 industries, and EDINET's word for filers from abroad
@@ -219,13 +220,14 @@ def figures(con: Any, table: str, metrics: dict[str, str], closed: list[str] | N
     return done
 
 
-def emissions(con: Any) -> list[Row]:
+def emissions(con: Any, closed: list[str]) -> list[Row]:
     """What a company reported to the environment ministry: one legal entity, April to March, before credits. Only figures the ministry prints."""
     rows = query(con, """select edinet_code as edinet, fiscal_year as year, t_co2e as tonnes, source_file as file, source_row as row from emission
                          where scope = 'total' and basis = 'basic' and state = 'stated' order by edinet_code, fiscal_year""")
     if len({(r["edinet"], r["year"]) for r in rows}) != len(rows):
         raise SystemExit("emissions: two figures of one company and year")
-    return [{**r, "tonnes": number(r["tonnes"])} for r in rows]
+    shut = {r["edinet_code"] for r in query(con, "select edinet_code, grp from company") if r["grp"] in {"sealed", *closed}}
+    return [{**r, "tonnes": number(r["tonnes"])} for r in rows if r["edinet"] not in shut]
 
 
 def write(name: str, rows: list[Row], files: dict[str, bytes]) -> Row:
@@ -236,7 +238,7 @@ def write(name: str, rows: list[Row], files: dict[str, bytes]) -> Row:
     listed = []
     for i, part in enumerate(out):
         reports = usual(part) if name in ("years", "periods") else {}
-        columns = {c: against(c, part, reports) if reports and c.startswith("doc ") else margin(part) if c == "operating_margin" else packed([r[c] for r in part]) for c in rows[0]}
+        columns = {c: against(c, part, reports) if reports and c.startswith("doc ") else margin(part) if c == "operating_margin" else packed([r[c] for r in part]) for c in (rows[0] if rows else EMPTY)}
         body = json.dumps({**reports, **columns}, ensure_ascii=False, separators=(",", ":")).encode()
         files[f"{name}-{i:02d}.json"] = body
         listed.append({"file": f"{name}-{i:02d}.json", "rows": len(part), "bytes": len(body), "sha256": sha(body)})
@@ -251,7 +253,7 @@ def build(warehouse: Path) -> dict[str, bytes]:
     closed = unchecked()
     who = companies(con, closed)
     data = {"companies": who, "reports": reports(con), "years": figures(con, "annual", YEARS, closed), "periods": figures(con, "in_year", PERIODS, closed),
-            "emissions": emissions(con)}
+            "emissions": emissions(con, closed)}
     sealed = {c["edinet"] for c in who if c["state"] == "sealed"}
     for name, rows in data.items():
         if name != "companies" and (seen := sealed & {r["edinet"] for r in rows}):
@@ -259,14 +261,14 @@ def build(warehouse: Path) -> dict[str, bytes]:
     census = json.loads((COMPS / "data" / "market" / "census" / "census.json").read_text(encoding="utf-8"))
     index = {"schema": "scott-summers/warehouse-page@2", "source": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan (PDL 1.0). Processed by this project.",
              "source_emissions": "出典：環境省 温室効果ガス排出量 算定・報告・公表制度 / Source: Ministry of the Environment, Japan (PDL 1.0). Processed by this project.",
-             "census": {k: census[k] for k in ("first_day", "last_day", "reports")}, "inputs": inputs(), "emissions_to": max(r["year"] for r in data["emissions"]), "tables": {name: write(name, rows, files) for name, rows in data.items()}}
+             "census": {k: census[k] for k in ("first_day", "last_day", "reports")}, "inputs": inputs(), "emissions_to": max((r["year"] for r in data["emissions"]), default=None), "tables": {name: write(name, rows, files) for name, rows in data.items()}}
     files["index.json"] = (json.dumps(index, ensure_ascii=False, indent=1) + "\n").encode()
     return files
 
 
 def inputs(comps: Path = COMPS) -> dict[str, str]:
     more = sorted(str(p.relative_to(comps / "data")) for name in ("manifest", "quality") for p in (comps / "data" / "market").glob(f"*/{name}.json"))
-    return {name: sha((comps / "data" / name).read_bytes()) for name in [*INPUTS, *more]}
+    return {name: sha(path.read_bytes()) for name in [*INPUTS, *more] if (path := comps / "data" / name).is_file() or name != "emissions/emission.csv.gz"}      # the emissions come by a workflow of their own
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -140,7 +140,7 @@ def look(folder: Path, group: str, tag: str, census: Path) -> tuple[dict[str, by
     return got, said, gates, rows
 
 
-PAGE, PAGE_FILE = {"companies", "reports", "years", "periods"}, 8_000_000
+PAGE, PAGE_FILE = {"companies", "reports", "years", "periods", "emissions"}, 8_000_000
 
 
 def column(value: Any) -> list[Any]:
@@ -152,16 +152,41 @@ def column(value: Any) -> list[Any]:
     return value
 
 
+def unpacked(raw: dict[str, Any]) -> dict[str, list[Any]]:
+    """Every column of a file of the page as a list. Three short forms: home/tools/warehouse_page.py says which."""
+    def but(values: list[Any], value: dict[str, Any], keys: set[str]) -> list[Any]:
+        need(set(value) == keys and len(value["but"]) == 2, "page: an odd column")
+        rows, others = value["but"]
+        need(len(rows) == len(others) and all(type(i) is int and 0 <= i < len(values) for i in rows), "page: an odd column")
+        for i, x in zip(rows, others, strict=True):
+            values[i] = x
+        return column(values)
+
+    worked = {c: v for c, v in raw.items() if isinstance(v, dict) and "but" in v}
+    table = {c: column(v) for c, v in raw.items() if c not in worked}
+    for c, v in worked.items():
+        other = v.get("where", v.get("by"))
+        need(v.get("of") in table and other in table and len(table[v["of"]]) == len(table[other]), "page: an odd column")
+        pairs = list(zip(table[v["of"]], table[other], strict=True))
+        if "by" in v:
+            need(all(x is None or type(x) in (int, float) for pair in pairs for x in pair), "page: an odd column")
+            table[c] = but([a / b if a is not None and b else None for a, b in pairs], v, {"of", "by", "but"})
+        else:
+            table[c] = but([None if x is None else doc for doc, x in pairs], v, {"of", "where", "but"})
+    return {c: table[c] for c in raw}
+
+
 def page(folder: Path, root: Path) -> dict[str, bytes]:
     """The tables a visitor sees, or ValueError. The group's manifest and gates are already in `root`: who may show figures is asked there, not believed."""
     comps, now = root / "tokyo-comps", root / "home" / "warehouse" / "data"
     need(all(p.is_file() and not p.is_symlink() and p.stat().st_size <= PAGE_FILE for p in folder.iterdir()), "page: not plain files of the expected size")
     got = {p.name: p.read_bytes() for p in folder.iterdir()}
     index, before = json.loads(got["index.json"]), json.loads((now / "index.json").read_text(encoding="utf-8"))
-    need(set(index) == set(before) and set(index["tables"]) == PAGE and index["inputs"] == inputs(comps) and all(index[k] == before[k] for k in ("schema", "source")), "page: index.json says other things, or was made from other files")
+    need(set(index) == set(before) and set(index["tables"]) == PAGE and index["inputs"] == inputs(comps) and all(index[k] == before[k] for k in index if k.startswith(("schema", "source"))), "page: index.json says other things, or was made from other files")
     census = json.loads((comps / "data/market/census/census.json").read_text(encoding="utf-8"))
     need(index["census"] == {k: census[k] for k in index["census"]}, "page: another census")
     listed = [(name, part) for name, t in index["tables"].items() for part in t["parts"]]
+    need(index.get("emissions_to") is None or type(index["emissions_to"]) is int, "page: an odd year")
     need(set(got) == {"index.json", *(p["file"] for _, p in listed)} and len(got) == len(listed) + 1, "page: other files than the index names")
     need(all(set(t) == {"rows", "parts"} and t["rows"] == sum(p["rows"] for p in t["parts"]) for t in index["tables"].values()), "page: a table that is not its own rows")
     whose = {r["doc_id"]: r["edinet_code"] for r in csv.DictReader(io.StringIO(unzipped((comps / "data/market/census/reports.csv.gz").read_bytes())))}
@@ -170,7 +195,7 @@ def page(folder: Path, root: Path) -> dict[str, bytes]:
         need(re.fullmatch(rf"{name}-\d\d+\.json", part["file"]) and (len(got[part["file"]]), hashlib.sha256(got[part["file"]]).hexdigest()) == (part["bytes"], part["sha256"]), f"page: {part['file']} is not what the index names")
         text = got[part["file"]].decode("utf-8")
         need(not keys_in(text), f"page: {part['file']} holds something shaped like a key")
-        table = {c: column(v) for c, v in json.loads(text).items()}
+        table = unpacked(json.loads(text))
         need(list(table) == list(json.loads((now / before["tables"][name]["parts"][0]["file"]).read_text(encoding="utf-8"))) and {len(v) for v in table.values()} == {part["rows"]}, f"page: {part['file']} has other columns")
         for i, code in enumerate(table["edinet"]):
             group = group_of(code)

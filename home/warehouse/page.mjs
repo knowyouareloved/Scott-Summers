@@ -52,8 +52,7 @@ function page(lang, { shell, esc, more, CODE }) {
   <p class="wide">${t.tableHow}</p>
   ${Object.keys(COLUMNS).map((k) => `<details><summary><code>${k}</code> <span>${t.say[k][0]}</span></summary><p>${t.say[k][1]}</p><p class="columns">${COLUMNS[k].map((c) => `<code>${c}</code>`).join(" ")}</p><p class="quiet">${t.size(index.tables[k].rows, packed(k))}</p></details>`).join("\n  ")}
   <details><summary>${t.sql}</summary>${[...t.sqlText, t.checks].map((p) => `<p>${p}</p>`).join("")}</details>
-  <p class="wide">${t.ministry}</p>
-  ${more([[`${CODE}/blob/main/home/README.md`, t.code]])}
+${gasYears.length ? `  <p class="wide">${t.ministry}</p>\n` : ""}  ${more([[`${CODE}/blob/main/home/README.md`, t.code]])}
 </section>`;
   return shell({ lang, base: "../../", path: `home/warehouse/${ja ? "ja.html" : ""}`, other: `home/warehouse/${ja ? "" : "ja.html"}`, title: t.title, about: t.about, main, script: "warehouse/page.js", cls: "lookup", css: ["warehouse/warehouse.css"] });
 }
