@@ -108,3 +108,21 @@ def test_the_groups_add_up_to_the_whole(equal):
         rows = unseen.groups(p, [column])
         assert sum(r["n"] for r in rows) == len(p)
         assert sum(r["n"] * r["mean_z"] for r in rows) / len(p) == pytest.approx(p.z.mean(), abs=1e-4)
+
+
+def test_a_new_model_is_tested_only_where_the_old_claim_came_out():
+    def with_new(frame, size):
+        """The new model beside `hier`: as far off as `size` times the other side's typical error."""
+        rng, shape = np.random.default_rng(9), np.linspace(-1.64, 1.64, 19)
+        new = frame[frame.entrant == "hier"].assign(entrant="new")
+        new[unseen.QCOLS] = new.truth.to_numpy()[:, None] + rng.normal(0, size, len(new))[:, None] + size * shape
+        return pd.concat([frame, new], ignore_index=True)
+    good = market(edge=0.7, companies=120)
+    found = lambda frame: {c["id"]: c["verdict"] for c in unseen.report(frame)["claims"]}              # noqa: E731
+    assert found(with_new(good, 0.4)) == {"U1": unseen.HOLDS, "U2": unseen.HOLDS, "N1": unseen.BETTER, "N2": unseen.BETTER}
+    assert found(with_new(good, 1.4))["N1"] == unseen.WORSE and found(with_new(good, 0.7))["N2"] == unseen.CANNOT_TELL
+    shut = unseen.report(with_new(market(edge=1.4, companies=120), 0.4))
+    assert [c["verdict"] for c in shut["claims"]] == [unseen.OTHER, unseen.OTHER, unseen.NOT_TESTED, unseen.NOT_TESTED]
+    assert shut["claims"][2]["found"]["mean_z"] > 0 and "not tested" in unseen.tables(shut)
+    one = with_new(good, 0.4)
+    assert set(found(one[(one.entrant != "new") | (one.target == "O")])) == {"U1", "U2", "N1"}, "at most one figure may have a new model"

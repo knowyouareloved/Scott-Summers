@@ -2,9 +2,9 @@
 
 *Protocol, and later the results, of the models for the whole market (`guidance/scale/`): sales and operating profit of the full year from the half-year report, for thousands of companies at once.*
 
-**Status: Part I written on 28 December 2026, before any forecast of these models was scored on a real company.** No report of a new company is held yet, so
-Part I is carried out twice: on the 136, whose years have been looked at many times (workshop, no evidence; done, Part II), and by one command on the workshop
-companies of the market once they are fetched. The sealed companies are not touched, and the claims of [`UNSEEN.md`](UNSEEN.md) are not changed here.
+**Status: Part I written on 28 December 2026, before any forecast of these models was scored on a real company.** Part I is carried out
+twice: on the 136, whose years have been looked at many times (workshop, no evidence; done, Part II), and by one command on the 1,734 workshop companies of the
+market, whose reports are here since 30 December. That run was started on 2 January 2027. Part III says how its choice is frozen; it was written while the run was going and none of its scores had been read. The sealed companies are not touched, and the claims of [`UNSEEN.md`](UNSEEN.md) are not changed here.
 
 For education only. Nothing here is investment advice or concerns a share price. Nobody outside the project has reviewed this. No company's own forecast is used.
 
@@ -237,3 +237,35 @@ For models learned from many series at once, the paper to read is Montero-Manso 
   | Profit `both` | *cannot tell*: −3.1% (−4.4% to −1.7%), last step 0.991 | *gain* | unchanged |
 
   `tree` is not touched. This counts as a second look.
+
+---
+
+# Part III. How the chosen models are frozen
+
+*Written on 2 January 2027, after the run on the 1,734 was started and before any of its scores was read. What is settled here can therefore not lean on them. Which model it applies to, if any, is decided by section 5 of Part I.*
+
+**The claims** N1 (operating profit) and N2 (revenue) are in [`UNSEEN.md`](UNSEEN.md), with their test. Nothing there changes.
+
+| | Settled |
+|---|---|
+| Who teaches | all workshop companies except banks, insurers and brokers, and nobody else. Not the 136, not the reader group: the choice was made on workshop companies alone, and a model that learned from others would be a different one |
+| From which day | one fit a fiscal year, on 20 October, from the panel as it stood that day; seven fits a figure, 2019 to 2025 |
+| Which forecasts count | half-year reports filed after 20 October of the year, as in run B. Among the workshop companies that is a little over six in ten. Companies that close in December or so report earlier; no forecast is made for them, and a sentence beside the result says so |
+| Against what | `hier` as it was frozen before, on the same company-years |
+| A sealed company | brings its own earlier reports for its own level and spread. What companies share is taken from the files and never fitted again |
+| Settings | those of `MARKET` in `study.py`, chains, draws and the rule for a second, longer run included. The seed is made of the words `frozen`, figure and year |
+| A fit that did not mix | is used and named. There is no third try |
+
+**What the files hold.** For `tree`: the draws of everything companies share (the 14 numbers, the years, the industries). For `boost`: the line, the common errors, the trees as numbers and not as a stored program, and the news of each day. For `both`: both.
+They go to `guidance/scale/frozen/`, and `UNSEEN.md` names them by hash.
+
+**Before they count**, the files have to pass three checks, whatever the scores say:
+
+1. A workshop company taken out of the teachers and asked through the files gets the forecast that the program of run B gives it, up to the noise of the sampler: the typical difference under a tenth of the forecast's own 80% range.
+2. Changing a later report of a company asked, or any figure of another company asked, moves no forecast.
+3. The opening runs from start to end on invented companies, with the new models in it, and refuses a second time.
+
+**The program** is `guidance/scale/frozen.py`, tested on the 136 before any model was chosen (`tests/test_guidance_frozen.py`): `boost` through the files gives the digits of run B's program, `tree` the same forecast up to the sampler's noise,
+and the opening runs on invented companies with new models in it while U1 and U2 stay as they are without them. The same checks are made again on the files that are really frozen.
+
+If one of the three is not met by 28 February, the opening goes ahead without the new models, as `UNSEEN.md` says.

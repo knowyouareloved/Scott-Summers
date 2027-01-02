@@ -197,6 +197,16 @@ def test_a_year_in_which_a_size_lacks_companies_is_left_out():
     assert np.expm1(got["slope"]["mean"]) == pytest.approx(-0.03, abs=0.002) and got["slope"]["units"] == 6
 
 
+@pytest.mark.parametrize("over, named", [((0.95, 0.90, 0.93), "boost"), ((0.904, 0.95, 0.90), "tree"), ((0.9, 0.901, 0.896), "tree"), ((0.97, 0.904, 0.90), "boost"), ((0.97, 0.91, 0.90), "both"),
+                                         ((1.01, 1.0, 1.2), None), ((1.002, 1.1, 0.999), "both"), ((0.95, 1.3, 1.1), "tree")])
+def test_the_model_is_chosen_as_the_protocol_says(over, named):
+    made = {t: {"sizes": {m: {"years": [2019, 2020], "of_hier": {"mean": x}} for m, x in zip(report.MODELS, over)}} for t in ("R", "O")}
+    assert report.choose(made)["O"]["named"] == named
+    made["R"]["sizes"]["both"]["years"] = [2020]
+    with pytest.raises(ValueError, match="same years"):
+        report.choose(made)
+
+
 def test_the_tables_follow_from_the_committed_scores():
     folders = [study.OUT / name for name in ("smoke", "real") if (study.OUT / name / "about.json").exists()]
     assert folders
