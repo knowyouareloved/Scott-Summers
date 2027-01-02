@@ -31,6 +31,8 @@ import tempfile
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
+import pandas as pd
+
 from arena import locking as arena
 from market import fetch, gates as rule, pairs, panel as market_panel, seal, split
 from market.industries import read as read_industries
@@ -38,6 +40,7 @@ from nowcast import panel as inyear
 from pipeline.facts import write_atomic
 
 from . import newcomer, strangers, unseen
+from .scale import frozen
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "docs" / "UNSEEN.md"
@@ -45,6 +48,7 @@ OUT = ROOT / "guidance" / "record" / "unseen"
 NAMED = ("guidance/frozen/index.json", "guidance/newcomer.py", "guidance/strangers.py", "guidance/unseen.py", "guidance/opening.py",
          "data/market/sectors.csv", "data/market/industries.csv", "nowcast/out/real/folds.csv.gz",
          "market/seal.py", "market/split.py", "market/gates.py", "market/panel.py", "market/pairs.py", "nowcast/panel.py", "nowcast/backtest.py", "nowcast/engine.py", "lab/ranges.py")
+NEW = "guidance/scale/frozen"                    # the new models, if any was named by the day (docs/SCALE.md, Part III)
 GROUP = "sealed"
 
 
@@ -55,7 +59,12 @@ class Refused(RuntimeError):
 # ---------- before ----------
 
 def hashes(root: Path = ROOT) -> dict[str, str]:
-    return {name: seal.sha(root / name) for name in NAMED}
+    """The files the protocol names: those of the old models and, where new ones are frozen, theirs."""
+    names, index = list(NAMED), root / NEW / "index.json"
+    if index.is_file():
+        said = json.loads(index.read_text(encoding="utf-8"))
+        names += [f"{NEW}/index.json", *(f"{NEW}/{file['file']}" for figure in said["figures"].values() for file in figure["files"].values()), *(f"guidance/scale/{name}" for name in said["code_sha256"])]
+    return {name: seal.sha(root / name) for name in names}
 
 
 def named_in(text: str) -> dict[str, str]:
@@ -70,9 +79,9 @@ def named_in(text: str) -> dict[str, str]:
 def as_it_was(protocol_text: str, root: Path = ROOT) -> dict[str, str]:
     """The hashes of the named files, or Refused. Read again on every start, never remembered."""
     now, named = hashes(root), named_in(protocol_text)
-    if missing := [name for name in NAMED if name not in named]:
+    if missing := [name for name in now if name not in named]:
         raise Refused("the protocol does not name: " + ", ".join(missing))
-    if other := [name for name in NAMED if named[name] != now[name]]:
+    if other := [name for name in now if named[name] != now[name]]:
         raise Refused("not the file the protocol names: " + ", ".join(other))
     index = json.loads((root / "guidance" / "frozen" / "index.json").read_text(encoding="utf-8"))["files"]
     if other := [name for name, said in index.items() if seal.sha(root / "guidance" / "frozen" / name) != said["sha256"]]:
@@ -82,6 +91,10 @@ def as_it_was(protocol_text: str, root: Path = ROOT) -> dict[str, str]:
     locked = arena.read(root / "arena" / "record" / "2026").meta["code"]["files"]
     if other := [name for name, said in locked.items() if seal.sha(root / name) != said]:
         raise Refused("the arena's code is not what was locked: " + ", ".join(other))
+    try:
+        frozen.load(root / NEW)
+    except (ValueError, KeyError, OSError) as error:
+        raise Refused(f"the new models: {error}") from error
     return now
 
 
@@ -149,7 +162,7 @@ def _program() -> dict[str, str]:
 
 
 def run(work: Path, census: Path, manifest: Path, out: Path = OUT, protocol: Path = PROTOCOL, repository: Path = seal.ROOT, trunk: str = "origin/main",
-        listed: Mapping[str, Mapping[str, str]] | None = None, invented: bool = False, say: Callable[..., None] = print) -> dict[str, Any]:
+        listed: Mapping[str, Mapping[str, str]] | None = None, invented: bool = False, new: Path = ROOT / NEW, say: Callable[..., None] = print) -> dict[str, Any]:
     """`listed`: EDINET code -> its row of data/market/industries.csv, for a rehearsal only."""
     log, opened = manifest.with_name("OPENING.json"), manifest.with_name("OPENED.json")
     before: dict[str, Any] = json.loads(log.read_text(encoding="utf-8")) if log.exists() else {"schema": "tokyo-comps/unseen-opening@1", "starts": [], "finished": None}
@@ -197,8 +210,11 @@ def run(work: Path, census: Path, manifest: Path, out: Path = OUT, protocol: Pat
         who = table_of(built / "companies.csv")
         panel = inyear.read(built)
         forecasts, why = strangers.table(panel, {r["code"]: r["industry"] for r in who}, years=unseen.YEARS)
-    if forecasts.empty:
-        forecasts = forecasts.reindex(columns=[*unseen.NEEDED])
+        if forecasts.empty:
+            forecasts = forecasts.reindex(columns=[*unseen.NEEDED])
+        elif held := frozen.load(new):
+            added, missed = frozen.strangers(panel, {r["code"]: r["industry"] for r in who}, forecasts, held)
+            forecasts, why = pd.concat([forecasts, added], ignore_index=True), {**why, **{f"new model, {k}": n for k, n in missed.items()}}
     outside = {r["code"] for r in who if r["edinet_code"] in apart}
     result = {**unseen.report(forecasts, outside), "invented": invented, "protocol_commit": commit,
               "companies": {"in_the_panel": len({r["code"] for r in who}), "partner_in_another_group": len(outside), "industry_not_known": sum(not r["industry"] for r in who),

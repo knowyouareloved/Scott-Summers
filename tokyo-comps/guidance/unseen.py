@@ -24,12 +24,15 @@ QCOLS = [f"q{5 * k:02d}" for k in range(1, 20)]
 NEEDED = ("year", "code", "fy_end", "industry", "target", "entrant", "last_sales", "first_half_loss", "industry_we_have", "truth", *QCOLS)
 LEVEL = 0.025                                   # two-sided, each claim: 1 in 20 for both together
 CLAIMS = (("U1", "O", "hier", "rest"), ("U2", "R", "hier", "share"))
+# each against `hier`, and only if the claim before it came out: its share of the chance of error is then passed on (docs/UNSEEN.md, "Decided on 28 December 2026")
+NEW_CLAIMS = (("N1", "O", "new", "hier", "U1"), ("N2", "R", "new", "hier", "U2"))
 SHOWN = (("R", "share", "rest"),)               # printed without a claim
 GROUPS = ("size", "industry", "year", "first_half_loss", "industry_we_have")
 THIRDS = ("smallest third", "middle third", "largest third")
 YEARS = tuple(range(2019, 2026))
 MIN_INDUSTRIES = 15
 HOLDS, OTHER, CANNOT_TELL, TOO_FEW = "also_holds", "other_way", "cannot_tell", "too_few"
+BETTER, WORSE, NOT_TESTED = "new_is_better", "new_is_worse", "not_tested"
 
 
 @dataclass(frozen=True)
@@ -121,12 +124,21 @@ def report(forecasts: pd.DataFrame, apart: Collection[str] = (), columns: Sequen
     shown = [compared(*s) for s in SHOWN]
     for row in shown:
         del row["verdict"]
-    return {"schema": "tokyo-comps/unseen-results@1", "years": list(YEARS), "claims": [{"id": name, **compared(target, a, b)} for name, target, a, b in CLAIMS],
-            "shown_without_a_claim": shown}
+    claims = [{"id": name, **compared(target, a, b)} for name, target, a, b in CLAIMS]
+    came_out = {c["id"]: c["verdict"] == HOLDS for c in claims}
+    there = set(zip(forecasts.target, forecasts.entrant))
+    for name, target, a, b, first in NEW_CLAIMS:
+        if (target, a) in there:
+            row = compared(target, a, b)
+            row["verdict"] = {HOLDS: BETTER, OTHER: WORSE}.get(row["verdict"], row["verdict"]) if came_out[first] else NOT_TESTED
+            claims.append({"id": name, **row})
+    return {"schema": "tokyo-comps/unseen-results@1", "years": list(YEARS), "claims": claims, "shown_without_a_claim": shown}
 
 
 SAID = {HOLDS: "also holds for companies that were not used, in the same years", OTHER: "the other way round for companies that were not used, in the same years",
-        CANNOT_TELL: "these years cannot tell them apart", TOO_FEW: "too few industries or years for a verdict"}
+        CANNOT_TELL: "these years cannot tell them apart", TOO_FEW: "too few industries or years for a verdict",
+        BETTER: "the new model is better than the old one for companies that neither had met, in the same years", WORSE: "the new model is worse than the old one for companies that neither had met, in the same years",
+        NOT_TESTED: "not tested, because the claim before it did not come out; the numbers are a description"}
 FIGURES = {"R": "revenue", "O": "operating profit"}
 
 

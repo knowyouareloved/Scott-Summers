@@ -265,4 +265,7 @@ They go to `guidance/scale/frozen/`, and `UNSEEN.md` names them by hash.
 2. Changing a later report of a company asked, or any figure of another company asked, moves no forecast.
 3. The opening runs from start to end on invented companies, with the new models in it, and refuses a second time.
 
+**The program** is `guidance/scale/frozen.py`, tested on the 136 before any model was chosen (`tests/test_guidance_frozen.py`): `boost` through the files gives the digits of run B's program, `tree` the same forecast up to the sampler's noise,
+and the opening runs on invented companies with new models in it while U1 and U2 stay as they are without them. The same checks are made again on the files that are really frozen.
+
 If one of the three is not met by 28 February, the opening goes ahead without the new models, as `UNSEEN.md` says.
