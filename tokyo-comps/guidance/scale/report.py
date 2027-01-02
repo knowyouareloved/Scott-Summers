@@ -135,6 +135,23 @@ def results(table: pd.DataFrame, sums: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+NEAR = 0.005
+
+
+def choose(r: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """docs/SCALE.md, Part I, section 5: per figure the model with the lowest mean over years of CRPS over `hier`'s on hidden companies, with all others teaching;
+    within 0.005 of it the simplest, in the order of MODELS; none if none is below 1."""
+    out = {}
+    for target in FIGURES:
+        sizes = r[target]["sizes"]
+        if len({tuple(sizes[m]["years"]) for m in MODELS}) != 1:
+            raise ValueError("the three models were not scored on the same years: Part I does not say what then")
+        score = {m: float(sizes[m]["of_hier"]["mean"]) for m in MODELS}
+        below = [m for m in MODELS if score[m] < 1]
+        out[target] = {"over_hier": score, "named": next((m for m in below if score[m] <= min(score.values()) + NEAR), None)}
+    return out
+
+
 def _of(v: dict[str, Any], digits: int = 3) -> str:
     return f"{v['mean']:.{digits}f}" + ("" if v["low"] is None else f" ({v['low']:.{digits}f} to {v['high']:.{digits}f})")
 
