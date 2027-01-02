@@ -64,7 +64,8 @@ def with_page(root: Path, out: Path, holds: bool = True) -> Path:
         states = {"known": "held", group: ("held" if holds else "unchecked") if after else "not held", "sealed": "sealed"}
         codes = {"known": sorted(wp_known())[0], group: E[group], "sealed": E["sealed"]}
         tables = {"companies": {"edinet": list(codes.values()), "state": [states[g] for g in codes], "held": [1, int(after), 0]}, "reports": {"edinet": [E[group]], "doc": ["S100ABCD"], "held": [after]},
-                  **{t: {"edinet": [E[group]] if after and holds else [codes["known"]], "sales": [5], "doc sales": ["S100ABCD" if after and holds else None], "element sales": {"of": ["x:Sales"], "at": [0]}} for t in ("years", "periods")}}
+                  **{t: {"edinet": [E[group]] if after and holds else [codes["known"]], "sales": [5], "doc sales": ["S100ABCD" if after and holds else None], "element sales": {"of": ["x:Sales"], "at": [0]}} for t in ("years", "periods")},
+                  "emissions": {"edinet": [codes["known"]], "year": [2020], "tonnes": [5], "file": ["FY2020_0.xlsx"], "row": [7]}}
         index = {"schema": "s", "source": "x", "census": {"reports": 2}, "inputs": {}, "tables": {}}
         for t, columns in tables.items():
             body = json.dumps(columns).encode()
@@ -232,6 +233,12 @@ class Take(unittest.TestCase):
             "figures promised for a group that shows none": (False, column("companies", state=["held", "held", "sealed"]), "wrong group"),
             "a column more": (True, column("years", note=["x"]), "other columns"),
             "a column too short": (True, column("years", sales=[]), "other columns"),
+            "emissions of a sealed company": (True, column("emissions", edinet=[E["sealed"]]), "may not stand there"),
+            "emissions of a group that was never checked": (True, column("emissions", edinet=[E["workshop"]]), "may not stand there"),
+            "a report of another company in the short form": (True, column("years", doc_sales={"of": "element sales", "where": "sales", "but": [[0], ["S100ABCE"]]}), "another company's report"),
+            "a short form that points nowhere": (True, column("years", doc_sales={"of": "doc", "where": "sales", "but": [[], []]}), "odd column"),
+            "a short form that points behind the end": (True, column("years", doc_sales={"of": "element sales", "where": "sales", "but": [[1], ["S100ABCD"]]}), "odd column"),
+            "a short form with a page in it": (True, column("years", doc_sales={"of": "element sales", "where": "sales", "but": [[0], ["<b>"]]}), "more than text"),
             "a place that is not there": (True, column("years", element_sales={"of": ["a"], "at": [4]}), "odd column"),
             "one file more": (True, lambda d: (d / "x.js").write_text("x"), "other files"),
             "one file less": (True, lambda d: (d / "years-00.json").unlink(), "other files"),
@@ -250,6 +257,11 @@ class Take(unittest.TestCase):
                 self.assertIn(word, said)
                 self.assertNotIn(fake, said)
                 self.assertEqual(before, {p.name: p.read_bytes() for p in (root / "home/warehouse/data").iterdir()})
+
+    def test_the_short_form_is_read_as_the_page_reads_it(self) -> None:
+        raw = {"doc": ["A", "B", "B"], "doc own": ["A", "X", "Y"], "sales": [4, None, 5], "operating_income": [1, 2, None], "doc sales": {"of": "doc", "where": "sales", "but": [[2], ["C"]]},
+               "operating_margin": {"of": "operating_income", "by": "sales", "but": [[2], [0.3]]}, "doc operating_income": {"of": "doc own", "where": "operating_income", "but": [[], []]}}
+        self.assertEqual(rt.unpacked(raw), {**raw, "doc sales": ["A", None, "C"], "operating_margin": [0.25, None, 0.3], "doc operating_income": ["A", "X", None]})
 
     def test_the_sealed_group_brings_no_page(self) -> None:
         out = made(self.root, "sealed")

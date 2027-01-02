@@ -1,6 +1,7 @@
 {
- "schema": "scott-summers/warehouse-page@1",
+ "schema": "scott-summers/warehouse-page@2",
  "source": "出典：EDINET（金融庁） / Source: EDINET, Financial Services Agency of Japan (PDL 1.0). Processed by this project.",
+ "source_emissions": "出典：環境省 温室効果ガス排出量 算定・報告・公表制度 / Source: Ministry of the Environment, Japan (PDL 1.0). Processed by this project.",
  "census": {
   "first_day": "2016-12-28",
   "last_day": "2026-12-27",
@@ -14,11 +15,13 @@
   "inyear/facts.csv": "946b719cf8244b820e34c33f62ce73d5a4854295d9b84a2b2f61076e564ed5d1",
   "live/history/filings.json": "fb8c7811f44eae01c7f854868152a47582a067a3745ee77b6c6f5fab3d49a375",
   "live/inyear/filings.json": "65e7cf6fd2a80b596941102e2f9ca17210fa67484de50fdb48c7631caf4e1c1c",
+  "emissions/emission.csv.gz": "e0fef58deb478391099f88de67efe9c38dc45f86c928795568782a650458fcd7",
   "market/reader/manifest.json": "4b82057aeb7d587b7efdfa78e9622a573cf1974ea1a7aff0dc01054fa2f55bea",
   "market/reader/quality.json": "921cbdc96d214320a17b673a8aadc00c59fdd672fa340580aa94f1c15c6775eb",
   "market/workshop/manifest.json": "cddf16b12d7e8446a57b6bfe075774f2bef8caea415c25d2f9f820edb5ecea04",
   "market/workshop/quality.json": "2c160fe6e3143a98c1aa7eccbbf33438f868b340b8745b7407b75c01aaf1b950"
  },
+ "emissions_to": 2020,
  "tables": {
   "companies": {
    "rows": 4478,
@@ -114,26 +117,26 @@
     {
      "file": "years-00.json",
      "rows": 6489,
-     "bytes": 2558654,
-     "sha256": "adb0f79776143d6321f41779913f5261808286b8d90d1bf81ef942f8a5c37595"
+     "bytes": 1595867,
+     "sha256": "e67aeb72b6ddd0ef1b372ccbbf57eb2e904f79f7ff149b49bebe1a41c55a515a"
     },
     {
      "file": "years-01.json",
      "rows": 6507,
-     "bytes": 2559075,
-     "sha256": "9bde569c8e2ee655e535d97807d0f2cbaf656ed28b10f330aaad9662ea27bd68"
+     "bytes": 1594603,
+     "sha256": "0086e2c0e14ba1dcd3412b82d74d2e80e5d48feb2877c78cf51b1e0049ba63cb"
     },
     {
      "file": "years-02.json",
      "rows": 6568,
-     "bytes": 2591746,
-     "sha256": "7dbd688f8c9367f1e536b0ea99a5657b26240b452e72f96d05d73ab8130fe1ec"
+     "bytes": 1615795,
+     "sha256": "fdf8d051ef12cd659042519865aaba2c028f5c17ac69aa8f3b5eb788c5a5e49d"
     },
     {
      "file": "years-03.json",
      "rows": 6769,
-     "bytes": 2674024,
-     "sha256": "cbcc3a6b004abcd90c6a6dd1b443ac6c01c83124e1e91a19d42f1a66accb1b7d"
+     "bytes": 1663803,
+     "sha256": "8665820d8eab09d0c164c9700445fd6853bb62b98f55d5bc0ccdaa970862ecf5"
     }
    ]
   },
@@ -143,50 +146,67 @@
     {
      "file": "periods-00.json",
      "rows": 6806,
-     "bytes": 1409462,
-     "sha256": "d8113b33090b2850168a412e0965377ecac115077e2f7265aa2a160af4ffcc3d"
+     "bytes": 1049436,
+     "sha256": "52e082498a1964208de327c76e825630a026118e1c1afab9f9e81c9705d1e260"
     },
     {
      "file": "periods-01.json",
      "rows": 6790,
-     "bytes": 1397819,
-     "sha256": "0cd239c292d6562ce198f5445731091cb859456dde8b9a3f62af5688b366c0e6"
+     "bytes": 1038459,
+     "sha256": "e0c503402e50e870512e12652a92d7a39baefae295944e5b0e8b36e6c0817ef2"
     },
     {
      "file": "periods-02.json",
      "rows": 6297,
-     "bytes": 1290592,
-     "sha256": "e7e735af1afa896e41a50cf6aaf3d866e593134af1e55c63041bfb9ed63d7413"
+     "bytes": 956830,
+     "sha256": "71f563ac718f6a5e6668c84ab381adc87d45413bb4d3019c62855b74ec05b1ce"
     },
     {
      "file": "periods-03.json",
      "rows": 6334,
-     "bytes": 1309075,
-     "sha256": "d47ac892fb4964db3d9acbf8ba268e156531972d2fd2b9b3483e3b6a85521d51"
+     "bytes": 971765,
+     "sha256": "5a74e07160cc528570c1aa08bd35d91e2bcfb4fda2ad0cdc727f280fd1713e4c"
     },
     {
      "file": "periods-04.json",
      "rows": 5673,
-     "bytes": 1161134,
-     "sha256": "8bf2406beec42b490cbb86e1a1301c5b6b1d62b773476d40b06a2da7b918eb96"
+     "bytes": 862209,
+     "sha256": "9ca92452dd130527c93a01a8c5140241210997f7cd8ef87681f7a8d23a7da440"
     },
     {
      "file": "periods-05.json",
      "rows": 5710,
-     "bytes": 1163234,
-     "sha256": "03f61ce53c932f7d3c8b968f508a4faae9c302d57bbbeedcfb8771744c2945ed"
+     "bytes": 865832,
+     "sha256": "da4f7e7ba912f63d10307a55499ea2274291d1e9b07da7c7f3d61f17f602ff95"
     },
     {
      "file": "periods-06.json",
      "rows": 6242,
-     "bytes": 1281446,
-     "sha256": "1045076b9b3e52efb2680f62732986fe871d483d10460d9a65fd8c4101af66e0"
+     "bytes": 954334,
+     "sha256": "74bfad335f3029e0b881e7fb5aeb4217e602d7afe087b43b9703bff4aa0b89df"
     },
     {
      "file": "periods-07.json",
      "rows": 6570,
-     "bytes": 1352907,
-     "sha256": "9872daa7cceb973abadfe539a274c5fad0e330b8139ca7d71577f09650e744e0"
+     "bytes": 1004270,
+     "sha256": "e3a1341e0e9677f8e0393ac9b366d657501d1d0b860c05aa1c6549cc1e1e8c2c"
+    }
+   ]
+  },
+  "emissions": {
+   "rows": 9110,
+   "parts": [
+    {
+     "file": "emissions-00.json",
+     "rows": 4455,
+     "bytes": 88744,
+     "sha256": "5bd6904e10a0f057f59b08d0c3294eb820310b5c31aca988c01ca52d53694432"
+    },
+    {
+     "file": "emissions-01.json",
+     "rows": 4655,
+     "bytes": 92859,
+     "sha256": "2e7d9892d72faad7984435be04e9c1fb43ced01b3a4a08a07648f4842435c76f"
     }
    ]
   }

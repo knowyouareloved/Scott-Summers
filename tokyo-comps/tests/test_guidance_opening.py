@@ -68,7 +68,7 @@ def stays_shut(given, says):
 
 def test_from_the_sealed_files_to_the_verdict_and_never_again(opened):
     result, given, said = opened
-    assert [c["id"] for c in result["claims"]] == ["U1", "U2"] and all(c["verdict"] in unseen.SAID for c in result["claims"])
+    assert [c["id"] for c in result["claims"]] == ["U1", "U2", "N1"] and all(c["verdict"] in unseen.SAID for c in result["claims"])
     assert result["claims"][0]["found"]["industries"] >= unseen.MIN_INDUSTRIES and result["claims"][0]["verdict"] != unseen.TOO_FEW     # a real verdict, not a way out
     assert "REHEARSAL" in said[-1] and unseen.SAID[result["claims"][0]["verdict"]] in said[-1] and "nothing here speaks about other years" in said[-1]
     assert {p.name for p in given["out"].iterdir()} == {"results.json", "results.md", "forecasts.csv.gz"}
@@ -90,7 +90,7 @@ def test_the_printed_numbers_are_those_of_the_published_forecasts(opened):
     f["crps"] = sq.crps(q, np.arange(1, 20) / 20, f.truth.to_numpy(dtype=float))
     for c in result["claims"]:
         w = f[f.target == c["target"]].pivot(index=["year", "code", "fy_end"], columns="entrant", values="crps")
-        z = (w[c["b"]] - w[c["a"]]) / (w[c["b"]] + w[c["a"]])
+        z = ((w[c["b"]] - w[c["a"]]) / (w[c["b"]] + w[c["a"]])).dropna()                   # the new model is asked about fewer company-years
         assert c["found"]["mean_z"] == pytest.approx(z.groupby("year").mean().mean(), abs=1e-6) and c["found"]["n"] == len(z)
 
 

@@ -169,6 +169,9 @@ seen the rest. A new model that comes out ahead in the opening has therefore bee
 
 **The latest days.** The lock of the market is aimed at 15 March 2027 and is worthless for most companies after 30 March.
 
+**Named on 2 January 2027**, by the rule of `SCALE.md`, Part I: for operating profit `boost`, for revenue no model. So there is N1 and no N2. The files are in `guidance/scale/frozen/`. Their hashes, and those of their programs, are among the lines that
+`python -m guidance.opening --hashes` prints and that this page has to hold when it becomes binding. `SCALE.md`, Part IV, says why little is to be expected of N1.
+
 | By | Must have happened | If not |
 |---|---|---|
 | 24 January | reader group fetched, gates passed | nothing else is fetched |

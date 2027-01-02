@@ -1,5 +1,17 @@
 # What changed
 
+## New models trained on 1,734 companies, 2 January 2027
+
+- The run of [docs/SCALE.md](docs/SCALE.md) on the workshop companies: no new model beats the locked one for sales. For operating profit `boost` is named by the rule written before, and one company-year made the difference.
+- It is frozen as files in `guidance/scale/frozen/` and goes into the one test on the sealed companies.
+
+## The reports of 2,167 more companies, 2 January 2027
+
+- The reader group (437 companies) and the workshop group (1,734) are fetched and passed every check: 41,413 reports. With the 136 that makes 46,484 reports of 2,303 companies. The 2,171 sealed companies are unread.
+- The ministry's emissions are loaded, fiscal 2009 to 2020, 841 companies, and the look-up page shows them.
+- The page's two large tables load about a third less, with every value the same.
+- Its table no longer puts sales of a holding company alone beside figures of its group.
+
 ## The warehouse, 28 December 2026
 
 The way from the 136 companies to all of them. The figures are still those of the 136; no report of another company has been fetched.

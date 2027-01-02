@@ -18,7 +18,7 @@ project has reviewed this. Nothing here is investment advice, and nothing concer
 | `groups.py` | whose ranges held, group by group |
 | `company.py` | a company's own number beside the model (invented companies only) |
 | `market.py` | the hierarchical model for thousands of companies |
-| `scale/` | the models for thousands of companies, and the runs of [`docs/SCALE.md`](../docs/SCALE.md): a faster sampler of the hierarchical model, one learner for all companies, totals, emissions by three rules (section 9) |
+| `scale/` | the models for thousands of companies, and the runs of [`docs/SCALE.md`](../docs/SCALE.md): a faster sampler of the hierarchical model, one learner for all companies, totals, emissions by three rules, and `frozen.py`, which writes the chosen models down and asks them about companies they never met (section 9) |
 | `known.py` | all of it against worlds with a known answer |
 | `study.py`, `report.py` | the command and the tables |
 

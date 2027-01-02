@@ -41,6 +41,7 @@ from market import census as ce  # noqa: E402
 from market import rehearse as rh  # noqa: E402
 from market import split  # noqa: E402
 from market.fetch import read_reports  # noqa: E402
+from reports_take import unpacked  # noqa: E402
 from pipeline import synthetic as sy  # noqa: E402
 
 # Python runs a file of this name at every start.
@@ -146,7 +147,7 @@ class Github:
         left = sh("git", "status", "--porcelain", "--", "index.html", "404.html", "home", cwd=there)
         expect(not left, "every page that home/build.mjs wrote is in the pull request" + (": left out " + left.replace("\n", ",") if left else ""))
         for file in sorted((there / "home/warehouse/data").glob("*-*.json")):
-            table = {c: v if isinstance(v, list) else [None if i is None else v["of"][i] for i in v["at"]] for c, v in json.loads(file.read_text(encoding="utf-8")).items()}
+            table = unpacked(json.loads(file.read_text(encoding="utf-8")))
             out.setdefault(file.name.split("-")[0], []).append(table)
         states: dict[str, set[str]] = {}
         for code, state in zip(out["companies"][0]["edinet"], out["companies"][0]["state"], strict=True):
